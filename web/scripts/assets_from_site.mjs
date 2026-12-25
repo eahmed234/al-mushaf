@@ -2,7 +2,8 @@
 // for a clean machine. The site is a folder (the artifact `site` of a CI run, as .github/workflows/ios.yml uses it) or,
 // without --dir, the deployed one.
 //   node scripts/assets_from_site.mjs [--dir FOLDER | --site https://al-mushaf.pages.dev] [--to web/public] [--jobs 16]
-// Fetches the two fonts and their licences, site.json, the āyah indexes and the shawāhid file it names, and of pack/v{schema}/ and madd/v{schema}/ (the
+// Fetches the two fonts and their licences and the shawāhid file, and for each page layout the root's site.json lists (the default at
+// the root, another under its folder) its site.json, the āyah indexes it names, and of pack/v{schema}/ and madd/v{schema}/ (the
 // signs' data) the index.json and every file it lists, each checked against the index's sha256 and byte count; any mismatch, missing file or wrong schema fails the script (exit 1).
 // It is the same data `npm run assets` publishes, so the app build made from it carries that site's packs.
 // The local flow is unchanged: `npm run build:app` still runs assets.mjs first. `npm run build:app:site` is this one.
@@ -39,17 +40,28 @@ const put = (rel, bytes) => { const f = join(pub, rel); mkdirSync(dirname(f), { 
 const t0 = Date.now();
 const small = {};
 for (const f of ["hb-madina.otf", "hb-madina.otf.LICENSE.txt", "indopak.otf", "indopak.otf.LICENSE.txt", "site.json"]) small[f] = await get(f);
-// (the app ships the default page layout alone: the files of another, under its prefix, are not fetched)
-// the āyah indexes of Go to (one per numbering), as site.json names them; a page of HTML in their place fails here
-const ayat = [...new Set(Object.values(JSON.parse(small["site.json"].toString("utf8")).ayat ?? {}).map((a) => a.file))];
-if (!ayat.length) fail("site.json names no āyah index");
-for (const f of ayat) {
-  if (!/^ayat\/[\w-]+\.json$/.test(f)) fail(`site.json names an odd āyah index: ${f}`);
-  small[f] = await get(f);
-  try { JSON.parse(small[f].toString("utf8")); } catch { fail(`${f} is not JSON`); }
+const root = JSON.parse(small["site.json"].toString("utf8"));
+/** The folders of the page layouts, the default's ("") first; "/x" is "x/" in a path here. */
+const bases = (root.layouts ?? []).map((l) => l.base);
+if (bases[0] !== "" || bases.some((b) => !/^(\/[a-z0-9_-]+)?$/.test(b)) || new Set(bases).size !== bases.length) fail(`site.json lists odd page layouts: ${JSON.stringify(root.layouts ?? null)}`);
+const at = (base, path) => (base ? `${base.slice(1)}/${path}` : path);
+for (const b of bases) if (b) small[at(b, "site.json")] = await get(at(b, "site.json"));
+// the āyah indexes of Go to (one per numbering), as each site.json names them; a page of HTML in their place fails here
+let ayat = 0;
+for (const b of bases) {
+  let named;
+  try { named = [...new Set(Object.values(JSON.parse(small[at(b, "site.json")].toString("utf8")).ayat ?? {}).map((a) => a.file))]; } catch { fail(`${at(b, "site.json")} is not JSON`); }
+  if (!named.length) fail(`${at(b, "site.json")} names no āyah index`);
+  for (const n of named) {
+    if (!/^ayat\/[\w-]+\.json$/.test(n)) fail(`${at(b, "site.json")} names an odd āyah index: ${n}`);
+    const f = at(b, n);
+    small[f] = await get(f);
+    try { JSON.parse(small[f].toString("utf8")); } catch { fail(`${f} is not JSON`); }
+    ayat++;
+  }
 }
 // the verses that give the rulings, named by its content
-const verses = JSON.parse(small["site.json"].toString("utf8")).shawahid;
+const verses = root.shawahid;
 if (verses) {   // (a site from before them has none: the app then shows the pages)
   const want = /^shawahid\/v\d+\/shawahid\.([0-9a-f]{16})\.json$/.exec(verses)?.[1];
   if (!want) fail(`site.json names an odd shawāhid file: ${verses}`);
@@ -57,20 +69,24 @@ if (verses) {   // (a site from before them has none: the app then shows the pag
   if (sha(small[verses]).slice(0, 16) !== want) fail(`${verses} is not what its name says`);
 }
 
-const indexBytes = await get(`pack/v${PACK_SCHEMA}/index.json`);
-const index = JSON.parse(indexBytes.toString("utf8"));
-if (index.schema !== PACK_SCHEMA) fail(`the site's index is schema ${index.schema}; this build reads ${PACK_SCHEMA}`);
-const maddBytes = await get(`madd/v${MADD_SCHEMA}/index.json`);
-const madd = JSON.parse(maddBytes.toString("utf8"));
-if (madd.schema !== MADD_SCHEMA || madd.pack !== PACK_SCHEMA) fail(`the site's madd index is schema ${madd.schema} for packs ${madd.pack}; this build reads ${MADD_SCHEMA} for ${PACK_SCHEMA}`);
-if (Object.keys(madd.bundles).length !== Object.keys(index.bundles).length) fail(`the madd index has ${Object.keys(madd.bundles).length} bundles, the packs' ${Object.keys(index.bundles).length}`);
-for (const d of ["pack", "madd", "shawahid"]) rmSync(join(pub, d), { recursive: true, force: true }); // only once the site has answered
-for (const [f, b] of Object.entries(small)) put(f, b);
 const PACK = `pack/v${PACK_SCHEMA}`, MADD = `madd/v${MADD_SCHEMA}`;
-const entries = [...[...Object.values(index.bundles), ...Object.values(index.options)].map((e) => ({ ...e, at: `${PACK}/${e.file}` })),
-  ...Object.values(madd.bundles).map((e) => ({ ...e, at: `${MADD}/${e.file}` }))];
-if (Object.keys(index.options).length !== 20 || Object.keys(index.bundles).length < 1000)
-  fail(`the index looks wrong: ${Object.keys(index.bundles).length} bundles, ${Object.keys(index.options).length} catalogues`);
+const indexes = {}, entries = [];
+for (const b of bases) {
+  const pack = at(b, PACK), madds = at(b, MADD);
+  indexes[`${pack}/index.json`] = await get(`${pack}/index.json`);
+  const index = JSON.parse(indexes[`${pack}/index.json`].toString("utf8"));
+  if (index.schema !== PACK_SCHEMA) fail(`${pack}: the site's index is schema ${index.schema}; this build reads ${PACK_SCHEMA}`);
+  indexes[`${madds}/index.json`] = await get(`${madds}/index.json`);
+  const madd = JSON.parse(indexes[`${madds}/index.json`].toString("utf8"));
+  if (madd.schema !== MADD_SCHEMA || madd.pack !== PACK_SCHEMA) fail(`${madds}: the site's madd index is schema ${madd.schema} for packs ${madd.pack}; this build reads ${MADD_SCHEMA} for ${PACK_SCHEMA}`);
+  if (Object.keys(madd.bundles).length !== Object.keys(index.bundles).length) fail(`${madds}: the madd index has ${Object.keys(madd.bundles).length} bundles, the packs' ${Object.keys(index.bundles).length}`);
+  if (Object.keys(index.options).length !== 20 || Object.keys(index.bundles).length < 1000)
+    fail(`${pack}: the index looks wrong: ${Object.keys(index.bundles).length} bundles, ${Object.keys(index.options).length} catalogues`);
+  entries.push(...[...Object.values(index.bundles), ...Object.values(index.options)].map((e) => ({ ...e, at: `${pack}/${e.file}` })),
+    ...Object.values(madd.bundles).map((e) => ({ ...e, at: `${madds}/${e.file}` })));
+}
+for (const b of bases) for (const d of ["pack", "madd", ...(b ? [] : ["shawahid"])]) rmSync(join(pub, at(b, d)), { recursive: true, force: true }); // only once the site has answered
+for (const [f, b] of Object.entries(small)) put(f, b);
 
 let next = 0, bytes = 0;
 const bad = [];
@@ -84,6 +100,5 @@ await Promise.all(Array.from({ length: jobs }, async () => {
   }
 }));
 if (bad.length) fail(`${bad.length} files differ from their index:\n  ${bad.slice(0, 10).join("\n  ")}`);
-put(`${PACK}/index.json`, indexBytes);
-put(`${MADD}/index.json`, maddBytes);
-console.log(`assets_from_site: ${site}: fonts, licences, site.json, ${ayat.length} āyah indexes, two indexes and ${entries.length} files (${(bytes / 1e6).toFixed(1)} MB), all matching them, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+for (const [f, b] of Object.entries(indexes)) put(f, b);
+console.log(`assets_from_site: ${site}: ${bases.length} page layouts: fonts, licences, site.json, ${ayat} āyah indexes, the packs' and madd indexes and ${entries.length} files (${(bytes / 1e6).toFixed(1)} MB), all matching them, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

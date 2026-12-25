@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { ADB, adb, airplane, ensureEmulator, onlyEmulator, pidOf, run, san, sh } from "./lib/adb.mjs";
 import { connect, sleep } from "./lib/cdp.mjs";
 import { applyAndroid } from "./lib/resources.mjs";
-import { makeHost, serve } from "./lib/packhost.mjs";
+import { foundCurrent, makeHost, packRequests, serve } from "./lib/packhost.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const mobile = join(here, "..");
@@ -150,7 +150,8 @@ const offline = async (on) => {
 };
 async function liveReachable() { return cdp.ev(`fetch('${LIVE}/pack/v5/index.json', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((r) => r.status).catch((e) => 'ERR ' + e.name)`); }
 const freshData = () => { sh(`am force-stop ${PKG}`); sh(`pm clear ${PKG}`); };
-const stored = () => sh(`run-as ${PKG} find files/packs -type f`, { check: false }).split("\n").filter(Boolean).map((p) => p.replace(/^files\/packs\/v5\//, "")).sort();
+// (state.next.json is the state's copy while it is written: there or not by the moment, so it is not counted)
+const stored = () => sh(`run-as ${PKG} find files/packs -type f`, { check: false }).split("\n").filter(Boolean).map((p) => p.replace(/^files\/packs\/v5\//, "")).filter((n) => n !== "state.next.json").sort();
 const storedBytes = (name) => adb(["exec-out", "run-as", PKG, "cat", `files/packs/v5/${name}`], { binary: true });
 
 // ---- the checks ----------------------------------------------------------------------------------------------------
@@ -193,6 +194,20 @@ async function checkAB() {
     timeToFirstPageFromProcessStartMs: startToFirst, timeToFirstPageNote: "device clock; upper bound: first poll that saw the page drawn (every ~50 ms, after the devtools connection was up)", firstContentfulPaintFromProcessStartMs: sincePs(paints?.["first-contentful-paint"]), largestContentfulPaintFromProcessStartMs: sincePs(paints?.["largest-contentful-paint"]), amStartTotalTimeMs: l.amMs, inPageColdStartMs: inPageCold != null ? Math.round(inPageCold) : null,
     pageTurnMs: { median: turns[turns.length >> 1], min: turns[0], max: turns[turns.length - 1] }, startupBundleReads: startupRes.length });
   drainErrors("b");
+  // a13: still offline, the 13-line layout from the app's own copy, its madd signs too; a page of the 15-line one is not taken
+  // for it (the page before, whose answer must be no)
+  const thirteen = () => cdp.ev(`(() => ({ on: document.querySelector('[data-layout="indopak13"]').getAttribute('aria-pressed') === 'true', offered: !document.getElementById('layout-row').hidden,
+    paths: document.querySelectorAll('#pages .page svg path').length, notices: document.getElementById('notices').textContent.trim(), said: document.getElementById('editionnote').hidden ? '' : document.getElementById('editionnote').textContent.trim(),
+    read: performance.getEntriesByType('resource').map((e) => e.name.replace(location.origin, '')).filter((n) => n.startsWith('/indopak13/') && !n.endsWith('index.json')) }))()`);
+  const was = await thirteen();
+  await launch("a13", { url: "https://localhost/#r=warsh&p=848&l=indopak13" });
+  // (the app is open when the link comes, so the 15-line page may be drawn first; what is there after 30 s is judged)
+  await cdp.waitFor(`${DRAWN} > 20 && document.querySelector('[data-layout="indopak13"]')?.getAttribute('aria-pressed') === 'true'`, "a 13-line page drawn", 30_000).catch(() => {});
+  await sleep(1500);
+  const is = await thirteen();
+  const good = (x) => x.on && x.offered && x.paths > 20 && !x.notices && !x.said && x.read.some((n) => n.startsWith("/indopak13/pack/")) && x.read.some((n) => n.startsWith("/indopak13/madd/"));
+  check("a13_lines_offline", good(is) && !good(was), { page: is, theFifteenLinePageBefore: { on: was.on, read: was.read.length }, screenshot: await shot("a13_warsh_p848_offline.png") });
+  drainErrors("a13");
 }
 
 async function checkC() {
@@ -242,10 +257,10 @@ async function checkD() {
       }
       return out; })()`);
     const backOk = back[newBundle.file]?.sha256 === newBundle.sha256 && back[newCat.file]?.sha256 === newCat.sha256 && back[newBundle.file]?.bytes === newBundle.bytes && back[newCat.file]?.bytes === newCat.bytes;
-    const reqs = srv.log.map((x) => x.path.replace("/pack/v5/", ""));
+    const reqs = packRequests(srv.log);
     const img = await shot("d1_sync_status.png");
     check("d1_sync_to_storage", /^updated: 2 files downloaded /.test(st) && JSON.stringify(files) === JSON.stringify(expect) && Object.values(bytesOk).every((x) => x.sha256Ok && x.bytes === x.expected) && stateOk && backOk && diff.length === 2,
-      { status: st, hostDiffersFromSeedIn: diff, requestsToHost: reqs, filesInDeviceStorage: files, storedBytesVsIndex: bytesOk, stateJson: { bytes: stateRaw.length, schema: state.schema, ruwat: state.ruwat?.length, drop: state.drop, hasSeedId: !!state.seed, listsNewBundle: state.index?.bundles?.[host.bundleKey]?.file === newBundle.file, listsNewCatalogue: state.index?.options?.warsh?.file === newCat.file }, readBackThroughPluginBase64: back, onlyTheTwoChangedFilesAndIndexRequested: reqs.length === 3 && reqs.includes("index.json") && reqs.includes(newBundle.file) && reqs.includes(newCat.file), screenshot: img });
+      { status: st, hostDiffersFromSeedIn: diff, requestsToHost: reqs, filesInDeviceStorage: files, storedBytesVsIndex: bytesOk, stateJson: { bytes: stateRaw.length, schema: state.schema, ruwat: state.ruwat?.length, drop: state.drop, hasSeedId: !!state.seed, listsNewBundle: state.index?.bundles?.[host.bundleKey]?.file === newBundle.file, listsNewCatalogue: state.index?.options?.warsh?.file === newCat.file }, readBackThroughPluginBase64: back, onlyTheTwoChangedFilesAndTheIndexesRequested: JSON.stringify([...reqs].sort()) === JSON.stringify(["index.json", "indopak13/index.json", newBundle.file, newCat.file].sort()), screenshot: img });
     drainErrors("d1");
 
     // d2: close, network off, reopen on the default site (unreachable): the changed bundle must come from storage
@@ -278,8 +293,7 @@ async function checkD() {
     await launch("d3", { url: `https://localhost/?site=${encodeURIComponent(origin)}#r=warsh&p=50` });
     await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 60_000);
     const st3 = await waitStatus(60_000);
-    const packs3 = srv.log.filter((x) => !x.path.startsWith("/madd/v1/"));   // the madd data is the site's, asked for apart from the packs' store
-    check("d3_reopen_online_current", st3 === "Readings are up to date." && packs3.length === 1 && packs3[0].path.endsWith("/pack/v5/index.json"), { status: st3, requestsToHost: srv.log.map((x) => x.path.replace("/pack/v5/", "")) });
+    check("d3_reopen_online_current", foundCurrent(st3, srv.log), { status: st3, requestsToHost: packRequests(srv.log) });
     drainErrors("d3");
 
     // d5: the host changes the same two files again: the old stored files are kept until the next launch, then deleted

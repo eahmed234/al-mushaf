@@ -39,7 +39,7 @@ test("Warsh p3, p77, p497: the data, maddView and layoutPage give the signs and 
     const r = await readerPage(data, "warsh", p);
     assert.equal(r.madd.state, "on", `page ${p}`);
     const on = await draw("warsh", r.madd);
-    const off = await draw("warsh", maddShown(r.view, null, false), r.view);
+    const off = await draw("warsh", maddShown(r.view, null), r.view);
     assert.ok(signs(on).length > 0, `page ${p}: no ṭūl sign`);
     assert.equal(madBars(on).length, 0, `page ${p}: a madd bar is drawn with the signs on`);
     assert.ok(madBars(off).length > 0, `page ${p}: the page as it was has madd bars`);
@@ -51,18 +51,17 @@ test("Warsh p3, p77, p497: the data, maddView and layoutPage give the signs and 
   }
 });
 
-test("the setting off, data made for another page build, no data for the page or the rāwī, a failed download: the page is as it was, byte for byte", { skip }, async () => {
+test("data made for another page build, no data for the page or the rāwī, a failed download: the page is as it was, byte for byte", { skip }, async () => {
   const stale = servedMadd("warsh", [3], (_, t) => t.replace(/"base":"[0-9a-f]{16}"/g, '"base":"0000000000000000"'));
   const down: ConstructorParameters<typeof MaddData>[0] = async () => { throw new Error("HTTP 503"); };
-  const cases: [string, MaddData, string, number, boolean, string][] = [
-    ["setting off", new MaddData(servedMadd("warsh", [3]).get), "warsh", 3, false, "off"],
-    ["stale", new MaddData(stale.get), "warsh", 3, true, "stale"],
-    ["no data for the page", new MaddData(servedMadd("warsh", [3]).get), "warsh", 77, true, "none"],
-    ["no data for the rāwī", new MaddData(servedMadd("warsh", [3]).get), "hafs", 3, true, "none"],
-    ["download failed", new MaddData(down), "warsh", 3, true, "failed"],
+  const cases: [string, MaddData, string, number, string][] = [
+    ["stale", new MaddData(stale.get), "warsh", 3, "stale"],
+    ["no data for the page", new MaddData(servedMadd("warsh", [3]).get), "warsh", 77, "none"],
+    ["no data for the rāwī", new MaddData(servedMadd("warsh", [3]).get), "hafs", 3, "none"],
+    ["download failed", new MaddData(down), "warsh", 3, "failed"],
   ];
-  for (const [what, data, rawi, page, on, state] of cases) {
-    const r = await readerPage(data, rawi, page, on);
+  for (const [what, data, rawi, page, state] of cases) {
+    const r = await readerPage(data, rawi, page);
     assert.equal(r.madd.state, state, what);
     assert.equal(r.madd.view, r.view, `${what}: the view itself`);
     assert.deepEqual(r.madd.layout, {}, what);
@@ -74,14 +73,13 @@ test("the setting off, data made for another page build, no data for the page or
   }
   // broken input: the same page with the signs on is not those bytes (the comparison above can fail)
   const r = await readerPage(new MaddData(servedMadd("warsh", [3]).get), "warsh", 3);
-  const plain = await readerPage(new MaddData(servedMadd("warsh", [3]).get), "warsh", 3, false);
-  assert.notEqual(await bytes(await draw("warsh", r.madd)), await bytes(await draw("warsh", plain.madd)));
+  assert.notEqual(await bytes(await draw("warsh", r.madd)), await bytes(await draw("warsh", maddShown(r.view, null))));
 });
 
 test("a stale page says so, a page or rāwī with none says nothing, and a failure names the rāwī", () => {
   assert.match(maddNotice("stale", "Warsh")!, /another version of this page of Warsh/);
   assert.match(maddNotice("failed", "Warsh")!, /could not be loaded/);
-  for (const s of ["on", "off", "none"] as const) assert.equal(maddNotice(s, "Warsh"), null);
+  for (const s of ["on", "none"] as const) assert.equal(maddNotice(s, "Warsh"), null);
 });
 
 test("the reader's consumers: the highlight of changed words reads the resolved view, not the drawn one; the words that had madd bars stay tappable", { skip }, async () => {
@@ -102,7 +100,7 @@ test("the reader's consumers: the highlight of changed words reads the resolved 
   assert.ok(sq.size > 0);
   assert.deepEqual([...sq].sort(), r.madd.view.lines.flatMap((l) => (l.type === "text" ? l.items : [])).flatMap((i) => (i.t === "word" && (i.thick || i.thin) ? [i.slot] : [])).sort());
   assert.ok([...sq].some((s) => !tap.has(s)), "the squares add no word of their own");
-  assert.equal(squareSlots(await draw("warsh", maddShown(r.view, null, false), r.view)).size, 0);
+  assert.equal(squareSlots(await draw("warsh", maddShown(r.view, null), r.view)).size, 0);
   // broken input: a view with no rules has no madd bars
   assert.equal(maddBarSlots({ ...r.view, rules: [] }).size, 0);
 });
@@ -124,15 +122,11 @@ test("the key names the three signs by the catalogue's own length names", { skip
   assert.equal(lengthNames(cat("warsh").keys, { qasr: 1, tawassut: 2 }).size, 0);
 });
 
-test("the link: madd=0 turns the signs off, no field means on, and the on setting leaves the link as it was", () => {
+test("no setting turns the signs off: an old link that did opens the page as any other, and none is written", () => {
   const none = () => undefined;
-  assert.equal(decodeHash("#r=warsh&p=3", none).madd, undefined);   // (an old link: the reader reads undefined as on)
-  assert.equal(decodeHash("#r=warsh&p=3&madd=0", none).madd, false);
-  assert.equal(decodeHash("#r=warsh&p=3&madd=1", none).madd, true);
-  const s = { rawi: "warsh", page: 3, choice: {} };
-  assert.equal(encodeHash({ ...s, madd: true }, none), encodeHash(s, none));
-  assert.equal(encodeHash({ ...s, madd: false }, none), "#r=warsh&p=3&madd=0");
-  assert.equal(decodeHash(encodeHash({ ...s, madd: false, marks: false, ruku: true }, none), none).madd, false);
-  // broken input: an encoder that wrote nothing for off would round-trip to on
-  assert.notEqual(encodeHash({ ...s, madd: false }, none), encodeHash({ ...s, madd: true }, none));
+  assert.deepEqual(decodeHash("#r=warsh&p=3&madd=0", none), decodeHash("#r=warsh&p=3", none));
+  assert.doesNotMatch(encodeHash({ rawi: "warsh", page: 3, choice: {}, marks: false, ruku: true }, none), /madd/);
+  // (a field that does mean something is not passed over)
+  assert.notDeepEqual(decodeHash("#r=warsh&p=3&m=0", none), decodeHash("#r=warsh&p=3", none));
+  assert.doesNotMatch(readFileSync(new URL("../index.html", import.meta.url), "utf8"), /id="madd(-row|-sub)?"/);
 });

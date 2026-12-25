@@ -6,14 +6,14 @@ import { drawingKey, Recent, type Drawing } from "../src/prepared.ts";
 
 const base: Drawing = {
   rawi: "warsh", page: 3, cmp: null, showCmp: false, choice: [{ a: "1", b: "2" }], stops: "joined", atStop: [undefined],
-  marks: true, madd: true, ruku: false,
+  marks: true, ruku: false,
   highlight: false, fit: "justified", painter: "svg", theme: "day", pitch: 1800, size: [382, 836, "", 0, true],
 };
 
 test("every field of a drawing changes its key", () => {
   const other: Drawing = {
     rawi: "qalun", page: 4, cmp: "hafs", showCmp: true, choice: [{ a: "1", b: "3" }], stops: "ends", atStop: [{ c: "1" }],
-    marks: false, madd: false, ruku: true,
+    marks: false, ruku: true,
     highlight: true, fit: "natural", painter: "canvas", theme: "night", pitch: 1820, size: [382, 836, "scale", 1.25, true],
   };
   assert.deepEqual(Object.keys(other).sort(), Object.keys(base).sort());

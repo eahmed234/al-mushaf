@@ -1,9 +1,10 @@
 /** The app's entry (the Capacitor shell bundles this build; docs/render.md "The app entry"): the same reader as the
- *  web demo (demo.ts). The build carries the packs of every rāwī (its own `pack/v5/`, the seed); the pack store on the
- *  device holds what a sync from the site found newer (store.ts, docs/packs.md). Reading never waits on the sync. */
+ *  web demo (demo.ts). The build carries the packs of every rāwī in both page layouts (its own `pack/v5/`, the seed); a pack
+ *  store on the device for each layout holds what a sync from the site found newer (store.ts, docs/packs.md). Reading never waits on the sync. */
 import { PACK_SCHEMA, packIndexPath, type PackIndex } from "./pack.ts";
 import { usePackSource } from "./source.ts";
-import { DEFAULT_ORIGIN, defaultStorage, PackStore, syncAsks, syncLine, type SyncOutcome } from "./store.ts";
+import { DEFAULT_ORIGIN, defaultStorage, PackStore, syncAsks, syncLine, updateEach } from "./store.ts";
+import { offeredLayouts } from "./edition.ts";
 import { packNote } from "./packnote.ts";
 import { useStopOrigin } from "./stops.ts";
 import { useMaddOrigin, useMaddSeed } from "./madd_data.ts";
@@ -21,25 +22,25 @@ function siteOrigin(): string {
 
 // the whole start is guarded: a failure shows the error box with the cause and a Retry (src/startup.ts), not a blank page
 await guarded(async () => {
-  // the seed: this build's own pack/v5/, same origin
-  const seedIndex = await fetchJson<PackIndex>("/" + packIndexPath(), { what: "the app's built-in pack index" });
-  const store = new PackStore(defaultStorage(), {
-    origin: siteOrigin(),
-    seed: {
-      index: seedIndex,
-      read: async (file) => {
-        const r = await fetch(`/pack/v${PACK_SCHEMA}/${file}`);
-        return r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
-      },
-    },
-  });
-  await store.open();   // throws StorageError if the device would not open its storage
-  usePackSource({ index: store.index!, json: (file) => store.json(file) });
-  // the stop data is not in the seed: it is fetched from the site when the reader first stops on a word (src/stops.ts)
-  useStopOrigin(siteOrigin());
-  // the madd data is, for the seed's own pages; a page a sync has changed gets its signs from the site (src/madd_data.ts)
-  useMaddOrigin(siteOrigin());
-  useMaddSeed();
+  const site = siteOrigin();
+  /** The folders of the page layouts the app carries (src/edition.ts), the default's ("") first. */
+  const bases = offeredLayouts(await fetchJson("/site.json", { what: "the app's list of page layouts (site.json)" })).map((l) => l.base);
+  // a store for each layout, opened when it is first asked for: over the seed, this build's own `{base}/pack/v5/`, same origin
+  const stores = new Map<string, Promise<PackStore>>();
+  const openStore = async (base: string) => {
+    const index = await fetchJson<PackIndex>(`${base}/${packIndexPath()}`, { what: "the app's built-in pack index" });
+    const read = async (file: string) => {
+      const r = await fetch(`${base}/pack/v${PACK_SCHEMA}/${file}`);
+      return r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
+    };
+    const store = new PackStore(defaultStorage(base), { origin: site + base, seed: { index, read } });
+    await store.open();   // throws StorageError if the device would not open its storage
+    return store;
+  };
+  const storeOf = (base: string) => {
+    if (!stores.has(base)) stores.set(base, openStore(base));
+    return stores.get(base)!;
+  };
 
   // what the sync found: a line at the foot of the View sheet, and a note over the page only where it asks something of
   // the reader (src/packnote.ts; index.html's #pack-note: on a phone it shows with the bars). Nothing waits on it.
@@ -56,13 +57,29 @@ await guarded(async () => {
   document.querySelector(".app")!.before(note);
   const box = packNote({ line, note, words: note.querySelector("span")! });
   note.querySelector("button")!.addEventListener("click", () => box.dismiss());
-  const done = (r: SyncOutcome | { error: unknown }) => box.say(syncLine(r), syncAsks(r));
-  if (store.stateProblem) box.say(store.stateProblem, true);
-  else box.say("Checking for updated readings…", false);
 
-  // the page keeps reading the files it started with (the replaced ones are removed at the next launch), so what a sync
-  // changed applies then
-  store.update((p) => box.say(`Downloading updated readings: ${p.files} of ${p.totalFiles} files · ${(p.bytes / 1e6).toFixed(1)} of ${(p.totalBytes / 1e6).toFixed(1)} MB`, false), { keepOld: true }).then(done, (error) => done({ error }));
+  /** Every layout brought to the site's, the one read first, so that a corrected reading reaches each of them. The page keeps
+   *  reading the files it started with (the replaced ones are removed at the next launch), so what changed applies then. */
+  const sync = async (read: string) => {
+    box.say("Checking for updated readings…", false);
+    const r = await updateEach([read, ...bases.filter((b) => b !== read)], async (base) => {
+      const store = await storeOf(base);
+      if (store.stateProblem) box.say(store.stateProblem, true);
+      return store.update((p) => box.say(`Downloading updated readings: ${p.files} of ${p.totalFiles} files · ${(p.bytes / 1e6).toFixed(1)} of ${(p.totalBytes / 1e6).toFixed(1)} MB`, false), { keepOld: true });
+    });
+    box.say(syncLine(r), syncAsks(r));
+  };
+  let began = false;
+  usePackSource(async (base) => {
+    const store = await storeOf(base);
+    if (!began) { began = true; void sync(base); }
+    return { index: store.index!, json: (file) => store.json(file) };
+  });
+  // the stop data is not in the app: it is fetched from the site when the reader first stops on a word (src/stops.ts)
+  useStopOrigin(site);
+  // the madd data is, for the seed's own pages; a page a sync has changed gets its signs from the site (src/madd_data.ts)
+  useMaddOrigin(site);
+  useMaddSeed();
 
   await import("./demo.ts");
 });

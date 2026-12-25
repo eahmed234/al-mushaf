@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { defineConfig, transformWithEsbuild, type Plugin } from "vite";
 import { shellOf } from "./src/sw.ts";
-import { appSite } from "./scripts/site_files.ts";
+import { appSiteProblems, baseOf, LAYOUTS } from "./scripts/site_files.ts";
 
 const pub = fileURLToPath(new URL("./public/", import.meta.url));
 /** The font is requested as `hb-madina.otf?v={this}` (src/demo.ts), so that _headers may let a browser keep it for good: a
@@ -46,8 +46,8 @@ function serviceWorker(): Plugin {
 /** `vite build --mode app` (npm run build:app): the same index.html and screens, entered through src/app.ts instead
  *  of src/web.ts (which starts src/demo.ts), into dist-app/ with the renderer, the fonts, site.json and pack/v{schema}/ (the packs of every
  *  rāwī, the app's seed: src/store.ts reads them from inside the app and syncs newer files from the site), madd/v{schema}/ (the
- *  signs' data of the same pages: src/madd_data.ts `useMaddSeed`) but no
- *  page/ and no second page layout: the app's site.json lists the default one only. Needs web/public/ from `npm run assets`. */
+ *  signs' data of the same pages: src/madd_data.ts `useMaddSeed`), for the default page layout at the root and for the other under
+ *  its folder, but no page/. Needs web/public/ from `npm run assets`. */
 function appBuild(): Plugin {
   return {
     name: "al-mushaf-app",
@@ -61,23 +61,28 @@ function appBuild(): Plugin {
       this.emitFile({ type: "asset", fileName: "hb-madina.otf.LICENSE.txt", source: need("hb-madina.otf.LICENSE.txt") });
       this.emitFile({ type: "asset", fileName: "indopak.otf", source: need("indopak.otf") });
       this.emitFile({ type: "asset", fileName: "indopak.otf.LICENSE.txt", source: need("indopak.otf.LICENSE.txt") });
-      // site.json without page views: the app has no page/ folder, so every page of every rāwī must be in a pack
-      const site = JSON.parse(need("site.json").toString("utf8"));
-      const views = Object.keys(site.views?.ruwat ?? {});
-      if (views.length) throw new Error(`site.json lists page views without a pack for ${views.join(", ")}: the app does not ship page/`);
-      this.emitFile({ type: "asset", fileName: "site.json", source: JSON.stringify(appSite(site)) });
-      // the āyah indexes of Go to (one per numbering), as site.json names them
-      for (const f of new Set(Object.values(site.ayat ?? {}).map((a: any) => a.file as string)))
-        this.emitFile({ type: "asset", fileName: f, source: need(f) });
-      // the verses that give the rulings (src/shawahid.ts), as site.json names them
+      // each layout's site.json, and the āyah indexes of Go to (one per numbering) as it names them
+      const folder = (id: string) => (baseOf(id) ? `${baseOf(id).slice(1)}/` : "");
+      const sites = Object.fromEntries(LAYOUTS.map((id) => [id, JSON.parse(need(`${folder(id)}site.json`).toString("utf8"))]));
+      const wrong = appSiteProblems(sites);
+      if (wrong.length) throw new Error(wrong.join("; "));
+      for (const id of LAYOUTS)
+        for (const f of new Set(["site.json", ...Object.values(sites[id].ayat ?? {}).map((a: any) => a.file as string)]))
+          this.emitFile({ type: "asset", fileName: folder(id) + f, source: need(folder(id) + f) });
+      // the verses that give the rulings (src/shawahid.ts), as the root's site.json names them
+      const site = sites[LAYOUTS[0]];
       if (site.shawahid) this.emitFile({ type: "asset", fileName: site.shawahid, source: need(site.shawahid) });
     },
     closeBundle() {
       const out = fileURLToPath(new URL("./dist-app/", import.meta.url));
-      if (!existsSync(join(pub, "pack"))) throw new Error("web/public/pack/ is missing: run npm run assets first");
-      if (!existsSync(join(pub, "madd"))) throw new Error("web/public/madd/ is missing: run npm run assets first");
-      for (const d of ["pack", "madd"]) cpSync(join(pub, d), join(out, d), { recursive: true });
-      if (readdirSync(out).includes("page")) throw new Error("dist-app/ must hold no page/");
+      for (const id of LAYOUTS) {
+        const from = join(pub, baseOf(id)), to = join(out, baseOf(id));
+        for (const d of ["pack", "madd"]) {
+          if (!existsSync(join(from, d))) throw new Error(`web/public${baseOf(id)}/${d}/ is missing: run npm run assets first`);
+          cpSync(join(from, d), join(to, d), { recursive: true });
+        }
+        if (readdirSync(to).includes("page")) throw new Error(`dist-app${baseOf(id)}/ must hold no page/`);
+      }
     },
   };
 }

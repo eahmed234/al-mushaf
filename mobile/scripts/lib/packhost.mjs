@@ -2,19 +2,31 @@
 // in exactly one bundle and that rāwī's options catalogue, each re-serialised with one extra top-level field the
 // reader ignores (so bytes, sha256 and the content-hash file name change, as a real rebuild's would). Served with CORS.
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
-/** Copy `srcPack` (web/public/pack/v5) to `dir/pack/v5`, change the bundle of `rawi` that holds `page` and that
- *  rāwī's catalogue, update index.json. Returns what changed. */
+/** The second page layout's folder (web/scripts/site_files.ts `baseOf`): the app syncs its packs too, by their own index. */
+const OTHER = "indopak13";
+
+/** What the app asked the host for of the packs, in order: `index.json`, `indopak13/index.json`, a file by its name in the index
+ *  (the madd data is the site's, asked for apart from the packs' store). */
+export const packRequests = (log) => log.filter((x) => x.path.includes("/pack/v5/")).map((x) => x.path.replace("/pack/v5/", "/").slice(1));
+/** The app found its readings current: it says so and asked for the index of each page layout and nothing else of the packs. */
+export const foundCurrent = (status, log) =>
+  status === "Readings are up to date." && JSON.stringify(packRequests(log).sort()) === JSON.stringify(["index.json", `${OTHER}/index.json`].sort());
+
+/** Copy `srcPack` (the app build's pack/v5) to `dir/pack/v5`, change the bundle of `rawi` that holds `page` and that
+ *  rāwī's catalogue, update index.json; the second layout's packs are the app's own, unchanged. Returns what changed. */
 export function makeHost(srcPack, dir, rawi, page, probe = 1) {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(join(dir, "pack"), { recursive: true });
   const dst = join(dir, "pack", "v5");
   cpSync(srcPack, dst, { recursive: true });
+  mkdirSync(join(dir, OTHER));
+  symlinkSync(resolve(srcPack, "..", "..", OTHER, "pack"), join(dir, OTHER, "pack"));
   const indexPath = join(dst, "index.json");
   const index = JSON.parse(readFileSync(indexPath, "utf8"));
   const changed = [];

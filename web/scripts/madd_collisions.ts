@@ -90,7 +90,7 @@ export async function measureKinds(rawi: string, pages: number[], kinds: readonl
   const geometry = readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH, PAGES[layout].rows);
   for (const page of pages) {
     let on: ReturnType<typeof composed> | null = null;
-    const r = await readerPage(data, rawi, page, true, choice, layout, (pack, v, own) => {
+    const r = await readerPage(data, rawi, page, choice, layout, (pack, v, own) => {
       const b = stops === "joined" ? null : loadStops(rawi, page, layout);
       if (stops === "joined") return v;
       if (!b) throw new Error(`${rawi} page ${page}: no stop data (./mushaf build)`);

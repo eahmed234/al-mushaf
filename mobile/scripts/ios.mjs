@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pickDevice, run, san, screenshot, sleep, xc } from "./lib/simctl.mjs";
-import { makeHost, serve } from "./lib/packhost.mjs";
+import { foundCurrent, makeHost, packRequests, serve } from "./lib/packhost.mjs";
 import { addProbe } from "./lib/probe.mjs";
 import { applyIos } from "./lib/resources.mjs";
 
@@ -147,7 +147,7 @@ function storedOnDisk(data) {
   const files = [];
   const walk = (rel) => { if (!existsSync(join(root, rel))) return; for (const e of readdirSync(join(root, rel), { withFileTypes: true })) e.isDirectory() ? walk(`${rel}${e.name}/`) : files.push(rel + e.name); };
   walk("");
-  return { root, files: files.sort(), bytes: (n) => readFileSync(join(root, n)) };
+  return { root, files: files.filter((n) => n !== "state.next.json").sort(), bytes: (n) => readFileSync(join(root, n)) };
 }
 
 // ---- the checks ----------------------------------------------------------------------------------------------------
@@ -171,13 +171,6 @@ async function checkAB() {
   result.run.userAgent = r.userAgent; result.run.pageOrigin = r.origin;
 }
 
-/** The app found its readings current: it says so and asked the host for the packs' index and nothing else of them (the
- *  madd data is the site's, asked for apart from the packs' store). */
-const foundCurrent = (status, log) => {
-  const packs = log.filter((x) => !x.path.startsWith("/madd/v1/"));
-  return status === "Readings are up to date." && packs.length === 1 && packs[0].path.endsWith("/pack/v5/index.json");
-};
-
 async function checkC() {
   const srv = await serve(www, PORT);   // the site holds the build the app was made from
   try {
@@ -186,7 +179,7 @@ async function checkC() {
     if (!r.ok) throw new Error(r.error);
     const onDisk = storedOnDisk(data).files.length;
     check("c", foundCurrent(r.status, srv.log) && r.filesInStorage === 0 && onDisk === 0 && r.drawnPaths > 20,
-      { status: r.status, requestsToHost: srv.log.map((x) => x.path.replace("/pack/v5/", "")), filesStoredOnDevice: r.filesInStorage, filesOnDiskFromHost: onDisk, drawnPaths: r.drawnPaths, screenshot: shots[0] });
+      { status: r.status, requestsToHost: packRequests(srv.log), filesStoredOnDevice: r.filesInStorage, filesOnDiskFromHost: onDisk, drawnPaths: r.drawnPaths, screenshot: shots[0] });
     // the real site over https from the app's own origin (CORS, App Transport Security), whichever build it holds
     check("c_live_site_answers", r.liveIndexFromWebView === "HTTP 200", { status: r.liveIndexFromWebView, url: `${LIVE}/pack/v5/index.json` });
   } finally { await srv.close().catch(() => {}); }
@@ -227,10 +220,10 @@ async function checkD() {
     const stateOk = state.schema === 5 && Array.isArray(state.ruwat) && state.ruwat.length === 20 && state.index?.bundles?.[host.bundleKey]?.file === nb.file && state.index?.options?.warsh?.file === nc.file && Array.isArray(state.drop) && state.drop.length === 0 && !!state.seed;
     const back = r.readBackThroughPlugin;
     const backOk = back[nb.file]?.sha256 === nb.sha256 && back[nc.file]?.sha256 === nc.sha256 && back[nb.file]?.bytes === nb.bytes && back[nc.file]?.bytes === nc.bytes;
-    const reqs = srv.log.map((x) => x.path.replace("/pack/v5/", ""));
+    const reqs = packRequests(srv.log);
     check("d1_sync_to_storage", /^updated: 2 files downloaded /.test(r.status) && JSON.stringify(disk.files) === JSON.stringify(want) && JSON.stringify([...r.files].sort()) === JSON.stringify(want) && Object.values(bytesOk).every((x) => x.sha256Ok && x.bytes === x.expected) && stateOk && backOk && diff.length === 2
       && !foundCurrent(r.status, srv.log),   // (the broken input of c and d3: a site whose packs are not the app's)
-      { status: r.status, hostDiffersFromSeedIn: diff, requestsToHost: reqs, filesInAppStorageFromPlugin: r.files, filesOnDiskFromHost: disk.files, folder: "Library/NoCloud/packs/v5/ in the app's data container", storedBytesVsIndex: bytesOk, stateJson: { schema: state.schema, ruwat: state.ruwat?.length, drop: state.drop, hasSeedId: !!state.seed }, readBackThroughPluginBase64: back, onlyTheTwoChangedFilesAndIndexRequested: reqs.length === 3 && reqs.includes("index.json") && reqs.includes(nb.file) && reqs.includes(nc.file), appTransportSecurity: ats ?? "cleartext http://localhost needed no exception", screenshot: shots[0] });
+      { status: r.status, hostDiffersFromSeedIn: diff, requestsToHost: reqs, filesInAppStorageFromPlugin: r.files, filesOnDiskFromHost: disk.files, folder: "Library/NoCloud/packs/v5/ in the app's data container", storedBytesVsIndex: bytesOk, stateJson: { schema: state.schema, ruwat: state.ruwat?.length, drop: state.drop, hasSeedId: !!state.seed }, readBackThroughPluginBase64: back, onlyTheTwoChangedFilesAndTheIndexesRequested: JSON.stringify([...reqs].sort()) === JSON.stringify(["index.json", "indopak13/index.json", nb.file, nc.file].sort()), appTransportSecurity: ats ?? "cleartext http://localhost needed no exception", screenshot: shots[0] });
 
     // d2: the host is down, relaunch (data kept): the changed bundle must be read back from storage
     await srv.close();
@@ -250,7 +243,7 @@ async function checkD() {
     const p3 = await phase("d3");
     noteResult("d3", p3.r);
     if (!p3.r.ok) throw new Error(p3.r.error);
-    check("d3_reopen_online_current", foundCurrent(p3.r.status, srv.log), { status: p3.r.status, requestsToHost: srv.log.map((x) => x.path.replace("/pack/v5/", "")) });
+    check("d3_reopen_online_current", foundCurrent(p3.r.status, srv.log), { status: p3.r.status, requestsToHost: packRequests(srv.log) });
 
     // d4: the broken input: the host serves the changed bundle with one byte flipped (right length, sha256 not the index's)
     await srv.close();

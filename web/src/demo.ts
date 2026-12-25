@@ -7,7 +7,7 @@
 import { INDOPAK, MADINA, Shaper } from "./shape.ts";
 import { indopakView, ownHamzah, respell, respellPhrase } from "./indopak.ts";
 import { signsBefore, withPauseSigns, type PauseTable } from "./pausesigns.ts";
-import { carryHash, EDITION_STORE, findPage, layoutNotice, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, PAUSES_NOTICE, readSettings, SCRIPT_NOTICE, STOPS_NOTICE, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Script } from "./edition.ts";
+import { carryHash, EDITION_STORE, findPage, layoutNotice, leadsAway, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, PAUSES_NOTICE, readSettings, SCRIPT_NOTICE, startLink, STOPS_NOTICE, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Script } from "./edition.ts";
 import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina } from "./justify.ts";
 import { layoutSpaced, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
@@ -17,7 +17,7 @@ import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 import { catalogueLabeller, FEATURE_CAT, FEATURE_LABELS } from "./labels.ts";
 import { changedSlots, defaultView, farshFeature, farshText, indices, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
-import { packSource, webSource } from "./source.ts";
+import { packSource } from "./source.ts";
 import { during, fetchBytes, fetchJson, LoadError, startupMessage } from "./load.ts";
 import { versionLine } from "./version.ts";
 import { ayahPage, foldArabic, foldLatin, matchSurahs, type AyahIndex } from "./nav.ts";
@@ -47,7 +47,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const rawiSel = $<HTMLSelectElement>("rawi"), pageIn = $<HTMLInputElement>("page");
 const prev = $<HTMLButtonElement>("prev"), next = $<HTMLButtonElement>("next"), pageInfo = $("pageinfo");
 const marks = $<HTMLInputElement>("marks"), painter = $<HTMLSelectElement>("painter");
-const rukuBox = $<HTMLInputElement>("ruku"), maddBox = $<HTMLInputElement>("madd");
+const rukuBox = $<HTMLInputElement>("ruku");
 const fitSel = $<HTMLSelectElement>("fit"), hlBox = $<HTMLInputElement>("highlight"), copyBtn = $<HTMLButtonElement>("copy");
 const stats = $("stats"), main = $("pages"), notices = $("notices"), panel = $("panel"), panelBody = $("panel-body");
 const card = $("card"), scrim = $("scrim"), errorBox = $("error");
@@ -127,7 +127,7 @@ function loadPauses(): Promise<PauseTable> {
 const siteJson = (base: string) => fetchJson<Site>(`${base}/site.json`, { what: "the site's list of sūrahs and ruwāt (site.json)" });
 /** A layout's files: its site.json and its packs, under its base. */
 async function loadLayout(l: Layout) {
-  const [site, source] = await Promise.all([siteJson(l.base), webSource(l.base)]);
+  const [site, source] = await Promise.all([siteJson(l.base), packSource(l.base)]);
   if (source.index.layout !== l.id) throw new Error(`${l.base}: the packs are of ${source.index.layout}, not ${l.id}`);
   return { site, source };
 }
@@ -136,11 +136,11 @@ const [madina, opened, ip, ipPauses] = await Promise.all([
   loadMadina(),
   // the root's site.json lists the layouts; the one asked (by the link, else the setting), else the default
   siteJson("").then(async (root) => {
-    const layouts = offeredLayouts(root);
-    const got = await openLayout(linkLayout(location.hash, location.search) ?? settings.layout, layouts, async (l) =>
+    const layouts = offeredLayouts(root), hash = location.hash;
+    const got = await openLayout(linkLayout(hash, location.search) ?? settings.layout, layouts, async (l) =>
       // the default: the site's own packs (the web demo) or the app's store (app.ts); src/source.ts
       l.base ? loadLayout(l) : { site: root, source: await packSource() });
-    return { ...got, layouts, root };
+    return { ...got, layouts, root, hash };
   }),
   // (with the script saved as IndoPak the first page waits for its font; without the font it is drawn in Madinah)
   settings.script === "indopak" ? loadIndopak().catch((e) => { console.error(e); return null; }) : null,
@@ -278,7 +278,7 @@ let readOver: { rawi: string; page: number; slots: ReadonlySet<string> } | null 
 type StopNote = { rawi: string; page: number; slot: string; kind: "loading" | "failed" | "unbuilt" | "stale" | "blocked" | "refused"; keys?: string[] };
 let stopNote: StopNote | null = null;
 const stopData = new StopData();
-/** The madd data (src/madd_data.ts): fetched with the page when the madd signs are on; `maddRuwat` the ruwāt its index
+/** The madd data (src/madd_data.ts): fetched with the page; `maddRuwat` the ruwāt its index
  *  lists (null until the index is in, or while it cannot be had). */
 const maddData = new MaddData();
 let maddRuwat: Set<string> | null = null;
@@ -361,17 +361,17 @@ async function applyHash(hash: string) {
   cmpRawi = s.cmp && s.cmp !== rawi && pagesOf.has(s.cmp) ? s.cmp : null;
   if (!cmpRawi) showCmp = false;
   rukuBox.checked = s.ruku ?? false;
-  maddBox.checked = s.madd ?? true;   // (a link without the field: on)
   stateHash = hash;
 }
-await applyHash(location.hash);
+const away = (hash: string) => leadsAway(hash, location.search, layout, layouts);
+if (!await startLink(() => location.hash, opened.hash, away, applyHash)) { location.reload(); await new Promise(() => {}); }
 
 /** The layout is changing and the next load is on its way: nothing more is written. */
 let leaving = false;
 function saveState(page: number) {
   if (leaving) return;
   const rawi = rawiSel.value;
-  const h = withLayout(encodeHash({ rawi, page, choice: choices[rawi] ?? {}, highlight: hlBox.checked, marks: marks.checked, fit: fitSel.value as "justified" | "digitalkhatt" | "natural", cmp: cmpRawi ?? undefined, ruku: rukuBox.checked, madd: maddBox.checked }, wujuhOf(rawi)), layout.id);
+  const h = withLayout(encodeHash({ rawi, page, choice: choices[rawi] ?? {}, highlight: hlBox.checked, marks: marks.checked, fit: fitSel.value as "justified" | "digitalkhatt" | "natural", cmp: cmpRawi ?? undefined, ruku: rukuBox.checked }, wujuhOf(rawi)), layout.id);
   // F12: a deliberate jump is a history entry (Back returns); a page turn or a toggle replaces the current one
   const push = pushNext, next = new URL(h, location.href).hash, moved = next !== stateHash;
   pushNext = false;
@@ -467,15 +467,14 @@ async function setRawi(id: string) {
 }
 rawiSel.addEventListener("change", () => { const id = rawiSel.value; rawiSel.value = current[0]?.rawi ?? id; void setRawi(id); });
 pageIn.addEventListener("change", () => jump(+pageIn.value));
-for (const el of [marks, painter, fitSel, hlBox, rukuBox, maddBox]) el.addEventListener("change", () => draw());
+for (const el of [marks, painter, fitSel, hlBox, rukuBox]) el.addEventListener("change", () => draw());
 // F13: a select or the page field keeps the focus after a change and would swallow the arrow keys
 for (const el of [rawiSel, fitSel, painter, pageIn]) el.addEventListener("change", () => el.blur());
 // Back and Forward (the entries the jumps pushed), and a hash set from outside (the scripts, a link)
 async function onNavigate() {
   if (leaving || location.hash === stateHash) return;
   // a link or a history entry of the other layout: the document is loaded again on it
-  const asks = linkLayout(location.hash, location.search);
-  if (asks && asks !== layout.id && layouts.some((l) => l.id === asks)) { location.reload(); return; }
+  if (away(location.hash)) { location.reload(); return; }
   turner.cancel();
   endStop();
   await applyHash(location.hash);
@@ -1056,7 +1055,7 @@ async function read(rawi: string, page: number): Promise<Reading> {
   const pack = await loadPack(rawi, page);
   const cat = catalogues.get(rawi) ?? await loadCat(rawi);
   const st0 = settled(rawi, cat);
-  if (!pack) { const view = await loadView(rawi, page); return { rawi, page, pack: null, view, madd: maddShown(view, null, maddBox.checked), base: null, settled: st0, refusal: null, showing: "default", dropped: [], pageChoice: {}, keys: [] }; }
+  if (!pack) { const view = await loadView(rawi, page); return { rawi, page, pack: null, view, madd: maddShown(view, null), base: null, settled: st0, refusal: null, showing: "default", dropped: [], pageChoice: {}, keys: [] }; }
   // the settled choice, tied keys following their parent, is what the page reads; `dropped` speaks of the user's keys
   const pc = pageChoice(pack, wholeChoice(cat, st0.choice));
   const r: Reading = { rawi, page, pack, view: null as never, madd: null as never, base: defaultOf(pack), settled: st0, refusal: null, showing: "choice", dropped: pageChoice(pack, choices[rawi] ?? {}).dropped, pageChoice: pc.choice, keys: pageKeys(pack, cat) };
@@ -1071,7 +1070,7 @@ async function read(rawi: string, page: number): Promise<Reading> {
     r.showing = "default";
   }
   // the madd signs are fetched with the page, so that it is drawn once, with them or without (src/madd_reader.ts)
-  r.madd = await readMadd(maddData, pack, r.view, maddBox.checked);
+  r.madd = await readMadd(maddData, pack, r.view);
   return r;
 }
 
@@ -1174,7 +1173,7 @@ async function draw() {
       await Promise.all(ruw.map((r) => catalogues.get(r) ?? loadCat(r)));   // (for the marks' names)
       spread = { rs, secs: null, pitch: 0 };
     }
-    if (!ahead && maddBox.checked) await knowMaddRuwat();   // (cached by the reads: which ruwāt have signs, for the notices)
+    if (!ahead) await knowMaddRuwat();   // (cached by the reads: which ruwāt have signs, for the notices)
     if (seq !== drawSeq) return;
     if (leftOut.size) saveState(page);   // (the link and the store hold the choice as it was admitted)
     clearTimeout(wait);
@@ -1197,7 +1196,6 @@ async function draw() {
     renderNotices(own, rs);
     renderPanel(own);
     renderKey();
-    syncMaddRow();
     // (a sheet opened over the card keeps the screen: the card does not come back over it)
     if (!selected) closeCard();
     else if (!(narrow() && openSheetName)) openCard(selected);
@@ -1237,7 +1235,7 @@ function keyFor(page: number): string {
   return drawingKey({
     rawi, page, cmp, showCmp: !!cmp && phone() && showCmp, choice: [choices[rawi] ?? {}, cmp ? choices[cmp] ?? {} : undefined],
     stops: stopSet(settings), atStop: [atStop[rawi], cmp ? atStop[cmp] : undefined],
-    marks: marks.checked, madd: maddBox.checked, ruku: rukuBox.checked, highlight: hlBox.checked, fit: fitSel.value,
+    marks: marks.checked, ruku: rukuBox.checked, highlight: hlBox.checked, fit: fitSel.value,
     painter: painter.value, theme, pitch: pitchHere(n),
     size: [Math.round(W), Math.round(H), zoom?.mode ?? "", zoom?.mode === "scale" ? zoom.f : 0, phone()],
   });
@@ -1830,7 +1828,7 @@ function renderKey() {
   empty.textContent = marks.checked ? "Nothing on this page is marked." : "Marks are off (View, Marks).";
 }
 
-// --- the madd signs: the setting's row, and the data's index --------------------------------------------------------
+// --- the madd signs: the data's index --------------------------------------------------------
 
 /** The ruwāt the madd data lists, once its index is in; never rejects (a rāwī stays unknown while the index cannot be had). */
 async function knowMaddRuwat(): Promise<void> {
@@ -1839,16 +1837,6 @@ async function knowMaddRuwat(): Promise<void> {
     const i = await maddData.index();
     maddRuwat = new Set(Object.keys(i.bundles).map((k) => k.split("/")[0]));
   } catch { /* the page is drawn without signs, and says so where the rāwī is known to have them */ }
-}
-const MADD_SUB = "The length of each madd; for Warsh also a square under a heavy lām or a light rāʾ";
-/** The setting is off the table (disabled, with the reason) when no reading on screen has madd data. */
-function syncMaddRow() {
-  const here = [rawiSel.value, ...(cmpRawi ? [cmpRawi] : [])];
-  const none = maddRuwat !== null && !here.some((r) => maddRuwat!.has(r));
-  maddBox.disabled = none;
-  $("madd-row").classList.toggle("off", none);
-  $("madd-sub").textContent = none ? `No such signs for ${here.length > 1 ? "these readings" : "this reading"} yet` : MADD_SUB;
-  if (maddRuwat === null) void knowMaddRuwat().then(() => { if (maddRuwat) syncMaddRow(); });
 }
 
 // --- notices ----------------------------------------------------------------------------------------------

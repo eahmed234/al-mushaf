@@ -121,10 +121,15 @@ test("the app reads its own copy first, offline too, and the site's where its co
     assert.equal(await tul(new MaddData(live, site({ "warsh/p001-008": old }).get)), 9, "its copy stale: the site's");
     assert.equal(await tul(new MaddData(live, down)), 9, "no copy: the site's");
     assert.ok((await new MaddData(live, down).index()).bundles["warsh/p001-008"]);
-    // broken inputs: a stale copy is never drawn, and another layout never reads the default one's
+    // broken input: a stale copy is never drawn
     assert.equal(await tul(new MaddData(down, site({ "warsh/p001-008": old }).get)), "failed");
-    useMaddBase("/indopak13");
-    assert.equal(await tul(new MaddData(live, site({ "warsh/p001-008": mine }).get)), 9);
+    // each layout's copy is under its own folder: another never reads the default one's
+    const real = globalThis.fetch, asked: string[] = [];
+    globalThis.fetch = (async (u: string) => { asked.push(u); return new Response("", { status: 404 }); }) as typeof fetch;
+    try {
+      for (const b of ["", "/indopak13"]) { useMaddBase(b); await tul(new MaddData(down)); }
+    } finally { globalThis.fetch = real; }
+    assert.deepEqual(asked, ["/madd/v1/index.json", "/indopak13/madd/v1/index.json"]);
   } finally { useMaddBase(""); useMaddSeed(false); }
   assert.equal(await tul(new MaddData(live, site({ "warsh/p001-008": mine }).get)), 9, "the site itself has no copy apart");
 });

@@ -85,6 +85,23 @@ export function linkLayout(hash: string, search: string): string | null {
   if (l !== undefined) return l || MADINAH15.id;
   return /(?:^#|&)p=\d/.test(hash) || new URLSearchParams(search).has("page") ? MADINAH15.id : null;
 }
+/** Whether a link is of another layout that is offered here: the document is then loaded again on it. */
+export const leadsAway = (hash: string, search: string, layout: Layout, offered: readonly Layout[]): boolean => {
+  const asks = linkLayout(hash, search);
+  return asks !== null && asks !== layout.id && offered.some((l) => l.id === asks);
+};
+/** The link the reader starts on, applied. Nothing listens for a changed link until the start is over, so one that comes
+ *  while the files load or while it is being applied is looked for here. `opened` is the link the layout was chosen by.
+ *  False: the link that came is of another layout, and the document has to be loaded again; never for `opened` itself,
+ *  whose layout was tried and could not be had (`openLayout`), or it would load again for ever. */
+export async function startLink(now: () => string, opened: string, away: (hash: string) => boolean, apply: (hash: string) => Promise<void>): Promise<boolean> {
+  for (;;) {
+    const hash = now();
+    if (hash !== opened && away(hash)) return false;
+    await apply(hash);
+    if (now() === hash) return true;
+  }
+}
 /** The hash of a reading on `layout`: it says so, but for the default. */
 export const withLayout = (hash: string, layout: string): string => (layout === MADINAH15.id ? hash : `${hash}&l=${layout}`);
 

@@ -52,12 +52,17 @@ export function juzProblems(juz: readonly unknown[], first: number, last: number
   return out;
 }
 
-/** The app's site.json: the app ships the default layout alone, so `layouts` lists only that one. Fails where the
- *  site.json is not the default layout's or does not list it. */
-export function appSite<T extends { layout?: string; layouts?: SiteLayout[] }>(site: T): T {
-  const own = (site.layouts ?? []).filter((l) => l.id === site.layout);
-  if (site.layout !== LAYOUTS[0] || own.length !== 1) throw new Error(`site.json is of the layout ${site.layout} and lists ${(site.layouts ?? []).map((l) => l.id).join(", ") || "none"}: the app ships ${LAYOUTS[0]}`);
-  return { ...site, layouts: own };
+/** What is wrong with the site.json files the app is built of (`sites`: by layout id, null where there is none): the app ships
+ *  every layout, so each has its own file, which names it, lists them all and has no page view (the app has no page/). */
+export function appSiteProblems(sites: Readonly<Record<string, { layout?: string; layouts?: Partial<SiteLayout>[]; views?: { ruwat?: object } } | null>>): string[] {
+  return LAYOUTS.flatMap((id) => {
+    const s = sites[id], where = `${baseOf(id).slice(1) || "."}/site.json`;
+    if (!s) return [`${where} is missing: the app ships ${LAYOUTS.join(" and ")}`];
+    const listed = (s.layouts ?? []).map((l) => `${l.id}@${l.base}`).join(", "), all = LAYOUTS.map((l) => `${l}@${baseOf(l)}`).join(", ");
+    const views = Object.keys(s.views?.ruwat ?? {});
+    return [...(s.layout === id ? [] : [`${where} is of the layout ${s.layout}, not ${id}`]), ...(listed === all ? [] : [`${where} lists ${listed || "no layout"}, not ${all}`]),
+      ...(views.length ? [`${where} lists page views without a pack for ${views.join(", ")}: the app does not ship page/`] : [])];
+  });
 }
 
 /** What Pages serves, with status 404, for a path the site does not have. Without a top-level 404.html it answers 200

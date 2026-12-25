@@ -132,5 +132,8 @@ test("a response with no body stream cannot hang the loader: it ends as a timeou
 });
 
 test("app.ts shows the sync's line on a rejection too", () => {
-  assert.match(readFileSync(here("src/app.ts"), "utf8"), /\.then\(done, \(error\) => done\(\{ error \}\)\)/);
+  // updateEach never rejects (store.test.ts); app.ts must sync through it and say what it answers
+  const app = readFileSync(here("src/app.ts"), "utf8");
+  assert.match(app, /const r = await updateEach\([\s\S]*?\n    \}\);\n    box\.say\(syncLine\(r\), syncAsks\(r\)\);/);
+  assert.equal(app.match(/store\.update\(/g)?.length, 1, "no sync beside it");
 });

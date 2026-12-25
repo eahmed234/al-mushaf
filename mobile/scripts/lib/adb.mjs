@@ -37,11 +37,13 @@ export function run(cmd, args, { cwd, env, onLine } = {}) {
   });
 }
 
-/** Boot the AVD headless if no emulator is attached; wait until the system has stopped restarting.
- *  `-feature -GLDirectMem`: on this machine's emulator (37.3.10, Android 17 image) surfaceflinger aborts in
- *  RegionSampling ("!hasReadColorBufferDma") a few seconds after boot and restarts the whole framework every ~25 s,
- *  so no app can be launched; with GLDirectMem off it does not. (adb screencap still aborts surfaceflinger: the
- *  screenshots here come from the web view through devtools instead.) */
+/** Boot the AVD headless if no emulator is attached; wait until the system has stopped restarting. `-feature
+ *  -GLDirectMem`: on this machine's emulator (37.3.10, Android 17 image) surfaceflinger aborts in RegionSampling
+ *  ("!hasReadColorBufferDma") a few seconds after boot and restarts the whole framework every ~25 s, so no app can be
+ *  launched; with GLDirectMem off it does not. The same abort can still come once in a while when the app is stopped
+ *  and Android saves its picture for the recent apps (TaskSnapshotPersister, in the log of 2026-12-24): then "Can't
+ *  find service: …" ends the checks after it. That is no fault of the app; run those checks again (`--only`). (adb
+ *  screencap still aborts surfaceflinger: the screenshots here come from the web view through devtools instead.) */
 export async function ensureEmulator(avd = "almushaf", log = console.log) {
   let started = false;
   if (!devices().length) {

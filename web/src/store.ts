@@ -5,6 +5,7 @@
  *
  * What is stored, by name relative to the index's folder (the names the index lists):
  *   state.json                       `{index, ruwat, drop}`: the index the kept ruwāt were last fully synced against
+ *   state.next.json                  its copy while it is being written (`NEXT`)
  *   madinah15/{rawi}/{bundle}.{hash16}.json, options/{rawi}.{hash16}.json    the files themselves
  * A rāwī is available only when it is in `state.ruwat`, which is written last, after every file of the index the
  * sync was against is stored and checked. Until then the old state (and the old files, which stay until then) keep
@@ -100,17 +101,18 @@ const b64 = (b: Uint8Array) => {
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 /** The Capacitor shell's storage: the Filesystem plugin, directory LIBRARY_NO_CLOUD (kept on the device, not backed
- *  up to iCloud), under `packs/v{schema}/`.
+ *  up to iCloud), under `packs/v{schema}/`; another layout's than the default under `packs/{layout}/v{schema}/`, which no
+ *  listing of the default's folder reaches.
  *  Run on the Android emulator (base64 write and read back, `list`, `delete`, missing files; LIBRARY_NO_CLOUD is the
  *  app's files/ folder there). Not yet run on iOS. */
 export class CapacitorStorage implements FileStorage {
   private readonly dir: string;
   private readonly fs: CapFilesystem;
   private readonly directory: string;
-  constructor(fs: CapFilesystem, schema = PACK_SCHEMA, directory = "LIBRARY_NO_CLOUD") {
+  constructor(fs: CapFilesystem, schema = PACK_SCHEMA, directory = "LIBRARY_NO_CLOUD", base = "") {
     this.fs = fs;
     this.directory = directory;
-    this.dir = `packs/v${schema}/`;
+    this.dir = `packs${base}/v${schema}/`;
   }
   async get(name: string) {
     try {
@@ -141,10 +143,11 @@ export class CapacitorStorage implements FileStorage {
   }
 }
 
-/** The storage this page should use: the shell's Filesystem if there, else IndexedDB. */
-export const defaultStorage = (): FileStorage => {
+/** The storage this page should use for the layout under `base` ("" for the default; src/edition.ts): the shell's Filesystem if
+ *  there, else IndexedDB. Each layout has its own, as each has its own index and state. */
+export const defaultStorage = (base = ""): FileStorage => {
   const fs = capacitorFilesystem();
-  return fs ? new CapacitorStorage(fs) : new IndexedDbStorage();
+  return fs ? new CapacitorStorage(fs, PACK_SCHEMA, "LIBRARY_NO_CLOUD", base) : new IndexedDbStorage(`al-mushaf-packs${base.replace("/", "-")}`);
 };
 
 // --- the store ------------------------------------------------------------------------------------------
@@ -152,6 +155,9 @@ export const defaultStorage = (): FileStorage => {
 /** What the store keeps as `state.json`. `drop`: files of an earlier state to delete at the next `open` (a sync made
  *  while a page still reads them leaves them in place). */
 export interface State { schema: number; index: PackIndex; ruwat: string[]; drop: string[]; seed?: string }
+/** The state is written to `NEXT` first, then over `STATE`, and `NEXT` is deleted: a file being written is cut short until it
+ *  is done, and the app may be closed or the page loaded again meanwhile. One of the two is whole at every moment. */
+const STATE = "state.json", NEXT = "state.next.json";
 
 /** The one status line for a finished (or failed) update. The offline line must start with the words the mobile checks
  *  look for (mobile/scripts/ios.mjs, android.mjs). A sync that throws is "Update failed", never "Checking…" for good. */
@@ -167,6 +173,26 @@ export function syncLine(r: SyncOutcome | { error: unknown }): string {
 /** Whether that line asks something of the reader (reopen the app, update it) or tells of a failure: only then is it shown
  *  over the page (packnote.ts). Up to date and offline are how the app always is: the View sheet's line is enough. */
 export const syncAsks = (r: SyncOutcome | { error: unknown }): boolean => "error" in r || (r.status !== "current" && r.status !== "offline");
+
+/** What is said of the layouts' syncs together: the one that asks most of the reader (a failure, then an app too old, then an
+ *  update to reopen for), and "up to date" only where every one of them is. */
+export function weightiest(got: readonly (SyncOutcome | { error: unknown })[]): SyncOutcome | { error: unknown } {
+  const weight = (r: SyncOutcome | { error: unknown }) => ("error" in r ? 5 : { current: 0, offline: 1, ok: 2, retired: 3, failed: 4 }[r.status]);
+  return got.reduce((a, b) => (weight(b) > weight(a) ? b : a));
+}
+
+/** The layouts brought to the site's one after another, and what is said of them together. It never rejects: a sync that
+ *  throws is an outcome like the others, and the layouts after it still get theirs. Offline, the rest are not tried: they
+ *  would wait for the same site. */
+export async function updateEach(bases: readonly string[], update: (base: string) => Promise<SyncOutcome>): Promise<SyncOutcome | { error: unknown }> {
+  const got: (SyncOutcome | { error: unknown })[] = [];
+  for (const base of bases) {
+    const r = await update(base).catch((error: unknown) => ({ error }));
+    got.push(r);
+    if ("status" in r && r.status === "offline") break;
+  }
+  return weightiest(got);
+}
 
 export type SyncOutcome =
   | { status: "ok"; message: string }                  // everything is in; the stored index is the new one
@@ -244,14 +270,18 @@ export class PackStore {
     // the seed is the same seed whatever build stamped its index: only a change of files is another seed
     this.seedId = this.seed ? await sha256Hex(enc.encode(JSON.stringify({ ...this.seed.index, build: undefined }))) : undefined;
     let raw: Uint8Array | null;
-    try { raw = await this.storage.get("state.json"); }
+    try { raw = await this.storage.get(STATE); }
     catch (e) { throw new StorageError(`the browser would not open this device's storage for the readings (${(e as Error)?.message ?? e}); it may be blocked, for instance in a private window`); }
     if (!raw) return;
-    try {
-      const s = JSON.parse(dec.decode(raw)) as State;
-      if (s.schema !== this.schema || !s.index || !Array.isArray(s.ruwat)) throw new Error("not this schema's state");
-      this.state = { ...s, drop: s.drop ?? [] };
-    } catch (e) { this.stateProblem = `the stored state is unreadable (${(e as Error).message}); the stored packs are not used`; return; }
+    try { this.state = this.read(raw); }
+    catch (e) {
+      // cut short: the whole one beside it; and if that is gone by now, the write it was kept for has just ended
+      for (const name of [NEXT, STATE]) {
+        const other = await this.storage.get(name).catch(() => null);
+        try { if (other) { this.state = this.read(other); break; } } catch { /* the next one */ }
+      }
+      if (!this.state) { this.stateProblem = `the stored state is unreadable (${(e as Error).message}); the stored packs are not used`; return; }
+    }
     if (this.seed && this.state.seed !== this.seedId) {   // the app was updated to another seed: its copy is the start again
       this.state = null;
       for (const n of await this.storage.list()) await this.storage.delete(n);
@@ -260,8 +290,21 @@ export class PackStore {
     if (this.state.drop.length) {
       for (const n of this.state.drop) await this.storage.delete(n);
       this.state = { ...this.state, drop: [] };
-      await this.storage.put("state.json", enc.encode(JSON.stringify(this.state)));
+      await this.keep(this.state);
     }
+  }
+  /** A stored state's bytes as a state; throws if they are not one. */
+  private read(raw: Uint8Array): State {
+    const s = JSON.parse(dec.decode(raw)) as State;
+    if (s.schema !== this.schema || !s.index || !Array.isArray(s.ruwat)) throw new Error("not this schema's state");
+    return { ...s, drop: s.drop ?? [] };
+  }
+  /** Writes the state so that it can be read at every moment of the writing (see `NEXT`). */
+  private async keep(state: State): Promise<void> {
+    const bytes = enc.encode(JSON.stringify(state));
+    await this.storage.put(NEXT, bytes);
+    await this.storage.put(STATE, bytes);
+    await this.storage.delete(NEXT).catch(() => {});   // left there it does no harm: it is only read where STATE cannot be
   }
 
   /** What reads now: the state of the last finished sync, else the seed's index with all its ruwāt, else nothing. */
@@ -363,11 +406,11 @@ export class PackStore {
         if (e instanceof Stale) { last = e.message; continue; }   // the site was deployed since the index: start again from it
         return { status: "failed", message: `could not store the packs: ${(e as Error).message}` };
       }
-      const keep = new Set([...files.keys(), "state.json"]);
+      const keep = new Set([...files.keys(), STATE, NEXT]);
       const dropNow = (await this.storage.list()).filter((n) => !keep.has(n));
       const next: State = { schema: this.schema, index, ruwat: [...wanted].sort(), drop: opts.keepOld ? dropNow : [], seed: this.seedId };
       try {
-        await this.storage.put("state.json", enc.encode(JSON.stringify(next)));   // the switch
+        await this.keep(next);   // the switch
         this.state = next;
         if (!opts.keepOld) for (const n of dropNow) await this.storage.delete(n);
       } catch (e) { return { status: "failed", message: `could not store the packs: ${(e as Error).message}` }; }

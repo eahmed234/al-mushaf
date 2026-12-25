@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { carryHash, compareSlots, findPage, layoutNotice, linkLayout, linkSlot, MADINAH15, offeredLayouts, openLayout, placeIn, readSettings, textWidth, withLayout, wordSlots, type Layout } from "../src/edition.ts";
+import { carryHash, compareSlots, findPage, layoutNotice, leadsAway, linkLayout, linkSlot, MADINAH15, offeredLayouts, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type Layout } from "../src/edition.ts";
 import { decodeHash, encodeHash } from "../src/options.ts";
 import { textWidthOf } from "../src/justify.ts";
 import { webSource } from "../src/source.ts";
@@ -66,6 +66,25 @@ test("a link without a layout that names a page is the Madinah print's; a 13-lin
   const l = withLayout(h, "indopak13");
   assert.equal(linkLayout(l, ""), "indopak13");
   assert.deepEqual([decodeHash(l, () => undefined).page, decodeHash(l, () => undefined).marks], [19, false], "the rest of the link reads as before");
+});
+
+test("a link that comes while the reader starts is taken whole: applied, or the document loaded again on its layout", async () => {
+  const p3 = "#r=warsh&p=3", p848 = "#r=warsh&p=848&l=indopak13";
+  /** A start on `layout`, opened by `opened`; the address is `at` when the files are in, and `then` while a link is applied. */
+  const start = async (opened: string, layout: Layout, at: string, then?: string) => {
+    let hash = at;
+    const applied: string[] = [];
+    const ready = await startLink(() => hash, opened, (h) => leadsAway(h, "", layout, both), async (h) => { applied.push(h); await null; if (then) { hash = then; then = undefined; } });
+    return { ready, applied };
+  };
+  assert.deepEqual(await start(p3, MADINAH15, p3), { ready: true, applied: [p3] }, "nothing came");
+  assert.deepEqual(await start("", MADINAH15, p848), { ready: false, applied: [] }, "the 13-line link came while the files loaded: never its rāwī on a 15-line page");
+  assert.deepEqual(await start("", MADINAH15, "", p848), { ready: false, applied: [""] }, "it came while the first was applied");
+  assert.deepEqual(await start(p848, second, p848, p3), { ready: false, applied: [p848] }, "and a 15-line link on the 13 lines");
+  assert.deepEqual(await start("", MADINAH15, "", p3), { ready: true, applied: ["", p3] }, "a link of the same layout is applied, not left in the address only");
+  // the layout of the link it opened on could not be had: it stays on the other, and does not load again for ever
+  assert.deepEqual(await start(p848, MADINAH15, p848), { ready: true, applied: [p848] });
+  assert.equal(leadsAway(p848, "", MADINAH15, [MADINAH15]), false, "a layout that is not offered here is no reason to load again");
 });
 
 test("a change of layout leaves the word and the layout in the address, never the page", () => {

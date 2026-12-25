@@ -105,7 +105,7 @@ test("Warsh p3: each badal letter gets the maddah its length says, and every ran
 test("the ṣilah of the plural mīm and the ibdāl before a sākin are ṭūl, and so is every lāzim", { skip: !ok && "no madd data" }, async () => {
   const d = new MaddData(servedMadd("warsh", [1, 3, 50, 214]).get);
   const at = async (page: number, slot: string, choice: Record<string, string> = {}, side?: (s: MaddSide) => MaddSide) => {
-    const r = await readerPage(d, "warsh", page, true, choice);
+    const r = await readerPage(d, "warsh", page, choice);
     const got = await d.side(loadPack("warsh", page)) as { side: MaddSide };
     const w = words(side ? maddView(r.view, side(got.side)).view : r.madd.view).find((x) => (x as { slot: string }).slot === slot) as { text: string; maddB?: [number, number][] };
     return (w.maddB ?? []).map(([a, b]) => Array.from(w.text).slice(a, b).join("")).sort();
@@ -210,7 +210,7 @@ const squares = (v: PageView) => words(v).flatMap((w) => (["thick", "thin"] as c
 
 test("the squares' letters: a lām for taghlīẓ, a rāʾ for tarqīq, by the reading chosen, and moved with the maddahs", { skip: !ok && "no madd data" }, async () => {
   const d = new MaddData(servedMadd("warsh", [4, 31, 37, 59]).get);
-  const at = async (page: number, choice: Record<string, string> = {}) => readerPage(d, "warsh", page, true, choice);
+  const at = async (page: number, choice: Record<string, string> = {}) => readerPage(d, "warsh", page, choice);
   const p4 = squares((await at(4)).madd.view);
   assert.ok(p4.some((s) => s.f === "thick") && p4.some((s) => s.f === "thin"));
   for (const s of p4) assert.equal(s.letter, s.f === "thick" ? "ل" : "ر", s.slot);

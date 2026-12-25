@@ -41,14 +41,14 @@ export interface MaddBundle {
 }
 
 /** Where the madd data comes from: the site the packs come from, same origin by default (`useMaddOrigin` for the app, which
- *  carries the default layout's too: `useMaddSeed`). */
+ *  carries its own copy too: `useMaddSeed`). */
 let origin = "", base = "", seeded = false;
 export const useMaddOrigin = (o: string) => { origin = o.replace(/\/+$/, ""); };
 /** The folder of the layout read (src/edition.ts), "" for the default: its madd data is under it. */
 export const useMaddBase = (b: string) => { base = b; };
 
-/** The app has the default layout's madd data beside its packs (vite.config.ts `appBuild`): read there first, and from the site
- *  for a page it has no use for (a pack the app took newer from the site, another layout). */
+/** The app has each layout's madd data beside its packs (vite.config.ts `appBuild`): read there first, and from the site for a
+ *  page its copy is not of (a pack the app took newer from the site). */
 export const useMaddSeed = (on = true) => { seeded = on; };
 
 export type FetchJson = (path: string) => Promise<unknown>;
@@ -59,7 +59,7 @@ const fetchJson: FetchJson = async (path) => {
 };
 
 const fetchSeed: FetchJson = async (path) => {
-  const r = await fetch(`/${path}`);
+  const r = await fetch(`${base}/${path}`);
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
 };
@@ -85,7 +85,7 @@ export class MaddData {
   private readonly seed: MaddData | null;
   /** `seed`: a copy to read first (`useMaddSeed`; null for the copy itself). */
   constructor(get: FetchJson = fetchJson, seed: FetchJson | null = fetchSeed) { this.get = get; this.seed = seed && new MaddData(seed, null); }
-  private get own(): MaddData | null { return seeded && base === "" ? this.seed : null; }
+  private get own(): MaddData | null { return seeded ? this.seed : null; }
 
   /** The index: the app's own where it has one, else the site's. */
   async index(): Promise<MaddIndex> {

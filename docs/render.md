@@ -108,7 +108,7 @@ npm run dev                         # predev runs scripts/assets.mjs; http://127
 | `npm run assets` | refreshes `web/public/` from `build/` and `sources/` |
 | `npm run build` | `prebuild` (assets), `tsc --noEmit`, `vite build` → `web/dist/` |
 | `npm run bundle` | `vite build` alone, from the assets as they are: CI's, which has published and checked them |
-| `npm run build:app` | `prebuild:app` (assets), `tsc --noEmit`, `vite build --mode app` → `web/dist-app/` (about 200 MB with the seed; [The app entry](#the-app-entry)); never deployed |
+| `npm run build:app` | `prebuild:app` (assets), `tsc --noEmit`, `vite build --mode app` → `web/dist-app/` (about 450 MB with the seed; [The app entry](#the-app-entry)); never deployed |
 | `npm run build:app:site` | the same, with the data taken from the live site (`scripts/assets_from_site.mjs`; `--dir` takes a built site in a folder), for a machine with no `build/` or `sources/` |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | `node scripts/test.ts` (`WEB_NO_CACHE=1`: every page again; `-- --part 2/4`: one of four parts, which together are all of it); reads `build/page/` (with `shapes.json`), `build/pack/`, `web/public/pack/v5/` and `sources/`, so run `./mushaf build`, `render.shapes` and `npm run assets` first |
@@ -454,9 +454,9 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | --- | --- |
 | `demo.ts` | the reader: loads font, `site.json` and the pack index (from a pack source), reads packs or views; the page, its bars, page turns, options panel, key, word card, page colour, URL hash, resume ([§7](#the-readers-shell)) |
 | `web.ts`, `startup.ts` | the site's entry (`index.html`) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with the cause and a Retry (`startupErrorHtml`), never a blank page. `index.html` has a `<noscript>` line |
-| `app.ts` | the app's entry: opens the pack store over the bundled seed, names it as the pack source, starts the background sync and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
+| `app.ts` | the app's entry: opens the pack store of the page layout asked for over its bundled seed (`usePackSource`), starts the background sync of every layout and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
 | `store.ts` | the pack store: `PackStore` (the sync of [packs.md](packs.md) for one schema over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests) |
-| `source.ts` | `PackSource`: where the reader gets the index and the pack files (`webSource`: the site's own `pack/v5/`; the app names its own with `usePackSource`) |
+| `source.ts` | `PackSource`: where the reader gets the index and the pack files (`webSource`: the site's own `pack/v5/`; the app names its own with `usePackSource`, by the layout's folder) |
 | `load.ts` | `fetchJson` / `fetchBytes`: a limit on the response beginning and a limit on silence in the body (a slow body that keeps moving is never cut off; a response with no body stream has a total limit of six times that), a retry for a stall or a lost connection, and a `LoadError` that says missing (404), web page where data was asked for (a 200 with the app's HTML), HTTP status, timeout, network or bad file; `during` names a start-up step; `startupMessage` is the cause as a sentence |
 | `edition.ts` | the three settings, page layout, script and pause signs ([§7](#the-readers-shell)): their stored values, the layouts a site.json offers, the layout a link names, and finding a word on another layout's pages |
 | `version.ts` | `versionLine`: the pack schema, commit and day of the published index's `build`, shown at the end of the View sheet |
@@ -899,42 +899,47 @@ these screens. The build for the shell is the same `index.html` and `demo.ts`, e
 
 ```
 cd web && npm run build:app    # → web/dist-app/: index.html, assets/ (renderer, harfbuzz wasm), hb-madina.otf and its
-                               #   licence, site.json, ayat/, shawahid/, pack/v5/ (the seed), madd/v1/; no page/
+                               #   licence, site.json, ayat/, shawahid/, pack/v5/ (the seed), madd/v1/; no page/; and
+                               #   indopak13/ with its own site.json, ayat/, pack/v5/, madd/v1/
 ```
 
 `vite build --mode app` (`vite.config.ts`) swaps the script of `index.html` for `/src/app.ts`, writes to `dist-app/`
-with no public folder, and copies in the files above from `web/public/`. It fails if `site.json` lists a page view
-without a pack (`page/` is not shipped).
+with no public folder, and copies in the files above from `web/public/`. It fails (`appSiteProblems`) if a layout's
+`site.json` is missing, does not list them all, or lists a page view without a pack (`page/` is not shipped).
 
-**The signs' data.** `madd/v1/` of the 15-line pages is in the build too (19 MB), so the madd signs and the squares are there
+**The signs' data.** Each layout's `madd/v1/` is in the build too (40 MB), so the madd signs and the squares are there
 offline from the first start. `MaddData` reads that copy first (`useMaddSeed`) and the site's where the copy is not of the
-page read (a pack page a sync has changed) or is missing, and for the 13-line pages.
+page read (a pack page a sync has changed) or is missing.
 
 **Reading.** The seed is the build's own `pack/v5/`, read same-origin. `PackStore` (`store.ts`) is the app's pack
 source. Its current index starts as the seed's; a file is read from the store if the store holds it, else from the seed.
-The seed is never copied into storage.
+The seed is never copied into storage. Each page layout has a store of its own, over its own seed, opened when the layout is first
+asked for: the second's is the same under `indopak13/`, in the app, on the site and in the device's storage.
 
-**Syncing**, in the background at launch (`PackStore.update`, `keepOld`; reading never waits on it):
+**Syncing**, in the background at launch (`PackStore.update`, `keepOld`; reading never waits on it), of the layout read and then of
+the other, so that a corrected reading reaches both:
 
 1. The live index is fetched (`no-cache`).
 2. If it differs from the current one, every file that is neither in the seed (by name: names carry the hash) nor
    already stored and correct is downloaded, each checked against sha256 and length (a wrong file is retried and never
    stored; a cut-off download resumes without refetching).
-3. Only when all of them are in is `state.json` written (the switch, for the whole index, all twenty ruwāt together) and
-   the files no longer listed removed. The page keeps reading the files it started with, so the removal waits for the
-   next launch and what changed applies then. A state made over an older seed is dropped when an app update ships
-   another.
+3. Only when all of them are in is `state.json` written (the switch, for the whole index, all twenty ruwāt together; a
+   copy, `state.next.json`, stands beside it while it is written, so that the app may be closed at any moment) and the
+   files no longer listed removed. The page keeps reading the files it started with, so the removal waits for the next
+   launch and what changed applies then. A state made over an older seed is dropped when an app update ships another.
 
-One plain status line (`#pack-status`, the foot of the View sheet) says: up to date, updated (reopen the app), offline
-using the built-in copy, this version of the app is too old (the index answers 404: schema retired), or the failure. What
-asks something of the reader (`syncAsks`: updated, too old, a failure) is also a note over the page (`#pack-note`,
-`packnote.ts`), with a ✕ that puts it away until the next launch. Up to date and offline are never over the page.
+One plain status line for both (`#pack-status`, the foot of the View sheet; of two outcomes the one that asks more of
+the reader, `weightiest`; a sync that throws counts as a failure and does not stop the other layout's, `updateEach`)
+says: up to date, updated (reopen the app), offline using the built-in copy, this version of the app is too old (the
+index answers 404: schema retired), or the failure. What asks something of the reader (`syncAsks`: updated, too old, a
+failure) is also a note over the page (`#pack-note`, `packnote.ts`), with a ✕ that puts it away until the next launch.
+Up to date and offline are never over the page.
 
 **Storage:** `IndexedDbStorage` in a browser; in the shell, the Filesystem plugin found at
-`window.Capacitor.Plugins.Filesystem` (`CapacitorStorage`, directory `LIBRARY_NO_CLOUD`, `packs/v5/…`, base64). It has
-run on the Android emulator, the iOS simulator and one Android phone ([mobile/README.md](../mobile/README.md)). The site
-the updates come from is `https://al-mushaf.pages.dev`, or `VITE_SITE_ORIGIN` at build time, or `?site=` for a pack host
-on localhost only.
+`window.Capacitor.Plugins.Filesystem` (`CapacitorStorage`, directory `LIBRARY_NO_CLOUD`, `packs/v5/…` and
+`packs/indopak13/v5/…`, base64). It has run on the Android emulator, the iOS simulator and one Android phone
+([mobile/README.md](../mobile/README.md)). The site the updates come from is `https://al-mushaf.pages.dev`, or
+`VITE_SITE_ORIGIN` at build time, or `?site=` for a pack host on localhost only.
 
 **Trying it** with no shell: `npm run build:app`, serve `dist-app/` with any static server and open it with
 `#r=warsh&p=3`; to try an update, serve another build's `web/public/` on another port and open the app with
@@ -958,12 +963,13 @@ web font); the marks' colours on the page are `style.ts`'s.
 - **Page, Script, Pause signs and Stops** (View; `edition.ts`), four settings apart from each other, kept in `al-mushaf:edition:v1`
   `{layout, script, pauses, stops, light}`.
   - **Page**: 15 lines (the Madinah print, `madinah15`, the default) or 13 lines (the Indo-Pak print, `indopak13`,
-    pages 2-848). `site.json` lists the layouts and the folder of each; the rows are not shown where it lists one (the
-    app build). Changing it loads the document again, on the page that holds the first word of the page shown before
+    pages 2-848). `site.json` lists the layouts and the folder of each; the row is not shown where it lists one.
+    Changing it loads the document again, on the page that holds the first word of the page shown before
     (`at=sūrah:āyah:word` in the hash, gone once that page is open). The saved place keeps its layout and that word, so
     a page number is never read under the other layout. A link names a layout with `l=`; one that gives a page and no
-    `l=` is of the 15-line print. Where the layout asked for is not offered or its files do not load, the default opens
-    with one line that says so.
+    `l=` is of the 15-line print. One that comes while the reader is still starting is taken whole as well
+    (`startLink`). Where the layout asked for is not offered or its files do not load, the default opens with one line
+    that says so.
   - **Script**: Madinah (default) or IndoPak (`indopak.ts`, its own font, fetched only when chosen or saved as chosen).
     It changes in place. It is how the words are drawn, on the page and in the panel and card: the options, stops and
     madd signs work on the engine's text, and the screen reader's text layer is that text. Without the font the script
@@ -1101,7 +1107,7 @@ web font); the marks' colours on the page are `style.ts`'s.
 | --- | --- | --- |
 | Rāwī (picker), Go to, the page field, Next / Previous (the bar) | which page (arrow keys, swipes and edge taps too); jumps are history entries | `r=`, `p=` |
 | Options (panel on a wide screen, sheet below 961 px) | the reading choice | `c=key.wajh,…`, what the reader set and nothing else; a farsh wajh is written as its index |
-| Key | the page's marks: a colour and its label per coloured letter, word bar or farsh word; with the madd signs on the page, the three lengths drawn from the same outlines as the page's, each named by the catalogue's length name, and the two squares where the page has one | |
+| Key | the page's marks: a colour and its label per coloured letter, word bar or farsh word; where the page has madd signs, the three lengths drawn from the same outlines as the page's, each named by the catalogue's length name, and the two squares where the page has one | |
 | Page colour (View) | Paper, Night, Black and white or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
 | Page (View) | 15 lines or 13 lines; the reader stays at the same words | `l=indopak13`; none for 15 lines |
 | Script (View) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
@@ -1110,7 +1116,6 @@ web font); the marks' colours on the page are `style.ts`'s.
 | Page size (the bar; View on a phone; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px | not in the hash: `al-mushaf:reader:v1` `zoom` |
 | Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (the bar) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
-| Madd, lām and rāʾ signs (View) | the length of each madd by its sign and the squares under the lām and the rāʾ ([Madd signs](#madd-signs-and-the-squares)), for a rāwī whose madd data the index lists (all twenty; the data decides, no name in the code); on by default | `madd=0` when off; a link without it means on |
 | Highlight what my choices change (View) | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
 | Rukūʿ marks (View) | a small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The numbers are drawn at `digitScale` 1.3 and the stack fitted at `frameScale` 1.9 (`SLICE_STYLE.ruku`), so the ع and the āyāt count keep their size and place | `ruku=1` |
 | Lines: Justified (View; the setting is shown only with `?dev`) | `fitMadina` at `DEFAULT_TEXT_WIDTH` with `DEFAULT_JUSTIFY` | default, not written |
@@ -1121,11 +1126,11 @@ web font); the marks' colours on the page are `style.ts`'s.
 | a word (click; on a phone a tap on a marked word or a long press) | the word card (below) | not stored |
 | Stop here (word card) | below | not stored |
 
-Example: `#r=warsh&p=19&c=badal.tul,madd_arid.ishba,farsh:10:50:2.1&hl=1` (`&madd=0` for the madd signs off).
+Example: `#r=warsh&p=19&c=badal.tul,madd_arid.ishba,farsh:10:50:2.1&hl=1`. A field the reader does not know is passed
+over: `madd=0` in links from before 2026-12-24 turned the madd signs off, which are now always drawn.
 
-**Madd signs, when there is no data.** Where the rāwī has none the box is disabled and says so. Where the data is
-`unbuilt` for the page, or the setting is off, the page is drawn as it was (the text's own maddahs, the madd bars), the
-same draw list. Where it `failed` or was made for another build of the page (`stale`) a notice says so and the page is
+**Madd signs, when there is no data.** They have no setting. Where the data is `unbuilt` for the rāwī or the page, the page is
+drawn as it was (the text's own maddahs, the madd bars), the same draw list. Where it `failed` or was made for another build of the page (`stale`) a notice says so and the page is
 drawn without signs. The data is fetched with the page, so a page is drawn once. The highlight and the card read the
 view the options resolved to, not the drawn one.
 
@@ -1135,7 +1140,7 @@ and the verse that gives each (the pages where none does; each madd rule with it
 choice; then the stop. The rules are the word's own and those its marks stand for (`cardRules`): a rule that joins two
 words is kept on one of them, and the other's card names it "with the next word" or "with the word before". The text is
 the reading's, not the drawn page's (no sign added, no maddah taken off). A word that had a madd bar stays a marked word
-on a phone with the signs on.
+on a phone.
 
 **Stop here**, beside the word's place at the top of the card (the verses under it can be longer than a phone's card), redraws
 the word in its stop form and the next word as a fresh start, the word framed by a dashed box. A stop of the setting has no box; its

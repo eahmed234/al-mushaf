@@ -250,7 +250,7 @@ form, way to start and rule on a stopped word has a name.
 The page shows the length a madd is read with by its sign (decisions.md, "Marks, not bars" and "Madd lengths are three":
 qaṣr none, tawassuṭ the ordinary maddah, ṭūl a second sign). The view says which rule a word has and its wajh; the letter
 the sign sits on is not in the pack, so it is a separate file beside the packs, fetched the first time a reader of that
-rāwī wants the signs on a page of that bundle; the app carries the 15-line pages' own ([render.md](render.md#the-app-entry)). Not part of the sync and not part of the pack schema: a client that does not
+rāwī wants the signs on a page of that bundle; the app carries its own copy ([render.md](render.md#the-app-entry)). Not part of the sync and not part of the pack schema: a client that does not
 know it reads the packs as before.
 
 ```
@@ -331,8 +331,8 @@ KFGQPC's pages for the Madinah print alone (they are that print's pages), and th
 
 The IndoPak script's font, which either layout can be read in, is `indopak.otf` at the root, with `indopak.otf.LICENSE.txt` (the licence is the one its own name table holds),
 requested as `indopak.otf?v={hash}` (`__FONT_IP_V__`). The service worker caches it and the second layout's files when
-they are used; none of them is in the shell. The app ships the first layout only (its `site.json` lists only that one),
-with both fonts.
+they are used; none of them is in the shell. The app ships both layouts, under the same folders, with both fonts; it keeps a
+store for each ("What the app stores" once per layout, the second's under `packs/indopak13/v5/`) and syncs both.
 
 ## The shawāhid file
 

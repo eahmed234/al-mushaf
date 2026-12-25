@@ -23,7 +23,8 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
   (`web/src/madd_shapes.ts`): the ordinary maddah, a little narrower and climbing, with an upright on it, so its base
   slants where that of the small high yāʾ of two hamzahs (U+06E7, 2:235:10, p. 38) is level, and the two are not taken
   for each other. The signs are drawn in the reader for all twenty ruwāt (the maintainer, 2026-12-23; until then for Warsh
-  alone), on by default, with a view setting that turns them off (the text's own maddahs and the madd bars again). No sign
+  alone), and no setting turns them off (the maintainer, 2026-12-24: no other mark had a switch of its own; until then one
+  did, for these and the squares together). No sign
   touches other ink on any page of any of them, in either page layout (docs/render.md, "Madd signs and the squares").
   **Every maddah has a length behind it** (2026-12-23): the ṣilah of Warsh's plural mīm before a hamzah is ṭūl, as his
   munfaṣil (budur 20), Qālūn's as the length chosen for his (the same page), and so is the second hamzah made a madd letter before a sākin, in one word (wafi 84, budur 20)
@@ -694,7 +695,7 @@ Places:
 - **Squares for the lām and the rāʾ** (the maintainer, 2026-12-23): a lām read with taghlīẓ has a full square under
   it, a rāʾ read with tarqīq an empty one. The other reading of each (the lām's tarqīq, the rāʾ's tafkhīm) is not
   signed, nor is a rāʾ with a kasrah, which all read thin (wafi 164). Drawn with the madd signs, from the same data,
-  under the letter, in the text's own ink, and turned off by the same setting as the madd signs. The sign follows the
+  under the letter, in the text's own ink, and always drawn, as those are. The sign follows the
   reading chosen (2:233:36 with tarqīq has none, wafi 172; 2:200:10 with tarqīq has one, wafi 164). Drawing only: the
   text, the record and the packs are unchanged. A word stopped on shows none yet, as with the madd signs (render.md).
 - **Signs that need no colour, and a black-and-white page** (the maintainer, 2026-12-24): what the letters cannot show has a
@@ -829,7 +830,8 @@ Places:
   pack schema stays published").
 - **The app ships with the packs of all twenty ruwāt inside, and syncs for updates** (decided 2026-12-07): the packs
   as built when the app was are the starting copy, so every rāwī reads offline from the first launch; the same sync
-  against the site's index then replaces whatever has changed since.
+  against the site's index then replaces whatever has changed since. Both page layouts are inside (the maintainer asked for
+  the 13 lines in the app, 2026-12-24), each with its own index and its own sync.
 - **An old pack schema stays published, frozen** (decided 2026-12-07, if feasible): when the schema becomes 6, the last `pack/v5/` build is kept as it is and stays served, so
   apps built for 5 keep working; they get no further corrections and are told to update. Feasible, but not built:
   `build/` is not kept and a deploy publishes only `web/public/`, so the last build of a schema needs a home (an

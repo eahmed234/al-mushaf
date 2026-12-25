@@ -3,11 +3,10 @@
  * the one place that says how a page is drawn when its rāwī has madd data, so the reader (demo.ts) and the tests take
  * the same path: the madd data of the page (`MaddData.side`, src/madd_data.ts) → `maddView` (src/madd.ts) → `layoutPage`
  * with the ṭūl sign (src/madd_shapes.ts) and the madd kinds' bars off, and the squares under the lām and the rāʾ, which come with the
- * same data and the same setting.
+ * same data. No setting turns them off (the maintainer, 2026-12-24).
  *
  * Whether a rāwī has madd data is the data's index, never a name here. Where there is none for the page (`unbuilt`), where
- * it could not be had (`failed`) or was made for another build of the page (`stale`), or where the reader turned the
- * setting off, the page is the view as it was and no layout option is added: the draw list is the one the page had before
+ * it could not be had (`failed`) or was made for another build of the page (`stale`), the page is the view as it was and no layout option is added: the draw list is the one the page had before
  * there were any signs.
  */
 import type { DrawList, PageView } from "./layout.ts";
@@ -17,9 +16,9 @@ import type { MaddData, MaddLookup } from "./madd_data.ts";
 import type { Pack } from "./pack.ts";
 import { publicLabel } from "./publish.ts";
 
-/** `on`: the signs are drawn; `off`: the reader's setting is off; `none`: no madd data for this rāwī or page (a page with
+/** `on`: the signs are drawn; `none`: no madd data for this rāwī or page (a page with
  *  no pack too); `failed` / `stale`: the data was not usable (the reader says so, the page is drawn without signs). */
-export type MaddState = "on" | "off" | "none" | "failed" | "stale";
+export type MaddState = "on" | "none" | "failed" | "stale";
 
 export interface MaddShown {
   state: MaddState;
@@ -35,10 +34,10 @@ export interface MaddShown {
   alifs?: Record<string, number>;
 }
 
-/** The page as the reader draws it, from the resolved `view` and what the madd data gave (`lookup` null: not asked, the
- *  setting being off or the page having no pack). */
-export function maddShown(view: PageView, lookup: MaddLookup | null, on: boolean): MaddShown {
-  if (!on || lookup === null) return { state: on ? "none" : "off", view, placed: [], layout: {} };
+/** The page as the reader draws it, from the resolved `view` and what the madd data gave (`lookup` null: not asked, the page
+ *  having no pack). */
+export function maddShown(view: PageView, lookup: MaddLookup | null): MaddShown {
+  if (lookup === null) return { state: "none", view, placed: [], layout: {} };
   switch (lookup.kind) {
     case "unbuilt": return { state: "none", view, placed: [], layout: {} };
     case "stale": return { state: "stale", view, placed: [], layout: {} };
@@ -50,10 +49,10 @@ export function maddShown(view: PageView, lookup: MaddLookup | null, on: boolean
   }
 }
 
-/** The reader's whole path for one page: the madd data of `pack` fetched (only where the setting is on), put in `view`. The
+/** The reader's whole path for one page: the madd data of `pack` fetched and put in `view`. The
  *  fetch is part of reading the page, so a page is drawn once, with the signs or without. Never throws. */
-export async function readMadd(data: MaddData, pack: Pack, view: PageView, on: boolean): Promise<MaddShown> {
-  return maddShown(view, on ? await data.side(pack) : null, on);
+export async function readMadd(data: MaddData, pack: Pack, view: PageView): Promise<MaddShown> {
+  return maddShown(view, await data.side(pack));
 }
 
 /** The words that carry a bar of a madd kind in `view` (what the bars made tappable on a phone, and which the signs

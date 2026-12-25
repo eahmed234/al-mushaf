@@ -7,7 +7,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { PACK_SCHEMA, type PackIndex } from "../src/pack.ts";
-import { MemoryStorage, PackStore, sha256Hex, StorageError, syncLine, type FileStorage, type Progress, type Seed } from "../src/store.ts";
+import { baseOf, LAYOUTS } from "../scripts/site_files.ts";
+import { CapacitorStorage, MemoryStorage, PackStore, sha256Hex, StorageError, syncAsks, syncLine, updateEach, weightiest, type CapFilesystem, type FileStorage, type Progress, type Seed } from "../src/store.ts";
 
 const enc = new TextEncoder(), dec = new TextDecoder();
 const ORIGIN = "https://site.test";
@@ -492,25 +493,147 @@ test("seed: a seed index that differs only in its build stamp is the same seed (
   assert.equal(st.files.size, 0);
 });
 
-test("the app build: pack/v5/index.json lists only files the build holds, with the right sha256 (when built: npm run build:app)", { skip: !existsSync(fileURLToPath(new URL("../dist-app/index.html", import.meta.url))) && "dist-app/ not built" }, async () => {
-  const out = fileURLToPath(new URL("../dist-app/", import.meta.url));
-  const names = readdirSync(out);
-  assert.ok(!names.includes("page"), "no page/ (every page is in a pack)");
-  assert.ok(names.includes("hb-madina.otf") && names.includes("site.json") && names.includes("index.html") && names.includes("pack"));
-  assert.match(readFileSync(join(out, "index.html"), "utf8"), /<script type="module"[^>]*src="\/assets\//);
-  assert.deepEqual(JSON.parse(readFileSync(join(out, "site.json"), "utf8")).views.ruwat, {});
-  const dir = join(out, `pack/v${PACK_SCHEMA}`);
-  const idx = JSON.parse(readFileSync(join(dir, "index.json"), "utf8")) as PackIndex;
-  const ruwat = PackStore.ruwatOf(idx);
-  assert.equal(ruwat.length, 20);
-  let n = 0;
-  for (const r of ruwat) for (const e of PackStore.filesOf(idx, r)) {
-    const b = readFileSync(join(dir, e.file));
-    assert.equal(b.length, e.bytes, e.file);
-    assert.equal(await sha256Hex(new Uint8Array(b)), e.sha256, e.file);
-    n++;
+test("the app build: each layout's pack/v5/index.json lists only files the build holds, with the right sha256 (when built: npm run build:app)", { skip: !existsSync(fileURLToPath(new URL("../dist-app/index.html", import.meta.url))) && "dist-app/ not built" }, async () => {
+  const root = fileURLToPath(new URL("../dist-app/", import.meta.url)), top = readdirSync(root);
+  assert.ok(top.includes("hb-madina.otf") && top.includes("index.html"));
+  assert.match(readFileSync(join(root, "index.html"), "utf8"), /<script type="module"[^>]*src="\/assets\//);
+  for (const id of LAYOUTS) {
+    const out = join(root, baseOf(id)), names = readdirSync(out);
+    assert.ok(!names.includes("page"), `${id}: no page/ (every page is in a pack)`);
+    for (const f of ["site.json", "pack", "madd", "ayat"]) assert.ok(names.includes(f), `${id}: ${f}`);
+    const site = JSON.parse(readFileSync(join(out, "site.json"), "utf8"));
+    assert.deepEqual(site.views.ruwat, {});
+    assert.deepEqual([site.layout, site.layouts.map((l: { id: string }) => l.id)], [id, [...LAYOUTS]]);
+    const dir = join(out, `pack/v${PACK_SCHEMA}`);
+    const idx = JSON.parse(readFileSync(join(dir, "index.json"), "utf8")) as PackIndex;
+    assert.equal(idx.layout, id);
+    const ruwat = PackStore.ruwatOf(idx);
+    assert.equal(ruwat.length, 20);
+    let n = 0;
+    for (const r of ruwat) for (const e of PackStore.filesOf(idx, r)) {
+      const b = readFileSync(join(dir, e.file));
+      assert.equal(b.length, e.bytes, e.file);
+      assert.equal(await sha256Hex(new Uint8Array(b)), e.sha256, e.file);
+      n++;
+    }
+    assert.equal(n, Object.keys(idx.bundles).length + Object.keys(idx.options).length);
   }
-  assert.equal(n, Object.keys(idx.bundles).length + Object.keys(idx.options).length);
+});
+
+// --- the two page layouts in the app (src/app.ts) ---------------------------------------------------------------------
+
+/** The Filesystem plugin over a map of paths, as far as `CapacitorStorage` uses it. */
+class FakeFilesystem implements CapFilesystem {
+  readonly at = new Map<string, string>();
+  async writeFile(o: { path: string; data: string }) { this.at.set(o.path, o.data); }
+  async readFile(o: { path: string }) { const data = this.at.get(o.path); if (data === undefined) throw new Error("File does not exist."); return { data }; }
+  async deleteFile(o: { path: string }) { if (!this.at.delete(o.path)) throw new Error("File does not exist."); }
+  async readdir(o: { path: string }) {
+    const dir = o.path.endsWith("/") ? o.path : `${o.path}/`, seen = new Map<string, string>();
+    for (const p of this.at.keys()) if (p.startsWith(dir)) { const [name, ...rest] = p.slice(dir.length).split("/"); seen.set(name, rest.length ? "directory" : "file"); }
+    if (!seen.size) throw new Error("Folder does not exist.");
+    return { files: [...seen].map(([name, type]) => ({ name, type })) };
+  }
+}
+
+test("each page layout has its own store: what one syncs, drops and starts again leaves the other's files", async () => {
+  const other = Object.fromEntries(Object.entries(CONTENT).map(([k, v]) => [k, v.replace("}", ',"rows":13}')]));
+  /** Both layouts synced on one device, then the default's site changed and synced again: the files each has at the end. */
+  const run = async (folder: string) => {
+    const fs = new FakeFilesystem(), site = new Site(CONTENT), site13 = new Site(other);
+    const at = (base: string) => new CapacitorStorage(fs, PACK_SCHEMA, "D", base);
+    await store(site13, at(folder) as unknown as MemoryStorage).download("a");
+    await store(site, at("") as unknown as MemoryStorage).download("a");
+    await site.redeploy({ ...CONTENT, "a/p001-008": '{"a":"new"}' });
+    const s = store(site, at("") as unknown as MemoryStorage);
+    await s.open();
+    assert.equal((await s.update()).status, "ok");
+    const again = store(site13, at(folder) as unknown as MemoryStorage);
+    await again.open();
+    const files = site13.idx!.bundles["a/p001-008"].file;
+    return { paths: [...fs.at.keys()], page: await again.json(files).catch(() => null) };
+  };
+  const apart = await run("/indopak13");
+  assert.deepEqual(apart.page, { a: 1, rows: 13 });
+  assert.ok(apart.paths.includes(`packs/v${PACK_SCHEMA}/state.json`) && apart.paths.includes(`packs/indopak13/v${PACK_SCHEMA}/state.json`), "the default's folder is the one it always was");
+  // broken input: one folder for both, and the second layout's files are gone
+  assert.equal((await run("")).page, null);
+});
+
+test("what is said of both layouts' syncs: what asks most, and up to date only where both are", () => {
+  const r = (status: "ok" | "current" | "offline" | "retired" | "failed") => ({ status, message: status }), threw = { error: new Error("x") };
+  const of = (...got: Parameters<typeof weightiest>[0][number][]) => { const w = weightiest(got); return "error" in w ? "threw" : w.status; };
+  assert.equal(of(r("current"), r("current")), "current");
+  for (const [a, b] of [["ok", "current"], ["offline", "current"], ["ok", "offline"], ["retired", "ok"], ["failed", "retired"]] as const)
+    assert.deepEqual([of(r(a), r(b)), of(r(b), r(a))], [a, a], `${a}, ${b}`);
+  assert.equal(of(r("failed"), threw), "threw");
+});
+
+/** A device whose app is closed in the middle of its `at`-th write: that file is cut short, and nothing after it happens. */
+class ClosedStorage extends MemoryStorage {
+  writes: string[] = [];
+  private readonly at: number;
+  private readonly closed: () => void;
+  constructor(files: Map<string, Uint8Array>, at: number, closed: () => void) { super(); this.at = at; this.closed = closed; for (const [k, v] of files) this.files.set(k, v); }
+  async put(name: string, bytes: Uint8Array) {
+    if (this.writes.length > this.at) return new Promise<void>(() => {});
+    this.writes.push(name);
+    if (this.writes.length <= this.at) return super.put(name, bytes);
+    await super.put(name, bytes.slice(0, name.includes("state") ? 0 : 5));
+    this.closed();
+    return new Promise<void>(() => {});
+  }
+}
+
+test("the app closed in the middle of any write: the stored state still opens, as it was or as it was to be", async () => {
+  const site = new Site(CONTENT), first = new MemoryStorage();
+  await store(site, first).download("a");
+  await site.redeploy({ ...CONTENT, "a/p001-008": '{"a":"new"}' });
+  /** An update and the next launch's tidying, closed at the write `at`; then what a new launch finds. */
+  const run = async (from: Map<string, Uint8Array>, at: number, work: (s: PackStore) => Promise<unknown>, spoil = false) => {
+    let shut!: () => void;
+    const closing = new Promise<"closed">((ok) => { shut = () => ok("closed"); });
+    const st = new ClosedStorage(from, at, shut), end = await Promise.race([work(store(site, st)).then(() => "done"), closing]);
+    const cut = end === "closed" ? st.writes.at(-1)! : null, next = new MemoryStorage();
+    for (const [k, v] of st.files) if (!(spoil && k === "state.next.json")) next.files.set(k, v);
+    const s = store(site, next);
+    await s.open();
+    return { cut, problem: s.stateProblem, ruwat: s.ruwat, files: st.files };
+  };
+  const update = async (s: PackStore) => { await s.open(); return s.update(undefined, { keepOld: true }); };
+  const updated = (await run(first.files, Infinity, update)).files;
+  for (const [from, work] of [[first.files, update], [updated, (s: PackStore) => s.open()]] as const) {
+    const cuts: string[] = [];
+    for (let at = 0; ; at++) {
+      const r = await run(from, at, work);
+      assert.deepEqual([r.problem, r.ruwat], [null, ["a"]], `closed while writing ${r.cut}`);
+      if (!r.cut) break;
+      cuts.push(r.cut);
+    }
+    assert.deepEqual(cuts.slice(-2), ["state.next.json", "state.json"], "both writes of the state were tried");
+    // broken input: without the copy beside it, a state cut short cannot be read
+    assert.match((await run(from, cuts.length - 1, work, true)).problem ?? "", /the stored state is unreadable/);
+  }
+  assert.ok(!updated.has("state.next.json"), "the copy is gone once the state is written");
+});
+
+test("a sync that throws still ends in a line for the reader, and the other layout is still brought up to date", async () => {
+  const tried: string[] = [];
+  const run = (by: Record<string, () => Promise<{ status: "ok" | "current" | "offline"; message: string }>>) => {
+    tried.length = 0;
+    return updateEach(Object.keys(by), (base) => { tried.push(base); return by[base](); });
+  };
+  const says = (status: "ok" | "current" | "offline") => async () => ({ status, message: status });
+  const boom = async () => { throw new Error("the device would not open its storage"); };
+  for (const by of [{ "": boom, "/b": says("current") }, { "": says("current"), "/b": boom }]) {
+    const r = await run(by);
+    assert.ok("error" in r, "the failure is what is said, whichever layout it was");
+    assert.match(syncLine(r), /the device would not open its storage/);
+    assert.equal(syncAsks(r), true, "it is shown over the page, not in the View sheet only");
+    assert.deepEqual(tried, ["", "/b"]);
+  }
+  const off = await run({ "": says("offline"), "/b": says("ok") });
+  assert.deepEqual(["status" in off && off.status, tried], ["offline", [""]], "offline: the second would wait for the same site");
 });
 
 // --- the index is read with limits on silence, like the files (audit 2026-12-18) ------------------------------------

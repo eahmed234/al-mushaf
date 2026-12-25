@@ -13,7 +13,6 @@ export interface Drawing {
   stops: string;
   atStop: readonly (Readonly<Record<string, string>> | undefined)[];
   marks: boolean;
-  madd: boolean;
   ruku: boolean;
   highlight: boolean;
   fit: string;

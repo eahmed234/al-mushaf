@@ -21,7 +21,8 @@ export async function webSource(base = ""): Promise<PackSource> {
   };
 }
 
-let chosen: Promise<PackSource> | null = null;
-/** The app's entry (app.ts) names its source before it loads the demo; without that the demo reads the site's. */
-export const usePackSource = (s: PackSource) => { chosen = Promise.resolve(s); };
-export const packSource = () => (chosen ??= webSource());
+let opener: (base: string) => Promise<PackSource> = webSource;
+/** The app's entry (app.ts) says how a layout's packs are opened before it loads the demo; without that they are the site's. */
+export const usePackSource = (open: (base: string) => Promise<PackSource>) => { opener = open; };
+/** The packs of the layout under `base` ("" for the default). */
+export const packSource = (base = "") => opener(base);

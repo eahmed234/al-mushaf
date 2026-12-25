@@ -1,7 +1,7 @@
 # al-Mushaf mobile shell (Capacitor)
 
 The iOS and Android apps are a [Capacitor](https://capacitorjs.com) shell around the web build `web/dist-app/`
-(`npm run build:app` in `web/`: the renderer plus `pack/v5/` of all twenty ruwāt as the seed, and the madd signs' data) that syncs changed pack
+(`npm run build:app` in `web/`: the renderer plus `pack/v5/` of all twenty ruwāt in both page layouts as the seed, and the madd signs' data) that syncs changed pack
 files from the site into device storage ([docs/render.md](../docs/render.md#the-app-entry),
 [docs/packs.md](../docs/packs.md)). The app has no design of its own and does not use Ionic. `appId`
 `dev.almushaf.app` (in `capacitor.config.json`) is a placeholder: the real id is the maintainer's to choose, and it
@@ -50,7 +50,7 @@ The same five on both:
 
 - a: offline start on the seed (on iOS, `a_bars_safe_area` also measures the phone's bars and the app's note, put up for
   it, against the safe area, must catch the spacing taken out, and fails if an offline start shows the note by itself);
-- b: pages and their timings;
+- b: pages and their timings (on Android then `a13_lines_offline`: a 13-line page with its signs, still offline);
 - c: online, "Readings are up to date." (on iOS the site is a local host with the packs the app was built with, and
   `c_live_site_answers` asks the live site for its index only; on Android it is the live site, so the app must be built
   with the packs that are deployed);
@@ -82,12 +82,14 @@ Run: the Android emulator (AVD `almushaf`, Android 17, API 37, google_apis x86_6
 Mac). All checks passed there. On one Android phone (Android 14, arm64, a small black-and-white screen; over Wi-Fi, `adb
 pair`) the debug build of 2026-12-24 was installed by hand, opened and read, every sheet looked at (upright; on its side
 the page and its bars only), and the Back check run (it clears nothing). An update over it (`adb install -r`, same day)
-kept the reader's place and settings, and All stops drew and left out its stops there. a to e were not run on it: they
-turn airplane mode on, uninstall the app and clear its data, which is why `android.mjs` takes an emulator only. Not run:
-an iOS device, a release build, signing, store packaging.
+kept the reader's place and settings, and All stops drew and left out its stops there. The 13-line pages were opened
+there too, in both scripts, with the stops, the rukūʿ marks, Compare, the word card and the black-and-white page. a to e
+were not run on it: they turn airplane mode on, uninstall the app and clear its data, which is why `android.mjs` takes
+an emulator only. Not run: an iOS device, a release build, signing, store packaging.
 
-Rough Android emulator numbers: debug APK 42 MB (web build about 220 MB unpacked), first page about 5.5 s from process
-start, a page turn about 0.2 s. A page turn in the iOS simulator is about the same.
+Rough Android emulator numbers: debug APK 84 MB (web build about 460 MB unpacked, half of it for each page layout),
+first page about 5 s from process start; a jump to another rāwī's page, its file read from the app, 0.2 to 0.8 s
+(2026-12-24, median 0.6 s). A page turn in the iOS simulator took about 0.2 s when it was last measured.
 
 Findings to keep in mind:
 

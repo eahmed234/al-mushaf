@@ -22,8 +22,6 @@ export interface UrlState {
   cmp?: string;
   /** The rukūʿ marks (an edition mark set; not a reading choice). */
   ruku?: boolean;
-  /** The madd signs (src/madd_reader.ts; default on): `madd=0` turns them off. A link without the field means on. */
-  madd?: boolean;
 }
 
 /** The order a link counts a key's wujūh in (the pack's `link`, else the wujūh as offered, the default first). */
@@ -35,7 +33,8 @@ export function linkWujuh(k: SlimKey): string[] {
  * `#r=warsh&p=19&c=badal.tul,madd_arid.ishba,farsh:10:50:2.1&hl=1`: a choice entry is `key.wajh` (split at the
  * last dot); a farsh wajh, a word text, is written as its index in the key's wujūh (`wujuhOf`: `linkWujuh`'s order,
  * which stays when another wajh becomes the default) to keep links short and plain. Defaults are left out (marks on,
- * madd signs on, justified, no highlight, no comparison).
+ * justified, no highlight, no comparison). A field it does not know is passed over: `madd=0`, of links from before
+ * 2026-12-24, turned the madd signs off, which are now always drawn.
  */
 export function encodeHash(s: UrlState, wujuhOf: (key: string) => readonly string[] | undefined): string {
   const parts: string[] = [];
@@ -53,7 +52,6 @@ export function encodeHash(s: UrlState, wujuhOf: (key: string) => readonly strin
   if (s.cmp === "hafs") parts.push("side=1");
   else if (s.cmp) parts.push(`cmp=${s.cmp}`);
   if (s.ruku) parts.push("ruku=1");
-  if (s.madd === false) parts.push("madd=0");
   return "#" + parts.join("&");
 }
 
@@ -71,7 +69,6 @@ export function decodeHash(hash: string, wujuhOf: (key: string) => readonly stri
     else if (k === "side") { if (v === "1") out.cmp = "hafs"; }
     else if (k === "cmp") { if (/^[a-z_]+$/u.test(v)) out.cmp = v; }
     else if (k === "ruku") out.ruku = v === "1";
-    else if (k === "madd") out.madd = v !== "0";
     else if (k === "c") {
       for (const e of v.split(",")) {
         const dot = e.lastIndexOf(".");

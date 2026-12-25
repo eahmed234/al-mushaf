@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { appSite, assetHeaders, baseOf, buildStamp, juzProblems, LAYOUTS, notFoundPage, siteLayout, STAMP_INPUTS } from "../scripts/site_files.ts";
+import { appSiteProblems, assetHeaders, baseOf, buildStamp, juzProblems, LAYOUTS, notFoundPage, siteLayout, STAMP_INPUTS } from "../scripts/site_files.ts";
 import { cacheHeaders } from "../scripts/pack_contract.ts";
 import { publishedIndex } from "../scripts/node.ts";
 
@@ -63,12 +63,16 @@ test("the juzʾ per page: from the layout's first page to its last, 1 to 30, non
   assert.notDeepEqual(juzProblems(hole, 2, 31), [], "a hole");
 });
 
-test("the app's site.json lists the first layout alone", () => {
+test("the app is built of a site.json for each layout, which names it, lists them all and has no page view", () => {
   const layouts = LAYOUTS.map((id) => ({ id, base: baseOf(id), first: 1, last: 2, rows: 3 }));
-  assert.deepEqual(appSite({ layout: LAYOUTS[0], layouts }).layouts, [layouts[0]]);
-  assert.throws(() => appSite({ layout: LAYOUTS[1], layouts }), /the app ships madinah15/);
-  assert.throws(() => appSite({ layout: LAYOUTS[0], layouts: [layouts[1]] }), /the app ships madinah15/);
-  assert.throws(() => appSite({}), /the app ships madinah15/);
+  const [a, b] = LAYOUTS, whole = () => Object.fromEntries(LAYOUTS.map((id) => [id, { layout: id as string, layouts, views: { ruwat: {} } }]));
+  assert.deepEqual(appSiteProblems(whole()), []);
+  const wrong = (change: (s: Record<string, any>) => void) => { const s: Record<string, any> = whole(); change(s); return appSiteProblems(s).join("; "); };
+  assert.match(wrong((s) => { s[b] = null; }), /indopak13\/site\.json is missing/);
+  assert.match(wrong((s) => { s[b].layout = a; }), /is of the layout madinah15, not indopak13/);
+  assert.match(wrong((s) => { s[a].layouts = [layouts[0]]; }), /\.\/site\.json lists madinah15@, not/);   // the app as it was, with no 13 lines
+  assert.match(wrong((s) => { delete s[a].layouts; }), /lists no layout/);
+  assert.match(wrong((s) => { s[b].views.ruwat = { warsh: [3] }; }), /page views without a pack for warsh/);
 });
 
 test("the build stamp: the commit, the day, and a flag for uncommitted inputs", () => {
