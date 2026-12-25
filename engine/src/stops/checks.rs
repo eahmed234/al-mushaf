@@ -354,7 +354,7 @@ pub fn contradictions(b: &Bundle, mut base: impl FnMut(u32) -> Res<Rc<Base>>) ->
                     said.iter().for_each(|r| add(Against::Pronounced, r));
                 }
                 for r in own_rules(it) {
-                    if r.cat == "muttasil" && parts.iter().any(|p| p.ends_with("_madd") || p.ends_with("_qasr")) {
+                    if r.cat == "muttasil" && parts.iter().any(|p| ["_madd", "_tawassut", "_qasr"].iter().any(|l| p.ends_with(l))) {
                         add(Against::Length, r);
                     }
                     if parts.contains(&"tahqiq") && of_hamzah(&r) && r.wajh.starts_with("ibdal") {
@@ -483,6 +483,7 @@ mod tests {
         };
         assert_eq!(found("ibdal", "با", vec![rule("hamzatayn", "tahqiq")]), [Against::Pronounced]);
         assert_eq!(found("ibdal_madd", "با", vec![rule("muttasil", "ishba")]), [Against::Length]);
+        assert_eq!(found("ibdal_tawassut", "با", vec![rule("muttasil", "ishba")]), [Against::Length]);
         assert_eq!(found("naql+tahqiq", "بء", vec![rule("ibdal_sakin", "ibdal")]), [Against::Tahqiq]);
         assert_eq!(found("ibdal", "با", vec![rule("muttasil", "ishba"), rule("badal", "qasr")]), []);
         assert_eq!(found("tahqiq", "بء", vec![rule("hamzatayn", "tahqiq")]), []);

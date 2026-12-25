@@ -601,6 +601,10 @@ form:ibdal_madd:
   shatibiyyah:
   - {verses: [239]}
   - {verses: [242], readers: [hisham]}
+form:ibdal_tawassut:
+  shatibiyyah:
+  - {verses: [176, 239], note: "239 gives the ibdal, 176 the lengths before the stop's sukun, from which the tawassut is taken (wafi 115, muradi 94)"}
+  - {verses: [242], readers: [hisham]}
 form:ibdal_qasr:
   shatibiyyah:
   - {verses: [239]}

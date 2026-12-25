@@ -265,9 +265,9 @@ rulings:
   ruling: "Ishmam or rawm (the reader's choice) in a final vowelled hamzah made sakin for the stop and eased by any kind of easing, except where it is made a madd letter: no ishmam or rawm then (rawm in the damm and kasr, ishmam in the damm only; runs to wafi 125)."
   places: ["3:38:15", "3:40:17", "14:43:9"]
   engine_checked:
-  - "khalaf_an_hamzah 3:38:15 --stop → ٱلدُّعَآ; choice waqf: [ibdal_madd, ibdal_qasr, tashil_rawm_madd, tashil_rawm_qasr] (no rawm on the ibdal)"
-  - "khalaf_an_hamzah 3:40:17, 14:43:9 --stop → same four"
-  - "hisham 3:38:15, 3:40:17 --stop → same four"
+  - "khalaf_an_hamzah, hisham 3:38:15 stopped on → ٱلدُّعَآ (ibdal_madd) | ٱلدُّعَآ (ibdal_tawassut) | ٱلدُّعَا (ibdal_qasr) | ٱلدُّعَآـِ۬ (tashil_rawm_madd) | ٱلدُّعَاـِ۬ (tashil_rawm_qasr)"
+  - "khalaf_an_hamzah, hisham 3:40:17 stopped on → يَشَآ (ibdal_madd) | يَشَآ (ibdal_tawassut) | يَشَا (ibdal_qasr) | يَشَآـُ۬ (tashil_rawm_madd) | يَشَاـُ۬ (tashil_rawm_qasr)"
+  - "khalaf_an_hamzah 14:43:9 stopped on → هَوَآ (ibdal_madd) | هَوَآ (ibdal_tawassut) | هَوَا (ibdal_qasr) | هَوَآـُ۬ (tashil_rawm_madd) | هَوَاـُ۬ (tashil_rawm_qasr)"
 - page: 124
   n: 1
   state: "holds"
@@ -311,16 +311,16 @@ rulings:
   - "khalaf_an_hamzah 19:9:14 --stop → شَيَا (naql) by default; choice waqf: [naql, idgham]"
 - page: 126
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   stop: true
   ruling: "A final vowelled hamzah after a vowel or an alif: besides the ibdal, some eased it between-between with rawm; only where rawm is allowed (marfu', majrur); a mansub one takes the ibdal only. So for Hamzah and Hisham two wujuh: the ibdal, and tas-hil with rawm (verse on wafi 125, explained on 126-127)."
   places: ["3:38:15", "3:40:17", "14:43:9", "85:13:3", "52:24:6"]
   engine_checked:
-  - "khalaf_an_hamzah 3:38:15 (majrur), 3:40:17 (marfu'), 14:43:9 --stop → [ibdal_madd, ibdal_qasr, tashil_rawm_madd, tashil_rawm_qasr]"
-  - "hisham 3:38:15, 3:40:17 --stop → the same four"
+  - "khalaf_an_hamzah, hisham 3:38:15 stopped on → ٱلدُّعَآ (ibdal_madd) | ٱلدُّعَآ (ibdal_tawassut) | ٱلدُّعَا (ibdal_qasr) | ٱلدُّعَآـِ۬ (tashil_rawm_madd) | ٱلدُّعَاـِ۬ (tashil_rawm_qasr)"
+  - "khalaf_an_hamzah, hisham 3:40:17 stopped on → يَشَآ (ibdal_madd) | يَشَآ (ibdal_tawassut) | يَشَا (ibdal_qasr) | يَشَآـُ۬ (tashil_rawm_madd) | يَشَاـُ۬ (tashil_rawm_qasr)"
+  - "khalaf_an_hamzah 14:43:9 stopped on → هَوَآ (ibdal_madd) | هَوَآ (ibdal_tawassut) | هَوَا (ibdal_qasr) | هَوَآـُ۬ (tashil_rawm_madd) | هَوَاـُ۬ (tashil_rawm_qasr)"
 - page: 127
   n: 1
   state: "not_testable"

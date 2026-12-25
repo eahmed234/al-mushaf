@@ -421,6 +421,10 @@ Places:
      65 the equal ones; muradi 225 both). The relation row is kept, not enforced.
   8. Between two sūrahs for Ḥamzah (waṣl without basmalah: wafi 45-46; budur 14): the pages stay unjoined by default;
      the join is a choice the reader can turn on ("Between two sūrahs, as an option", below).
+  A fifth way after an alif (the maintainer, 2026-12-25): the ibdāl of a final hamzah after an alif is offered with
+  tawassuṭ too (`ibdal_tawassut`), between its madd and its qaṣr, for the three ruwāt; the madd stays the first (wafi
+  114-115, 117; muradi 94, 221; budur 65, 91). It is written as the madd is, so its name alone says the length. Left as
+  they were, for want of a ruling: the rasm's letter with tawassuṭ (budur 91-92, 209; muradi 222-224), and Abū Jaʿfar.
   Not ruled, the pages settle them: a hamzah after the word's own first root letter has no taḥqīq (muradi 74, 144;
   wafi 122-123; the table); the counting stays al-Murādī's regular way with the mixed product an option (muradi
   225-226).

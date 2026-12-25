@@ -459,8 +459,8 @@ rulings:
   ruling: "Hishām agrees with Ḥamzah in some kinds (p110); page 117 says which: whatever the poem gives Ḥamzah for a final hamzah, Hishām reads the same; he does not change a medial one."
   places: ["3:40:17", "3:5:11", "23:101:10", "56:35:3"]
   engine_checked:
-  - "hisham 3:40:17 stopped on → يَشَآ (ibdal_madd) | يَشَا (ibdal_qasr) | يَشَآـُ۬ (tashil_rawm_madd) | يَشَاـُ۬ (tashil_rawm_qasr)"
-  - "hisham 3:5:11 stopped on → ٱلسَّمَآ (ibdal_madd) | ٱلسَّمَا (ibdal_qasr) | ٱلسَّمَآـِ۬ (tashil_rawm_madd) | ٱلسَّمَاـِ۬ (tashil_rawm_qasr)"
+  - "hisham 3:40:17 stopped on → يَشَآ (ibdal_madd) | يَشَآ (ibdal_tawassut) | يَشَا (ibdal_qasr) | يَشَآـُ۬ (tashil_rawm_madd) | يَشَاـُ۬ (tashil_rawm_qasr)"
+  - "hisham 3:5:11 stopped on → ٱلسَّمَآ (ibdal_madd) | ٱلسَّمَآ (ibdal_tawassut) | ٱلسَّمَا (ibdal_qasr) | ٱلسَّمَآـِ۬ (tashil_rawm_madd) | ٱلسَّمَاـِ۬ (tashil_rawm_qasr)"
   - "hisham 23:101:10 stopped on → يَتَسَآءَلُونَ"
   - "hisham 56:35:3 stopped on → إِنشَآءٗ"
   - "hisham 19:9:14 stopped on → شَيۡـٔٗا"
@@ -558,18 +558,16 @@ rulings:
   - "hisham 56:35:3 stopped on → إِنشَآءٗ"
 - page: 114
   n: 2
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 2 places"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   stop: true
   ruling: "Ḥamzah at a stop, a final hamzah after an alif (jāʾa, al-sufahāʾ, al-samāʾ, shurakāʾ, yashāʾ, al-māʾ, al-aʿdāʾ): it is made sākin and turned into an alif; with the two alifs: qaṣr, tawassuṭ (the scholars allow it by analogy with the stop's sukūn) or madd; two more wujūh are given later."
   places: ["3:40:17", "3:5:11", "14:43:9"]
   engine_checked:
-  - "khalaf_an_hamzah 3:40:17 --stop → يَشَآ; waqf [ibdal_madd, ibdal_qasr, tashil_rawm_madd, tashil_rawm_qasr]"
-  - "khalaf_an_hamzah 3:5:11, 14:43:9 --stop: the same four"
-  - "khalaf_an_hamzah 3:40 with waqf=ibdal/ا/q/iskan/tawassut → refused: not among the offered forms"
-  - "khallad 3:40:17 and hisham 3:40:17: the same four"
+  - "khalaf_an_hamzah, khallad, hisham 3:40:17 stopped on → يَشَآ (ibdal_madd) | يَشَآ (ibdal_tawassut) | يَشَا (ibdal_qasr) | يَشَآـُ۬ (tashil_rawm_madd) | يَشَاـُ۬ (tashil_rawm_qasr)"
+  - "khalaf_an_hamzah, khallad, hisham 3:5:11 stopped on → ٱلسَّمَآ (ibdal_madd) | ٱلسَّمَآ (ibdal_tawassut) | ٱلسَّمَا (ibdal_qasr) | ٱلسَّمَآـِ۬ (tashil_rawm_madd) | ٱلسَّمَاـِ۬ (tashil_rawm_qasr)"
+  - "khalaf_an_hamzah, khallad, hisham 14:43:9 stopped on → هَوَآ (ibdal_madd) | هَوَآ (ibdal_tawassut) | هَوَا (ibdal_qasr) | هَوَآـُ۬ (tashil_rawm_madd) | هَوَاـُ۬ (tashil_rawm_qasr)"
 - page: 115
   n: 1
   state: "holds"
@@ -606,12 +604,19 @@ rulings:
   - "khalaf_an_hamzah 2:14:16 → مُسۡتَهۡزِـ۬ونَ; waqf [tashil, ibdal_ya, hadhf]"
 - page: 117
   n: 1
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); no place of it can be asked here"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
+  stop: true
   same_as: "p110 n4"
   ruling: "Hishām reads every final hamzah at a stop as the poem gives it for Ḥamzah."
+  places: ["3:40:17", "3:5:11", "6:67:2", "16:5:5", "9:37:2"]
+  engine_checked:
+  - "khalaf_an_hamzah, hisham 3:40:17 stopped on → يَشَآ (ibdal_madd) | يَشَآ (ibdal_tawassut) | يَشَا (ibdal_qasr) | يَشَآـُ۬ (tashil_rawm_madd) | يَشَاـُ۬ (tashil_rawm_qasr)"
+  - "khalaf_an_hamzah, hisham 3:5:11 stopped on → ٱلسَّمَآ (ibdal_madd) | ٱلسَّمَآ (ibdal_tawassut) | ٱلسَّمَا (ibdal_qasr) | ٱلسَّمَآـِ۬ (tashil_rawm_madd) | ٱلسَّمَاـِ۬ (tashil_rawm_qasr)"
+  - "khalaf_an_hamzah, hisham 6:67:2 stopped on → نَبَا (ibdal) | نَبَاٜ (tashil_rawm)"
+  - "khalaf_an_hamzah, hisham 16:5:5 stopped on → دِف (naql) | دِفُ (naql_rawm)"
+  - "khalaf_an_hamzah, hisham 9:37:2 stopped on → ٱلنَّسِيّ (idgham) | ٱلنَّسِيُّ (idgham_rawm) | ٱلنَّسِي (naql) | ٱلنَّسِيُ (naql_rawm)"
 - page: 117
   n: 2
   state: "differs"

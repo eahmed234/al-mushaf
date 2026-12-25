@@ -8,7 +8,7 @@ import { existsSync, readFileSync, mkdirSync, mkdtempSync, writeFileSync, rmSync
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { bundleOf, changedSlots, defaultView, resolve, type Pack } from "../src/pack.ts";
-import { useStopBase, useStopOrigin, baseHash, chosenValue, merged, StopData, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, STOP_SCHEMA, type StopBundle, type StopIndex, type StopRow } from "../src/stops.ts";
+import { useStopBase, useStopOrigin, useStopSeed, baseHash, chosenValue, merged, StopData, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, STOP_SCHEMA, type StopBundle, type StopIndex, type StopRow } from "../src/stops.ts";
 import { baseProblems, publishStops, stopHeaders, stopTree, stopTreeProblems } from "../scripts/stop_contract.ts";
 import { REPO } from "../scripts/node.ts";
 import { loadPack } from "./packs.ts";
@@ -105,16 +105,16 @@ test("a default other than the first listed is put first (no stop of the data ha
 
 test("the forms: the default first, then the engine's order; labels from the bundle", { skip: !built(K.rawi, K.page) && "no stop data" }, () => {
   const b = built(K.rawi, K.page)!, st = b.pages[String(K.page)].stops;
-  const four = stopForms(b, st["2:6:4"]);
-  assert.equal(four.length, 4);
-  assert.deepEqual(four.map((f) => f.i), [0, 1, 2, 3]);
-  assert.ok(four.every((f) => f.labels?.en), "every form labelled");
+  const five = stopForms(b, st["2:6:4"]);   // (the ibdāl with madd, tawassuṭ and qaṣr, and the rawm with two: wafi 115, 117)
+  assert.equal(five.length, 5);
+  assert.deepEqual(five.map((f) => f.i), [0, 1, 2, 3, 4]);
+  assert.ok(five.every((f) => f.labels?.en), "every form labelled");
   const f = stopForms(b, st["2:11:1"]);
   assert.ok(f.length > 1);
   assert.deepEqual(f.map((x) => [x.i, x.isDefault]), f.map((_, i) => [i, i === 0]), "the first of the list is the default");
   // two forms drawn differently: the word's letters differ between them
   const pack = loadPack(K.rawi, K.page);
-  const texts = new Set(four.map((x) => word(stoppedView(pack, {}, b, st["2:6:4"], x.i), "2:6:4")!.text));
+  const texts = new Set(five.map((x) => word(stoppedView(pack, {}, b, st["2:6:4"], x.i), "2:6:4")!.text));
   assert.ok(texts.size > 1);
 });
 
@@ -218,7 +218,7 @@ test("StopData: a failed download says so and is tried again; a missing rāwī o
   const got = await data.lookup(pack, "2:6:4");
   assert.equal(got.kind, "ok");
   assert.ok(asked >= 3, "the index fetched again after the failure");
-  if (got.kind === "ok") assert.equal(got.row!.f.length, 4);
+  if (got.kind === "ok") assert.equal(got.row!.f.length, 5);
   // a word drawn the same at a stop: ok with no row
   const same = Object.keys(defaultView(pack).lines.flatMap((l) => (l.type === "text" ? l.items : [])).reduce((o, it) => (it.t === "word" ? { ...o, [it.slot]: 1 } : o), {} as Record<string, number>))
     .find((s) => !b.pages[String(K.page)].stops[s]);
@@ -348,4 +348,25 @@ test("another layout's stop data is fetched under its base, on the origin the ap
     }
   } finally { globalThis.fetch = real; useStopOrigin(""); useStopBase(""); }
   assert.deepEqual(asked, ["/stop/v1/index.json", "/indopak13/stop/v1/index.json", "https://site.example/indopak13/stop/v1/index.json"]);
+});
+
+test("the app's own stop data is read first, with no connection; the site's for a page it was not made for", { skip: !built(K.rawi, K.page) && "no stop data" }, async () => {
+  const b = built(K.rawi, K.page)!, pack = loadPack(K.rawi, K.page), { files } = site(b);
+  const has = (up: () => boolean) => async (path: string) => { if (!up()) throw new Error("offline"); return structuredClone(files[path]); };
+  let online = false, copied = true;
+  const data = new StopData(has(() => online), has(() => copied));
+  await assert.rejects(data.lookup(pack, "2:6:4"), /offline/, "not the app: its copy is not read");
+  useStopSeed();
+  try {
+    assert.equal((await data.lookup(pack, "2:6:4")).kind, "ok");
+    assert.equal(data.covers(K.rawi, K.page), true);
+    // a pack the app took newer from the site: the copy is of another build of the page
+    const newer: Pack = { ...pack, view: { ...pack.view, lines: pack.view.lines.slice(1) } };
+    await assert.rejects(data.lookup(newer, "2:6:4"), /offline/);
+    online = true;
+    assert.equal((await data.lookup(newer, "2:6:4")).kind, "stale");
+    // no copy: the site's
+    copied = false;
+    assert.equal((await new StopData(has(() => online), has(() => copied)).lookup(pack, "2:6:4")).kind, "ok");
+  } finally { useStopSeed(false); }
 });

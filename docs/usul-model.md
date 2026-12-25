@@ -321,7 +321,8 @@ after an alif before the alif of a fatḥ tanwīn (دعاءً) is medial and lef
 2. **Derive**: each class yields `Derivation` records, each a madhhab (qiyāsī q, rasmī r, or both), a takhfīf, a stop
    mode (iskān, rawm, ishmām) and a length. The modes a result allows are one function (`Mode::of`), the lengths another
    (`Mode::lengths`, both in `rules/waqf/derive.rs`). Al-Jaʿbarī's rule (muradi 125) settles the madhhab: a class with no rasmī derivation is both madhhabs'.
-   A derivation that recurs carries its pages (muradi 94, 221). The order is the rulings of 2026-12-12 (decisions.md,
+   A derivation that recurs carries its pages (muradi 94, 221). A final hamzah after an alif has its ibdāl at three lengths,
+   each with a label (wafi 114-115); of the rasm's letter there the tawassuṭ is derived with no label, so it is not offered. The order is the rulings of 2026-12-12 (decisions.md,
    Reading rulings): after a zāʾid letter (the table's, ها, يا), in يومئذ and حينئذ, and after hamzat al-waṣl, the
    takhfīf first and the taḥqīq after it; after a zāʾid wāw or yāʾ the idghām first, then the naql; the wāw of رؤيا
    merged into the yāʾ a second form (`idgham`) after the ibdāl, and رئيا's and تؤوي's like letters the same (wafi 117). After the article the taḥqīq stays first (the
@@ -364,6 +365,7 @@ with its page): `mixed`, `extra_length`, `tahqiq_sakin`, `next_letter_image`, `h
 **Proofs.** `engine/tests/stops.rs`: al-Murādī's masāʾil (muradi 185-233) as a test table of (place, count),
 read from the pages, with the options the page takes (`the_masail_are_counted_as_the_book_does`); a test that each
 class behind an option is read only with it, and adds to the count (`a_derivation_with_a_reservation_is_an_option`);
+that each ibdāl after an alif has its three lengths (`an_ibdal_after_an_alif_has_three_lengths`);
 and `every_stop_form_keeps_the_rasm`, over every hamzah word of the spine and the farsh texts, both orders, every option,
 with a broken form.
 

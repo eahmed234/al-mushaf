@@ -277,7 +277,7 @@ hamz_waqf_final:
   table: hamz_waqf
   case: 0
   listed: hamz_waqf
-  values: [tahqiq, ibdal_madd, ibdal_qasr, tashil_rawm_madd, tashil_rawm_qasr]
+  values: [tahqiq, ibdal_madd, ibdal_tawassut, ibdal_qasr, tashil_rawm_madd, tashil_rawm_qasr]
   order: [1, 2]
   waqf_form: true
   record: {table: hamz_waqf, case: 0}

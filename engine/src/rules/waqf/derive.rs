@@ -369,7 +369,7 @@ impl<'a> At<'a> {
         };
         let mut out = vec![
             Derivation { old: Some("ibdal_madd"), ..ibdal(Madd, &fa) },
-            Derivation { new: Some("tawassut: muradi 94, 221"), cite: "muradi 94", ..ibdal(Tawassut, &fa) },
+            Derivation { old: Some("ibdal_tawassut"), cite: "wafi 115; muradi 94, 221", ..ibdal(Tawassut, &fa) },
             Derivation { old: Some("ibdal_qasr"), ..ibdal(Qasr, &fq) },
         ];
         let v = self.hz.vowel;

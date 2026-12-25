@@ -88,6 +88,7 @@ pub fn waqf_pages(label: &str) -> Vec<&'static str> {
             "tahqiq" => &["wafi 122-123"],
             // (after an alif at the end)
             "ibdal_madd" | "ibdal_qasr" => &["wafi 114-115"],
+            "ibdal_tawassut" => &["wafi 115"],
             "tashil_rawm_madd" | "tashil_rawm_qasr" => &["wafi 125-127"],
             "rasm_madd" | "rasm_qasr" | "rasm_rawm_qasr" => &RASM,
             "rasm_ishmam_madd" | "rasm_ishmam_qasr" => &["budur 91-92", "wafi 119-120"],

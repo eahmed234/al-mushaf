@@ -93,6 +93,52 @@ fn rawm_has_no_tawassut() {
     assert!(!has(Mode::Rawm) && has(Mode::Iskan));
 }
 
+/// The forms with an ibdāl into an alif at one length that have not the other two beside them, in the order madd, tawassuṭ,
+/// qaṣr.
+fn short_of_three(labels: &[String]) -> Vec<&String> {
+    let three = ["ibdal_madd", "ibdal_tawassut", "ibdal_qasr"];
+    let split = |l: &str| l.rsplit('+').next().and_then(|last| Some((l.len() - last.len(), three.iter().position(|t| *t == last)?)));
+    let whole = |(i, l): (usize, &String)| {
+        let Some((at, k)) = split(l) else { return true };
+        let beside = i.checked_sub(k).and_then(|a| labels.get(a..a + 3));
+        beside.is_some_and(|b| b.iter().zip(three).all(|(x, t)| x[..] == format!("{}{t}", &l[..at])))
+    };
+    labels.iter().enumerate().filter(|x| !whole(*x)).map(|x| x.1).collect()
+}
+
+/// A final hamzah after an alif is made an alif with three lengths, for Ḥamzah's two and Hishām (wafi 114-115, 117; muradi
+/// 94, 221): at every word that has one, after a first hamzah's forms too, and the madd stays the first of them. The
+/// tawassuṭ is written as the madd is; its name says the length.
+#[test]
+fn an_ibdal_after_an_alif_has_three_lengths() {
+    let e = M.e;
+    for r in [KHALAF, "khallad", "hisham"] {
+        let slots = e.reads[rawi(r).index()].par_iter();
+        let slots = slots.filter(|s| e.d.at(**s).is_some_and(|i| e.base[i].iter().any(|x| x.hamzah.is_some())));
+        let found: Vec<(String, Vec<String>)> = slots
+            .map(|s| {
+                let s = s.to_string();
+                let forms = stop(r).forms(&stopped(r, &s), NONE).unwrap();
+                (s, forms.iter().filter_map(|f| f.labels().into_iter().next()).collect::<Vec<_>>())
+            })
+            .filter(|(_, l)| l.iter().any(|l| l.contains("ibdal_madd") || l.contains("ibdal_tawassut")))
+            .collect();
+        println!("{r}: {} words", found.len());
+        assert!(found.len() > 200, "{r} {}", found.len());
+        let bad: Vec<_> = found.iter().filter(|(_, l)| !short_of_three(l).is_empty()).collect();
+        assert!(bad.is_empty(), "{r} {} {:?}", bad.len(), &bad[..bad.len().min(5)]);
+        assert!(found.iter().all(|(_, l)| !l[0].contains("ibdal_tawassut")), "{r}: the tawassuṭ is the default");
+    }
+    let forms = stop("hisham").forms(&stopped("hisham", "3:40:17"), NONE).unwrap();
+    let labels: Vec<String> = forms.iter().flat_map(|f| f.labels()).collect();
+    assert_eq!(labels, ["ibdal_madd", "ibdal_tawassut", "ibdal_qasr", "tashil_rawm_madd", "tashil_rawm_qasr"]);
+    assert!(forms[0].segs == forms[1].segs && forms[1].segs != forms[2].segs);
+    // the four forms offered before 2026-12-25, and the three in another order, are found
+    let of = |ls: &[&str]| ls.iter().map(|l| l.to_string()).collect::<Vec<_>>();
+    assert_eq!(short_of_three(&of(&["ibdal_madd", "ibdal_qasr", "tashil_rawm_madd", "tashil_rawm_qasr"])).len(), 2);
+    assert_eq!(short_of_three(&of(&["ibdal_madd", "ibdal_qasr", "ibdal_tawassut"])).len(), 3);
+}
+
 /// A medial hamzah for Hishām, who changes the final one alone: one result, the word itself.
 #[test]
 fn nothing_to_change() {

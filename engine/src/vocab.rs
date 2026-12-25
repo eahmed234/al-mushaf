@@ -102,7 +102,7 @@ vocab! {
         IbdalThaniya = "ibdal_thaniya", IbdalThaniyaYa = "ibdal_thaniya_ya", IbdalThaniyaIshba = "ibdal_thaniya_ishba",
         TashilYa = "tashil_ya", TashilWaw = "tashil_waw", IbdalWaw = "ibdal_waw", IbdalYa = "ibdal_ya", Tashil = "tashil",
         TashilIdkhal = "tashil_idkhal", TahqiqIdkhal = "tahqiq_idkhal", IbdalUlaWaw = "ibdal_ula_waw",
-        IbdalIdgham = "ibdal_idgham", IbdalMadd = "ibdal_madd", IbdalQasr = "ibdal_qasr",
+        IbdalIdgham = "ibdal_idgham", IbdalMadd = "ibdal_madd", IbdalTawassut = "ibdal_tawassut", IbdalQasr = "ibdal_qasr",
         TashilRawmMadd = "tashil_rawm_madd", TashilRawmQasr = "tashil_rawm_qasr", Hadhf = "hadhf", Ghunna = "ghunna",
         BilaGhunna = "bila_ghunna", Fath = "fath", Taqlil = "taqlil", Imala = "imala", ImalaBoth = "imala_both",
         ImalaHamza = "imala_hamza", ImalaRah = "imala_rah", TaqlilBoth = "taqlil_both", WaslIbdalAlif = "wasl_ibdal_alif",
