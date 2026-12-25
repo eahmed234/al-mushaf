@@ -96,18 +96,20 @@ pub fn waqf_pages(label: &str) -> Vec<&'static str> {
             "ibdal" => &["wafi 110-112"],
             "ibdal_kasr_ha" => &["wafi 118"],
             "tashil_rawm" => &["wafi 126"],
-            "rasm" | "rasm_rawm" => &["budur 142, 171, 218"],
+            "rasm" | "rasm_rawm" | "rasm_ishmam" => &["budur 22, 142, 171, 218, 222"],
             // (mid, after an alif)
             "tashil_madd" | "tashil_qasr" => &["wafi 114"],
             // (after a sākin letter)
             "naql" => &["wafi 112-113"],
-            "naql_rawm" => &["wafi 112-113", "wafi 126"],
+            "naql_qasr" => &["budur 146"],
+            "naql_rawm" | "naql_ishmam" => &["wafi 112-113", "wafi 125"],
             "idgham" => &["wafi 115", "wafi 125"],
-            "idgham_rawm" => &["wafi 115", "wafi 125", "wafi 126"],
+            "idgham_rawm" | "idgham_ishmam" => &["wafi 115", "wafi 125"],
             // (a vowelled hamzah after a vowel)
             "ibdal_ya" | "ibdal_waw" => &["wafi 116", "wafi 120"],
+            "ibdal_alif" => &["budur 244", "budur 255", "budur 308"],
             "tashil" => &["wafi 116"],
-            "hadhf" => &["wafi 121", "budur 34"],
+            "hadhf" => &["wafi 121", "budur 34", "budur 47", "budur 72"],
             _ => &[],
         };
         pages.iter().for_each(|p| if !out.contains(p) { out.push(*p) });

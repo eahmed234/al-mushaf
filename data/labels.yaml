@@ -152,6 +152,9 @@ hamz_waqf:
   - id: ibdal_waw
     ar: إبدال الهمزة واوا
     en: the hamzah turned into wāw
+  - id: ibdal_alif
+    ar: إبدال الهمزة ألفا
+    en: the hamzah turned into an alif
   - id: ibdal
     ar: إبدال الهمزة حرف مد
     en: the hamzah turned into a madd letter matching the vowel before it
@@ -215,15 +218,27 @@ hamz_waqf:
   - id: naql_rawm
     ar: النقل مع الروم
     en: naql with rawm
+  - id: naql_ishmam
+    ar: النقل مع الإشمام
+    en: naql with ishmām
+  - id: naql_qasr
+    ar: النقل مع قصر الألف قبل اللام
+    en: naql, with the alif before the lām short
   - id: idgham_rawm
     ar: الإدغام مع الروم
     en: idghām with rawm
+  - id: idgham_ishmam
+    ar: الإدغام مع الإشمام
+    en: idghām with ishmām
   - id: rasm
     ar: الإبدال على الرسم مع السكون
     en: the hamzah read as the letter it is written on, with sukūn
   - id: rasm_rawm
     ar: الإبدال على الرسم مع الروم
     en: the hamzah read as the letter it is written on, with rawm
+  - id: rasm_ishmam
+    ar: الإبدال على الرسم مع الإشمام
+    en: the hamzah read as the letter it is written on, with ishmām
   - id: rasm_madd
     ar: الإبدال على الرسم مع المد
     en: the hamzah read as the letter it is written on, with madd (long)

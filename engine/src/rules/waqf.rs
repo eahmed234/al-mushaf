@@ -192,6 +192,8 @@ pub struct Stop<'a> {
     pub scope: Scope,
     /// The word before, read joined to it ([`Ctx::prv`]).
     pub prev: Option<&'a [Seg]>,
+    /// The word after opens with a hamzat al-waṣl.
+    pub wasl_after: bool,
     pub order: ZaidOrder,
 }
 
@@ -207,13 +209,19 @@ impl Stop<'_> {
         for hz in hzs {
             per.push(self.derive(w, &hz, opts)?.into_iter().map(|d| (hz, d)).collect::<Vec<_>>());
         }
+        // the first hamzah moved by naql, the second, made medial by it, is not read with taḥqīq (budur 41, 61, 282)
+        let kept = |c: &Combo| {
+            let naql = c.first().is_some_and(|(_, d)| d.initial && d.takhfif == Takhfif::Naql);
+            !(naql && c.iter().any(|(h, d)| h.istifham && d.takhfif == Takhfif::Tahqiq))
+        };
         // (a hamzah's derivations all differ, so a combination comes twice only where both routes give it: all of both)
         let both = |c: &[(Hamzah, Derivation)]| c.iter().all(|(_, d)| d.madhhab == Madhhab::Both);
         let out = if opts.mixed {
-            product(&per, |_| true)
+            product(&per, |_| true).into_iter().filter(kept).collect()
         } else {
             let mut out = product(&per, |d| d.madhhab != Madhhab::Rasmi);
             out.extend(product(&per, |d| d.madhhab != Madhhab::Qiyasi).into_iter().filter(|c| !both(c)));
+            out.retain(kept);
             out
         };
         if !out.iter().any(unequal) {
@@ -325,7 +333,7 @@ pub fn apply(w: &[Seg], c: &[(Hamzah, Derivation)]) -> Vec<Seg> {
         }
         // (a rasm alif after the hamzah is kept: the stop form keeps the rasm)
         let end = (k + 1 + d.eat).min(cls.len());
-        cls.splice(k - 1..end, new);
+        cls.splice(k - 1 - d.back..end, new);
     }
     cls.concat()
 }
@@ -383,7 +391,7 @@ fn prev<'a>(ctx: &'a Ctx) -> Option<&'a [Seg]> {
 /// The stop as the first two rules left it on the word.
 fn stop<'a>(ctx: &'a Ctx) -> Stop<'a> {
     let w = ctx.word();
-    Stop { table: &ctx.e.waqf, scope: Scope::on(w), prev: prev(ctx), order: ZaidOrder::on(w) }
+    Stop { table: &ctx.e.waqf, scope: Scope::on(w), prev: prev(ctx), wasl_after: ctx.nxt().is_some_and(|n| n.wasl), order: ZaidOrder::on(w) }
 }
 
 /// The word stopped on, where the stop changes a hamzah of it. Not a word with stops of its own on the rasm: `rasm` has

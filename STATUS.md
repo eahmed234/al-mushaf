@@ -13,7 +13,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,517 hold, 198 differ with a reason, 7 not built, 598 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,740 of 619,390 agree, the 650 others explained (`data/kfgqpc_explained.yaml`), none open | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 152; Python 1,284 in 57 modules, 3 of them expected failures; web 513; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 155; Python 1,298 in 58 modules, 3 of them expected failures; web 514; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -24,7 +24,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Site | al-mushaf.pages.dev, published by CI from `main` once its jobs pass ([docs/deploy.md](docs/deploy.md)); `build.json` on the site names the commit |
 | Web app | the reader ([docs/render.md](docs/render.md)): page turn, rāwī picker, Go to (sūrah, āyah, words of the text, juzʾ and quarters, bookmarks), Compare with the words that differ boxed, word card (rulings, stops, share, report a mistake), options panel with saved sets, stops (one on a tap; or all the āyah ends, or every sign that allows one, by a setting) with a sign under the words a stop changes, large text that wraps, English or Arabic, night and black-and-white pages, offline. Touch tried in a headless browser and by the maintainer on a phone; no screen reader yet. The notice wording is the maintainer's, not started |
 | Signs | madd, lām and rāʾ for all twenty ruwāt, always drawn; the sīn of a sakt, the full diamond (tas-hīl) and the empty one (ishmām, ikhtilās) in every page colour ([docs/decisions.md](docs/decisions.md), "Marks, not bars", "Signs that need no colour"). Not done: a word stopped on keeps its text's ordinary maddah |
-| Shawāhid | each ruling shows its verse of al-Shāṭibiyyah or the Durrah: 2,600 farsh words and 174 uṣūl rules; 17 rules no verse gives keep their pages. The card lists the ways to stop by ruling, the verse under the one chosen |
+| Shawāhid | each ruling shows its verse of al-Shāṭibiyyah or the Durrah: 2,600 farsh words and 183 uṣūl rules; a rule no verse gives keeps its pages. The card lists the ways to stop by ruling, the verse under the one chosen |
 | Apps | Capacitor shells in `mobile/`, checked in the emulator and the simulator; on one Android phone installed, read and audited, only the Back check run there ([mobile/README.md](mobile/README.md)) |
 
 Between an edit and a push: `python3 tools/ship.py` (`--site` for a change to the engine, `render/` or `web/`). To correct
@@ -39,7 +39,7 @@ the farsh: `.venv/bin/python tools/editor.py`.
 - **Not shown everywhere:** Warsh's stop on the ibdāl of أرأيت is in the engine, not on the card; al-Kisāʾī's two ways of
   hāʾ al-taʾnīth are chosen on the card, not in the link or the options panel; the record holds the default way between
   two sūrahs only (`tests/` and the pack proof hold the others).
-- **Left by the ledger:** 6:34:21 at a stop (wafi 118-121); the bare pronoun places cited to wafi 202 and idah 192-193
+- **Left by the ledger:** the bare pronoun places cited to wafi 202 and idah 192-193
   (unpinning them reorders about 210 places).
 - **Open in the engine:** 55:56:5 and 55:74:2, both ways at each for al-Kisāʾī's two, never the same at both
   (decisions.md, "The open readings"): a farsh word cannot be tied to another yet. 10:81:8 lists its two ways twice, as
@@ -48,8 +48,8 @@ the farsh: `.venv/bin/python tools/editor.py`.
   circled stop signs over the stops on the rasm are not drawn (24:31, 43:49, 11:105); stops inside an āyah are not in
   the record or the packs; the unplaced آذانهم، آذاننا، البارى، هداى are not read; the rasm branches of رأى and نأى are
   not taken (muradi 109, 213-220).
-- **Against the prints, left:** Khalaf: about 88 stop-on-hamzah differences at 9 places, 30:39:4's imālah at a stop, 23:44
-  for Abū ʿAmr. Yaʿqūb: the ishmām dot on قيل, 7:28, 67:16-17, 72:20 by eye. al-Kisāʾī: the ishmām the print draws (10
+- **Against the prints, left:** Khalaf: stop-on-hamzah differences at 9 places (about 88 before the stops of
+  2026-12-25). Yaʿqūb: the ishmām dot on قيل, 7:28, 67:16-17, 72:20 by eye. al-Kisāʾī: the ishmām the print draws (10
   places); the page boundary at 533, 583, 593. Two hamzahs with kasrah across words: Warsh's print adds a small yāʾ to the
   ibdāl. The boxed notes of a stop are not read one by one ([docs/checks.md](docs/checks.md)).
 - **Ruled, not yet applied:** 39:56:4 for Abū Jaʿfar's two (2026-12-10; idah 353): the added yāʾ is still typed as a
@@ -85,7 +85,14 @@ pages and what the engine does now.
 9. **The Indo-Pak pause signs:** where the 13-line print differs from the 15-line one the print is followed (37 places, `differs` in
    `data/layout/pause_indopak13.json`); at 15 of them it has no sign where the other has one, and a gap in the line at some: a sign
    lost in printing, or none meant? Its word waqfah (22 places, 2:196 the first) is shown for all twenty, its saktah for Ḥafṣ alone.
-10. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
+10. **Stops the books differ on** (decisions.md, "Every other stop held to the pages"); the engine offers what al-Budūr counts, or the
+   ruling before it. Offer these too? (a) madd of the madd letter with the naql, 67 words: eight ways in muradi 198-199, six in budur
+   224, 281. (b) The ḥadhf of the hamzah of ruʾyā: muradi 185-186, not in budur 160, 187. (c) The rasm's yāʾ at 18:58:19: muradi
+   195-196, not in budur 194. (d) 18:88:7, 20:76:10, 39:34:7, whose hamzah some muṣḥafs write on a wāw: twelve ways beside the five
+   (budur 196, 205, 276). (e) Qaṣr at 28:27:8 and 41:29:6 (budur 240, 283-284) beside the two lengths ruled (wafi 81). (f) 3:14:24
+   with taqlīl: a qaṣr that budur 59 counts and budur 22 does not give. (g) The rāʾ of 9:122:10 with al-Kisāʾī's imālah of the hāʾ:
+   both ways, by analogy and with no text (budur 141). (h) 37:130:3: no stop on its first part for who reads one word (budur 270).
+11. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
    78 pages where DigitalKhatt's lines differ from KFGQPC's; the page's setting of 2026-12-22 (text width, pitch, spaces); the
    gold sūrah header and the darker mark colours of 2026-12-23; rukūʿ margin; 43:58:2's typing (wafi 358); a sūrah's last word
    read on into the next is read unjoined (20:135:11, 47:38:29).

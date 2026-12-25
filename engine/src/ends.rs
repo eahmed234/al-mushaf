@@ -13,7 +13,7 @@
 //!   qaṣr (wafi 82-83; ghayth-1 40). A līn before a hamzah for Warsh: his lengths of waṣl, with rawm too (wafi 82,
 //!   budur 24). A madd before a hamzah: its length in waṣl, and three alifs beside two; rawm at the length of waṣl alone
 //!   (budur 19). None before a doubled letter: its madd is lāzim, and the pages read state no ʿāriḍ length for it.
-use crate::choices::{Choices, Resolved, Stop};
+use crate::choices::{Asked, Choices, Resolved, Stop};
 use crate::data::{Res, yaml};
 use crate::rawi::Rawi;
 use crate::rules::idgham::ends::lin_letter;
@@ -46,8 +46,18 @@ enum Cites {
     By(HashMap<String, Vec<String>>),
 }
 
+/// The ways by each length of the badal before the last letter, and the badal's key.
+pub type ByLength = (String, Vec<(&'static str, Ways)>);
+
 /// The rules, each with its pages in `stop_ends.yaml`.
-pub const RULES: [&str; 10] = ["ends", "taa", "mim_jam", "arid", "idhin", "ha", "madd_arid", "lin", "lin_hamz", "muttasil"];
+pub const RULES: [&str; 12] =
+    ["ends", "taa", "mim_jam", "arid", "idhin", "ayyuh", "iqtadih", "ha", "madd_arid", "lin", "lin_hamz", "muttasil"];
+
+/// The question of the badal whose madd letter is `k` of the word `i`: it is asked on the hamzah, or on the madd letter
+/// itself where a naql moved the hamzah away (`rules/madd.rs`).
+fn is_badal(a: &Asked, i: usize, w: &[Seg], k: usize) -> bool {
+    a.answer.base == Key::Badal && a.i == i && (a.seg == k || Some(a.seg) == sounding(w, k))
+}
 
 /// `stop_ends.yaml`.
 pub struct Table {
@@ -56,6 +66,8 @@ pub struct Table {
     arid: HashSet<String>,
     /// How the two words whose dhāl is sākin by origin end.
     idhin: Vec<String>,
+    /// Words whose hāʾ has a vowel in waṣl only, by the rule that names them.
+    ha_sakin: Vec<(&'static str, HashSet<String>)>,
     /// Words no page read settles.
     left: HashSet<String>,
 }
@@ -75,11 +87,13 @@ impl Table {
             cites: HashMap<String, Cites>,
             arid: Words,
             idhin: Ends,
+            ayyuh: Words,
+            iqtadih: Words,
             left: Words,
         }
         let f: File = yaml(&dir.join("stop_ends.yaml"))?;
         let set = |w: Words| w.words.iter().map(|w| plain(w)).collect();
-        Ok(Table { cites: f.cites, arid: set(f.arid), idhin: f.idhin.ends, left: set(f.left) })
+        Ok(Table { cites: f.cites, arid: set(f.arid), idhin: f.idhin.ends, ha_sakin: vec![("ayyuh", set(f.ayyuh)), ("iqtadih", set(f.iqtadih))], left: set(f.left) })
     }
     fn pages(&self, rule: &str, r: Rawi) -> &[String] {
         match self.cites.get(rule) {
@@ -90,7 +104,8 @@ impl Table {
     }
 }
 
-/// The word's last letter that is read. The ṣilah the muṣḥaf writes after a pronoun's hāʾ or mīm is not read at a stop.
+/// The word's last letter that is read, an alif read at a stop only among them (budur 254, 332-333). The ṣilah the muṣḥaf writes
+/// after a pronoun's hāʾ or mīm is not read at a stop.
 fn last_read(w: &[Seg]) -> Option<usize> {
     let mut j = w.len().checked_sub(1)?;
     loop {
@@ -99,7 +114,7 @@ fn last_read(w: &[Seg]) -> Option<usize> {
             && x.vowel.is_none()
             && j > 0
             && (w[j - 1].has(tag::PRONOUN_HA | tag::MIM_JAM) || is(&w[j - 1], 'ه'));
-        if x.silent.is_none() && !silah {
+        if x.silent != Some(Silent::Always) && !silah {
             return Some(j);
         }
         j = j.checked_sub(1)?;
@@ -144,6 +159,29 @@ fn arid(t: &Table, w: &[Seg], j: usize, text: &str, next: Option<&Word>) -> bool
     x.vowel == Some(Vowel::I) && (x.has(tag::SAKIN_STEM) || t.arid.contains(&plain(text)))
 }
 
+/// A madd or līn letter after an eased hamzah, which has no vowel written.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Eased {
+    Madd,
+    Lin,
+}
+
+/// What the letter `k` is after an eased hamzah: the alif and the wāw madd, the yāʾ madd after a kasrah (the dot below) and
+/// else līn (أرأيت: wafi 82-83).
+fn after_eased(w: &[Seg], k: usize) -> Option<Eased> {
+    let s = &w[k];
+    let p = &w[sounding(w, k)?];
+    if !(p.tashil && p.vowel.is_none()) || s.vowel.is_some() || s.shadda || s.hamzah.is_some() || s.small.is_some() {
+        return None;
+    }
+    match s.rasm {
+        Some('ا' | 'و') => Some(Eased::Madd),
+        Some('ي') if p.hamzah == Some(Hamzah::Below) => Some(Eased::Madd),
+        Some('ي') => Some(Eased::Lin),
+        _ => None,
+    }
+}
+
 type Length = Option<&'static str>;
 
 fn pairs(ends: &[&'static str], long: &[Length], rawm: &[Length]) -> Vec<Way> {
@@ -152,18 +190,30 @@ fn pairs(ends: &[&'static str], long: &[Length], rawm: &[Length]) -> Vec<Way> {
 
 impl Choices<'_> {
     /// The lengths with sukūn and ishmām of the letter before the last, those with rawm, and the rule cited.
-    fn lengths(&self, r: &Resolved, w: &[Seg], j: usize) -> Res<(Vec<Length>, Vec<Length>, Option<&'static str>)> {
+    fn lengths(&self, r: &Resolved, w: &[Seg], j: usize, badal: Option<Val>) -> Res<(Vec<Length>, Vec<Length>, Option<&'static str>)> {
         let none = (vec![None], vec![None], None);
         let Some(k) = sounding(w, j).filter(|_| !w[j].shadda) else { return Ok(none) };
         let (i, at_hamzah) = (self.span.len() - 1, w[j].hamzah.is_some());
+        let eased = after_eased(w, k);
         let of = |key| -> Res<Vec<Length>> {
             let a = self.e.st.resolve(self.rawi, key, self.span.all[i], Tags::NONE)?;
             Ok(a.values.iter().map(|v| Some(v.name())).collect())
         };
         let qasr = Some(Val::Qasr.name());
-        Ok(if madd_letter(w, k) {
+        let one_letter = w[k].hamzah.is_some() && w[k].madd; // (a hamzah and its alif, written as one: 72:9:9)
+        Ok(if madd_letter(w, k) || one_letter || eased == Some(Eased::Madd) {
             if !at_hamzah {
-                (of(Key::MaddArid)?, vec![qasr], Some("madd_arid"))
+                match badal.or_else(|| r.ran.asked.iter().find(|a| is_badal(a, i, w, k)).map(|a| a.value)) {
+                    // Warsh's badal before the last letter: no length of the stop is under its own, and rawm keeps it (budur
+                    // 21-22, 59)
+                    Some(own @ (Val::Tawassut | Val::Tul)) => {
+                        let ishba = Some(Val::Ishba.name());
+                        let own = if own == Val::Tul { ishba } else { Some(own.name()) };
+                        let long = of(Key::MaddArid)?.into_iter().filter(|v| *v == own || *v == ishba).collect();
+                        (long, vec![own], Some("madd_arid"))
+                    }
+                    _ => (of(Key::MaddArid)?, vec![qasr], Some("madd_arid")),
+                }
             } else {
                 let madd = r.ran.asked.iter().find(|a| a.answer.base == Key::Muttasil && a.i == i && a.seg == k);
                 match madd.map(|a| a.answer.values[0]) {
@@ -175,7 +225,7 @@ impl Choices<'_> {
                     Some(v) => (vec![Some(v.name())], vec![Some(v.name())], Some("muttasil")),
                 }
             }
-        } else if lin_letter(w, k) {
+        } else if lin_letter(w, k) || eased == Some(Eased::Lin) {
             let own = if at_hamzah { of(Key::LinHamz)? } else { vec![qasr] };
             if own != [qasr] {
                 let tul = Some(Val::Tul.name());
@@ -192,6 +242,27 @@ impl Choices<'_> {
     /// The ways of the stop's last letter; none where it has no such ways: a madd letter, a letter sākin in waṣl too, a stop
     /// the books state with other letters, a hamzah at whose stop the rāwī has rules of his own.
     pub fn ways(&self, r: &Resolved) -> Res<Option<Ways>> {
+        self.ways_at(r, None)
+    }
+    /// Where the letter before the last is a badal with lengths to choose from (Warsh's): its key, and the ways of the end
+    /// by each of them, one way or more. No length of the stop is under the badal's own, and rawm keeps it (budur 21-22, 59).
+    pub fn ways_by_badal(&self, r: &Resolved) -> Res<Option<ByLength>> {
+        let i = self.span.len() - 1;
+        let w = &r.ran.p.words[i];
+        let Some(k) = last_read(w).and_then(|j| sounding(w, j)).filter(|_| self.span.stop) else { return Ok(None) };
+        let badal = r.ran.asked.iter().find(|a| is_badal(a, i, w, k) && a.answer.values.len() > 1);
+        let Some(badal) = badal else { return Ok(None) };
+        let mut out = vec![];
+        for v in badal.answer.values.iter() {
+            match self.ways_at(r, Some(*v))? {
+                Some(ways) => out.push((v.name(), ways)),
+                None => return Ok(None),
+            }
+        }
+        Ok(Some((badal.answer.key.to_string(), out)))
+    }
+    /// `badal`: the length of the badal before the last letter, where it is not the reading's.
+    fn ways_at(&self, r: &Resolved, badal: Option<Val>) -> Res<Option<Ways>> {
         if !self.span.stop {
             return Ok(None);
         }
@@ -220,8 +291,11 @@ impl Choices<'_> {
                 return Ok(None);
             }
             let letters = || text.chars().filter(|c| ('ء'..='ي').contains(c) && *c != 'ـ').collect::<String>();
+            let ha = || t.ha_sakin.iter().find(|(_, words)| words.contains(&plain(text))).map(|(rule, _)| *rule);
             let why = if vowel == Vowel::A {
                 None
+            } else if let Some(rule) = ha() {
+                Some(rule)
             } else if mim_jam(w, j, next) {
                 Some("mim_jam")
             } else if x.tanwin.is_some() && t.idhin.iter().any(|e| letters().ends_with(e.as_str())) {
@@ -256,12 +330,21 @@ impl Choices<'_> {
             _ => None,
         };
         let there = after.as_ref().and_then(|a| Some((a, last_read(a)?))).filter(|(a, k)| a[*k].rasm == x.rasm);
+        // (where the stop changed the hamzah before that letter, the letter is the same madd or līn it was: budur 59)
+        let same = |a: &[Seg], k: usize| {
+            let (a, b) = (sounding(a, k).map(|x| a[x].rasm), sounding(w, j).map(|x| w[x]));
+            b.is_some_and(|b| b.hamzah.is_none() && a == Some(b.rasm))
+        };
         let (long, short, rule) = match there {
-            Some((a, k)) => self.lengths(r, a, k)?,
-            None => self.lengths(r, w, j)?,
+            Some((a, k)) => {
+                let of = self.lengths(r, a, k, badal)?;
+                let eased = sounding(a, k).and_then(|x| after_eased(a, x)).is_some();
+                if (of.2.is_none() || eased) && same(a, k) { self.lengths(r, w, j, badal)? } else { of }
+            }
+            None => self.lengths(r, w, j, badal)?,
         };
         rules.extend(rule);
-        if ends.len() == 1 && more.is_empty() && long.len() == 1 && why.is_none() {
+        if ends.len() == 1 && more.is_empty() && long.len() == 1 && why.is_none() && badal.is_none() {
             return Ok(None); // (a fatḥah: the ordinary sukūn, one way)
         }
         let mut cites: Vec<String> = vec![];

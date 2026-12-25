@@ -8,7 +8,7 @@ import { existsSync, readFileSync, mkdirSync, mkdtempSync, writeFileSync, rmSync
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { bundleOf, changedSlots, defaultView, resolve, type Pack } from "../src/pack.ts";
-import { useStopBase, useStopOrigin, useStopSeed, baseHash, chosenValue, merged, StopData, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, STOP_SCHEMA, type StopBundle, type StopIndex, type StopRow } from "../src/stops.ts";
+import { useStopBase, useStopOrigin, useStopSeed, baseHash, chosenValue, merged, StopData, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, waysAt, STOP_SCHEMA, type StopBundle, type StopIndex, type StopRow } from "../src/stops.ts";
 import { baseProblems, publishStops, stopHeaders, stopTree, stopTreeProblems } from "../scripts/stop_contract.ts";
 import { REPO } from "../scripts/node.ts";
 import { loadPack } from "./packs.ts";
@@ -80,6 +80,16 @@ test("the ways of a stop's end: one entry an end, the first the default, the sec
   // data of before the ways, or a broken index: nothing said, nothing thrown
   const old = wayBundle(); delete old.ways; delete old.way_labels; delete old.why;
   assert.equal(stopWays(old, st["1:1:1"], 1), null);
+});
+
+test("the ways of an end after a badal follow the length the reader chose for it", () => {
+  const b = wayBundle(), row: StopRow = { f: [[null, [], {}]], w: [0], l: ["badal", [["qasr", 0], ["tul", 1]]] };
+  b.ways!.push([[["sukun", "ishba"]], [], null, ["budur 22"]]);
+  const lengths = (choice?: Record<string, string>) => stopWays(b, row, 0, choice)!.ways[0].lengths.map((l) => l.length);
+  assert.deepEqual(lengths({ badal: "tul" }), ["ishba"]);
+  assert.deepEqual(lengths({ badal: "qasr" }), ["qasr", "ishba"]);
+  assert.deepEqual([lengths(), lengths({ badal: "none" }), lengths({ madd_arid: "tul" })], [["qasr", "ishba"], ["qasr", "ishba"], ["qasr", "ishba"]], "no choice of it: the default's");
+  assert.equal(waysAt({ f: row.f }, 0, { badal: "tul" }), null);
 });
 
 test("the ways are published with their pages only; book text or a working note in them fails", () => {

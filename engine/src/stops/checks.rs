@@ -452,7 +452,7 @@ mod tests {
     fn bundle(label: &str, base: &WordItem<At>, text: &str, rules: Vec<Own>) -> Bundle {
         let drawn = Drawn::from([(X, 0)]);
         let forms = vec![Form(Some(label.into()), vec![], Some(drawn))];
-        let row = StopRow { forms, default: 0, keys: vec![], end: None, ways: vec![], again: vec![], starts: vec![], by: None };
+        let row = StopRow { forms, default: 0, keys: vec![], end: None, ways: vec![], lengths: None, again: vec![], starts: vec![], by: None };
         Bundle {
             schema: SCHEMA,
             rawi: Rawi::HAFS,

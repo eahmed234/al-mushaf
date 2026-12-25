@@ -429,6 +429,26 @@ Places:
   letter it is written on is offered with tawassuṭ beside its madd and its qaṣr (`rasm_tawassut`), on a wāw with ishmām as
   well (`rasm_ishmam_tawassut`): twelve ways on a wāw, five of the qiyās and seven of the rasm (budur 91-92), nine on a yāʾ
   (budur 182, 209); muradi 222-224. The rawm of that letter stays with qaṣr alone: with madd it is called weak (muradi 222).
+  **Every other stop held to the pages** (accepted by the maintainer, 2026-12-25). al-Budūr was read through for what it counts or
+  names at each stop, with wafi 82-91, 112-126, 173-183 beside it. Added, each last among its word's ways:
+  - ishmām after the naql and the idghām of a final hamzah with a ḍammah (budur 58, 67, 169, 176; wafi 125), and ishmām and rawm of
+    the wāw or yāʾ a hamzah is written on after a vowel (budur 22, 64, 142, 222); 6:34:21 in four ways (budur 101);
+  - the ḥadhf of a hamzah with a ḍammah and no seat before a wāw (budur 22, 43, 47, 72, 188), but not in raʾūf (budur 42, 62);
+  - the taḥqīq after the hamzah of istifhām with a fāʾ or a wāw (wafi 123; budur 70, 217); the sakt, the naql and the naql with qaṣr
+    at 10:51:7 and 10:91:1 (budur 146); the ibdāl into an alif at 29:20:12, 53:47:3, 56:62:3 and 33:20:14 (budur 244, 255, 308);
+  - Hishām's tas-hīl and idkhāl of two hamzahs in a word, as he reads them joined (wafi 84-85, 89-91);
+  - the lengths of the stop after an eased hamzah (budur 15, 59; wafi 82-83); at 72:9:9, 6:134:4 and 29:5:9 too;
+  - both ways of the rāʾ at 11:81:9, 15:65:1 and 44:23:1, and at 20:77:6 and 26:52:5 where the hamzah is one of qaṭʿ (budur 157, 206, 231).
+  Corrected: Yaʿqūb's hāʾ keeps its ḍammah at 2:167:14, 14:44:4, 16:104:8 and 24:25:2 (idah 60; budur 43); no idkhāl for Qālūn and Abū
+  ʿAmr's two at 9:12:11 and its like, and tas-hīl alone for Ḥamzah (budur 133-134); al-Sūsī's 39:75:1 and 57:12:2 with imālah alone
+  (budur 278, 314); the imālah or taqlīl of an alif only a stop reads at 17:1:11, 28:20:4, 36:20:3, 69:11:3, 30:39:4, 23:44:4
+  (budur 185, 219, 240, 250, 265, 328; wafi 140, 148, 157); a tanwīn of fatḥ before a bāʾ makes no hamzah the last letter (budur 24, 282,
+  334). Taken away: the naql with a taḥqīq of the second hamzah (budur 41, 61, 282); rawm and ishmām of a vowel that only joins, at
+  24:31:75, 43:49:2, 55:31:3 (budur 223), 6:90:6 (budur 106), 6:39:9 and 42:24:8 (budur 102; wafi 177); the lengths before an alif he
+  stops on (budur 254, 258, 332-333). **Warsh's badal before the last letter**: no length of the stop is under the badal's own, and
+  rawm keeps it (budur 21-22, 59); budur 59 counts a qaṣr with the taqlīl at 3:14:24 besides, against budur 22, and it is not offered.
+  Held by `engine/tests/stops.rs` (what the derivation gives and is not offered is a list, with its pages) and
+  `tests/test_stop_ways.py`. What the books differ in is in STATUS.md, "Needs a ruling".
   Not ruled, the pages settle them: a hamzah after the word's own first root letter has no taḥqīq (muradi 74, 144;
   wafi 122-123; the table); the counting stays al-Murādī's regular way with the mixed product an option (muradi
   225-226).

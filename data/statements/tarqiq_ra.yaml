@@ -256,3 +256,59 @@
     idris: [idah 147, wafi 169]
   where:
     place: ['10:87:8', '12:21:5', '12:99:10', '43:51:10']
+# fa-asri, at a stop alone: both for every reader
+- id: '{key}@{place}'
+  rule: table:tarqiq_ra
+  kind: listed
+  values:
+    qalun: [tafkhim, tarqiq]
+    warsh: [tafkhim, tarqiq]
+    bazzi: [tafkhim, tarqiq]
+    qunbul: [tafkhim, tarqiq]
+    duri_abuamr: [tafkhim, tarqiq]
+    susi: [tafkhim, tarqiq]
+    hisham: [tafkhim, tarqiq]
+    ibn_dhakwan: [tafkhim, tarqiq]
+    shuba: [tafkhim, tarqiq]
+    hafs: [tafkhim, tarqiq]
+    khalaf_an_hamzah: [tafkhim, tarqiq]
+    khallad: [tafkhim, tarqiq]
+    abul_harith: [tafkhim, tarqiq]
+    duri_kisai: [tafkhim, tarqiq]
+    ibn_wardan: [tafkhim, tarqiq]
+    ibn_jammaz: [tafkhim, tarqiq]
+    ruways: [tafkhim, tarqiq]
+    rawh: [tafkhim, tarqiq]
+    ishaq: [tafkhim, tarqiq]
+    idris: [tafkhim, tarqiq]
+  cite: [budur 157]
+  where:
+    place: ['11:81:9', '15:65:1', '44:23:1']
+# an asri, at a stop alone: with a hamzat al-waṣl the tarqīq, with a hamzat al-qaṭʿ both
+- id: '{key}@{place}'
+  rule: table:tarqiq_ra
+  kind: listed
+  values:
+    qalun: [tarqiq]
+    warsh: [tarqiq]
+    bazzi: [tarqiq]
+    qunbul: [tarqiq]
+    duri_abuamr: [tafkhim, tarqiq]
+    susi: [tafkhim, tarqiq]
+    hisham: [tafkhim, tarqiq]
+    ibn_dhakwan: [tafkhim, tarqiq]
+    shuba: [tafkhim, tarqiq]
+    hafs: [tafkhim, tarqiq]
+    khalaf_an_hamzah: [tafkhim, tarqiq]
+    khallad: [tafkhim, tarqiq]
+    abul_harith: [tafkhim, tarqiq]
+    duri_kisai: [tafkhim, tarqiq]
+    ibn_wardan: [tarqiq]
+    ibn_jammaz: [tarqiq]
+    ruways: [tafkhim, tarqiq]
+    rawh: [tafkhim, tarqiq]
+    ishaq: [tafkhim, tarqiq]
+    idris: [tafkhim, tarqiq]
+  cite: [budur 206, budur 231]
+  where:
+    place: ['20:77:6', '26:52:5']

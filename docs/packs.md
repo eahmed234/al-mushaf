@@ -176,9 +176,11 @@ e?, w?, n?, r?}}, b?, m?}`, a row for every word of the page:
   lengths (the tables `rawm_ishmam` and `madd_arid` of data/labels.yaml). `w` is absent where there is nothing to say:
   a last letter sākin or a madd letter in waṣl, a lone fatḥah, a stop the books write with other letters, a hamzah at
   whose stop Ḥamzah or Hishām has forms of his own. The ways are no choice key, so no pack tabulates them; the default
-  options' lengths are listed, and Warsh's badal, changed from its default, limits them (the stop is then not drawn,
-  as below). These fields are optional in schema 1: a client that does not know them ignores them, and `stopWays` of a
+  options' lengths are listed; by Warsh's badal, see `l`. These fields are optional in schema 1: a client that does not know them ignores them, and `stopWays` of a
   bundle without them is null.
+- `l`: where the letter before the last is a badal with lengths to choose from (Warsh's), `[key, [[length, i], …]]`: the ways
+  (an index into `ways`) by each length of that option, read in place of `w` by a client that knows the reader's choice
+  (`waysAt` in `web/src/stops.ts`). Optional, as `w` is.
 
 - `n`: only where the ways to start on the next word have names (`engine/src/starts.rs`): `[[label, cites, {slot: item
   index}]]`, the default first. `f` draws the default, so its map is empty; another's items go over the form's.

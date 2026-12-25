@@ -47,10 +47,10 @@ test("every stop with several ways: each way in one group, once, and named as th
     }
   }
   assert.ok(seen.size > 80, `${seen.size} kinds of stop`);
-  // a ruling is called by the start of its rules' own names (naql's and idghām's way with rawm has a shorter one)
+  // a ruling is called by the start of its rules' own names (naql's and idghām's ways with rawm and ishmām have a shorter one)
   for (const [rule, [ruling]] of Object.entries(RULE)) {
     const n = atoms.get(rule);
-    if (!n || rule === "naql_rawm" || rule === "idgham_rawm") continue;
+    if (!n || /^(naql|idgham)_(rawm|ishmam)$/.test(rule)) continue;
     assert.ok(n.en!.startsWith(RULING[ruling].en) && n.ar!.startsWith(RULING[ruling].ar), `${rule}: ${n.en}`);
   }
 });

@@ -268,9 +268,12 @@ pub fn sakin_stems(spine: &[SpineWord]) -> HashSet<String> {
             if last.vowel() || last.marks().contains(&text::SHADDA) || last.is("اى") {
                 return None;
             }
-            cl.push(text::Cl::new(last.b()));
-            Some(text::join(&cl))
+            // (a final hamzah is written below its alif where the word is joined with a kasrah: يَشَإِ)
+            let seat = if last.b() == 'أ' { 'إ' } else { last.b() };
+            let of = |b| text::join(&[&cl[..], &[text::Cl::new(b)]].concat());
+            Some([of(last.b()), of(seat)])
         })
+        .flatten_iter()
         .collect()
 }
 

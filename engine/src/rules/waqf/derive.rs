@@ -137,6 +137,8 @@ pub struct Derivation {
     pub(super) rep: Vec<Cluster>,
     /// The clusters after the hamzah that `rep` replaces too (idghām).
     pub(super) eat: usize,
+    /// The clusters before the one before the hamzah that `rep` replaces too.
+    pub(super) back: usize,
     /// The small alif written after the hamzah stays on its eased form, as the later hamzahs' derivations left it.
     pub(super) trail: bool,
 }
@@ -157,6 +159,7 @@ impl Derivation {
             initial: false,
             rep,
             eat: 0,
+            back: 0,
             trail: false,
         }
     }
@@ -335,6 +338,21 @@ impl<'a> At<'a> {
     fn wy_seat(&self) -> Option<Letter> {
         self.hz.seat.filter(|s| *s != Letter::Alif)
     }
+    /// The letter the rasm writes a final hamzah as: the wāw or yāʾ it is on, or the yāʾ after its alif, written and not
+    /// read in waṣl (6:34:21: budur 101).
+    fn image(&self) -> Option<Letter> {
+        self.wy_seat().or(self.nxt.filter(|n| self.is_final && plain(n, 'ي')).map(|_| Letter::Ya))
+    }
+    /// The word's end read as that letter: on the hamzah's seat, or on the yāʾ after it, the alif then unread.
+    fn on_image(&self, image: Letter, v: Option<Vowel>) -> Vec<Cluster> {
+        match self.nxt.filter(|_| self.hz.seat == Some(Letter::Alif)) {
+            Some(_) => {
+                let alif = Seg { silent: Some(Silent::Always), ..Seg::letter('ا') };
+                vec![self.p.clone(), vec![alif], vec![Seg { vowel: v, ..Seg::letter(image.char()) }]]
+            }
+            None => self.letter(self.p, image, v),
+        }
+    }
     /// The rawm its vowel allows.
     fn rawm(&self) -> bool {
         self.is_final && matches!(self.hz.vowel, Some(U | I))
@@ -473,19 +491,26 @@ impl<'a> At<'a> {
                 ..Derivation::new(Tashil, Qiyasi, vec![p.clone(), tashil(self.hz.seat, v, None)])
             });
         }
-        if self.is_final && h[0].rasm == Some('و') && h[0].hamzah == Some(Head::Above) {
-            // the rasm: the wāw it is written on
-            let rasm = |mode, shown| Derivation {
-                mode: Some(mode),
-                letter: Some(Letter::Waw),
-                cite: "muradi 192",
-                ..Derivation::new(Ibdal, Rasmi, self.letter(p, Letter::Waw, shown))
-            };
-            out.push(Derivation { old: Some("rasm"), ..rasm(Iskan, None) });
-            out.push(Derivation { old: Some("rasm_rawm"), ..rasm(Rawm, v.or(Some(U))) });
-            if v == Some(U) {
-                let new = Some("ishmām of the rasm wāw: muradi 192 (the ishārah)");
-                out.push(Derivation { new, ..rasm(Ishmam, Some(U)) });
+        if let Some(image) = self.image().filter(|_| self.rawm()) {
+            // the rasm: the wāw or yāʾ it is written on, with every ending its vowel allows, as it is no madd letter of an
+            // ibdāl (al-Shāṭibiyyah 250; budur 22, 88, 142, 214, 222; muradi 192). With sukūn it is the ibdāl's own letter
+            // where the vowel before is that letter's: one way with it (budur 22, 88, 214)
+            for &mode in Mode::of(v) {
+                let (old, shown) = match mode {
+                    Iskan => ("rasm", None),
+                    Rawm => ("rasm_rawm", v),
+                    Ishmam => ("rasm_ishmam", v),
+                };
+                let one = mode == Iskan && image == lt;
+                out.push(Derivation {
+                    mode: Some(mode),
+                    letter: Some(image),
+                    old: Some(old).filter(|_| !one),
+                    new: one.then_some("the rasm's letter with sukūn (merges with ibdal): budur 22, 88, 214"),
+                    cite: "budur 22, 88, 142, 214, 222; muradi 192",
+                    eat: (self.hz.seat == Some(Letter::Alif)) as usize,
+                    ..Derivation::new(Ibdal, Rasmi, self.on_image(image, shown))
+                });
             }
         }
         if self.is_final && v.is_none() && self.opts.tahqiq_sakin {
@@ -578,7 +603,7 @@ impl<'a> At<'a> {
             let (naql, idgham) = match mode {
                 None | Some(Iskan) => (Some("naql"), Some("idgham")),
                 Some(Rawm) => (Some("naql_rawm"), Some("idgham_rawm")),
-                Some(Ishmam) => (None, None),
+                Some(Ishmam) => (Some("naql_ishmam"), Some("idgham_ishmam")),
             };
             let of_naql = Derivation {
                 mode,
@@ -589,7 +614,6 @@ impl<'a> At<'a> {
             out.push(Derivation {
                 length: with_length.then_some(Qasr),
                 old: naql,
-                new: if naql.is_none() { Some("ishmām after naql: muradi 194, 199") } else { None },
                 ..of_naql.clone()
             });
             if with_length {
@@ -603,7 +627,6 @@ impl<'a> At<'a> {
                     mode,
                     letter: p[0].rasm.and_then(Letter::of),
                     old: idgham,
-                    new: if idgham.is_none() { Some("ishmām after idghām: muradi 199, 204") } else { None },
                     cite: "muradi 199, 203-204; wafi 115, 125",
                     ..Derivation::new(Idgham, Qiyasi, rep(with_shadda(bare(p, shown))))
                 });
@@ -624,6 +647,32 @@ impl<'a> At<'a> {
             };
             let rep = self.letter_add(p, seat, v);
             out.push(Derivation { letter: Some(seat), old, new, cite, ..Derivation::new(Ibdal, Rasmi, rep) });
+        }
+        let alif = self.k.checked_sub(2).map(|i| &self.cls[i]).filter(|c| c[0].has(tag::WASL_ISTIFHAM) && !c[0].tashil);
+        if let Some(alif) = alif {
+            // the alif of hamzat al-waṣl before the lām: its madd is for a sākin, and the lām is no longer one (budur 146)
+            let rep = [vec![no_madd(alif)], rep(bare(p, v))].concat();
+            out.push(Derivation {
+                length: Some(Qasr),
+                old: Some("naql_qasr"),
+                cite: "budur 146",
+                back: 1,
+                ..Derivation::new(Naql, Qiyasi, rep)
+            });
+        }
+        if self.cls[0][0].has(tag::WAQF_ALIF) {
+            // the words some muṣḥafs write with an alif: the hamzah read as it (budur 244, 255, 308). The naql's own alif,
+            // where this rasm writes it, is then marked as not read
+            for alif in out.iter_mut().flat_map(|d| d.rep.iter_mut().skip(1)).filter(|c| plain(c, 'ا')) {
+                alif[0].silent = Some(Silent::Always);
+            }
+            let rep = self.letter(&bare(p, Some(A)), Letter::Alif, None);
+            out.push(Derivation {
+                letter: Some(Letter::Alif),
+                old: Some("ibdal_alif"),
+                cite: "budur 244, 255, 308",
+                ..Derivation::new(Ibdal, Rasmi, rep)
+            });
         }
         Ok(out)
     }
@@ -679,6 +728,11 @@ impl<'a> At<'a> {
         }
         if kasr_kasr && no_seat && self.nxt.is_some_and(|n| plain(n, 'ي')) {
             out.push(Derivation { old: Some("hadhf"), ..hadhf(I, "budur 34; wafi 121") });
+        }
+        if v == Some(U) && matches!(pv, Some(A | U)) && no_seat && self.nxt.is_some_and(|n| plain(n, 'و') && vowel(n).is_none()) {
+            // no image in the rasm before the wāw: its letter left out, the letter before it as it was (budur 47, 53, 72, 89,
+            // 134, 141, 152, 170, 186, 188, 220, 222, 255, 285, 300, 317, 326, 331)
+            out.extend(pv.map(|pv| Derivation { old: Some("hadhf"), ..hadhf(pv, "budur 47, 53, 72, 300") }));
         }
         if kasr_damm {
             let rep = self.letter(p, Letter::Waw, v);

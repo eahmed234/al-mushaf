@@ -167,15 +167,15 @@ fn act_silah_listed(ctx: &mut Ctx, site: Site, v: Val) -> Option<Touched> {
 
 /// The index of the hāʾ in a word that ends with the plural (هِمۡ), feminine-plural (هِنَّ) or dual (هِمَا) pronoun right after
 /// a sākin yāʾ (idah 55: not the singular, not after another letter or a moving yāʾ); the mīm sākin, or bare where Ḥafṣ's
-/// text writes no sukūn on it before a bāʾ or a mīm.
-fn yaqub_ha(cls: &[Cl]) -> Option<usize> {
+/// text writes no sukūn on it before a bāʾ or a mīm; at a stop whatever vowel it has in waṣl (idah 60; budur 43).
+fn yaqub_ha(cls: &[Cl], stop: bool) -> Option<usize> {
     let n = cls.len();
     [n.checked_sub(2), n.checked_sub(3)].into_iter().flatten().filter(|k| *k >= 1).find(|&k| {
         if cls[k].b() != 'ه' || !cls[k].has(KASRA) {
             return false;
         }
         let pronoun = match &cls[k + 1..] {
-            [m] => (m.b() == 'م' && (m.has(SUKUN) || !m.vowel())) || (m.b() == 'ن' && m.has(SHADDA)),
+            [m] => (m.b() == 'م' && (m.has(SUKUN) || !m.vowel() || stop)) || (m.b() == 'ن' && m.has(SHADDA)),
             [m, a] => m.b() == 'م' && m.has(FATHA) && a.b() == 'ا',
             _ => false,
         };
@@ -216,7 +216,7 @@ fn find_ha_jam(ctx: &Ctx) -> Vec<Site> {
             out.push(Site::new(Key::HaJamYaa, st[n - 2]));
         }
     }
-    if let Some(k) = yaqub_ha(core)
+    if let Some(k) = yaqub_ha(core, ctx.stop())
         && !ctx.listed(tag::HA_YAA)
         && !(wasl && core[k + 1].b() == 'م' && n == k + 2)
     {

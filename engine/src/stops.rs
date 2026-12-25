@@ -277,7 +277,7 @@ fn why(id: &str) -> Option<&'static str> {
     Some(match id {
         "taa" => "It is read as a hāʾ, so neither ishmām nor rawm is allowed.",
         "mim_jam" => "It is the mīm of the plural, so neither ishmām nor rawm is allowed.",
-        "arid" => "Its last vowel only joins it to the next word, so neither ishmām nor rawm is allowed.",
+        "arid" | "ayyuh" | "iqtadih" => "Its last vowel only joins it to the next word, so neither ishmām nor rawm is allowed.",
         "idhin" => "Its dhāl is sākin by origin, so rawm is not allowed.",
         "ha" => {
             "It ends in the hāʾ of a pronoun after a ḍammah, a kasrah, a wāw or a yāʾ: some allow the ways marked so, \
@@ -298,6 +298,16 @@ impl From<ends::Ways> for WaysRow {
         let of = |ws: Vec<ends::Way>| ws.into_iter().map(|(e, v)| (e.into(), v.map(Str::from))).collect();
         WaysRow(of(w.ways), of(w.more), w.why.map(Str::from), w.cites)
     }
+}
+
+/// The ways of a stop by each length of the badal before the last letter, and the badal's key: his own choice of it says
+/// which the stop has.
+#[derive(Clone, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
+pub struct Lengths<T>(pub String, pub Vec<(String, T)>);
+
+fn lengths(c: &Choices, read: &Resolved) -> Res<Option<Lengths<WaysRow>>> {
+    let of = |(key, by): ends::ByLength| Lengths(key, by.into_iter().map(|(v, w)| (v.into(), w.into())).collect());
+    Ok(c.ways_by_badal(read)?.map(of))
 }
 
 // --- the stop and the start read -------------------------------------------------------------------------------------
@@ -335,6 +345,7 @@ struct Formed {
     /// The rules of the word that the form does not read.
     gone: HashSet<usize>,
     ways: Option<WaysRow>,
+    lengths: Option<Lengths<WaysRow>>,
     again: Option<Resume>,
 }
 struct StopRead {
@@ -461,6 +472,7 @@ impl Reads {
                     words: None,
                     gone: HashSet::default(),
                     ways: None,
+                    lengths: None,
                     again: e.resumes(r, x, Some(label))?,
                 };
                 // (refused: a row over the stop with the other options at their default)
@@ -468,6 +480,7 @@ impl Reads {
                     f.words = Some(c.words(&read, true)?);
                     f.gone = hamzah_rules(&c, &read)?;
                     f.ways = c.ways(&read)?.map(WaysRow::from);
+                    f.lengths = lengths(&c, &read)?;
                 }
                 if own.as_ref() == Some(label) {
                     at = forms.len();
@@ -477,9 +490,8 @@ impl Reads {
         } else {
             // the one form has a name where the books state it for the word or it changes a hamzah; the engine names
             // the stop on a word it leaves as it is too, which is no form to name
-            let i = c.span.len() - 1;
             let rasm = &c.span.rasm;
-            let named = !rasm.is_empty() || !changed_hamzahs(&default.ran.p.words[i], &c.stopped(&default)?).is_empty();
+            let named = !rasm.is_empty() || c.forms.iter().any(|(_, f)| f.combo().is_some_and(|c| !c.is_empty()));
             let label = own.filter(|_| named);
             let mut cites: Vec<String> = rasm.iter().flat_map(|f| f.cite.split("; ")).map(String::from).collect();
             if cites.is_empty() {
@@ -487,7 +499,8 @@ impl Reads {
             }
             let again = e.resumes(r, x, label.as_deref())?;
             let (gone, ways) = (hamzah_rules(&c, &default)?, c.ways(&default)?.map(WaysRow::from));
-            forms.push(Formed { label, cites, words: Some(words), gone, ways, again });
+            let lengths = lengths(&c, &default)?;
+            forms.push(Formed { label, cites, words: Some(words), gone, ways, lengths, again });
         }
         drop(default);
         let by = Self::by_value(&c, x)?;
@@ -687,6 +700,8 @@ pub struct Stop {
     pub end: Option<End>,
     /// By form; empty where no form has any.
     pub ways: Vec<Option<WaysRow>>,
+    /// Of a word with one form.
+    pub lengths: Option<Lengths<WaysRow>>,
     /// By form; empty where he starts again at the next word after each.
     pub again: Vec<Option<Again>>,
     /// The ways to start on the next word, where they have names: the first is the one the forms draw, with no words.
@@ -914,6 +929,10 @@ impl Plan {
             _ => None,
         };
         let ways: Vec<_> = of.iter().map(|f| f.ways.clone()).collect();
+        let lengths = match &of[..] {
+            [one] => one.lengths.clone(),
+            _ => None,
+        };
         let again: Vec<_> = of.iter().map(|f| f.again.clone().map(|a| Again(a.slot, a.text, a.cites))).collect();
         let by = match drawn.first() {
             Some(Some(form)) => self.by(page, reads, form)?,
@@ -925,6 +944,7 @@ impl Plan {
             keys: self.keys(&redrawn),
             end,
             ways: if ways.iter().any(|w| w.is_some()) { ways } else { vec![] },
+            lengths,
             again: if again.iter().any(|a| a.is_some()) { again } else { vec![] },
             starts: self.starts(page)?,
             by,
@@ -946,6 +966,7 @@ impl Plan {
             default: 0,
             end: None,
             ways: vec![],
+            lengths: None,
             again: vec![],
             starts: self.starts(page)?,
             by: None,
@@ -1131,6 +1152,8 @@ pub struct StopRow {
     pub end: Option<End>,
     #[serde(rename = "w", default, skip_serializing_if = "Vec::is_empty")]
     pub ways: Vec<Option<usize>>,
+    #[serde(rename = "l", default, skip_serializing_if = "Option::is_none")]
+    pub lengths: Option<Lengths<usize>>,
     #[serde(rename = "r", default, skip_serializing_if = "Vec::is_empty")]
     pub again: Vec<Option<Again>>,
     #[serde(rename = "n", default, skip_serializing_if = "Vec::is_empty")]
@@ -1212,6 +1235,7 @@ impl Bundle {
                     keys: s.keys.into_iter().map(|k| keys.insert_full(k).0).collect(),
                     end: s.end,
                     ways: s.ways.into_iter().map(|w| w.map(|w| ways.insert_full(w).0)).collect(),
+                    lengths: s.lengths.map(|l| Lengths(l.0, l.1.into_iter().map(|(v, w)| (v, ways.insert_full(w).0)).collect())),
                     again: s.again,
                     starts: s.starts.into_iter().map(|f| Form(f.0, f.1, number(f.2))).collect(),
                     by: s.by.map(|b| By(b.0, b.1.into_iter().map(|(v, p, d)| (v, p, number(d))).collect())),
@@ -1262,12 +1286,17 @@ impl Bundle {
                 let values = b.1.iter().map(|(v, p, d)| Ok((v.clone(), p.clone(), items(d)?)));
                 Ok::<_, String>(By(b.0.clone(), values.collect::<Res<_>>()?))
             };
+            let by_length = |l: &Lengths<usize>| {
+                let of = l.1.iter().map(|(v, w)| Ok((v.clone(), at(&self.ways, *w)?)));
+                Ok::<_, String>(Lengths(l.0.clone(), of.collect::<Res<_>>()?))
+            };
             Ok(Stop {
                 forms: s.forms.iter().map(form).collect::<Res<_>>()?,
                 default: s.default,
                 keys: s.keys.iter().map(|k| at(&self.keys, *k)).collect::<Res<_>>()?,
                 end: s.end,
                 ways: s.ways.iter().map(|w| w.map(|w| at(&self.ways, w)).transpose()).collect::<Res<_>>()?,
+                lengths: s.lengths.as_ref().map(by_length).transpose()?,
                 again: s.again.clone(),
                 starts: s.starts.iter().map(|f| Ok(Form(f.0.clone(), f.1.clone(), items(&f.2)?))).collect::<Res<_>>()?,
                 by: s.by.as_ref().map(by).transpose()?,

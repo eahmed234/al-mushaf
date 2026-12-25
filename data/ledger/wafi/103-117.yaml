@@ -615,8 +615,8 @@ rulings:
   - "khalaf_an_hamzah, hisham 3:40:17 stopped on → يَشَآ (ibdal_madd) | يَشَآ (ibdal_tawassut) | يَشَا (ibdal_qasr) | يَشَآـُ۬ (tashil_rawm_madd) | يَشَاـُ۬ (tashil_rawm_qasr)"
   - "khalaf_an_hamzah, hisham 3:5:11 stopped on → ٱلسَّمَآ (ibdal_madd) | ٱلسَّمَآ (ibdal_tawassut) | ٱلسَّمَا (ibdal_qasr) | ٱلسَّمَآـِ۬ (tashil_rawm_madd) | ٱلسَّمَاـِ۬ (tashil_rawm_qasr)"
   - "khalaf_an_hamzah, hisham 6:67:2 stopped on → نَبَا (ibdal) | نَبَاٜ (tashil_rawm)"
-  - "khalaf_an_hamzah, hisham 16:5:5 stopped on → دِف (naql) | دِفُ (naql_rawm)"
-  - "khalaf_an_hamzah, hisham 9:37:2 stopped on → ٱلنَّسِيّ (idgham) | ٱلنَّسِيُّ (idgham_rawm) | ٱلنَّسِي (naql) | ٱلنَّسِيُ (naql_rawm)"
+  - "khalaf_an_hamzah, hisham 16:5:5 stopped on → دِف (naql) | دِفُ (naql_rawm) | دِف (naql_ishmam)"
+  - "khalaf_an_hamzah, hisham 9:37:2 stopped on → ٱلنَّسِيّ (idgham) | ٱلنَّسِيُّ (idgham_rawm) | ٱلنَّسِيّ (idgham_ishmam) | ٱلنَّسِي (naql) | ٱلنَّسِيُ (naql_rawm) | ٱلنَّسِي (naql_ishmam)"
 - page: 117
   n: 2
   state: "differs"

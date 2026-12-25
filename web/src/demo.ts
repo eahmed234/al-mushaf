@@ -35,7 +35,7 @@ import { announcement, esc, SURAH_WORD, textLayer, textLayerHtml } from "./a11y.
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
 import { MaddData, useMaddBase } from "./madd_data.ts";
 import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddNotice, maddShown, readMadd, squareSlots, type MaddShown } from "./madd_reader.ts";
-import { chosenValue, composed, StopData, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, useStopBase, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
+import { chosenValue, composed, StopData, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, useStopBase, waysAt, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
 import { stopSet, stopsOf, stopWords, type StopChoice } from "./stopset.ts";
 import type { RawiEntry } from "./ruwat.ts";
 import { eachAlone, stopGroups, type GroupWay, type Name, type StopGroup, type StopSection } from "./stopgroups.ts";
@@ -2877,7 +2877,8 @@ function stopSection(r: Reading, slot: string, shown: Set<string>): string {
 
 /** The ways the stop's last letter is read (sukūn, ishmām, rawm, with the lengths before it): said, never drawn. */
 function waysSection(r: Reading, b: StopBundle, slot: string, row: StopRow, form: number, shown: Set<string>): string {
-  const w = stopWays(b, row, form);
+  const choice = r.showing === "choice" ? r.pageChoice : {};
+  const w = stopWays(b, row, form, choice);
   if (!w) return "";
   // (a way or a length the data does not name is left out, never shown by its id)
   const name = (l: { ar?: string; en?: string } | null) => esc((isArabic() ? named(l) : l?.en) ?? "");
@@ -2887,7 +2888,7 @@ function waysSection(r: Reading, b: StopBundle, slot: string, row: StopRow, form
       `${lengths ? `: ${lengths}` : ""}${x.second ? ` ${t("(some allow it)")}` : ""}</li>`;
   };
   return `<div class="note ways">${t("How its end is read (not drawn on the page):")}<ul>${w.ways.map(item).join("")}</ul>` +
-    `${w.why ? `${esc(term(w.why))} ` : ""}${shahidHtml(shawahid && shahidOf(shawahid, `ways:${b.ways![row.w![form]!][2] ?? "plain"}`, r.rawi, "", slot), w.cites.join(", "), shown)}</div>`;
+    `${w.why ? `${esc(term(w.why))} ` : ""}${shahidHtml(shawahid && shahidOf(shawahid, `ways:${b.ways![waysAt(row, form, choice)!][2] ?? "plain"}`, r.rawi, "", slot), w.cites.join(", "), shown)}</div>`;
 }
 
 /** The names of the reader's options that change a stop. A key that only follows another is changed by that one. */

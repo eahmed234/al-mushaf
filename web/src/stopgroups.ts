@@ -1,5 +1,5 @@
 /** The ways to stop on a word as the card lists them: a line for each ruling, with its lengths and endings (madd, qaṣr, sukūn, ishmām,
- *  rawm) as buttons beside each other. Ḥamzah has up to fourteen ways on a word, of two to six rulings.
+ *  rawm) as buttons beside each other. Ḥamzah has up to eighteen ways on a word, of two to six rulings.
  *
  *  A form's label is the rules behind it, joined by "+", one for each hamzah it changes (engine/src/labels.rs), and its names are
  *  theirs, joined by " + ". Two forms are of one ruling where their rules differ in length or ending alone (`RULE`).
@@ -31,16 +31,16 @@ export const RULE: Readonly<Record<string, readonly [ruling: string, how: string
   ibdal_madd: ["ibdal_alif", "madd"], ibdal_tawassut: ["ibdal_alif", "tawassuṭ"], ibdal_qasr: ["ibdal_alif", "qaṣr"],
   tashil_rawm_madd: ["tashil_rawm", "madd"], tashil_rawm_tawassut: ["tashil_rawm", "tawassuṭ"], tashil_rawm_qasr: ["tashil_rawm", "qaṣr"],
   tashil_madd: ["tashil", "madd"], tashil_qasr: ["tashil", "qaṣr"],
-  rasm: ["rasm", "sukūn"], rasm_madd: ["rasm", "madd"], rasm_tawassut: ["rasm", "tawassuṭ"], rasm_qasr: ["rasm", "qaṣr"], rasm_rawm: ["rasm", "rawm"],
+  rasm: ["rasm", "sukūn"], rasm_madd: ["rasm", "madd"], rasm_tawassut: ["rasm", "tawassuṭ"], rasm_qasr: ["rasm", "qaṣr"], rasm_rawm: ["rasm", "rawm"], rasm_ishmam: ["rasm", "ishmām"],
   rasm_rawm_qasr: ["rasm", "rawm with qaṣr"], rasm_ishmam_madd: ["rasm", "ishmām with madd"],
   rasm_ishmam_tawassut: ["rasm", "ishmām with tawassuṭ"], rasm_ishmam_qasr: ["rasm", "ishmām with qaṣr"],
-  naql: ["naql", "sukūn"], naql_rawm: ["naql", "rawm"],
-  idgham: ["idgham", "sukūn"], idgham_rawm: ["idgham", "rawm"],
+  naql: ["naql", "sukūn"], naql_rawm: ["naql", "rawm"], naql_ishmam: ["naql", "ishmām"],
+  idgham: ["idgham", "sukūn"], idgham_rawm: ["idgham", "rawm"], idgham_ishmam: ["idgham", "ishmām"],
 };
 
 /** The lengths and endings of `RULE`, in the interface's language. */
 const HOW: Readonly<Record<string, () => string>> = {
-  madd: () => t("madd"), tawassuṭ: () => t("tawassuṭ"), qaṣr: () => t("qaṣr"), sukūn: () => t("sukūn"), rawm: () => t("rawm"),
+  madd: () => t("madd"), tawassuṭ: () => t("tawassuṭ"), qaṣr: () => t("qaṣr"), sukūn: () => t("sukūn"), rawm: () => t("rawm"), ishmām: () => t("ishmām"),
   "rawm with qaṣr": () => t("rawm with qaṣr"), "ishmām with madd": () => t("ishmām with madd"),
   "ishmām with tawassuṭ": () => t("ishmām with tawassuṭ"), "ishmām with qaṣr": () => t("ishmām with qaṣr"),
 };

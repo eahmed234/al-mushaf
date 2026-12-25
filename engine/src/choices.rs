@@ -423,6 +423,7 @@ impl<'e> Choices<'e> {
             table: &self.e.waqf,
             scope: waqf::Scope::of(first(Key::WaqfHamz)?).ok_or("a waqf_hamz the stop does not know")?,
             prev: k.checked_sub(1).map(|j| ran.p.words[j].as_slice()),
+            wasl_after: ran.p.words.get(k + 1).and_then(|w| w.first()).is_some_and(|n| n.wasl),
             order: waqf::ZaidOrder::of(first(Key::WaqfZaidOrder)?).unwrap_or_default(),
         };
         Ok(Some((k, stop)))

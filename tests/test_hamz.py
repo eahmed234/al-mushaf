@@ -285,9 +285,9 @@ class WarshAntaStop(unittest.TestCase):
             self.assertEqual([list(v) for k, v in ch.items() if k.startswith("hamzatayn_waqf")], [["tashil"]], s)
 
     def test_the_check_bites(self):
-        # another word opening with two hamzahs keeps his two wujūh at a stop
+        # another word opening with two hamzahs keeps at a stop the two wujūh it has joined, by the same choice
         w, ch = _mid_stop("warsh", "2:6:6")
-        self.assertEqual([list(v) for k, v in ch.items() if k.startswith("hamzatayn_waqf")], [["tashil", "ibdal"]])
+        self.assertEqual({tuple(sorted(v)) for k, v in ch.items() if k.startswith("hamzatayn@") or k == "hamzatayn"}, {("ibdal", "tashil")})
 
 
 class ScanHelper(unittest.TestCase):

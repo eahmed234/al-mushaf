@@ -111,7 +111,8 @@ fn silent(c: &[Seg]) -> bool {
 }
 
 /// The last cluster that is read. Passed over are a final alif that is no letter read of the word (one silent always, or
-/// the fatḥ tanwīn's) and a small wāw or yāʾ. A read alif is not: a hamzah before it is medial (budur 107, 150, 188, 232;
+/// the fatḥ tanwīn's), a small wāw or yāʾ, and the yāʾ that 6:34:21 writes after its hamzah and no one reads (budur 101). A
+/// read alif is not: a hamzah before it is medial (budur 107, 150, 188, 232;
 /// wafi 114, 116).
 fn last_read(cls: &[Cluster]) -> usize {
     let mut k = cls.len().saturating_sub(1);
@@ -119,7 +120,8 @@ fn last_read(cls: &[Cluster]) -> usize {
         let c = &cls[k];
         let alif = plain(c, 'ا') && (silent(c) || cls[k - 1][0].tanwin.is_some());
         let small = matches!(c[0].small, Some(Small::Waw | Small::Ya));
-        if !(alif || small) || vowel(c).is_some() || c.iter().any(|s| s.madd) || shadda(c) {
+        let image = plain(c, 'ي') && silent(c) && is_hamzah(&cls[k - 1][0]);
+        if !(alif || small || image) || vowel(c).is_some() || c.iter().any(|s| s.madd) || shadda(c) {
             break;
         }
         k -= 1;
@@ -196,7 +198,8 @@ pub fn idh(cls: &[Cluster], k: usize) -> bool {
 /// The second of two hamzahs at the word's start, the first with a fatḥah: the hamzah of istifhām is one of the zāʾid
 /// letters that make a first hamzah medial (wafi 123; muradi 232).
 fn istifham(cls: &[Cluster], k: usize) -> bool {
-    k == 1 && cls.len() > 2 && cls[0][0].hamzah.is_some() && vowel(&cls[0]) == Some(Vowel::A)
+    // (not أئمة, whose first hamzah is the word's: tas-hīl alone, budur 134)
+    k == 1 && word_form(cls) != "أئمة" && cls.len() > 2 && cls[0][0].hamzah.is_some() && vowel(&cls[0]) == Some(Vowel::A)
 }
 
 /// The word opens with hamzat al-waṣl and a sākin hamzah after it.
@@ -247,9 +250,9 @@ pub fn initial_spot(w: &[Seg], prev: Option<&[Seg]>) -> bool {
 
 fn classify(cls: &[Cluster], k: usize, is_final: bool, zaid: bool) -> Hamzah {
     let (h, p) = (&cls[k], &cls[k - 1]);
-    // the fatḥ tanwīn becomes an alif at the stop, and the hamzah is medial before it (muradi 204-205); not the iqlāb's
-    let tanwin_fath =
-        is_final && matches!(h[0].tanwin, Some(Tanwin::Closed | Tanwin::Open)) && h[0].vowel == Some(Vowel::A);
+    // the fatḥ tanwīn becomes an alif at the stop, and the hamzah is medial before it (muradi 204-205; budur 24, 282, 334),
+    // whichever sign its next word gives it
+    let tanwin_fath = is_final && h[0].tanwin.is_some() && h[0].vowel == Some(Vowel::A);
     let unread = silent(p) && plain(p, 'ا') && k >= 2; // a rasm alif not read (مِاْئَةٗ)
     let pv = if unread { vowel(&cls[k - 2]) } else { vowel(p) };
     let alif = !unread && ((plain(p, 'ا') && pv.is_none() && !sukun(p)) || dagger(p));
@@ -277,6 +280,18 @@ impl Stop<'_> {
     /// The first cluster after the zāʾid letters (wafi 123), if the word has them: the ها of tanbīh, the يا of the vocative;
     /// letters of و ف ب ل ك س before a hamzah, where the table has every one zāʾid; the article, after them or first.
     fn prefix_end(&self, cls: &[Cluster]) -> Res<Option<usize>> {
+        // the hamzah of istifhām with a fāʾ or a wāw after it, both zāʾid (wafi 123; budur 70, 217); and with the article
+        // (ءَآلۡـَٰٔنَ: budur 146)
+        let asks = cls[0][0].hamzah.is_some() && vowel(&cls[0]) == Some(Vowel::A);
+        if asks && cls.len() > 3 {
+            let link = (plain(&cls[1], 'ف') || plain(&cls[1], 'و')) && vowel(&cls[1]) == Some(Vowel::A) && !shadda(&cls[1]);
+            if link && cls[2][0].hamzah.is_some() {
+                return Ok(Some(2));
+            }
+            if cls[1][0].has(tag::WASL_ISTIFHAM) && is(&cls[2][0], 'ل') && cls[3][0].hamzah.is_some() {
+                return Ok(Some(3));
+            }
+        }
         if cls.len() > 2 && (is(&cls[0][0], 'ه') || is(&cls[0][0], 'ي')) && dagger(&cls[0]) {
             return Ok(Some(1));
         }
@@ -339,7 +354,10 @@ impl Stop<'_> {
                 continue;
             }
             let istifham = istifham(&cls, k);
-            let h = classify(&cls, k, is_final, prefix == Some(k) || idh(&cls, k) || istifham);
+            let mut h = classify(&cls, k, is_final, prefix == Some(k) || idh(&cls, k) || istifham);
+            if is_final && self.wasl_after && h.vowel == Some(Vowel::I) && cls[k][0].has(tag::SAKIN_STEM) {
+                h.vowel = None; // a kasrah that only joins the word to the next: the hamzah is sākin (wafi 177; budur 102)
+            }
             // before the alif of a fatḥ tanwīn, written or not, it is medial (wafi 114; budur 24), not a final hamzah
             // (wafi 117)
             if all || !h.tanwin_fath {

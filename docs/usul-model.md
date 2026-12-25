@@ -210,8 +210,11 @@ come from the `stops` of the farsh files ([data.md](data.md#farsh_textsssyaml)).
 
 **The end of a stopped word** (`ends.rs`; wafi 79-83, 173-179; budur 15, 19, 24; idah 85, 145): sukūn, ishmām and rawm, and
 the length of the madd or līn letter before the last. It is no rule and no key: `Mushaf.stop_ways` reads it off a run whose
-word is stopped on, and only the stop data asks it ([packs.md](packs.md), "Stop data"). The cites and the words whose last
-kasrah is not their own are in `data/statements/stop_ends.yaml`. The madd's lengths are `madd_arid`'s, in its order.
+word is stopped on, and only the stop data asks it ([packs.md](packs.md), "Stop data"). The cites, the words whose last
+kasrah is not their own and those whose hāʾ has a vowel in waṣl only are in `data/statements/stop_ends.yaml`. The madd's lengths are
+`madd_arid`'s, in its order; where the madd letter is Warsh's badal none is under the badal's own, and rawm keeps it (budur 21-22, 59),
+and `Choices::ways_by_badal` gives the ways by each of its lengths. A stop on a word that opens with two hamzahs asks the keys of waṣl;
+`hamzatayn_waqf` is asked at the two words tagged `hamzatayn_stop` alone (wafi 85).
 
 **What is left of a merged letter's vowel** (`rules/idgham/ends.rs`, stratum c, after the idghām kabīr; wafi 65-67, 80, 350): the
 merge tags its letter `kabir:<vowel>`, and one key is asked by the vowel it lost and the letter before it. The seven keys

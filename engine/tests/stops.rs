@@ -3,9 +3,9 @@
 //! sources: `../sources`, or `MUSHAF_SOURCES`.
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::rawi::Rawi;
-use mushaf_engine::rules::waqf::{Combo, Hamzah, Length, Madhhab, Mode, Options, Position, Scope, Stop, Takhfif};
+use mushaf_engine::rules::waqf::{Combo, Derivation, Form, Hamzah, Length, Madhhab, Mode, Options, Position, Scope, Stop, Takhfif};
 use mushaf_engine::rules::waqf::{ZaidOrder, apply, clusters, label};
-use mushaf_engine::seg::{Seg, Small, Tags};
+use mushaf_engine::seg::{Seg, Small, Tags, Vowel};
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::{Chosen, Ref};
 use mushaf_engine::vocab::Key;
@@ -40,7 +40,7 @@ fn stopped(r: &str, s: &str) -> Vec<Seg> {
 fn stop(r: &str) -> Stop<'static> {
     let first = |k| M.e.st.first(rawi(r), k).unwrap();
     let (scope, order) = (Scope::of(first(Key::WaqfHamz)).unwrap(), ZaidOrder::of(first(Key::WaqfZaidOrder)).unwrap());
-    Stop { table: &M.e.waqf, scope, prev: None, order }
+    Stop { table: &M.e.waqf, scope, prev: None, wasl_after: false, order }
 }
 fn count(r: &str, s: &str, opts: Options) -> usize {
     stop(r).count(&stopped(r, s), opts).unwrap()
@@ -138,6 +138,110 @@ fn an_ibdal_after_an_alif_has_three_lengths() {
     let of = |ls: &[&str]| ls.iter().map(|l| l.to_string()).collect::<Vec<_>>();
     assert_eq!(short_of_three(&of(&["ibdal_madd", "ibdal_qasr", "tashil_rawm_madd", "tashil_rawm_qasr"])).len(), 2);
     assert_eq!(short_of_three(&of(&["ibdal_madd", "ibdal_qasr", "ibdal_tawassut"])).len(), 3);
+}
+
+/// The words with a hamzah that a rāwī reads, each with the results of a stop on it.
+fn all_forms(r: &str) -> Vec<(String, Vec<Form>)> {
+    let e = M.e;
+    let slots = e.reads[rawi(r).index()].par_iter();
+    let slots = slots.filter(|s| e.d.at(**s).is_some_and(|i| e.base[i].iter().any(|x| x.hamzah.is_some())));
+    slots.map(|s| s.to_string()).map(|s| (s.clone(), stop(r).forms(&stopped(r, &s), Options::ALL).unwrap())).collect()
+}
+
+/// The reasons of the results with no name, which no client offers: each result's shortest list of them.
+fn left_out(forms: &[Form], named: impl Fn(&str) -> bool) -> Vec<String> {
+    let why = |c: &Combo| {
+        let of = |d: &Derivation| match d.old {
+            Some(l) if named(l) => None,
+            Some(l) => Some(format!("{l}: no name")),
+            None => Some(d.new.map_or("no reason".into(), String::from)),
+        };
+        let mut all: Vec<_> = c.iter().filter_map(|(_, d)| of(d)).collect();
+        all.sort();
+        all.dedup();
+        if all.is_empty() { "two madhhabs in one word".into() } else { all.join(" and ") }
+    };
+    let bare = forms.iter().filter(|f| f.combos.iter().all(|c| label(c).is_none_or(|l| !l.split('+').all(&named))));
+    bare.map(|f| f.combos.iter().map(why).min_by_key(|w| w.len()).unwrap_or_default()).collect()
+}
+
+/// What the derivation gives and no reader is offered is this list, each with its page: a way that falls out of the names
+/// shows here as a reason of its own, on whichever word of the muṣḥaf.
+#[test]
+fn a_way_left_out_is_left_out_for_a_reason() {
+    let mut found = BTreeSet::new();
+    for r in [KHALAF, "khallad", "hisham"] {
+        let all = all_forms(r);
+        assert!(all.len() > 5000, "{r} {}", all.len());
+        found.extend(all.iter().flat_map(|(_, f)| left_out(f, |_| true)));
+    }
+    assert_eq!(found.iter().map(|x| &**x).collect::<Vec<_>>(), LEFT_OUT);
+    // a name taken away is found
+    let ruus = stop(KHALAF).forms(&stopped(KHALAF, "2:196:13"), Options::ALL).unwrap();
+    assert!(left_out(&ruus, |l| l != "hadhf").contains(&"hadhf: no name".into()));
+}
+/// Al-Murādī's counts beyond the ways the other pages give, each an option of the derivation or put to the maintainer
+/// (decisions.md, 2026-12-25).
+const LEFT_OUT: [&str; 12] = [
+    "madd of the madd letter with naql: muradi 198-199",
+    "madd_sakin: muradi 222, 224 (option)",
+    "rawm with madd: muradi 222",
+    "tas-hīl toward the letter of the vowel before: wafi 120-121; muradi 230, 232 (option akhfash_tashil)",
+    "tas-hīl toward the letter of the vowel before: wafi 120-121; muradi 230, 232 (option akhfash_tashil) and the rasm letter of a medial hamzah after a vowel: muradi 125, 232 (option rasm_letter)",
+    "taḥqīq of a final hamzah sākin in the word: muradi 187 (option tahqiq_sakin)",
+    "the rasm letter of a hamzah after a sākin: muradi 195-196, 202",
+    "the rasm letter of a medial hamzah after a vowel: muradi 125, 232 (option rasm_letter)",
+    "the rasm letter of a medial hamzah after an alif: muradi 206, 208, 225 (option rasm_letter)",
+    "the wāw after the hamzah as its image: muradi 205, 231 (option next_letter_image)",
+    "ḥadhf keeping the kasrah: wafi 121; muradi 231 (option hadhf_kasr)",
+    "ḥadhf of a sākin hamzah with no image: muradi 185-186",
+];
+
+/// The ends of a final hamzah's letter that are offered without the others of its vowel: with a ḍammah sukūn, ishmām and
+/// rawm, with a kasrah sukūn and rawm (wafi 125; budur 22, 58, 169). The rasm's sukūn may sound as the ibdāl's, which is then beside it.
+fn short_of_ends(labels: &[String], vowel: Option<Vowel>) -> Vec<String> {
+    let mut out = vec![];
+    for l in labels {
+        let (first, last) = l.rsplit_once('+').map_or(("", &**l), |(a, b)| (&l[..a.len() + 1], b));
+        let base = last.trim_end_matches("_rawm").trim_end_matches("_ishmam");
+        if !["naql", "idgham", "rasm"].contains(&base) {
+            continue;
+        }
+        let has = |x: String| labels.contains(&format!("{first}{x}"));
+        let ends: &[&str] = match vowel {
+            Some(Vowel::U) => &["_rawm", "_ishmam"],
+            Some(Vowel::I) => &["_rawm"],
+            _ => &[],
+        };
+        if !(has(base.into()) || base == "rasm" && has("ibdal".into())) || !ends.iter().all(|e| has(format!("{base}{e}"))) {
+            out.push(l.clone());
+        }
+    }
+    out
+}
+
+/// A letter that a naql, an idghām or the rasm leaves in place of a final hamzah is stopped on as any letter of its vowel.
+#[test]
+fn a_final_letter_has_every_end_of_its_vowel() {
+    for r in [KHALAF, "khallad", "hisham"] {
+        let mut n = 0;
+        for (s, forms) in all_forms(r) {
+            let labels: Vec<String> = forms.iter().filter_map(|f| f.labels().into_iter().next()).collect();
+            if !labels.iter().any(|l| l.ends_with("_rawm") || l.ends_with("_ishmam")) {
+                continue;
+            }
+            let vowel = stopped(r, &s).iter().rev().find(|x| x.hamzah.is_some()).and_then(|x| x.vowel);
+            let bad = short_of_ends(&labels, vowel);
+            assert!(bad.is_empty(), "{r} {s} {vowel:?}: {bad:?} of {labels:?}");
+            n += 1;
+        }
+        assert!(n > 150, "{r} {n}");
+    }
+    // what was offered before 2026-12-25
+    let of = |ls: &[&str]| ls.iter().map(|l| l.to_string()).collect::<Vec<_>>();
+    assert_eq!(short_of_ends(&of(&["idgham", "idgham_rawm", "naql", "naql_rawm"]), Some(Vowel::U)).len(), 4);
+    assert_eq!(short_of_ends(&of(&["ibdal", "tashil_rawm", "rasm", "rasm_rawm"]), Some(Vowel::U)).len(), 2);
+    assert_eq!(short_of_ends(&of(&["ibdal", "rasm_rawm"]), Some(Vowel::I)).len(), 0);
 }
 
 /// The ibdāl into an alif at its three lengths, and the rasm's letter with sukūn and with ishmām at theirs.
@@ -330,7 +434,7 @@ fn every_stop_form_keeps_the_rasm() {
                     (Scope::All, ZaidOrder::TakhfifFirst),
                     (Scope::All, ZaidOrder::TahqiqFirst),
                 ] {
-                    let st = Stop { table: &e.waqf, scope, prev: *prev, order };
+                    let st = Stop { table: &e.waqf, scope, prev: *prev, wasl_after: false, order };
                     let tanwin = st.spots(w).unwrap().iter().any(|h| h.tanwin_fath);
                     for c in st.combos(w, Options::ALL).unwrap() {
                         if !keeps(w, &apply(w, &c), tanwin) {

@@ -236,7 +236,9 @@ fn find_hamzatayn(ctx: &Ctx) -> Vec<Site> {
     if !(b.hamzah == Some(Hamzah::Line) || is(b, 'ا') || (among(b, "وي") && above)) {
         return vec![];
     }
-    let key = if ctx.stop() {
+    // a stop reads the two as they are read joined (wafi 84-85; budur 133), but at the two words where it bars a way of
+    // his (wafi 85)
+    let key = if ctx.stop() && ctx.listed(tag::HAMZATAYN_STOP) {
         Key::HamzataynWaqf
     } else if is(b, 'ي') || b.hamzah == Some(Hamzah::Below) || b.vowel == Some(Vowel::I) {
         Key::HamzataynMaksurah

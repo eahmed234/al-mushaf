@@ -35,6 +35,9 @@ export interface StopRow {
   e?: string;
   /** Per form of `f`, how the last letter is read (index into the bundle's `ways`), null where nothing is said of it. */
   w?: (number | null)[];
+  /** Where the letter before the last is a badal with lengths to choose from (Warsh's): the option's key, and by each
+   *  length the ways the end is then read (index into the bundle's `ways`), in place of `w`. */
+  l?: [key: string, by: [length: string, ways: number][]];
   /** The ways to start on the next word, where they have names (label, cites, {slot: item index}): the first is the one
    *  the forms draw, with no items of its own; another's items go over the form's. */
   n?: [label: string, cites: string[], items: Record<string, number>][];
@@ -129,10 +132,16 @@ export interface StopWay {
   second: boolean;
 }
 
+/** Which row of the bundle's `ways` the stop's form has, by the options the page is read with. */
+export function waysAt(row: StopRow, form: number, choice: Choice = {}): number | null {
+  const of = row.l?.[1].find(([length]) => Object.hasOwn(choice, row.l![0]) && choice[row.l![0]] === length);
+  return of?.[1] ?? row.w?.[form] ?? null;
+}
+
 /** How the last letter of the stop's form is read, one entry per end, in the engine's order; null where the data says
  *  nothing of it. Nothing of it is drawn. */
-export function stopWays(b: StopBundle, row: StopRow, form: number): { ways: StopWay[]; why: string | null; cites: string[] } | null {
-  const at = row.w?.[form];
+export function stopWays(b: StopBundle, row: StopRow, form: number, choice: Choice = {}): { ways: StopWay[]; why: string | null; cites: string[] } | null {
+  const at = waysAt(row, form, choice);
   const w = at === null || at === undefined ? undefined : b.ways?.[at];
   if (!w) return null;
   const [first, more, why, cites] = w;

@@ -147,8 +147,10 @@ impl Text<'_> {
             found.extend(lx.fawatih(w).iter().map(|(c, k)| (*c, true, P::imala_target(*c, cls, Some(*k)))));
         }
         // the letter before a final ى after a tanwīn (هُدٗى): imālah at a stop only
+        // and before an alif a sākin or a tanwīn drops in waṣl, in the listed words written with one (الأقصا، طغا: wafi 157)
         let n = cls.len();
-        let stop = (n >= 2 && cls[n - 1].b() == 'ى' && cls[n - 2].tanwin())
+        let alif = found.is_empty() && cls[n - 1].b() == 'ا' && self.placed.has(tag::IMALA_AT_STOP);
+        let stop = (n >= 2 && (alif || (cls[n - 1].b() == 'ى' && cls[n - 2].tanwin())))
             .then(|| (n - 2, if cls[n - 2].b() == 'ر' { tag::IS_YA_RA } else { tag::IS_YA }));
         let listed = self.placed.has(tag::IMALA_LISTED);
         if found.is_empty() && stop.is_none() && !listed {
@@ -236,7 +238,12 @@ impl Text<'_> {
         if cls.len() > 2 && cls[0].b() == 'ء' && cls[1].b() == 'ا' && cls[1].has(T::MADDAH) && cls[2].b() == 'ل' {
             segs[start[1]].tags |= tag::WASL_ISTIFHAM;
         }
-        let listed = tag::HAMZ_MUFRAD_LISTED | tag::HAMZATAYN_LISTED | tag::NAQL_LISTED | tag::HADHF_LISTED;
+        let listed = tag::HAMZ_MUFRAD_LISTED
+            | tag::HAMZATAYN_LISTED
+            | tag::HAMZATAYN_STOP
+            | tag::WAQF_ALIF
+            | tag::NAQL_LISTED
+            | tag::HADHF_LISTED;
         segs[0].tags |= Tags(self.placed.0 & listed.0);
     }
 

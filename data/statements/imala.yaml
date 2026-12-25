@@ -2060,14 +2060,6 @@
   rule: table:imala
   kind: listed
   values:
-    susi: [fath, imala]
-  cite: [wafi 156]
-  where:
-    place: ['39:75:1', '57:12:2']
-- id: '{key}@{place}'
-  rule: table:imala
-  kind: listed
-  values:
     khalaf_an_hamzah: [imala]
     khallad: [imala]
     abul_harith: [imala]
@@ -3060,3 +3052,22 @@
   values:
     warsh: [fath, taqlil]
   cite: [wafi 148, wafi 149, budur 132]
+# ribā, at a stop alone: no taqlīl for Warsh
+- id: '{key}@{place}'
+  rule: imala_ya
+  kind: listed
+  where:
+    place: ['30:39:4']
+  values:
+    warsh: [fath]
+  cite: [wafi 148, budur 250]
+# tatran, at a stop alone: its alif is the tanwīn's for most, the word's own for some
+- id: '{key}@{place}'
+  rule: imala_ya_ra
+  kind: listed
+  where:
+    place: ['23:44:4']
+  values:
+    duri_abuamr: [fath, imala]
+    susi: [fath, imala]
+  cite: [budur 219, wafi 157]

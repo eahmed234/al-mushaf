@@ -81,7 +81,7 @@ class StopForms(unittest.TestCase):
         for slot, want in (
                 ("2:23:9", ["ibdal", "tahqiq"]),          # 1. فأتوا (wafi 123; muradi 155)
                 ("3:167:20", ["tashil", "tahqiq"]),       # 2. يومئذ (wafi 116, 122 n. 1; muradi 144-145)
-                ("9:37:2", ["idgham", "idgham_rawm", "naql", "naql_rawm"]),   # 4. النسيء (wafi 115; budur 145)
+                ("9:37:2", ["idgham", "idgham_rawm", "idgham_ishmam", "naql", "naql_rawm", "naql_ishmam"]),   # 4. النسيء (wafi 115; budur 169, 2026-12-25)
                 ("17:60:10", ["ibdal", "idgham"]),        # 5. الرؤيا, the wāw merged into the yāʾ second (wafi 117)
                 ("19:74:9", ["ibdal", "idgham"])):        # 5. رئيا, two like letters merged (wafi 117; budur 201)
             self.assertEqual(forms(KHALAF, slot), want, slot)
