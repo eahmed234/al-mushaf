@@ -180,7 +180,8 @@ e?, w?, n?, r?}}, b?, m?}`, a row for every word of the page:
   bundle without them is null.
 - `l`: where the letter before the last is a badal with lengths to choose from (Warsh's), `[key, [[length, i], …]]`: the ways
   (an index into `ways`) by each length of that option, read in place of `w` by a client that knows the reader's choice
-  (`waysAt` in `web/src/stops.ts`). Optional, as `w` is.
+  (`waysAt` in `web/src/stops.ts`). With another length than the default the stop is not drawn (below), and the card says how the end
+  is read all the same. Optional, as `w` is.
 
 - `n`: only where the ways to start on the next word have names (`engine/src/starts.rs`): `[[label, cites, {slot: item
   index}]]`, the default first. `f` draws the default, so its map is empty; another's items go over the form's.

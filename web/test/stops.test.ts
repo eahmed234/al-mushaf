@@ -92,6 +92,14 @@ test("the ways of an end after a badal follow the length the reader chose for it
   assert.equal(waysAt({ f: row.f }, 0, { badal: "tul" }), null);
 });
 
+test("2:14:16 for Warsh, as built: three lengths, two with tawassuṭ of the badal, one with its ṭūl (budur 22)", { skip: !built("warsh", 3) && "no stop data" }, () => {
+  const b = built("warsh", 3)!, row = b.pages["3"].stops["2:14:16"];
+  const lengths = (badal: string) => stopWays(b, row, 0, { badal })!.ways.map((x) => [x.end, ...x.lengths.map((l) => l.length)]);
+  assert.deepEqual([lengths("qasr"), lengths("tawassut"), lengths("tul")],
+    [[["sukun", "ishba", "tawassut", "qasr"]], [["sukun", "ishba", "tawassut"]], [["sukun", "ishba"]]]);
+  assert.ok(row.k!.some((k) => b.keys[k][0] === "badal"), "the stop is not drawn with another length than the default");
+});
+
 test("the ways are published with their pages only; book text or a working note in them fails", () => {
   const x = JSON.parse(publishStops(wayBundle(), "t"));
   assert.deepEqual(x.ways[0][3], ["wafi 178", "budur 15"]);

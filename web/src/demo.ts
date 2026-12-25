@@ -297,7 +297,7 @@ let stop: Stop | null = null;
  *  otherwise. */
 let readOver: { rawi: string; page: number; slots: ReadonlySet<string> } | null = null;
 /** What the last "Stop here" on a word found when it drew nothing: shown in that word's card. */
-type StopNote = { rawi: string; page: number; slot: string; kind: "loading" | "failed" | "unbuilt" | "stale" | "blocked" | "refused"; keys?: string[] };
+type StopNote = { rawi: string; page: number; slot: string; kind: "loading" | "failed" | "unbuilt" | "stale" | "blocked" | "refused"; keys?: string[]; of?: { bundle: StopBundle; row: StopRow } };
 let stopNote: StopNote | null = null;
 const stopData = new StopData();
 /** The madd data (src/madd_data.ts): fetched with the page; `maddRuwat` the ruwāt its index
@@ -2798,7 +2798,14 @@ function stopControl(r: Reading, slot: string, place: string): string {
   const busy = n?.kind === "loading", ways = waysOf(r.rows?.[slot]);
   return `<div class="placed">${place}<button class="stopbtn" data-stop${busy ? " disabled aria-busy=\"true\"" : ""}>${busy ? t("Loading the stop…") : `${t("Stop here")}${ways > 1 ? `<small>${t("{0} ways", ways)}</small>` : ""}`}</button></div>` +
     (r.stops?.asked ? `<div class="note">${t("You are stopped on another word; this moves the stop here.")}</div>` : "") +
-    (n && !busy ? `<div class="note warn" role="status">${stopNoteText(n, r)}</div>` : "");
+    (n && !busy ? `<div class="note warn" role="status">${stopNoteText(n, r)}</div>${endNotDrawn(n, r)}` : "");
+}
+
+/** Of a stop an option of the reader's keeps from being drawn: how the word's end is read with it all the same, where the data has
+ *  that by the option's values (the length of Warsh's badal before the last letter: engine/src/ends.rs). */
+function endNotDrawn(n: StopNote, r: Reading): string {
+  const { bundle, row } = n.of ?? {};
+  return bundle && row?.l && n.keys?.includes(row.l[0]) ? waysSection(r, bundle, n.slot, row, row.d ?? 0, new Set()) : "";
 }
 
 /** The card's part about a stop on its word: the stop drawn, with its forms and the way back. */
@@ -2928,7 +2935,7 @@ async function stopHere(r: Reading, slot: string) {
       if (got.kind !== "ok") note = { ...at, kind: got.kind };
       else {
         const block = got.row ? stopBlockers(r.pack, r.pageChoice, got.bundle, got.row) : [];
-        if (block.length) note = { ...at, kind: "blocked", keys: block };
+        if (block.length) note = { ...at, kind: "blocked", keys: block, of: { bundle: got.bundle, row: got.row! } };
         else if (still()) {
           stop = { ...at, ...stopOf(r.rawi, slot, got.row), bundle: got.bundle };
           if (readOver) readOver = { ...readOver, slots: new Set([...readOver.slots].filter((s) => s !== slot)) };
