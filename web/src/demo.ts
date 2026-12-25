@@ -7,6 +7,7 @@
 import { INDOPAK, MADINA, Shaper } from "./shape.ts";
 import { indopakView, ownHamzah, respell, respellPhrase } from "./indopak.ts";
 import { signsBefore, withPauseSigns, type PauseTable } from "./pausesigns.ts";
+import { withSajdahs, wordWithSajdah, type SajdahCount } from "./sajdahs.ts";
 import { carryHash, compareSlots, EDITION_STORE, findPage, layoutNotice, leadsAway, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, pausesNotice, readSettings, scriptNotice, startLink, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Script } from "./edition.ts";
 import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina } from "./justify.ts";
@@ -1228,8 +1229,10 @@ function settled(rawi: string, cat: Catalogue): Settled {
   return settle(cat, a.kept) ?? { choice: {}, followed: {} };
 }
 
-const wordOf = (v: PageView, slot: string) => v.lines.flatMap((l) => (l.type === "text" ? l.items : []))
-  .find((x): x is Extract<Item, { t: "word" }> => x.t === "word" && x.slot === slot);
+const wordOf = (v: PageView, slot: string) => {
+  const it = v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).find((x): x is Extract<Item, { t: "word" }> => x.t === "word" && x.slot === slot);
+  return it && wordWithSajdah(it, v.rawi, settings.sajdahs);   // (drawn in the card as on the page)
+};
 
 async function read(rawi: string, page: number): Promise<Reading> {
   const pack = await loadPack(rawi, page);
@@ -1565,9 +1568,9 @@ function layOut(rs: Reading[]): number {
   const pitch = pitchHere(rs.length > 1 && !phone() ? 2 : 1), large = zoom?.mode === "wrap" ? zoom.f : 0;
   // the page as drawn: `r.madd.view` (the madd signs in, where there are any), in the script chosen. The IndoPak spelling is
   // for drawing only: `r.view` stays what the options resolved to, and the text layer is the engine's own text
-  // (so are the Indo-Pak pause signs, put in first: that spelling goes by the signs shown)
+  // (so are the sajdahs of the count chosen, and the Indo-Pak pause signs, put in first: that spelling goes by the signs shown)
   let views = rs.map((r) => {
-    const v = pauses ? withPauseSigns(r.madd.view, pauses) : r.madd.view;
+    const own = withSajdahs(r.madd.view, settings.sajdahs), v = pauses ? withPauseSigns(own, pauses) : own;
     if (script !== "indopak") return v;
     const { before, after } = (r.pack ?? {}) as { before?: string; after?: string };
     return indopakView(v, { before, after, ...(pauses ? { beforeSigns: signsBefore(v, pauses) } : {}), stops: r.stops?.joined, begun: r.stops?.begun, lengths: r.madd.state === "on" });
@@ -1752,7 +1755,7 @@ function paint(turning = false, come = "", ahead?: Section[]) {
     const text = document.createElement("div");
     text.className = "sr-only text-layer";
     text.lang = "ar"; text.dir = "rtl";
-    text.innerHTML = textLayerHtml(textLayer(r.madd.view, (n) => surahName(n)?.name ?? undefined));
+    text.innerHTML = textLayerHtml(textLayer(withSajdahs(r.madd.view, settings.sajdahs), (n) => surahName(n)?.name ?? undefined));
     box.querySelector(".rhead")!.after(text);
     main.append(box);
     drawn.push({ el: surface, r });
@@ -2754,7 +2757,7 @@ function reportOf(r: Reading, slot: string): Report {
     word: (it && drawnText(it)) ?? "",
     choices: Object.entries(choices[r.rawi] ?? {}).map(([k, w]) => `${keyName(keyOf(r.rawi, k), true)}: ${wajhName(keyOf(r.rawi, k), w, true)}`),
     stop: on ? (label ? r.stops?.bundle?.labels[label]?.en ?? label : "its plain stop") : null,
-    shown: `${script} script, ${pauses ? "indopak" : "madinah"} signs`, version: versionLine(packIndex),
+    shown: `${script} script, ${pauses ? "indopak" : "madinah"} signs, sajdahs: ${settings.sajdahs}`, version: versionLine(packIndex),
   };
 }
 async function actOn(r: Reading, slot: string, act: Act) {
@@ -3011,11 +3014,19 @@ function endStop() {
 const layoutButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-layout]")];
 const scriptButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-script]")];
 const pauseButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-pauses]")];
+const sajdahButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-sajdahs]")];
 const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-stops]")];
 const STOPS_SAID: Record<StopChoice, () => string> = {
   joined: () => t("Every word as it is read into the next"),
   ends: () => t("The last word of each āyah as it is read when you stop on it, and the next as a fresh start"),
   signs: () => t("At each āyah's end and each pause sign that allows a stop: the word as it is read when you stop on it, and the next as a fresh start"),
+};
+const SAJDAHS_SAID: Record<SajdahCount, () => string> = {
+  print: () => t("Where each rāwī's own muṣḥaf marks them: 11 for Warsh and Qālūn, 15 for the others"),
+  hanafi: () => t("14 for every rāwī: Ṣād is one of them, the second of al-Ḥajj is not"),
+  maliki: () => t("11 for every rāwī: neither the second of al-Ḥajj nor those of the Mufaṣṣal"),
+  shafii: () => t("14 for every rāwī: both of al-Ḥajj; Ṣād is not marked, as a sajdah of thanks"),
+  hanbali: () => t("14 for every rāwī: both of al-Ḥajj; Ṣād is not marked, as a sajdah of thanks"),
 };
 /** The switch of the light signs (src/stopset.ts), under All stops: it names those of the set of signs shown. */
 const lightBox = $<HTMLInputElement>("stops-light"), stopMarksBox = $<HTMLInputElement>("stop-marks");
@@ -3034,6 +3045,8 @@ function showEdition() {
   }
   for (const b of scriptButtons) b.setAttribute("aria-pressed", String(b.dataset.script === script));
   for (const b of pauseButtons) b.setAttribute("aria-pressed", String(b.dataset.pauses === (pauses ? "indopak" : "madinah")));
+  for (const b of sajdahButtons) b.setAttribute("aria-pressed", String(b.dataset.sajdahs === settings.sajdahs));
+  $("sajdahs-sub").textContent = SAJDAHS_SAID[settings.sajdahs]();
   for (const b of stopButtons) b.setAttribute("aria-pressed", String(b.dataset.stops === settings.stops));
   $("stops-sub").textContent = STOPS_SAID[settings.stops]();
   $("stops-light-row").hidden = settings.stops !== "signs";
@@ -3149,6 +3162,14 @@ async function setPauses(id: PauseSet) {
   pauses = next;
   await drawAnew();
 }
+/** Whose count of the sajdahs is marked. */
+async function setSajdahs(id: SajdahCount) {
+  if (id === settings.sajdahs) return;
+  settings.sajdahs = id;
+  keepSettings();
+  turner.cancel();
+  await drawAnew();
+}
 /** The stops drawn unasked. Where their data does not load the page says so (renderNotices). */
 async function setStops(to: { stops?: StopChoice; light?: boolean }) {
   const was = stopSet(settings);
@@ -3164,6 +3185,7 @@ stopMarksBox.addEventListener("change", () => { settings.stopMarks = stopMarksBo
 lightBox.addEventListener("change", () => void setStops({ light: lightBox.checked }));
 for (const b of layoutButtons) b.addEventListener("click", () => void changeLayout(b.dataset.layout!));
 for (const b of scriptButtons) b.addEventListener("click", () => void setScript(b.dataset.script as Script));
+for (const b of sajdahButtons) b.addEventListener("click", () => void setSajdahs(b.dataset.sajdahs as SajdahCount));
 for (const b of pauseButtons) b.addEventListener("click", () => void setPauses(b.dataset.pauses as PauseSet));
 
 // --- the interface's language (View; src/i18n.ts) --------------------------------------------------------------------

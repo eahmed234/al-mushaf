@@ -1,0 +1,39 @@
+{
+ "about": "The sajdahs of recitation each madhhab counts, by its relied-on view, and where: for the reader's choice of whose count is marked (web/src/sajdahs.ts). `counts`: per madhhab, `at` = the āyah whose words call for the sajdah (Kūfī number) to the spine word the sign follows, and `cites` = the pages, as `book page`; `differ` = the places where the four are not at one, or a school has more than one view, each with what is followed here and the pages. `lines`: the words of each under the line, and `no_line`: the ruwāt whose prints draw none, both as in signs.json (`overline`). `books`: where the pages were read (Aljam3, with /page after the address; the numbers are the printed ones). No book text is kept here.",
+ "books": {
+  "maraqi": {"title": "Marāqī al-falāḥ (al-Shurunbulālī), al-ʿIlmiyyah", "url": "https://aljam3.com/ar/34029/64202"},
+  "radd": {"title": "Radd al-muḥtār (Ibn ʿĀbidīn), ʿĀlam al-Kutub, vol. 2", "url": "https://aljam3.com/ar/34170/64712"},
+  "tahtawi": {"title": "Ḥāshiyat al-Ṭaḥṭāwī ʿalā Marāqī al-falāḥ, al-ʿIlmiyyah", "url": "https://aljam3.com/ar/34083/64268"},
+  "kharshi": {"title": "al-Kharshī ʿalā Mukhtaṣar Khalīl, al-ʿIlmiyyah, vol. 2", "url": "https://aljam3.com/ar/34494/65324"},
+  "muhadhdhab": {"title": "al-Muhadhdhab (al-Shīrāzī), al-ʿIlmiyyah, vol. 1", "url": "https://aljam3.com/ar/34749/65786"},
+  "majmu": {"title": "al-Majmūʿ (al-Nawawī), Iḥyāʾ al-Turāth, vol. 3", "url": "https://aljam3.com/ar/34818/66272"},
+  "kashshaf": {"title": "Kashshāf al-qināʿ (al-Buhūtī), ʿĀlam al-Kutub, vol. 1", "url": "https://aljam3.com/ar/35226/67101"}
+ },
+ "counts": {
+  "hanafi": {
+   "at": {"7:206": "7:206:11", "13:15": "13:15:11", "16:49": "16:50:7", "17:107": "17:109:5", "19:58": "19:58:29", "22:18": "22:18:37", "25:60": "25:60:13", "27:25": "27:26:8", "32:15": "32:15:15", "38:24": "38:25:9", "41:37": "41:38:12", "53:62": "53:62:3", "84:21": "84:21:6", "96:19": "96:19:5"},
+   "cites": ["maraqi 183", "maraqi 184", "radd 575", "radd 576"]
+  },
+  "maliki": {
+   "at": {"7:206": "7:206:11", "13:15": "13:15:11", "16:49": "16:50:7", "17:107": "17:109:5", "19:58": "19:58:29", "22:18": "22:18:37", "25:60": "25:60:13", "27:25": "27:26:8", "32:15": "32:15:15", "38:24": "38:24:32", "41:37": "41:37:19"},
+   "cites": ["kharshi 97", "kharshi 98"]
+  },
+  "shafii": {
+   "at": {"7:206": "7:206:11", "13:15": "13:15:11", "16:49": "16:50:7", "17:107": "17:109:5", "19:58": "19:58:29", "22:18": "22:18:37", "22:77": "22:77:11", "25:60": "25:60:13", "27:25": "27:26:8", "32:15": "32:15:15", "41:37": "41:38:12", "53:62": "53:62:3", "84:21": "84:21:6", "96:19": "96:19:5"},
+   "cites": ["muhadhdhab 162", "majmu 382"]
+  },
+  "hanbali": {
+   "at": {"7:206": "7:206:11", "13:15": "13:15:11", "16:49": "16:50:7", "17:107": "17:109:5", "19:58": "19:58:29", "22:18": "22:18:37", "22:77": "22:77:11", "25:60": "25:60:13", "27:25": "27:26:8", "32:15": "32:15:15", "41:37": "41:38:12", "53:62": "53:62:3", "84:21": "84:21:6", "96:19": "96:19:5"},
+   "cites": ["kashshaf 447", "kashshaf 448"]
+  }
+ },
+ "lines": {"7:206": ["7:206:11"], "13:15": ["13:15:1", "13:15:2"], "16:49": ["16:49:1", "16:49:2"], "17:107": ["17:107:16", "17:107:17", "17:107:18"], "19:58": ["19:58:27", "19:58:28"], "22:18": ["22:18:5", "22:18:6"], "22:77": ["22:77:5"], "25:60": ["25:60:4"], "27:25": ["27:25:1", "27:25:2"], "32:15": ["32:15:8", "32:15:9"], "38:24": ["38:24:30", "38:24:31"], "41:37": ["41:37:12", "41:37:13"], "53:62": ["53:62:1", "53:62:2"], "84:21": ["84:21:6"], "96:19": ["96:19:4"]},
+ "no_line": ["qalun", "warsh"],
+ "differ": [
+  {"at": "22:77", "here": "Counted by al-Shāfiʿī and Aḥmad; for the Ḥanafīs it is the sajdah of the prayer, for the Mālikīs not counted.", "cites": ["radd 576", "kharshi 97", "muhadhdhab 162", "kashshaf 447"]},
+  {"at": "38:24", "here": "Of recitation for the Ḥanafīs, at the end of 38:25 (al-Zaylaʿī: of 38:24), and for the Mālikīs, at the end of 38:24 (another view: of 38:25). For al-Shāfiʿī and Aḥmad a sajdah of thanks, not among the fourteen: not marked.", "cites": ["maraqi 184", "radd 576", "kharshi 98", "muhadhdhab 162", "kashshaf 447"]},
+  {"at": "41:37", "here": "The Mālikīs' mashhūr is the end of 41:37; the others' the end of 41:38.", "cites": ["maraqi 184", "kharshi 98", "majmu 382", "kashshaf 448"]},
+  {"at": "27:25", "here": "The end of 27:26 for every rāwī. For al-Kisāʾī's reading al-Shurunbulālī and Ibn ʿĀbidīn give 27:25; al-Ṭaḥṭāwī: the end of the āyah there too, the relied-on view.", "cites": ["maraqi 184", "radd 575", "tahtawi 482"]},
+  {"at": "53:62", "here": "With 84:21 and 96:19 not counted by the Mālikīs' mashhūr (Ibn Wahb and Ibn Ḥabīb count them) nor by al-Shāfiʿī's old view.", "cites": ["kharshi 97", "muhadhdhab 162", "majmu 382"]}
+ ]
+}

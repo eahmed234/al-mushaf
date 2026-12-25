@@ -466,6 +466,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `shape.ts` | `Shaper` over harfbuzzjs: `shapeWord` (cluster level MONOTONE_CHARACTERS, feature ranges), glyph paths and ink bounds; the `MADINA` font config (same map and sha256 as the engine's `FONT_MAP`); the sign glyphs of our own (`SIGN_GLYPH`); `easedYa`, `KASHIDA_ALIF` |
 | `layout.ts` | view schema types; `layoutPage` → draw list (glyphs, decorations, word boxes, legend); `fitNatural`, `sliceGeometry`, `drawnItem`, `verseOf`, `hitTest`, headers, rukūʿ marks, and the placement of every sign ([How each sign is placed](#how-each-sign-is-placed)) |
 | `indopak.ts` | the IndoPak script: `respell` (a word's marks written the Indo-Pak way, each code point with those it stands for), `indopakView` (a page), `moved` (a rule's ranges in the respelt word) ([The IndoPak script](#the-indopak-script)) |
+| `sajdahs.ts` | whose count of the sajdahs is marked: `withSajdahs` (a page's own signs and lines taken out and the madhhab's put in), `wordWithSajdah` for one word |
 | `pausesigns.ts`, `pause_table.ts`, `pause_shapes.ts` | the Indo-Pak pause signs: `withPauseSigns` (a page's own signs taken out and the table's put in), `signsBefore`; the table, loaded only when chosen; the signs' outlines, written by `scripts/pause_shapes.ts` ([The Indo-Pak pause signs](#the-indo-pak-pause-signs)) |
 | `justify.ts` | port of DigitalKhatt's `just.service.ts` (MIT, be4e771) with marked DEVIATIONs; `fitMadina` (default), `fitDigitalKhatt`, `madinaGeometry`, `fitWidth` ([Justification](#justification)) |
 | `optical.ts` | `opticalOffsets`: each gap of a line a little wider or narrower by the white its two words' ink leaves; a line's offsets add up to nothing |
@@ -546,6 +547,7 @@ every item on each push. Every check has a broken input it must catch.
 | `global.test.ts`, `settle.test.ts`, `reading.test.ts` | the whole-muṣḥaf choice, the settled choice and the whole-reading relations (§4) |
 | `pack_contract.test.ts`, `store.test.ts`, `startup.test.ts`, `site_files.test.ts`, `sw.test.ts`, `prefetch.test.ts` | the published tree against its index; the app's pack store against an in-memory storage, a fake site and a fake seed (wrong bytes, cut-off and stalled downloads, no network, a changed index, a new seed); load errors and the error box; `404.html`, `_headers`, the build stamp; the service worker and prefetch |
 | `round_zero.test.ts`, `eased_ya.test.ts`, `waw_dot.test.ts`, `seat.test.ts`, `seat_small.test.ts`, `stop_signs.test.ts`, `sign_forms.test.ts`, `sign_values.test.ts` | the zeros, the tas-hīl dot on each kind of seat, the small letters on a kept seat, imālah, taqlīl and diamond signs ([How each sign is placed](#how-each-sign-is-placed)) |
+| `sajdahs.test.ts` | whose sajdahs are marked: the data against the prints and the schools' numbers, every rāwī on both layouts under each count, the signs drawn in both scripts |
 | `stopset.test.ts` | the stops drawn unasked: which signs allow one, many stops put together on a page, the pages they change most through the checks of the joined ones |
 | `over_signs.test.ts` | the sīn of a sakt, the empty diamond of ishmām and ikhtilās, the small ḍammah on a tanwīn: on every page once and clear, on the right letter, gone at a stop with the hamzah or the tanwīn |
 | `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `hamzah_join.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; a hamzah on a join; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
@@ -978,8 +980,8 @@ web font); the marks' colours on the page are `style.ts`'s.
   anywhere, frames in place of shadows, and with `Style.letterLine` a line right under each letter that has a colour on paper
   (`letterSpans`, `LETTER_LINE`; neighbours share one line), the word's bars below it. For a screen with no colour and for a
   reader who does not tell the colours apart. The signs are the same in the four.
-- **Page, Script, Pause signs and Stops** (View; `edition.ts`), four settings apart from each other, kept in `al-mushaf:edition:v1`
-  `{layout, script, pauses, stops, light}`.
+- **Page, Script, Pause signs, Sajdahs and Stops** (View; `edition.ts`), five settings apart from each other, kept in `al-mushaf:edition:v1`
+  `{layout, script, pauses, sajdahs, stops, light}`.
   - **Page**: 15 lines (the Madinah print, `madinah15`, the default) or 13 lines (the Indo-Pak print, `indopak13`,
     pages 2-848). `site.json` lists the layouts and the folder of each; the row is not shown where it lists one.
     Changing it loads the document again, on the page that holds the first word of the page shown before
@@ -995,6 +997,12 @@ web font); the marks' colours on the page are `style.ts`'s.
   - **Pause signs**: Madinah (the packs' own, the default) or IndoPak (`pausesigns.ts`), in place like the script. The table is a
     file of the build (122 kB), read only when chosen or saved as chosen, and kept by the service worker with the build's other files;
     without it the signs stay the Madinah ones, with one line.
+  - **Sajdahs** (`sajdahs.ts`): whose count of the sajdahs is marked, the same for all twenty ruwāt: as each muṣḥaf (the packs' own signs,
+    the default: 11 for Warsh and Qālūn, 15 for the others), Ḥanafī, Mālikī, Shāfiʿī or Ḥanbalī
+    ([decisions.md](decisions.md), "Whose sajdahs are marked"). In place, at once: the page's signs and lines are taken out and the count's put in
+    (`withSajdahs`, before the pause signs and the script), on the page, in the card and in the screen reader's text. A place
+    is not a difference of reading, so Compare and the highlight pass over it (`changedSlots`). Warsh's and Qālūn's prints draw no line
+    over the words, and their pages have none under any count.
   - **Stops** (`stopset.ts`): None (the default: each word as it is read into the next), Āyah ends, or All stops, which adds each word
     with a sign that allows one, of the set of signs shown ([decisions.md](decisions.md), "The page with its stops drawn"). Each
     such word is drawn in its stop form and the next as a fresh start, the page's first word too where the page before

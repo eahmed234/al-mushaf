@@ -13,7 +13,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,517 hold, 198 differ with a reason, 7 not built, 598 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,752 of 619,394 agree, the 642 others explained (`data/kfgqpc_explained.yaml`), none open; Warsh against v2.1, the others the 2021-22 texts | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 158; Python 1,304 in 58 modules, 3 of them expected failures; web 515; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 158; Python 1,304 in 58 modules, 3 of them expected failures; web 519; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -98,10 +98,10 @@ pages and what the engine does now.
    78 pages where DigitalKhatt's lines differ from KFGQPC's; the page's setting of 2026-12-22 (text width, pitch, spaces); the
    gold sūrah header and the darker mark colours of 2026-12-23; rukūʿ margin; 43:58:2's typing (wafi 358); a sūrah's last word
    read on into the next is read unjoined (20:135:11, 47:38:29).
-12. **Warsh's sajdahs in the Mufaṣṣal** (53:62, 84:21, 96:19): KFGQPC's text of 2021 marks none, v2.1 all three, v3.0 the last two.
-   Mālik counts eleven, none in the Mufaṣṣal, which is what is drawn now (`HELD`, `render/marks.py`); v2.1's fourteen are the places
-   Abū Ḥanīfah counts, all but the last of al-Ḥajj; Ibn Wahb and Ibn Ḥabīb count all fifteen (Ibn Rushd, al-Muqaddimāt
-   al-mumahhidāt, 1:191). Keep the eleven, or add? KFGQPC's v2.1 of Qālūn, not used yet, adds 53:62 alone.
+12. **Sajdahs.** Whose count is marked is now the reader's choice (View, "Sajdahs"; [docs/decisions.md](docs/decisions.md), "Whose
+   sajdahs are marked"). Left: (a) no sign in Ṣād under the Shāfiʿī and Ḥanbalī counts (a sajdah of thanks), or one? (b) al-Naml at
+   27:26 for those who read 27:25 with takhfīf (al-Kisāʾī, Abū Jaʿfar, Ruways), or 27:25? (c) the default, "As each muṣḥaf", keeps Warsh's eleven
+   (`HELD`, `render/marks.py`): KFGQPC's text of 2021 has none in the Mufaṣṣal, v2.1 all three, v3.0 the last two.
 
 ## Next steps
 

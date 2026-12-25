@@ -28,6 +28,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`layout/indopak13.json`](#layoutindopak13json) | line breaks of a 13-line Indo-Pak muṣḥaf, as slot ranges | by hand | `engine/src/layout.rs`, `render/lines13.py` |
 | [`layout/numbering.yaml`](#layoutnumberingyaml) | each rāwī's āyah numbering count and overrides | by hand | `engine/src/layout.rs`, `render/numbering.py` |
 | [`layout/signs.json`](#layoutsignsjson) | ḥizb and sajdah sign places per KFGQPC print | `python3 -m render.marks build` | `engine/src/layout.rs`, `render/marks.py` |
+| [`layout/sajdahs.json`](#layoutsajdahsjson) | the sajdahs each of the four madhhabs counts, and after which word | by hand | `web/src/sajdahs.ts` |
 | [`layout/hizb_quarters.yaml`](#layouthizb_quartersyaml) | the 41 quarters of the ḥizb that begin with a sūrah | by hand | `web/src/hizb.ts` |
 | [`layout/ruku_indopak13.json`](#layoutruku_indopak13json) | rukūʿ places of a 13-line Indo-Pak print | by hand | `engine/src/layout.rs`, `render/ruku.py` |
 | [`layout/pause_indopak13.json`](#layoutpause_indopak13json) | the pause signs of the same print, by name | by hand | `web/src/pause_table.ts`, `render/pause_signs.py` |
@@ -366,6 +367,19 @@ false` means he has no print and takes Ḥafṣ's). A sign a print has that wait
 
 ```json
 {"print": "kfgqpc/mirror/hafs/hafsData_v18.json", "own": false}
+```
+
+### `layout/sajdahs.json`
+
+The sajdahs of recitation by madhhab, for the reader's setting of whose count is marked. By hand, from the pages it cites; read by
+`web/src/sajdahs.ts`; no page pack carries it. `counts`: madhhab → `{at, cites}`, `at` from the āyah that calls for the sajdah to
+the word its sign follows; `lines`: the same āyahs to the words under the line, and `no_line`: the ruwāt whose prints draw none, both
+as `signs.json` has them; `differ`: the places where the schools, or views within one, differ, with what is followed;
+`books`: the key of each cite, its title and address (fiqh books, read on Aljam3: they are not in `books/`, and `tools/book.py` does
+not open them). `web/test/sajdahs.test.ts` holds it to `signs.json` and to the schools' numbers.
+
+```json
+{"at": {"38:24": "38:25:9", "41:37": "41:38:12"}, "cites": ["maraqi 184", "radd 576"]}
 ```
 
 ### `layout/hizb_quarters.yaml`

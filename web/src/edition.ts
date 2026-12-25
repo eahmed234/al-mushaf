@@ -1,9 +1,10 @@
 /**
  * The reader's settings of the page (the View sheet), independent of each other: the page layout, as a print sets its pages, the
- * script the words are drawn in, whose pause signs stand between them, and which of the stops are drawn unasked
+ * script the words are drawn in, whose pause signs stand between them, whose count of the sajdahs is marked (src/sajdahs.ts), and which of the stops are drawn unasked
  * (src/stopset.ts), and whether the words a stop changes are signed (src/stopmarks.ts). Here: their values and how they are kept, the layouts a site offers, how a link names a layout, and how the same words are found again on another layout's pages (a page number means nothing there). No DOM.
  */
 import { fitWidth, textWidthOf } from "./justify.ts";
+import { DEFAULT_SAJDAHS, SAJDAH_COUNTS, type SajdahCount } from "./sajdahs.ts";
 import { DEFAULT_STOPS, STOP_CHOICES, type StopChoice } from "./stopset.ts";
 import { t } from "./i18n.ts";
 
@@ -26,7 +27,7 @@ export const textWidth = (layout: string, dk = false): number => (dk ? fitWidth(
 // --- the stored settings ---------------------------------------------------------------------------------------
 
 export const EDITION_STORE = "al-mushaf:edition:v1";
-export interface Settings { layout: string; script: Script; pauses: PauseSet; stops: StopChoice; light: boolean; stopMarks: boolean }
+export interface Settings { layout: string; script: Script; pauses: PauseSet; sajdahs: SajdahCount; stops: StopChoice; light: boolean; stopMarks: boolean }
 
 /** The stored settings (`EDITION_STORE`'s text), each the default where it is missing or not a value. */
 export function readSettings(raw: string | null | undefined): Settings {
@@ -36,6 +37,7 @@ export function readSettings(raw: string | null | undefined): Settings {
     layout: typeof got.layout === "string" && /^[a-z0-9_]+$/.test(got.layout) ? got.layout : MADINAH15.id,
     script: SCRIPTS.includes(got.script as Script) ? (got.script as Script) : DEFAULT_SCRIPT,
     pauses: PAUSE_SETS.includes(got.pauses as PauseSet) ? (got.pauses as PauseSet) : DEFAULT_PAUSES,
+    sajdahs: SAJDAH_COUNTS.includes(got.sajdahs as SajdahCount) ? (got.sajdahs as SajdahCount) : DEFAULT_SAJDAHS,
     stops: STOP_CHOICES.includes(got.stops as StopChoice) ? (got.stops as StopChoice) : DEFAULT_STOPS,
     light: got.light !== false,
     stopMarks: got.stopMarks !== false,

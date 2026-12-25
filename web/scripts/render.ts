@@ -4,7 +4,7 @@
  *   npm run render -- --rawi warsh --page 19 --out ../build/web/warsh_p019.svg [--png] [--no-marks]
  *                     [--natural [--px-per-unit 0.0524] [--fit-ruwat hafs,warsh,susi]] [--inline]
  *                     [--dk | --fit '{"spaceFloor":25,"silahPad":60}'] [--text-width 17500] [--ruku [--outer 56]]
- *                     [--pause gap|word]
+ *                     [--pause gap|word] [--sajdahs hanafi]
  *
  * The page is 1040 px wide. Justified (default): one font size for the whole muṣḥaf, a full line is justify.ts
  * DEFAULT_TEXT_WIDTH units (17,500), --dk DigitalKhatt's own MADINA_TEXT_WIDTH (15,437.65); --text-width overrides
@@ -21,6 +21,7 @@ import { fitDigitalKhatt, fitJustified, fitMadina, fitWidth, madinaGeometry } fr
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { catalogueLabeller } from "../src/labels.ts";
+import { DEFAULT_SAJDAHS, SAJDAH_COUNTS, withSajdahs, type SajdahCount } from "../src/sajdahs.ts";
 import { loadShaper, loadView, publishedCatalogue, REPO } from "./node.ts";
 
 const { values: a } = parseArgs({
@@ -40,13 +41,15 @@ const { values: a } = parseArgs({
     ruku: { type: "boolean", default: false },
     outer: { type: "string", default: "56" },
     pause: { type: "string" },
+    sajdahs: { type: "string", default: DEFAULT_SAJDAHS },
   },
 });
 const page = +a.page!;
 const t0 = performance.now();
 const shaper = await loadShaper();
 const t1 = performance.now();
-const view = loadView(a.rawi!, page);
+if (!SAJDAH_COUNTS.includes(a.sajdahs as SajdahCount)) throw new Error(`--sajdahs: one of ${SAJDAH_COUNTS.join(", ")}`);
+const view = withSajdahs(loadView(a.rawi!, page), a.sajdahs as SajdahCount);
 const fitViews = (a["fit-ruwat"]?.split(",") ?? [a.rawi!]).map((r) => (r === a.rawi ? view : loadView(r, page)));
 const geometry = a.natural
   ? sliceGeometry(a["px-per-unit"] ? +a["px-per-unit"] : 1000 / widestLine(shaper, fitViews), shaper.upem)

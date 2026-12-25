@@ -323,7 +323,8 @@
     .zfit, .pick { gap: 6px; padding: 3px; margin: 2px 0 6px; border: 1px solid var(--outline); border-radius: 25px; }
     .pick { display: flex; }
     /* four do not fit in one row of the panel, which is 360 px on the widest screen: two by two */
-    .pick.four { display: grid; grid-template-columns: 1fr 1fr; }
+    .pick.four, .pick.five { display: grid; grid-template-columns: 1fr 1fr; }
+    .pick.five button:first-child { grid-column: 1 / -1; }
     .zfit button, .pick button { flex: 1 1 auto; height: 44px; border: 0; border-radius: 22px; background: none; white-space: nowrap; }
     .zfit button { flex-basis: 0; }
     .zfit button[aria-pressed=true], .pick button[aria-pressed=true] { background: var(--green); color: var(--paper); font-weight: 600; }
@@ -812,6 +813,8 @@
         <div class="pick" role="group" aria-labelledby="script-h"><button data-script="madinah" aria-pressed="true">Madinah</button><button data-script="indopak" aria-pressed="false">IndoPak</button></div></div>
       <div class="row flat pair"><span id="pauses-h">Pause signs</span>
         <div class="pick" role="group" aria-labelledby="pauses-h"><button data-pauses="madinah" aria-pressed="true">Madinah</button><button data-pauses="indopak" aria-pressed="false">IndoPak</button></div></div>
+      <div class="row flat"><div><span id="sajdahs-h">Sajdahs</span><small id="sajdahs-sub"></small></div></div>
+      <div class="pick five" role="group" aria-labelledby="sajdahs-h" aria-describedby="sajdahs-sub"><button data-sajdahs="print" aria-pressed="true">As each muṣḥaf</button><button data-sajdahs="hanafi" aria-pressed="false">Ḥanafī</button><button data-sajdahs="maliki" aria-pressed="false">Mālikī</button><button data-sajdahs="shafii" aria-pressed="false">Shāfiʿī</button><button data-sajdahs="hanbali" aria-pressed="false">Ḥanbalī</button></div>
       <div class="row flat"><div><span id="stops-h">Stops</span><small id="stops-sub"></small></div></div>
       <div class="pick" role="group" aria-labelledby="stops-h"><button data-stops="joined" aria-pressed="true">None</button><button data-stops="ends" aria-pressed="false">Āyah ends</button><button data-stops="signs" aria-pressed="false">All stops</button></div>
       <label class="row" id="stops-light-row" hidden><span id="stops-light-text"></span><input type="checkbox" id="stops-light" checked></label>
