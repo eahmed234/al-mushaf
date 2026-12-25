@@ -62,4 +62,8 @@ python3 -I tools/fetch_sources.py      # into sources/; --from DIR copies them f
 python3 tools/build_spine.py           # sources/spine/hafs.jsonl, the Ḥafṣ words everything is keyed by
 ```
 
+Warsh's is KFGQPC's v2.1 (its own zip), the other seven the 2021-22 texts of a mirror (`docs/decisions.md`, "Warsh is read
+against KFGQPC's v2.1"). KFGQPC's site does not answer from outside Saudi Arabia, so the zip comes from `quran-ws/quran-text`,
+whose copy is KFGQPC's file unchanged. `mushaf_core/kfgqpc.py` reads both kinds.
+
 The 13-line scan is not fetched: it is put by hand in `sources/indopak13/`.

@@ -215,11 +215,11 @@
     - '10:35:22'
     - '36:49:8'
 - id: kfgqpc_missing_vowel
-  reason: 'KFGQPC''s word lacks a vowel the same reading has (a slip in its text): فنجعل 3:61 and وأغرقنا 8:54 (Warsh: no fatḥah on the fāʾ / wāw); أُنِزَلَ 4:136 (Qunbul''s text: a kasrah on the nūn and a fatḥah on the zāy, for Ibn Kathīr''s passive أُنزِلَ); مِّنَ 14:36 (al-Sūsī: «مِّن اَ۬لنَّاسِ» with
-    no fatḥah on the nūn, where the same print has «مِّنَ اَ۬لنَّاسِ» at 14:37); قَالْ 17:62 (Qālūn: a sukūn on the lām where the same print has «قَالَ» at 17:102 and 18:63). Warsh''s وحَسُنَتْ 18:31, وأَشْفَقْنَ 33:72, وعَلَى 58:10 (no fatḥah on the wāw; Qālūn''s 58:10 too), أَنَّهم 18:53 (no ḍammah on the hāʾ), جَدَلاَ 43:58
-    (no tanwīn)'
+  reason: 'KFGQPC''s word lacks a vowel the same reading has (a slip in its text): أُنِزَلَ 4:136 (Qunbul''s text: a kasrah on the nūn and a fatḥah on the zāy, for Ibn Kathīr''s passive أُنزِلَ); مِّنَ 14:36 (al-Sūsī: «مِّن اَ۬لنَّاسِ» with
+    no fatḥah on the nūn, where the same print has «مِّنَ اَ۬لنَّاسِ» at 14:37); قَالْ 17:62 (Qālūn: a sukūn on the lām where the same print has «قَالَ» at 17:102 and 18:63). وعَلَى 58:10 (Qālūn:
+    no fatḥah on the wāw); جَدَلاَ 43:58 (Warsh: no tanwīn). Warsh''s text of 2021 had six more, which v2.1 mended'
   cite: mechanical
-  words: 11
+  words: 5
   ruwat:
     qalun:
     - '17:62:1'
@@ -227,13 +227,7 @@
     susi:
     - '14:36:5'
     warsh:
-    - 3:61:21
-    - '8:54:12'
-    - '18:31:27'
-    - '18:53:5'
-    - '33:72:11'
     - '43:58:10'
-    - '58:10:14'
     qunbul:
     - 4:136:14
 - id: kfgqpc_rasm_alif
@@ -358,7 +352,7 @@
     spine''s word with the second part. al-Sūsī''s أَوَلَمۡ, أَوَلَا, أَوَلَيۡسَ, أَوَمَن (28 places, 19:67-67:19); أَوَلَمۡ 21:30 (al-Sūsī); أَوَءَابَآؤُنَا 37:17
     and 56:48 (KFGQPC splits أَوَ / أَوۡ; wafi 351); وَأَلَّوِ 72:16 (KFGQPC prints وَأَن and لَّوِ apart).'
   cite: 'mechanical (أَوۡ أَمِنَ as two tokens), wafi 351, wafi 354'
-  words: 58
+  words: 57
   ruwat:
     bazzi:
     - 7:98:1
@@ -423,7 +417,6 @@
     shuba:
     - '37:17:1'
     warsh:
-    - '37:17:1'
     - '72:16:1'
 - id: kfgqpc_spelling
   reason: 'KFGQPC spellings of the same reading: Nāfiʿ''s كَلِمَةُ 7:137 with tāʾ marbūṭah; Abū ʿAmr''s خَطَٰيَىٰكُمۡ 7:161 with ى; the agreed ṭāʾ-tāʾ idghām of بسطت 5:28 with
@@ -731,14 +724,6 @@
     - '41:9:2'
     - '56:47:3'
     - '37:86:1'
-- id: kfgqpc_pause_madd
-  reason: 'مِنۡهَا before أُوْلَٰٓئِكَ 6:70: KFGQPC''s Warsh prints its own pause sign (ۖ) on the word and no maddah; the munfaṣil''s maddah stands for waṣl, Warsh''s
-    ishbāʿ (wafi 74)'
-  cite: wafi 74 (the reading); mechanical (the print)
-  words: 1
-  ruwat:
-    warsh:
-    - 6:70:31
 - id: ishmam_mark
   reason: 'The ishmām of the kasrah with the ḍammah (سِيٓءَ 11:77, wafi 201, idah 189) is a feature of the reading in data/farsh_text; KFGQPC marks it with U+06EC on the letter,
     which the key counts as a tas-hīl sign. سِيٓءَ 29:33 and سِيٓـَٔتۡ 67:27 (wafi 201)'

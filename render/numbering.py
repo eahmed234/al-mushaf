@@ -29,12 +29,12 @@ from __future__ import annotations
 
 import argparse
 import difflib
-import json
 import re
 from collections import Counter
 from functools import lru_cache
 
 from mushaf_core import counts as C
+from mushaf_core.kfgqpc import load
 from mushaf_core.paths import BUILD, DATA, SOURCES
 from mushaf_core.spine import wid, words
 
@@ -137,7 +137,7 @@ def kfgqpc_verses(rawi: str) -> dict[int, list[list[str]]]:
     """sūrah → the print's verses, each its words (the verse number and pause signs dropped), in the file's order. The
     verse numbers are checked to run 1..n in each sūrah."""
     f = SOURCES / entry(rawi)["source"]["file"]
-    d = json.loads(f.read_text(encoding="utf-8"))
+    d = load(f)
     sk = "sura_no" if "sura_no" in d[0] else "sora"
     out: dict[int, list[list[str]]] = {}
     for a in d:

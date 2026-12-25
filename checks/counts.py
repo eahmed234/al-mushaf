@@ -13,16 +13,16 @@ from __future__ import annotations
 
 import argparse
 import difflib
-import json
 import re
 from collections import Counter
 from functools import lru_cache
 
 from mushaf_core import counts as C
+from mushaf_core.kfgqpc import load
 from mushaf_core.paths import BUILD
 from mushaf_core.spine import wid, words
 
-from .kfgqpc import FILES, MIRROR
+from .kfgqpc import FILES, PRINTS
 
 NUM = re.compile("[٠-٩۰-۹]+|[ۖ-۞]")
 _DROP = re.compile("[^ء-غف-ي]")
@@ -78,7 +78,7 @@ def arithmetic(surahs) -> list[str]:
 @lru_cache(maxsize=None)
 def print_ends(rawi: str) -> dict[int, tuple[int, set[str]]]:
     """sūrah → (the print's verse count, the spine slots its verses end after)."""
-    d = json.loads((MIRROR / FILES[rawi]).read_text(encoding="utf-8"))
+    d = load(PRINTS / FILES[rawi])
     sk = "sura_no" if "sura_no" in d[0] else "sora"
     per: dict[int, list[list[str]]] = {}
     for a in d:

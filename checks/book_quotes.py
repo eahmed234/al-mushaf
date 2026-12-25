@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from mushaf_core import yamlio
+from mushaf_core.kfgqpc import load
 from mushaf_core.paths import BOOKS, ROOT, SOURCES, SPINE
 
 ALLOW = Path(__file__).with_name("book_quotes_allow.yaml")
@@ -231,12 +232,14 @@ def quran_texts() -> list[str]:
         if d.get("kind") == "word":
             ws.append("".join(chr(int(x[2:], 16)) for c in d["clusters"] for x in c["cps"].split()))
     out.append(" ".join(ws))
-    for f in sorted((SOURCES / "kfgqpc").rglob("*.json")):
-        try:
-            out.append(f.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError):
-            pass
+    for f in kfgqpc_files():
+        out.append("\n".join(a["aya_text"] for a in load(f)) if f.suffix == ".zip" else f.read_text(encoding="utf-8"))
     return out
+
+
+def kfgqpc_files() -> list[Path]:
+    """KFGQPC's texts: the mirror's JSON files and KFGQPC's own packages."""
+    return sorted(f for f in (SOURCES / "kfgqpc").rglob("*") if f.suffix in (".json", ".zip"))
 
 
 TERMS = ("tools/books.tsv", "data/readers.yaml", "data/labels.yaml")
@@ -255,7 +258,7 @@ VERSION = 2   # of the Corpus layout and the normalisation: bump it when either 
 def corpus() -> Corpus:
     """The Corpus of the books and the Qurʾān's texts here, read from build/ when they and this module's VERSION are as they
     were when it was built (the build takes about ten seconds)."""
-    srcs = sorted(BOOKS.glob("*.txt")) + [SPINE] + sorted((SOURCES / "kfgqpc").rglob("*.json"))
+    srcs = sorted(BOOKS.glob("*.txt")) + [SPINE] + kfgqpc_files()
     key = (VERSION, LEAST, [(str(f.relative_to(ROOT)), f.stat().st_size, f.stat().st_mtime_ns) for f in srcs])
     try:
         with CACHE.open("rb") as f:

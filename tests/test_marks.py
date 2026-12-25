@@ -1,6 +1,7 @@
 """The ḥizb and sajdah places per rāwī (render/marks.py, data/layout/signs.json), from KFGQPC's prints."""
 import json
 import unittest
+from unittest import mock
 
 from mushaf_core.ruwat import RUWAT
 from mushaf_core.spine import words
@@ -28,6 +29,19 @@ class Signs(unittest.TestCase):
             self.assertEqual(p["counts"], p["raw"], r)
             self.assertEqual(p["uncertain"], [], r)
 
+    def test_the_signs_held_are_the_prints_and_not_drawn(self):
+        """Warsh's v2.1 has three sajdahs that wait for a ruling: they are in the print, counted, and not on the page."""
+        held = {f: h["sajdah"] for f, h in M.HELD.items()}
+        self.assertEqual(held, {"kfgqpc/official/UthmanicWarsh_v2-1.zip": ["53:62:3", "84:21:6", "96:19:5"]})
+        self.assertEqual(self.proof["prints"]["warsh"]["raw"]["sajdah"], 14)
+        self.assertFalse(set(held["kfgqpc/official/UthmanicWarsh_v2-1.zip"]) & set(M.signs("warsh")["sajdah"]))
+        self.assertEqual({r for r, p in self.proof["prints"].items() if p["held"]}, {"warsh"})
+
+    def test_planted_hold_where_the_print_has_no_sign(self):
+        with mock.patch.object(M, "HELD", {"kfgqpc/official/UthmanicWarsh_v2-1.zip": {"sajdah": ["2:2:1"]}}), \
+                self.assertRaisesRegex(SystemExit, "held sajdah at 2:2:1, where the print has none"):
+            M.build()
+
     def test_every_rawi_has_a_print_and_slots_are_spine_words(self):
         w = words()
         self.assertEqual(set(self.data["ruwat"]), set(RUWAT))
@@ -40,7 +54,7 @@ class Signs(unittest.TestCase):
     def test_counts_per_print(self):
         n = {r: (len(M.signs(r)["hizb"]), len(M.signs(r)["sajdah"]), len(M.signs(r)["overline"])) for r in RUWAT}
         self.assertEqual(n["hafs"], (199, 15, 26))
-        self.assertEqual(n["warsh"], (434, 11, 0))
+        self.assertEqual(n["warsh"], (435, 11, 0))
         self.assertEqual(n["qalun"], (440, 11, 0))
         self.assertEqual(n["susi"], (433, 15, 26))
         self.assertEqual(n["khallad"], n["hafs"])

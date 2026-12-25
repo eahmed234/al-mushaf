@@ -7,23 +7,23 @@ writes in its own conventions, so a comparison aligns word by word on letters an
   imālah marks (our U+065C dot; KFGQPC's U+06EA under a dagger alif), tas-hīl dots,
   and the ḥarakāt in order (vowels(): a vowel against a sukūn or another vowel is a difference).
 """
-import json
 import re
 from functools import lru_cache
 
+from mushaf_core.kfgqpc import load
 from mushaf_core.paths import SOURCES
 
-MIRROR = SOURCES / "kfgqpc/mirror"
-FILES = {"hafs": "hafs/hafsData_v18.json", "shuba": "shouba/ShoubaData08.json",
-         "warsh": "warsh/warshData_v10.json", "qalun": "qaloon/QaloonData_v10.json",
-         "bazzi": "bazzi/BazziData_v07.json", "qunbul": "qumbul/QumbulData_v07.json",
-         "duri_abuamr": "doori/DooriData_v09.json", "susi": "soosi/SoosiData09.json"}
+PRINTS = SOURCES / "kfgqpc"
+FILES = {"hafs": "mirror/hafs/hafsData_v18.json", "shuba": "mirror/shouba/ShoubaData08.json",
+         "warsh": "official/UthmanicWarsh_v2-1.zip", "qalun": "mirror/qaloon/QaloonData_v10.json",
+         "bazzi": "mirror/bazzi/BazziData_v07.json", "qunbul": "mirror/qumbul/QumbulData_v07.json",
+         "duri_abuamr": "mirror/doori/DooriData_v09.json", "susi": "mirror/soosi/SoosiData09.json"}
 MARKS = re.compile("[\u064b-\u0652\u0653-\u065f\u0670\u06d6-\u06ed\u08f0-\u08f2]")
 
 
 def kwords(rawi: str) -> list[str]:
     """KFGQPC's words for al-Fātiḥah and al-Baqarah (ayah numbers dropped)."""
-    d = json.loads((MIRROR / FILES[rawi]).read_text(encoding="utf-8"))
+    d = load(PRINTS / FILES[rawi])
     sk = "sura_no" if "sura_no" in d[0] else "sora"
     out = []
     for a in d:

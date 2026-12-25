@@ -18,16 +18,16 @@ from __future__ import annotations
 
 import argparse
 import difflib
-import json
 import re
 from collections import defaultdict
 from functools import lru_cache
 
+from mushaf_core.kfgqpc import load
 from mushaf_core.spine import _projection, projection, slot_data, words
 
 from mushaf_model.text import skel as _skel  # letters, wāw kept (kfgqpc.skel drops it: أَوَ would vanish)
 
-from .kfgqpc import FILES, MIRROR
+from .kfgqpc import FILES, PRINTS
 
 skel = lru_cache(maxsize=None)(_skel)  # a pure function of the word, asked of every spine and KFGQPC word of every riwāyah
 
@@ -38,7 +38,7 @@ BASMALAH = ["1:1:1", "1:1:2", "1:1:3", "1:1:4"]
 @lru_cache(maxsize=None)
 def kwords(rawi: str) -> dict[int, list[str]]:
     """KFGQPC's words per sūrah (āyah numbers and pause signs dropped)."""
-    d = json.loads((MIRROR / FILES[rawi]).read_text(encoding="utf-8"))
+    d = load(PRINTS / FILES[rawi])
     sk = "sura_no" if "sura_no" in d[0] else "sora"
     out: dict[int, list[str]] = defaultdict(list)
     for a in d:

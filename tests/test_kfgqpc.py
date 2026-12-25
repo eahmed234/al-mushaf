@@ -1,6 +1,11 @@
 """KFGQPC's print as a check: what a difference is under its key and what only a writing convention is (checks/kfgqpc.py),
 the eight riwāyāt word by word, and checks.api on the engine. No Arabic of the books is typed here."""
+import json
+import re
+import tempfile
 import unittest
+import zipfile
+from pathlib import Path
 from unittest import mock
 
 from .needs import sources
@@ -94,6 +99,48 @@ class EightRiwayat(unittest.TestCase):
         s = next(s for s, w in kw[2].items() if "ٓ" in w and s not in NOW["warsh"] and int(s.split(":")[1]) <= 20)
         kw[2][s] = kw[2][s].replace("ٓ", "", 1)
         self.assertEqual(range_diffs(self.m, "warsh", kw)[0], NOW["warsh"] | {s})
+
+
+class Load(unittest.TestCase):
+    """A file of KFGQPC's is read alike from the mirror's JSON and from its own package (mushaf_core/kfgqpc.py)."""
+
+    def package(self, d, *numbers, names=("a/data.json",)):
+        f = Path(d) / "p.zip"
+        verses = [{"sura_no": 1, "aya_no": i, "aya_text": "قَالَ\xa0" + n} for i, n in enumerate(numbers, 1)]
+        with zipfile.ZipFile(f, "w") as z:
+            for n in names:
+                z.writestr(n, "\ufeff" + json.dumps(verses))
+        return f
+
+    def test_the_number_glyph_is_read_as_digits(self):
+        from mushaf_core.kfgqpc import load
+        with tempfile.TemporaryDirectory() as d:
+            got = [a["aya_text"] for a in load(self.package(d, *(chr(0xFC00 + i) for i in range(12))))]
+        self.assertEqual((got[0], got[11]), ("قَالَ\xa0١", "قَالَ\xa0١٢"))
+
+    def test_a_number_joined_to_the_last_word_is_parted(self):
+        from mushaf_core.kfgqpc import load
+        with tempfile.TemporaryDirectory() as d:
+            f = self.package(d, "\ufc00")
+            with zipfile.ZipFile(f, "w") as z:
+                z.writestr("a.json", json.dumps([{"sura_no": 1, "aya_no": 1, "aya_text": "قَالَ\ufc00"}]))
+            self.assertEqual(load(f)[0]["aya_text"], "قَالَ\xa0١")
+
+    def test_planted_wrong_number_and_a_second_text(self):
+        from mushaf_core.kfgqpc import load
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(ValueError, "verse 1:2 closes with the number 3"):
+                load(self.package(d, "\ufc00", "\ufc02"))
+            with self.assertRaisesRegex(ValueError, "2 JSON files"):
+                load(self.package(d, "\ufc00", names=("a.json", "b.json")))
+
+
+@sources
+class WarshText(unittest.TestCase):
+    def test_no_number_is_left_as_a_word(self):
+        """v2.1 closes each verse with a glyph for its number: none stays among the words the checks compare."""
+        from checks.spine import kwords
+        self.assertEqual([w for ws in kwords("warsh").values() for w in ws if re.search("[\ufb50-\ufdff٠-٩]", w)], [])
 
 
 @sources

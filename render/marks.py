@@ -1,13 +1,12 @@
 """The ḥizb and sajdah signs on the page, per rāwī: data/layout/signs.json, keyed by spine word id.
 
-Source: KFGQPC's own prints (sources/kfgqpc/mirror/*/*Data*.json, the files data/layout/numbering.yaml names per rāwī,
-tools/sources.tsv), whose verse texts carry three signs as characters:
+Source: KFGQPC's own prints (the files data/layout/numbering.yaml names per rāwī, tools/sources.tsv), whose verse texts carry three signs as characters:
 
 - U+06DE ۞ (the rubʿ / ḥizb sign) as a token of its own before a word: recorded as that word (`hizb`, "the sign
   stands before this word"). Ḥafṣ's print has 199; the Maghribī and Abū ʿAmr prints more (they mark smaller parts).
 - U+06E9 ۩ (the sajdah sign) after a word's last letter: recorded as that word (`sajdah`). Fifteen places in six prints,
-  eleven in Warsh's and Qālūn's; the places themselves differ between prints (the verse, and the word, as each print
-  has it).
+  eleven in Qālūn's and fourteen in Warsh's, three of them left out until they are ruled on (`HELD`); the places
+  themselves differ between prints (the verse, and the word, as each print has it).
 - U+06E4 (KFGQPC's mark on each word under the line drawn over a sajdah's words): recorded as those words (`overline`).
   Warsh's and Qālūn's prints have none.
 
@@ -25,7 +24,7 @@ print token that is the first half of a spine word the print splits in two (al-S
 two tokens' skeleton equals the spine word's) maps to that word (`joined` in the proof); any other is `uncertain` and
 the build stops. Proofs: (1) Ḥafṣ's print gives exactly the spine's own signs (the spine was built from
 KFGQPC's Ḥafṣ text: `kind: hizb` items before word s:a:1, U+06E9 and U+06E4 clusters); (2) each print's counts of signs
-in the file equal the counts mapped.
+in the file equal the counts mapped, those of `HELD` counted apart.
 """
 from __future__ import annotations
 
@@ -34,6 +33,7 @@ import json
 import re
 import sys
 
+from mushaf_core.kfgqpc import load
 from mushaf_core.paths import BUILD, DATA, SOURCES
 from mushaf_core.ruwat import RUWAT
 from mushaf_core.spine import items, words
@@ -47,6 +47,10 @@ HIZB, SAJDAH, OVERLINE = "۞", "۩", "ۤ"
 # verse numbers and standalone pause signs are not words (numbering.NUM without the ḥizb sign, handled first)
 NOT_WORD = re.compile("[٠-٩۰-۹]+|[ۖ-ۜ]")
 KINDS = ("hizb", "sajdah", "overline")
+# Signs a print has that the page does not draw, waiting for the maintainer (docs/decisions.md, "Warsh is read against
+# KFGQPC's v2.1"): KFGQPC's releases of Warsh do not agree on the sajdahs of the Mufaṣṣal. The text of 2021 has none of the
+# three, v2.1 all three, v3.0 the last two.
+HELD = {"kfgqpc/official/UthmanicWarsh_v2-1.zip": {"sajdah": ["53:62:3", "84:21:6", "96:19:5"]}}
 
 
 def prints() -> dict[str, str]:
@@ -57,7 +61,7 @@ def prints() -> dict[str, str]:
 def print_tokens(file: str) -> tuple[dict[int, list[dict]], dict[str, int]]:
     """sūrah → the print's words in order, each {"w": text, "hizb"?, "sajdah"?, "overline"?}; and the file's raw sign
     counts. A ḥizb sign goes to the next word (across a verse or sūrah end if need be)."""
-    d = json.loads((SOURCES / file).read_text(encoding="utf-8"))
+    d = load(SOURCES / file)
     sk = "sura_no" if "sura_no" in d[0] else "sora"
     out: dict[int, list[dict]] = {}
     raw = {"hizb": 0, "sajdah": 0, "overline": 0}
@@ -130,6 +134,16 @@ def derive(file: str) -> dict:
     return res
 
 
+def hold(d: dict, held: dict[str, list[str]], file: str) -> list[str]:
+    """Takes the signs of `held` out of a print's (`derive`) and keeps them under "held". Returns what is wrong: a place where
+    the print has no such sign."""
+    d["held"] = {k: list(v) for k, v in held.items()}
+    bad = [f"{file}: held {k} at {s}, where the print has none" for k, v in held.items() for s in v if s not in d[k]]
+    for k, v in held.items():
+        d[k] = [s for s in d[k] if s not in v]
+    return bad
+
+
 def spine_signs() -> dict[str, list[str]]:
     """The spine's own signs (from KFGQPC's Ḥafṣ text, tools/build_spine.py): the word after each `hizb` item, the
     words with a U+06E9 or U+06E4 cluster."""
@@ -160,9 +174,10 @@ def build() -> tuple[dict, dict]:
     for r, f in ps.items():
         if f not in by_file:
             by_file[f] = derive(f)
+            proof["failures"] += hold(by_file[f], HELD.get(f, {}), f)
         d = by_file[f]
-        counts = {k: len(d[k]) for k in KINDS}
-        proof["prints"][r] = {"file": f, "counts": counts, "raw": d["raw"], "uncertain": d["uncertain"],
+        counts = {k: len(d[k]) + len(d["held"].get(k, [])) for k in KINDS}
+        proof["prints"][r] = {"file": f, "counts": counts, "raw": d["raw"], "uncertain": d["uncertain"], "held": d["held"],
                                "joined": d["joined"]}
         if d["uncertain"]:
             proof["failures"].append(f"{r}: {len(d['uncertain'])} signs on words not aligned")
@@ -183,7 +198,8 @@ def build() -> tuple[dict, dict]:
         "about": ("Ḥizb (U+06DE), sajdah (U+06E9) and sajdah-overline (U+06E4) places per KFGQPC print, as spine word ids: "
                   "`hizb` the word the sign stands before, `sajdah` the word the sign follows, `overline` the words under "
                   "the line. Built by `python3 -m render.marks build` from the files named; a rāwī with no print takes "
-                  "Ḥafṣ's (own: false). No text of the sources is recorded."),
+                  "Ḥafṣ's (own: false). Warsh's print has three sajdahs more, not listed until they are ruled on (HELD in "
+                  "render/marks.py). No text of the sources is recorded."),
         "prints": {f: {k: by_file[f][k] for k in KINDS} for f in sorted(by_file)},
         "ruwat": {r: {"print": ps.get(r, ps["hafs"]), "own": r in ps} for r in RUWAT},
     }

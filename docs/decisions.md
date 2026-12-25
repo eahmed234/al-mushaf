@@ -57,6 +57,14 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
 - **KFGQPC's eight prints are a test**, compared word by word and vowel-aware (`checks.api`, `checks/kfgqpc.py`). A
   difference that is the print's own convention is listed with a cite in `data/kfgqpc_explained.yaml`; an entry is
   added there only for a print convention. The small wāw / yāʾ line of `checks.api` stays 0.
+- **Warsh is read against KFGQPC's v2.1** (the maintainer, 2026-12-25), not the text of 2021: nothing recorded a reason
+  for the older one. No reading of ours moved. v2.1 mends six slips and a maddah (6:70:31), and its words line up at
+  27:20, 36:22 and 41:51, so 77,257 of 77,424 words agree (77,245 of 77,420 before) and the rest are explained. Its text
+  is also where Warsh's signs come from: one ḥizb sign more, at 15:22, without which the eighths do not come to 480; and
+  three sajdahs more, at 53:62, 84:21 and 96:19, **not drawn until they are ruled on**, since KFGQPC's releases differ on
+  them (2021 none, v2.1 all three, v3.0 the last two; `HELD` in `render/marks.py`). v3.0 (2026) is not used: it is v2.1's
+  text in new letters for the waṣl and the tanwīn (66 places differ once those are folded, all of spelling), a Word file
+  with no page or line numbers and no address at KFGQPC to fetch it from.
 - **Each book names ruwāt its own way**: read its terms page before reading it (wafi 23, idah 40-43, budur 11,
   faraid 25-27).
 - **Verse counts:** al-Qāḍī's نفائس البيان (`faraid`) is the main source, al-Dānī's al-Bayān (`bayan`) the second
