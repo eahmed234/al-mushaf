@@ -221,6 +221,21 @@ test("words placed once are the words placed each time (`Shaper.placed`), in bot
   assert.notDeepEqual(drawn(s, v), own);
 });
 
+test("a shaper keeps so many words and no more (`Shaper.keep`), and draws the same", async () => {
+  const drawn = (s: Shaper, v: PageView) => layoutPage(s, v, { style: SLICE_STYLE, geometry: ctx.geom });
+  const few = await loadShaper(), all = await loadShaper(), most = { few: 0, all: 0 };
+  few.placed = new Map();
+  few.keep = 40;   // (less than a page asks for, so they are let go in the middle of one)
+  for (const page of [19, 382, 526]) for (const rawi of ["warsh", "hafs"]) {
+    const v = loadView(rawi, page);
+    assert.deepEqual(drawn(few, v), drawn(all, v), `${rawi} p${page}`);
+    most.few = Math.max(most.few, few.kept, few.placed.size);
+    most.all = Math.max(most.all, all.kept);
+  }
+  assert.ok(most.few <= 40, `${most.few} kept`);
+  assert.ok(most.all > 400, `${most.all} kept`);   // broken input: with no such limit they only grow
+});
+
 // --- each check fails on the input it is for -----------------------------------------------------------------------
 
 test("checkView: it passes a real view, and fails each section on a view or a layout that breaks it", () => {

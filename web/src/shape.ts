@@ -295,8 +295,16 @@ export class Shaper implements GlyphSource {
   /** The words `pieces` (layout.ts) has placed, kept where this is set: for a run over every page, whose words repeat.
    *  Not for a run that changes a constant of the drawing between pages. */
   placed?: Map<string, { pieces: Piece[]; advance: number }>;
+  /** The most words kept, shaped or placed: over it all are let go and shaped again as they are asked for. A line's stretching is
+   *  in a word's key, so page after page there are always new ones (70,000 in 1,700 pages, about 2.5 KB each). */
+  keep = 25_000;
+  /** How many words are kept now. */
+  get kept(): number { return this.shapes.size; }
   private hb: HB;
   private font: InstanceType<HB["Font"]>;
+  /** The one buffer words are shaped in, emptied for each: one of its own for every word stays in HarfBuzz's memory until the
+   *  browser gathers it, and that memory never shrinks. */
+  private buffer?: InstanceType<HB["Buffer"]>;
   private shapes = new Map<string, Shaped>();
   private paths = new Map<number, string>();
   private commands = new Map<number, readonly PathCommand[]>();
@@ -352,6 +360,7 @@ export class Shaper implements GlyphSource {
     if (joins.length) glyphs = glyphs.map((g) => (joins.includes(g.cl - 2) ? { ...g, cl: g.cl - 1 } : joins.includes(g.cl - 1) ? { ...g, cl: g.cl + 1 } : g));
     if (HAMZAH_JOIN.on && !own) glyphs = this.hamzahsUp(glyphs, cps);
     s = { glyphs, advance: glyphs.reduce((a, g) => a + g.ax, 0) };
+    if (this.shapes.size >= this.keep) { this.shapes.clear(); this.placed?.clear(); }
     this.shapes.set(key, s);
     return s;
   }
@@ -378,7 +387,8 @@ export class Shaper implements GlyphSource {
   /** Code points in, glyphs out, no text preparation. */
   private shapeCps(cps: readonly number[], features?: readonly FeatureRange[]): Glyph[] {
     const hb = this.hb;
-    const buf = new hb.Buffer();
+    const buf = (this.buffer ??= new hb.Buffer());
+    buf.reset();
     buf.addCodePoints(cps as number[]);
     buf.guessSegmentProperties();
     buf.setClusterLevel(hb.ClusterLevel.MONOTONE_CHARACTERS);
