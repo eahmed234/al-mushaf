@@ -114,6 +114,8 @@ export type Item =
     thin?: [number, number][];
     /** The sajdah sign U+06E9 stands at this code-point index of the bare drawn text (since schema 3). */
     sajdah?: number;
+    /** Not in the view: that sign is of a sajdah of thanks, drawn empty (src/sajdahs.ts; `thanksSign`). */
+    thanks?: true;
     /** Under the sajdah line (since schema 3). */
     overline?: boolean;
   }
@@ -176,6 +178,11 @@ export function drawnItem(it: WordItem, pause: PauseMode = "word"): WordItem {
   return out;
 }
 export const SAJDAH_SIGN = "\u06e9";
+/** A word's pieces with its sajdah sign drawn empty: a sajdah of thanks (`thanks` on the item). */
+export const thanksSign = (shaper: Shaper, ps: readonly Piece[]): Piece[] => {
+  const g = shaper.glyphOf(SAJDAH_SIGN.codePointAt(0)!);
+  return ps.map((p) => (p.g === g ? { ...p, g: SIGN_GLYPH.sajdahThanks } : p));
+};
 /**
  * The rāwī's verse number (in the view's `ayah_count`) of the word at `slot` on this page: the `n` of the first "ayah"
  * item of the word's sūrah at or after it; when its verse ends over the page (no such item), the last item's `n` before
@@ -1806,7 +1813,7 @@ export function lineRuns(shaper: Shaper, line: ViewLine, pause: PauseMode = "gap
     if (text == null) continue;
     const dot = it.t === "word" && it.text != null ? it.dot : undefined;
     const taqlil = it.t === "word" && it.text != null ? it.taqlil : undefined;
-    const { pieces: pcs, advance } = pieces(shaper, text, undefined, DOT, dot, taqlil);
+    const { pieces: full, advance } = pieces(shaper, text, undefined, DOT, dot, taqlil), pcs = it.t === "word" && it.thanks ? thanksSign(shaper, full) : full;
     runs.push({ kind: it.t === "ayah" ? "ayah" : it.t === "hizb" ? "hizb" : "word", item: it, text, pieces: pcs, advance, ...(it !== it0 ? { source: it0 } : {}) });
   }
   for (let k = 0; k + 1 < runs.length; k++) {

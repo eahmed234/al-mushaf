@@ -547,7 +547,7 @@ every item on each push. Every check has a broken input it must catch.
 | `global.test.ts`, `settle.test.ts`, `reading.test.ts` | the whole-muṣḥaf choice, the settled choice and the whole-reading relations (§4) |
 | `pack_contract.test.ts`, `store.test.ts`, `startup.test.ts`, `site_files.test.ts`, `sw.test.ts`, `prefetch.test.ts` | the published tree against its index; the app's pack store against an in-memory storage, a fake site and a fake seed (wrong bytes, cut-off and stalled downloads, no network, a changed index, a new seed); load errors and the error box; `404.html`, `_headers`, the build stamp; the service worker and prefetch |
 | `round_zero.test.ts`, `eased_ya.test.ts`, `waw_dot.test.ts`, `seat.test.ts`, `seat_small.test.ts`, `stop_signs.test.ts`, `sign_forms.test.ts`, `sign_values.test.ts` | the zeros, the tas-hīl dot on each kind of seat, the small letters on a kept seat, imālah, taqlīl and diamond signs ([How each sign is placed](#how-each-sign-is-placed)) |
-| `sajdahs.test.ts` | whose sajdahs are marked: the data against the prints and the schools' numbers, every rāwī on both layouts under each count, the signs drawn in both scripts |
+| `sajdahs.test.ts` | whose sajdahs are marked: the data against the prints and the schools' numbers, every rāwī on both layouts under each count, the signs drawn in both scripts, and the empty sign |
 | `stopset.test.ts` | the stops drawn unasked: which signs allow one, many stops put together on a page, the pages they change most through the checks of the joined ones |
 | `over_signs.test.ts` | the sīn of a sakt, the empty diamond of ishmām and ikhtilās, the small ḍammah on a tanwīn: on every page once and clear, on the right letter, gone at a stop with the hamzah or the tanwīn |
 | `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `hamzah_join.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; a hamzah on a join; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
@@ -1002,7 +1002,9 @@ web font); the marks' colours on the page are `style.ts`'s.
     ([decisions.md](decisions.md), "Whose sajdahs are marked"). In place, at once: the page's signs and lines are taken out and the count's put in
     (`withSajdahs`, before the pause signs and the script), on the page, in the card and in the screen reader's text. A place
     is not a difference of reading, so Compare and the highlight pass over it (`changedSlots`). Warsh's and Qālūn's prints draw no line
-    over the words, and their pages have none under any count.
+    over the words, and their pages have none under any count. A sajdah of thanks (Ṣād's, under the Shāfiʿī and Ḥanbalī counts) has the
+    sign empty: the font's own frame with its full middle for a hole (`thanks` on the item, `SIGN_GLYPH.sajdahThanks`, `openSajdah`),
+    named in the Key on a page that has it.
   - **Stops** (`stopset.ts`): None (the default: each word as it is read into the next), Āyah ends, or All stops, which adds each word
     with a sign that allows one, of the set of signs shown ([decisions.md](decisions.md), "The page with its stops drawn"). Each
     such word is drawn in its stop form and the next as a fresh start, the page's first word too where the page before

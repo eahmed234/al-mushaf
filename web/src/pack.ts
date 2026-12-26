@@ -233,6 +233,7 @@ function wordKeys(v: PageView): Map<string, string> {
       if (it.t === "word") {
         // where a sajdah is marked is the muṣḥaf's or the reader's choice (src/sajdahs.ts), not the reading
         delete x.sajdah;
+        delete x.thanks;
         delete x.overline;
         if (it.marks) x.marks = it.marks.map((m) => ({ ...m, rule: strip(m.rule) }));
         if (it.bars) x.bars = it.bars.map(strip);

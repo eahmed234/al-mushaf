@@ -152,11 +152,12 @@ export function kashidaAlifAt(cps: readonly number[]): number[] {
  * - `square`, `squareFull`: the rāʾ with tarqīq and the lām with taghlīẓ (decisions.md, "Squares for the lām and the rāʾ"):
  *   a square on its side, `side` units, the first with a hole `sideHole` units wide, the second full. They replace no dot:
  *   `layout.ts` sets them under their letter (`SOUND_SIGN`).
+ * - `sajdahThanks`: the sajdah sign of a sajdah of thanks (src/sajdahs.ts), empty where the font's U+06E9 is full (`openSajdah`).
  */
-export const SIGN_GLYPH = { diamond: 0x10001, diamondLow: 0x10002, ring: 0x10003, square: 0x10004, squareFull: 0x10005, diamondOpen: 0x10006 } as const;
+export const SIGN_GLYPH = { diamond: 0x10001, diamondLow: 0x10002, ring: 0x10003, square: 0x10004, squareFull: 0x10005, diamondOpen: 0x10006, sajdahThanks: 0x10007 } as const;
 export const SIGN_SHAPE = { R: 108, hole: 52, ring: 1, ringHole: 0.56, side: 150, sideHole: 86 };
 const SIGN_BASE: Record<number, number> = { [SIGN_GLYPH.diamond]: 0x06ec, [SIGN_GLYPH.diamondLow]: 0x065c, [SIGN_GLYPH.ring]: 0x065c,
-  [SIGN_GLYPH.square]: 0x065c, [SIGN_GLYPH.squareFull]: 0x065c, [SIGN_GLYPH.diamondOpen]: 0x06ec };
+  [SIGN_GLYPH.square]: 0x065c, [SIGN_GLYPH.squareFull]: 0x065c, [SIGN_GLYPH.diamondOpen]: 0x06ec, [SIGN_GLYPH.sajdahThanks]: 0x06e9 };
 export const isSignGlyph = (g: number) => g in SIGN_BASE;
 /** The font's glyph a sign of `SIGN_GLYPH` stands in for (its code point's), else `g` itself. */
 export const fontGlyph = (shaper: Pick<Shaper, "glyphOf">, g: number): number => (g in SIGN_BASE ? shaper.glyphOf(SIGN_BASE[g])! : g);
@@ -224,6 +225,26 @@ export function signOutline(g: number, cx: number, cy: number, r: number): PathC
     ? [M(cx, cy + R), L(cx + R, cy), L(cx, cy - R), L(cx - R, cy), Z]
     : [M(cx, cy + R), L(cx - R, cy), L(cx, cy - R), L(cx + R, cy), Z];
   return [...d(SIGN_SHAPE.R, false), ...(g === SIGN_GLYPH.diamondOpen ? d(SIGN_SHAPE.hole, true) : [])];
+}
+
+/** The font's sajdah sign (an outer frame, its inside, and a full shape in the middle) as one frame with that shape for its hole:
+ *  the same size at the same place. The hole runs the other way round, as `signOutline`'s. */
+export function openSajdah(font: readonly PathCommand[]): PathCommand[] {
+  const parts: PathCommand[][] = [];
+  for (const c of font) if (c.type === "M") parts.push([c]); else parts.at(-1)?.push(c);
+  if (parts.length !== 3) throw new Error(`the font's sajdah sign has ${parts.length} outlines, not 3`);
+  return [...parts[0], ...reversed(parts[2])];
+}
+/** One closed outline, the other way round. */
+function reversed(part: readonly PathCommand[]): PathCommand[] {
+  const segs = part.filter((c) => c.type !== "Z"), end = (c: PathCommand) => c.values.slice(-2);
+  const out: PathCommand[] = [{ type: "M", values: end(segs.at(-1)!) }];
+  for (let i = segs.length - 1; i > 0; i--) {
+    const v = segs[i].values, back: number[] = [];
+    for (let k = v.length - 4; k >= 0; k -= 2) back.push(v[k], v[k + 1]);   // its control points, last first
+    out.push({ type: segs[i].type, values: [...back, ...end(segs[i - 1])] });
+  }
+  return [...out, { type: "Z", values: [] }];
 }
 
 /** One shaped glyph, as in render/shapes.py's file: glyph id, cluster (code-point index), advance and offsets in font units. */
@@ -404,7 +425,7 @@ export class Shaper implements GlyphSource {
     let c = this.commands.get(g);
     if (!c && isSignGlyph(g)) {   // a sign of our own (SIGN_GLYPH), on its base dot's ink centre
       const [x0, y0, x1, y1] = this.inkBounds(this.glyphOf(SIGN_BASE[g])!);
-      c = signOutline(g, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2);
+      c = g === SIGN_GLYPH.sajdahThanks ? openSajdah(this.glyphCommands(this.glyphOf(SIGN_BASE[g])!)) : signOutline(g, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2);
       this.commands.set(g, c);
     }
     if (!c && g >= COLUMN) {

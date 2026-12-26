@@ -825,8 +825,11 @@ Places:
   (`data/layout/sajdahs.json`, with the pages): Ḥanafī 14 (Marāqī al-falāḥ 183-184; Radd al-muḥtār 2:575-576), Mālikī 11 (al-Kharshī
   2:97-98), Shāfiʿī 14 (al-Muhadhdhab 1:162; al-Majmūʿ 3:382), Ḥanbalī 14 (Kashshāf al-qināʿ 1:447-448). The place differs too: in
   Fuṣṣilat the Mālikīs' is the end of 41:37, the others' of 41:38; in Ṣād the Ḥanafīs' is the end of 38:25, the Mālikīs' of 38:24.
-  How it was built, which waits for the maintainer: (a) Ṣād has no sign under the Shāfiʿī and Ḥanbalī counts, being a sajdah of
-  thanks and not of recitation (al-Muhadhdhab 1:162; Kashshāf 1:447); (b) al-Naml's is at 27:26 for every rāwī, though for al-Kisāʾī's
+  **Ṣād has a sign of its own under the Shāfiʿī and Ḥanbalī counts** (the maintainer, 2026-12-26), at the end of 38:24: for them it is a
+  sajdah of thanks, not one of the fourteen (al-Muhadhdhab 1:162; Kashshāf 1:447; al-Mustawʿib 1:212). No sign made for this was
+  found: KFGQPC's prints sign it as the others, and U+08DB, the word السجدة, is the sign of all fifteen in DigitalKhatt's text of a
+  15-line Indo-Pak print. So it is the app's own, the usual sign left empty, as the empty dot and diamond are beside the full ones; its look
+  waits for the maintainer's eye. **Al-Naml's is at 27:26 for every rāwī** (the maintainer, 2026-12-26), though for al-Kisāʾī's
   reading al-Shurunbulālī (184) and Ibn ʿĀbidīn (2:575) give 27:25: al-Ṭaḥṭāwī's relied-on view is the end of the āyah there too
   (Ḥāshiyah on Marāqī, 482). Drawing only. How it is done: [render.md](render.md), "Sajdahs".
 - **An option that cannot stand is dimmed, not refused** (2026-12-22): what the reader set stays, what is not set

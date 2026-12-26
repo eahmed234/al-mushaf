@@ -372,8 +372,8 @@ false` means he has no print and takes Ḥafṣ's). A sign a print has that wait
 ### `layout/sajdahs.json`
 
 The sajdahs of recitation by madhhab, for the reader's setting of whose count is marked. By hand, from the pages it cites; read by
-`web/src/sajdahs.ts`; no page pack carries it. `counts`: madhhab → `{at, cites}`, `at` from the āyah that calls for the sajdah to
-the word its sign follows; `lines`: the same āyahs to the words under the line, and `no_line`: the ruwāt whose prints draw none, both
+`web/src/sajdahs.ts`; no page pack carries it. `counts`: madhhab → `{at, thanks, cites}`, `at` from the āyah that calls for the sajdah to
+the word its sign follows, `thanks` the same for a sajdah of thanks, outside the count and with a sign of its own; `lines`: the same āyahs to the words under the line, and `no_line`: the ruwāt whose prints draw none, both
 as `signs.json` has them; `differ`: the places where the schools, or views within one, differ, with what is followed;
 `books`: the key of each cite, its title and address (fiqh books, read on Aljam3: they are not in `books/`, and `tools/book.py` does
 not open them). `web/test/sajdahs.test.ts` holds it to `signs.json` and to the schools' numbers.
