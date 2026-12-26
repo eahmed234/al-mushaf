@@ -49,7 +49,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | Path | What | Built by | Needed by |
 |---|---|---|---|
 | `sources/spine/hafs.jsonl` | the Ḥafṣ word spine: one JSON line per word, āyah end and rubʿ sign (`{"id", "kind", "clusters": [{"id", "cps"}]}`) | `python3 -I tools/fetch_sources.py`, then `python3 tools/build_spine.py` | everything |
-| `sources/kfgqpc/mirror/*/`, `sources/kfgqpc/official/` | KFGQPC's eight printed riwāyāt (text, fonts); Warsh's is the v2.1 zip in `official/` | `tools/fetch_sources.py` (`tools/sources.tsv`) | `checks/api.py`, the `render.numbering` and `render.marks` commands |
+| `sources/kfgqpc/mirror/*/`, `sources/kfgqpc/official/` | KFGQPC's eight printed riwāyāt (text, fonts); Warsh's is the v3.0 zip in `official/` | `tools/fetch_sources.py` (`tools/sources.tsv`) | `checks/api.py`, the `render.numbering` and `render.marks` commands |
 | `books/` | local copies of the books | `tools/fetch_books.py` (`tools/books.tsv`) | `tools/book.py`, the editor, `checks.book_quotes`, `checks.mudgham`; not the engine |
 | `sources/indopak13/` | the 13-line scan | supplied by hand | reading a rukūʿ mark, a line break or a pause sign against the print |
 
@@ -379,7 +379,7 @@ Built by `python3 -m render.marks build` (proof in `build/signs_proof.json`); re
 `about`; `prints` (print file → `{hizb, sajdah, overline}`: slot lists of the word the ḥizb sign stands before, the word
 the sajdah sign follows, the words under the line); `ruwat` (rāwī → `{print, own}`: whose places he takes; `own:
 false` means he has no print and takes Ḥafṣ's). A sign a print has that waits for a ruling is left out (`HELD` in
-`render/marks.py`: three sajdahs of Warsh's).
+`render/marks.py`: two sajdahs of Warsh's).
 
 ```json
 {"print": "kfgqpc/mirror/hafs/hafsData_v18.json", "own": false}

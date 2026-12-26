@@ -217,9 +217,10 @@
 - id: kfgqpc_missing_vowel
   reason: 'KFGQPC''s word lacks a vowel the same reading has (a slip in its text): أُنِزَلَ 4:136 (Qunbul''s text: a kasrah on the nūn and a fatḥah on the zāy, for Ibn Kathīr''s passive أُنزِلَ); مِّنَ 14:36 (al-Sūsī: «مِّن اَ۬لنَّاسِ» with
     no fatḥah on the nūn, where the same print has «مِّنَ اَ۬لنَّاسِ» at 14:37); قَالْ 17:62 (Qālūn: a sukūn on the lām where the same print has «قَالَ» at 17:102 and 18:63). وعَلَى 58:10 (Qālūn:
-    no fatḥah on the wāw); جَدَلاَ 43:58 (Warsh: no tanwīn). Warsh''s text of 2021 had six more, which v2.1 mended'
+    no fatḥah on the wāw); جَدَلاَ 43:58 (Warsh: no tanwīn). Warsh''s text of 2021 had six more, which its later ones mended. Warsh''s v3.0 types
+    فَادَّٰرَٰءْتُمْ 2:72 with neither the fatḥah of the rāʾ nor the small alif (its font draws the fatḥah; v2.1 typed both)'
   cite: mechanical
-  words: 5
+  words: 6
   ruwat:
     qalun:
     - '17:62:1'
@@ -227,6 +228,7 @@
     susi:
     - '14:36:5'
     warsh:
+    - '2:72:4'
     - '43:58:10'
     qunbul:
     - 4:136:14
@@ -426,9 +428,10 @@
     yāʾ (as 10:15, 16:90); the agreed ṭāʾ-tāʾ idghām of أَحَطتُ 27:22 and فَرَّطتُ 39:56 with a shaddah (as 5:28); Nāfiʿ''s جَزَٰٓؤُاْ 39:34 and اَ۬للُّؤْلُؤُاْ 55:22 in the Madinan
     rasm (wāw seat and an extra alif); Nāfiʿ''s وَجَنَا 55:54 with alif for the spine''s ى (dropped before the sākin in waṣl either way); Nāfiʿ''s
     بِأَيۡيْدٖ 51:47 written with a fatḥah on the first yāʾ where Qālūn''s and Warsh''s prints (p522, as Ḥafṣ''s and al-Baṣrī''s) mark it sākin and the second unread,
-    as the spine (no farsh; finish 2026-12-07)'
-  cite: KFGQPC's own print at 7:137 and 7:161, wafi 276, wafi 378, idah 393, Qālūn and Warsh prints p522
-  words: 35
+    as the spine (no farsh; finish 2026-12-07); the second nūn of فَنُـۨجِي 12:110 and نُـۨجِي 21:88 written full in Warsh''s v3.0 (small in v2.1 and in the
+    spine), the two nūns of his reading either way (wafi 297, 323)'
+  cite: KFGQPC's own print at 7:137 and 7:161, wafi 276, wafi 297, wafi 323, wafi 378, idah 393, Qālūn and Warsh prints p522
+  words: 37
   ruwat:
     duri_abuamr:
     - 7:161:18
@@ -459,6 +462,8 @@
     - '30:8:20'
     - '30:16:6'
     - 12:80:21
+    - '12:110:11'
+    - '21:88:7'
     - '106:2:1'
     - '20:130:14'
     - '42:51:11'
@@ -675,8 +680,8 @@
     - 8:66:1
     - '12:51:20'
 - id: kfgqpc_madd_dagger
-  reason: 'Warsh''s long alif from a changed hamzah (ءَأَنتُمۡ 2:140 after the naql, ءَآلذَّكَرَيۡنِ 6:143-144): KFGQPC writes آ with an added dagger alif (آٰ), counted
-    as a second alif; the engine one alif with its maddah'
+  reason: 'Warsh''s long alif from a changed hamzah (ءَأَنتُمۡ 2:140 after the naql, ءَآلذَّكَرَيۡنِ 6:143-144): KFGQPC writes آ with a second maddah (آٓ; v2.1 an
+    added dagger alif, آٰ), which counts twice; the engine one alif with its maddah'
   cite: wafi 85, wafi 104 (the reading); mechanical (the print)
   words: 5
   ruwat:

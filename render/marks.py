@@ -5,7 +5,7 @@ Source: KFGQPC's own prints (the files data/layout/numbering.yaml names per rāw
 - U+06DE ۞ (the rubʿ / ḥizb sign) as a token of its own before a word: recorded as that word (`hizb`, "the sign
   stands before this word"). Ḥafṣ's print has 199; the Maghribī and Abū ʿAmr prints more (they mark smaller parts).
 - U+06E9 ۩ (the sajdah sign) after a word's last letter: recorded as that word (`sajdah`). Fifteen places in six prints,
-  eleven in Qālūn's and fourteen in Warsh's, three of them left out until they are ruled on (`HELD`); the places
+  eleven in Qālūn's and thirteen in Warsh's, two of them left out until they are ruled on (`HELD`); the places
   themselves differ between prints (the verse, and the word, as each print has it).
 - U+06E4 (KFGQPC's mark on each word under the line drawn over a sajdah's words): recorded as those words (`overline`).
   Warsh's and Qālūn's prints have none.
@@ -48,9 +48,9 @@ HIZB, SAJDAH, OVERLINE = "۞", "۩", "ۤ"
 NOT_WORD = re.compile("[٠-٩۰-۹]+|[ۖ-ۜ]")
 KINDS = ("hizb", "sajdah", "overline")
 # Signs a print has that the page does not draw, waiting for the maintainer (docs/decisions.md, "Warsh is read against
-# KFGQPC's v2.1"): KFGQPC's releases of Warsh do not agree on the sajdahs of the Mufaṣṣal. The text of 2021 has none of the
+# KFGQPC's v3.0"): KFGQPC's releases of Warsh do not agree on the sajdahs of the Mufaṣṣal. The text of 2021 has none of the
 # three, v2.1 all three, v3.0 the last two.
-HELD = {"kfgqpc/official/UthmanicWarsh_v2-1.zip": {"sajdah": ["53:62:3", "84:21:6", "96:19:5"]}}
+HELD = {"kfgqpc/official/warsh-3.0.zip": {"sajdah": ["84:21:6", "96:19:5"]}}
 
 
 def prints() -> dict[str, str]:
@@ -198,7 +198,7 @@ def build() -> tuple[dict, dict]:
         "about": ("Ḥizb (U+06DE), sajdah (U+06E9) and sajdah-overline (U+06E4) places per KFGQPC print, as spine word ids: "
                   "`hizb` the word the sign stands before, `sajdah` the word the sign follows, `overline` the words under "
                   "the line. Built by `python3 -m render.marks build` from the files named; a rāwī with no print takes "
-                  "Ḥafṣ's (own: false). Warsh's print has three sajdahs more, not listed until they are ruled on (HELD in "
+                  "Ḥafṣ's (own: false). Warsh's print has two sajdahs more, not listed until they are ruled on (HELD in "
                   "render/marks.py). No text of the sources is recorded."),
         "prints": {f: {k: by_file[f][k] for k in KINDS} for f in sorted(by_file)},
         "ruwat": {r: {"print": ps.get(r, ps["hafs"]), "own": r in ps} for r in RUWAT},

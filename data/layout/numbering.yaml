@@ -19,7 +19,7 @@ ruwat:
   warsh:
     count: madani2
     source:
-      file: kfgqpc/official/UthmanicWarsh_v2-1.zip
+      file: kfgqpc/official/warsh-3.0.zip
       derived: "madani2 (2026-12-03, render.numbering check: equal to the print at every verse end)"
   bazzi:
     count: makki

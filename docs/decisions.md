@@ -57,19 +57,20 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
 - **KFGQPC's eight prints are a test**, compared word by word and vowel-aware (`checks.api`, `checks/kfgqpc.py`). A
   difference that is the print's own convention is listed with a cite in `data/kfgqpc_explained.yaml`; an entry is
   added there only for a print convention. The small wāw / yāʾ line of `checks.api` stays 0.
-- **Warsh is read against KFGQPC's v2.1** (the maintainer, 2026-12-25), not the text of 2021: nothing recorded a reason
-  for the older one. No reading of ours moved. v2.1 mends six slips and a maddah (6:70:31), and its words line up at
-  27:20, 36:22 and 41:51, so 77,257 of 77,424 words agree (77,245 of 77,420 before) and the rest are explained. Its text
-  is also where Warsh's signs come from: one ḥizb sign more, at 15:22, without which the eighths do not come to 480; and
-  three sajdahs more, at 53:62, 84:21 and 96:19, **not drawn until they are ruled on**, since KFGQPC's releases differ on
-  them (2021 none, v2.1 all three, v3.0 the last two; `HELD` in `render/marks.py`). v3.0 (2026) is not used: it is v2.1's
-  text in new letters for the waṣl and the tanwīn (66 places differ once those are folded, all of spelling), a Word file
-  with no page or line numbers.
+- **Warsh is read against KFGQPC's v3.0** (the maintainer, 2026-12-26), from KFGQPC's own site; before, v2.1 (2026-12-25) and the
+  text of 2021. No reading of ours moved. v3.0 is a Word file in letters Unicode added for these muṣḥafs, which
+  `mushaf_core/kfgqpc.py` puts back as the older texts write them. Set beside v2.1 so, word by word, nothing that is read differs: what
+  does is the order of marks, five maddahs (آٓ for آٰ), four pause signs, the stroke or ḍammah of three alifs, مَا لِي in two words at
+  27:20 and 36:22, and three spellings, listed in `data/kfgqpc_explained.yaml`: 2:72 typed without a fatḥah and the small alif, and the
+  second nūn of 12:110 and 21:88 written full (wafi 297, 323). 77,252 of 77,422 words agree and the rest are explained. Its text
+  is also where Warsh's signs come from: the 435 ḥizb signs are v2.1's, and it has two sajdahs more than are drawn, at 84:21 and 96:19,
+  **not drawn until they are ruled on**, since KFGQPC's releases differ on them (2021 has none in the Mufaṣṣal, v2.1 these and
+  53:62, v3.0 these; `HELD` in `render/marks.py`).
 - **KFGQPC's newer texts** (compared 2026-12-26, word by word over every sūrah; [sources.md](sources.md), "The KFGQPC files"): with
-  the newest package of each of the seven it has (none for Qunbul) 618,814 of 619,403 words agree, 582 are explained and 7 open, all of
-  spelling but one: al-Bazzī's 10:16:8-9, where v3.0 writes his ḥadhf and the text of 2021 his ithbāt, both his (wafi 286). **No
-  reading of ours is wrong by them, and the check stays on the older texts.** Two things they show wait for a ruling (STATUS, "Needs
-  a ruling"): the small sīn of 52:37, and Qālūn's sajdah at 53:62.
+  the newest package of each of the seven it has (none for Qunbul) 618,814 of 619,403 words agree, and none of the others shows a
+  reading of ours to be wrong. One is a reading: al-Bazzī's 10:16:8-9, where v3.0 writes his ḥadhf and the text of 2021 his ithbāt, both
+  his (wafi 286). **Warsh is read against his; the other seven stay on the older texts.** Two things they show wait for a ruling (STATUS,
+  "Needs a ruling"): the small sīn of 52:37, and Qālūn's sajdah at 53:62.
 - **Each book names ruwāt its own way**: read its terms page before reading it (wafi 23, idah 40-43, budur 11,
   faraid 25-27).
 - **Verse counts:** al-Qāḍī's نفائس البيان (`faraid`) is the main source, al-Dānī's al-Bayān (`bayan`) the second

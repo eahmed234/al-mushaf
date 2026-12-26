@@ -135,12 +135,55 @@ class Load(unittest.TestCase):
                 load(self.package(d, "\ufc00", names=("a.json", "b.json")))
 
 
+class LoadWord(unittest.TestCase):
+    """KFGQPC's v3.0 is a Word file: its verses, their numbers and its new letters (mushaf_core/kfgqpc.py)."""
+
+    def read(self, *surahs, fill=True):
+        """`load` of a Word file with these paragraphs, and a one-verse sūrah for each that lacks to 114 (`fill`)."""
+        from mushaf_core.kfgqpc import load
+        w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+        ps = list(surahs) + ["name", "قَالَ\xa0\u06dd١"] * ((114 - len(surahs)) if fill else 0)
+        body = "".join(f'<w:p><w:pPr><w:tabs><w:tab w:val="left"/></w:tabs></w:pPr><w:r><w:t>{p}</w:t></w:r></w:p>' for p in ps)
+        body = body.replace("|", "</w:t></w:r><w:r><w:br/></w:r><w:r><w:t>")
+        with tempfile.TemporaryDirectory() as d:
+            with zipfile.ZipFile(Path(d) / "w.docx", "w") as z:
+                z.writestr("word/document.xml", f'<w:document xmlns:w="{w}"><w:body>{body}</w:body></w:document>')
+            with zipfile.ZipFile(Path(d) / "p.zip", "w") as z:
+                z.write(Path(d) / "w.docx", "a/text.docx")
+                z.writestr("a/font.ttf", "")
+            return load(Path(d) / "p.zip")
+
+    def test_verses_and_surahs(self):
+        got = self.read("قَالَ|قَالُواْ\xa0\u06dd١ قُلْ\xa0\u06dd٢")
+        self.assertEqual(got[:3], [{"sura_no": 1, "aya_no": 1, "aya_text": "قَالَ قَالُواْ\xa0١"}, {"sura_no": 1, "aya_no": 2, "aya_text": "قُلْ\xa0٢"},
+                                   {"sura_no": 2, "aya_no": 1, "aya_text": "قَالَ\xa0١"}])
+        self.assertEqual((len(got), got[-1]["sura_no"]), (115, 114))
+
+    def test_new_letters_as_the_older_texts_write_them(self):
+        from mushaf_core.kfgqpc import v3
+        for new, old in (("\u0870\u06ec", "\u0627\u064e\u06ec"), ("\u0872\u0888", "\u0627\u064f\u06df"), ("\u0874\u065c", "\u0627\u0650\u06ea"),
+                         ("\u0876\u064e", "\u0627\u064e\u06ec"), ("\u0879\u0650", "\u0627\u0650\u06ea"), ("\u0878\u064e", "\u0627\u064e\u06df"),
+                         ("\u0887\u064e\u0627", "\u0627\u064e\u06df"), ("\u0648\u0652\u0887", "\u0648\u0652\u06df"), ("\u08f0\u08f1\u08f2", "\u0657\u065e\u0656"),
+                         ("\u08cc", "\u06d6"), ("\u06d1\u08c9", "\u06e7\u06e6")):
+            self.assertEqual(v3(new), old, ascii(new))
+
+    def test_planted_faults(self):
+        ok = "قَالَ\xa0\u06dd١ قُلْ\xa0\u06dd٢"
+        for wrong, said in ((ok.replace("٢", "٣"), "verse 3 after 1:1"), (ok + " قُلْ", "words after 1:2 with no number"),
+                            (ok.replace("قُلْ", "قُل\u08d4"), r"1:2 has U\+08D4"), ("قَالَ\xa0١", "a number with no verse sign")):
+            with self.assertRaisesRegex(ValueError, said):
+                self.read(wrong)
+        with self.assertRaisesRegex(ValueError, "1 sūrahs, not 114"):
+            self.read(ok, fill=False)
+
+
 @sources
 class WarshText(unittest.TestCase):
     def test_no_number_is_left_as_a_word(self):
-        """v2.1 closes each verse with a glyph for its number: none stays among the words the checks compare."""
+        """A number, and v3.0's sign and letters: none stays among the words the checks compare."""
         from checks.spine import kwords
-        self.assertEqual([w for ws in kwords("warsh").values() for w in ws if re.search("[\ufb50-\ufdff٠-٩]", w)], [])
+        self.assertEqual([w for ws in kwords("warsh").values() for w in ws if re.search("[\ufb50-\ufdff٠-٩\u06dd\u0870-\u088f\u08a0-\u08ff]", w)], [])
+        self.assertEqual(sum(map(len, kwords("warsh").values())), 77427)
 
 
 @sources

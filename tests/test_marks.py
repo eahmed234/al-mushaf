@@ -30,15 +30,15 @@ class Signs(unittest.TestCase):
             self.assertEqual(p["uncertain"], [], r)
 
     def test_the_signs_held_are_the_prints_and_not_drawn(self):
-        """Warsh's v2.1 has three sajdahs that wait for a ruling: they are in the print, counted, and not on the page."""
+        """Warsh's v3.0 has two sajdahs that wait for a ruling: they are in the print, counted, and not on the page."""
         held = {f: h["sajdah"] for f, h in M.HELD.items()}
-        self.assertEqual(held, {"kfgqpc/official/UthmanicWarsh_v2-1.zip": ["53:62:3", "84:21:6", "96:19:5"]})
-        self.assertEqual(self.proof["prints"]["warsh"]["raw"]["sajdah"], 14)
-        self.assertFalse(set(held["kfgqpc/official/UthmanicWarsh_v2-1.zip"]) & set(M.signs("warsh")["sajdah"]))
+        self.assertEqual(held, {"kfgqpc/official/warsh-3.0.zip": ["84:21:6", "96:19:5"]})
+        self.assertEqual(self.proof["prints"]["warsh"]["raw"]["sajdah"], 13)
+        self.assertFalse(set(held["kfgqpc/official/warsh-3.0.zip"]) & set(M.signs("warsh")["sajdah"]))
         self.assertEqual({r for r, p in self.proof["prints"].items() if p["held"]}, {"warsh"})
 
     def test_planted_hold_where_the_print_has_no_sign(self):
-        with mock.patch.object(M, "HELD", {"kfgqpc/official/UthmanicWarsh_v2-1.zip": {"sajdah": ["2:2:1"]}}), \
+        with mock.patch.object(M, "HELD", {"kfgqpc/official/warsh-3.0.zip": {"sajdah": ["2:2:1"]}}), \
                 self.assertRaisesRegex(SystemExit, "held sajdah at 2:2:1, where the print has none"):
             M.build()
 

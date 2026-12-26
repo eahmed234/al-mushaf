@@ -15,7 +15,7 @@ from mushaf_core.paths import SOURCES
 
 PRINTS = SOURCES / "kfgqpc"
 FILES = {"hafs": "mirror/hafs/hafsData_v18.json", "shuba": "mirror/shouba/ShoubaData08.json",
-         "warsh": "official/UthmanicWarsh_v2-1.zip", "qalun": "mirror/qaloon/QaloonData_v10.json",
+         "warsh": "official/warsh-3.0.zip", "qalun": "mirror/qaloon/QaloonData_v10.json",
          "bazzi": "mirror/bazzi/BazziData_v07.json", "qunbul": "mirror/qumbul/QumbulData_v07.json",
          "duri_abuamr": "mirror/doori/DooriData_v09.json", "susi": "mirror/soosi/SoosiData09.json"}
 MARKS = re.compile("[\u064b-\u0652\u0653-\u065f\u0670\u06d6-\u06ed\u08f0-\u08f2]")

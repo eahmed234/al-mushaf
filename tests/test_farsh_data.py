@@ -267,8 +267,9 @@ class Texts(unittest.TestCase):
 @needs.sources
 class AgainstKfgqpc(unittest.TestCase):
     """The table of the farsh places against KFGQPC's eight: (pairs both have, pairs only KFGQPC differs at, pairs only the table
-    has). A count changes only with a reason in the commit; al-Baqarah's is tests/test_farsh_kfgqpc.py's."""
-    COUNTS = {3: (272, 8, 0), 4: (166, 23, 0), 5: (131, 15, 0), 6: (334, 18, 0), 7: (177, 21, 4), 8: (88, 6, 0), 9: (123, 15, 0)}
+    has). A count changes only with a reason in the commit; al-Baqarah's is tests/test_farsh_kfgqpc.py's. (al-Anʿām's 18 only of
+    KFGQPC's became 16 with Warsh's v3.0: v2.1 wrote a second alif in the word of 6:143:10 and 6:144:8, آٰ, v3.0 a maddah.)"""
+    COUNTS = {3: (272, 8, 0), 4: (166, 23, 0), 5: (131, 15, 0), 6: (334, 16, 0), 7: (177, 21, 4), 8: (88, 6, 0), 9: (123, 15, 0)}
     # KFGQPC's letters do not show it: Ḥafṣ's ṣād with a small sīn is read as the ṣād the others read
     ONLY_TABLE = {("7:69:22", r) for r in ("shuba", "warsh", "qalun", "bazzi")}
 

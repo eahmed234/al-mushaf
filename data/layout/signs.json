@@ -1,5 +1,5 @@
 {
- "about": "Ḥizb (U+06DE), sajdah (U+06E9) and sajdah-overline (U+06E4) places per KFGQPC print, as spine word ids: `hizb` the word the sign stands before, `sajdah` the word the sign follows, `overline` the words under the line. Built by `python3 -m render.marks build` from the files named; a rāwī with no print takes Ḥafṣ's (own: false). Warsh's print has three sajdahs more, not listed until they are ruled on (HELD in render/marks.py). No text of the sources is recorded.",
+ "about": "Ḥizb (U+06DE), sajdah (U+06E9) and sajdah-overline (U+06E4) places per KFGQPC print, as spine word ids: `hizb` the word the sign stands before, `sajdah` the word the sign follows, `overline` the words under the line. Built by `python3 -m render.marks build` from the files named; a rāwī with no print takes Ḥafṣ's (own: false). Warsh's print has two sajdahs more, not listed until they are ruled on (HELD in render/marks.py). No text of the sources is recorded.",
  "prints": {
   "kfgqpc/mirror/bazzi/BazziData_v07.json": {
    "hizb": [
@@ -2415,7 +2415,7 @@
     "96:19:4"
    ]
   },
-  "kfgqpc/official/UthmanicWarsh_v2-1.zip": {
+  "kfgqpc/official/warsh-3.0.zip": {
    "hizb": [
     "2:17:1",
     "2:26:1",
@@ -2875,7 +2875,7 @@
    "own": true
   },
   "warsh": {
-   "print": "kfgqpc/official/UthmanicWarsh_v2-1.zip",
+   "print": "kfgqpc/official/warsh-3.0.zip",
    "own": true
   },
   "bazzi": {

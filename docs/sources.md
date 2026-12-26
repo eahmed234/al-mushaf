@@ -64,14 +64,14 @@ python3 -I tools/fetch_sources.py      # into sources/; --from DIR copies them f
 python3 tools/build_spine.py           # sources/spine/hafs.jsonl, the Ḥafṣ words everything is keyed by
 ```
 
-Warsh's is KFGQPC's v2.1 (its own zip), the other seven the 2021-22 texts of a mirror (`docs/decisions.md`, "Warsh is read
-against KFGQPC's v2.1"). `mushaf_core/kfgqpc.py` reads both kinds. The zip comes from `quran-ws/quran-text`, whose copy is
-KFGQPC's file unchanged.
+Warsh's is KFGQPC's v3.0, from its own site, the other seven the 2021-22 texts of a mirror (`docs/decisions.md`, "Warsh is read
+against KFGQPC's v3.0"). `mushaf_core/kfgqpc.py` reads the mirror's JSON, a 2.x package and a v3.0 one, which is a Word file in new
+letters. No copy of v3.0 is kept elsewhere that we know of: if KFGQPC puts another file at that address the checksum fails, and
+the new file is compared before its checksum is taken.
 
 KFGQPC's own page is <https://qurancomplex.gov.sa/fonts>; a package is at `https://qurancomplex.gov.sa/files/fonts/NAME.zip`. On
 2026-12-26 it had v3.0 of Ḥafṣ, Shuʿbah, Warsh, Qālūn, al-Bazzī and al-Sūsī, v2.0 of al-Dūrī, the 2.x of the others, and nothing
-for Qunbul. Each is a font and a Word file, with no page or line numbers, which `mushaf_core/kfgqpc.py` does not read. What
-comparing them showed: `docs/decisions.md`, "KFGQPC's newer texts".
+for Qunbul. Each v3.0 is a font and a Word file, with no page or line numbers. What comparing them showed: `docs/decisions.md`, "KFGQPC's newer texts".
 
 The 13-line scan is not fetched: it is put by hand in `sources/indopak13/`.
 

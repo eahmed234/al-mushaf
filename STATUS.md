@@ -11,9 +11,9 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Uṣūl | the whole Qurʾān, all twenty ruwāt: `data/statements`, `data/relations`. A change is shown by the record (2,280 rows: every rāwī, every sūrah) | `./mushaf check`; `./mushaf record check` |
 | Farsh | all 114 sūrahs: `data/farsh_books` (what the books say), `data/farsh_text` (the word as each group reads it) | `python3 -m checks.farsh_written` |
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,517 hold, 198 differ with a reason, 7 not built, 598 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
-| KFGQPC | the eight riwāyāt it prints, word by word: 618,752 of 619,394 agree, the 642 others explained (`data/kfgqpc_explained.yaml`), none open; Warsh against v2.1, the others the 2021-22 texts | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
+| KFGQPC | the eight riwāyāt it prints, word by word: 618,747 of 619,392 agree, the 645 others explained (`data/kfgqpc_explained.yaml`), none open; Warsh against v3.0, the others the 2021-22 texts | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 159; Python 1,313 in 59 modules, 3 of them expected failures; web 533; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 159; Python 1,316 in 59 modules, 3 of them expected failures; web 534; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -103,7 +103,8 @@ pages and what the engine does now.
    read on into the next is read unjoined (20:135:11, 47:38:29).
 12. **Sajdahs.** Whose count is marked is the reader's choice (View, "Sajdahs"; [docs/decisions.md](docs/decisions.md), "Whose
    sajdahs are marked"). Left: the look of the empty sign (Ṣād, Shāfiʿī and Ḥanbalī counts); and the default, "As each muṣḥaf", keeps
-   Warsh's eleven (`HELD`, `render/marks.py`): KFGQPC's text of 2021 has none in the Mufaṣṣal, v2.1 all three, v3.0 the last two.
+   Warsh's eleven (`HELD`, `render/marks.py`): the text he is read against, KFGQPC's v3.0, has 84:21 and 96:19 too; v2.1 had
+   those and 53:62, the text of 2021 none in the Mufaṣṣal.
    Qālūn's eleven are the text of 2021's too: v2.1 and v3.0 add 53:62 and no other.
 13. **52:37:7 for Ḥafṣ:** our page has the small sīn above the ṣād, his default being the sīn, which wafi 364 and budur 306 name first (the
    provisional rule of 2026-12-07). The printed Madinah muṣḥaf (p. 525) and KFGQPC's v3.0 have it below, which that print's own note

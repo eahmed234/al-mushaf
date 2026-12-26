@@ -241,7 +241,7 @@ same stop. A consequence: a pack has a `waqf` key and stop-form rows only on a p
  "font": {"file": "hb-madina.otf", "sha256": "c99d91d61a17d0a6ecc2f9e7eb565e0977b15ec18b9f4c284c7922c129f4dcbb",
           "map": {"U+0652": "U+06DF", "U+0656": "U+08F2", "U+0657": "U+08F0", "U+065E": "U+08F1", "U+06E4": "U+034F",
                   "U+06EA": "U+065C"}},
- "signs": {"file": "kfgqpc/official/UthmanicWarsh_v2-1.zip", "own": true},
+ "signs": {"file": "kfgqpc/official/warsh-3.0.zip", "own": true},
  "ruku": {"set": "indopak13", "file": "ruku_indopak13.json",
           "marks": {"2:7:12": {"in_surah": 1, "ayat": 7, "in_juz": 1}}},
  "lines": [
