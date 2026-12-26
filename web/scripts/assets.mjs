@@ -47,6 +47,8 @@
 //   ayat/{count}.json                      the page each āyah starts on, one file per numbering in use (src/nav.ts
 //                                          ayahStarts, over the packs' default views); Ḥafṣ's on madinah15 must equal KFGQPC's
 //                                          pages
+//   CREDIT.txt                             for a layout drafted from another's data (the 16 lines: QUL's, CC BY 4.0), whose it is
+//                                          and that it was changed (scripts/site_files.ts `layoutCredit`)
 // Book text is never published but for the two poems of the shawāhid file (docs/decisions.md, "The two poems"): every cite is
 // reduced to book and page, and this script fails if an Arabic letter is left in any published cite. Of the catalogues' free text only labels are published (src/publish.ts `assertPublic`).
 // Fails too if the font, the packs or the views are missing, if the packs' schema is not the resolver's
@@ -60,7 +62,7 @@ import { PACK_SCHEMA } from "../src/pack.ts";
 import { cacheHeaders, packTree } from "./pack_contract.ts";
 import { onWorkers, workerCount } from "./pool.ts";
 import { slimLines, treeDir, TREES } from "./publish_rawi.ts";
-import { assetHeaders, baseOf, buildStamp, juzProblems, LAYOUTS, notFoundPage, siteLayout } from "./site_files.ts";
+import { assetHeaders, baseOf, buildStamp, juzProblems, layoutCredit, LAYOUTS, notFoundPage, siteLayout } from "./site_files.ts";
 import { stopHeaders, stopTree } from "./stop_contract.ts";
 import { maddHeaders, maddTree } from "./madd_contract.ts";
 import { fontLicence, fontNames } from "../src/fontlicence.ts";
@@ -118,6 +120,13 @@ try {
 } catch (e) { fail(`the font's licence: ${e.message}`); }
 for (const d of ["page", "pack", "options", "_headers", "ayat", "stop", "madd", "shawahid", "search", "icons", "manifest.webmanifest", "apple-touch-icon.png",
   ...LAYOUTS.map((id) => baseOf(id).slice(1)).filter(Boolean)]) rmSync(join(pub, d), { recursive: true, force: true });
+for (const id of LAYOUTS) {
+  let credit;
+  try { credit = layoutCredit(JSON.parse(readFileSync(join(repo, `data/layout/${id}.json`), "utf8"))); } catch (e) { fail(e.message); }
+  if (!credit) continue;
+  mkdirSync(join(pub, baseOf(id)), { recursive: true });
+  writeFileSync(join(pub, baseOf(id), "CREDIT.txt"), credit);
+}
 // the install files (web/icons/, tracked: scripts/icons.ts draws them, so no build needs the font for them): the manifest
 // and the apple-touch-icon at the root, the manifest's icons under icons/
 const iconDir = fileURLToPath(new URL("../icons/", import.meta.url));

@@ -86,6 +86,8 @@ pages and what the engine does now.
    `data/layout/pause_indopak13.json`); at 15 of them it has no sign where the other has one, and a gap in the line at some: a sign
    lost in printing, or none meant? Its word waqfah (22 places, 2:196 the first) is shown for all twenty, its saktah for Ḥafṣ alone.
    The 16-line pages have these signs too: that print's own were not taken, and differ at some places (2:286, page 46). Take them for its pages?
+   And whose lines should the 16-line pages have: Darussalam's, as now, or the Taj Company's, the common setting, which differs at 88 line
+   ends on 48 pages (decisions.md, "The 16-line pages")?
 10. **Stops the books differ on** (decisions.md, "Every other stop held to the pages"); the engine offers what al-Budūr counts, or the
    ruling before it. Offer these too? (a) madd of the madd letter with the naql, 67 words: eight ways in muradi 198-199, six in budur
    224, 281. (b) The ḥadhf of the hamzah of ruʾyā: muradi 185-186, not in budur 160, 187. (c) The rasm's yāʾ at 18:58:19: muradi
@@ -102,6 +104,11 @@ pages and what the engine does now.
 12. **Sajdahs.** Whose count is marked is the reader's choice (View, "Sajdahs"; [docs/decisions.md](docs/decisions.md), "Whose
    sajdahs are marked"). Left: the look of the empty sign (Ṣād, Shāfiʿī and Ḥanbalī counts); and the default, "As each muṣḥaf", keeps
    Warsh's eleven (`HELD`, `render/marks.py`): KFGQPC's text of 2021 has none in the Mufaṣṣal, v2.1 all three, v3.0 the last two.
+   Qālūn's eleven are the text of 2021's too: v2.1 and v3.0 add 53:62 and no other.
+13. **52:37:7 for Ḥafṣ:** our page has the small sīn above the ṣād, his default being the sīn, which wafi 364 and budur 306 name first (the
+   provisional rule of 2026-12-07). The printed Madinah muṣḥaf (p. 525) and KFGQPC's v3.0 have it below, which that print's own note
+   (its PDF at aljam3.com/ar/16593/36785, p. 609) explains as the ṣād being the better known; its texts of 2021 and v2.2, from which the spine comes, have it above. Keep the sīn, or
+   take the ṣād with the sīn below?
 
 ## Next steps
 

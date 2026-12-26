@@ -64,7 +64,12 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
   three sajdahs more, at 53:62, 84:21 and 96:19, **not drawn until they are ruled on**, since KFGQPC's releases differ on
   them (2021 none, v2.1 all three, v3.0 the last two; `HELD` in `render/marks.py`). v3.0 (2026) is not used: it is v2.1's
   text in new letters for the waṣl and the tanwīn (66 places differ once those are folded, all of spelling), a Word file
-  with no page or line numbers and no address at KFGQPC to fetch it from.
+  with no page or line numbers.
+- **KFGQPC's newer texts** (compared 2026-12-26, word by word over every sūrah; [sources.md](sources.md), "The KFGQPC files"): with
+  the newest package of each of the seven it has (none for Qunbul) 618,814 of 619,403 words agree, 582 are explained and 7 open, all of
+  spelling but one: al-Bazzī's 10:16:8-9, where v3.0 writes his ḥadhf and the text of 2021 his ithbāt, both his (wafi 286). **No
+  reading of ours is wrong by them, and the check stays on the older texts.** Two things they show wait for a ruling (STATUS, "Needs
+  a ruling"): the small sīn of 52:37, and Qālūn's sajdah at 53:62.
 - **Each book names ruwāt its own way**: read its terms page before reading it (wafi 23, idah 40-43, budur 11,
   faraid 25-27).
 - **Verse counts:** al-Qāḍī's نفائس البيان (`faraid`) is the main source, al-Dānī's al-Bayān (`bayan`) the second
@@ -798,8 +803,12 @@ Places:
   done: [render.md](render.md), "The IndoPak script".
 - **The 16-line pages** (asked for by the maintainer, 2026-12-26; how it was built waits for the maintainer's eye): a third page layout,
   for all twenty ruwāt in either script. The print is Darussalam's 16-line muṣḥaf, pages 2 to 549, whose pages are the Taj
-  Company's (`data/layout/indopak16.json`). QUL has the lines of Taj's; where they differ from the images of Darussalam's (about 100
-  breaks inside a sūrah, 15 of them on page 334) **the images are followed**. In 80 sūrahs the print has the basmalah in the header, on one
+  Company's (`data/layout/indopak16.json`). QUL has the lines of Taj's; where they differ from the images of Darussalam's (97
+  breaks inside a sūrah on 57 pages, 15 of them on page 334) **the images are followed**. A scan of Taj's print, first seen on 2026-12-26,
+  shows that 88 of the 97, on 48 pages, are Taj's own setting and 9 are slips in QUL's file. Five other scans of 16-line prints, looked at
+  on page 334 or 335, have Taj's lines there, so Taj's is the common setting; but it often ends a line in a lone wāw whose word goes on
+  in the next (some 300 lines, estimated from a sample), which our page cannot show, while Darussalam's breaks no word. Which of the
+  two to follow is the maintainer's (STATUS, "Needs a ruling"). In 80 sūrahs the print has the basmalah in the header, on one
   row, and so has the page: the name at the right, the basmalah in the middle; the print's own counts of āyāt and rukūʿāt there are
   left out, since the āyāt are Ḥafṣ's. The rukūʿ marks and the Indo-Pak pause signs stay those of the 13-line print; every rukūʿ
   of it past the ornate pages 2 and 3 ends on a row where this print has a tab in the margin, but its pause signs were not compared.

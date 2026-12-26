@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { appSiteProblems, assetHeaders, baseOf, buildStamp, juzProblems, LAYOUTS, notFoundPage, siteLayout, STAMP_INPUTS } from "../scripts/site_files.ts";
+import { appSiteProblems, assetHeaders, baseOf, buildStamp, juzProblems, layoutCredit, LAYOUTS, notFoundPage, siteLayout, STAMP_INPUTS } from "../scripts/site_files.ts";
 import { cacheHeaders } from "../scripts/pack_contract.ts";
 import { publishedIndex } from "../scripts/node.ts";
 
@@ -43,6 +43,18 @@ test("a layout's entry: its pages from the built index, its lines from its data 
   for (const id of LAYOUTS) {
     const data = JSON.parse(readFileSync(fileURLToPath(new URL(`../../data/layout/${id}.json`, import.meta.url)), "utf8"));
     assert.equal(data.layout, id);
+  }
+});
+
+test("the 16 lines credit QUL's data, whose licence asks it; a draft that lacks a part of the credit is refused", () => {
+  const file = (id: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../data/layout/${id}.json`, import.meta.url)), "utf8"));
+  const credit = layoutCredit(file("indopak16"))!;
+  for (const x of ["Quranic Universal Library", "https://qul.tarteel.ai/", "CC BY 4.0", "creativecommons.org/licenses/by/4.0", "Changed: "]) assert.ok(credit.includes(x), x);
+  assert.deepEqual([layoutCredit(file("madinah15")), layoutCredit(file("indopak13"))], [null, null]);
+  for (const k of ["what", "by", "address", "licence", "changed"]) {
+    const broken = file("indopak16");
+    delete broken.source.first_draft[k];
+    assert.throws(() => layoutCredit(broken), new RegExp(`the first draft has no ${k}`));
   }
 });
 

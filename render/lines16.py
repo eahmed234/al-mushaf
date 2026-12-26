@@ -6,7 +6,8 @@ are the same; then the words were set over each printed row in a font of the sam
 up to seven words away would make, and the breaks taken that cover the ink of a whole sūrah best. That moved 98 of the
 8,474 breaks inside a sūrah, 15 of them on page 334, and by eye 3 were put back. All that moved, the 270 with the thinnest
 margins, the last break of every sūrah and 60 drawn at random were compared with the print by eye, and so was every sūrah's
-opening. The ornate pages 2-3 were read by eye.
+opening. The ornate pages 2-3 were read by eye. Later every moved break was set beside a scan of Taj's print too, and one (page 69
+row 15) put back: 97 of QUL's breaks are changed, 9 of them slips against both prints.
 
     python3 -m render.lines16 check    # the checks on the data file (needs only the spine)
 

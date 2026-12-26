@@ -1280,4 +1280,5 @@ Licences in use:
 | harfbuzzjs 1.6.4 | MIT | `web/node_modules/harfbuzzjs/package.json` |
 | `web/src/pause_shapes.ts` (the outlines of 13 signs of `indopak.otf`, digitalkhatt-js d562f16) | OFL-1.1, as the font | its own head; `tools/sources.tsv`; `indopak.otf.LICENSE.txt` beside the font |
 | Indo-Pak 13-line scan (rukūʿ places, line breaks, pause signs) | not in `tools/sources.tsv`; only places, numbers and the signs' names are committed | `render/ruku.py`, `render/lines13.py`, `render/pause_signs.py` |
-| Darussalam's 16-line page images; QUL's layout of the Taj Company's 16 lines (its first draft) | neither repository names a licence; only slot ids and row numbers are committed, no image and no text | `source` in `data/layout/indopak16.json`, `render/lines16.py` |
+| QUL's layout of the Taj Company's 16 lines (Quranic Universal Library, Tarteel), the first draft of `indopak16.json` | CC BY 4.0: credit, the licence's name and that it was changed | `source.first_draft` in `data/layout/indopak16.json`; published as `indopak16/CREDIT.txt` (`layoutCredit`). No page of the app shows it |
+| Darussalam's 16-line page images | none named; only slot ids and row numbers are committed, no image and no text | `source` in `data/layout/indopak16.json`, `render/lines16.py` |

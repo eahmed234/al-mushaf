@@ -313,7 +313,7 @@ print with pages numbered 2 to 848 (no page 1), whose files are the same ones un
 indopak13/site.json
 indopak13/pack/v5/index.json, pack/v5/indopak13/{rawi}/…, pack/v5/options/…
 indopak13/stop/v1/…      indopak13/madd/v1/…      indopak13/ayat/…
-indopak16/…              (the same)
+indopak16/…              (the same)      indopak16/CREDIT.txt (whose data its line breaks began as, and the licence)
 ```
 
 Their shapes are those above, each index naming its `layout`; a path an index gives is relative to that index's folder,

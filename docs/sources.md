@@ -65,11 +65,18 @@ python3 tools/build_spine.py           # sources/spine/hafs.jsonl, the Ḥafṣ 
 ```
 
 Warsh's is KFGQPC's v2.1 (its own zip), the other seven the 2021-22 texts of a mirror (`docs/decisions.md`, "Warsh is read
-against KFGQPC's v2.1"). KFGQPC's site does not answer from outside Saudi Arabia, so the zip comes from `quran-ws/quran-text`,
-whose copy is KFGQPC's file unchanged. `mushaf_core/kfgqpc.py` reads both kinds.
+against KFGQPC's v2.1"). `mushaf_core/kfgqpc.py` reads both kinds. The zip comes from `quran-ws/quran-text`, whose copy is
+KFGQPC's file unchanged.
+
+KFGQPC's own page is <https://qurancomplex.gov.sa/fonts>; a package is at `https://qurancomplex.gov.sa/files/fonts/NAME.zip`. On
+2026-12-26 it had v3.0 of Ḥafṣ, Shuʿbah, Warsh, Qālūn, al-Bazzī and al-Sūsī, v2.0 of al-Dūrī, the 2.x of the others, and nothing
+for Qunbul. Each is a font and a Word file, with no page or line numbers, which `mushaf_core/kfgqpc.py` does not read. What
+comparing them showed: `docs/decisions.md`, "KFGQPC's newer texts".
 
 The 13-line scan is not fetched: it is put by hand in `sources/indopak13/`.
 
-Nor are the two sources of the 16-line pages: they stand in public repositories that name no licence, whose addresses and
-commits are the `source` of `data/layout/indopak16.json`. Nothing of the build needs them; to compare a page with the print, take
-its image from there (file n is page n + 1).
+Nor are the two sources of the 16-line pages, whose addresses and commits are the `source` of `data/layout/indopak16.json`. The
+line data is QUL's (Quranic Universal Library, Tarteel), under CC BY 4.0: credit it wherever the 16 lines are credited, and say
+they were changed. The repository with Darussalam's images names no licence. Nothing of the build needs either; to compare a page
+with the print, take its image from there (file n is page n + 1). A scan of the Taj Company's print, which the file was also
+compared with: `AlQuranAlKareem16LinesTajCompany` at archive.org (page n is page n + 1 of the PDF).

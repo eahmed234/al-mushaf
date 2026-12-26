@@ -37,6 +37,15 @@ export function siteLayout(id: string, bundles: Record<string, { pages: number[]
   return { id, base: baseOf(id), first, last, rows: Math.max(...file.pages.map((p) => p.lines.length)) };
 }
 
+/** The credit a layout owes the data its line breaks were first drafted from (`source.first_draft` in its data file), published
+ *  as {base}/CREDIT.txt beside the packs made of it; null for a layout with no such draft. Fails where a part of it is missing. */
+export function layoutCredit(file: { layout: string; source?: { first_draft?: Record<string, string> } }): string | null {
+  const d = file.source?.first_draft;
+  if (!d) return null;
+  for (const k of ["what", "by", "address", "licence", "changed"]) if (!d[k]) throw new Error(`data/layout/${file.layout}.json: the first draft has no ${k}`);
+  return `The line breaks of these pages (${file.layout}) are based on ${d.what}\nby ${d.by}\n${d.address}\nLicence: ${d.licence}\nChanged: ${d.changed}.\n`;
+}
+
 /** What is wrong with the juzʾ each page begins in (`juz[page - 1]`): not every page from `first` to `last` has one, they
  *  do not run 1 to 30 without a step back or a gap, or a page before `first` (which the layout has not) has one. */
 export function juzProblems(juz: readonly unknown[], first: number, last: number): string[] {

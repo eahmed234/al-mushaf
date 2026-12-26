@@ -340,7 +340,7 @@ the print splits over a line's end, which stand whole on the line they begin.
 
 The line breaks of Darussalam's 16-line Indo-Pak muṣḥaf, pages 2 to 549 as the print numbers them (page 1 is its title), 8,746
 lines; the Taj Company's 16 lines have the same pages. The file is the source, edited by hand. It began as QUL's layout of Taj's
-16 lines and was set right against Darussalam's page images: about 100 breaks inside a sūrah are elsewhere in the print
+16 lines (CC BY 4.0) and was set right against Darussalam's page images: 97 breaks inside a sūrah are elsewhere in the print
 (`render/lines16.py` says how each was found and what was compared by eye). `source` names the two repositories, their commits and
 the images' digest; neither is fetched by a tool, and no text or image is stored here. The keys are `madinah15.json`'s, with
 `basmalah: true` on the 80 headers that have the basmalah in them, on one row; the others have it on a row of its own.

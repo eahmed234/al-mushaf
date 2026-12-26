@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { defineConfig, transformWithEsbuild, type Plugin } from "vite";
 import { shellOf } from "./src/sw.ts";
-import { appSiteProblems, baseOf, LAYOUTS } from "./scripts/site_files.ts";
+import { appSiteProblems, baseOf, layoutCredit, LAYOUTS } from "./scripts/site_files.ts";
 
 const pub = fileURLToPath(new URL("./public/", import.meta.url));
 /** The font is requested as `hb-madina.otf?v={this}` (src/demo.ts), so that _headers may let a browser keep it for good: a
@@ -69,6 +69,11 @@ function appBuild(): Plugin {
       for (const id of LAYOUTS)
         for (const f of new Set(["site.json", ...Object.values(sites[id].ayat ?? {}).map((a: any) => a.file as string)]))
           this.emitFile({ type: "asset", fileName: folder(id) + f, source: need(folder(id) + f) });
+      // the credit a layout owes its first draft's data (the 16 lines: QUL's)
+      for (const id of LAYOUTS) {
+        const credit = layoutCredit(JSON.parse(readFileSync(fileURLToPath(new URL(`../data/layout/${id}.json`, import.meta.url)), "utf8")));
+        if (credit) this.emitFile({ type: "asset", fileName: `${folder(id)}CREDIT.txt`, source: credit });
+      }
       // the verses that give the rulings (src/shawahid.ts), as the root's site.json names them
       const site = sites[LAYOUTS[0]];
       if (site.shawahid) this.emitFile({ type: "asset", fileName: site.shawahid, source: need(site.shawahid) });
