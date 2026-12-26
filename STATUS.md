@@ -13,7 +13,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,517 hold, 198 differ with a reason, 7 not built, 598 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,747 of 619,392 agree, the 645 others explained (`data/kfgqpc_explained.yaml`), none open; Warsh against v3.0, the others the 2021-22 texts | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 159; Python 1,316 in 59 modules, 3 of them expected failures; web 567; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 159; Python 1,316 in 59 modules, 3 of them expected failures; web 568; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -25,7 +25,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Web app | the reader ([docs/render.md](docs/render.md)): page turn, rāwī picker, Go to (sūrah, āyah, words of the text, juzʾ and quarters, bookmarks), Compare with the words that differ boxed, word card (rulings, stops, share, report a mistake), options panel with saved sets, stops (one on a tap; or all the āyah ends, or every sign that allows one, by a setting) with a sign under the words a stop changes, by pages or scrolling, free text with letters of any size (pinch) beside the printed layouts, English or Arabic, night and black-and-white pages, offline. Touch tried in a headless browser and by the maintainer on a phone; no screen reader yet. The notice wording is the maintainer's, not started |
 | Signs | madd, lām and rāʾ for all twenty ruwāt, always drawn; the sīn of a sakt, the full diamond (tas-hīl) and the empty one (ishmām, ikhtilās) in every page colour ([docs/decisions.md](docs/decisions.md), "Marks, not bars", "Signs that need no colour"). Not done: a word stopped on keeps its text's ordinary maddah |
 | Shawāhid | each ruling shows its verse of al-Shāṭibiyyah or the Durrah: 2,600 farsh words and 183 uṣūl rules; a rule no verse gives keeps its pages. The card lists the ways to stop by ruling, the verse under the one chosen |
-| Apps | Capacitor shells in `mobile/`, checked in the emulator and the simulator; on one Android phone installed, read and audited, only the Back check run there ([mobile/README.md](mobile/README.md)) |
+| Apps | Capacitor shells in `mobile/`, checked in the emulator and the simulator; on one Android phone installed, read and audited, the Back check run there, and free text and scrolling tried by touch ([mobile/README.md](mobile/README.md)) |
 
 Between an edit and a push: `python3 tools/ship.py` (`--site` for a change to the engine, `render/` or `web/`). To correct
 the farsh: `.venv/bin/python tools/editor.py`.

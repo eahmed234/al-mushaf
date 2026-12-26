@@ -655,21 +655,9 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
     const taqlil = run.item.t === "word" && run.item.text != null ? run.item.taqlil : undefined;
     return { fs, ...pieces(shaper, run.text, fs.length ? fs : undefined, DOT, dot, taqlil) };
   };
-  /** A word's advance under the features: `shape`'s, without building its pieces when the word has no standalone-dot
-   *  letter and its shaping no tatweel glyph (then `pieces`' advance is the shaped advance exactly). */
-  const tatweel = shaper.glyphOf(0x0640);
-  const wordWidth = (w: number, feats: Map<number, Feat[]> | null) => {
-    const run = runs[w], dot = run.item.t === "word" && run.item.text != null ? run.item.dot : undefined;
-    // (the small alif with the tas-h\u012Bl dot is shaped through `pieces` too: layout.ts SEAT)
-    if (dot?.length || run.text.includes("\u06DC") || (run.text.includes("\u06EC") && run.text.includes("\u0670"))) {
-      return shape(w, feats).advance;
-    }
-    const fs = rangesOf(li.wordInfos[w], feats);
-    const sh = shaper.shapeWord(run.text, fs.length ? fs : undefined);
-    // `pieces` turns any tatweel glyph into a dot slot of its own width: measure those words through it
-    if (sh.glyphs.some((g) => g.g === tatweel)) return shape(w, feats).advance;
-    return sh.advance;
-  };
+  /** A word's advance under the features, as it is drawn. The shaped advance alone falls short where a sign widens its
+   *  word (two imālah signs side by side, Shuʿbah's 53:18:2), and the line then passes its measure. */
+  const wordWidth = (w: number, feats: Map<number, Feat[]> | null) => shape(w, feats).advance;
   const layoutResults: LayoutResult[] = runs.map((r) => ({ parWidth: r.advance, appliedKashidas: new Map() }));
   // DEVIATION (ṣilah): a fixed extra on the gap after a word ending in the ṣilah's small letter
   const silah = li.gapTypes.map((_, k) => (opt.silahPad && endsInSilah(shaper, runs[k]) ? opt.silahPad : 0));

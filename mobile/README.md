@@ -85,7 +85,8 @@ the page and its bars only), and the Back check run (it clears nothing). An upda
 kept the reader's place and settings, and All stops drew and left out its stops there. The 13-line pages were opened
 there too, in both scripts, with the stops, the rukūʿ marks, Compare, the word card and the black-and-white page. The build of
 2026-12-25 went over it the same way: the stop signs, Go to with its search, Compare, large text, the options and the
-Arabic interface were opened there, and the stops' data came from the app itself. a to e
+Arabic interface were opened there, and the stops' data came from the app itself. That of
+2026-12-26 too: free text (pinch, long scroll, by pages) and the three layouts scrolled, with touches sent through devtools. a to e
 were not run on it: they turn airplane mode on, uninstall the app and clear its data, which is why `android.mjs` takes
 an emulator only. Not run: an iOS device, a release build, signing, store packaging.
 

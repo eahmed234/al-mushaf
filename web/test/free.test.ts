@@ -95,6 +95,20 @@ test("set by the layout: words inside the page, no line squeezed far, nothing wa
   }
 });
 
+test("a word its signs widen: the line it is stretched on keeps to its measure (Shuʿbah's 53:18, two imālah signs side by side)", () => {
+  const v = numbered(loadView("shuba", 526));
+  for (const size of [40, 42, 44, 46]) {
+    const g = freeGeometry(shaper.upem, 390, size, SPACING.usual, 22), target = (g.width - g.marginLeft - g.marginRight) * shaper.upem / g.fontSize;
+    const { lines } = pageLines(shaper, [v], { target, goesOn: false, ayat: true });
+    const dl = layoutSpaced(shaper, joinViews([v], lines), { style: SLICE_STYLE, geometry: g, legend: false });
+    const out = dl.words.filter((w) => w.x0 < g.marginLeft - 0.5 || w.x1 > g.width - g.marginRight + 0.5).map((w) => w.slot);
+    assert.deepEqual(out, [], `at ${size}`);
+  }
+  // broken input: the word measured as shaped, before its signs are placed, is narrower than it is drawn
+  const [run] = lineRuns(shaper, { n: 1, type: "text", items: itemsOf([v]).filter((it) => it.slot === "53:18:2") });
+  assert.ok(shaper.shapeWord(run.text).advance < run.advance - 1);
+});
+
 test("a gap too wide: the line stands at its own width, at the line's start", () => {
   const view = { lines: [{ n: 1, type: "text", items: [] }, { n: 2, type: "text", items: [] }] } as unknown as PageView;
   const line = (gap: number) => ({ gaps: [gap], naturalWidth: 3000, target: 10_000 });
