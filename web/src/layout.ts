@@ -214,7 +214,8 @@ export const drawnText = (it: WordItem): string | null | undefined => {
 };
 
 export type ViewLine =
-  | { n: number; type: "text"; width?: number; items: Item[] }
+  /** `side`: a `width` line at the line's start, not in its middle (the free layout, src/free.ts). */
+  | { n: number; type: "text"; width?: number; side?: "start"; items: Item[] }
   /** `text`: the basmalah, where the print has it in the header and not on a line of its own (the 16-line print). */
   | { n: number; type: "surah_header"; surah: number; name?: string; text?: string }
   | { n: number; type: "basmalah"; surah: number; text: string; width?: number };
@@ -396,6 +397,8 @@ export interface Geometry {
   shift?: readonly number[];
   /** The outer margin, px, outside `width` (for the rukūʿ marks); 0 or absent: none. The text block does not move. */
   outer?: number;
+  /** The side it is on; absent: the page's own (`outerSide`). */
+  outerOn?: "right" | "left";
 }
 
 /** The top of line `li`'s box (from 0), page px. */
@@ -2013,7 +2016,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
     const f = fit(runs0, { shaper, space, target: lineTarget - tail, naturalWidth: nat, centred, type: line.type, page: view.page, line });
     const xs = f.xScale ?? 1;
     // a `width` line's box is centred in the full line
-    const inset = (target - lineTarget) / 2;
+    const inset = line.type === "text" && line.side === "start" ? 0 : (target - lineTarget) / 2;
     let x = right - (inset + f.start) * s;
     const x1 = x;
     if (style.lineNumbers) {
@@ -2214,7 +2217,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
 
   const ruku = rukuOn ? rukuMarks(shaper, view, G, style, s, placed, glyphs, warnings) : [];
   const outer = G.outer ?? 0;
-  const x0 = outer > 0 && outerSide(view.page) === "left" ? -outer : 0;
+  const x0 = outer > 0 && (G.outerOn ?? outerSide(view.page)) === "left" ? -outer : 0;
 
   const leg = [...legend.values()].sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
   const bottom = G.top + view.lines.length * G.lineHeight + spare;
@@ -2321,7 +2324,7 @@ function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s:
     return out;
   }
   // the margin stack, font units at scale 1 (y up from the ع's baseline): the number above, the ع, the number below
-  const side = outerSide(view.page);
+  const side = G.outerOn ?? outerSide(view.page);
   const colX0 = side === "right" ? G.width : -outer, colW = outer;
   const LH = G.lineHeight;
   for (const [li, ms0] of perLine) {
@@ -2407,7 +2410,12 @@ function header(shaper: Shaper, line: Extract<ViewLine, { type: "surah_header" }
   decorations.push({ kind: "frame", x: x0 + g, y: top + g, w: w - 2 * g, h: h - 2 * g, colour: H.rule, width: H.inner });
   // a cartouche: straight sides, each end drawn in to a point by two curves (concave, then convex: an ogee)
   const shared = line.text !== undefined;
-  const cx = x0 + w / 2, half = w * (shared ? H.shared.cartouche : H.cartouche) / 2, b = h / 2 - 2 * g;
+  const cx = x0 + w / 2, b = h / 2 - 2 * g, r = b * (shared ? 0.5 : 0.62);
+  const wide = w * (shared ? H.shared.cartouche : H.cartouche) / 2, named = line.name ? pieces(shaper, line.name).advance * H.nameScale * s / 2 : 0;
+  // letters so large that the name is too long for it (the free layout, src/free.ts; on a printed page none is): the cartouche is made wider, and
+  // where it would meet the stars it takes the band, with no star beside it, and the name is made smaller where it is still too long
+  const fits = shared ? wide : Math.max(wide, named + b * 1.5), narrow = !shared && (fits + w / 2 - g) / 2 - r < fits;
+  const half = narrow ? w / 2 - 3 * g : fits, tip = narrow ? Math.min(b * 1.5, half * 0.4) : b * 1.5;
   const cartouche = (cx: number, half: number, b: number, tip: number) => {
     const end: [number, number][] = Array.from({ length: 13 }, (_, k) => {
       const t = k / 12;
@@ -2419,13 +2427,12 @@ function header(shaper: Shaper, line: Extract<ViewLine, { type: "surah_header" }
       fill: H.panel, stroke: H.rule, width: H.inner, under: true,
     });
   };
-  cartouche(cx, half, b, b * 1.5);
+  cartouche(cx, half, b, tip);
   // the middle of what is left beside it
   const beside = (half + w / 2 - g) / 2;
   if (shared) for (const sx of [-1, 1]) cartouche(cx + sx * beside, w * H.shared.side / 2, b * 0.86, b * 0.86);
   // the stars
-  const r = b * (shared ? 0.5 : 0.62);
-  for (const sx of shared ? [-1] : [-1, 1]) {
+  for (const sx of shared ? [-1] : narrow ? [] : [-1, 1]) {
     const mx = cx + sx * beside;
     decorations.push({
       kind: "poly", points: Array.from({ length: 16 }, (_, k): [number, number] => {
@@ -2444,7 +2451,7 @@ function header(shaper: Shaper, line: Extract<ViewLine, { type: "surah_header" }
     return advance;
   };
   let nat = 0;
-  if (line.name) nat = set(line.name, shared ? cx + beside : cx, (shared ? H.shared.nameScale : H.nameScale) * s);
+  if (line.name) nat = set(line.name, shared ? cx + beside : cx, (shared ? H.shared.nameScale : H.nameScale * (narrow ? Math.min(1, (half - tip * 0.6) / named) : 1)) * s);
   if (line.text !== undefined) nat = set(line.text, cx, H.shared.textScale * s);
   return { n: line.n, type: line.type, y, x0, x1: x0 + w, naturalWidth: nat, target: 0, width: nat, xScale: 1, gaps: [], glyphs: [0, 0] };
 }

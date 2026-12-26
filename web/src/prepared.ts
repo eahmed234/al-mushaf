@@ -4,6 +4,10 @@
 export interface Drawing {
   rawi: string;
   page: number;
+  /** Turned or scrolled; the free text's own settings where the lines are not the print's (src/free.ts), and the line a screen of it begins on. */
+  flow: string;
+  free: Readonly<object> | null;
+  line: number;
   /** The rāwī beside, and whether a phone's switch shows him. */
   cmp: string | null;
   showCmp: boolean;

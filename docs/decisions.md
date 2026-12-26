@@ -813,6 +813,13 @@ Places:
   row, and so has the page: the name at the right, the basmalah in the middle; the print's own counts of āyāt and rukūʿāt there are
   left out, since the āyāt are Ḥafṣ's. The rukūʿ marks and the Indo-Pak pause signs stay those of the 13-line print; every rukūʿ
   of it past the ornate pages 2 and 3 ends on a row where this print has a tab in the margin, but its pause signs were not compared.
+- **Free text and scrolling** (the maintainer, 2026-12-26): beside the printed layouts, a free one with letters of any size, so that
+  the words in a line follow from the size. By pages, every screen is filled and the next starts where it ended; the printed page's
+  number is still shown. Pages or scrolling is a setting of its own, for every layout: the 13, 15 and 16-line pages stand one under another with
+  their printed lines, the free text runs on as one. The reader may set the line spacing, the width of the text, the printed page numbers in
+  the margin and each āyah on a new line. How it was built, which waits for the maintainer's eye: it takes the place of the earlier "large
+  text"; a new reader still gets the 15 lines by pages; a pinch changes the size in free text only; none of it is in a shared
+  link. Drawing only: no reading changes. How it is done: [render.md](render.md), "The reader's shell".
 - **Both sets of pause signs** (the maintainer, 2026-12-23): the app's own, the Madinah print's, and those of the 13-line
   Indo-Pak print, the reader's choice. How it was built, which waits for the maintainer's eye: the choice is apart from the page
   and the script, and the Madinah set is the default. The second set is that print's as it stands on the scan, at the same words

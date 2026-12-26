@@ -242,6 +242,31 @@
     .surface { position: relative; cursor: pointer; background: var(--paper); border: 1px solid var(--hair); border-radius: 3px;
       box-shadow: var(--page-shadow); }
     .surface > svg, .surface > canvas { display: block; width: 100%; height: auto; }
+    /* free text: the number of each printed page, in the margin beside the line it begins on */
+    .pmark { position: absolute; right: 0; transform: translateY(-50%); min-width: 20px; text-align: center; font-size: 10px; line-height: 1; color: var(--muted);
+      pointer-events: none; font-variant-numeric: tabular-nums; }
+    body.free .surface > svg { height: auto; }
+    /* scrolled (src/scroller.ts): the pages one under another, each put at its place in a strip as high as all of them */
+    main.flow { display: block; position: relative; padding-block: 0; overflow-anchor: none; touch-action: pan-x pan-y pinch-zoom; }
+    .strip { position: relative; }
+    .bench { position: absolute; inset: 0 0 auto; height: 0; overflow: hidden; visibility: hidden; padding: inherit; }
+    .frow { position: absolute; left: 0; right: 0; min-width: max-content; display: flex; gap: 24px; justify-content: center; }
+    .strip > .frow { content-visibility: auto; }
+    .frow .page, .strip > .page { margin: 0; } .strip > .placeholder { margin-inline: auto; }
+    body.flow:not(.free) .frow { padding-block: 8px; }
+    .ghost { position: absolute; inset: 0; display: flex; gap: 24px; padding: 14px 20px 10px; align-items: flex-start; background: var(--ground); }
+    .frow.two .page h2 { position: static; width: auto; height: auto; clip: auto; }
+    /* free text is not zoomed by the browser: two fingers change the letters */
+    body.free main { touch-action: none; } body.free main.flow { touch-action: pan-y; }
+    body.flow.free .frow .page h2 { position: absolute; width: 1px; height: 1px; clip: rect(0 0 0 0); }
+    body.flow.free .page { background: var(--paper); box-shadow: -1px 0 0 var(--hair), 1px 0 0 var(--hair); }
+    body.flow.free .surface { background: none; border: 0; border-radius: 0; box-shadow: none; }
+    #flowhead { flex: none; padding: 2px 20px; color: var(--muted); border-bottom: 1px solid var(--hair); overflow: hidden; scrollbar-gutter: stable both-edges; }
+    #flowhead > div { max-width: var(--pw); margin: 0 auto; display: flex; justify-content: space-between; font-size: clamp(13px, calc(var(--pw) * .026), 17px); line-height: 1.7; }
+    #flowhead span { flex: 1 1 0; white-space: nowrap; } #flowhead span:nth-child(2) { text-align: center; } #flowhead span:nth-child(3) { text-align: end; }
+    #flowhead #flownames { max-width: none; direction: ltr; font-size: 13px; font-weight: 600; } #flownames span { text-align: center !important; }
+    #sizetip { position: fixed; left: 50%; transform: translateX(-50%); z-index: 12; padding: 6px 14px; border-radius: 99px; background: var(--ink); color: var(--paper);
+      font-size: 14px; pointer-events: none; }
     .placeholder .surface { display: flex; align-items: center; justify-content: center; color: var(--muted); cursor: default; }
     .placeholder .surface span { animation: breathe 1.6s ease-in-out infinite alternate; }
     #notices:empty { display: none; }
@@ -334,6 +359,10 @@
     .row.pair > span { white-space: nowrap; }
     .row.pair .pick { margin: 0; flex: 0 1 230px; }
     .row.pair .pick button { flex: 1 1 0; }
+    .slide { flex-wrap: wrap; gap: 0 12px; padding-top: 6px; } .slide output { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .slide input { flex: 1 0 100%; height: 32px; margin: 0; accent-color: var(--green); cursor: pointer; }
+    #free-reset { width: 100%; min-height: 44px; margin: 8px 0; }
+    body.free .zrow, body.free .zfit { display: none; }
     .pick button[aria-disabled=true] { opacity: .5; }
     @media (min-width: 960.02px), (min-width: 720px) and (min-height: 480px), (min-width: 720px) and (pointer: fine), (min-width: 720px) and (pointer: none) {
       .sheet { top: calc(var(--hh, 57px) + 6px); inset-inline-end: 16px; width: 360px; max-height: calc(100dvh - var(--hh, 57px) - 24px);
@@ -667,6 +696,15 @@
       #goto-open[aria-expanded=true], #pos[aria-expanded=true] { color: var(--green); }
       main { padding: max(3px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); }
       .surface { background: none; border: 0; border-radius: 0; box-shadow: none; }
+      /* scrolled: the text goes under the clock's strip and the bar of a comparison, never behind them */
+      body.flow .reader { padding-top: env(safe-area-inset-top); }
+      body.flow.comparing .reader { padding-top: calc(max(10px, env(safe-area-inset-top)) + 62px); }
+      main.flow, body.comparing main.flow { padding-top: var(--note-pad, 0px); padding-bottom: 0; }
+      .ghost { padding: 4px; }
+      .frow { gap: 6px; }
+      body.flow.free .page { background: none; box-shadow: none; }
+      #flowhead { padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); border-bottom-color: transparent; }
+      #flowhead > div { font-size: 13px; }
       /* a page larger than the screen scrolls under the clock and the phone's icons: the ground is kept behind them */
       body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); z-index: 7;
         background: var(--ground); pointer-events: none; }
@@ -749,7 +787,7 @@
       <div id="zoom-menu" role="menu" aria-label="Page size" hidden>
         <button role="menuitemradio" data-zoom="page" aria-checked="false" tabindex="-1">Fit page<small>The whole page in view</small></button>
         <button role="menuitemradio" data-zoom="width" aria-checked="false" tabindex="-1">Fit width<small>As wide as the area allows; scrolls</small></button>
-        <button role="menuitemradio" data-zoom="wrap" aria-checked="false" tabindex="-1">Large text<small>The lines wrap to the screen; scrolls</small></button>
+        <button role="menuitemradio" data-layout="free" aria-checked="false" tabindex="-1">Free text<small>Letters of any size; the lines are broken to fit</small></button>
         <button role="menuitemradio" data-zoom="default" aria-checked="false" tabindex="-1">Default<small id="zoom-default-sub"></small></button>
       </div>
     </div>
@@ -765,7 +803,9 @@
   <div class="app">
     <div class="reader">
       <div id="notices" aria-live="polite"></div>
+      <div id="flowhead" aria-hidden="true" hidden><div id="flownames" hidden></div><div lang="ar" dir="rtl"><span></span><span></span><span></span></div></div>
       <main id="pages"></main>
+      <output id="sizetip" hidden></output>
       <div id="leaf" class="leaf" aria-hidden="true" inert hidden></div>
     </div>
     <aside id="panel" aria-label="Options">
@@ -805,11 +845,21 @@
       <label class="row"><span>Marks<small>Letter colours and bars where the reading differs from Ḥafṣ</small></span><input type="checkbox" id="marks" checked></label>
       <label class="row"><span>Highlight what my choices change<small>Tints the words your options read otherwise</small></span><input type="checkbox" id="highlight"></label>
       <label class="row"><span>Rukūʿ marks<small>The 13-line Indo-Pak muṣḥaf's: a small ع where a rukūʿ ends, its numbers in the margin</small></span><input type="checkbox" id="ruku"></label>
+      <div class="row flat pair" id="layout-row"><span id="layout-h">Page</span>
+        <div class="pick" id="layout-pick" role="group" aria-labelledby="layout-h"><button data-layout="indopak13" aria-pressed="false">13 lines</button><button data-layout="madinah15" aria-pressed="true">15 lines</button><button data-layout="indopak16" aria-pressed="false">16 lines</button><button data-layout="free" aria-pressed="false">Free</button></div></div>
+      <div class="row flat pair"><span id="flow-h">Browsing</span>
+        <div class="pick" role="group" aria-labelledby="flow-h"><button data-flow="pages" aria-pressed="true">By pages</button><button data-flow="scroll" aria-pressed="false">Scrolling</button></div></div>
       <div class="row zrow"><span>Page size<small id="zoom-sub">Fit page shows the whole page</small></span>
         <div class="zgrp" role="group" aria-label="Page size"><button class="zstep" data-step="-1" aria-label="Smaller page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><output class="zl" aria-live="polite">Fit page</output><button class="zstep" data-step="1" aria-label="Larger page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div></div>
-      <div class="zfit" role="group" aria-label="Fit"><button data-zoom="page" aria-pressed="false">Fit page</button><button data-zoom="width" aria-pressed="false">Fit width</button><button data-zoom="wrap" aria-pressed="false">Large text</button></div>
-      <div class="row flat pair" id="layout-row"><span id="layout-h">Page</span>
-        <div class="pick" role="group" aria-labelledby="layout-h"><button data-layout="indopak13" aria-pressed="false">13 lines</button><button data-layout="madinah15" aria-pressed="true">15 lines</button><button data-layout="indopak16" aria-pressed="false">16 lines</button></div></div>
+      <div class="zfit" role="group" aria-label="Fit"><button data-zoom="page" aria-pressed="false">Fit page</button><button data-zoom="width" aria-pressed="false">Fit width</button></div>
+      <div id="free-box" hidden>
+        <label class="row slide"><span>Letter size<small>Two fingers on the text change it too</small></span><output id="free-size-said"></output><input type="range" id="free-size"></label>
+        <label class="row slide"><span>Line spacing</span><output id="free-spacing-said"></output><input type="range" id="free-spacing"></label>
+        <label class="row slide"><span>Text width</span><output id="free-width-said"></output><input type="range" id="free-width"></label>
+        <label class="row"><span>Printed page numbers<small>In the margin, where each page of the print begins</small></span><input type="checkbox" id="free-pages" checked></label>
+        <label class="row"><span>Each āyah on a new line</span><input type="checkbox" id="free-ayat"></label>
+        <button id="free-reset">Back to the usual text setting</button>
+      </div>
       <div class="row flat pair"><span id="script-h">Script</span>
         <div class="pick" role="group" aria-labelledby="script-h"><button data-script="madinah" aria-pressed="true">Madinah</button><button data-script="indopak" aria-pressed="false">IndoPak</button></div></div>
       <div class="row flat pair"><span id="pauses-h">Pause signs</span>

@@ -8,10 +8,10 @@ import { INDOPAK, MADINA, Shaper, SIGN_GLYPH } from "./shape.ts";
 import { indopakView, ownHamzah, respell, respellPhrase } from "./indopak.ts";
 import { signsBefore, withPauseSigns, type PauseTable } from "./pausesigns.ts";
 import { withSajdahs, wordWithSajdah, type SajdahCount } from "./sajdahs.ts";
-import { carryHash, compareSlots, EDITION_STORE, findPage, layoutNotice, leadsAway, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, pausesNotice, readSettings, scriptNotice, startLink, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Script } from "./edition.ts";
-import { drawnText, thanksSign, verseOf, fitNatural, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
-import { fitDigitalKhatt, fitMadina } from "./justify.ts";
-import { layoutSpaced, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
+import { carryHash, compareSlots, EDITION_STORE, findPage, layoutNotice, leadsAway, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, pausesNotice, readSettings, scriptNotice, startLink, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
+import { drawnText, thanksSign, verseOf, fitNatural, layoutPage, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Geometry, type Item, type LayoutOptions, type PageView } from "./layout.ts";
+import { fitDigitalKhatt, fitMadina, LINE_PITCH } from "./justify.ts";
+import { LINE_CLEAR, layoutSpaced, lineNeeds, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
 import { prefetchAround } from "./prefetch.ts";
 import { PHONE } from "./screen.ts";
 import { toCanvas, toSVG } from "./paint.ts";
@@ -30,7 +30,8 @@ import { ayahLink, linkSite, marksAyah, reportBody, reportUrl, shareText, type R
 import { quarter, quarterAr, quarterOn, type Quarters } from "./hizb.ts";
 import { search, searchable, snippet, type SearchText } from "./search.ts";
 import { stopMarks, waysOf, wordsToMark } from "./stopmarks.ts";
-import { isWrap, WRAP_PITCH, WRAP_STEPS, wrapGeometry, wrapView } from "./wrap.ts";
+import { asWritten, clampSize, columnOf, DEFAULT_FREE, eased, endsOpen, firstSlot, freeGeometry, joinViews, largeText, lineOf, numbered, ownAyat, pageEm, pageLines, rowsOf, sameLines, screenBefore, screenFrom, SIZE, SPACING, usualSize, WIDTH, type FreeText, type Lines, type Part, type Place } from "./free.ts";
+import { makeScroller, READ_AT, type Made } from "./scroller.ts";
 import { arDigits, isArabic, iso, keepLang, named, num, said, saidCites, saidFull, saidQari, startLang, t, term, type Lang } from "./i18n.ts";
 import { announcement, esc, SURAH_WORD, textLayer, textLayerHtml } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
@@ -312,19 +313,25 @@ let toggleAt: number | null = null;
 let lastToggleMs: number | null = null;
 /** The last rāwī and page read, to resume there when the URL names none (the hash wins). */
 const READER = "al-mushaf:reader:v1";
-let resumed: (SavedPlace & { rawi: string; zoom?: Zoom; colour?: PageColour; folded?: boolean }) | null = null;
+let resumed: (SavedPlace & { rawi: string; zoom?: Zoom; colour?: PageColour; folded?: boolean; down?: number }) | null = null;
 try { resumed = JSON.parse(localStorage.getItem(READER) ?? "null"); } catch { /* storage off or bad */ }
 /** The page size (per device, kept with the reader's place, never in the hash). `null`: nothing chosen, the screen's
  *  default (fitPages: the whole page; on a screen wider than a phone where that page would be narrower than 560 px, a
- *  comfortable 680 px). `scale`: `f` times the fitted page's width. `wrap`: letters `f` times as large as on a page as wide as
- *  the screen, in lines of the screen's width (src/wrap.ts). */
-type Zoom = { mode: "page" } | { mode: "width" } | { mode: "scale"; f: number } | { mode: "wrap"; f: number };
+ *  comfortable 680 px). `scale`: `f` times the fitted page's width. The free layout has a size of its own (`settings.text`). */
+type Zoom = { mode: "page" } | { mode: "width" } | { mode: "scale"; f: number };
 let zoom: Zoom | null = null;
 {
   // (a step kept before the page was set larger, 2026-12-22, has no `v`: it would be 40% too large now)
   const z = resumed?.zoom as Partial<{ mode: string; f: number; v: number }> | undefined;
+  let large: number | null;
   if (z?.mode === "page" || z?.mode === "width") zoom = { mode: z.mode };
-  else if (z?.mode === "wrap" && isWrap(z.f)) zoom = { mode: "wrap", f: z.f };
+  // (large text, before 2026-12-26: asked once, for what is saved from now on has no such size)
+  else if ((large = largeText(z, innerWidth)) !== null) {
+    settings.free = true;
+    settings.flow = "scroll";
+    settings.text.size = large;
+    keepSettings();
+  }
   else if (z?.mode === "scale" && z.v === 2 && Number.isFinite(z.f) && z.f! > 1 && z.f! < 20) zoom = { mode: "scale", f: z.f! };
 }
 /** The page colour, and whether a wide screen's options panel is folded away: both per device, kept like the size. */
@@ -345,6 +352,14 @@ applyTheme();
 /** The first visit: nothing stored and nothing in the URL (a one-line note names the rāwī shown). */
 const firstRun = !resumed && !/(?:^#|&)(?:r|p)=/.test(location.hash) && !new URLSearchParams(location.search).has("rawi");
 
+/** Pages under one another, scrolled; else one at a time, turned. */
+const scrolling = () => settings.flow === "scroll";
+/** Where the next draw goes: a page, or a word on it, or (free text turned) a line of it. `share`: how far down the view, where it scrolls, as a
+ *  share of its height. `quiet`: no page turn, only another setting of the same words. */
+interface Goal { page: number; slot?: string; line?: number; share?: number; quiet?: boolean }
+/** Null: the draw stays at the words in view. Taken by the draw that gets there. */
+let goTo: Goal | null = null;
+
 /** Back closes an open sheet or card on a phone (src/backstack.ts). */
 const back = backStack({
   history,
@@ -357,6 +372,8 @@ back.start();
 
 const wujuhOf = (rawi: string) => (key: string) => catalogues.get(rawi)?.keys.filter((k) => k.key === key).map(linkWujuh)[0];
 
+/** The reader is being opened: until the first link is applied. */
+let opening = true;
 async function applyHash(hash: string) {
   const q = new URLSearchParams(location.search);   // the earlier ?rawi=&page= links
   // nothing in the URL: where the reader left off (stored by saveState)
@@ -380,6 +397,9 @@ async function applyHash(hash: string) {
   const at = word ?? (given === undefined && place.page === undefined ? place.slot : undefined);
   pageIn.value = String(at ? await pageOfSlot(rawi, at) : given ?? place.page ?? pagesOf.get(rawi)![0]);
   sought = word && marksAyah(hash) ? seekWord(+pageIn.value, word) : null;
+  // (where the text is not the print's pages, the page read last is opened at the line it was left on)
+  const left = opening && resumed && !word && resumed.rawi === rawi && resumed.layout === layout.id && resumed.page === +pageIn.value ? resumed : null;
+  goTo = { page: +pageIn.value, slot: word ?? at ?? left?.slot, share: left?.down };
   if (/(?:^#|&)c=/.test(hash)) { choices[rawi] = s.choice; leftOut.delete(rawi); }
   why = null;
   hlBox.checked = s.highlight ?? false;
@@ -392,6 +412,7 @@ async function applyHash(hash: string) {
 }
 const away = (hash: string) => leadsAway(hash, location.search, layout, layouts);
 if (!await startLink(() => location.hash, opened.hash, away, applyHash)) { location.reload(); await new Promise(() => {}); }
+opening = false;
 
 /** The layout is changing and the next load is on its way: nothing more is written. */
 let leaving = false;
@@ -410,11 +431,11 @@ function saveState(page: number) {
  *  with, by which another layout finds it. */
 function storePlace(page: number) {
   if (leaving) return;
-  const rawi = rawiSel.value, own = current[0];
-  const slot = own && own.rawi === rawi && own.page === page ? wordSlots(own.view)[0] : undefined;
+  const rawi = rawiSel.value, own = current[0], line = scrolling() ? anchorHere() : null;
+  const slot = !own || own.rawi !== rawi || own.page !== page ? undefined : line?.slot ?? wordSlots(own.view)[0];
   try {
     localStorage.setItem(STORE, JSON.stringify({ choices, atStop }));
-    localStorage.setItem(READER, JSON.stringify({ rawi, page, layout: layout.id, ...(slot ? { slot } : {}), ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), ...(colour !== "paper" ? { colour } : {}), ...(folded ? { folded } : {}) }));
+    localStorage.setItem(READER, JSON.stringify({ rawi, page, layout: layout.id, ...(slot ? { slot } : {}), ...(slot && line ? { down: Math.round(line.down / main.clientHeight * 1e5) / 1e5 } : {}), ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), ...(colour !== "paper" ? { colour } : {}), ...(folded ? { folded } : {}) }));
   } catch { /* private mode: the URL still holds it */ }
 }
 
@@ -432,31 +453,33 @@ function nearest(p: number): number {
 }
 const surahAt = (page: number) => [...site.surahs].reverse().find((s) => s.page <= page)?.n ?? 1;
 /** A page turn from the page itself (a swipe or an edge tap) hides the phone's bars; the bar's own buttons keep them. */
-function go(page: number, fromPage = false, seek: typeof sought = null) {
-  if (+pageIn.value !== page) { endStop(); why = null; }
+function go(page: number, fromPage = false, seek: typeof sought = null, goal: Goal = { page }) {
+  if (+pageIn.value !== page || goal.line !== undefined) { endStop(); why = null; }
   sought = seek;
+  goTo = goal;
   pageIn.value = String(page);
   if (fromPage) pushNext = false;
   selected = null;
   if (fromPage) setBars(false);
   draw();
 }
-function step(d: number, fromPage = false) {
-  const ps = pages(), k = ps.indexOf(+pageIn.value);
-  const to = ps[Math.min(ps.length - 1, Math.max(0, (k < 0 ? ps.indexOf(nearest(+pageIn.value)) : k) + d))];
-  if (to !== +pageIn.value) go(to, fromPage);
+/** To the page (the screen of free text) on side `d`. */
+function step(d: Turn, fromPage = false) {
+  const to = neighbour(d);
+  if (to) go(to.page, fromPage, null, settings.free ? to : undefined);
 }
-/** A deliberate jump (Go to, a sūrah, a juzʾ, an example page): a history entry, so Back returns. */
-function jump(page: number, seek: typeof sought = null) {
+/** A deliberate jump (Go to, a sūrah, a juzʾ, an example page): a history entry, so Back returns. `slot`: the word gone to, where the
+ *  page is more than the screen shows. */
+function jump(page: number, seek: typeof sought = null, slot?: string) {
   turner.cancel();
   pushNext = true;
-  go(page, false, seek);
+  go(page, false, seek, { page, slot });
 }
 /** Open a word's page in a rāwī's muṣḥaf, with the āyah it is in marked (a bookmark, what a search found). */
 async function openPlace(rawi: string, slot: string, mark: boolean) {
   const page = await pageOfSlot(rawi, slot);
   if (rawi !== rawiSel.value) await takeRawi(rawi);
-  jump(page, mark ? seekWord(page, slot) : null);
+  jump(page, mark ? seekWord(page, slot) : null, slot);
 }
 prev.addEventListener("click", () => turnBy(-1));
 next.addEventListener("click", () => turnBy(1));
@@ -477,13 +500,19 @@ addEventListener("keydown", (e) => {
   if (!e.ctrlKey && !e.metaKey && !e.altKey) {
     if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomStep(1); return; }
     if (e.key === "-" || e.key === "_") { e.preventDefault(); zoomStep(-1); return; }
-    if (e.key === "0") { e.preventDefault(); setZoom({ mode: "page" }); return; }
+    if (e.key === "0") { e.preventDefault(); if (settings.free) setText({ size: null }); else setZoom({ mode: "page" }); return; }
   }
   // a phone with the bars hidden: the keyboard brings them up, so that its focus has somewhere to go
   if (phone() && !bars() && (at === document.body || at === main) && (e.key === "Tab" || e.key === "Enter" || e.key === " ")) { e.preventDefault(); setBars(true); (cmpRawi ? cmpA : rawiBtn).focus(); return; }
   // a muṣḥaf turns right to left: ← is the next page
   if (e.key === "ArrowLeft") turnBy(1);
   if (e.key === "ArrowRight") turnBy(-1);
+  if (at?.closest?.("button, a")) return;   // (Space is theirs)
+  const on = { ArrowDown: 0.12, ArrowUp: -0.12, PageDown: 0.88, PageUp: -0.88, " ": e.shiftKey ? -0.88 : 0.88 }[e.key];
+  if (on === undefined || e.ctrlKey || e.metaKey || e.altKey || !(scrolling() || settings.free)) return;
+  e.preventDefault();
+  if (scrolling()) main.scrollBy({ top: on * main.clientHeight, behavior: Math.abs(on) < 0.5 || e.repeat || reduced() ? "auto" : "smooth" });
+  else if (Math.abs(on) > 0.5) turnBy(on > 0 ? 1 : -1);
 });
 /** Read another rāwī (the picker, or the hidden select): a history entry. Comparing with him swaps the two. */
 async function setRawi(id: string) {
@@ -667,6 +696,7 @@ function syncNote() {
   const shown = topNotes.filter((n) => !n.hidden), vis = shown.find((n) => n.offsetHeight);
   if (!shown.length || !phone()) { main.style.setProperty("--note-pad", "0px"); return; }
   if (!vis) return;
+  if (scrolling()) { main.style.setProperty("--note-pad", `${vis.offsetHeight + 8}px`); return; }
   main.style.setProperty("--note-pad", "0px");
   const sec = main.querySelector<HTMLElement>(".page:not(.placeholder)");
   const covers = !!sec && vis.getBoundingClientRect().bottom + 6 > sec.getBoundingClientRect().top;
@@ -794,7 +824,7 @@ $("rawi-body").addEventListener("keydown", (e) => {
   all[j].focus();
 });
 cmpDone.addEventListener("click", () => { cmpRawi = null; showCmp = false; showRawi(); draw(); });
-for (const [b, v] of [[cmpA, false], [cmpB, true]] as const) b.addEventListener("click", () => { if (showCmp === v) return; turner.cancel(); showCmp = v; showRawi(); paint(); noteDrawn(); renderKey(); announce(shown()); prepareAround(); });
+for (const [b, v] of [[cmpA, false], [cmpB, true]] as const) b.addEventListener("click", () => { if (showCmp === v) return; turner.cancel(); showCmp = v; showRawi(); if (scrolling()) { void draw(); return; } paint(); noteDrawn(); renderKey(); announce(shown()); prepareAround(); });
 showRawi();
 
 // --- Go to (F6, F7): a sūrah (and an āyah in the rāwī's own numbering), a juzʾ, a page --------------------------
@@ -987,7 +1017,7 @@ async function gotoSurah(n: number) {
   const s = site.surahs.find((x) => x.n === n);
   if (!s) return;
   const raw = gAyah.value.trim() || String(splitQuery(gq.value).ayah ?? "");
-  if (!raw) { openSheet(null); jump(s.page); return; }
+  if (!raw) { openSheet(null); jump(s.page, null, `${n}:1:1`); return; }
   const a = Number(raw), name = surahSaid(s), who = NAMES[rawiSel.value] ?? rawiSel.value;
   let ix: AyahIndex | null = null;
   try { ix = await ayahIndexOf(rawiSel.value); } catch { /* below */ }
@@ -1021,7 +1051,11 @@ gList.addEventListener("click", (e) => {
 });
 $("goto-juz").addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>("button[data-page]");
-  if (b) { openSheet(null); jump(+b.dataset.page!); }
+  if (!b) return;
+  openSheet(null);
+  // (the juzʾ's first word, where it is known: it can begin some way down the page)
+  const page = +b.dataset.page!, i = [...$("goto-juz").children].indexOf(b) * 8, q = site.hizb;
+  jump(page, null, q?.pages[i] === page ? q.slots[i] : undefined);
 });
 $("goto-hizb").addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>("button");
@@ -1197,6 +1231,17 @@ interface Reading {
   rows?: Readonly<Record<string, StopRow>> | null;
   /** The words the rāwī compared reads otherwise. */
   differs?: ReadonlySet<string>;
+  /** Of free text (src/free.ts), whose lines can be of more than one page: the readings of those pages. This one is then what is drawn:
+   *  `view` its words, `page` the page they begin on. A word's own reading is `readingOf`'s. */
+  parts?: Reading[];
+  /** The reading compared with it, of the same words. */
+  beside?: Reading;
+  /** Where a printed page begins in it: the line, from 0. */
+  begins?: { line: number; page: number }[];
+  /** The printed page it ends on. */
+  to?: number;
+  /** CSS px to a px of its draw list. */
+  px?: number;
   /** The stops drawn on this reading: the setting's, and the one the reader asked for (`asked`, its word). */
   stops?: Stopped;
 }
@@ -1217,6 +1262,13 @@ interface Stopped {
   none?: "failed" | "stale" | "unbuilt";
 }
 let current: Reading[] = [];
+/** The readings of pages that a drawn one is made of: itself, but for free text. */
+const partsOf = (r: Reading): Reading[] => r.parts ?? [r];
+const holds = (v: PageView, slot: string) => v.lines.some((l) => l.type === "text" && l.items.some((it) => it.t === "word" && it.slot === slot));
+/** The page's reading that has a word, of those a drawn one is made of. */
+const readingOf = (r: Reading, slot: string): Reading => (r.parts ? r.parts.find((x) => holds(x.view, slot)) ?? r.parts[0] : r);
+/** Whether a rāwī's page is on the screen, or some of it. */
+const onScreen = (rawi: string, page: number) => surfaces().some(({ r }) => partsOf(r).some((x) => x.rawi === rawi && x.page === page));
 
 /** The rāwī's settled choice. A stored or linked choice whose wujūh cannot stand together is cut down first, and
  *  what was left out is said (renderNotices). */
@@ -1314,7 +1366,11 @@ const juzOf = (page: number) => site.juz?.[page - 1] ?? null;
 const surahSaid = (s: Site["surahs"][number]) => (isArabic() ? s.name ?? s.en : s.en ?? s.name) ?? t("Sūrah {0}", s.n);
 
 /** The pager's position, at once on a turn (before the page is read). */
-function showPosition(page: number, last: number) {
+function showPosition(page: number) {
+  const ps = pages(), last = ps[ps.length - 1];
+  pageIn.max = String(last);
+  prev.disabled = settings.free && !scrolling() ? !!spot && !spot.prev : page === ps[0];
+  next.disabled = settings.free && !scrolling() ? !!spot && !spot.next : page === last;
   $("pos-page").textContent = num(page);
   $("pos-of").textContent = t("of {0}", last);
   const j = juzOf(page);
@@ -1326,64 +1382,91 @@ function showPosition(page: number, last: number) {
  *  side it is on for a click's turn on a wide screen. Read by the draw that the turn starts. */
 let enter = "turn";
 
+/** How the text is set on the screen now: "" before the first page, then the flow and whether it is free. */
+let shownMode = "";
+/** The words are to be drawn another way (turned or scrolled, the print's lines or free ones): nothing of the way before is kept. */
+function setMode() {
+  const mode = `${settings.flow}${settings.free ? " free" : ""}`;
+  if (mode === shownMode) return;
+  shownMode = mode;
+  shownKey = drawnAs = "";
+  spot = null;
+  anchor = null;
+  scroller.forget();
+  const flow = scrolling();
+  document.body.classList.toggle("flow", flow);
+  document.body.classList.toggle("free", settings.free);
+  main.classList.toggle("flow", flow);
+  main.dataset.over = "";
+  // (what is on screen stays, on top, until the first rows are made)
+  if (flow && !strip.isConnected) {
+    const old = document.createElement("div");
+    old.className = "ghost";
+    old.append(...main.childNodes);
+    main.append(strip, bench, old);
+  }
+  heed();
+  syncNote();
+}
+
 async function draw() {
-  const seq = ++drawSeq;
-  const come = enter;
+  setMode();
+  const seq = ++drawSeq, to = goTo, free = settings.free;
+  const come = to?.quiet ? "" : enter;
   enter = "turn";
   const rawi = rawiSel.value;
   const page = nearest(+pageIn.value || layout.first);
   pageIn.value = String(page);
-  const ps = pages();
-  pageIn.max = String(ps[ps.length - 1]);
-  prev.disabled = page === ps[0];
-  next.disabled = page === ps[ps.length - 1];
-  showPosition(page, ps[ps.length - 1]);
+  showPosition(page);
   saveState(page);
-  const cmp = cmpRawi;
-  const key = `${rawi}|${page}|${cmp ?? ""}`;
-  const turning = key !== shownKey;
+  if (scrolling()) { await drawScroll(seq, page, to); return; }
+  const cmp = cmpRawi, who = `${rawi}|${cmp ?? ""}`;
+  // free text: the line its screen begins on, where that is known without looking for a word
+  const line = !free ? 0 : to && to.slot === undefined && !sought ? to.line ?? 0 : undefined;
+  let key = `${who}|${page}.${line ?? ""}`;
+  const turning = free ? !shownKey.startsWith(`${who}|`) || (!!to && !to.quiet) : key !== shownKey;
   // the page turned away from is kept, so that turning back is at once
   if (turning) keepDrawn();
   // a page drawn ahead is shown in this same task: no placeholder, no frame of the old page (one the reader stopped on is never ahead)
-  const as = stop || readOver ? "" : keyFor(page);
+  const as = stop || readOver || line === undefined ? "" : keyFor(page, line);
   const ahead = as ? spreads.get(as) : undefined;
   // a page that takes a moment to read: a light placeholder in its place (not for a toggle on the same page)
   const wait = turning && !ahead ? setTimeout(() => { if (seq === drawSeq) placeholder(page); }, 120) : 0;
   try {
     // the rāwī's own reading first, the one compared with it second (on the right of a wide screen)
-    const ruw = cmp ? [rawi, cmp] : [rawi];
     let spread = ahead ?? (as && pending.has(as) ? await pending.get(as)! : null);
+    if (!spread && free) spread = await screenAt(await placeFor(to, page));
     if (!spread) {
-      const rs = await Promise.all(ruw.map((r) => read(r, page)));
+      const ruw = cmp ? [rawi, cmp] : [rawi], rs = await Promise.all(ruw.map((r) => read(r, page)));
       await Promise.all(ruw.map((r) => catalogues.get(r) ?? loadCat(r)));   // (for the marks' names)
       spread = { rs, secs: null, pitch: 0 };
     }
     if (!ahead) await knowMaddRuwat();   // (cached by the reads: which ruwāt have signs, for the notices)
     if (seq !== drawSeq) return;
-    if (leftOut.size) saveState(page);   // (the link and the store hold the choice as it was admitted)
+    goTo = null;
     clearTimeout(wait);
     const tl = performance.now();
     const rs = spread.rs;
     laidPitch = spread.pitch || layOut(rs);
+    laidArea = areaKey();
     const tp = performance.now();
     // what is on screen is not also "ahead": a later relayout would change it under its key
     spreads.delete(as);
     current = rs;
-    storePlace(page);   // (now with the word the page begins with)
+    if (spread.at) {
+      const first = firstSlot(rs[0].view.lines);
+      spot = { at: spread.at, slot: to ? to.slot ?? first : spot?.slot ?? first, prev: spread.prev ?? null, next: spread.next ?? null };
+      key = `${who}|${spot.at.page}.${spot.at.line}`;
+      pageIn.value = String(rs[0].page);
+      showPosition(rs[0].page);
+    }
+    const now = rs[0].page;
+    if (leftOut.size || now !== page) saveState(now);   // (the link and the store hold the choice as it was admitted)
+    storePlace(now);   // (now with the word the page begins with)
     paint(turning, come, spread.secs ?? undefined);
     shownKey = key;
     noteDrawn();
-    // F22: a page turn or a change of rāwī is said once (not the first page, an option or a word)
-    if (turning && announced) announce(rs);
-    announced = true;
-    for (const r of ruw) prefetchAround(packIndex, r, page, undefined, layout.base);
-    const own = rs[0];
-    renderNotices(own, rs);
-    renderPanel(own);
-    renderKey();
-    // (a sheet opened over the card keeps the screen: the card does not come back over it)
-    if (!selected) closeCard();
-    else if (!(narrow() && openSheetName)) openCard(selected);
+    showBeside(turning);
     // (the page is not kept waiting for its stops: the words they change are signed when they are in)
     void Promise.all(rs.map(readRows)).then((got) => {
       if (seq !== drawSeq || !got.some(Boolean)) return;
@@ -1392,73 +1475,113 @@ async function draw() {
       renderKey();
       if (selected && !card.hidden) openCard(selected);
     });
-    if (rs.length > 1) $("pos-sub").textContent = t("Words that differ: {0}", rs[0].differs?.size ?? 0);
     prepareAround();
-    const te = performance.now();
-    if (toggleAt !== null) { lastToggleMs = te - toggleAt; toggleAt = null; }
-    stats.textContent = `cold start ${coldStart.toFixed(0)} ms · layout ${(tp - tl).toFixed(1)} ms · paint ${(te - tp).toFixed(1)} ms` +
-      (lastToggleMs !== null ? ` · last switch → page ${lastToggleMs.toFixed(0)} ms` : "");
-    (window as any).__last = { layout: tp - tl, paint: te - tp, coldStart, toggle: lastToggleMs, changed: [...changed(own)], refusal: own.refusal, warnings: rs.flatMap((r) => r.dl!.warnings), ahead: !!ahead };
+    timed(tl, tp, !!ahead);
     errorBox.replaceChildren();
   } catch (e) {
     clearTimeout(wait);
-    if (seq !== drawSeq) return;
-    // F23: a plain sentence and a way out; the stack goes to the console (and on the page under ?dev)
-    console.error(e);
-    const stack = e instanceof Error ? e.stack ?? e.message : String(e);
-    main.replaceChildren();
-    shownKey = "";
-    const why = e instanceof LoadError ? t("Page {0} could not be opened: {1}. If you are offline, reconnect and try again.", page, english(esc(startupMessage(e))))
-      : t("Page {0} could not be opened. If you are offline, reconnect and try again.", page);
-    errorBox.innerHTML = `<p>${why}</p>` +
-      `<button data-retry>${t("Try again")}</button>` + (DEV ? `<pre>${esc(stack)}</pre>` : "");
-    errorBox.querySelector("[data-retry]")!.addEventListener("click", () => { errorBox.replaceChildren(); draw(); });
+    if (seq === drawSeq) drawFailed(e, page);
   }
+}
+/** What stands beside the pages, for the readings now on screen: the notices, the options, the key, the card; a turn said once. */
+function showBeside(turning: boolean) {
+  const rs = current, own = rs[0];
+  // F22: a page turn or a change of rāwī is said once (not the first page, an option or a word)
+  if (turning && announced) announce(rs);
+  announced = true;
+  for (const r of rs) prefetchAround(packIndex, r.rawi, r.page, undefined, layout.base);
+  renderNotices(own, rs);
+  renderPanel(own);
+  renderKey();
+  // (a sheet opened over the card keeps the screen: the card does not come back over it)
+  if (!selected) closeCard();
+  else if (!(narrow() && openSheetName)) openCard(selected);
+  if (rs.length > 1) $("pos-sub").textContent = t("Words that differ: {0}", own.differs?.size ?? 0);
+}
+/** The dev line: how long the layout (`tl` to `tp`) and the painting took. */
+function timed(tl: number, tp: number, ahead: boolean) {
+  const te = performance.now(), own = current[0];
+  if (toggleAt !== null) { lastToggleMs = te - toggleAt; toggleAt = null; }
+  stats.textContent = `cold start ${coldStart.toFixed(0)} ms · layout ${(tp - tl).toFixed(1)} ms · paint ${(te - tp).toFixed(1)} ms` +
+    (lastToggleMs !== null ? ` · last switch → page ${lastToggleMs.toFixed(0)} ms` : "");
+  (window as any).__last = { layout: tp - tl, paint: te - tp, coldStart, toggle: lastToggleMs, changed: [...changed(own)], refusal: own.refusal, warnings: current.flatMap((r) => r.dl!.warnings), ahead };
+}
+/** F23: a plain sentence and a way out; the stack goes to the console (and on the page under ?dev). */
+function drawFailed(e: unknown, page: number) {
+  console.error(e);
+  const stack = e instanceof Error ? e.stack ?? e.message : String(e);
+  if (scrolling()) { scroller.clear(); for (const x of main.querySelectorAll(".ghost, .placeholder")) x.remove(); } else main.replaceChildren();
+  zoomed(1);
+  shownKey = "";
+  const why = e instanceof LoadError ? t("Page {0} could not be opened: {1}. If you are offline, reconnect and try again.", page, english(esc(startupMessage(e))))
+    : t("Page {0} could not be opened. If you are offline, reconnect and try again.", page);
+  errorBox.innerHTML = `<p>${why}</p>` +
+    `<button data-retry>${t("Try again")}</button>` + (DEV ? `<pre>${esc(stack)}</pre>` : "");
+  errorBox.querySelector("[data-retry]")!.addEventListener("click", () => { errorBox.replaceChildren(); draw(); });
 }
 
 // --- pages drawn ahead, and the turn ----------------------------------------------------------------------------------
 
 /** A page read and laid out before it is turned to; `secs` its elements, built when first wanted and used once. */
-interface Spread { rs: Reading[]; secs: Section[] | null; pitch: number }
+interface Spread {
+  rs: Reading[]; secs: Section[] | null; pitch: number;
+  /** Of free text: where the screen begins, and the screens beside it. */
+  at?: Place; prev?: Place | null; next?: Place | null;
+}
 /** The last few: the next page, the previous, and the one just left. */
 const spreads = new Recent<Spread>(3);
 const pending = new Map<string, Promise<Spread | null>>();
 
-/** All that changes how `page` would be drawn now (src/prepared.ts). */
-function keyFor(page: number): string {
+/** All that changes how `page` would be drawn now (src/prepared.ts); `line`: the one a screen of free text begins on. */
+function keyFor(page: number, line = 0): string {
   const rawi = rawiSel.value, cmp = cmpRawi, n = cmp && !phone() ? 2 : 1;
   const { W, H } = area(n);
   return drawingKey({
-    rawi, page, cmp, showCmp: !!cmp && phone() && showCmp, choice: [choices[rawi] ?? {}, cmp ? choices[cmp] ?? {} : undefined],
+    rawi, page, line, flow: settings.flow, free: settings.free ? settings.text : null, cmp, showCmp: !!cmp && phone() && showCmp, choice: [choices[rawi] ?? {}, cmp ? choices[cmp] ?? {} : undefined],
     stops: `${stopSet(settings)}${settings.stopMarks ? "+" : ""}`, atStop: [atStop[rawi], cmp ? atStop[cmp] : undefined],
     marks: marks.checked, ruku: rukuBox.checked, highlight: hlBox.checked, fit: fitSel.value,
     painter: painter.value, theme, pitch: pitchHere(n),
-    size: [Math.round(W), Math.round(H), zoom?.mode ?? "", zoom && "f" in zoom ? zoom.f : 0, phone()],
+    size: [Math.round(W), settings.free && scrolling() ? 0 : Math.round(H), zoom?.mode ?? "", zoom && "f" in zoom ? zoom.f : 0, phone()],
   });
 }
+/** What of the reading area the text is set by, and what it was when it was: where no page has a screen to fill, its height is nothing to it. */
+function areaKey(): string {
+  const { W, H } = area(cmpRawi && !phone() ? 2 : 1);
+  return `${Math.round(W)} ${settings.free && scrolling() ? "" : Math.round(H)} ${phone()}`;
+}
+let laidArea = "";
 /** A reading to read again on the next turn: something of it did not load. */
-const lacking = (r: Reading) => r.madd.state === "failed" || r.stops?.none === "failed";
+const lacking = (r: Reading): boolean => r.parts?.some(lacking) ?? (r.madd.state === "failed" || r.stops?.none === "failed");
 /** The key of the pages on screen, as they were drawn; "" where they are not one to keep (a stop asked for or read over, a failed load). */
 let drawnAs = "";
 function noteDrawn() {
   const own = current[0];
-  const whole = own && own.rawi === rawiSel.value && (current[1]?.rawi ?? null) === cmpRawi && pitchHere(shown().length) === laidPitch;
-  drawnAs = whole && !stop && !readOver && !current.some((r) => r.stops?.asked || lacking(r)) ? keyFor(own.page) : "";
+  const whole = own && own.rawi === rawiSel.value && (current[1]?.rawi ?? null) === cmpRawi && (settings.free ? areaKey() === laidArea : pitchHere(shown().length) === laidPitch);
+  drawnAs = whole && !stop && !readOver && !current.some((r) => r.stops?.asked || lacking(r)) ? keyFor(spot?.at.page ?? own.page, spot?.at.line) : "";
 }
 function keepDrawn() {
-  if (drawnAs) spreads.set(drawnAs, { rs: current, secs: null, pitch: laidPitch });
+  if (drawnAs) spreads.set(drawnAs, { rs: current, secs: null, pitch: laidPitch, ...(spot ? { at: spot.at, prev: spot.prev, next: spot.next } : {}) });
   drawnAs = "";
 }
 
-/** Read, lay out and build `page` as it would be drawn now. Says nothing, changes nothing the reader can see. */
-function prepare(page: number): Promise<Spread | null> {
-  const as = keyFor(page);
+/** Read, lay out and build a page (a screen of free text) as it would be drawn now. Says nothing, changes nothing the reader can see. */
+function prepare({ page, line }: Place): Promise<Spread | null> {
+  const as = keyFor(page, line);
   const hit = spreads.get(as);
   if (hit) return Promise.resolve(hit);
   let p = pending.get(as);
   if (p) return p;
   const ruw = cmpRawi ? [rawiSel.value, cmpRawi] : [rawiSel.value];
   p = (async () => {
+    if (settings.free) {
+      const spread = await screenAt({ page, line });
+      await Promise.all(spread.rs.map(readRows));
+      if (keyFor(page, line) !== as) return null;
+      spread.rs.forEach(signStops);
+      spread.secs = shownOf(spread.rs).map((r) => buildSection(r, null));
+      if (!spread.rs.some(lacking)) spreads.set(as, spread);
+      return spread;
+    }
     const rs = await Promise.all(ruw.map((r) => read(r, page)));
     await Promise.all(ruw.map((r) => catalogues.get(r) ?? loadCat(r)));
     await Promise.all(rs.map(readRows));
@@ -1482,23 +1605,26 @@ function prepareAround() {
   const seq = ++aheadSeq;
   idle(() => {
     if (seq !== aheadSeq) return;
-    const go1 = (d: Turn) => { const p = neighbourPage(d); return p === undefined ? Promise.resolve(null) : prepare(p); };
+    if (scrolling()) { needShawahid(); return; }   // (its pages are made as they come near: src/scroller.ts)
+    const go1 = (d: Turn) => { const p = neighbour(d); return p ? prepare(p) : Promise.resolve(null); };
     void go1(1).then(() => { needShawahid(); idle(() => { if (seq === aheadSeq) void go1(-1); }); });
   });
 }
 
-/** The page on side `d` of the one asked for, if there is one. */
-function neighbourPage(d: Turn): number | undefined {
-  const ps = pages(), k = ps.indexOf(+pageIn.value);
-  return d && k >= 0 ? ps[k + d] : undefined;
+/** The page on side `d` of the one asked for, or the screen of free text on that side of the one shown, if there is one. */
+function neighbour(d: Turn): Place | null {
+  if (!d) return null;
+  if (settings.free && !scrolling()) return spot && (d > 0 ? spot.next : spot.prev);
+  const ps = pages(), k = ps.indexOf(+pageIn.value), page = k < 0 ? undefined : ps[k + d];
+  return page === undefined ? null : { page, line: 0 };
 }
 
 /** The box beside `main` the neighbour is drawn in while a page slides. */
 const leaf = $("leaf");
-let leafPage = 0;
+let leafOf = "";
 function fillLeaf(d: Turn) {
-  const page = neighbourPage(d)!;
-  leafPage = page;
+  const at = neighbour(d)!, as = keyFor(at.page, at.line);
+  leafOf = as;
   leaf.style.top = `${main.offsetTop}px`;
   leaf.style.left = `${main.offsetLeft}px`;
   leaf.style.width = `${main.offsetWidth}px`;
@@ -1513,35 +1639,36 @@ function fillLeaf(d: Turn) {
     leaf.scrollTop = 0;
     leaf.scrollLeft = secs.length === 1 ? leaf.scrollWidth : 0;
   };
-  const got = spreads.get(keyFor(page));
+  const got = spreads.get(as);
   if (got) { put(got); return; }
   leaf.classList.remove("two");
-  leaf.innerHTML = placeholderHtml(page);
-  void prepare(page).then((s) => { if (s && leafPage === page && !leaf.hidden) put(s); });
+  leaf.innerHTML = placeholderHtml(at.page);
+  void prepare(at).then((s) => { if (s && leafOf === as && !leaf.hidden) put(s); });
 }
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const turner = makeTurner({
   main, leaf,
   width: () => main.offsetWidth,
-  can: (d) => neighbourPage(d) !== undefined,
+  can: (d) => neighbour(d) !== null,
   fill: fillLeaf,
-  clear: () => { leafPage = 0; leaf.replaceChildren(); },
+  clear: () => { leafOf = ""; leaf.replaceChildren(); },
   commit: (d, fromPage) => {
-    const to = neighbourPage(d);
-    if (to === undefined) return;
+    const to = neighbour(d), was = shownKey;
+    if (!to) return;
     enter = "";
-    go(to, fromPage);
+    step(d, fromPage);
     // not ready: its placeholder stays where the slide left it
-    if (shownKey.split("|")[1] !== String(to)) placeholder(to);
+    if (shownKey === was) placeholder(to.page);
   },
   reduced,
 });
 
 /** One page on or back, for a key, a button or an edge tap. */
 function turnBy(d: 1 | -1, fromPage = false) {
+  if (scrolling()) { flowBy(d); return; }
   turner.finish();
-  if (neighbourPage(d) === undefined) return;
+  if (!neighbour(d)) return;
   // a page wider than the area is panned, not slid
   if (main.dataset.over === "x") { step(d, fromPage); return; }
   // a wide screen with a mouse: the page is there at once, and settles from its side
@@ -1555,49 +1682,189 @@ function turnBy(d: 1 | -1, fromPage = false) {
 
 /** The line pitch the pages on screen are laid out at (font units), and the one the reading area asks for (src/setting.ts). */
 let laidPitch = 0;
+/** The running head and the folio over and under a page `w` px wide, each px, and on a pair the rāwī's name over it. */
+const headRoom = (w: number, pages: number) => 2 * Math.min(22, Math.max(13, w * 0.026)) * 1.7 + (pages > 1 ? 20 : 0);
 function pitchHere(pages: number): number {
-  if (zoom?.mode === "wrap") return WRAP_PITCH + zoom.f;   // (as many lines as the size takes: the page scrolls)
+  if (scrolling()) return LINE_PITCH;   // (the print's own: no page has a screen to fill)
   const { W, H } = area(pages), outer = rukuBox.checked ? RUKU_MARGIN : 0;
-  // the running head and the folio over and under a page as wide as the area, and on a pair the rāwī's name over it
-  const line = Math.min(22, Math.max(13, W * 0.026)) * 1.7, name = pages > 1 ? 20 : 0;
-  return pagePitch(W * PAGE_PX / (PAGE_PX + outer), H - 2 * line - name, textWidth(layout.id, fitSel.value === "digitalkhatt"), layout.rows);
+  return pagePitch(W * PAGE_PX / (PAGE_PX + outer), H - headRoom(W, pages), textWidth(layout.id, fitSel.value === "digitalkhatt"), layout.rows);
+}
+/** The page as drawn: `r.madd.view` (the madd signs in, where there are any), in the script chosen. The IndoPak spelling is for
+ *  drawing only: `r.view` stays what the options resolved to, and the text layer is the engine's own text (so are the
+ *  sajdahs of the count chosen, and the Indo-Pak pause signs, put in first: that spelling goes by the signs shown). */
+function dressed(r: Reading): PageView {
+  const own = withSajdahs(r.madd.view, settings.sajdahs), v = pauses ? withPauseSigns(own, pauses) : own;
+  if (script !== "indopak") return v;
+  const { before, after } = (r.pack ?? {}) as { before?: string; after?: string };
+  return indopakView(v, { before, after, ...(pauses ? { beforeSigns: signsBefore(v, pauses) } : {}), stops: r.stops?.joined, begun: r.stops?.begun, lengths: r.madd.state === "on" });
+}
+/** A reading's draw list, of `view` as `geometry` sets it, and the words of it that open their card on a tap. */
+function drawIn(r: Reading, view: PageView, geometry: Geometry, more: Partial<LayoutOptions>) {
+  r.shaper = shaper;
+  const set = (v: PageView) => layoutSpaced(shaper, v, { style: PAGE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(catalogues.get(r.rawi)!), ruku: rukuBox.checked, legend: false, ...r.madd.layout, ...more });
+  r.dl = set(view);
+  const own = settings.free ? eased(view, r.dl) : null;
+  if (own) r.dl = set(own);
+  r.marked = markedSlots(r.dl);
+  // the madd bars are gone with the signs on: a word that had one is still marked (a tap opens its card), and so is one
+  // with a square
+  if (r.madd.state === "on" && marks.checked) for (const s of [...maddBarSlots(r.madd.view), ...squareSlots(r.dl)]) r.marked.add(s);
+  for (const s of r.differs ?? []) r.marked.add(s);
+  signStops(r);
+}
+/** Two readings of the same words: what each has otherwise, and the other beside it. */
+function compared(rs: Reading[]) {
+  if (rs.length < 2) return;
+  const differs = changedSlots(rs[0].view, rs[1].view);
+  rs.forEach((r, i) => { r.differs = differs; r.beside = rs[1 - i]; });
 }
 /** The readings' draw lists, at the pitch of the reading area, which it returns. */
 function layOut(rs: Reading[]): number {
   const natural = fitSel.value === "natural", dk = fitSel.value === "digitalkhatt";
-  const pitch = pitchHere(rs.length > 1 && !phone() ? 2 : 1), large = zoom?.mode === "wrap" ? zoom.f : 0;
-  // the page as drawn: `r.madd.view` (the madd signs in, where there are any), in the script chosen. The IndoPak spelling is
-  // for drawing only: `r.view` stays what the options resolved to, and the text layer is the engine's own text
-  // (so are the sajdahs of the count chosen, and the Indo-Pak pause signs, put in first: that spelling goes by the signs shown)
-  let views = rs.map((r) => {
-    const own = withSajdahs(r.madd.view, settings.sajdahs), v = pauses ? withPauseSigns(own, pauses) : own;
-    if (script !== "indopak") return v;
-    const { before, after } = (r.pack ?? {}) as { before?: string; after?: string };
-    return indopakView(v, { before, after, ...(pauses ? { beforeSigns: signsBefore(v, pauses) } : {}), stops: r.stops?.joined, begun: r.stops?.begun, lengths: r.madd.state === "on" });
-  });
-  const geometry = large ? wrapGeometry(shaper.upem, textWidth(layout.id, dk), large)
-    : natural ? sliceGeometry(1000 / widestLine(shaper, views), shaper.upem) : readerGeometry(shaper.upem, textWidth(layout.id, dk), pitch, layout.rows);
+  const pitch = pitchHere(rs.length > 1 && !phone() ? 2 : 1), views = rs.map(dressed);
+  const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, views), shaper.upem) : readerGeometry(shaper.upem, textWidth(layout.id, dk), pitch, layout.rows);
   // the rukūʿ marks are an edition mark set, not a reading: a view option; their margin is there only when they are
   geometry.outer = rukuBox.checked ? RUKU_MARGIN : 0;
-  // large text: the page's words in lines of the screen's width (src/wrap.ts)
-  if (large) { const room = (geometry.width - geometry.marginLeft - geometry.marginRight) * shaper.upem / geometry.fontSize; views = views.map((v) => wrapView(shaper, v, room)); }
-  const differs = rs.length > 1 ? changedSlots(rs[0].view, rs[1].view) : undefined;
-  for (const [i, r] of rs.entries()) {
-    r.shaper = shaper;
-    r.differs = differs;
-    r.dl = layoutSpaced(shaper, views[i], { style: PAGE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(catalogues.get(r.rawi)!), ruku: rukuBox.checked, legend: false, fitLine: natural && !large ? fitNatural : dk ? fitDigitalKhatt : fitMadina, ...r.madd.layout });
-    r.marked = markedSlots(r.dl);
-    // the madd bars are gone with the signs on: a word that had one is still marked (a tap opens its card), and so is one
-    // with a square
-    if (r.madd.state === "on" && marks.checked) for (const s of [...maddBarSlots(r.madd.view), ...squareSlots(r.dl)]) r.marked.add(s);
-    for (const s of differs ?? []) r.marked.add(s);
-    signStops(r);
-  }
+  compared(rs);
+  for (const [i, r] of rs.entries()) drawIn(r, views[i], geometry, { fitLine: natural ? fitNatural : dk ? fitDigitalKhatt : fitMadina });
   return pitch;
 }
+
+// --- free text: letters of any size in lines of the reader's own (src/free.ts) ----------------------------------------------
+
+/** What free text is set in, now: the column and the letters, CSS px; the lines of a screen where the pages are turned. */
+interface Frame { column: number; size: number; rows: number; high: number; target: number; geometry: ReturnType<typeof freeGeometry> }
+function frameNow(): Frame {
+  const n = cmpRawi && !phone() ? 2 : 1, { W, H } = area(n), tx = settings.text, scroll = scrolling();
+  const edge = scroll || phone() ? 0 : 2;   // (a page's border: 1 px on each side)
+  const box = columnOf(W, tx), column = box - edge, size = tx.size ?? usualSize(box);
+  const high = Math.floor(H - headRoom(box, DEV ? 2 : n) - edge), rows = scroll ? 0 : rowsOf(high, size, tx.spacing);
+  const side = tx.pages ? Math.max(22, column * 0.03) : Math.max(8, column * 0.02), outer = rukuBox.checked ? RUKU_MARGIN : 0;
+  const g = freeGeometry(shaper.upem, column, size, tx.spacing, side, scroll ? undefined : { height: high, rows });
+  const geometry = { ...g, width: g.width - outer, outer, outerOn: "left" as const };
+  return { column: box, size, rows, high, target: (geometry.width - geometry.marginLeft - geometry.marginRight) * shaper.upem / geometry.fontSize, geometry };
+}
+
+/** A printed page's words in free lines, for each rāwī shown: `rs` the readings its words are of (the page's, and where each āyah has a line of its own
+ *  those its last āyah goes on to), `views` the same as drawn, `begins` the line on which a page starts. */
+interface Chunk { page: number; rs: Reading[][]; views: PageView[][]; lines: Lines[]; begins: { line: number; page: number }[] }
+const chunks = new Recent<Promise<Chunk | null>>(24);
+/** What of a stop asked for or read over changes how the pages near `page` are drawn. */
+const stopState = (page: number): string => {
+  const near = (p: number) => Math.abs(p - page) <= (settings.free ? 3 : 0);
+  return JSON.stringify([stop && near(stop.page) ? [stop.rawi, stop.slot, stop.form, stop.start, stop.value] : 0, readOver && near(readOver.page) ? [readOver.rawi, ...readOver.slots] : 0]);
+};
+/** Where the page `d` after `page` is, or undefined. */
+const pageBeside = (page: number, d: number): number | undefined => { const ps = pages(), k = ps.indexOf(page); return k < 0 ? undefined : ps[k + d]; };
+/** A page as every rāwī's options leave it alone: for where its āyāt and its sūrahs begin and end. */
+async function plainView(rawi: string, page: number | undefined): Promise<PageView | null> {
+  if (page === undefined) return null;
+  const pack = await loadPack(rawi, page);
+  return pack ? defaultOf(pack) : loadView(rawi, page);
+}
+function chunkOf(page: number): Promise<Chunk | null> {
+  if (!pages().includes(page)) return Promise.resolve(null);
+  const key = `${keyFor(page)}${stopState(page)}`, had = chunks.get(key);
+  if (had) return had;
+  const made = makeChunk(page);
+  chunks.set(key, made);
+  made.catch(() => chunks.delete(key));   // (a page that did not load is tried again)
+  return made;
+}
+async function makeChunk(page: number): Promise<Chunk> {
+  const own = rawiSel.value, other = cmpRawi, { target } = frameNow(), { ayat } = settings.text;
+  const rs = [await read(own, page)];
+  await Promise.all([own, other].map((r) => r && (catalogues.get(r) ?? loadCat(r))));
+  let goesOn = false, opens = false;
+  if (ayat) {
+    const before = await plainView(own, pageBeside(page, -1));
+    opens = !!before && endsOpen(before);
+    const more = (v: PageView, k: number) => (k ? !v.lines.some((l) => l.type === "text" && l.items.some((it) => it.t === "ayah")) : endsOpen(v));
+    for (let next = pageBeside(page, 1); next !== undefined && more(rs[rs.length - 1].view, rs.length - 1); next = pageBeside(next, 1)) rs.push(await read(own, next));
+  } else goesOn = endsOpen(rs[0].view) || (await plainView(own, pageBeside(page, 1)))?.lines[0].type === "text";
+  const views = rs.map((r) => numbered(dressed(r)));
+  const lines = pageLines(shaper, views, { target, goesOn, ayat }, ayat ? ownAyat(views, opens) : undefined);
+  const out: Chunk = { page, rs: [rs], views: [views], lines: [lines], begins: [] };
+  views.forEach((v, k) => {
+    const [l] = v.lines, first = l.type === "text" ? l.items[0] : null;
+    const line = first ? lines.lines.findIndex((x) => x.type === "text" && x.items.includes(first)) : k ? -1 : lines.page.indexOf(v.page);
+    if (line >= 0) out.begins.push({ line, page: v.page });
+  });
+  if (other) {
+    const beside = await Promise.all(rs.map((r) => read(other, r.page))), drawn = beside.map((r) => numbered(dressed(r)));
+    rs.forEach((r, k) => compared([r, beside[k]]));
+    out.rs.push(beside);
+    out.views.push(drawn);
+    out.lines.push(sameLines(lines, drawn));
+  }
+  return out;
+}
+/** Lines of chunks as one drawing, for each rāwī shown. */
+function compose(cs: readonly Chunk[], parts: readonly Part[], geometry: Frame["geometry"]): Reading[] {
+  const of = parts.map((p) => cs.find((c) => c.page === p.page)!);
+  const out = of[0].rs.map((_, i): Reading => {
+    const lines = parts.flatMap((p, k) => of[k].lines[i].lines.slice(p.from, p.to)), first = of[0].lines[i].page[parts[0].from];
+    const z = of.length - 1, ends = of[z].lines[i].page[parts[z].to - 1];
+    const rs = new Map<number, Reading>(), views = new Map<number, PageView>();
+    for (const c of of) c.rs[i].forEach((r, k) => { rs.set(r.page, r); views.set(r.page, c.views[i][k]); });
+    const all = [...rs.values()], lead = rs.get(first) ?? all[0];
+    const written = (from: (r: Reading) => PageView) => { const vs = all.map((r) => numbered(from(r))); return joinViews(vs, asWritten(lines, vs)); };
+    let at = 0;
+    const begins = parts.flatMap((p, k) => {
+      const got = of[k].begins.filter((b) => b.line >= p.from && b.line < p.to).map((b) => ({ line: at + b.line - p.from, page: b.page }));
+      at += p.to - p.from;
+      return got;
+    });
+    const signs = all.every((r) => r.madd.state === lead.madd.state) ? lead.madd.layout : { maddSign: true, squares: true };
+    const r: Reading = {
+      ...lead, page: first, to: ends, px: geometry.px, view: written((x) => x.view), madd: { ...lead.madd, view: written((x) => x.madd.view), layout: signs }, parts: all, begins,
+      keys: [...new Map(all.flatMap((x) => x.keys).reverse().map((k) => [k.cat.key, k])).values()].reverse(), pageChoice: Object.assign({}, ...all.map((x) => x.pageChoice)),
+      stops: all.find((x) => x.stops?.asked)?.stops ?? lead.stops,
+      dropped: [...new Map(all.flatMap((x) => x.dropped).map((d) => [d.key, d])).values()],
+      ...(lead.differs ? { differs: new Set(all.flatMap((x) => [...x.differs ?? []]).filter((s) => lines.some((l) => l.type === "text" && l.items.some((it) => it.slot === s)))) } : {}),
+    };
+    drawIn(r, joinViews([...views.values()], lines), geometry, { fitLine: fitSel.value === "digitalkhatt" ? fitDigitalKhatt : fitMadina });
+    return r;
+  });
+  if (out.length > 1) out.forEach((r, i) => { r.beside = out[1 - i]; });
+  return out;
+}
+/** Where a word is in free text, looked for on `page` and, as its āyah may have begun before it, on the page before. */
+async function placeOfSlot(slot: string, page: number): Promise<Place | null> {
+  for (const p of [page, pageBeside(page, -1), pageBeside(page, 1)]) {
+    const c = p === undefined ? null : await chunkOf(p), line = c && lineOf(c.lines[0], slot);
+    if (c && line !== null) return { page: c.page, line };
+  }
+  return null;
+}
+const linesOf = async (page: number) => (await chunkOf(page))?.lines[0] ?? null;
+
+/** The screen of free text shown: where it begins, the word it is held by (it stays in view while the text is set another way), and the
+ *  screens beside it. */
+let spot: { at: Place; slot: string | null; prev: Place | null; next: Place | null } | null = null;
+/** The screen that begins at `at`, laid out. */
+async function screenAt(at: Place): Promise<Spread> {
+  const f = frameNow(), got = await screenFrom(at, f.rows, linesOf), prev = await screenBefore(at, f.rows, linesOf);
+  const cs = await Promise.all(got.parts.map((p) => chunkOf(p.page)));
+  return { rs: compose(cs as Chunk[], got.parts, f.geometry), secs: null, pitch: LINE_PITCH, at: { page: got.parts[0].page, line: got.parts[0].from }, prev, next: got.next };
+}
+/** Where a screen asked for begins; with nothing asked for, where the one shown does, by its word. */
+async function placeFor(to: Goal | null, page: number): Promise<Place> {
+  if (to && to.line !== undefined) return { page: to.page, line: to.line };
+  let slot = to ? to.slot : spot?.slot;
+  if (to && sought) slot = await firstSought() ?? slot;
+  return (slot ? await placeOfSlot(slot, to ? page : spot!.at.page) : null) ?? (to ? null : spot?.at) ?? { page, line: 0 };
+}
+/** The first word of the āyah asked for. */
+async function firstSought(): Promise<string | undefined> {
+  const v = sought && await plainView(rawiSel.value, sought.page);
+  return v ? sought!.words(v)[0] : undefined;
+}
+
 /** The page's stops read, to sign the words they change; a failure is quiet (the words are only not signed) and is tried again on
  *  the next page. */
 async function readRows(r: Reading): Promise<boolean> {
+  if (r.parts) return (await Promise.all(r.parts.map(readRows))).some(Boolean);
   if (!settings.stopMarks || !r.pack || r.rows !== undefined) return false;
   try {
     const got = await stopData.page(r.pack);
@@ -1606,7 +1873,10 @@ async function readRows(r: Reading): Promise<boolean> {
   } catch { return false; }
 }
 /** The words of a reading that are signed: those a stop changes and is not drawn on. */
-const signed = (r: Reading): string[] => (settings.stopMarks && r.rows ? [...wordsToMark({ stops: r.rows })].filter((s) => !r.stops?.on.has(s)) : []);
+const signed = (r: Reading): string[] => {
+  if (r.parts) { const here = new Set(r.dl!.words.map((w) => w.slot)); return r.parts.flatMap(signed).filter((s) => here.has(s)); }
+  return settings.stopMarks && r.rows ? [...wordsToMark({ stops: r.rows })].filter((s) => !r.stops?.on.has(s)) : [];
+};
 /** The signs put under them (src/stopmarks.ts): a tap on such a word opens its card. */
 function signStops(r: Reading) {
   const dl = r.dl!, on = new Set(signed(r));
@@ -1621,7 +1891,10 @@ let pitchTimer = 0;
 function followArea() {
   clearTimeout(pitchTimer);
   pitchTimer = setTimeout(() => {
-    if (!current.length || pitchHere(shown().length) === laidPitch) return;
+    if (!current.length) return;
+    // (free text, and pages scrolled, are set anew where the area is another: at the words that are in view)
+    if (scrolling() || settings.free) { if (areaKey() !== laidArea) void draw(); return; }
+    if (pitchHere(shown().length) === laidPitch) return;
     laidPitch = layOut(current);
     paint();
     noteDrawn();
@@ -1649,6 +1922,7 @@ function placeholder(page: number) {
 }
 
 function changed(r: Reading): Set<string> {
+  if (r.parts) return new Set(r.parts.flatMap((x) => [...changed(x)]));
   if (!r.base || r.showing !== "choice") return new Set();
   const out = changedSlots(r.base, r.view);
   for (const s of r.stops?.slots ?? []) out.delete(s);   // (a stop is not a choice)
@@ -1657,6 +1931,20 @@ function changed(r: Reading): Set<string> {
 
 /** The surfaces drawn, for the taps: the element and its reading. */
 let drawn: { el: HTMLElement; r: Reading }[] = [];
+const surfaces = (): { el: HTMLElement; r: Reading }[] =>
+  (scrolling() ? [...rows.values()].filter((x) => x.el.parentElement === strip).flatMap((x) => x.secs.map((s) => ({ el: s.surface, r: s.r }))) : drawn);
+/** The words of the āyah asked for that a reading has. It may go on to the page after the one it was asked for on. */
+function soughtIn(r: Reading): ReadonlySet<string> {
+  if (!sought) return NONE;
+  const { page, words } = sought, parts = partsOf(r), own = parts.find((x) => x.page === page);
+  const has = own ? words(own.view) : [], next = parts.find((x) => x.page === page + 1);
+  if (next && (settings.free || scrolling())) {
+    const [a] = ayatOf(next.view), before = own?.view ?? [...rows.values()].find((x) => x.page === page)?.rs.flatMap(partsOf).find((x) => x.page === page)?.view;
+    const all = before && wordSlots(before), z = all?.[all.length - 1];
+    if (a && !a.begins && before && z && endsOpen(before) && words(before).includes(z)) has.push(...a.slots);
+  }
+  return has.length ? new Set(has) : NONE;
+}
 
 /** Of the readings of a page, those shown: both when comparing on a wide screen; on a phone the one the switch shows. */
 const shownOf = (rs: Reading[]) => (rs.length > 1 && phone() ? [rs[showCmp ? 1 : 0]] : rs);
@@ -1691,6 +1979,7 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
   box.innerHTML = `<h2>${t("{0} · page {1} · {2}", esc(NAMES[r.rawi] ?? r.rawi), r.page, esc(names))}` +
     (DEV ? ` <span class="ref">${esc(r.view.ref.replace("-", "–"))}</span>` : "") + `</h2>`;
   const words = new Set(dl.words.map((w) => w.slot)), onPage = (slot: string) => words.has(slot);
+  const running = scrolling() && settings.free;   // (free text run on has no page to put a head over: it has one of its own, `flowHead`)
   // the running head, as the print has it: the sūrah on the right, the juzʾ on the left; the folio below the page
   const first = sus[0], j = juzOf(r.page);
   const head = document.createElement("div");
@@ -1700,7 +1989,7 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
   head.innerHTML = `<span>${first?.name ? `سورة ${esc(first.name.replace(/[ً-ٰٟۖ-ۭ]/g, ""))}` : ""}</span>` +
     (bookmarks.some((b) => b.rawi === r.rawi && onPage(b.slot)) ? `<svg class="ribbon" viewBox="0 0 12 18"><path d="M1 0h10v17l-5-4.6L1 17Z"/></svg>` : "") +
     `<span>${j ? `الجزء ${arDigits(j)}` : ""}${hizbAr(r, j)}</span>`;
-  box.append(head);
+  if (!running) box.append(head);
   // highlight (changed words) and the selected word: rectangles behind the glyphs, from the word boxes
   const hl = hlBox.checked ? changed(r) : new Set<string>();
   // the word the reader stopped on keeps a dashed frame while its card is closed, so that he sees why it is drawn so (the
@@ -1721,45 +2010,61 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
   if (lastBox) surface.style.width = `${lastBox.w}px`;
   if (painter.value === "svg") {
     const extra = rects.map((q) => `<rect x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" rx="6" fill="${q.fill}" stroke="${q.stroke}" stroke-width="2"${q.dash ? ` stroke-dasharray="8 6"` : ""}/>`).join("");
-    surface.innerHTML = toSVG(dl, r.shaper!, { extra, background: null });
+    // (each glyph written out: a page of <use>s takes the browser ten times as long to style, for the same picture)
+    surface.innerHTML = toSVG(dl, r.shaper!, { extra, background: null, defs: false });
   } else {
     // drawn by fitPages, at the size it is shown (a canvas scaled up would blur)
     surface.append(document.createElement("canvas"));
     canvasJobs.set(surface, { dl, shaper: r.shaper!, rects, w: 0 });
+  }
+  // free text: the number of each printed page, in the margin beside the line it begins on
+  if (r.begins && settings.text.pages) for (const b of r.begins) {
+    const m = document.createElement("span"), on = dl.lines[b.line], next = dl.lines[b.line + 1] ?? dl.lines[b.line - 1];
+    m.className = "pmark";
+    m.lang = "ar";
+    m.textContent = arDigits(b.page);
+    m.style.top = `${((on.y - (next ? Math.abs(next.y - on.y) : dl.height) * 0.22) * r.px!).toFixed(1)}px`;
+    surface.append(m);
   }
   box.append(surface);
   const folio = document.createElement("div");
   folio.className = "folio";
   folio.lang = "ar";
   folio.setAttribute("aria-hidden", "true");
-  folio.textContent = arDigits(r.page);
-  box.append(folio);
+  folio.textContent = r.to && r.to !== r.page ? `${arDigits(r.page)} – ${arDigits(r.to)}` : arDigits(r.page);
+  if (!running) box.append(folio);
   return { el: box, surface, r };
+}
+/** F22: the drawing is a picture to assistive technology; the page's words are a hidden text layer (a11y.ts), from the
+ *  same view, so a changed option changes it too. Each reading shown has its own. */
+function putText({ el, r }: Section) {
+  const text = document.createElement("div");
+  text.className = "sr-only text-layer";
+  text.lang = "ar"; text.dir = "rtl";
+  text.innerHTML = textLayerHtml(textLayer(withSajdahs(r.madd.view, settings.sajdahs), (n) => surahName(n)?.name ?? undefined));
+  el.querySelector(".surface")!.before(text);
 }
 
 /** The pages on screen. `come`: how a page turned to comes in; `ahead`: its elements, built before the turn. */
 function paint(turning = false, come = "", ahead?: Section[]) {
+  if (scrolling()) { for (const row of rows.values()) if (row.el.isConnected) dressRow(row); return; }
+  if (scroller.pages().length) scroller.clear();   // (it was scrolled until now)
   // the same page drawn again (a toggle, a word chosen): it keeps its place in a page larger than the screen
   const keep = turning ? null : viewCentre();
   main.replaceChildren();
   const rs = shown();
   shownTwo = rs.length > 1;
   main.classList.toggle("two", shownTwo);
-  const own = current[0], ayah = sought && own && sought.page === own.page ? new Set(sought.words(own.view)) : NONE;
+  const ayah = current[0] ? soughtIn(current[0]) : NONE;
   const built = ahead && !selected && !ayah.size ? ahead : rs.map((r) => buildSection(r, selected, ayah));
   drawn = [];
-  for (const { el: box, surface, r } of built) {
-    box.className = turning && come ? `page ${come}` : "page";
-    // F22: the drawing is a picture to assistive technology; the page's words are a hidden text layer (a11y.ts), from the
-    // same view, so a changed option changes it too. Each reading shown has its own
-    const text = document.createElement("div");
-    text.className = "sr-only text-layer";
-    text.lang = "ar"; text.dir = "rtl";
-    text.innerHTML = textLayerHtml(textLayer(withSajdahs(r.madd.view, settings.sajdahs), (n) => surahName(n)?.name ?? undefined));
-    box.querySelector(".rhead")!.after(text);
-    main.append(box);
-    drawn.push({ el: surface, r });
+  for (const x of built) {
+    x.el.className = turning && come ? `page ${come}` : "page";
+    putText(x);
+    main.append(x.el);
+    drawn.push({ el: x.surface, r: x.r });
   }
+  zoomed(1);
   fitPages(keep);
   syncNote();
   if (turning) {
@@ -1770,6 +2075,383 @@ function paint(turning = false, come = "", ahead?: Section[]) {
     scrollTo(0, 0);
   }
 }
+
+// --- continuous scrolling: the pages, or the free text, one under another (src/scroller.ts) --------------------------------------
+
+/** A page in the scrolled strip: its readings, and its element, with a section for each one shown. `over`: the room left over its first line, px;
+ *  `inner`, `up`: how wide its drawings are and how far down it they begin, px (kept, for the browser may not have laid it out).
+ *  `look`: what was chosen on it when it was built. */
+interface Row { page: number; key: string; rs: Reading[]; over: number; secs: Section[]; el: HTMLElement; h: number; inner: number; up: number; look: string }
+const rows = new Map<number, Row>();
+/** The row an element is: the one put in the strip is the one kept, whatever was made of its page meanwhile. */
+const rowAs = new WeakMap<HTMLElement, Row>();
+/** Where a page is measured. */
+const bench = document.createElement("div");
+const strip = document.createElement("div");
+bench.className = "bench";
+strip.className = "strip";
+const flowHead = $("flowhead");
+/** The fingers on the page now. */
+let fingers = 0;
+/** The page the draw asks for: one that will not load is an error to say; one near it is left out, and tried again as the reader comes near. */
+let mustLoad = 0;
+const scroller = makeScroller<HTMLElement>({
+  // (the strip begins under the area's own padding: the room of a note)
+  view: {
+    get scrollTop() { return main.scrollTop - strip.offsetTop; },
+    set scrollTop(y) { main.scrollTop = y <= 0 ? 0 : y + strip.offsetTop; },
+    get clientHeight() { return main.clientHeight; },
+  },
+  pages,
+  guess: () => main.clientHeight,
+  make: makeRow,
+  put(el, top) {
+    const row = rowAs.get(el)!;
+    rows.set(row.page, row);
+    el.style.top = `${top}px`;
+    // (in the order of the pages, for whoever hears them read)
+    if (el.parentElement !== strip) strip.insertBefore(el, [...strip.children].find((x) => +(x as HTMLElement).dataset.page! > +el.dataset.page!) ?? null);
+  },
+  drop(page, el) { el.remove(); if (rows.get(page)?.el === el) rows.delete(page); },
+  height(px) {
+    // the last page can be brought to the top, like every other
+    const ps = pages(), last = rows.get(ps[ps.length - 1]);
+    strip.style.height = `${px + (last ? Math.max(0, main.clientHeight - last.h) : 0)}px`;
+  },
+  moved: movedTo,
+  rested: restHere,
+  held: () => fingers > 0,
+});
+
+/** The words of the readings a stop changes, asked for before they are drawn, but not waited for long. */
+const stopsSoon = (rs: Reading[]) => Promise.race([Promise.all(rs.map(readRows)), new Promise((ok) => setTimeout(ok, 150))]);
+/** A page read and laid out, for the strip; null where the strip is gone meanwhile. */
+async function makeRow(page: number): Promise<Made<HTMLElement> | null> {
+  if (!scrolling()) return null;
+  const asked = () => `${keyFor(page)}${stopState(page)}`, key = asked(), had = rows.get(page);
+  if (had?.key === key) { dressRow(had); return had; }
+  try {
+    const { rs, over } = settings.free ? await freeRow(page) : { rs: await printRow(page), over: 0 };
+    // (laid out in one go and put together in another: a slow phone has time to scroll between the two)
+    if (page !== mustLoad) await new Promise((ok) => setTimeout(ok));
+    if (!scrolling() || asked() !== key) return null;
+    const made = rows.get(page);
+    if (made?.key === key) { dressRow(made); return made; }   // (asked for twice at once)
+    const el = document.createElement("div"), row: Row = { page, key, rs, over, secs: [], el, h: 0, inner: 0, up: 0, look: "" };
+    el.className = "frow";
+    el.dataset.page = String(page);
+    if (over) el.style.paddingTop = `${over}px`;
+    dressRow(row);
+    rows.set(page, row);
+    rowAs.set(el, row);
+    if (rs.some((r) => partsOf(r).some((x) => x.rows === undefined))) void Promise.all(rs.map(readRows)).then((got) => {
+      if (rows.get(page) !== row || !got.some(Boolean)) return;
+      rs.forEach(signStops);
+      row.look = "";
+      dressRow(row);
+      if (current === rs) { renderKey(); if (selected && !card.hidden) openCard(selected); }
+    });
+    return row;
+  } catch (e) {
+    if (page === mustLoad) throw e;
+    console.error(e);
+    return null;
+  }
+}
+async function printRow(page: number): Promise<Reading[]> {
+  const ruw = cmpRawi ? [rawiSel.value, cmpRawi] : [rawiSel.value], rs = await Promise.all(ruw.map((r) => read(r, page)));
+  await Promise.all(ruw.map((r) => catalogues.get(r) ?? loadCat(r)));
+  await stopsSoon(rs);
+  layOut(rs);
+  return rs;
+}
+/** Free text by the page. `over`: the room its first line needs over it, CSS px: what `layoutSpaced` sees to between the lines of a page. */
+async function freeRow(page: number): Promise<{ rs: Reading[]; over: number }> {
+  const c = (await chunkOf(page))!, n = c.lines[0].lines.length, f = frameNow();
+  if (!n) return { rs: [], over: 0 };   // (each āyah on a new line, and none begins on this page)
+  await stopsSoon(c.rs.flat());
+  const k = pageBeside(page, -1), before = k === undefined ? null : await chunkOf(k), z = before?.lines[0].lines.length ?? 0;
+  let need = 0;
+  if (before && z) for (const r of compose([before, c], [{ page: before.page, from: z - 1, to: z }, { page, from: 0, to: 1 }], f.geometry)) need = Math.max(need, ...lineNeeds(shaper, r.dl!));
+  return { rs: compose([c], [{ page, from: 0, to: n }], f.geometry), over: need ? Math.max(0, need + LINE_CLEAR - settings.text.spacing) * f.size / 1000 : 0 };
+}
+/** A row's sections, built again where what is chosen on it is other than when they were. */
+function dressRow(row: Row) {
+  const rs = shownOf(row.rs), ayah = rs.map(soughtIn);
+  const look = JSON.stringify(rs.map((r, i) => {
+    const has = (slot: string | null) => !!slot && r.dl!.words.some((w) => w.slot === slot);
+    return [has(selected) ? selected : "", [...ayah[i]], bookmarks.some((b) => b.rawi === r.rawi && has(b.slot)), theme];
+  }));
+  if (row.look === look) return;
+  row.look = look;
+  row.secs = rs.map((r, i) => buildSection(r, selected, ayah[i]));
+  row.secs.forEach(putText);
+  row.el.replaceChildren(...row.secs.map((x) => x.el));
+  row.el.classList.toggle("two", row.secs.length > 1);
+  sizeRow(row);
+}
+/** The size of the pages scrolled, found on the first of them: `as` what it was found for, `w` a page's width, `h` a row's height. */
+let rowSize: { as: string; w: number; inner: number; up: number; h: number } | null = null;
+/** A row at its size. It is never measured with its drawing in it but for the first: the browser is spared laying out a page out of sight
+ *  (`content-visibility` in index.html), for which the row's height is written on it. */
+function sizeRow(row: Row) {
+  const els = row.secs.map((x) => x.el), dl = row.secs[0]?.r.dl;
+  if (!dl) return;
+  const put = (w: number, inner: number, up: number, h: number) => {
+    for (const { el, surface } of row.secs) { el.style.setProperty("--pw", `${w}px`); surface.style.width = `${w}px`; paintCanvas(surface, inner); }
+    Object.assign(row, { inner, up, h });
+    row.el.style.height = `${h}px`;
+  };
+  if (settings.free) { const w = frameNow().column; put(w, w, row.over, Math.ceil(dl.height * row.secs[0].r.px! + row.over)); return; }
+  const as = `${areaKey()} ${JSON.stringify(zoom)} ${els.length} ${dl.width} ${dl.height}`;
+  if (rowSize?.as !== as) {
+    const el = document.createElement("div");
+    el.className = row.el.className;
+    bench.replaceChildren(el);
+    el.append(...els);
+    sizes = sizePages(els);
+    const { surface } = row.secs[0], b = el.getBoundingClientRect();
+    rowSize = { as, w: sizes.w, inner: surface.clientWidth, up: surface.getBoundingClientRect().top + surface.clientTop - b.top, h: Math.ceil(b.height) };
+    row.el.append(...els);
+    bench.replaceChildren();
+  }
+  put(rowSize.w, rowSize.inner, rowSize.up, rowSize.h);
+}
+
+/** A line in view: the word it begins with, the page that is on, and its top, px under the view's. */
+interface Anchor { page: number; slot: string; down: number }
+/** The line the last draw was held by: the next is held by it too, while nothing has been scrolled, so that no line drifts. */
+let anchor: Anchor | null = null;
+/** Where a word's line is in its row, px from the row's top; `head`: a sūrah's first word by the header over it, a page's first line by the page's top. */
+function lineIn(row: Row, slot: string, head: boolean): number | null {
+  for (const { r } of row.secs) {
+    const dl = r.dl!, w = dl.words.find((x) => x.slot === slot);
+    if (!w) continue;
+    const k = row.inner / dl.width, at = head ? lineOf(r.view, slot) : null;
+    if (at === 0) return 0;
+    const own = dl.lines.find((l) => l.n === w.line)!, up = at === null ? 0 : own.y - dl.lines[at].y;
+    return row.up + (w.y0 - up) * k;
+  }
+  return null;
+}
+/** The line at `y` px under the view's top. */
+function lineAt(y: number): Anchor | null {
+  const got = scroller.at(y), row = got ? rows.get(got.page) : undefined, sec = row?.secs[0];
+  if (!got || !row || !sec) return null;
+  const dl = sec.r.dl!, k = row.inner / dl.width, top = got.y - row.up;
+  let on = dl.words[0];
+  for (const w of dl.words) { if (w.y0 * k > top) break; if (w.line !== on?.line) on = w; }
+  // (a header or a basmalah at that height is of the words under it)
+  const n = on ? dl.lines.findIndex((l) => l.n === on.line) : -1, pitch = on ? on.y1 - on.y0 : 0;
+  if (on && on.y1 * k < top && dl.lines[n + 1] && dl.lines[n + 1].type !== "text") on = dl.words.find((w) => w.y0 > on.y0 + pitch) ?? on;
+  return on ? { page: got.page, slot: on.slot, down: y - top + on.y0 * k } : null;
+}
+function anchorHere(): Anchor | null {
+  if (anchor) {
+    const row = rows.get(anchor.page), top = scroller.topOf(anchor.page), y = row && top !== null ? lineIn(row, anchor.slot, false) : null;
+    if (y !== null && Math.abs(top! + y - anchor.down) < 2) return anchor;
+  }
+  return (anchor = lineAt(main.clientHeight * READ_AT));
+}
+
+/** The strip drawn as everything is set now: at the words asked for, else with those in view where they are. */
+async function drawScroll(seq: number, page: number, to: Goal | null) {
+  const who = `${rawiSel.value}|${cmpRawi ?? ""}`, H = main.clientHeight, turning = !shownKey.startsWith(`${who}|`) || (!!to && !to.quiet);
+  const hold = to ? null : anchorHere();
+  const wait = strip.childElementCount ? 0 : setTimeout(() => { if (seq === drawSeq && !strip.childElementCount) strip.innerHTML = placeholderHtml(page); }, 120);
+  let at = to?.page ?? hold?.page ?? page, slot = to ? to.slot : hold?.slot, down = to ? (to.share ?? 0) * H : hold?.down ?? 0;
+  try {
+    await Promise.all([rawiSel.value, cmpRawi].map((r) => r && (catalogues.get(r) ?? loadCat(r))));
+    await knowMaddRuwat();
+    const firstOf = to && sought ? await firstSought() : undefined;
+    if (firstOf) { slot = firstOf; down = H * READ_AT; }
+    mustLoad = at;
+    // (the word may be on the page before: the line at the top of the view was; in free text its āyah may have begun there)
+    if (slot) at = settings.free ? (await placeOfSlot(slot, at))?.page ?? at : await pageHolding(slot, at);
+    if (seq !== drawSeq) return;
+    mustLoad = at;
+    if (areaKey() !== laidArea) scroller.forget();
+    const tl = performance.now(), exact = hold !== null || to?.share !== undefined;
+    await scroller.show(at, () => { const row = rows.get(at); return (slot && row && lineIn(row, slot, !exact)) || 0; }, down);
+    if (seq !== drawSeq) return;
+    goTo = null;
+    clearTimeout(wait);
+    for (const x of [...main.children, ...strip.children]) if (x.matches(".ghost, .placeholder")) x.remove();
+    zoomed(1);
+    laidArea = areaKey();
+    anchor = slot && exact ? { page: at, slot, down } : null;
+    if (main.scrollWidth > main.clientWidth + 1) main.scrollLeft = main.scrollWidth;
+    movedTo(scroller.reading() || at);
+    shownKey = `${who}|`;
+    drawnAs = "";
+    if (leftOut.size) saveState(+pageIn.value);
+    storePlace(+pageIn.value);
+    if (settings.free) sizes = sizePages([]);
+    showZoom();
+    restedOn = current;
+    showBeside(turning);
+    timed(tl, performance.now(), false);
+    prepareAround();
+    errorBox.replaceChildren();
+  } catch (e) {
+    clearTimeout(wait);
+    if (seq === drawSeq) drawFailed(e, at);
+  }
+}
+/** The page that has a word, of `page` and those beside it; else `page`. */
+async function pageHolding(slot: string, page: number): Promise<number> {
+  for (const p of [page, pageBeside(page, -1), pageBeside(page, 1)]) if (p !== undefined) { const v = await plainView(rawiSel.value, p); if (v && wordSlots(v).includes(slot)) return p; }
+  return page;
+}
+/** The page being read is another. */
+function movedTo(page: number) {
+  const row = rows.get(page);
+  if (row?.rs.length) current = row.rs;
+  pageIn.value = String(page);
+  showPosition(page);
+  sayWhere();
+}
+/** The sūrah of the line being read, or that its header names. */
+function surahHere(): number | null {
+  const got = scroller.at(main.clientHeight * READ_AT), row = got ? rows.get(got.page) : undefined, sec = row?.secs[0];
+  if (!got || !row || !sec) return null;
+  const { lines } = sec.r.dl!, k = row.inner / sec.r.dl!.width;
+  let i = 0;
+  while (i + 1 < lines.length && lines[i + 1].y * k <= got.y - row.up) i++;
+  for (const l of sec.r.view.lines.slice(i)) if (l.type !== "text") return l.surah; else if (l.items.length) return +l.items[0].slot.split(":")[0];
+  return null;
+}
+/** Free text run on has one running head, over the text: the sūrah and the printed page at the line being read, the juzʾ. */
+function sayWhere() {
+  if (flowHead.hidden = !(settings.free && scrolling())) return;
+  const page = +pageIn.value, s = surahName(surahHere() ?? surahAt(page)), j = juzOf(page);
+  const spans = [s?.name ? `سورة ${s.name.replace(/[ً-ٰٟۖ-ۭ]/g, "")}` : "", arDigits(page), `${j ? `الجزء ${arDigits(j)}` : ""}${current[0] ? hizbAr(current[0], j) : ""}`];
+  [...flowHead.querySelectorAll("[lang=ar] > span")].forEach((el, i) => { if (el.textContent !== spans[i]) el.textContent = spans[i]; });
+  const two = shown().length > 1, names = $("flownames");
+  names.hidden = !two;
+  if (two) names.innerHTML = shown().map((r) => `<span>${esc(NAMES[r.rawi] ?? r.rawi)}</span>`).join("");
+  flowHead.style.setProperty("--pw", `${frameNow().column}px`);
+}
+/** What was last on the page's sheets. */
+let restedOn: Reading[] = [];
+/** The scrolling has stopped: the place is kept, and what stands beside the page is said of the one now read. */
+function restHere() {
+  const page = +pageIn.value;
+  bound = null;
+  if (!scrolling() || !current.length) return;
+  saveState(page);
+  for (const [p, row] of rows) if (row.el.parentElement !== strip) { row.el.remove(); rows.delete(p); }
+  bench.replaceChildren();
+  if (restedOn === current) return;
+  restedOn = current;
+  for (const r of current) prefetchAround(packIndex, r.rawi, page, undefined, layout.base);
+  renderNotices(current[0], current);
+  renderPanel(current[0]);
+  renderKey();
+  if (current.length > 1) $("pos-sub").textContent = t("Words that differ: {0}", current[0].differs?.size ?? 0);
+}
+let saying = 0, scrolledFrom = 0;
+main.addEventListener("scroll", () => {
+  if (!scrolling()) return;
+  scroller.scrolled();
+  if (!saying) saying = requestAnimationFrame(() => { saying = 0; sayWhere(); });
+  // (a phone's bars are over the text: scrolling on by hand puts them away)
+  if (fingers && bars() && phone() && Math.abs(main.scrollTop - scrolledFrom) > 40) setBars(false);
+}, { passive: true });
+/** The page the keys or the buttons are bringing up, till it is there: pressed again meanwhile, they go on from it. */
+let bound: number | null = null;
+for (const e of ["wheel", "touchstart", "pointerdown"]) main.addEventListener(e, () => { bound = null; }, { passive: true });
+/** The next printed page, or the top of this one and then the one before: to where the finger would have scrolled. */
+function flowBy(d: 1 | -1) {
+  const page = bound ?? +pageIn.value, top = scroller.topOf(page), to = d < 0 && bound === null && top !== null && top < -8 ? page : pageBeside(page, d);
+  if (to === undefined) return;
+  const y = scroller.topOf(to);
+  if (y === null || reduced() || Math.abs(y) > main.clientHeight * 2) { bound = null; go(to); return; }
+  bound = to;
+  main.scrollBy({ top: y, behavior: "smooth" });
+}
+
+// --- the size of free text by two fingers, or the wheel with Ctrl (what a trackpad's pinch is to a page) --------------------------
+
+/** The text as it is while its size is being chosen: scaled where it stands; its lines are broken anew once it is let go. */
+let pinch: { from: number; f: number; x: number; y: number; at: Goal | null } | null = null;
+const tip = $("sizetip");
+function zoomed(f: number, x = 0, y = 0) {
+  const b = main.getBoundingClientRect(), box = scrolling() ? strip : main.querySelector<HTMLElement>(".page");
+  tip.hidden = f === 1;
+  for (const el of [strip, ...main.querySelectorAll<HTMLElement>(":scope > .page")]) el.style.transform = "";
+  if (f === 1 || !box) return;
+  const o = box.getBoundingClientRect();
+  box.style.transformOrigin = `${x - o.left}px ${y - o.top}px`;
+  box.style.transform = `scale(${f})`;
+  tip.style.top = `${b.top + 12}px`;
+}
+function pinchFrom(x: number, y: number) {
+  turner.cancel();
+  dropGesture();
+  // held by the word between the fingers
+  let at: Goal | null = null;
+  if (scrolling()) {
+    const top = main.getBoundingClientRect().top, l = lineAt(y - top);
+    at = l && { page: l.page, slot: wordAt(x, y)?.slot ?? l.slot, share: l.down / main.clientHeight, quiet: true };
+  }
+  pinch = { from: frameNow().size, f: 1, x, y, at };
+}
+function pinchTo(f: number) {
+  if (!pinch) return;
+  const size = clampSize(pinch.from * f);
+  pinch.f = size / pinch.from;
+  zoomed(pinch.f === 1 ? 1.0001 : pinch.f, pinch.x, pinch.y);
+  tip.textContent = t("Text {0}%", Math.round(size / pageEm(frameNow().column) * 100));
+}
+function pinchEnd() {
+  const p = pinch;
+  pinch = null;
+  if (!p) return;
+  if (p.f === 1) { zoomed(1); return; }
+  goTo = p.at;
+  setText({ size: clampSize(p.from * p.f) });
+}
+const apart = (e: TouchEvent) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+let spread0 = 1;
+const onTouch = (e: TouchEvent) => {
+  if (e.touches.length === 2 && !pinch) {
+    e.preventDefault();
+    spread0 = apart(e) || 1;
+    pinchFrom((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+  }
+};
+const onTouchMove = (e: TouchEvent) => { if (pinch && e.touches.length > 1) { e.preventDefault(); pinchTo(apart(e) / spread0); } };
+let wheelEnd = 0, wheelBy = 1;
+const onWheel = (e: WheelEvent) => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  if (!pinch) { pinchFrom(e.clientX, e.clientY); wheelBy = 1; }
+  wheelBy *= Math.exp(-Math.max(-14, Math.min(14, e.deltaMode ? e.deltaY * 16 : e.deltaY)) * 0.008);
+  pinchTo(wheelBy);
+  clearTimeout(wheelEnd);
+  wheelEnd = window.setTimeout(pinchEnd, 180);
+};
+// (Safari's trackpad says it so; on its phones the touches have said it already)
+const onGesture = (e: Event) => {
+  e.preventDefault();
+  if (fingers) return;
+  const g = e as Event & { scale: number; clientX: number; clientY: number };
+  if (e.type === "gesturestart") pinchFrom(g.clientX, g.clientY); else if (e.type === "gesturechange") pinchTo(g.scale); else pinchEnd();
+};
+/** The listeners that can hold back the browser's own scrolling and zoom: there only while free text is read. */
+function heed() {
+  const on = settings.free ? "addEventListener" : "removeEventListener", hard = { passive: false } as AddEventListenerOptions;
+  main[on]("touchstart", onTouch as EventListener, hard);
+  main[on]("touchmove", onTouchMove as EventListener, hard);
+  main[on]("wheel", onWheel as EventListener, hard);
+  for (const k of ["gesturestart", "gesturechange", "gestureend"]) main[on](k, onGesture, hard);
+}
+for (const k of ["touchstart", "touchend", "touchcancel"] as const) addEventListener(k, (e) => {
+  fingers = e.touches.length;
+  if (k === "touchstart") scrolledFrom = main.scrollTop;
+  else if (pinch && fingers < 2) pinchEnd();
+}, { passive: true, capture: true });
 
 /** A canvas page (the ?dev Painter): its draw list and highlight boxes, and the CSS width it was last drawn for. */
 type Rect = { x: number; y: number; w: number; h: number; fill: string; stroke: string; dash?: boolean };
@@ -1796,7 +2478,7 @@ function paintCanvas(surface: HTMLElement, cssW: number) {
 /** The page sizes, CSS px of a page's width: Fit width stops at FIT_WIDTH_MAX (a longer line is hard to follow), the
  *  steps at ZOOM_MAX; a screen whose fitted page would be narrower than COMFORT_MIN, but for an upright phone,
  *  opens at COMFORT (or the area's width) instead. */
-const FIT_WIDTH_MAX = 900, WRAP_MAX = 760, ZOOM_MAX = 1400, COMFORT_MIN = 560, COMFORT = 680;
+const FIT_WIDTH_MAX = 900, ZOOM_MAX = 1400, COMFORT_MIN = 560, COMFORT = 680;
 /** The steps of − and +, as times the fitted page's width: about 12% apart, rounded to 5%. */
 const ZOOM_STEPS = Array.from({ length: 24 }, (_, k) => Math.round(1.12 ** k * 20) / 20);
 /** What fitPages last found: the fitted page's width, the width shown, the widest the steps go, and the default. */
@@ -1813,23 +2495,26 @@ function area(n: number): { W: number; H: number } {
 
 /** F2, and the page size: each page is first fitted whole into the reading area (two pages share its width; the
  *  running head, the folio and a caption are taken from the height first), then sized by the zoom: the fitted size,
- *  Fit width, a step, or the screen's default. A page larger than the area scrolls inside it. */
+ *  Fit width, a step, or the screen's default. A page larger than the area scrolls inside it. Free text is as it was laid out. */
 function sizePages(secs: HTMLElement[]) {
+  if (settings.free) {
+    const { column: w, high, rows: n } = frameNow();
+    for (const sec of secs) {
+      const sf = sec.querySelector<HTMLElement>(".surface")!, frame = sf.offsetWidth - sf.clientWidth;
+      sec.style.setProperty("--pw", `${w}px`);
+      sf.style.width = `${w}px`;
+      if (n) sf.style.height = `${high + frame}px`;   // (the last screen may have fewer lines)
+      paintCanvas(sf, w - frame);
+    }
+    if (n) lastBox = { w, h: high };
+    return { w0: w, w, max: w, def: w };
+  }
   const { W, H } = area(secs.length);
   let got = sizes;
   for (const sec of secs) {
     const sf = sec.querySelector<HTMLElement>(".surface")!;
     const pw = +sec.dataset.w!, ph = +sec.dataset.h!;
     const frame = sf.offsetWidth - sf.clientWidth;   // the surface's border
-    if (zoom?.mode === "wrap") {
-      const w = Math.floor(Math.min(W, WRAP_MAX));
-      sec.style.setProperty("--pw", `${w}px`);
-      sf.style.width = `${w}px`;
-      paintCanvas(sf, w - frame);
-      lastBox = { w, h: Math.floor(Math.min(H, (w - frame) * ph / pw + frame)) };
-      got = { w0: w, w, max: w, def: w };
-      continue;
-    }
     // the running head and folio scale with the page: measured at the fitted size (two passes; the second settles it)
     let w0 = 0;
     for (let i = 0; i < 2; i++) {
@@ -1838,7 +2523,8 @@ function sizePages(secs: HTMLElement[]) {
       sec.style.setProperty("--pw", `${w0}px`);
     }
     // (an upright phone keeps the whole page; a gain of a few px is not worth a scroll)
-    const easy = w0 < COMFORT_MIN && (!phone() || W > H) ? Math.floor(Math.min(W, COMFORT)) : w0;
+    // scrolled, no page need be seen whole: the comfortable width on any screen
+    const easy = scrolling() || w0 < COMFORT_MIN && (!phone() || W > H) ? Math.floor(Math.min(W, COMFORT)) : w0;
     const def = easy > w0 * 1.06 ? easy : w0;
     const max = Math.max(w0, ZOOM_MAX);
     const w = !zoom ? def : zoom.mode === "page" ? w0 : zoom.mode === "width" ? Math.max(w0, Math.floor(Math.min(W, FIT_WIDTH_MAX)))
@@ -1853,6 +2539,7 @@ function sizePages(secs: HTMLElement[]) {
 }
 /** The pages on screen at their size. `keep`: the point of the page at the centre of the view, kept there. */
 function fitPages(keep: { x: number | null; y: number | null } | null = null) {
+  if (scrolling()) return;
   const secs = [...main.querySelectorAll<HTMLElement>(".page:not(.placeholder)")];
   if (!secs.length) return;
   sizes = sizePages(secs);
@@ -1874,7 +2561,7 @@ const viewCentre = () => ({
 /** The size as the controls say it: Fit page, Fit width, or a percentage of the fitted page. */
 function zoomLabel(): string {
   const { w0, w } = sizes;
-  if (zoom?.mode === "wrap") return t("Text {0}%", Math.round(zoom.f * 100));
+  if (settings.free) { const { column, size } = frameNow(); return t("Text {0}%", Math.round(size / pageEm(column) * 100)); }
   if (zoom?.mode === "width") return t("Fit width");
   if (!w0 || w <= w0) return t("Fit page");
   return t("{0}%", Math.round((w / w0) * 100));
@@ -1884,34 +2571,29 @@ function showZoom() {
   const label = zoomLabel();
   for (const el of document.querySelectorAll(".zl")) el.textContent = label;
   zoomBtn.setAttribute("aria-label", t("Page size: {0}. Change", label));
-  for (const b of document.querySelectorAll<HTMLButtonElement>(".zstep")) b.disabled = zoom?.mode === "wrap" ? +b.dataset.step! > 0 && zoom.f === WRAP_STEPS[WRAP_STEPS.length - 1] : +b.dataset.step! < 0 ? w <= w0 : w >= max;
-  const mode = !zoom ? "default" : zoom.mode === "scale" ? "" : zoom.mode;
+  const size = settings.free ? frameNow().size : 0;
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".zstep")) b.disabled = size ? size === (+b.dataset.step! < 0 ? SIZE.min : SIZE.max) : +b.dataset.step! < 0 ? w <= w0 : w >= max;
+  const mode = settings.free ? "" : !zoom ? "default" : zoom.mode === "scale" ? "" : zoom.mode;
   for (const b of zoomMenu.querySelectorAll<HTMLElement>("[data-zoom]")) b.setAttribute("aria-checked", String(b.dataset.zoom === mode));
   for (const b of document.querySelectorAll<HTMLElement>(".zfit [data-zoom]")) b.setAttribute("aria-pressed", String(b.dataset.zoom === (zoom?.mode ?? (def > w0 ? "" : "page"))));
   $("zoom-default-sub").textContent = def > w0 ? t("On this screen: {0}%, scrolls", Math.round((def / w0) * 100)) : t("On this screen: Fit page");
-  $("zoom-sub").textContent = zoom?.mode === "wrap" ? t("The page's words in as many lines as the screen needs; scroll down to read") : zoom?.mode === "width" ? t("As wide as the screen allows") : w > w0 ? t("Larger than the screen: scroll to read") : t("The whole page in view");
+  $("zoom-sub").textContent = scrolling() && zoom?.mode !== "width" ? t("The width of the pages") : zoom?.mode === "width" ? t("As wide as the screen allows") : w > w0 ? t("Larger than the screen: scroll to read") : t("The whole page in view");
 }
-/** The size large text was last read at, and whether the page on screen is set so. */
-let largeText = zoom?.mode === "wrap" ? zoom.f : 1.5, wrapped = zoom?.mode === "wrap";
-/** A new page size: the point at the centre of the view stays there; kept on this device (not in the link). */
+/** A new page size: the point at the centre of the view stays there; kept on this device (not in the link). In free text a page's size
+ *  means the page itself again. */
 function setZoom(z: Zoom | null) {
   turner.cancel();
   zoom = z;
-  if (z?.mode === "wrap") largeText = z.f;
-  // into large text, out of it, or to another size of it: the lines are other lines
-  if (current.length && (z?.mode === "wrap") !== wrapped || z?.mode === "wrap") { wrapped = z?.mode === "wrap"; laidPitch = layOut(current); paint(); }
-  else fitPages(viewCentre());
+  if (settings.free) { void changeLayout(layout.id); return; }
+  if (scrolling()) { void draw(); return; }
+  fitPages(viewCentre());
   saveState(+pageIn.value);
   noteDrawn();
   prepareAround();
 }
 /** − and +: the next step down or up from the size shown; down to the fitted page, up to ZOOM_MAX. */
 function zoomStep(d: 1 | -1) {
-  if (zoom?.mode === "wrap") {
-    const f = WRAP_STEPS[WRAP_STEPS.indexOf(zoom.f) + d];
-    if (f || d < 0) setZoom(f ? { mode: "wrap", f } : { mode: "page" });
-    return;
-  }
+  if (settings.free) { const { size } = frameNow(); setText({ size: clampSize(d > 0 ? size * SIZE.step : size / SIZE.step) }); return; }
   const { w0, w, max } = sizes;
   if (!w0) return;
   const f = w / w0;
@@ -1927,7 +2609,7 @@ function zoomStep(d: 1 | -1) {
 for (const b of document.querySelectorAll<HTMLButtonElement>(".zstep")) b.addEventListener("click", () => zoomStep(+b.dataset.step! as 1 | -1));
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-zoom]")) b.addEventListener("click", () => {
   const z = b.dataset.zoom;
-  setZoom(z === "page" ? { mode: "page" } : z === "width" ? { mode: "width" } : z === "wrap" ? { mode: "wrap", f: largeText } : null);
+  setZoom(z === "page" ? { mode: "page" } : z === "width" ? { mode: "width" } : null);
   if (b.closest("#zoom-menu")) openSheet(null);
 });
 zoomBtn.addEventListener("click", () => openSheet(openSheetName === "zoom" ? null : "zoom"));
@@ -1942,28 +2624,28 @@ zoomMenu.addEventListener("keydown", (e) => {
 });
 
 // crossing the phone's width while comparing changes how many pages are shown
-new ResizeObserver(() => { turner.finish(); turner.cancel(); if (current.length > 1 && shownTwo !== (shown().length > 1)) paint(); else fitPages(viewCentre()); followArea(); fitHeader(); syncBack(); }).observe(main);
+new ResizeObserver(() => { turner.finish(); turner.cancel(); if (scrolling() || settings.free) { /* followArea */ } else if (current.length > 1 && shownTwo !== (shown().length > 1)) paint(); else fitPages(viewCentre()); followArea(); fitHeader(); syncBack(); }).observe(main);
 
 // --- taps, swipes and long presses on the page ---------------------------------------------------------------
 
 /** The word under a point, and the reading it is in. */
 function wordAt(x: number, y: number): { slot: string; r: Reading } | null {
-  for (const { el, r } of drawn) {
+  for (const { el, r } of surfaces()) {
     const b = el.getBoundingClientRect();
     if (x < b.left || x > b.right || y < b.top || y > b.bottom) continue;
-    const dl = r.dl!;
-    const slot = hitTest(dl, dl.x0 + (x - b.left) * dl.width / b.width, (y - b.top) * dl.height / b.height);
+    const dl = r.dl!, k = dl.width / b.width;   // (one scale both ways: a screen of free text can be higher than its lines)
+    const slot = hitTest(dl, dl.x0 + (x - b.left) * k, (y - b.top) * k);
     return slot ? { slot, r } : null;
   }
   return null;
 }
 /** Under `?dev`: where a word is on the screen (its box in client pixels), for scripts that tap a word by its slot. */
 if (DEV) (globalThis as { wordRect?: unknown }).wordRect = (slot: string) => {
-  for (const { el, r } of drawn) {
+  for (const { el, r } of surfaces()) {
     const w = r.dl?.words.find((x) => x.slot === slot);
     if (!w) continue;
     const b = el.getBoundingClientRect(), dl = r.dl!;
-    const sx = b.width / dl.width, sy = b.height / dl.height;
+    const sx = b.width / dl.width, sy = sx;
     return { left: b.left + (w.x0 - dl.x0) * sx, right: b.left + (w.x1 - dl.x0) * sx, top: b.top + w.y0 * sy, bottom: b.top + w.y1 * sy };
   }
   return null;
@@ -1993,7 +2675,7 @@ main.addEventListener("pointerdown", (e) => {
   gesture = g;
 });
 /** Where the dragged page is: with the finger, held back past the first and the last page. */
-const dragged = (dx: number) => pageAt(dx, main.offsetWidth, (d) => neighbourPage(d) !== undefined);
+const dragged = (dx: number) => pageAt(dx, main.offsetWidth, (d) => neighbour(d) !== null);
 main.addEventListener("pointermove", (e) => {
   const g = gesture;
   if (!g || e.pointerId !== g.id) return;
@@ -2004,7 +2686,7 @@ main.addEventListener("pointermove", (e) => {
   if (gone) clearTimeout(g.timer);
   if (g.long || !g.touch) return;   // a mouse turns no page by dragging
   if (!g.axis && gone) {
-    g.axis = Math.abs(g.dx) > Math.abs(g.dy) && main.dataset.over !== "x" ? "x" : "y";
+    g.axis = Math.abs(g.dx) > Math.abs(g.dy) && main.dataset.over !== "x" && !scrolling() ? "x" : "y";
     g.from = Math.sign(g.dx) * SLOP;   // (no jump as it takes hold, and a quick finger's first move is not lost)
   }
   if (g.axis !== "x") return;
@@ -2048,8 +2730,8 @@ main.addEventListener("pointerup", (e) => {
   // a phone: a marked word opens its card; the edges turn the page (left: next, right: previous); else the bars
   if (hit && hit.r.marked?.has(hit.slot)) { showWord(hit, e.clientX, e.clientY); return; }
   const b = main.getBoundingClientRect(), fx = (e.clientX - b.left) / b.width;
-  if (fx < 0.15) { turnBy(1, true); return; }
-  if (fx > 0.85) { turnBy(-1, true); return; }
+  if (fx < 0.15 && !scrolling()) { turnBy(1, true); return; }
+  if (fx > 0.85 && !scrolling()) { turnBy(-1, true); return; }
   if (!card.hidden) { closeCard(); return; }
   setBars(!bars());
 });
@@ -2123,8 +2805,8 @@ keyEl.addEventListener("click", (e) => {
   if (!b || !r) return;
   openSheet(null);
   // (the card opens on the side away from the word)
-  const i = drawn.findIndex((x) => x.r === r), w = r.dl!.words.find((x) => x.slot === b.dataset.word), box = (drawn[i] ?? drawn[0])?.el.getBoundingClientRect();
-  showWord({ slot: b.dataset.word!, r }, box ? box.left + box.width / 2 : 0, box && w ? box.top + (w.y1 * box.height) / r.dl!.height : 0);
+  const on = surfaces(), w = r.dl!.words.find((x) => x.slot === b.dataset.word), box = (on.find((x) => x.r === r) ?? on[0])?.el.getBoundingClientRect();
+  showWord({ slot: b.dataset.word!, r }, box ? box.left + box.width / 2 : 0, box && w ? box.top + (w.y1 * box.width) / r.dl!.width : 0);
 });
 /** Turn to the next page the two compared read differently. */
 let seeking = 0;
@@ -2136,10 +2818,11 @@ $("key-next").addEventListener("click", async () => {
     for (const p of ps.slice(ps.indexOf(+pageIn.value) + 1)) {
       const [a, b] = await Promise.all([joinedView(own, p), joinedView(other, p)]);
       if (seq !== seeking || cmpRawi !== other || rawiSel.value !== own) return;
-      if (!changedSlots(a, b).size) continue;
+      const first = [...changedSlots(a, b)].sort(compareSlots)[0];
+      if (!first) continue;
       say("");
       openSheet(null);
-      jump(p);
+      jump(p, null, first);
       return;
     }
     say(t("They read every page after this one the same."));
@@ -2181,8 +2864,8 @@ const setName = (rawi: string, key: string, wajh: string) => `${wajhName(keyOf(r
 
 /** The reader has put away the note that a page is shown joined: not said again until a page has its stops. */
 let joinedKnown = false;
-function renderNotices(r: Reading, rs: Reading[] = [r]) {
-  const out: string[] = [];
+function renderNotices(r: Reading, all: Reading[] = [r]) {
+  const out: string[] = [], rs = all.flatMap(partsOf);
   if (!r.pack) {
     out.push(`<div class="notice info">${t("Page {0}: only the default reading of {1} is shown here. No reading pack covers it (the packs end at page {2}), so the options are unavailable on this page.", r.page, esc(NAMES[r.rawi]), lastPackPage(r.rawi))}</div>`);
   } else if (r.showing === "default") {
@@ -2218,10 +2901,10 @@ function renderNotices(r: Reading, rs: Reading[] = [r]) {
       out.push(`<div class="notice info" role="status">${left.length === 1 ? t("One stop is left joined on this page: stops are drawn for the default options only, and you changed {0}.", by) : t("{0} stops are left joined on this page: stops are drawn for the default options only, and you changed {1}.", left.length, by)}</div>`);
     }
   }
-  notices.innerHTML = out.join("");
+  notices.innerHTML = [...new Set(out)].join("");
   if (rs.every((x) => x.stops && !x.stops.none)) joinedKnown = false;
-  notices.querySelector<HTMLButtonElement>("[data-joined-x]")?.addEventListener("click", () => { joinedKnown = true; renderNotices(r, rs); });
-  notices.querySelector<HTMLButtonElement>("[data-leftout-x]")?.addEventListener("click", () => { leftOut.clear(); renderNotices(r, rs); });
+  notices.querySelector<HTMLButtonElement>("[data-joined-x]")?.addEventListener("click", () => { joinedKnown = true; renderNotices(r, all); });
+  notices.querySelector<HTMLButtonElement>("[data-leftout-x]")?.addEventListener("click", () => { leftOut.clear(); renderNotices(r, all); });
 }
 
 // --- the options panel ----------------------------------------------------------------------------------------
@@ -2252,7 +2935,8 @@ const cleared = (rawi: string, keys: readonly string[]): Record<string, string> 
 function rowState(k: CatKey, pk: PageKey | null, r: Reading): { sel: string; follows: string[] } {
   const own = choices[r.rawi] ?? {};
   let sel = r.settled.choice[k.key] ?? k.wujuh[0].wajh;
-  if (pk) sel = r.showing === "choice" ? pk.here[indices(r.pack!, r.pageChoice)[pk.index]] ?? pk.here[0] : pk.here[0];
+  const on = pk ? partsOf(r).find((x) => x.keys.includes(pk)) ?? r : r;   // (of free text, the page that has the key)
+  if (pk) sel = on.showing === "choice" ? pk.here[indices(on.pack!, on.pageChoice)[pk.index]] ?? pk.here[0] : pk.here[0];
   if (Object.hasOwn(own, k.key)) return { sel, follows: [] };
   let follows = r.settled.followed[k.key] ?? [];
   // a stop's form that was not chosen is the one the set options allow (src/pack.ts `stopForm`)
@@ -2581,7 +3265,8 @@ function rukuNote(v: PageView, slot: string): string {
 let cardAt: { x: number; y: number; rawi: string } | null = null;
 function closeCard() { card.hidden = true; syncBack(); if (selected) { selected = null; paint(); } }
 function openCard(slot: string) {
-  const r = current.find((x) => x.rawi === (cardAt?.rawi ?? rawiSel.value)) ?? current[0];
+  const whose = cardAt?.rawi ?? rawiSel.value, near = [...surfaces().map((x) => x.r), ...current].filter((x) => x.rawi === whose);
+  const r = readingOf(near.find((x) => holds(x.view, slot)) ?? near[0] ?? current[0], slot);
   const it = wordOf(r.view, slot);
   if (!it) { card.hidden = true; syncBack(); return; }
   needShawahid();
@@ -2695,7 +3380,7 @@ function openCard(slot: string) {
 
 /** Comparing: what the other rāwī has where the two differ, over the word's rulings. */
 function otherReading(r: Reading, slot: string): string {
-  const other = r.differs?.has(slot) ? current.find((x) => x !== r) : undefined, it = other && wordOf(other.view, slot);
+  const other = r.differs?.has(slot) ? r.beside : undefined, it = other && wordOf(other.view, slot);
   if (!other || !it) return "";
   const mine = wordOf(r.view, slot), labelled = catalogueLabeller(catalogues.get(other.rawi)!);
   // his rulings on it that this one has not, by name
@@ -2936,7 +3621,7 @@ async function stopHere(r: Reading, slot: string) {
   stopNote = { ...at, kind: "loading" };
   cardFocus = "[data-stop]";
   openCard(slot);
-  const still = () => selected === slot && current.some((x) => x.rawi === at.rawi && x.page === at.page);
+  const still = () => selected === slot && onScreen(at.rawi, at.page);
   let note: StopNote | null = null;
   try {
     if (r.showing !== "choice") note = { ...at, kind: "refused" };
@@ -3019,6 +3704,7 @@ function endStop() {
 // --- the layout, the script and the pause signs (View; src/edition.ts) ------------------------------------------------
 
 const layoutButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-layout]")];
+const flowButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-flow]")];
 const scriptButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-script]")];
 const pauseButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-pauses]")];
 const sajdahButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-sajdahs]")];
@@ -3042,14 +3728,43 @@ const LIGHT_SAID = {
   madinah: () => `${t("Stop at {0} too", ar("صلى"))}<small>${t("A stop is allowed there, but joining is better")}</small>`,
   indopak: () => `${t("Stop at {0}, {1}, {2} and {3} too", ar("ز"), ar("ق"), ar("صلى"), ar("ص"))}<small>${t("Joining is better at {0} and {1}; at {2} some said to stop; {3} is for when the breath runs out", ar("ز"), ar("صلى"), ar("ق"), ar("ص"))}</small>`,
 };
+/** The free text's own settings, shown while it is read. A slider of the size goes by even steps of proportion. */
+const freeSize = $<HTMLInputElement>("free-size"), freeSpacing = $<HTMLInputElement>("free-spacing"), freeWidth = $<HTMLInputElement>("free-width");
+const freePages = $<HTMLInputElement>("free-pages"), freeAyat = $<HTMLInputElement>("free-ayat");
+const SIZE_STEPS = Math.round(Math.log(SIZE.max / SIZE.min) / Math.log(SIZE.step) * 2);
+freeSize.min = "0"; freeSize.max = String(SIZE_STEPS);
+Object.assign(freeSpacing, { min: String(SPACING.min), max: String(SPACING.max), step: String(SPACING.step) });
+Object.assign(freeWidth, { min: String(WIDTH.min), max: String(WIDTH.max), step: String(WIDTH.step) });
+function showText() {
+  $("free-box").hidden = !settings.free;
+  if (!settings.free) return;
+  const { size, column } = frameNow(), tx = settings.text, W = area(cmpRawi && !phone() ? 2 : 1).W;
+  const width = tx.width ?? Math.round(Math.max(WIDTH.min, column / W * 100) / WIDTH.step) * WIDTH.step;
+  const say = (el: HTMLInputElement, value: number, said: string) => { el.value = String(value); el.setAttribute("aria-valuetext", said); $(`${el.id}-said`).textContent = said; };
+  say(freeSize, Math.round(Math.log(size / SIZE.min) / Math.log(SIZE.max / SIZE.min) * SIZE_STEPS), t("{0}%", Math.round(size / pageEm(column) * 100)));
+  say(freeSpacing, tx.spacing, t("{0}%", Math.round(tx.spacing / LINE_PITCH * 100)));
+  say(freeWidth, width, tx.width === null ? t("As wide as is easy to read") : t("{0}%", width));
+  freePages.checked = tx.pages;
+  freeAyat.checked = tx.ayat;
+  $<HTMLButtonElement>("free-reset").disabled = JSON.stringify(tx) === JSON.stringify(DEFAULT_FREE);
+}
+freeSize.addEventListener("input", () => setText({ size: clampSize(SIZE.min * (SIZE.max / SIZE.min) ** (+freeSize.value / SIZE_STEPS)) }));
+freeSpacing.addEventListener("input", () => setText({ spacing: +freeSpacing.value }));
+freeWidth.addEventListener("input", () => setText({ width: +freeWidth.value }));
+freePages.addEventListener("change", () => setText({ pages: freePages.checked }));
+freeAyat.addEventListener("change", () => setText({ ayat: freeAyat.checked }));
+$("free-reset").addEventListener("click", () => setText({ ...DEFAULT_FREE }));
 /** A choice that could not be had this visit: dimmed, and pressing it tries again. */
 const dim = (b: HTMLButtonElement | undefined, on: boolean) => { if (on) b?.setAttribute("aria-disabled", "true"); else b?.removeAttribute("aria-disabled"); };
 function showEdition() {
-  $("layout-row").hidden = layouts.length < 2;
   for (const b of layoutButtons) {
-    b.hidden = !layouts.some((l) => l.id === b.dataset.layout);
-    b.setAttribute("aria-pressed", String(b.dataset.layout === layout.id));
+    const free = b.dataset.layout === "free";
+    b.hidden = !free && !layouts.some((l) => l.id === b.dataset.layout);
+    b.setAttribute(b.hasAttribute("role") ? "aria-checked" : "aria-pressed", String(free ? settings.free : !settings.free && b.dataset.layout === layout.id));
   }
+  $("layout-pick").classList.toggle("four", layoutButtons.filter((b) => !b.hidden).length > 3);
+  for (const b of flowButtons) b.setAttribute("aria-pressed", String(b.dataset.flow === settings.flow));
+  showText();
   for (const b of scriptButtons) b.setAttribute("aria-pressed", String(b.dataset.script === script));
   for (const b of pauseButtons) b.setAttribute("aria-pressed", String(b.dataset.pauses === (pauses ? "indopak" : "madinah")));
   for (const b of sajdahButtons) b.setAttribute("aria-pressed", String(b.dataset.sajdahs === settings.sajdahs));
@@ -3080,10 +3795,39 @@ async function leaveSheet() {
   openSheet(null);
   await popped;
 }
-/** Another layout: the document is loaded again on it, at the word the page shown begins with. */
+/** Where the reader is, for the same words to be shown another way: the page, and the word he is at where the screen is not a printed page. */
+function hereNow(): Goal {
+  const page = +pageIn.value;
+  if (shownMode.startsWith("scroll")) { const a = anchorHere(); return a ? { page: a.page, slot: a.slot, share: a.down / main.clientHeight, quiet: true } : { page, quiet: true }; }
+  return { page, slot: shownMode.endsWith("free") ? spot?.slot ?? undefined : undefined, quiet: true };
+}
+/** The same words turned or scrolled, in the print's lines or in free ones. */
+function setReading(to: { flow?: Flow; free?: boolean }) {
+  const here = hereNow();
+  if ((to.flow ?? settings.flow) === settings.flow && (to.free ?? settings.free) === settings.free) return;
+  turner.cancel();
+  Object.assign(settings, to);
+  keepSettings();
+  goTo = here;
+  pageIn.value = String(here.page);
+  showEdition();
+  void draw();
+}
+/** Free text set another way; the words in view stay there. */
+function setText(to: Partial<FreeText>) {
+  turner.cancel();
+  Object.assign(settings.text, to);
+  keepSettings();
+  showEdition();
+  if (settings.free) void draw();
+}
+/** Another layout: the document is loaded again on it, at the word the page shown begins with. The free one is of the pages that are
+ *  here. */
 async function changeLayout(id: string) {
+  if (id === "free") { setReading({ free: true }); return; }
+  if (id === layout.id) { setReading({ free: false }); return; }
   const to = layouts.find((l) => l.id === id);
-  if (!to || to.id === layout.id || leaving) return;
+  if (!to || leaving) return;
   const button = layoutButtons.find((b) => b.dataset.layout === id);
   dim(button, false);
   sayEdition(null);
@@ -3097,9 +3841,10 @@ async function changeLayout(id: string) {
   turner.cancel();
   const rawi = rawiSel.value, page = +pageIn.value;
   const shownNow = current[0]?.rawi === rawi && current[0].page === page ? current[0] : await read(rawi, page).catch(() => null);
-  const word = shownNow ? wordSlots(shownNow.view)[0] ?? null : null;
+  const word = hereNow().slot ?? (shownNow ? wordSlots(shownNow.view)[0] ?? null : null);
   storePlace(page);
   leaving = true;
+  settings.free = false;
   settings.layout = id;
   keepSettings();
   await leaveSheet();
@@ -3190,7 +3935,8 @@ async function setStops(to: { stops?: StopChoice; light?: boolean }) {
 for (const b of stopButtons) b.addEventListener("click", () => void setStops({ stops: b.dataset.stops as StopChoice }));
 stopMarksBox.addEventListener("change", () => { settings.stopMarks = stopMarksBox.checked; keepSettings(); void drawAnew(); });
 lightBox.addEventListener("change", () => void setStops({ light: lightBox.checked }));
-for (const b of layoutButtons) b.addEventListener("click", () => void changeLayout(b.dataset.layout!));
+for (const b of layoutButtons) b.addEventListener("click", () => { void changeLayout(b.dataset.layout!); if (b.closest("#zoom-menu")) openSheet(null); });
+for (const b of flowButtons) b.addEventListener("click", () => setReading({ flow: b.dataset.flow as Flow }));
 for (const b of scriptButtons) b.addEventListener("click", () => void setScript(b.dataset.script as Script));
 for (const b of sajdahButtons) b.addEventListener("click", () => void setSajdahs(b.dataset.sajdahs as SajdahCount));
 for (const b of pauseButtons) b.addEventListener("click", () => void setPauses(b.dataset.pauses as PauseSet));

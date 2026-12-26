@@ -1,17 +1,13 @@
-/** Searching the text (src/search.ts), the quarters of the ḥizb (src/hizb.ts) and large text (src/wrap.ts), on the real data. Each
- *  with an input it must refuse. */
+/** Searching the text (src/search.ts) and the quarters of the ḥizb (src/hizb.ts), on the real data. Each with an
+ *  input it must refuse. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { foldLetters, search, searchable, searchText, snippet } from "../src/search.ts";
 import { buildQuarters, juzStarts, parseUnsigned, quarterAr, quarterOn } from "../src/hizb.ts";
-import { breaks, WRAP_STEPS, wrapGeometry, wrapView } from "../src/wrap.ts";
 import { arDigits } from "../src/i18n.ts";
-import { layoutSpaced } from "../src/setting.ts";
-import { SLICE_STYLE } from "../src/style.ts";
-import type { PageView, Run } from "../src/layout.ts";
-import { loadShaper, loadView, REPO } from "../scripts/node.ts";
+import { REPO } from "../scripts/node.ts";
 
 const DATA = join(REPO, "sources/kfgqpc/mirror/hafs/hafsData_v18.json");
 type Row = { sora: number; aya_no: number; aya_text_emlaey: string; page: number; jozz: number };
@@ -77,40 +73,4 @@ test("the quarters of the ḥizb: 240, eight to a juzʾ, each on the page the pr
   assert.throws(() => buildQuarters(signs, less, pageOf, juz), /239 quarters/);
   assert.throws(() => buildQuarters(signs, new Map([...less, [28, 385]]), pageOf, juz), /juzʾ 19 begins/);
   assert.throws(() => parseUnsigned("unsigned: none\n"), /no `unsigned`/);
-});
-
-test("large text: every word in its order, no line longer than the page, an āyah's end with its last word", async () => {
-  const shaper = await loadShaper();
-  const flat = (v: PageView) => v.lines.flatMap((l): unknown[] => (l.type === "text" ? l.items : [l.type]));
-  for (const [rawi, page] of [["hafs", 293], ["warsh", 2], ["khalaf_an_hamzah", 604]] as const) for (const f of WRAP_STEPS) {
-    const v = loadView(rawi, page), g = wrapGeometry(shaper.upem, 17500, f), target = (g.width - g.marginLeft - g.marginRight) / (g.fontSize / shaper.upem);
-    const big = wrapView(shaper, v, target), where = `${rawi} p${page} ×${f}`;
-    assert.deepEqual(flat(big), flat(v), where);
-    for (const l of big.lines) if (l.type === "text") assert.notEqual(l.items[0].t, "ayah", where);
-    assert.deepEqual(big.lines.map((l) => l.n), big.lines.map((_, i) => i + 1));
-    const dl = layoutSpaced(shaper, big, { style: SLICE_STYLE, geometry: g, legend: false });
-    assert.ok(dl.words.every((w) => w.x0 >= g.marginLeft - 1 && w.x1 <= g.width - g.marginRight + 1), `${where}: a word outside the page`);
-    assert.ok(dl.lines.every((l) => l.xScale === undefined || l.xScale > 0.9), `${where}: a line squeezed`);
-    assert.deepEqual(dl.warnings, [], where);
-  }
-});
-
-test("large text: a basmalah the print has in the header stands on a line of its own", async () => {
-  const shaper = await loadShaper(), v = loadView("hafs", 50), at = v.lines.findIndex((l) => l.type === "surah_header"), bas = v.lines[at + 1];
-  assert.ok(bas.type === "basmalah");
-  const shared = { ...v, lines: v.lines.flatMap((l, i) => (i === at ? [{ ...l, text: bas.text } as typeof l] : i === at + 1 ? [] : [l])) };
-  assert.equal(shared.lines.length, v.lines.length - 1);
-  assert.deepEqual(wrapView(shaper, shared, 9000).lines, wrapView(shaper, { ...v, lines: v.lines.map((l) => (l === bas ? { n: l.n, type: bas.type, surah: bas.surah, text: bas.text } : l)) }, 9000).lines);
-});
-
-test("large text: the lines are broken where they come out even, and never inside what is held together", () => {
-  const run = (advance: number, kind = "word") => ({ kind, advance, pieces: [], item: {}, text: "" }) as unknown as Run;
-  // a greedy setting would leave 40 30 | 60 | 20: this evens the first two
-  assert.deepEqual(breaks([run(40), run(30), run(60), run(20)], 0, 100), [0, 2]);
-  assert.deepEqual(breaks([run(50), run(40), run(30), run(80), run(10)], 0, 100), [0, 1, 3]);
-  // the āyah's end goes with its word, a ḥizb sign with the word after it
-  assert.deepEqual(breaks([run(60), run(40), run(20, "ayah"), run(30)], 0, 100), [0, 1]);
-  assert.deepEqual(breaks([run(60), run(30, "hizb"), run(40)], 0, 100), [0, 1]);
-  // a word wider than the line has a line of its own
-  assert.deepEqual(breaks([run(20), run(150), run(20)], 0, 100), [0, 1, 2]);
 });

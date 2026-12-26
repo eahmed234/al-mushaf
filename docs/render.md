@@ -495,7 +495,8 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `search.ts` | the search of the text: `searchText` (written by `assets.mjs`), letters folded to their skeleton, whole words first, then words near them |
 | `hizb.ts` | the 240 quarters of the ḥizb and where each begins; `quarterOn` a page |
 | `stopmarks.ts` | `wordsToMark` (the words whose stop has a name or several ways) and `stopMarks`, the triangle under each, clear of other ink where there is room |
-| `wrap.ts` | large text: the page's words broken anew into lines of the screen's width (`wrapView`), and its geometry |
+| `free.ts` | free text: its settings, its geometry, the printed pages' words broken into lines of the reader's own (`pageLines`), and the screens those fill (`screenFrom`, `screenBefore`) |
+| `scroller.ts` | continuous scrolling: which pages are made, where each stands, and what is being read; no DOM |
 | `share.ts` | an āyah as text with a link, and the form for a mistake; `useLinkSite` gives the apps the site's address |
 | `i18n.ts`, `ar.ts`, `ar_terms.ts` | the interface in English or Arabic: `t` and its sentences (`ar.ts`, by their English), `named` for what the data names in both languages, `term` for what it names in English alone (`ar_terms.ts`), `translate` for the markup |
 | `a11y.ts`, `link.ts`, `card.ts` | the screen reader's text layer; the notice for a link naming an unknown rāwī; where the word card says a word is |
@@ -556,6 +557,7 @@ every item on each push. Every check has a broken input it must catch.
 | `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the published data (skipped where not built): forms and shapes, the publish contract, the reader's path, and the pages clear |
 | `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the cream page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script and text contrast |
 | `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `stopgroups.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); every stop's ways each in one group, named as the data names it; the screen reader's text layer; the font's licence; the icons |
+| `free.test.ts`, `scroller.test.ts` | free text: no word lost or doubled in the lines or from screen to screen, on and back the same screens; the scroller on a fake view: no gap between pages, nothing being read moved |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen |
 
 Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numbering.py`, `test_ruku.py`, `test_pause_signs.py`,
@@ -1028,13 +1030,31 @@ web font); the marks' colours on the page are `style.ts`'s.
     own zoom, and Ctrl+wheel is not taken). Kept per device (`zoom`), never in the hash.
   - **Default** (nothing chosen): the fitted page, except where it would be narrower than 560 px on anything but an
     upright phone: then the area's width, at most 680 px.
-  - **Large text** (`wrap.ts`; the same menu, or View on a phone): letters 1.25 to 3 times as large as on a page as wide as
-    the screen (`WRAP_STEPS`, by − / +), the page's words set in as many lines as the screen needs, so that it scrolls down only.
-    The page number, the marks, the card and the stops are the page's own; its line breaks are not the print's.
   - A page larger than the reading area scrolls inside it, both ways (the bar stays put); a size change keeps the point
     at the centre of the view, else starts at the top and the right edge, where the lines begin (two pages: the left
-    one). Pinch on the page is not taken: one finger must pan a larger page, and a two-finger pinch could not be told
-    apart from that pan reliably with pointer events; the browser's own pinch stays (`touch-action`).
+    one). A pinch on a printed page is not taken: the browser's own stays (`touch-action`). In free text it is (below).
+- **Free text** (`free.ts`; Free in View, Free text in the page-size menu): letters of any size, 14 to 120 px, and so any number
+  of words in a line. The printed pages' words are one text, broken anew to the width with the least unevenness over a whole page (`breaks`),
+  and justified as the print's lines are. A sūrah header and its basmalah keep lines of their own; where the letters are so large that the name is longer than the header's frame, the frame grows with it. A line that only gaps wider
+  than `WIDE` would fill (two short words of very large letters) stands at its own width at the right (`eased`).
+  - **The size** by two fingers on the text, − / +, Ctrl or ⌘ with the wheel (a trackpad's pinch), or the slider in View. While
+    the fingers are down the text is only scaled; it is broken anew when they are lifted, and the word between them stays where it was.
+    The percentage is of the letters on a 15-line page as wide as the text.
+  - **Set in View:** the letter size; the line spacing (from `SPACING.min`, where lines still clear each other); the text width, up to
+    the whole screen, 760 px (`COLUMN`) where nothing is set; the printed page numbers, a small number in the margin at the line in which each page of
+    the print begins; each āyah on a new line. One button takes all of it back.
+  - **By pages**, each screen is filled and the next begins with the word after its last, as in an e-reader. The page number is that of
+    the layout last used (15, 13 or 16 lines). In Compare the second reading's lines are broken where the first's are (`sameLines`).
+  - A reader who had the earlier "large text" is given free text, scrolled, with letters of the same size.
+- **By pages or scrolling** (Browsing in View), for every layout. Scrolled, the printed pages stand one under another with their own lines, and free
+  text runs on as one text with one running head over it. `scroller.ts` makes the pages about one and a half screens ahead and takes away those far
+  behind; a page not made yet has a guessed height, and what a wrong guess leaves is put right when the scrolling has stopped, so nothing being read moves. The page
+  number, the options panel and the Key follow the line an eighth of the way down the view. The place kept is a word and its height on the
+  screen: it holds through a reload, another size, another width of the window and another layout. ← and → go to the next and the
+  previous printed page, Space and Page Down a screen on, ↓ and ↑ a line or so.
+  - The page's SVG has each glyph written out (`defs: false`): with `<use>` the browser took ten times as long to style a page,
+    for the same picture. A row's height is known from the page's shape and is not measured, and rows out of view are not laid out
+    (`content-visibility`).
 - **The running head and folio**: above the page a running head in Arabic (the sūrah of the page's first word on the
   right; on the left the juzʾ the page begins in, from `site.json`, and the ḥizb, or on a page where a quarter begins that quarter, in
   the words of the print's margin), a ribbon between them where the page or an āyah of it is bookmarked, below it the page number in Arabic digits; both
@@ -1162,7 +1182,9 @@ web font); the marks' colours on the page are `style.ts`'s.
 | Options (panel on a wide screen, sheet below 961 px) | the reading choice | `c=key.wajh,…`, what the reader set and nothing else; a farsh wajh is written as its index |
 | Key | the page's marks: a colour and its label per coloured letter, word bar or farsh word; where the page has madd signs, the three lengths drawn from the same outlines as the page's, each named by the catalogue's length name, and the two squares where the page has one | |
 | Page colour (View) | Paper, Night, Black and white or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
-| Page (View) | 15, 13 or 16 lines; the reader stays at the same words | `l=indopak13`, `l=indopak16`; none for 15 lines |
+| Page (View) | 15, 13 or 16 lines, or free; the reader stays at the same words | `l=indopak13`, `l=indopak16`; none for 15 lines. Free is not in the hash: `al-mushaf:edition:v1` `free` |
+| Browsing (View) | by pages, or scrolling | not in the hash: `al-mushaf:edition:v1` `flow` |
+| Letter size, Line spacing, Text width, Printed page numbers, Each āyah on a new line (View, in free text) | how free text is set | not in the hash: `al-mushaf:edition:v1` `text` |
 | Script (View) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
 | Pause signs (View) | the Madinah print's or the 13-line Indo-Pak one's | not in the hash: `al-mushaf:edition:v1` `pauses` |
 | Stops (View) | none, the āyah ends, or every pause sign that allows one too, with or without صلى, ز, ق and ص | not in the hash: `al-mushaf:edition:v1` `stops`, `light` |
@@ -1170,7 +1192,7 @@ web font); the marks' colours on the page are `style.ts`'s.
 | Language (View) | English or Arabic | not in the hash: `al-mushaf:lang:v1` |
 | Bookmarks (Go to, the word card) | | not in the hash: `al-mushaf:bookmarks:v1` |
 | Saved sets (Options) | | not in the hash: `al-mushaf:sets:v1` |
-| Page size (the bar; View on a phone; keys + − 0) | the whole page, the area's width to 900 px, steps to 1,400 px, or large text | not in the hash: `al-mushaf:reader:v1` `zoom` |
+| Page size (the bar; View on a phone; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px; in free text the size of its letters | not in the hash: `al-mushaf:reader:v1` `zoom` |
 | Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (the bar) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
 | Highlight what my choices change (View) | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
@@ -1240,6 +1262,7 @@ card is the same, a way chosen there makes it the reader's own stop, and Read on
 | Pack coverage | Pages 1-604, all twenty ruwāt, published under `pack/v5/` for the site and the apps ([packs.md](packs.md)); how long an older schema stays published is not decided |
 | Basmalah between sūrahs | the line is drawn for everyone, whatever the way chosen (`bayn_suratayn` in Options, on a page with a sūrah's end or start; the default is no connection). Waṣl redraws the last word and the first; the basmalah joined, the last word of al-Sūsī's two (13:43, 14:52); the other ways nothing |
 | Margin | ḥizb and juzʾ names are not drawn in the margin; only the rukūʿ margin exists. The quarters are not shown for Warsh, Qālūn, al-Dūrī ʿan Abī ʿAmr and al-Sūsī, whose prints divide the ḥizb in eighths. The juzʾ each page begins in is in the running head (from KFGQPC's Ḥafṣ data, the same for every rāwī; on p121 and p502 a juzʾ starts mid-page and the head names the earlier one) |
+| Free text and scrolling | tried in a headless browser at phone and desktop sizes, the pinch with synthetic touches; not on a phone. With the processor slowed four times, a printed page coming in while scrolling holds the page's own work up for 0.2 to 0.5 s (the scrolling itself goes on); laying pages out on a worker would take that away |
 | Reader shell | swipes, taps and the sheets' keys were tried with synthetic events in a desktop browser, not on a phone or with a screen reader. The bar on a 720-1000 px screen wraps to two rows; on a phone a long name in the rāwī button is cut with an ellipsis (its accessible name is whole). The āyah indexes ship in the app build but are not synced. Comparing on a phone, View is reached after Done |
 | Sūrah header | a drawn frame with the name, provisional design (waits on a review by eye) |
 | Twelve ruwāt without a KFGQPC print | Kūfī numbering and Ḥafṣ's ḥizb and sajdah places (`own: false`), no ruling yet |

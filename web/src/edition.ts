@@ -6,6 +6,7 @@
 import { fitWidth, textWidthOf } from "./justify.ts";
 import { DEFAULT_SAJDAHS, SAJDAH_COUNTS, type SajdahCount } from "./sajdahs.ts";
 import { DEFAULT_STOPS, STOP_CHOICES, type StopChoice } from "./stopset.ts";
+import { readFree, type FreeText } from "./free.ts";
 import { t } from "./i18n.ts";
 
 export type Script = "madinah" | "indopak";
@@ -26,8 +27,16 @@ export const textWidth = (layout: string, dk = false): number => (dk ? fitWidth(
 
 // --- the stored settings ---------------------------------------------------------------------------------------
 
+/** One page at a time, turned; or the pages one under another, scrolled (src/scroller.ts). */
+export type Flow = "pages" | "scroll";
+export const FLOWS: readonly Flow[] = ["pages", "scroll"];
+
 export const EDITION_STORE = "al-mushaf:edition:v1";
-export interface Settings { layout: string; script: Script; pauses: PauseSet; sajdahs: SajdahCount; stops: StopChoice; light: boolean; stopMarks: boolean }
+/** `free`: the text of `layout`'s pages in lines of the reader's own, set as `text` says (src/free.ts), and not in the print's. */
+export interface Settings {
+  layout: string; script: Script; pauses: PauseSet; sajdahs: SajdahCount; stops: StopChoice; light: boolean; stopMarks: boolean;
+  flow: Flow; free: boolean; text: FreeText;
+}
 
 /** The stored settings (`EDITION_STORE`'s text), each the default where it is missing or not a value. */
 export function readSettings(raw: string | null | undefined): Settings {
@@ -41,6 +50,9 @@ export function readSettings(raw: string | null | undefined): Settings {
     stops: STOP_CHOICES.includes(got.stops as StopChoice) ? (got.stops as StopChoice) : DEFAULT_STOPS,
     light: got.light !== false,
     stopMarks: got.stopMarks !== false,
+    flow: FLOWS.includes(got.flow as Flow) ? (got.flow as Flow) : "pages",
+    free: got.free === true,
+    text: readFree(got.text),
   };
 }
 

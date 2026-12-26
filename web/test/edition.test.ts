@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { carryHash, compareSlots, findPage, layoutNotice, leadsAway, linkLayout, linkSlot, MADINAH15, offeredLayouts, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type Layout } from "../src/edition.ts";
 import { decodeHash, encodeHash } from "../src/options.ts";
+import { DEFAULT_FREE } from "../src/free.ts";
 import { textWidthOf } from "../src/justify.ts";
 import { webSource } from "../src/source.ts";
 
@@ -12,7 +13,7 @@ const second: Layout = { id: "indopak13", base: "/indopak13", first: 2, last: 84
 const both = offeredLayouts({ layouts: [MADINAH15, second] });
 
 test("stored settings: the defaults where nothing or nonsense is stored", () => {
-  const dflt = { layout: "madinah15", script: "madinah", pauses: "madinah", sajdahs: "print", stops: "joined", light: true, stopMarks: true };
+  const dflt = { layout: "madinah15", script: "madinah", pauses: "madinah", sajdahs: "print", stops: "joined", light: true, stopMarks: true, flow: "pages", free: false, text: DEFAULT_FREE };
   for (const raw of [null, undefined, "", "{", "null", "[]", `{"layout":"../x","script":"kufic","pauses":"kufic","sajdahs":"zahiri","stops":"firm","light":"no"}`, `{"layout":3}`]) assert.deepEqual(readSettings(raw), dflt, String(raw));
   // (stored before there were two sets of pause signs, or stops drawn unasked)
   assert.deepEqual(readSettings(`{"layout":"indopak13","script":"indopak"}`), { ...dflt, layout: "indopak13", script: "indopak" });
@@ -20,6 +21,18 @@ test("stored settings: the defaults where nothing or nonsense is stored", () => 
   assert.deepEqual(readSettings(`{"stops":"signs","light":false}`), { ...dflt, stops: "signs", light: false });
   assert.deepEqual(readSettings(`{"pauses":"indopak"}`), { ...dflt, pauses: "indopak" });
   for (const sajdahs of ["hanafi", "maliki", "shafii", "hanbali"]) assert.deepEqual(readSettings(JSON.stringify({ sajdahs })), { ...dflt, sajdahs });
+});
+
+test("turned or scrolled, and the free text's own settings", () => {
+  const text = { size: 31, spacing: 2400, width: 70, pages: false, ayat: true };
+  const got = readSettings(JSON.stringify({ flow: "scroll", free: true, text }));
+  assert.deepEqual([got.flow, got.free, got.text, got.layout], ["scroll", true, text, "madinah15"]);
+  // broken input: not the values
+  const bad = readSettings(JSON.stringify({ flow: "sideways", free: "yes", text: { size: 5000, spacing: "wide", width: 1 } }));
+  assert.deepEqual([bad.flow, bad.free, bad.text], ["pages", false, DEFAULT_FREE]);
+  // saved before there was either (and with large text, which was kept with the size, not here: demo.ts): the print's pages, turned
+  const old = readSettings(`{"layout":"indopak13","script":"indopak","light":false}`);
+  assert.deepEqual([old.layout, old.light, old.flow, old.free, old.text], ["indopak13", false, "pages", false, DEFAULT_FREE]);
 });
 
 test("the two settings are independent: the width is the layout's alone", () => {
@@ -141,6 +154,6 @@ test("another layout's packs are read under its base", async () => {
 
 test("index.html has a button for each choice", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  for (const [attr, value] of [["layout", "madinah15"], ["layout", "indopak13"], ["layout", "indopak16"], ["script", "madinah"], ["script", "indopak"], ["pauses", "madinah"], ["pauses", "indopak"]])
+  for (const [attr, value] of [["layout", "madinah15"], ["layout", "indopak13"], ["layout", "indopak16"], ["script", "madinah"], ["script", "indopak"], ["pauses", "madinah"], ["pauses", "indopak"], ["flow", "pages"], ["flow", "scroll"]])
     assert.equal(html.split(`data-${attr}="${value}"`).length, 2, value);
 });
