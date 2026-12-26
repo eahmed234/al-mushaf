@@ -30,12 +30,14 @@ class Signs(unittest.TestCase):
             self.assertEqual(p["uncertain"], [], r)
 
     def test_the_signs_held_are_the_prints_and_not_drawn(self):
-        """Warsh's v3.0 has two sajdahs that wait for a ruling: they are in the print, counted, and not on the page."""
+        """Warsh's v3.0 has two sajdahs that wait for a ruling, Qālūn's one: they are in the print, counted, and not on the page."""
         held = {f: h["sajdah"] for f, h in M.HELD.items()}
-        self.assertEqual(held, {"kfgqpc/official/warsh-3.0.zip": ["84:21:6", "96:19:5"]})
-        self.assertEqual(self.proof["prints"]["warsh"]["raw"]["sajdah"], 13)
-        self.assertFalse(set(held["kfgqpc/official/warsh-3.0.zip"]) & set(M.signs("warsh")["sajdah"]))
-        self.assertEqual({r for r, p in self.proof["prints"].items() if p["held"]}, {"warsh"})
+        self.assertEqual(held, {"kfgqpc/official/warsh-3.0.zip": ["84:21:6", "96:19:5"], "kfgqpc/official/qalun-3.0.zip": ["53:62:3"]})
+        for r, n in (("warsh", 13), ("qalun", 12)):
+            p = self.proof["prints"][r]
+            self.assertEqual(p["raw"]["sajdah"], n)
+            self.assertFalse(set(held[p["file"]]) & set(M.signs(r)["sajdah"]))
+        self.assertEqual({r for r, p in self.proof["prints"].items() if p["held"]}, {"warsh", "qalun"})
 
     def test_planted_hold_where_the_print_has_no_sign(self):
         with mock.patch.object(M, "HELD", {"kfgqpc/official/warsh-3.0.zip": {"sajdah": ["2:2:1"]}}), \
@@ -55,7 +57,7 @@ class Signs(unittest.TestCase):
         n = {r: (len(M.signs(r)["hizb"]), len(M.signs(r)["sajdah"]), len(M.signs(r)["overline"])) for r in RUWAT}
         self.assertEqual(n["hafs"], (199, 15, 26))
         self.assertEqual(n["warsh"], (435, 11, 0))
-        self.assertEqual(n["qalun"], (440, 11, 0))
+        self.assertEqual(n["qalun"], (437, 11, 0))
         self.assertEqual(n["susi"], (433, 15, 26))
         self.assertEqual(n["khallad"], n["hafs"])
 

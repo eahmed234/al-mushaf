@@ -1,14 +1,16 @@
 """KFGQPC's texts as they are published, read into one shape.
 
 A file is the JSON itself (the mirror's) or KFGQPC's own package, a zip with one JSON in it (its v2.x) or one Word file (its
-v3.0: Warsh's). A verse is a dict with `aya_no`, `aya_text` and `sura_no` (`sora` in some). v2.1 closes a verse with a glyph of
+v3.0: six riwāyāt). A verse is a dict with `aya_no`, `aya_text` and `sura_no` (`sora` in some). v2.1 closes a verse with a glyph of
 its own font for the number, U+FC00 for 1 and so on; it is read as the digits the other files write, after a no-break space
 (16:123 has none), so what drops a verse's number drops it there too.
 
-v3.0 is a paragraph for a sūrah's name, one for its basmalah and the rest its verses, each closed by U+06DD and its number, with no
-sūrah number: a sūrah is where the numbers start again at 1. It writes with letters that Unicode added for these muṣḥafs (an
-alif with its vowel or its dot in one character, the open tanwīns, the ṣah). `v3` puts them back as the other files write
-them, so one set of rules reads every text; what it does not know stays as it is, and `load` refuses it.
+v3.0 is a paragraph for a sūrah's name (in Qālūn's some stand at the end of the verses before), one for its basmalah and the rest its
+verses, each closed by U+06DD and its number, with no sūrah number: a sūrah is where the numbers start again at 1. It writes with
+letters that Unicode added for these muṣḥafs (an alif with its vowel or its dot in one character, the open tanwīns, the ṣah). `v3`
+puts them back as the other files write them, so one set of rules reads every text; what it does not know stays as it is, and `load`
+refuses it. One thing is not put back: al-Sūsī's v3.0 has a dot for the imālah and another for the taqlīl, where his older text has a
+dot and a small mīm; both are read as the dot (`checks.kfgqpc.norm` makes one mark of the older two as well).
 """
 import json
 import re
@@ -27,11 +29,14 @@ _V3_ORDER = [(re.compile("\u0876([\u064e-\u0650]?)"), "\u0627\\1\u06ec"),    # a
              (re.compile("\u0879([\u064e-\u0650]?)"), "\u0627\\1\u06ea"),    # alif, a dot below
              (re.compile("\u0887(\u064e?)\u0627"), "\u0627\\1\u06df")]       # a dot on the line before an alif
 _V3 = str.maketrans({0x0870: "\u0627\u064e", 0x0872: "\u0627\u064f", 0x0874: "\u0627\u0650",   # alif with its fatḥah, ḍammah, kasrah
+                     0x0871: "\u0627\u064e", 0x0875: "\u0627\u0650", 0x200D: None,               # al-Sūsī's fatḥah and kasrah; a joiner
                      0x0873: "\u0627\u06df", 0x0887: "\u06df", 0x0888: "\u06df",               # the stroke or dot of a dropped hamzah
                      0x08F0: "\u0657", 0x08F1: "\u065e", 0x08F2: "\u0656",                     # the open tanwīns
                      0x065C: "\u06ea", 0x06D1: "\u06e7", 0x08C9: "\u06e6", 0x08CC: "\u06d6"})  # imālah's dot, small yāʾs, the ṣah
-# what a text may hold once read: the letters and marks of the other files, spaces and the direction mark
-_KNOWN = re.compile("[\u0621-\u063a\u0640-\u065f\u0670\u0671\u06d2\u06d6-\u06dc\u06de-\u06ed \xa0\u200f]*")
+# what a text may hold once read: the letters and marks of the other files (U+066E is a hamzah's seat with no dots), spaces and
+# the direction mark
+_KNOWN = re.compile("[\u0621-\u063a\u0640-\u065f\u066e\u0670\u0671\u06d2\u06d6-\u06dc\u06de-\u06ed \xa0\u200f]*")
+_NAME = re.compile("\\s*سُورَةُ [^\u06dd]+")    # a sūrah's name
 _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
@@ -60,7 +65,8 @@ def v3(text: str) -> str:
 
 def _word_verses(paragraphs: list[str], name: str) -> list[dict]:
     """The verses of a v3.0 text. Raises where the numbers are not 1, 2, 3 … in each sūrah, where a paragraph with verses has words
-    after its last number, where the sūrahs are not 114, or at a character neither the older texts nor `v3` have."""
+    after its last number that are no sūrah's name, where the sūrahs are not 114, or at a character neither the older texts nor `v3`
+    have."""
     out, surah, last = [], 0, 0
     for p in paragraphs:
         *verses, rest = re.split("\u06dd([٠-٩]+)", p)
@@ -79,7 +85,9 @@ def _word_verses(paragraphs: list[str], name: str) -> list[dict]:
                 odd = sorted({f"U+{ord(c):04X}" for c in text if not _KNOWN.fullmatch(c)})
                 raise ValueError(f"{name}: {surah}:{n} has {', '.join(odd)}, which no older text of KFGQPC's has")
             out.append({"sura_no": surah, "aya_no": n, "aya_text": text + "\xa0" + digits})
-        if rest.strip():
+        if _NAME.fullmatch(rest):
+            last = 0                    # the next sūrah's name: verse 1 is next
+        elif rest.strip():
             raise ValueError(f"{name}: words after {surah}:{last} with no number")
     if surah != SURAHS:
         raise ValueError(f"{name}: {surah} sūrahs, not {SURAHS}")

@@ -164,8 +164,18 @@ class LoadWord(unittest.TestCase):
         for new, old in (("\u0870\u06ec", "\u0627\u064e\u06ec"), ("\u0872\u0888", "\u0627\u064f\u06df"), ("\u0874\u065c", "\u0627\u0650\u06ea"),
                          ("\u0876\u064e", "\u0627\u064e\u06ec"), ("\u0879\u0650", "\u0627\u0650\u06ea"), ("\u0878\u064e", "\u0627\u064e\u06df"),
                          ("\u0887\u064e\u0627", "\u0627\u064e\u06df"), ("\u0648\u0652\u0887", "\u0648\u0652\u06df"), ("\u08f0\u08f1\u08f2", "\u0657\u065e\u0656"),
-                         ("\u08cc", "\u06d6"), ("\u06d1\u08c9", "\u06e7\u06e6")):
+                         ("\u08cc", "\u06d6"), ("\u06d1\u08c9", "\u06e7\u06e6"), ("\u0871\u06ec", "\u0627\u064e\u06ec"),
+                         ("\u0875\u06ec", "\u0627\u0650\u06ec"), ("\u0633\u200d\u0654", "\u0633\u0654")):
             self.assertEqual(v3(new), old, ascii(new))
+
+    def test_a_surahs_name_after_the_verses_before(self):
+        """Qālūn's file has some names in the paragraph of the verses before; after one the next verse is 1."""
+        got = self.read("قَالَ\xa0\u06dd١ سُورَةُ البَقَرَةِ", "قَالَ\xa0\u06dd١ قُلْ\xa0\u06dd٢")
+        self.assertEqual([(a["sura_no"], a["aya_no"], a["aya_text"]) for a in got[:3]], [(1, 1, "قَالَ\xa0١"), (2, 1, "قَالَ\xa0١"), (2, 2, "قُلْ\xa0٢")])
+        with self.assertRaisesRegex(ValueError, "verse 2 after 1:0"):      # planted: the verses go on after a name
+            self.read("قَالَ\xa0\u06dd١ سُورَةُ البَقَرَةِ", "قُلْ\xa0\u06dd٢")
+        with self.assertRaisesRegex(ValueError, "words after 1:1 with no number"):   # planted: a verse's words, not a name
+            self.read("قَالَ\xa0\u06dd١ سُورَةٌ أَنزَلْنَٰهَا")
 
     def test_planted_faults(self):
         ok = "قَالَ\xa0\u06dd١ قُلْ\xa0\u06dd٢"
@@ -178,12 +188,19 @@ class LoadWord(unittest.TestCase):
 
 
 @sources
-class WarshText(unittest.TestCase):
+class SixTexts(unittest.TestCase):
+    WORDS = {"hafs": 77432, "shuba": 77432, "warsh": 77427, "qalun": 77427, "bazzi": 77429, "susi": 77427}
+
     def test_no_number_is_left_as_a_word(self):
         """A number, and v3.0's sign and letters: none stays among the words the checks compare."""
+        from checks.kfgqpc import FILES
         from checks.spine import kwords
-        self.assertEqual([w for ws in kwords("warsh").values() for w in ws if re.search("[\ufb50-\ufdff٠-٩\u06dd\u0870-\u088f\u08a0-\u08ff]", w)], [])
-        self.assertEqual(sum(map(len, kwords("warsh").values())), 77427)
+        self.assertEqual({r for r, f in FILES.items() if f.endswith("-3.0.zip")}, set(self.WORDS))
+        for r, n in self.WORDS.items():
+            with self.subTest(r):
+                words = [w for ws in kwords(r).values() for w in ws]
+                self.assertEqual([w for w in words if re.search("[\ufb50-\ufdff٠-٩\u06dd\u0870-\u088f\u08a0-\u08ff]", w)], [])
+                self.assertEqual(len(words), n)
 
 
 @sources

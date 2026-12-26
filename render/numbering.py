@@ -231,8 +231,7 @@ def derive(rawi: str) -> dict:
     for slot in sorted(got ^ want, key=wid):
         print_ends = slot in got
         p = _khulf_place(slot, best)
-        known = {s for d in entry(rawi).get("known_differences") or [] for s in (d["slot"], d["count_slot"])}
-        kind = "khulf" if p is not None else ("finding (known_differences)" if slot in known else "finding")
+        kind = "khulf" if p is not None else "finding"
         pl = _place(slot)
         rows.append({"slot": slot, "word": words()[slot], "print_ends": print_ends, "count_ends": slot in want,
                      "kind": kind, "place": pl})
@@ -242,11 +241,8 @@ def derive(rawi: str) -> dict:
 
 def proof(rawi: str) -> dict:
     """The data file's numbering against the print: slots and numbers that differ (both empty = equal)."""
-    k = dict(kfgqpc_ends(rawi)["ends"])
-    mine = dict(numbers(rawi))
-    for d in entry(rawi).get("known_differences") or []:   # reported, not followed: taken out of both sides
-        if k.get(d["slot"]) is not None and k.get(d["slot"]) == mine.get(d["count_slot"]):
-            del k[d["slot"]], mine[d["count_slot"]]
+    k = kfgqpc_ends(rawi)["ends"]
+    mine = numbers(rawi)
     return {"missing": sorted(set(k) - set(mine), key=wid), "extra": sorted(set(mine) - set(k), key=wid),
             "renumbered": sorted((s for s in set(k) & set(mine) if k[s] != mine[s]), key=wid)}
 
@@ -276,7 +272,7 @@ def report(results: list[dict]) -> str:
         pr = r["proof"]
         eq = "yes" if not any(pr.values()) else f"no ({sum(len(v) for v in pr.values())})"
         L.append(f"| {r['rawi']} | {r['verses']} | {r['best']} ({C.NAMES[r['best']]}) | {len(r['rows'])} | "
-                 f"{kinds['khulf']} | {kinds['finding'] + kinds['finding (known_differences)']} | {len(r['uncertain'])} | {len(r['tiling'])} | {eq} |")
+                 f"{kinds['khulf']} | {kinds['finding']} | {len(r['uncertain'])} | {len(r['tiling'])} | {eq} |")
     L += ["", "Per count, the slots where the print and the count's default differ (fewer is closer):", "",
           "| rāwī | " + " | ".join(C.COUNTS) + " |", "|---|" + "---|" * len(C.COUNTS)]
     for r in results:
@@ -307,9 +303,7 @@ def report(results: list[dict]) -> str:
             else:
                 L.append(f"- **{x['kind']}** {x['slot']} {x['word']}: the print {side}, the count's default "
                          f"{'ends' if x['count_ends'] else 'does not end'} one; table place: "
-                         + (f"ends {p.get('ends')}, khulf {p.get('khulf')}, cites {cs}" if p else "none (all counts agree here)")
-                         + "".join(f". Data file: print: {d['print']}; count: {d['count']}"
-                                   for d in entry(r["rawi"]).get("known_differences") or [] if x["slot"] == d["slot"]))
+                         + (f"ends {p.get('ends')}, khulf {p.get('khulf')}, cites {cs}" if p else "none (all counts agree here)"))
         cross = crossing_pages(r["rawi"])
         if cross:
             L.append(f"- verses over a page break (the page's last word, a Kūfī end, ends no verse of this count; the page "
@@ -346,7 +340,7 @@ def main(argv=None):
         ok = not any(pr.values())
         bad += not ok or r["best"] != count(r["rawi"]) or bool(r["uncertain"]) or bool(r["tiling"])
         print(f"{r['rawi']:12} {r['verses']} verses, fits {r['best']:9} (data: {count(r['rawi'])}); differing "
-              f"{len(r['rows'])} (khulf {kinds['khulf']}, finding {kinds['finding'] + kinds['finding (known_differences)']}); uncertain {len(r['uncertain'])}, "
+              f"{len(r['rows'])} (khulf {kinds['khulf']}, finding {kinds['finding']}); uncertain {len(r['uncertain'])}, "
               f"tiling {len(r['tiling'])}; data file = print: {'yes' if ok else pr}")
         if a.cmd == "derive":
             for x in r["rows"]:

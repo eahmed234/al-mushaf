@@ -14,10 +14,10 @@ from mushaf_core.kfgqpc import load
 from mushaf_core.paths import SOURCES
 
 PRINTS = SOURCES / "kfgqpc"
-FILES = {"hafs": "mirror/hafs/hafsData_v18.json", "shuba": "mirror/shouba/ShoubaData08.json",
-         "warsh": "official/warsh-3.0.zip", "qalun": "mirror/qaloon/QaloonData_v10.json",
-         "bazzi": "mirror/bazzi/BazziData_v07.json", "qunbul": "mirror/qumbul/QumbulData_v07.json",
-         "duri_abuamr": "mirror/doori/DooriData_v09.json", "susi": "mirror/soosi/SoosiData09.json"}
+# v3.0 of six; KFGQPC has none of Qunbul and al-Dūrī (docs/decisions.md, "Six riwāyāt are read against KFGQPC's v3.0")
+FILES = {"hafs": "official/hafs-3.0.zip", "shuba": "official/shubah-3.0.zip", "warsh": "official/warsh-3.0.zip",
+         "qalun": "official/qalun-3.0.zip", "bazzi": "official/bazzi-3.0.zip", "qunbul": "mirror/qumbul/QumbulData_v07.json",
+         "duri_abuamr": "mirror/doori/DooriData_v09.json", "susi": "official/susi-3.0.zip"}
 MARKS = re.compile("[\u064b-\u0652\u0653-\u065f\u0670\u06d6-\u06ed\u08f0-\u08f2]")
 
 

@@ -414,7 +414,7 @@ Field tables: [data.md](data.md). All are keyed by spine word id and hold no tex
 | File | What | Built by | From |
 | --- | --- | --- | --- |
 | `madinah15.json` | 604 pages of rows: `text` (`first`, `last` slot, optional `width`), `surah_header`, `basmalah` | `render.lines build` | DigitalKhatt's `quran_text_madina.ts` and `qurantext.service.ts` widths, pinned at be4e771, parsed as text. Three spine words DigitalKhatt splits are joined back (`TOKEN_RULES`) |
-| `numbering.yaml` | per rāwī: `count`, the KFGQPC `source` it was derived from, `overrides` at khulf places, `known_differences`; the twelve without a print `count: kufi`, `ruling: none` | written by hand, proven by `render.numbering check` | KFGQPC's eight prints, `data/counts.yaml` |
+| `numbering.yaml` | per rāwī: `count`, the KFGQPC `source` it was derived from, `overrides` at khulf places; the twelve without a print `count: kufi`, `ruling: none` | written by hand, proven by `render.numbering check` | KFGQPC's eight prints, `data/counts.yaml` |
 | `signs.json` | per print: ḥizb, sajdah and overline places; per rāwī: which print (`own`) | `render.marks build` | KFGQPC's prints, aligned to the spine by consonantal skeleton |
 | `ruku_indopak13.json` | the rukūʿ ends: spine word, `in_surah`, `ayat`, `in_juz`, scan page and line; `known`, `corrections` | edited by hand; checked by `render.ruku check` | a 13-line Indo-Pak scan (`sources/indopak13/`, private, not in `tools/sources.tsv`) |
 | `pause_indopak13.json` | the Indo-Pak print's pause signs by name: `words`, `ends`, and `differs`, the 37 places where the scan and the text it was taken from have different ones | edited by hand; checked by `render.pause_signs check` | DigitalKhatt's `quran_text_indopak_15.ts`, held to the same scan |

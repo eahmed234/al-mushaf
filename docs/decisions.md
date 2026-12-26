@@ -57,20 +57,25 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
 - **KFGQPC's eight prints are a test**, compared word by word and vowel-aware (`checks.api`, `checks/kfgqpc.py`). A
   difference that is the print's own convention is listed with a cite in `data/kfgqpc_explained.yaml`; an entry is
   added there only for a print convention. The small wāw / yāʾ line of `checks.api` stays 0.
-- **Warsh is read against KFGQPC's v3.0** (the maintainer, 2026-12-26), from KFGQPC's own site; before, v2.1 (2026-12-25) and the
-  text of 2021. No reading of ours moved. v3.0 is a Word file in letters Unicode added for these muṣḥafs, which
-  `mushaf_core/kfgqpc.py` puts back as the older texts write them. Set beside v2.1 so, word by word, nothing that is read differs: what
-  does is the order of marks, five maddahs (آٓ for آٰ), four pause signs, the stroke or ḍammah of three alifs, مَا لِي in two words at
-  27:20 and 36:22, and three spellings, listed in `data/kfgqpc_explained.yaml`: 2:72 typed without a fatḥah and the small alif, and the
-  second nūn of 12:110 and 21:88 written full (wafi 297, 323). 77,252 of 77,422 words agree and the rest are explained. Its text
-  is also where Warsh's signs come from: the 435 ḥizb signs are v2.1's, and it has two sajdahs more than are drawn, at 84:21 and 96:19,
-  **not drawn until they are ruled on**, since KFGQPC's releases differ on them (2021 has none in the Mufaṣṣal, v2.1 these and
-  53:62, v3.0 these; `HELD` in `render/marks.py`).
-- **KFGQPC's newer texts** (compared 2026-12-26, word by word over every sūrah; [sources.md](sources.md), "The KFGQPC files"): with
-  the newest package of each of the seven it has (none for Qunbul) 618,814 of 619,403 words agree, and none of the others shows a
-  reading of ours to be wrong. One is a reading: al-Bazzī's 10:16:8-9, where v3.0 writes his ḥadhf and the text of 2021 his ithbāt, both
-  his (wafi 286). **Warsh is read against his; the other seven stay on the older texts.** Two things they show wait for a ruling (STATUS,
-  "Needs a ruling"): the small sīn of 52:37, and Qālūn's sajdah at 53:62.
+- **Six riwāyāt are read against KFGQPC's v3.0** (the maintainer, 2026-12-26: Warsh, then Ḥafṣ, Shuʿbah, Qālūn, al-Bazzī and al-Sūsī,
+  so that all it has are on one version), from KFGQPC's own site. It has no v3.0 of al-Dūrī and nothing of Qunbul: those two stay on the
+  texts of 2021. No reading of ours moved. v3.0 is a Word file in letters Unicode added for these muṣḥafs, which `mushaf_core/kfgqpc.py`
+  puts back as the older texts write them. 618,810 of the eight's 619,400 words agree; the 590 others are explained in
+  `data/kfgqpc_explained.yaml` (645 before, most of the difference al-Sūsī's أَوَلَمۡ and its like, now one word). What v3.0 changes:
+  - **al-Bazzī's 10:16:8-9:** it writes his ḥadhf, where the text of 2021 had his ithbāt. Both are his (wafi 286), and the ḥadhf is the
+    one the app gives him first.
+  - **al-Sūsī's 36:27:** it merges the rāʾ into the lām, as wafi 64 has it and as we read; the text of 2021 did not.
+  - **al-Sūsī's verses:** his al-Mulk has 31, a verse ending at 67:9:5, a khulf of the Madanī awwal (Shaybah counts it, Abū Jaʿfar does
+    not: faraid 66, bayan 251). It is followed, by the rule of 2026-12-03 ("Āyah numbering per rāwī"); al-Dūrī's text has 30. The slip of
+    2021 at 71:25, a verse ending a word early, is mended.
+  - **Qālūn's ḥizb signs:** 437 for 440, and 121 of them at other words, nearly always the start of a verse near by. They are drawn as v3.0 has them.
+  - **Spelling:** the second nūn of 12:110 and 21:88 written full for Warsh and Qālūn (wafi 297, 323), Warsh's 2:72 typed without a fatḥah
+    and the small alif, مَا لِي in two words at 27:20 and 36:22 in some and one in others.
+  - **Sajdahs held:** Warsh's has 84:21 and 96:19 and Qālūn's 53:62, **not drawn until they are ruled on**, since KFGQPC's releases differ
+    on them (the texts of 2021 have none in the Mufaṣṣal; Warsh's v2.1 has all three, Qālūn's 53:62; `HELD` in `render/marks.py`).
+  - **52:37 for Ḥafṣ:** the small sīn is below the ṣād; it waits for a ruling (STATUS, "Needs a ruling").
+  - The text of 2021 of Ḥafṣ (`hafsData_v18.json`) is still used for what v3.0 does not have: the pages and lines, the names of the
+    sūrahs, the juzʾ and the plain text for the search.
 - **Each book names ruwāt its own way**: read its terms page before reading it (wafi 23, idah 40-43, budur 11,
   faraid 25-27).
 - **Verse counts:** al-Qāḍī's نفائس البيان (`faraid`) is the main source, al-Dānī's al-Bayān (`bayan`) the second
@@ -146,9 +151,9 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
   everyone else by the Kūfī (the `count` statement, `data/statements/`).
 - **Āyah numbering per rāwī** (ruled 2026-12-03): the eight riwāyāt KFGQPC prints follow its numbering: Ḥafṣ and
   Shuʿbah Kūfī, Warsh and Qālūn Madanī akhīr, al-Bazzī and Qunbul Makkī, al-Dūrī and al-Sūsī Madanī awwal. At the
-  five khulf places the page follows the print (ruled 2026-12-03): Makkī an end after 73:15:11 and 78:40:4, none
-  after 91:14:2; Madanī awwal an end after 3:92:7, none after 3:97:5. KFGQPC's al-Sūsī end at 71:25:4 is not
-  followed (`known_differences`). `render/numbering.py`, `data/layout/numbering.yaml`.
+  khulf places the page follows the print (ruled 2026-12-03): Makkī an end after 73:15:11 and 78:40:4, none
+  after 91:14:2; Madanī awwal an end after 3:92:7, none after 3:97:5, and for al-Sūsī alone an end after 67:9:5 (his v3.0,
+  2026-12-26). `render/numbering.py`, `data/layout/numbering.yaml`.
 - **No joining rule crosses two sūrahs** (2026-12-02): idghām kabīr, naql and two hamzahs across words stop at a
   sūrah's end (wafi 45, 47); a ṣilah before it stays. `Ctx::sura_end` in the engine. A reader can choose otherwise
   ("Between two sūrahs, as an option").

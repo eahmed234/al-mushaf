@@ -96,7 +96,8 @@ class TestRasAy(unittest.TestCase):
 
 
 ODD = {"bazzi": {73: ["73:15:11"], 78: ["78:40:4"], 91: ["91:14:2"]}, "qunbul": {73: ["73:15:11"], 78: ["78:40:4"], 91: ["91:14:2"]},
-       "duri_abuamr": {3: ["3:92:7", "3:97:5"]}, "susi": {3: ["3:92:7", "3:97:5"]}}   # pinned; each is a khulf place
+       "duri_abuamr": {3: ["3:92:7", "3:97:5"]}, "susi": {3: ["3:92:7", "3:97:5"], 67: ["67:9:5"]}}   # pinned; each is a khulf place
+# (67:9:5 came with KFGQPC's v3.0 of al-Sūsī: faraid 66, bayan 251)
 
 
 class TestKfgqpc(unittest.TestCase):

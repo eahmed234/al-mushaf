@@ -1,6 +1,7 @@
 """Each rāwī's āyah ends and numbers (render/numbering.py, data/layout/numbering.yaml), against KFGQPC's own prints. The
 ends the pages draw are held in engine/tests/page.rs."""
 import unittest
+from unittest import mock
 
 from mushaf_core import counts as C
 from mushaf_core.spine import words
@@ -26,13 +27,17 @@ class Numbering(unittest.TestCase):
             self.assertEqual(N.ends(r), N.ends("hafs"))
 
     def test_numbers_equal_the_prints(self):
-        """Every verse end and number of the eight equals KFGQPC's, but al-Sūsī's 71:25 (known_differences)."""
+        """Every verse end and number of the eight equals KFGQPC's."""
         for r in self.PRINTED:
             with self.subTest(r):
                 k = N.kfgqpc_ends(r)
                 self.assertEqual((k["uncertain"], k["tiling"]), ([], []))
                 self.assertEqual(N.proof(r), {"missing": [], "extra": [], "renumbered": []})
-        self.assertEqual([d["slot"] for d in N.entry("susi")["known_differences"]], ["71:25:4"])
+
+    def test_planted_verse_end(self):
+        """A verse end the data has and the print has not, and the numbers after it, are named."""
+        with mock.patch.object(N, "numbers", lambda r, real=N.numbers("hafs"): {**real, "1:7:3": 7, "1:7:9": 8}):
+            self.assertEqual(N.proof("hafs"), {"missing": [], "extra": ["1:7:3"], "renumbered": ["1:7:9"]})
 
     def test_last_verse_of_every_surah(self):
         for r in self.PRINTED:
@@ -43,7 +48,7 @@ class Numbering(unittest.TestCase):
 
     def test_khulf_overrides_follow_the_print(self):
         for r, slot, end in (("bazzi", "73:15:11", True), ("qunbul", "78:40:4", True), ("bazzi", "91:14:2", False),
-                             ("duri_abuamr", "3:92:7", True), ("susi", "3:97:5", False)):
+                             ("duri_abuamr", "3:92:7", True), ("susi", "3:97:5", False), ("susi", "67:9:5", True)):
             with self.subTest(r=r, slot=slot):
                 self.assertNotEqual(slot in C.ends(N.count(r)), end)        # the table's default is the other side
                 self.assertEqual(slot in N.ends(r), end)

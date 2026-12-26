@@ -9,6 +9,10 @@ from mushaf_core.ruwat import RUWAT
 from . import needs
 
 
+# ما لي, one word of the spine (KFGQPC's v2.0, which it is built from, and its text of 2021), is two in its v3.0
+APART = ("27:20:4", "36:22:1")
+
+
 def against_print(slots) -> list[str]:
     """Where `slots` (the spine slots of a projection) and KFGQPC's own Ḥafṣ print differ: per sūrah the number of words, then
     the letters of each word (checks.spine.letters: marks dropped, hamzah seats folded)."""
@@ -20,7 +24,9 @@ def against_print(slots) -> list[str]:
     kw = cs.kwords("hafs")
     out = []
     for s in range(1, 115):
-        mine, theirs = by.get(s, []), kw[s]
+        mine, theirs = by.get(s, []), list(kw[s])
+        for i in (mine.index(k) for k in APART if k in mine):
+            theirs[i:i + 2] = ["".join(theirs[i:i + 2])]
         if len(mine) != len(theirs):
             out.append(f"{s}: {len(mine)} slots, KFGQPC prints {len(theirs)} words")
             continue
