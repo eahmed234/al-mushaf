@@ -1,5 +1,5 @@
-/** The IndoPak script (src/indopak.ts) and the 13-line pages. Over the corpus: every page of every rāwī in the IndoPak script, and
- *  the 13-line pages in both (test/corpus.ts, units `indopak`, `lines13`, `lines13_indopak`). Ḥafṣ's words are held to the text
+/** The IndoPak script (src/indopak.ts) and the 13-line and 16-line pages. Over the corpus: every page of every rāwī in the IndoPak
+ *  script, and the pages of those two in both (test/corpus.ts, units `indopak`, `lines13`, `lines16` and each `_indopak`). Ḥafṣ's words are held to the text
  *  of an Indo-Pak muṣḥaf (scripts/indopak_text.ts). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -75,14 +75,14 @@ test("every page of every rāwī in the IndoPak script is laid out as in the oth
   t.diagnostic(`${total(r, (c) => c.views.ranges)} mark ranges, ${total(r, (c) => c.views.shifted)} pages with a line moved`);
 });
 
-for (const [id, script] of [["lines13", "Madinah"], ["lines13_indopak", "IndoPak"]])
-  test(`the 13-line pages in the ${script} script: the same checks`, async (t) => {
+for (const [id, n, script] of [["lines13", 13, "Madinah"], ["lines13_indopak", 13, "IndoPak"], ["lines16", 16, "Madinah"], ["lines16_indopak", 16, "IndoPak"]] as const)
+  test(`the ${n}-line pages in the ${script} script: the same checks`, async (t) => {
     const r = await usable(id);
     assert.deepEqual(r.failures.slice(0, 3), [], `${r.failures.length} of ${r.items} fail`);
     t.diagnostic(`${r.items} pages, ${total(r, (c) => c.views.shifted)} with a line moved`);
   });
 
-for (const id of ["indopak", "lines13", "lines13_indopak"])
+for (const id of ["indopak", "lines13", "lines13_indopak", "lines16", "lines16_indopak"])
   test(`every page (${id}): each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver(id)} signs`));
 
 test("the script's checks see a letter changed, a sign of the engine's, signs that never stand together, a sign on another", () => {

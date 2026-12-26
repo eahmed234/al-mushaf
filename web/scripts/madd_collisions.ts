@@ -8,7 +8,7 @@
  * ṭūl sign is), the sign on a līn letter in either length ("lin": it stands over the letter's sukūn), and the squares under the
  * lām and the rāʾ ("squares"; "missing": a letter that should have one and has none, or a square too many).
  *
- *   node scripts/madd_collisions.ts [--rawi warsh|all] [--signs tul|tawassut|lin|squares] [--layout madinah15|indopak13] [--script madinah|indopak]
+ *   node scripts/madd_collisions.ts [--rawi warsh|all] [--signs tul|tawassut|lin|squares] [--layout madinah15|indopak13|indopak16] [--script madinah|indopak]
  *                                   [--pauses madinah|indopak] [--stops joined|ends|firm|signs] [--sample N] [--jobs J] [--worst K]
  *     --sample N   every Nth page only (N = 1: all)           --jobs J   worker threads (default: at most 7)
  *   → one line: pages, signs, within 40, touching, closest, and the K closest signs (page, slot, units) with --worst.
@@ -60,7 +60,7 @@ export type Signs = "tul" | "tawassut" | "lin" | "squares";
 /** Every rāwī the packs have: the twenty. */
 export const allRuwat = (): string[] => readdirSync(packRoot(), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
 /** The page layouts: their first and last page and their rows. */
-export const PAGES = { madinah15: { first: 1, last: 604, rows: 15 }, indopak13: { first: 2, last: 848, rows: 13 } } as const;
+export const PAGES = { madinah15: { first: 1, last: 604, rows: 15 }, indopak13: { first: 2, last: 848, rows: 13 }, indopak16: { first: 2, last: 549, rows: 16 } } as const;
 /** Every `step`th page of a layout, from its first or the `from`th after it. */
 export const pagesOf = (layout: keyof typeof PAGES, step = 1, from = 0): number[] =>
   Array.from({ length: PAGES[layout].last - PAGES[layout].first + 1 }, (_, i) => PAGES[layout].first + i).filter((_, i) => i % step === from % step);

@@ -28,7 +28,8 @@
  * - `surah_header` lines: a drawn frame (the font has no header glyphs and DigitalKhatt's data no frame: its viewer
  *   draws the header with CSS): a double rule, a light ground, a cartouche, a star at each side, the sūrah's name
  *   (the view's `name`, KFGQPC's `sora_name_ar`) shaped in the page's font and centred (`style.header`);
- *   `basmalah` lines are their words, centred.
+ *   `basmalah` lines are their words, centred. A header with the basmalah in it (`text`) has that in the cartouche, and the
+ *   name in one of its own at the right, as the 16-line print does.
  * - `empty` items draw nothing and take no space.
  * - Marks: a glyph whose cluster lies in a mark's `cp` range takes the rule's colour, for rules with
  *   `differs: true` only. The word's `bars` (rules that differ but placed no letter) are bars under it. No text is
@@ -214,7 +215,8 @@ export const drawnText = (it: WordItem): string | null | undefined => {
 
 export type ViewLine =
   | { n: number; type: "text"; width?: number; items: Item[] }
-  | { n: number; type: "surah_header"; surah: number; name?: string }
+  /** `text`: the basmalah, where the print has it in the header and not on a line of its own (the 16-line print). */
+  | { n: number; type: "surah_header"; surah: number; name?: string; text?: string }
   | { n: number; type: "basmalah"; surah: number; text: string; width?: number };
 export interface FontBlock {
   file: string;
@@ -2391,8 +2393,9 @@ export function hitTest(dl: Pick<DrawList, "words">, x: number, y: number, slack
 }
 
 /** A sūrah header, drawn across the line box: a double rule on a tinted ground, the name (shaped in the page's font) in a
- *  cartouche with pointed ends in the middle, an eight-pointed star in each side panel. Plain geometry of our own, no
- *  ornament from any source: the font has none. */
+ *  cartouche with pointed ends in the middle, an eight-pointed star in each side panel. With the basmalah in it (`text`), that
+ *  stands in the middle, and each side panel has a small cartouche: the name in the right one, the star in the left. Plain
+ *  geometry of our own, no ornament from any source: the font has none. */
 function header(shaper: Shaper, line: Extract<ViewLine, { type: "surah_header" }>, li: number, y: number, s: number,
   G: Geometry, style: Style, glyphs: DrawGlyph[], decorations: Decoration[]): DrawLine {
   const H = style.header;
@@ -2402,21 +2405,28 @@ function header(shaper: Shaper, line: Extract<ViewLine, { type: "surah_header" }
   decorations.push({ kind: "rect", x: x0, y: top, w, h, colour: H.ground, under: true });
   decorations.push({ kind: "frame", x: x0, y: top, w, h, colour: H.rule, width: H.outer });
   decorations.push({ kind: "frame", x: x0 + g, y: top + g, w: w - 2 * g, h: h - 2 * g, colour: H.rule, width: H.inner });
-  // the cartouche: straight sides, each end drawn in to a point by two curves (concave, then convex: an ogee)
-  const cx = x0 + w / 2, half = w * H.cartouche / 2, b = h / 2 - 2 * g, tip = b * 1.5;
-  const end: [number, number][] = Array.from({ length: 13 }, (_, k) => {
-    const t = k / 12;
-    return [half - tip + tip * t, b * (1 + Math.cos(Math.PI * t)) / 2 * (1 - 0.18 * Math.sin(2 * Math.PI * t))];
-  });
-  const side = (sx: 1 | -1, sy: 1 | -1) => end.map(([dx, dy]): [number, number] => [cx + sx * dx, cy + sy * dy]);
-  decorations.push({
-    kind: "poly", points: [...side(1, -1), ...side(1, 1).reverse().slice(1), ...side(-1, 1), ...side(-1, -1).reverse().slice(1)],
-    fill: H.panel, stroke: H.rule, width: H.inner, under: true,
-  });
-  // the stars, each in the middle of what is left beside the cartouche
-  const r = b * 0.62;
-  for (const sx of [-1, 1]) {
-    const mx = cx + sx * (half + w / 2 - g) / 2;
+  // a cartouche: straight sides, each end drawn in to a point by two curves (concave, then convex: an ogee)
+  const shared = line.text !== undefined;
+  const cx = x0 + w / 2, half = w * (shared ? H.shared.cartouche : H.cartouche) / 2, b = h / 2 - 2 * g;
+  const cartouche = (cx: number, half: number, b: number, tip: number) => {
+    const end: [number, number][] = Array.from({ length: 13 }, (_, k) => {
+      const t = k / 12;
+      return [half - tip + tip * t, b * (1 + Math.cos(Math.PI * t)) / 2 * (1 - 0.18 * Math.sin(2 * Math.PI * t))];
+    });
+    const side = (sx: 1 | -1, sy: 1 | -1) => end.map(([dx, dy]): [number, number] => [cx + sx * dx, cy + sy * dy]);
+    decorations.push({
+      kind: "poly", points: [...side(1, -1), ...side(1, 1).reverse().slice(1), ...side(-1, 1), ...side(-1, -1).reverse().slice(1)],
+      fill: H.panel, stroke: H.rule, width: H.inner, under: true,
+    });
+  };
+  cartouche(cx, half, b, b * 1.5);
+  // the middle of what is left beside it
+  const beside = (half + w / 2 - g) / 2;
+  if (shared) for (const sx of [-1, 1]) cartouche(cx + sx * beside, w * H.shared.side / 2, b * 0.86, b * 0.86);
+  // the stars
+  const r = b * (shared ? 0.5 : 0.62);
+  for (const sx of shared ? [-1] : [-1, 1]) {
+    const mx = cx + sx * beside;
     decorations.push({
       kind: "poly", points: Array.from({ length: 16 }, (_, k): [number, number] => {
         const q = k % 2 ? r * 0.7654 : r, t = k * Math.PI / 8;   // (0.7654: two squares, one turned by 45°)
@@ -2424,17 +2434,18 @@ function header(shaper: Shaper, line: Extract<ViewLine, { type: "surah_header" }
       }), fill: H.panel, stroke: H.rule, width: H.inner,
     });
   }
-  let nat = 0;
-  if (line.name) {
-    const { pieces: pcs, advance } = pieces(shaper, line.name);
-    nat = advance;
-    const k = H.nameScale * s;
-    // the name in the middle of the cartouche by its ink, not by the line's baseline
+  // words in the middle of a cartouche by their ink, not by the line's baseline; their width, font units
+  const set = (text: string, cx: number, k: number): number => {
+    const { pieces: pcs, advance } = pieces(shaper, text);
     let lo = Infinity, hi = -Infinity;
     for (const p of pcs) { const [a, y0, c, y1] = shaper.inkBounds(p.g); if (a !== c) { lo = Math.min(lo, p.y + y0 * p.scale); hi = Math.max(hi, p.y + y1 * p.scale); } }
     const left = cx - advance * k / 2, by = lo < hi ? cy + (lo + hi) / 2 * k : y;
     for (const p of pcs) glyphs.push({ g: p.g, x: left + p.x * k, y: by - p.y * k, scale: k * p.scale, colour: style.ink, slot: null });
-  }
+    return advance;
+  };
+  let nat = 0;
+  if (line.name) nat = set(line.name, shared ? cx + beside : cx, (shared ? H.shared.nameScale : H.nameScale) * s);
+  if (line.text !== undefined) nat = set(line.text, cx, H.shared.textScale * s);
   return { n: line.n, type: line.type, y, x0, x1: x0 + w, naturalWidth: nat, target: 0, width: nat, xScale: 1, gaps: [], glyphs: [0, 0] };
 }
 

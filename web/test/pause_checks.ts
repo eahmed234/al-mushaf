@@ -1,5 +1,5 @@
 /**
- * The Indo-Pak pause signs on a page (src/pausesigns.ts; test/corpus_units.ts, units `pauses` and `pauses13_indopak`): each
+ * The Indo-Pak pause signs on a page (src/pausesigns.ts; test/corpus_units.ts, units `pauses` and `pauses13_indopak`, `pauses16_indopak`): each
  * sign of the table (data/layout/pause_indopak13.json) that belongs to a word of the page is drawn, once, in its place, and no
  * other; none lies on a letter; and a line with one at its end is still filled.
  */

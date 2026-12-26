@@ -9,7 +9,7 @@
  *                       (site.json, the index.json files, ayat/, page/: network first). At most `DATA_MAX` content files,
  *                       the oldest dropped. Also the IndoPak script's font (`USED_FONT`), one version of it.
  *
- * The second page layout's files are the same ones under /indopak13/ (scripts/site_files.ts `LAYOUTS`): they and its font
+ * The other page layouts' files are the same ones under /indopak13/ and /indopak16/ (scripts/site_files.ts `LAYOUTS`): they and its font
  * are cached when they are used, none of them is in the shell.
  *
  * The page and the index it reads must match, with a deploy possible between any two visits:
@@ -41,9 +41,9 @@ export const NET_TIMEOUT_MS = 3000;
 export type Kind = "page" | "fixed" | "fresh" | "pass";
 
 // (no imports here, so the layout's prefix is written out: web/test/sw.test.ts holds it to site_files.ts `LAYOUTS`)
-const CONTENT = /^(?:(?:\/indopak13)?\/(?:pack|stop|madd)|\/shawahid|\/search)\/v\d+\/.+\.([0-9a-f]{16})\.json$/;
-const INDEX = /^(?:\/indopak13)?\/(?:pack|stop|madd)\/v\d+\/index\.json$/;
-const FRESH = /^(?:(?:\/indopak13)?\/(?:site\.json|ayat\/[^/]+\.json|page\/.+\.json)|\/(?:manifest\.webmanifest|apple-touch-icon\.png|icons\/[^/]+))$/;
+const CONTENT = /^(?:(?:\/indopak1[36])?\/(?:pack|stop|madd)|\/shawahid|\/search)\/v\d+\/.+\.([0-9a-f]{16})\.json$/;
+const INDEX = /^(?:\/indopak1[36])?\/(?:pack|stop|madd)\/v\d+\/index\.json$/;
+const FRESH = /^(?:(?:\/indopak1[36])?\/(?:site\.json|ayat\/[^/]+\.json|page\/.+\.json)|\/(?:manifest\.webmanifest|apple-touch-icon\.png|icons\/[^/]+))$/;
 /** The IndoPak script's font: not of the shell, so it is kept in the data cache, which a new build's worker leaves. */
 const USED_FONT = "/indopak.otf";
 

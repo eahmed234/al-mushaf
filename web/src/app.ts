@@ -1,5 +1,5 @@
 /** The app's entry (the Capacitor shell bundles this build; docs/render.md "The app entry"): the same reader as the
- *  web demo (demo.ts). The build carries the packs of every rāwī in both page layouts (its own `pack/v5/`, the seed); a pack
+ *  web demo (demo.ts). The build carries the packs of every rāwī in every page layout (its own `pack/v5/`, the seed); a pack
  *  store on the device for each layout holds what a sync from the site found newer (store.ts, docs/packs.md). Reading never waits on the sync. */
 import { PACK_SCHEMA, packIndexPath, type PackIndex } from "./pack.ts";
 import { usePackSource } from "./source.ts";

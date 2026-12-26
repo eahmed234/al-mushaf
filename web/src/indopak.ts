@@ -514,7 +514,7 @@ export function indopakView<V extends PageView>(view: V, page: Beside = {}): V {
     }));
   });
   return { ...view, font: fontBlock(INDOPAK), lines: view.lines.map((l): ViewLine => l.type === "text" ? { ...l, items: l.items.map((it) => (it.t === "word" ? done.get(it) ?? it : it)) }
-    : l.type === "basmalah" ? { ...l, text: respellPhrase(l.text) } : l) };
+    : l.text !== undefined ? { ...l, text: respellPhrase(l.text) } : l) };
 }
 
 /** Words written with spaces between them and read joined (the basmalah). */

@@ -1,5 +1,5 @@
 //! The madd data of a build held to its packs by `mushaf madd check`, on packs of made-up words: every layout and every rāwī is
-//! asked of, and a fault in either layout fails the command. What a bundle holds, and each fault the check knows, is held on
+//! asked of, and a fault in any layout fails the command. What a bundle holds, and each fault the check knows, is held on
 //! real pages by tests/test_madd_data.py. Needs no built source.
 use mushaf_engine::layout::LAYOUTS;
 use mushaf_engine::madd_data::MaddData;
@@ -54,7 +54,7 @@ fn every_layout_and_every_rawi_is_asked_of() {
     assert_eq!(check(&out, &["--layout", LAYOUTS[1]]), (0, line(LAYOUTS[1], 20)));
     assert_eq!(check(&out, &["warsh"]), (0, LAYOUTS.map(|l| line(l, 1)).concat()));
     assert_eq!(check(&out, &["--layout", "madinah16"]).0, 2);
-    // a fault of either layout: the command fails, and says both
+    // a fault of any layout: the command fails, and says each
     for l in LAYOUTS {
         let f = dir(&out, l).join("madd_data").join(l).join("idris/p001-008.json");
         let right = std::fs::read_to_string(&f).unwrap();

@@ -15,7 +15,7 @@ from mushaf_core.paths import ROOT
 WORKFLOW = ROOT / ".github/workflows/ci.yml"
 CHECKS = {"tests", "site", "web"}
 # the proofs `site` keeps, one a page layout
-PROOFS = {"build/pack/proof.json", "build/indopak13/pack/proof.json"}
+PROOFS = {"build/pack/proof.json", "build/indopak13/pack/proof.json", "build/indopak16/pack/proof.json"}
 # the commands of each job that checks, each a line of its own: nothing narrows it and nothing hides that it failed
 RUNS = {
     "tests": ("cargo test --release --manifest-path engine/Cargo.toml", "./mushaf check", "./mushaf record check",

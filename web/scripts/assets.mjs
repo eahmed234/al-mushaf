@@ -1,7 +1,7 @@
-// Publish into web/public/ (gitignored) what the site reads, from the repo's build/ and sources/. The site has two page
+// Publish into web/public/ (gitignored) what the site reads, from the repo's build/ and sources/. The site has three page
 // layouts (scripts/site_files.ts `LAYOUTS`): the Madinah print's (madinah15, read from build/) at the root, and the
-// 13-line IndoPak print's (indopak13, read from build/indopak13/) with the same files under /indopak13/: pack/, stop/,
-// madd/, page/, ayat/ and site.json. Both are published by the same code (`publishLayout`). At the root, once:
+// 13-line and 16-line IndoPak prints' (indopak13, indopak16, read from build/{id}/) with the same files under /{id}/: pack/,
+// stop/, madd/, page/, ayat/ and site.json. All are published by the same code (`publishLayout`). At the root, once:
 //   hb-madina.otf                          the font
 //   hb-madina.otf.LICENSE.txt              its licence: the font's own name-table notice and the OFL 1.1 text the font
 //                                          project ships (src/fontlicence.ts; fails if the font does not name the OFL)

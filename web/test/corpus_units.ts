@@ -23,7 +23,7 @@ import { checkDump, checkLabels, checkShaped, checkView, memoFit, type ViewCtx }
 import { checkScript, scriptCtx, type ScriptCtx } from "./indopak_checks.ts";
 import { checkPauses, withTable } from "./pause_checks.ts";
 import { messageOf, SectionsFailed } from "./sections.ts";
-import { allRuwat, measureKinds, mergeKinds, pagesOf, unitsOf, type ByKind, type Signs, type What } from "../scripts/madd_collisions.ts";
+import { allRuwat, measureKinds, mergeKinds, PAGES, pagesOf, unitsOf, type ByKind, type Signs, type What } from "../scripts/madd_collisions.ts";
 import { builtFiles, builtMadd } from "./madd_built.ts";
 import { allPacks, brokenCatalogue, cat, checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, mismatchesIn, modelCatalogue, MODEL, OPT, partialMismatches, randomChoices, readVectors, ruwatWithConstraints, skipUnset, unboundOf, vectorData, type Vec } from "./pack_checks.ts";
 import type { Catalogue } from "../src/options.ts";
@@ -149,19 +149,16 @@ const views: Unit = {
   },
 };
 
-// --- the other script and the other layout: indopak.test.ts ----------------------------------------------------------------
+// --- the other script and the other layouts: indopak.test.ts ----------------------------------------------------------------
 // The assertions of `views` on each other pair of a page layout and a script. The IndoPak words of all the twenty are checked
-// in the first layout, with the script's own checks (indopak_checks.ts). The second has the same words, so what is new in it
-// is its lines, and most of them are the same in every rāwī: every page of Ḥafṣ and, of the other nineteen, each page in a fifth
+// in the first layout, with the script's own checks (indopak_checks.ts). The others have the same words, so what is new in them
+// is their lines, and most of those are the same in every rāwī: every page of Ḥafṣ and, of the other nineteen, each page in a fifth
 // of them, a different fifth from page to page. The Indo-Pak pause signs (pause_checks.ts) are one table for the twenty:
 // checked on the same share of the pages, in the pair with the least room for them and in the print's own.
 
-const LAYOUT13 = join(REPO, "build/indopak13/page/indopak13");
 let scripts: ScriptCtx | undefined;
-/** The rows of a page of the layout, from its data file. */
-const rowsOf = (layout: string): number => layout === "madinah15" ? 15 : 13;
-function pairUnit(id: string, layout: "madinah15" | "indopak13", indopak: boolean, cost: number, pauses = false): Unit {
-  const dir = () => (layout === "madinah15" ? viewsDir() : LAYOUT13);
+function pairUnit(id: string, layout: keyof typeof PAGES, indopak: boolean, cost: number, pauses = false): Unit {
+  const dir = () => (layout === "madinah15" ? viewsDir() : join(REPO, `build/${layout}/page/${layout}`));
   let c: ViewCtx, last: { page: string; fit: FitLine } | undefined;
   return {
     id,
@@ -180,7 +177,7 @@ function pairUnit(id: string, layout: "madinah15" | "indopak13", indopak: boolea
       if (c) return;
       const shaper = indopak ? (scripts ??= await scriptCtx()).shaper : (await initCtx(), ctx().shaper);
       shaper.placed ??= new Map();
-      c = { shaper, geom: { ...readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH), rows: rowsOf(layout) }, fontSha: shaper.config.sha256! };
+      c = { shaper, geom: { ...readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH), rows: PAGES[layout].rows }, fontSha: shaper.config.sha256! };
     },
     prepare(item) {
       const bytes = readFileSync(join(dir(), `${item}.json`));
@@ -321,7 +318,7 @@ const reading: Unit = {
 
 /** The līn words read with ṭūl: allowed only with the badal's ṭūl (dabba 201-202), its own option at 10:51:7 too. */
 const LIN_TUL = { badal: "tul", "badal@10:51:7": "tul", lin_hamz: "tul" };
-const INDOPAK13 = { layout: "indopak13", script: "indopak", pauses: "indopak" } as const;
+const INDOPAK13 = { layout: "indopak13", script: "indopak", pauses: "indopak" } as const, INDOPAK16 = { ...INDOPAK13, layout: "indopak16" } as const;
 /** The nineteen beside Warsh: a sweep over them gives each its own nineteenth of the pages, so every page is drawn once. */
 export const others = (): string[] => allRuwat().filter((r) => r !== "warsh");
 /** What is measured over all the pages of a layout: whose, which signs, with which choice and settings. */
@@ -333,6 +330,7 @@ export const SWEEPS = {
   khallad: { ruwat: "khallad", kinds: ["tul"], what: {} },
   others: { ruwat: "others", kinds: ["tul", "tawassut"], what: {} },
   others13_indopak: { ruwat: "others", kinds: ["tul", "tawassut"], what: INDOPAK13 },
+  others16_indopak: { ruwat: "others", kinds: ["tul", "tawassut"], what: INDOPAK16 },
 } satisfies Record<string, Sweep>;
 const madd: Unit = {
   id: "madd",
@@ -361,8 +359,9 @@ export const sweepOf = (contrib: Record<string, ByKind>, name: keyof typeof SWEE
   mergeKinds(Object.entries(contrib).flatMap(([id, c]) => (id.startsWith(`${name}|`) ? [c] : [])), SWEEPS[name].kinds);
 
 const indopak = pairUnit("indopak", "madinah15", true, 185), lines13 = pairUnit("lines13", "indopak13", false, 55), lines13_indopak = pairUnit("lines13_indopak", "indopak13", true, 50);
-const pauses = pairUnit("pauses", "madinah15", false, 95, true), pauses13_indopak = pairUnit("pauses13_indopak", "indopak13", true, 90, true);
-export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, pauses, pauses13_indopak, madd, shapes, global, reading };
+const lines16 = pairUnit("lines16", "indopak16", false, 40), lines16_indopak = pairUnit("lines16_indopak", "indopak16", true, 35);
+const pauses = pairUnit("pauses", "madinah15", false, 95, true), pauses13_indopak = pairUnit("pauses13_indopak", "indopak13", true, 90, true), pauses16_indopak = pairUnit("pauses16_indopak", "indopak16", true, 65, true);
+export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, lines16, lines16_indopak, pauses, pauses13_indopak, pauses16_indopak, madd, shapes, global, reading };
 
 // --- one job: what a worker (or the main thread, inline) does ---------------------------------------------------------------
 

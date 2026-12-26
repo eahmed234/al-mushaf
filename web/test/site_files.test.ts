@@ -65,12 +65,13 @@ test("the juzʾ per page: from the layout's first page to its last, 1 to 30, non
 
 test("the app is built of a site.json for each layout, which names it, lists them all and has no page view", () => {
   const layouts = LAYOUTS.map((id) => ({ id, base: baseOf(id), first: 1, last: 2, rows: 3 }));
-  const [a, b] = LAYOUTS, whole = () => Object.fromEntries(LAYOUTS.map((id) => [id, { layout: id as string, layouts, views: { ruwat: {} } }]));
+  const [a, b, c] = LAYOUTS, whole = () => Object.fromEntries(LAYOUTS.map((id) => [id, { layout: id as string, layouts, views: { ruwat: {} } }]));
   assert.deepEqual(appSiteProblems(whole()), []);
   const wrong = (change: (s: Record<string, any>) => void) => { const s: Record<string, any> = whole(); change(s); return appSiteProblems(s).join("; "); };
   assert.match(wrong((s) => { s[b] = null; }), /indopak13\/site\.json is missing/);
   assert.match(wrong((s) => { s[b].layout = a; }), /is of the layout madinah15, not indopak13/);
   assert.match(wrong((s) => { s[a].layouts = [layouts[0]]; }), /\.\/site\.json lists madinah15@, not/);   // the app as it was, with no 13 lines
+  assert.match(wrong((s) => { s[c] = null; }), /indopak16\/site\.json is missing/);
   assert.match(wrong((s) => { delete s[a].layouts; }), /lists no layout/);
   assert.match(wrong((s) => { s[b].views.ruwat = { warsh: [3] }; }), /page views without a pack for warsh/);
 });
@@ -96,12 +97,11 @@ test("published (npm run assets): the index carries its build, and the site has 
   assert.ok(readFileSync(pub("_headers"), "utf8").includes(assetHeaders()));
 });
 
-test("published (npm run assets): a site.json a layout, each listing both and naming the one set of shawāhid", { skip: built }, () => {
+test("published (npm run assets): a site.json a layout, each listing all and naming the one set of shawāhid", { skip: built }, () => {
   const sites = LAYOUTS.map((id) => JSON.parse(readFileSync(pub(`${baseOf(id).slice(1)}/site.json`), "utf8")));
   assert.deepEqual(sites.map((s) => s.layout), [...LAYOUTS]);
-  assert.deepEqual(sites[0].layouts, sites[1].layouts);
-  assert.deepEqual(sites[0].layouts, [{ id: "madinah15", base: "", first: 1, last: 604, rows: 15 }, { id: "indopak13", base: "/indopak13", first: 2, last: 848, rows: 13 }]);
-  assert.equal(sites[0].shawahid, sites[1].shawahid);
+  for (const s of sites) assert.deepEqual([s.layouts, s.shawahid], [sites[0].layouts, sites[0].shawahid], s.layout);
+  assert.deepEqual(sites[0].layouts, [{ id: "madinah15", base: "", first: 1, last: 604, rows: 15 }, { id: "indopak13", base: "/indopak13", first: 2, last: 848, rows: 13 }, { id: "indopak16", base: "/indopak16", first: 2, last: 549, rows: 16 }]);
   assert.ok(existsSync(pub(sites[0].shawahid)));
   for (const [i, s] of sites.entries()) {
     const { first, last, base } = sites[0].layouts[i];

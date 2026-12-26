@@ -796,6 +796,13 @@ Places:
   IndoPak text: 75,566 of the 75,636 words with the same letters are the same, and the other 70 are each named with a reason
   (`web/test/indopak.test.ts`). Drawing only: the text, the record and the first layout's readings are unchanged. How it is
   done: [render.md](render.md), "The IndoPak script".
+- **The 16-line pages** (asked for by the maintainer, 2026-12-26; how it was built waits for the maintainer's eye): a third page layout,
+  for all twenty ruwāt in either script. The print is Darussalam's 16-line muṣḥaf, pages 2 to 549, whose pages are the Taj
+  Company's (`data/layout/indopak16.json`). QUL has the lines of Taj's; where they differ from the images of Darussalam's (about 100
+  breaks inside a sūrah, 15 of them on page 334) **the images are followed**. In 80 sūrahs the print has the basmalah in the header, on one
+  row, and so has the page: the name at the right, the basmalah in the middle; the print's own counts of āyāt and rukūʿāt there are
+  left out, since the āyāt are Ḥafṣ's. The rukūʿ marks and the Indo-Pak pause signs stay those of the 13-line print; every rukūʿ
+  of it past the ornate pages 2 and 3 ends on a row where this print has a tab in the margin, but its pause signs were not compared.
 - **Both sets of pause signs** (the maintainer, 2026-12-23): the app's own, the Madinah print's, and those of the 13-line
   Indo-Pak print, the reader's choice. How it was built, which waits for the maintainer's eye: the choice is apart from the page
   and the script, and the Madinah set is the default. The second set is that print's as it stands on the scan, at the same words
@@ -884,8 +891,8 @@ Places:
   pack schema stays published").
 - **The app ships with the packs of all twenty ruwāt inside, and syncs for updates** (decided 2026-12-07): the packs
   as built when the app was are the starting copy, so every rāwī reads offline from the first launch; the same sync
-  against the site's index then replaces whatever has changed since. Both page layouts are inside (the maintainer asked for
-  the 13 lines in the app, 2026-12-24), each with its own index and its own sync.
+  against the site's index then replaces whatever has changed since. Every page layout is inside (the maintainer asked for
+  the 13 lines in the app, 2026-12-24; the 16 lines follow the same rule), each with its own index and its own sync.
 - **An old pack schema stays published, frozen** (decided 2026-12-07, if feasible): when the schema becomes 6, the last `pack/v5/` build is kept as it is and stays served, so
   apps built for 5 keep working; they get no further corrections and are told to update. Feasible, but not built:
   `build/` is not kept and a deploy publishes only `web/public/`, so the last build of a schema needs a home (an

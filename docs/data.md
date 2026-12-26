@@ -26,6 +26,8 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`kfgqpc_explained.yaml`](#kfgqpc_explainedyaml) | KFGQPC differences that are not errors | by hand | `checks/api.py`, `checks/usul_debt.py` |
 | [`layout/madinah15.json`](#layoutmadinah15json) | line breaks of the 15-line Madinah muṣḥaf, as slot ranges | `python3 -m render.lines build` | `engine/src/layout.rs`, `render/lines.py` |
 | [`layout/indopak13.json`](#layoutindopak13json) | line breaks of a 13-line Indo-Pak muṣḥaf, as slot ranges | by hand | `engine/src/layout.rs`, `render/lines13.py` |
+| [`layout/indopak16.json`](#layoutindopak16json) | line breaks of Darussalam's 16-line Indo-Pak muṣḥaf, as slot ranges | by hand | `engine/src/layout.rs`, `render/lines16.py` |
+| [`layout/margin_indopak16.json`](#layoutindopak16json) | the rows of that print with a tab in the margin | measured off its images | `render/lines16.py` |
 | [`layout/numbering.yaml`](#layoutnumberingyaml) | each rāwī's āyah numbering count and overrides | by hand | `engine/src/layout.rs`, `render/numbering.py` |
 | [`layout/signs.json`](#layoutsignsjson) | ḥizb and sajdah sign places per KFGQPC print | `python3 -m render.marks build` | `engine/src/layout.rs`, `render/marks.py` |
 | [`layout/sajdahs.json`](#layoutsajdahsjson) | the sajdahs each of the four madhhabs counts, and after which word | by hand | `web/src/sajdahs.ts` |
@@ -333,6 +335,20 @@ file is the source, edited by hand; it was read off the scan in `sources/indopak
 it with only the spine: every word once and in order, 13 lines a page, and each rukūʿ on the page and line that
 `ruku_indopak13.json`, read apart from it, has. No text is stored. The keys are `madinah15.json`'s, with `broken`: the 138 words
 the print splits over a line's end, which stand whole on the line they begin.
+
+### `layout/indopak16.json`
+
+The line breaks of Darussalam's 16-line Indo-Pak muṣḥaf, pages 2 to 549 as the print numbers them (page 1 is its title), 8,746
+lines; the Taj Company's 16 lines have the same pages. The file is the source, edited by hand. It began as QUL's layout of Taj's
+16 lines and was set right against Darussalam's page images: about 100 breaks inside a sūrah are elsewhere in the print
+(`render/lines16.py` says how each was found and what was compared by eye). `source` names the two repositories, their commits and
+the images' digest; neither is fetched by a tool, and no text or image is stored here. The keys are `madinah15.json`'s, with
+`basmalah: true` on the 80 headers that have the basmalah in them, on one row; the others have it on a row of its own.
+
+`python3 -m render.lines16 check` checks it with only the spine: every word once and in order, 16 lines a page (8 on the ornate
+pages 2 and 3, 10 on the last), and each rukūʿ's end on a row that has a tab in the outer margin. Those rows are
+`margin_indopak16.json`'s (`pages`: `[{page, rows}]`), measured by the tab's colour apart from the words; a tab may also be a
+sajdah's, a named stop's or a part of a juzʾ, so the check is that no rukūʿ ends where there is none.
 
 ### `layout/numbering.yaml`
 

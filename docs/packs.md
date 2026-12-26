@@ -20,8 +20,8 @@ pack/v5/madinah15/{rawi}/{bundle}.{hash16}.json         reading packs, 8 pages a
 pack/v5/options/{rawi}.{hash16}.json                    the options catalogue of one rāwī
 ```
 
-These are the pages of the Madinah print (the layout `madinah15`, 604 pages). The 13-line Indo-Pak print has the same
-tree under its own prefix ("The second page layout", below).
+These are the pages of the Madinah print (the layout `madinah15`, 604 pages). The 13-line and the 16-line Indo-Pak prints each have the same
+tree under its own prefix ("The other page layouts", below).
 
 `hash16` is the first 16 hex digits of the file's sha256. A file whose bytes change gets a new name; a file whose bytes
 do not change keeps its name from one deploy to the next, whatever else was rebuilt. Never build a file name yourself:
@@ -228,7 +228,7 @@ such key: the page does not draw it, so the client writes the reader's value in 
 is not Ḥafṣ's (`said`, in the engine and the client). Where the reader chose a stop form for a sūrah's last word
 (the pack's `waqf` key), the stop starts on that form where the word has it.
 
-Built for all twenty ruwāt and every page of both layouts (`./mushaf build`, the default; rāwī ids name fewer), one stop
+Built for all twenty ruwāt and every page of every layout (`./mushaf build`, the default; rāwī ids name fewer), one stop
 bundle per pack bundle. A rāwī's page that is not built is offered no stop (`StopData.covers`); while the index cannot be fetched
 the control stays, and a press says the download failed. Cloudflare Pages allows 20,000 files a site and 25 MiB a file
 (its limits page, read 2026-12-22). The whole site is about 7,500 files, 670 MB before compression (2026-12-23): the
@@ -290,7 +290,7 @@ text (`null` where the rule has no letter: nothing is drawn). `{alifs, places}` 
 All twenty ruwāt are built and published. `MaddData.side(pack)` says `unbuilt` (`why:
 "rawi"`) for a rāwī the index does not list, and the reader draws no sign.
 `./mushaf build` writes it (`engine/src/madd_data.rs`): each bundle from the text of the pack bundle it has just made, into
-the layout's `madd_data/` (`build/madd_data/`, `build/indopak13/madd_data/`). A build of some ruwāt keeps the others' bundles and
+the layout's `madd_data/` (`build/madd_data/`, `build/indopak13/madd_data/`, `build/indopak16/madd_data/`). A build of some ruwāt keeps the others' bundles and
 index entries, as the stop data's does, where their packs are still there. The same run holds the files as written to the
 packs beside them and prints `madd: 12080 pages placed again, 0 problems`; a problem fails the build. It checks the index
 (schema, layout, the ruwāt listed, an entry for every pack bundle, no file besides), each file (bytes, sha256, pages, rāwī, name,
@@ -302,40 +302,44 @@ either way, or a published file that is not its index, and writes the files name
 
 A rāwī's madd data is under 200 KB compressed in all.
 
-## The second page layout
+## The other page layouts
 
-The site serves two page layouts (`LAYOUTS` in `engine/src/layout.rs`, `web/scripts/site_files.ts` and
-`render/madd_data.py`): `madinah15`, the Madinah print, whose files are at the root, and `indopak13`, a 13-line Indo-Pak
-print with pages numbered 2 to 848 (no page 1), whose files are the same ones under `/indopak13/`:
+The site serves three page layouts (`LAYOUTS` in `engine/src/layout.rs`, `web/scripts/site_files.ts` and
+`render/madd_data.py`): `madinah15`, the Madinah print, whose files are at the root, `indopak13`, a 13-line Indo-Pak
+print with pages numbered 2 to 848 (no page 1), whose files are the same ones under `/indopak13/`, and `indopak16`, Darussalam's
+16-line one, pages 2 to 549, under `/indopak16/`:
 
 ```
 indopak13/site.json
 indopak13/pack/v5/index.json, pack/v5/indopak13/{rawi}/…, pack/v5/options/…
 indopak13/stop/v1/…      indopak13/madd/v1/…      indopak13/ayat/…
+indopak16/…              (the same)
 ```
 
 Their shapes are those above, each index naming its `layout`; a path an index gives is relative to that index's folder,
-as for the first layout. Bundles are still cut at every eighth page number, so the first holds pages 2 to 8. The options
+as for the first layout. A page view's `surah_header` line has `text`, the basmalah, where the print has it in the header (80 of
+the 16 lines'; it then has no `basmalah` line). Bundles are still cut at every eighth page number, so the first holds pages 2 to 8. The options
 catalogues and the index are its own: a bundle of one layout is never used with the catalogue or the index of another.
 `shawahid/`, the icons, the manifest and `404.html` are at the root, once.
 
-Both `site.json` files list the layouts (`layouts`) and name their own (`layout`):
+Every `site.json` lists the layouts (`layouts`) and names its own (`layout`):
 
 ```json
 {"layouts": [{"id": "madinah15", "base": "", "first": 1, "last": 604, "rows": 15},
-             {"id": "indopak13", "base": "/indopak13", "first": 2, "last": 848, "rows": 13}],
+             {"id": "indopak13", "base": "/indopak13", "first": 2, "last": 848, "rows": 13},
+             {"id": "indopak16", "base": "/indopak16", "first": 2, "last": 549, "rows": 16}],
  "layout": "indopak13"}
 ```
 
 `first` and `last` are read from the pack index that was built, `rows` from `data/layout/{id}.json` (the most lines a page
 has). `views.file` and `ayat[rawi].file` are relative to the layout's `base`; `shawahid` and `search` are relative to the root, the same
-in both. `juz` starts at page 1 in both, `null` for a page the layout has not. The publish holds Ḥafṣ's āyah index to
-KFGQPC's pages for the Madinah print alone (they are that print's pages), and the juzʾ per page for both.
+in all. `juz` starts at page 1 in each, `null` for a page the layout has not. The publish holds Ḥafṣ's āyah index to
+KFGQPC's pages for the Madinah print alone (they are that print's pages), and the juzʾ per page for all.
 
-The IndoPak script's font, which either layout can be read in, is `indopak.otf` at the root, with `indopak.otf.LICENSE.txt` (the licence is the one its own name table holds),
-requested as `indopak.otf?v={hash}` (`__FONT_IP_V__`). The service worker caches it and the second layout's files when
-they are used; none of them is in the shell. The app ships both layouts, under the same folders, with both fonts; it keeps a
-store for each ("What the app stores" once per layout, the second's under `packs/indopak13/v5/`) and syncs both.
+The IndoPak script's font, which any layout can be read in, is `indopak.otf` at the root, with `indopak.otf.LICENSE.txt` (the licence is the one its own name table holds),
+requested as `indopak.otf?v={hash}` (`__FONT_IP_V__`). The service worker caches it and the other layouts' files when
+they are used; none of them is in the shell. The app ships every layout, under the same folders, with both fonts; it keeps a
+store for each ("What the app stores" once per layout, another's under `packs/{layout}/v5/`) and syncs them all.
 
 ## The shawāhid file
 

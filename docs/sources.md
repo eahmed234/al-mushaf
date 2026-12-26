@@ -21,6 +21,8 @@ files are in [data.md](data.md), the checks in [checks.md](checks.md).
 | Murshid al-Khillān | `murshid` | third check for verse counts |
 | KFGQPC's eight riwāyāt | `sources/kfgqpc/` | **check only**, word by word; its Ḥafṣ text is the source of the spine |
 | 13-line Indo-Pak scan | `sources/indopak13/` | record for rukūʿ marks, the 13-line pages and the Indo-Pak pause signs |
+| Darussalam's 16-line Indo-Pak muṣḥaf (page images) | not kept here | record for the 16-line pages |
+| QUL's layout of the Taj Company's 16 lines | not kept here | the first draft of the 16-line pages; where it differs from the images they are followed |
 
 ## Which governs whom
 
@@ -67,3 +69,7 @@ against KFGQPC's v2.1"). KFGQPC's site does not answer from outside Saudi Arabia
 whose copy is KFGQPC's file unchanged. `mushaf_core/kfgqpc.py` reads both kinds.
 
 The 13-line scan is not fetched: it is put by hand in `sources/indopak13/`.
+
+Nor are the two sources of the 16-line pages: they stand in public repositories that name no licence, whose addresses and
+commits are the `source` of `data/layout/indopak16.json`. Nothing of the build needs them; to compare a page with the print, take
+its image from there (file n is page n + 1).

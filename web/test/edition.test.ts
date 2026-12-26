@@ -25,7 +25,7 @@ test("stored settings: the defaults where nothing or nonsense is stored", () => 
 test("the two settings are independent: the width is the layout's alone", () => {
   assert.equal(textWidth("madinah15"), textWidthOf("madinah15"));
   assert.equal(textWidth("indopak13"), textWidthOf("indopak13"));
-  assert.notEqual(textWidth("indopak13"), textWidth("madinah15"));
+  assert.equal(new Set(["madinah15", "indopak13", "indopak16"].map((l) => textWidth(l))).size, 3);
   assert.throws(() => textWidth("kufi99"));
 });
 
@@ -52,6 +52,7 @@ test("a saved layout the site does not offer, or whose files fail, opens the def
   // the default's own failure is not swallowed
   await assert.rejects(openLayout("madinah15", both, load(["madinah15"])), /404/);
   assert.equal(layoutNotice("indopak13", MADINAH15), "The 13-line page is not available here. Showing 15 lines.");
+  assert.equal(layoutNotice("indopak16", second), "The 16-line page is not available here. Showing 13 lines.");
   assert.equal(layoutNotice("zz", MADINAH15), "That page layout is not available here. Showing 15 lines.");
 });
 
@@ -140,6 +141,6 @@ test("another layout's packs are read under its base", async () => {
 
 test("index.html has a button for each choice", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  for (const [attr, value] of [["layout", "madinah15"], ["layout", "indopak13"], ["script", "madinah"], ["script", "indopak"], ["pauses", "madinah"], ["pauses", "indopak"]])
+  for (const [attr, value] of [["layout", "madinah15"], ["layout", "indopak13"], ["layout", "indopak16"], ["script", "madinah"], ["script", "indopak"], ["pauses", "madinah"], ["pauses", "indopak"]])
     assert.equal(html.split(`data-${attr}="${value}"`).length, 2, value);
 });

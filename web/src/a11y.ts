@@ -19,7 +19,7 @@ export const SURAH_WORD = "سورة";
 export type TextPart =
   /** A sūrah begins here (its header line). */
   | { kind: "surah"; surah: number; name: string }
-  /** The basmalah line the page draws under a header. */
+  /** The basmalah the page draws under a header, or in it. */
   | { kind: "basmalah"; text: string }
   /** An āyah, or the part of one on this page: its words, and the āyah end's sign and number when it ends here. */
   | { kind: "ayah"; words: string[]; slots: string[]; end: { n: number; sign: string } | null };
@@ -33,6 +33,7 @@ export function textLayer(v: Pick<PageView, "lines">, surahName: (n: number) => 
     if (ln.type === "surah_header") {
       flush();
       out.push({ kind: "surah", surah: ln.surah, name: ln.name ?? surahName(ln.surah) ?? "" });
+      if (ln.text !== undefined) out.push({ kind: "basmalah", text: ln.text });
     } else if (ln.type === "basmalah") {
       flush();
       out.push({ kind: "basmalah", text: ln.text });

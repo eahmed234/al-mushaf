@@ -3,7 +3,7 @@
  * longer (its pages still are), so nothing is cut at the sides and nothing is panned: the page scrolls down.
  *
  * `wrapView` breaks the page's running text again, at the width given, where the lines come out most even; the sūrah headers
- * and the basmalahs keep their own lines. It is a view like any other after that, set by the same layout.
+ * and the basmalahs keep their own lines, and a basmalah the print has in the header gets one. It is a view like any other after that, set by the same layout.
  */
 import { lineRuns, naturalWidth, type Geometry, type Item, type PageView, type Run, type ViewLine } from "./layout.ts";
 import { madinaGeometry } from "./justify.ts";
@@ -67,6 +67,11 @@ export function wrapView(shaper: Shaper, view: PageView, target: number): PageVi
   for (const l of view.lines) {
     if (l.type === "text") { items.push(...l.items); continue; }
     flush();
+    if (l.type === "surah_header" && l.text !== undefined) {
+      const { text, ...head } = l;
+      lines.push({ ...head, n: lines.length + 1 }, { n: lines.length + 2, type: "basmalah", surah: l.surah, text });
+      continue;
+    }
     lines.push({ ...l, n: lines.length + 1 });
   }
   flush();

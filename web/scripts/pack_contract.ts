@@ -3,7 +3,7 @@
  * apps, and the check that the published tree is what its index says.
  *
  *   pack/v5/index.json                                   the index, fetched first (src/pack.ts `PackIndex`)
- *   (a second page layout has the same tree under its own prefix, /indopak13/pack/v5/...: site_files.ts `LAYOUTS`)
+ *   (each other page layout has the same tree under its own prefix, /indopak13/pack/v5/...: site_files.ts `LAYOUTS`)
  *   pack/v5/madinah15/{rawi}/{bundle}.{sha16}.json        8 pages of page packs (engine/src/pack.rs)
  *   pack/v5/options/{rawi}.{sha16}.json                   the options catalogue (src/publish.ts `slimCatalogue`)
  *

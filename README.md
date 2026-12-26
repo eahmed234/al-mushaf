@@ -10,14 +10,14 @@ Three things live here:
 - **An engine** (`engine/`, Rust, the uṣūl model): for a rāwī, a passage and a choice it gives the text of that
   reading, word by word, with the rules that made it ([docs/usul-model.md](docs/usul-model.md)). From Python it is
   `Mushaf.read(rawi, passage, choice)`.
-- **A renderer** (`render/`, `web/`): the reading laid out on the 15-line Madinah page or a 13-line Indo-Pak one with
+- **A renderer** (`render/`, `web/`): the reading laid out on the 15-line Madinah page or a 13-line or 16-line Indo-Pak one with
   HarfBuzz and DigitalKhatt's fonts, in the Madinah or the IndoPak script, with an options panel.
 
 ## Where it stands
 
 Uṣūl (the general rules) cover the whole Qurʾān for all twenty ruwāt. Farsh (the word-by-word
-differences) is built for all 114 sūrahs. The reading packs cover every page of two page layouts (the 604-page Madinah
-print and a 13-line Indo-Pak print) with options for
+differences) is built for all 114 sūrahs. The reading packs cover every page of three page layouts (the 604-page Madinah
+print, a 13-line Indo-Pak print and a 16-line one) with options for
 all twenty ruwāt; the web demo and the apps read them ([docs/packs.md](docs/packs.md)). The day-to-day state, open questions and next steps are in
 [STATUS.md](STATUS.md).
 

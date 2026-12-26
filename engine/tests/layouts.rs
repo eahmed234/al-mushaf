@@ -12,7 +12,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-static X: LazyLock<[Render; 2]> = LazyLock::new(|| {
+static X: LazyLock<[Render; 3]> = LazyLock::new(|| {
     let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
     let e = Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap().e;
     LAYOUTS.map(|name| Render { m: Mushaf::new(e), l: Layout::load(Path::new(".."), &sources, e, name).unwrap() })
@@ -31,12 +31,30 @@ fn page(x: &Render, r: Rawi, n: u32) -> View<u32> {
 
 #[test]
 fn the_pages_there_are() {
-    let [a, b] = [&X[0].l, &X[1].l];
-    assert_eq!((a.name, a.numbers(), b.name, b.numbers()), ("madinah15", 1..=604, "indopak13", 2..=848));
-    assert_eq!([0, 605].map(|n| a.page(n).unwrap_err()), [0, 605].map(|n| format!("madinah15: page {n} not in 1-604")));
-    assert_eq!([1, 849].map(|n| b.page(n).unwrap_err()), [1, 849].map(|n| format!("indopak13: page {n} not in 2-848")));
+    for (x, (name, a, b)) in X.iter().zip([("madinah15", 1, 604), ("indopak13", 2, 848), ("indopak16", 2, 549)]) {
+        assert_eq!((x.l.name, x.l.numbers()), (name, a..=b));
+        assert_eq!([a - 1, b + 1].map(|n| x.l.page(n).unwrap_err()), [a - 1, b + 1].map(|n| format!("{name}: page {n} not in {a}-{b}")));
+    }
+    let a = &X[0].l;
     assert_eq!(["7:111:2", "26:36:2"].map(|s| a.page_of(slot(s))), [Some(164), Some(368)]);
     assert!(Layout::load(Path::new(".."), Path::new("../sources"), X[0].m.e, "madinah16").is_err());
+}
+
+/// A header the print has the basmalah in carries it as its text, and no other does: al-Baqarah's has it on the line below
+/// in every layout, Āl ʿImrān's only in the 15 and the 13 lines (the 16-line print's page 46, row 4).
+#[test]
+fn a_basmalah_in_the_header() {
+    let heads = |k: usize, n: u32| -> Vec<_> {
+        let of = page(&X[k], rawi("hafs"), n).lines.into_iter().filter(|l| l.kind == "surah_header" || l.kind == "basmalah");
+        of.map(|l| (l.kind.to_string(), l.surah, l.text.is_some())).collect()
+    };
+    let (head, line) = (|s, t| ("surah_header".to_owned(), Some(s), t), |s| ("basmalah".to_owned(), Some(s), true));
+    assert_eq!(heads(2, 46), [head(3, true)]);
+    assert_eq!([heads(0, 50), heads(1, 68)], [[head(3, false), line(3)], [head(3, false), line(3)]]);
+    assert_eq!(heads(2, 3), [head(2, false), line(2)]);
+    assert_eq!(heads(2, 169), [head(9, false)]);
+    let all = |k: usize| X[k].l.numbers().flat_map(|n| heads(k, n)).filter(|h| h.2).count();
+    assert_eq!([0, 1, 2].map(all), [112; 3]);
 }
 
 /// The word items of a page, their rules by content. A rule between two words that a page's edge parts is on both pages: on
@@ -77,15 +95,15 @@ fn ends(x: &Render) -> HashSet<Slot> {
 #[test]
 fn a_word_is_read_alike_in_every_layout() {
     LazyLock::force(&X); // (it loads on every thread: not from one of them)
-    let [a, b] = [&X[0], &X[1]].map(ends);
-    let edge: HashSet<Slot> = a.symmetric_difference(&b).copied().collect();
-    for r in RUWAT.map(rawi) {
-        let [a, mut b] = [&X[0], &X[1]].map(|x| words(x, r));
+    let ends = X.each_ref().map(ends);
+    for (r, k) in RUWAT.map(rawi).into_iter().flat_map(|r| (1..X.len()).map(move |k| (r, k))) {
+        let edge: HashSet<Slot> = ends[0].symmetric_difference(&ends[k]).copied().collect();
+        let [a, mut b] = [&X[0], &X[k]].map(|x| words(x, r));
         let of = differing(&a, &b);
         assert!(a.len() > 77_000 && !of.is_empty());
         let mut other: Vec<_> = of.difference(&edge).collect();
         other.sort();
-        assert!(other.is_empty(), "{}: {other:?}", r.name());
+        assert!(other.is_empty(), "{} {}: {other:?}", X[k].l.name, r.name());
         // the broken input: a rule of another reading, on a word inside a page
         let s = *a.keys().find(|s| !edge.contains(s) && !a[s].rules.is_empty()).unwrap();
         b.get_mut(&s).unwrap().rules[0].wajh = "another".into();
@@ -134,7 +152,7 @@ fn wrong(x: &Render, p: &Pack) -> Vec<&'static str> {
 #[test]
 fn the_words_beside_a_page() {
     LazyLock::force(&X);
-    let every = RUWAT.iter().flat_map(|r| (2..=848).step_by(29).map(|n| (1, *r, n)));
+    let every = [1, 2].into_iter().flat_map(|l| RUWAT.iter().flat_map(move |r| X[l].l.numbers().step_by(29).map(move |n| (l, *r, n))));
     let some = every.chain([(1, "khalaf_an_hamzah", 23), (0, "susi", 354), (0, "susi", 355)]);
     let some: Vec<(&Render, Rawi, u32)> = some.map(|(l, r, n)| (&X[l], rawi(r), n)).collect();
     let packs: Vec<Pack> = some.par_iter().map(|(x, r, n)| pack::build(x, *r, *n).unwrap().0).collect();

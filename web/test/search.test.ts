@@ -95,6 +95,14 @@ test("large text: every word in its order, no line longer than the page, an āya
   }
 });
 
+test("large text: a basmalah the print has in the header stands on a line of its own", async () => {
+  const shaper = await loadShaper(), v = loadView("hafs", 50), at = v.lines.findIndex((l) => l.type === "surah_header"), bas = v.lines[at + 1];
+  assert.ok(bas.type === "basmalah");
+  const shared = { ...v, lines: v.lines.flatMap((l, i) => (i === at ? [{ ...l, text: bas.text } as typeof l] : i === at + 1 ? [] : [l])) };
+  assert.equal(shared.lines.length, v.lines.length - 1);
+  assert.deepEqual(wrapView(shaper, shared, 9000).lines, wrapView(shaper, { ...v, lines: v.lines.map((l) => (l === bas ? { n: l.n, type: bas.type, surah: bas.surah, text: bas.text } : l)) }, 9000).lines);
+});
+
 test("large text: the lines are broken where they come out even, and never inside what is held together", () => {
   const run = (advance: number, kind = "word") => ({ kind, advance, pieces: [], item: {}, text: "" }) as unknown as Run;
   // a greedy setting would leave 40 30 | 60 | 20: this evens the first two

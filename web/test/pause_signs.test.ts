@@ -1,5 +1,5 @@
 /** The Indo-Pak pause signs (src/pausesigns.ts) in place of the app's own: their outlines are the font's, each stands where the
- *  table and the rāwī's own count put it, on the page (test/corpus.ts, units `pauses`, `pauses13_indopak`; test/pause_checks.ts) and
+ *  table and the rāwī's own count put it, on the page (test/corpus.ts, units `pauses`, `pauses13_indopak`, `pauses16_indopak`; test/pause_checks.ts) and
  *  the words beside them are written as the Indo-Pak text writes them. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -85,7 +85,7 @@ test("the signs stand by the rāwī's own count: over his circle, else after the
   assert.ok(wordsOf(own).some((w) => w.pause) && itemsOf(drawn).every((i) => !("pause" in i) || i.pause === undefined || i.pause.set === "indopak"));
 });
 
-for (const id of ["pauses", "pauses13_indopak"])
+for (const id of ["pauses", "pauses13_indopak", "pauses16_indopak"])
   test(`every page with the Indo-Pak signs (${id}): the table's signs, each once, on no letter, the lines full`, async (t) => {
     const r = await usable(id);
     assert.deepEqual(r.failures.slice(0, 3), [], `${r.failures.length} of ${r.items} fail`);
@@ -95,7 +95,7 @@ for (const id of ["pauses", "pauses13_indopak"])
     t.diagnostic(`${r.items} pages, ${n("columns")} signs after a word (${n("tails")} at a line's end), ${n("rows")} over a circle`);
   });
 
-for (const id of ["pauses", "pauses13_indopak"])
+for (const id of ["pauses", "pauses13_indopak", "pauses16_indopak"])
   test(`every page with the Indo-Pak signs (${id}): each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver(id)} signs`));
 
 test("the page checks see a sign left out, one in another's place, one on a letter, and a line cut short", () => {

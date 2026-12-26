@@ -541,8 +541,9 @@ impl Render {
         for (i, row) in rows.iter().enumerate() {
             let mut l = Line { n: i + 1, kind: "text".into(), surah: None, name: None, text: None, width: row.width, items: None };
             match &row.kind {
-                RowKind::SurahHeader(s) => {
-                    (l.kind, l.surah, l.name) = ("surah_header".into(), Some(*s), self.l.surahs.get(s).cloned())
+                RowKind::SurahHeader { surah, basmalah } => {
+                    (l.kind, l.surah, l.name) = ("surah_header".into(), Some(*surah), self.l.surahs.get(surah).cloned());
+                    l.text = basmalah.then(|| self.l.basmalah.clone());
                 }
                 RowKind::Basmalah(s) => {
                     (l.kind, l.surah, l.text) = ("basmalah".into(), Some(*s), Some(self.l.basmalah.clone()))

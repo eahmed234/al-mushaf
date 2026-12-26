@@ -2,7 +2,7 @@
  *  reader draws it (scripts/madd_collisions.ts): no ṭūl sign, no sign of either length on a līn letter, and no square under a lām
  *  or a rāʾ touches another glyph, the line above or below included, and the closest keeps its clearance. The pages are measured by
  *  the corpus runner (test/corpus_units.ts, unit `madd`: `SWEEPS`), whose totals are read here; the faults the check must catch are
- *  put in here, on a few pages. Needs the packs and the madd data of both page layouts (`./mushaf build`). All
+ *  put in here, on a few pages. Needs the packs and the madd data of every page layout (`./mushaf build`). All
  *  pages of all twenty: `node scripts/madd_collisions.ts --rawi all`, a few minutes. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -63,7 +63,7 @@ test("all 604 of Khallād's, whose muttaṣil and munfaṣil are ṭūl: no sign
 
 /** The ṭūl signs and the ordinary maddahs of the pages the other nineteen share (an ordinary maddah stays where the font sets it
  *  unless nearer than 10). */
-async function bothSigns(sweep: "others" | "others13_indopak", pages: number): Promise<void> {
+async function bothSigns(sweep: "others" | "others13_indopak" | "others16_indopak", pages: number): Promise<void> {
   const got = await swept(sweep);
   for (const [signs, least, clear] of [["tul", 600, 20], ["tawassut", 2000, 9]] as const) {
     const c = got[signs]!;
@@ -86,6 +86,10 @@ test("the same on the 13-line pages, in the IndoPak script with the IndoPak paus
   const back: Fault = (dl) => ({ ...dl, glyphs: dl.glyphs.map((g) => (g.maddB ? { ...g, x: g.x - 24 * g.scale } : g)) });
   assert.ok((await measure("hafs", [2], undefined, what)).min >= 20);
   assert.ok((await measure("hafs", [2], back, what)).min < 20);
+});
+
+test("the same on the 16-line pages", { skip: skip || (!builtMadd("hafs", "indopak16") && BUILT_WHY), timeout: 600_000 }, async () => {
+  await bothSigns("others16_indopak", 548);
 });
 
 test("a maddah over a sukūn that the IndoPak font places itself stays there (3:49:11), clear of the shaddah", { skip: skip || (!builtMadd("hafs", "indopak13") && BUILT_WHY), timeout: 600_000 }, async () => {

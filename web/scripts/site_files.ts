@@ -19,7 +19,7 @@ export function assetHeaders(): string {
 /** The page layouts the site serves, the default first (engine/src/layout.rs `LAYOUTS`). The default's files are at the
  *  root (built into build/); another's are the same ones under /{id}/ (built into build/{id}/). The shawāhid, the icons,
  *  the manifest and the 404 page are at the root once. */
-export const LAYOUTS = ["madinah15", "indopak13"] as const;
+export const LAYOUTS = ["madinah15", "indopak13", "indopak16"] as const;
 export const baseOf = (id: string): string => (id === LAYOUTS[0] ? "" : `/${id}`);
 
 /** A layout as site.json lists it (`layouts`): the prefix of its files, its first and last page as the print numbers

@@ -53,6 +53,7 @@ test("geometry: one text width for the muṣḥaf, 17,500 font units by default,
 test("each page layout has its text width; an unknown layout has none", () => {
   assert.equal(textWidthOf("madinah15"), DEFAULT_TEXT_WIDTH);
   assert.ok(textWidthOf("indopak13") < DEFAULT_TEXT_WIDTH);   // thirteen lines, fewer letters in each
+  assert.ok(textWidthOf("indopak16") > DEFAULT_TEXT_WIDTH);   // sixteen, more in each
   assert.throws(() => textWidthOf("indopak15"), /no text width/);
 });
 

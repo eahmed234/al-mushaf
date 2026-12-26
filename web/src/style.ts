@@ -37,8 +37,11 @@ export interface Style {
   /** The sajdah line: height above the baseline and thickness, font units (DigitalKhatt's page_view.ts: 1200, 60). */
   overline: { y: number; width: number };
   /** The sūrah header: its rules (`outer`, `inner`, `gap`, px), its height (of the line box), the cartouche's width (of
-   *  the text's), the name's size (× the text's); the colours of the rules, the ground, and the cartouche and stars. */
-  header: { outer: number; inner: number; gap: number; height: number; cartouche: number; nameScale: number; rule: string; ground: string; panel: string };
+   *  the text's), the name's size (× the text's); the colours of the rules, the ground, and the cartouche and stars.
+   *  `shared`: a header with the basmalah in it: the widths of its cartouche and of the two beside it, and the sizes of the
+   *  name and of the basmalah. */
+  header: { outer: number; inner: number; gap: number; height: number; cartouche: number; nameScale: number; rule: string; ground: string; panel: string;
+    shared: { cartouche: number; side: number; nameScale: number; textScale: number } };
   /** The rukūʿ marks: the small ع in the text (× the text's size; its gap above the run's ink, font units), the margin
    *  stack (its height as a fraction of the line box: a little over it, but within it beside a neighbouring line's;
    *  digit sizes and gaps relative to the ع, font units; where the āyāt count sits in the ع's ink box: `insideX` from
@@ -67,7 +70,8 @@ export const SLICE_STYLE: Style = {
   bar: { offset: 620, step: 6, inset: 5, width: 3, dash: [6, 3], labelFont: "sans-serif" },
   lineNumbers: { size: 11, colour: "#999999", x: 6 },
   overline: { y: 1200, width: 60 },
-  header: { outer: 2, inner: 1, gap: 4, height: 0.8, cartouche: 0.4, nameScale: 0.78, rule: "#b08d3c", ground: "#f3ead3", panel: "#fdfaf1" },
+  header: { outer: 2, inner: 1, gap: 4, height: 0.8, cartouche: 0.4, nameScale: 0.78, rule: "#b08d3c", ground: "#f3ead3", panel: "#fdfaf1",
+    shared: { cartouche: 0.46, side: 0.22, nameScale: 0.58, textScale: 0.7 } },
   ruku: { colour: "#000000", textScale: 0.45, textGap: 60, height: 1.2, frameScale: 1.9, digitScale: 1.3, insideScale: 1.1,
     stackGap: 90, sideGap: 120, insideX: 0.72, insideY: 0.6 },
 };

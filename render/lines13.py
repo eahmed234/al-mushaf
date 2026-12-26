@@ -23,7 +23,7 @@ import json
 import sys
 
 from mushaf_core.paths import DATA
-from mushaf_core.spine import wid, words
+from render.breaks import laid
 
 OUT = DATA / "layout" / "indopak13.json"
 RUKU = DATA / "layout" / "ruku_indopak13.json"
@@ -41,56 +41,7 @@ def printed_row(page: int, n: int) -> int:
 
 
 def problems(d: dict, ruku: dict) -> list[str]:
-    out: list[str] = []
-    order = list(words())
-    pos = {w: k for k, w in enumerate(order)}
-    last = {w for w, n in zip(order, order[1:] + [None]) if n is None or wid(n)[0] != wid(w)[0]}
-    ends = {w for w, n in zip(order, order[1:] + [None]) if n is None or wid(n)[:2] != wid(w)[:2]}
-    if [p["page"] for p in d["pages"]] != list(range(FIRST, LAST + 1)):
-        out.append(f"the pages are not {FIRST} to {LAST}")
-    k, at, opens = 0, {}, {}       # the next word; word → where it stands; a line's first word → its page and row
-    seq = []
-    for p in d["pages"]:
-        page, lines = p["page"], p["lines"]
-        if len(lines) != rows_of(page):
-            out.append(f"p{page}: {len(lines)} lines, not {rows_of(page)}")
-        for n, r in enumerate(lines, 1):
-            row = printed_row(page, n)
-            where = f"p{page} row {row}"
-            seq.append((where, r))
-            w = r.get("width")
-            if w is not None and not 0 < w < 1:
-                out.append(f"{where}: width {w}")
-            if r["type"] != "text":
-                continue
-            a, b = pos.get(r["first"]), pos.get(r["last"])
-            if a is None or b is None or a > b:
-                out.append(f"{where}: {r['first']} to {r['last']} is no run of words")
-                continue
-            if a != k:
-                out.append(f"{where}: begins at {r['first']}, not at {order[k] if k < len(order) else 'nothing: the words are over'}")
-            opens[r["first"]] = (page, row)
-            at.update((x, (page, row)) for x in order[a:b + 1])
-            k = b + 1
-            if w is not None and page not in ORNATE and not (r["last"] in last or (n == len(lines) and r["last"] in ends)):
-                out.append(f"{where}: narrower than the page, but {r['last']} ends no sūrah and no page's last āyah")
-    if k != len(order):
-        out.append(f"{len(order) - k} words left over")
-
-    heads = [i for i, (_, r) in enumerate(seq) if r["type"] == "surah_header"]
-    if [seq[i][1]["surah"] for i in heads] != list(range(1, 115)):
-        out.append("the sūrah headers are not 1 to 114 in order")
-    for i in heads:
-        where, r = seq[i]
-        s, after = r["surah"], [x for _, x in seq[i + 1:i + 3]]
-        if s not in (1, 9):       # (the basmalah is al-Fātiḥah's first āyah, and al-Tawbah has none)
-            if after[0]["type"] != "basmalah" or after[0]["surah"] != s:
-                out.append(f"{where}: no basmalah under the header of sūrah {s}")
-            after = after[1:]
-        if after[0].get("first") != f"{s}:1:1":
-            out.append(f"{where}: sūrah {s} does not begin under its header")
-    if sum(r["type"] == "basmalah" for _, r in seq) != 112:
-        out.append("not 112 basmalahs")
+    out, at, opens = laid(d, FIRST, LAST, rows_of, printed_row, ORNATE)
 
     row_of = [(p["page"], printed_row(p["page"], n)) for p in d["pages"] for n in range(1, len(p["lines"]) + 1)]
     follows = dict(zip(row_of, row_of[1:]))

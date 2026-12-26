@@ -199,11 +199,12 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
       assert.match(it.text, /^۝[٠-٩]+$/u);
       assert.equal(it.text.slice(1), String(it.n).replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + +d)));
     }
-    // a header: two frames (outer, inner), its ground, the name's cartouche and two stars
+    // a header: two frames (outer, inner), its ground, the name's cartouche and two stars; with the basmalah in it, three
+    // cartouches and a star
     const frames = off.decorations.filter((d) => d.kind === "frame").length;
-    const nh = v.lines.filter((l) => l.type === "surah_header").length;
+    const nh = v.lines.filter((l) => l.type === "surah_header").length, shared = v.lines.filter((l) => l.type === "surah_header" && l.text !== undefined).length;
     assert.equal(frames, 2 * nh, `${v.rawi} p${v.page} header frames`);
-    assert.equal(off.decorations.filter((d) => d.kind === "poly").length, 3 * nh, `${v.rawi} p${v.page} header cartouche and stars`);
+    assert.equal(off.decorations.filter((d) => d.kind === "poly").length, 3 * nh + shared, `${v.rawi} p${v.page} header cartouche and stars`);
   });
 
   // layout.test.ts "schema 3 signs: a ḥizb run before its word, the sajdah sign drawn back, one sajdah line per run of

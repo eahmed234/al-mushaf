@@ -19,7 +19,7 @@ from render import madd_data as D
 from render import madd_place as P
 
 PAGES = (3, 4)   # Warsh: one bundle, p001-008
-LAYOUT, OTHER = D.LAYOUTS
+LAYOUT, OTHER = D.LAYOUTS[:2]
 BUNDLE = D.packs_of(LAYOUT) / LAYOUT / "warsh" / "p001-008.json"
 STOPS = BUILD / "stop" / LAYOUT / "warsh" / "p001-008.json"
 

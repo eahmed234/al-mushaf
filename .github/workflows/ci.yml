@@ -98,8 +98,8 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
         working-directory: web
-      # the packs, options, vectors, page views, stop data and places of the madd signs of all twenty, for both page layouts
-      # (madinah15 in build/, indopak13 in build/indopak13/), with the proof of the packs and the checks of the stop data and of
+      # the packs, options, vectors, page views, stop data and places of the madd signs of all twenty, for every page layout
+      # (madinah15 in build/, indopak13 and indopak16 in folders of their names there), with the proof of the packs and the checks of the stop data and of
       # every page's madd signs; any error fails the job
       - run: ./mushaf build
       - run: python -m render.shapes
@@ -142,6 +142,7 @@ jobs:
           path: |
             build/pack/proof.json
             build/indopak13/pack/proof.json
+            build/indopak16/pack/proof.json
           if-no-files-found: error
           retention-days: 90
 

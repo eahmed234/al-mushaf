@@ -1,6 +1,6 @@
 /**
  * The pause signs of the 13-line Indo-Pak muṣḥaf in place of the app's own (the Madinah print's, which the page packs carry):
- * a setting of the reader's, for either layout and either script. An edition mark set like the rukūʿ marks: one table by
+ * a setting of the reader's, for any layout and either script. An edition mark set like the rukūʿ marks: one table by
  * spine word id (data/layout/pause_indopak13.json, src/pause_table.ts), the same for every rāwī but for the word saktah, which
  * is Ḥafṣ's alone (`hafs_only`).
  *

@@ -1,5 +1,5 @@
 /** Whose count of the sajdahs is marked (src/sajdahs.ts), and the empty sign of a sajdah of thanks: each madhhab's signs stand after its own words (data/layout/sajdahs.json,
- *  whose pages say so) and nowhere else, for every rāwī, on both layouts and in both scripts, whatever his own print marks. */
+ *  whose pages say so) and nowhere else, for every rāwī, on every layout and in both scripts, whatever his own print marks. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ const data = json("data/layout/sajdahs.json") as { counts: Record<Madhhab, { at:
 const signs = json("data/layout/signs.json") as { prints: Record<string, { sajdah: string[]; overline: string[] }>; ruwat: Record<string, { print: string }> };
 const printOf = (rawi: string) => signs.prints[signs.ruwat[rawi].print];
 const RUWAT = Object.keys(signs.ruwat), COUNTS = Object.keys(data.counts) as Madhhab[];
-const LAYOUTS = [["madinah15", "build/page/madinah15", 1, 604], ["indopak13", "build/indopak13/page/indopak13", 2, 848]] as const;
+const LAYOUTS = [["madinah15", "build/page/madinah15", 1, 604], ["indopak13", "build/indopak13/page/indopak13", 2, 848], ["indopak16", "build/indopak16/page/indopak16", 2, 549]] as const;
 const view = (dir: string, rawi: string, page: number) => json(`${dir}/${rawi}_p${String(page).padStart(3, "0")}.json`) as PageView;
 type Word = Extract<Item, { t: "word" }>;
 const wordsOf = (v: PageView): Word[] => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).filter((i): i is Word => i.t === "word");
@@ -82,7 +82,7 @@ test("where the four are not at one", () => {
   for (const a of Object.keys(data.lines)) if (!["38:24", "41:37", "22:77", "53:62", "84:21", "96:19"].includes(a)) assert.equal(new Set(Object.values(at(a))).size, 1, a);
 });
 
-test("every rāwī, both layouts: a count's signs and lines are its own, and the rest of the page is as it was", (t) => {
+test("every rāwī, every layout: a count's signs and lines are its own, and the rest of the page is as it was", (t) => {
   let n = 0;
   for (const [id, dir] of LAYOUTS) for (const rawi of RUWAT) {
     const vs = pages[id].map((p) => view(dir, rawi, p)), own = vs.flatMap(signed);
@@ -108,7 +108,7 @@ test("every rāwī, both layouts: a count's signs and lines are its own, and the
       }
     }
   }
-  t.diagnostic(`${n} pages: ${pages.madinah15.length} of 15 lines, ${pages.indopak13.length} of 13, ${RUWAT.length} ruwāt, ${COUNTS.length} counts`);
+  t.diagnostic(`${n} pages: ${pages.madinah15.length} of 15 lines, ${pages.indopak13.length} of 13, ${pages.indopak16.length} of 16, ${RUWAT.length} ruwāt, ${COUNTS.length} counts`);
 });
 
 test("drawn: one sign after each word of the count, in either script, no line where none is counted; the page read aloud has it too", async (t) => {
@@ -129,7 +129,7 @@ test("drawn: one sign after each word of the count, in either script, no line wh
     }
   }
   t.diagnostic(`${drawn} signs drawn`);
-  assert.equal(drawn, 5 * 2 * 2 * COUNTS.reduce((a, c) => a + Object.keys(allOf(c)).length, 0));
+  assert.equal(drawn, 5 * LAYOUTS.length * 2 * COUNTS.reduce((a, c) => a + Object.keys(allOf(c)).length, 0));
   // broken input: the page as his print has it, under a count that is not its own
   assert.notDeepEqual(signed(view("build/page/madinah15", "warsh", 598)), signed(withSajdahs(view("build/page/madinah15", "warsh", 598), "hanafi")));
 });

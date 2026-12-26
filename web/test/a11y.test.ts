@@ -102,6 +102,15 @@ test("words left open before a heading stay before it (placeholders, no Qurʾān
   assert.equal((parts[2] as { name: string }).name, "s3", "a header with no name takes the sūrah's");
 });
 
+test("the basmalah the print has in the header is read after the sūrah's name, as one on its own line is", () => {
+  const text = "b", tail = { n: 3, type: "text" as const, items: [{ t: "word" as const, slot: "3:1:1", text: "w" }] };
+  const own = [{ n: 1, type: "surah_header" as const, surah: 3, name: "s" }, { n: 2, type: "basmalah" as const, surah: 3, text }, tail];
+  const shared = [{ n: 1, type: "surah_header" as const, surah: 3, name: "s", text }, tail];
+  assert.deepEqual(textLayer({ lines: shared }), textLayer({ lines: own }));
+  // broken input: a header that has lost it
+  assert.notDeepEqual(textLayer({ lines: [{ ...shared[0], text: undefined } as typeof own[0], tail] }), textLayer({ lines: own }));
+});
+
 test("a changed option changes the text layer, and the new layer is the new view's words", () => {
   let changes = 0;
   for (const [r, p] of [["warsh", 3], ["qalun", 106]] as const) {

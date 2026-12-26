@@ -34,7 +34,7 @@ LOGS = ROOT / "build" / "ship"
 REPORT = ROOT / "build" / "check" / "report.json"
 VENV = ROOT / ".venv" / "bin" / "python"
 CORES = 7   # (the machine is somebody's desktop)
-LAYOUTS = ("madinah15", "indopak13")   # the page layouts `./mushaf build` builds (engine/src/layout.rs LAYOUTS)
+LAYOUTS = ("madinah15", "indopak13", "indopak16")   # the page layouts `./mushaf build` builds (engine/src/layout.rs LAYOUTS)
 # what `./mushaf build` says of each layout: the line's name, and its end where nothing is wrong
 FOUND = {"proof": ", 0 wrong", "stops": ", 0 faults", "madd": ", 0 problems"}
 

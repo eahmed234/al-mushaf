@@ -13,7 +13,7 @@ use std::ops::RangeInclusive;
 use std::path::Path;
 
 /// The layouts there are (`data/layout/{name}.json`), the default first.
-pub const LAYOUTS: [&str; 2] = ["madinah15", "indopak13"];
+pub const LAYOUTS: [&str; 3] = ["madinah15", "indopak13", "indopak16"];
 
 /// A line of a page.
 #[derive(Clone, Debug, PartialEq)]
@@ -26,7 +26,8 @@ pub struct Row {
 pub enum RowKind {
     /// The words of the muṣḥaf on it.
     Text(Vec<Slot>),
-    SurahHeader(u32),
+    /// `basmalah`: the print has the basmalah in the header, not on a line of its own.
+    SurahHeader { surah: u32, basmalah: bool },
     Basmalah(u32),
 }
 
@@ -182,7 +183,11 @@ fn pages(path: &Path, name: &str, e: &Engine) -> Res<(u32, Vec<Vec<Row>>)> {
     #[serde(tag = "type", rename_all = "snake_case")]
     enum In {
         Text { first: Slot, last: Slot, width: Option<f64> },
-        SurahHeader { surah: u32 },
+        SurahHeader {
+            surah: u32,
+            #[serde(default)]
+            basmalah: bool,
+        },
         Basmalah { surah: u32, width: Option<f64> },
     }
     #[derive(Deserialize)]
@@ -202,7 +207,7 @@ fn pages(path: &Path, name: &str, e: &Engine) -> Res<(u32, Vec<Vec<Row>>)> {
                 let words = e.d.spine[at(first)?..=at(last)?].iter().map(|w| w.slot).collect();
                 Row { width, kind: RowKind::Text(words) }
             }
-            In::SurahHeader { surah } => Row { width: None, kind: RowKind::SurahHeader(surah) },
+            In::SurahHeader { surah, basmalah } => Row { width: None, kind: RowKind::SurahHeader { surah, basmalah } },
             In::Basmalah { surah, width } => Row { width, kind: RowKind::Basmalah(surah) },
         })
     };
