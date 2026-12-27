@@ -4,6 +4,8 @@ from unittest import mock
 
 from checks import counts as check
 from mushaf_core import counts as C
+from mushaf_core.paths import DATA
+from mushaf_core.yamlio import load_cached
 from mushaf_model.api import Mushaf
 
 
@@ -76,6 +78,26 @@ class TestTable(unittest.TestCase):
     def test_every_place_cited(self):
         for p in C.places():
             self.assertTrue(p["cite"], p["slot"])
+
+
+class TestRasAyTags(unittest.TestCase):
+    """The verse ends are kept twice: the table's, and the `ras_ay:<count>` tags the engine's imālah reads."""
+
+    def test_the_tags_are_the_tables_ends(self):
+        self.assertEqual(check.ras_ay(), [])
+
+    def test_planted_differences_are_named(self):
+        """Broken inputs: an end taken out of one count's tag, a word that ends no verse put in, an end of a sūrah that is not
+        one of the eleven, and a count with no tag."""
+        tags = {k: list(v) for k, v in load_cached(DATA / "statements" / "tags.yaml").items() if k.startswith("ras_ay:")}
+        self.assertEqual(check.ras_ay(tags=tags), [])
+        tags["ras_ay:basri"].remove("20:2:5")
+        tags["ras_ay:makki"] += ["53:1:1", "2:2:7"]
+        self.assertEqual(check.ras_ay(tags=tags), [
+            "2: ras_ay:makki has 2:2:7, no verse end of the table", "53: ras_ay:makki has 53:1:1, no verse end of the table",
+            "20: ras_ay:basri lacks 20:2:5, a verse end of the table"])
+        del tags["ras_ay:himsi"]
+        self.assertGreater(len(check.ras_ay(tags=tags)), 400)
 
 
 class TestRasAy(unittest.TestCase):

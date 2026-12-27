@@ -22,7 +22,7 @@ the layers below rule each out:
 - Detection that reads Ḥafṣ's ḍabṭ: farsh text written in it would hand the detectors inputs they never saw.
 - A place exception that can be written in several ways, or a mark recovered by comparing the text before and after.
 
-## 3. What the books add (shapes for the kubrā; not built)
+## 3. What the books add (shapes for the kubrā; only the waqf of Ḥamzah is built)
 
 These are the shapes the data must be able to hold, not rulings (`python3 tools/book.py rawd PAGE`, `muradi PAGE`; the
 pages were read from OCR text not checked against the PDFs). No value from them is entered.
@@ -269,8 +269,9 @@ What may be read together, over statement values. Three kinds of row (`data/rela
 1. **Sources**: a tree under each rāwī ending in leaves (book + chain); an attribution says which sources carry a value;
    a selection is valid when at least one in-scope leaf carries every value in it, so restrictions fall out and nobody
    writes them. **Not built**: `sources.yaml` is the empty scaffold (the ṣughrā has one source per rāwī).
-2. **Implications** (`implications.yaml`): "this tuple of values may be read together", each row with its page. Warsh
-   and Khallād have enforced rows (Khallād's: his sakt_al against the stop form of the hamzah after lām al-taʿrīf);
+2. **Implications** (`implications.yaml`): "this tuple of values may be read together", each row with its page. Warsh,
+   al-Sūsī, Khallād, Qālūn and al-Dūrī ʿan Abī ʿAmr have enforced rows (Khallād's: his sakt_al against the stop form of the
+   hamzah after lām al-taʿrīf);
    Khalaf's is not enforced. With sources entered they would become checks on the computed result.
 3. **Equalities** (`equalities.yaml`): choices that move together. `tied` (a finer case follows the
    category it refines where the span offers both the same values), al-Budūr 65 (the stop form's tas-hīl derivations

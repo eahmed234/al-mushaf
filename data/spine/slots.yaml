@@ -1,6 +1,6 @@
 # The word spine across the twenty: Ḥafṣ's word ids (sources/spine/hafs.jsonl) plus the
 # slots below. Ḥafṣ is one projection: his words, none of the added slots. Only whole words a
-# qirāʾah adds or drops are here; a letter added or dropped inside a word is farsh (data/farsh).
+# qirāʾah adds or drops are here; a letter added or dropped inside a word is farsh (data/farsh_text).
 # Found by aligning KFGQPC's seven other riwāyāt with the Ḥafṣ spine over the whole Qurʾān
 # (checks/spine.py), readers for all twenty from the books. KFGQPC splitting or joining tokens in
 # the same rasm (أَوَ لَمۡ, مَا لِي, وَنَـَٔابِجَانِبِهِۦ) is not a slot: the check allows it.

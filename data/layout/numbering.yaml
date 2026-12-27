@@ -1,5 +1,5 @@
 # Each rāwī's āyah numbering on the page (render/numbering.py reads it; `python3 -m render.numbering check` proves it).
-# Owner's rule (ruled 2026-12-03): a rāwī's numbering follows the count KFGQPC's own print of his riwāyah uses. For the eight
+# The maintainer's rule (ruled 2026-12-03): a rāwī's numbering follows the count KFGQPC's own print of his riwāyah uses. For the eight
 # printed riwāyāt the count below was derived from the print's verse ends aligned to the spine (build/numbering_check.md: the
 # count with the fewest differing slots; every difference is listed there).
 # `count` is a count of data/counts.yaml (its default side at a khulf place); `overrides` are the khulf places where KFGQPC's

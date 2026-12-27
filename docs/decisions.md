@@ -14,7 +14,8 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
   four-degree way waits for the kubrā version. **Ishbāʿ is ṭūl** (ruled 2026-12-04): the tables keep each book's
   word (`ishba` for munfaṣil, muttaṣil and their like; `tul` for badal and līn), one length, 3 alifs.
 - **Marks, not bars** (decided 2026-12-04; a direction, the design is still open): the page shows what you chose to
-  recite by signs in the text. No "either is allowed" signs and no mark that an option exists (the menu says so). The
+  recite by signs in the text. No "either is allowed" signs and no mark that an option exists (the menu says so), but for
+  the triangle under a word that a stop changes ("Stops", Rendering). The
   madd length is shown by the maddah: qaṣr none, tawassuṭ the ordinary maddah, ṭūl a second shape of our own; finer
   grades by a digit or colour when a choice needs them. The ʿāriḍ and līn lengths at a stop are not shown, or
   optional, unless they matter to another choice (a badal not longer than the ʿāriḍ). Difference from Ḥafṣ: one
@@ -90,7 +91,7 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
   (`data/statements/`), taḥrīr as allowed tuples (`data/relations/`; `data/tahrir/` holds the books' statements), wujūh tied to one place
   (`data/statements/place_wujuh.yaml`).
 - **Text plus a feature** (decided 2026-12-01): every farsh group has letters; a reading the letters can't show
-  carries `feature: {name, at, of, into}` on one letter, `name` from a closed set: `ishmam`, `ikhtilas`. Tas-hīl is
+  carries `feature: {name, at, of, into}` on one letter, `name` from a closed set: `ishmam`, `ikhtilas`, `imala`, `taqlil`. Tas-hīl is
   not a feature (U+06EC on the seat). A group whose text is not yet the whole reading says so in `wanted`.
   `mushaf_core/farsh_features.py`.
 - **The rasm is kept** (ruled 2026-12-04, on 2:148:4 مولاها for Ibn ʿĀmir): a farsh text keeps the letters of Ḥafṣ's
@@ -258,9 +259,8 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
 - **Settled by the pages:** the books agree, or al-Budūr confirms them. **Put for a ruling, with the pages:** they
   disagree, or only one states the place and KFGQPC can't confirm it. Reviewed data stands until a ruling is made.
 - **Show by eye:** anything judged by eye is shown as the PDF crop beside the output.
-- **Review:** work is done in milestone-sized pieces and reviewed before it is committed. The rendering work touches
-  only `render/`, `web/`, `data/layout/` and its tests; the facade (`mushaf_model/api.py`) is built on, with new
-  modules on top.
+- **Review:** work is done in milestone-sized pieces and reviewed before it is committed. Packs, page views and stop data are
+  the engine's (`engine/`); drawing them is `web/`'s.
 - **The farsh is authored** (2026-12-23): `data/farsh_books/SSS.yaml` (what the books state) and
   `data/farsh_text/SSS.yaml` (the word as each group reads it) are edited by hand or in the farsh editor, citing the
   page. Nothing rebuilds them. `python3 tools/check.py` shows what an edit changes.
@@ -270,7 +270,7 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
   complements agents' corrections and does not replace them (decided 2026-12-07): an agent that finds a fault the
   pages settle fixes it itself, citing the page, and reports it.
 - **The repo for a human engineer** (decided 2026-12-05): a `pyproject.toml` and the repo's own `.venv`; CI on every
-  push (`.github/workflows/ci.yml`); commit subjects of 72 characters at most, details in the body; `data/statements/`
+  push that changes more than documents (`.github/workflows/ci.yml`); commit subjects of 72 characters at most, details in the body; `data/statements/`
   is the edited source; dead code is deleted, not archived; tests are named for the behaviour; `render/` uses only the
   engine's public methods.
 - **Provisional, the page ledgers as a net** (2026-12-22; to be reviewed): every ruling read off idah 38-395 and wafi
@@ -835,8 +835,8 @@ Places:
   takes the ٥'s place. The print's word saktah at 18:1, 36:52, 75:27 and 83:14 is left out: it is Ḥafṣ's reading, drawn from the
   readings' data; at its four other places (7:23, 7:184, 12:29, 28:23) it is shown for Ḥafṣ alone (the maintainer, 2026-12-23).
   Drawing only. How it is done: [render.md](render.md), "The Indo-Pak pause signs".
-- **Line breaks:** `data/layout/madinah15.json` from DigitalKhatt's per-line text, all 604 pages. DigitalKhatt's
-  lines are kept on the 78 pages where they differ from KFGQPC's "for now" (2026-12-03).
+- **Line breaks:** `data/layout/madinah15.json` from DigitalKhatt's per-line text, all 604 pages. DigitalKhatt's lines are kept
+  on the 78 pages where KFGQPC's differ (decided 2026-12-05; the Ḥafṣ print sides with DigitalKhatt on most).
 - **Justification:** a port of DigitalKhatt's justifier (`web/src/justify.ts`, MIT, pinned be4e771) with marked
   deviations on by default: `spaceFloor` 50, `silahPad` 60, `skipOverflow` (decided 2026-12-03).
   DigitalKhatt's exact fit stays selectable and byte-identical.
@@ -860,7 +860,7 @@ Places:
   15-line Indo-Pak print. So it is the app's own, the usual sign left empty, as the empty dot and diamond are beside the full ones; its look
   waits for the maintainer's eye. **Al-Naml's is at 27:26 for every rāwī** (the maintainer, 2026-12-26), though for al-Kisāʾī's
   reading al-Shurunbulālī (184) and Ibn ʿĀbidīn (2:575) give 27:25: al-Ṭaḥṭāwī's relied-on view is the end of the āyah there too
-  (Ḥāshiyah on Marāqī, 482). Drawing only. How it is done: [render.md](render.md), "Sajdahs".
+  (Ḥāshiyah on Marāqī, 482). Drawing only. How it is done: [render.md](render.md), "The reader's shell", Sajdahs.
 - **An option that cannot stand is dimmed, not refused** (2026-12-22): what the reader set stays, what is not set
   follows it, and a wajh that clashes with something set is shown dimmed; pressing it says what is in the way, with
   its pages, and offers to switch ([render.md](render.md), "The options panel").
@@ -870,14 +870,12 @@ Places:
   apart from hamzah's orange.
 - **The sūrah header** (2026-12-23): a gold double rule, a cartouche for the name and a star at each side. The look of
   the page (header, spacing, sizes) is open to change; a reading is not.
-- **Rukūʿ margin and unbuilt pages** (2026-12-05): the rukūʿ margin's top and bottom numbers are made smaller; pages
-  past the built sūrahs are not rendered for a rāwī until their farsh is in.
+- **Rukūʿ margin** (2026-12-05): its top and bottom numbers are made smaller; the numbers at digitScale 1.3 are accepted.
 - **Stops, the details** (ruled 2026-12-05):
   - al-Bazzī at لم / عم / فيم / مم / بم: the hāʾ al-sakt first (wafi 183; his print has the plain stop in the line).
   - The stops made only when tested or forced (مال، أيا ما، ويكأن، كأين) are offered on a tap. ويكأن: the whole word
-    first. مال and أيا ما: either part for every rāwī (al-Nashr, as wafi 181 and 183 quote it). None of the three
-    carries a sign; they show on the tap only.
-  - أيه takes the prints' circled alif.
+    first. مال and أيا ما: either part for every rāwī (al-Nashr, as wafi 181 and 183 quote it). They are
+    drawn on the tap only.
   - Yāʾāt al-zawāʾid: no boxed or circled yāʾ; on a tap the yāʾ that is not there at a stop is dropped (or shown).
   - A hāʾ al-sakt written in the rasm (كتابيه and its like): the open sukūn-style default for waṣl, the stop form on a
     tap. The page stays read in waṣl ("What a word becomes at a stop", below).
@@ -887,27 +885,25 @@ Places:
   option; shortened letters added to the font is an idea kept for later; neither DigitalKhatt build is adopted.
 - **Deploys** (decided 2026-12-05; by CI since 2026-12-17): push at the end of each reviewed step. CI publishes a push
   to main whose jobs pass, and nobody deploys by hand ([deploy.md](deploy.md)).
-- **Line breaks** (decided 2026-12-05): the app keeps DigitalKhatt's lines on the 78 pages where KFGQPC's differ (the
-  Ḥafṣ print sides with DigitalKhatt on most). The rukūʿ numbers at digitScale 1.3 are accepted.
-- **Stops** (decided 2026-12-05): tap a word to stop on it: the word is redrawn in its stop form and the next word as
-  a fresh start. A word whose stop goes against the rasm or takes a hāʾ al-sakt carries the prints' circled sign over
-  its end. Where the rāwī has a choice at the stop, the choice is in the menu and only the chosen form is drawn and
-  signed. Ordinary stops (sukūn, rawm, ishmām, the ʿāriḍ's length) carry no sign and show on the tap.
+- **Stops** (decided 2026-12-05; the sign 2026-12-25): tap a word to stop on it: the word is redrawn in its stop form and the
+  next word as a fresh start. Where the rāwī has a choice at the stop, the choice is on the card and only the chosen form
+  is drawn. **One sign for every stop that changes a word:** a small filled triangle under a word that has more than one way to
+  stop or a form of its own there, on by default, with a setting of its own; it takes the place of the prints' circled signs.
+  An ordinary stop (sukūn, rawm, ishmām, the ʿāriḍ's length) and a yāʾ zāʾidah dropped at the stop (above) have none and show on the tap.
 
 - **Mobile apps wrap the web renderer** (decided 2026-12-07). The iOS and Android apps are shells around `web/` (one
   resolver, one shaper, one layout); the iOS side is built in Xcode, the Android build may be outsourced. No live API:
-  the static reading packs stay the contract between the data and the apps, and the apps download them from the site
-  at runtime (by `index.json`'s hashes), so a change to the uṣūl or farsh tables reaches the apps by a pack rebuild
+  the static reading packs stay the contract between the data and the apps, and the apps take what has changed from the site
+  (by `index.json`'s hashes), so a change to the uṣūl or farsh tables reaches the apps by a pack rebuild
   and deploy, with no app rebuild. The schema-versioned pack path and the sync rule are written down in
   [packs.md](packs.md) (2026-12-07). Native shaping may come later for one platform without changing the packs.
 - **The shell is Capacitor** (decided 2026-12-07), without the Ionic UI framework for now (to be looked at again when
   the app's screens are designed). The renderer demo stays as the workbench; the app is a second entry point on the
   same renderer modules.
-- **The shell was accepted on the simulator; no phone run is required** (decided 2026-12-07: it works simulated, which
-  is enough). Still to watch in the first real build: a phone's draw speed, memory over a long run, the pages by eye
-  in the web view.
+- **The shell was accepted on the simulator** (2026-12-07), and has been run on an Android phone since (2026-12-24 to 26). What is
+  still to run on a device is in [STATUS.md](../STATUS.md) and [mobile/README.md](../mobile/README.md).
 - **The app bundles the web build** (decided 2026-12-07), it does not load it from the site: the renderer (about 3.4
-  MB: font, HarfBuzz, JS) ships inside the app, so it opens with no network; the packs are still downloaded from the
+  MB: font, HarfBuzz, JS) ships inside the app, so it opens with no network; changed packs come from the
   site at runtime, so a data correction needs no app release, and a renderer fix does. The site stays as the web app
   and the packs' host. Follows from it: an installed app keeps asking for the pack schema it was built for ("An old
   pack schema stays published").
@@ -923,7 +919,7 @@ Places:
   unified with it; the app's entry point reuses the web app's screens as they are.
 
 - **The two madhhabs of hāʾ al-taʾnīth** (the maintainer, 2026-12-23): the page keeps to the joined reading and
-  carries no sign of a stop's imālah, though al-Kisāʾī's print rings each such word. The stop draws it: "Stop here"
+  draws no imālah of a stop, though al-Kisāʾī's print rings each such word; the triangle says a stop changes it. The stop draws it: "Stop here"
   puts the imālah sign on the letter before the hāʾ, and where the two madhhabs differ (wafi 158-160; budur 25-26) the
   card has a choice between them, the first by default. The one chosen is kept for the rāwī's other stops.
 - **What a word becomes at a stop goes on the word card; a waqf toggle later** (decided 2026-12-09, from Khalaf ʿan

@@ -240,8 +240,8 @@ A `dabba.yaml` row:
 ʿAdd al-āy: the places where the seven verse counts (`madani1`, `madani2`, `makki`, `basri`, `dimashqi`, `himsi`,
 `kufi`; `mushaf_core/counts.py` `COUNTS`) disagree on a verse end. The spine is in the Kūfī numbering, so agreed ends
 have no entry. Main source *Nafāʾis al-Bayān* (`faraid`), second witness al-Dānī's *al-Bayān* (`bayan`). Edited by hand.
-The engine uses it to place the ruʾūs al-āy of the eleven sūrahs for imālah (the `count` statement and the
-`ras_ay:<count>` tags of `statements/tags.yaml`); the renderer numbers āyāt by it (`render/numbering.py`);
+The engine does not read it: the ruʾūs al-āy of the eleven sūrahs (wafi 146), for imālah, are the `ras_ay:<count>` tags of
+`statements/tags.yaml`, chosen by the `count` statement, and `checks/counts.py` holds the tags to this table; the renderer numbers āyāt by it (`render/numbering.py`);
 `checks/counts.py` checks it.
 
 `surahs` maps each of the 114 sūrah numbers to `totals` (count → verses, from al-Bayān; no `himsi`), `cite`, optional
@@ -464,9 +464,9 @@ selector (`where.lemma`, the keys of `lemmas.yaml`), one Qurʾānic word each, i
 |---|---|---|---|
 | `id` | str | the choice key: a key (`badal`), or a template, `{key}` (the key asked) and `{key}@{place}` (`<key>@<slot>` where the values differ, as a set, from what the rāwī reads there without it: `engine/src/statements.rs`) | yes |
 | `rule` | str | a key a rule asks (`keys.yaml`), or `table:<name>`: every key whose `listed` is that table | yes |
-| `kind` | str | `case` (a table case), `listed` (a listed entry), `place` and `elsewhere` (a rāwī's wujūh at one named place, and at the key's other places), `extra` (an option or kubrā entry with `adds`), `refile`, `count` (the wajh a second count of the ruʾūs al-āy adds), `fixed` (a key with no table case: the first value, as Ḥafṣ; `fixed.yaml`) | yes |
+| `kind` | str | `case` (a table case), `listed` (a listed entry), `place` and `elsewhere` (a rāwī's wujūh at one named place, and at the key's other places), `extra` (a kubrā entry), `refile`, `count` (the wajh a second count of the ruʾūs al-āy adds), `fixed` (a key with no table case: the first value, as Ḥafṣ; `fixed.yaml`) | yes |
 | `where` | map | the selector: `{}` every site; `{place: [slot…]}`; `{lemma: [word…]}` (slots in `lemmas.yaml`); `{tag: [tag…]}` (the word carries one) | yes |
-| `when` | map | only with `{edition: kubra}` or `{option: <table>:<id>}` | no |
+| `when` | map | only `{edition: kubra}` | no |
 | `values` | map | rāwī id → values in order (the first is the default); `default` → values for a rāwī it does not name (empty-selector statements only) | yes |
 | `as` | list of keys | `refile` only: at these places a key of the table that is not among them is read as the first (the table's own case of the place) | `refile` |
 | `own_key` | bool | the place's choice is its own whatever the values (آلآن's lām; Warsh's and Qunbul's places of two hamzahs across words in `place_wujuh.yaml`) | no |
@@ -567,8 +567,9 @@ A tie is a row whose `keys` are [follows, leads], `where: {}`, `when: same_value
 `sources.yaml`: `[]`. The scaffold for §5.5's sources (a tree per rāwī ending in book + chain, with attributions); the
 ṣughrā has one source per rāwī and none is entered.
 
-Validity (`Relations::check`, for a rāwī and a selection): a list of `Refusal`s (row, keys,
-values), empty when the selection is valid. `scope="reading"` (the default, decided 2026-12-08, [usul-model.md §10](usul-model.md#10-decisions)): an implication binds on the whole
+Validity (the engine's `Relations::check`, for a rāwī and a selection): a list of `Refusal`s (row, kind, keys,
+values), empty when the selection is valid; Python's `check(rawi, choice)` (`mushaf_model/relations.py`) gives the same as lines of
+text, for the whole reading. `scope="reading"` (the default, decided 2026-12-08, [usul-model.md §10](usul-model.md#10-decisions)): an implication binds on the whole
 selection; `scope="span"`: only where the span holds every key it names. Equalities bind in the span under either scope.
 
 ## `matn/`

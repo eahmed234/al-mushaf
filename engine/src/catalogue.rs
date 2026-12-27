@@ -209,7 +209,7 @@ const SOURCES: Sources = Sources {
     labels: "data/labels.yaml {table}.wujuh (ar, en); else the same wajh id in another table of data/labels.yaml \
              (`labels_from`), else engine/src/labels.rs",
     waqf: "table hamz_waqf of data/labels.yaml; cites per form: `waqf_pages` of engine/src/labels.rs",
-    cites: "Mushaf.prepare avail (uṣūl), data/farsh_text `from` (farsh)",
+    cites: "data/statements `cite` (uṣūl), data/farsh_text `from` (farsh)",
     place_fixed: "data/statements/place_wujuh.yaml (Mushaf.places)",
 };
 const RULE: &str = "a constraint binds on a page when every key or category in `cats` is present there (a key also counts \
@@ -218,7 +218,7 @@ const RULE: &str = "a constraint binds on a page when every key or category in `
 const WHOLE: &str = "a choice for the whole muṣḥaf (one choice per rāwī, as the site keeps it) is refused when a \
     constraint is broken on some page: `binds` lists, per constraint, every distinct way it binds on a built page (the \
     page's keys that supply its `cats`, with their wujūh there, default first, and their `tied` and `as_base`), with the \
-    pages; a client resolves each as a page (pack.py `indices` and `violated`, a wajh the page's key lacks read at its \
+    pages; a client resolves each as a page (`indices` and `violated` of engine/src/pack.rs, a wajh the page's key lacks read at its \
     default), after the choice is made whole: every key of `tied` not set by the user takes its parent's wajh";
 const READING: &str = "the whole reading (scope reading, docs/usul-model.md §10.1): the choice made whole (a key not set \
     takes the wajh of the key the catalogue ties it to where that one is set, else its first wajh) must satisfy every \

@@ -7,7 +7,6 @@
 import { latinDigits } from "./nav.ts";
 
 export const SEARCH_SCHEMA = 1;
-export const SEARCH_FILE = "search.json";
 /** `surahs[s - 1][a - 1]`: the āyah's words in plain spelling, no vowels. */
 export interface SearchText { schema: number; surahs: string[][] }
 

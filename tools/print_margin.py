@@ -1,6 +1,6 @@
 """The margins of the printed muṣḥafs against the engine: where a second rāwī's notes stand, and where he differs.
 
-In seven of the series' books a second rāwī stands in the outer margin (key, muṣḥaf p614-615): al-Bazzī's book gives
+In eight of the series' books, of seven qāriʾs, a second rāwī stands in the outer margin (key, muṣḥaf p614-615): al-Bazzī's book gives
 Qunbul, al-Sūsī's gives al-Dūrī ʿan Abī ʿAmr, Hishām's gives Ibn Dhakwān, Khalaf's gives Khallād, al-Layth's (two books) gives
 al-Dūrī ʿan al-Kisāʾī, Ibn Wardān's gives Ibn Jammāz, Ruways's gives Rawḥ. A word of the main text that has a note in the
 margin carries a thin line under it; the note stands at the height of the line, with the word written again.

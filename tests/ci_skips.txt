@@ -15,7 +15,6 @@ test_mudgham.MudghamLists.test_the_lists_are_read_and_tied
 test_mudgham.MudghamLists.test_the_taa_marbutah_place_of_the_lists
 
 # build/pack is not in the `tests` job: the `site` job, which builds it, runs these
-test_data.Relations.test_cond_place_53_50
 test_madd_data.MaddData.test_a_bundle_is_the_pack_pages_places_and_hashes
 test_madd_data.MaddData.test_an_item_with_no_text_is_left_out
 test_madd_data.MaddData.test_the_hash_is_the_engines

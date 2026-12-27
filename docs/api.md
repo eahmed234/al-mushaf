@@ -171,7 +171,7 @@ One reading of the span: one `Word` per slot of `span(rawi, ref)`, in order.
 | `wanted` | `str \| None` | `data/farsh_text`'s `wanted`: what the stored farsh text still lacks (flagged data) |
 
 `Word.farsh` items: `reading` (the book's words for the reading), `cite`, `base` (True: the muṣḥaf's own
-reading), `khulf` (True: this rāwī has it with a khulf), `aspect`, `entry` (`"<file>:<first place slots>"`).
+reading), `khulf` (True: this rāwī has it with a khulf), `entry` (`"<file>:<first place slots>"`).
 
 `Rule` fields:
 
@@ -322,8 +322,8 @@ the `count` statement).
 
 ## Known limits
 
-- **Farsh covers all 114 sūrahs** (`data/farsh_books/`, `data/farsh_text/`); the sūrahs from 18 on have not been
-  reviewed by hand: [STATUS.md](../STATUS.md).
+- **Farsh covers all 114 sūrahs** (`data/farsh_books/`, `data/farsh_text/`). The sūrahs from 18 on
+  are held by the checks and the page ledger, not by a review by hand.
 - **Taḥrīr** covers only what `data/relations/implications.yaml` and `equalities.yaml` encode; `Word.tahrir` is a
   statement for a reader, not a check.
 

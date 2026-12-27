@@ -33,7 +33,6 @@ books are the reference for what they mean in the science itself.
 | the books | al-Wāfī and al-Īḍāḥ (the record for uṣūl and farsh), al-Budūr, al-Ḍabbāʿ and the others |
 | KFGQPC | the King Fahd Complex's published texts of eight riwāyāt. The Ḥafṣ one is the spine; all eight are a word-by-word test |
 | explained / open | a difference from a test source is *explained* when a register entry accounts for it (a print convention, say), otherwise *open* |
-| lower half / upper half | the data and engine (`data/`, `engine/`, `mushaf_model/`, `checks/`; `mushaf_core/` is the shared base) / the rendering (`render/`, `web/`) |
 | page view | the JSON the engine makes (`engine/src/page.rs`) for one rāwī and one page: lines, words, marks. See [render.md](render.md) |
 | reading pack | static tables from which the browser computes any choice's page view with no engine. See [render.md](render.md) |
 | sheet | an image that puts a print beside the output, for review by eye |

@@ -90,7 +90,8 @@ Arabic interface were opened there, and the stops' data came from the app itself
 were not run on it: they turn airplane mode on, uninstall the app and clear its data, which is why `android.mjs` takes
 an emulator only. Not run: an iOS device, a release build, signing, store packaging.
 
-Rough Android emulator numbers: debug APK 122 MB (web build about 690 MB unpacked, half of it for each page layout; a third of it the stops, in the app since 2026-12-25),
+Rough Android emulator numbers: debug APK 186 MB (2026-12-26; web build about 1,020 MB unpacked, about a third of it for each page
+layout, and a third of the whole the stops),
 first page about 5 s from process start; a jump to another rāwī's page, its file read from the app, 0.2 to 0.8 s
 (2026-12-24, median 0.6 s). A page turn in the iOS simulator took about 0.2 s when it was last measured.
 

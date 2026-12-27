@@ -62,9 +62,6 @@ ha_mim_jam:
   - id: itbaa
     ar: إتباع حركة الهاء
     en: the mīm follows the vowel of the hāʾ (itbāʿ)
-  - id: sukun_mim
-    ar: إسكان الميم
-    en: sukūn of the mīm (waqf)
 hadhf_damm:
   what: dropping the hamzah of مستهزءون and the like
   wujuh:
@@ -182,9 +179,6 @@ hamz_waqf:
   - id: tashil_idkhal
     ar: تسهيل مع إدخال ألف
     en: tashīl with an alif inserted between the two hamzahs
-  - id: naql_hadhf
-    ar: نقل حركة الهمز إلى الساكن قبله وحذفه
-    en: the hamzah's vowel moved onto the sākin before it and the hamzah dropped
   - id: ibdal_idgham
     ar: إبدال من جنس ما قبله وإدغامه
     en: ibdāl into the kind of the letter before it and merging into it
@@ -194,9 +188,6 @@ hamz_waqf:
   - id: idgham
     ar: إبدال الهمزة مع الإدغام
     en: the hamzah turned into a letter and merged with the wāw or yāʾ beside it
-  - id: qalb_waw_idgham
-    ar: قلب الواو ياء وإدغامها
-    en: the substituted wāw turned into yāʾ and merged
   - id: kasr_ha
     ar: كسر الهاء
     en: kasrah on the hāʾ (أنبئهم)
@@ -296,15 +287,6 @@ hamzatayn:
   - id: tashil_alif
     ar: التسهيل مع إثبات الألف
     en: tashīl with the alif kept (هأنتم)
-  - id: ikhbar_istifham
-    ar: الإخبار في الأول والاستفهام في الثاني
-    en: khabar in the first of the repeated pair, istifhām in the second
-  - id: istifham_ikhbar
-    ar: الاستفهام في الأول والإخبار في الثاني
-    en: istifhām in the first, khabar in the second
-  - id: istifham_istifham
-    ar: الاستفهام في الأول والثاني معا
-    en: istifhām in both
   - id: wasl_ibdal_qasr
     ar: إبدال همزة الوصل ألفا مع القصر (بعد النقل)
     en: the hamzat al-waṣl turned into an alif, with qaṣr (after the naql moves the lām)
@@ -480,18 +462,6 @@ imala_ha_tanith_all:
   - id: imala
     ar: 'المذهب الثاني: إمالة كل الحروف إلا الألف'
     en: 'second madhhab: imālah of every letter but the alif'
-istiadha:
-  what: 'the istiʿādhah: its wording, aloud or silent'
-  wujuh:
-  - id: audhu_billah
-    ar: أعوذ بالله من الشيطان الرجيم
-    en: the wording أعوذ بالله من الشيطان الرجيم
-  - id: jahr
-    ar: الجهر بالتعوذ
-    en: istiʿādhah aloud
-  - id: ikhfa
-    ar: إخفاء التعوذ
-    en: istiʿādhah silent
 kabir_ends:
   what: "the letter merged by the idghām kabīr: ishmām, rawm, and the length before it (not shown on the page)"
   wujuh:
@@ -615,18 +585,6 @@ naql:
   - id: idgham
     ar: الإدغام
     en: idghām
-nun_sakina:
-  what: 'nūn sākinah and tanwīn: iẓhār, iqlāb, ikhfāʾ'
-  wujuh:
-  - id: izhar
-    ar: إظهار
-    en: iẓhār
-  - id: ikhfa
-    ar: إخفاء (مع الغنة)
-    en: ikhfāʾ (with ghunnah)
-  - id: iqlab
-    ar: قلب ميما
-    en: iqlāb to mīm
 rawm_ishmam:
   what: rawm and ishmām at a stop
   wujuh:
@@ -753,15 +711,9 @@ tarqiq_ra:
   - id: tarqiq
     ar: ترقيق
     en: tarqīq
-  - id: as_wasl
-    ar: كحكمها عند الوصل
-    en: as in waṣl (rawm)
 waqf_rasm:
   what: 'stops on the rasm: hāʾ al-sakt, tāʾ written tāʾ, مال، ويكأن، كأين، أيا ما، أيه، dropped yāʾ'
   wujuh:
-  - id: follow_rasm
-    ar: الوقف على الرسم (اتباع خط المصحف)
-    en: stop as the rasm is written
   - id: on_lam
     ar: الوقف على اللام (مال)
     en: stop on the lām (مال)
@@ -798,9 +750,6 @@ waqf_rasm:
   - id: alif_ayyuha
     ar: الوقف بالألف (أيه)
     en: stop with alif (أيه)
-  - id: fath_ha
-    ar: فتح الهاء وصلا
-    en: fatḥ of the hāʾ in waṣl
   - id: damm_ha
     ar: ضم الهاء وصلا
     en: ḍamm of the hāʾ in waṣl
@@ -810,15 +759,6 @@ waqf_rasm:
   - id: ha_sakt
     ar: هاء السكت
     en: hāʾ al-sakt
-  - id: ha_sakt_waqf_only
-    ar: إثبات الهاء وقفا وحذفها وصلا
-    en: hāʾ kept at a stop, dropped in waṣl
-  - id: ha_sakt_both
-    ar: إثبات هاء السكت في الحالين
-    en: hāʾ kept in both
-  - id: ha_dropped_wasl
-    ar: حذف هاء السكت وصلا
-    en: hāʾ al-sakt dropped in waṣl
   - id: ya_ithbat
     ar: الوقف بإثبات الياء
     en: stop with the yāʾ restored

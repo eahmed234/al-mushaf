@@ -231,8 +231,9 @@ is not Ḥafṣ's (`said`, in the engine and the client). Where the reader chose
 Built for all twenty ruwāt and every page of every layout (`./mushaf build`, the default; rāwī ids name fewer), one stop
 bundle per pack bundle. A rāwī's page that is not built is offered no stop (`StopData.covers`); while the index cannot be fetched
 the control stays, and a press says the download failed. Cloudflare Pages allows 20,000 files a site and 25 MiB a file
-(its limits page, read 2026-12-22). The whole site is about 7,500 files, 670 MB before compression (2026-12-23): the
-stop data is about 1,500 files of them, about 15 MB compressed, for the Madinah print and 2,100 for the IndoPak print.
+(its limits page, read 2026-12-22). The whole site is about 15,200 files, 1,020 MB before compression (2026-12-26): the
+stop data is about 5,000 of them (1,520, 2,120 and 1,380 for the 15, 13 and 16 lines), 360 MB. A layout takes 4,200 to 6,400
+files, so a fourth of that size does not fit under the limit as the files are bundled now.
 
 **Rule names.** A rule of the stop alone that a rāwī reads one way has no key in his options catalogue (two hamzahs in
 one word at a stop, for most). Each bundle carries `rule_names` ({category: {wajh: {ar, en}}}, from `data/labels.yaml`

@@ -105,10 +105,10 @@ KFGQPC), `B` = `books/`.
 | `./mushaf check` (or `python3 -m mushaf_model.validate`) | `data/statements` and `data/relations` are well formed ([data.md](data.md#statements)) | S | statements, relations |
 | `./mushaf record check` | the engine's own output against its record (below) | S | rules, statements, farsh |
 | `python3 -m checks.book_quotes [--base REV] [--history] [--show]` | no book's words in a tracked file (below) | S, B | any file with Arabic in it |
-| `python3 -m checks.counts [--surah N …]` | `data/counts.yaml`: arithmetic against the spine, and each count's verse ends against KFGQPC's prints; `build/counts.md` | S | counts or spine |
+| `python3 -m checks.counts [--surah N …]` | `data/counts.yaml`: arithmetic against the spine, each count's verse ends against KFGQPC's prints, and the engine's `ras_ay:<count>` tags against it; `build/counts.md` | S | counts, tags or spine |
 | `python3 -m checks.spine [--show]` | KFGQPC's eight riwāyāt align with the spine's projections without gaps | S | spine |
 | `python3 -m checks.mudgham [--surah N …] [--show N]` | al-Sūsī's idghām kabīr as the engine merges it against al-Budūr's per-rubʿ lists (`checks/budur_lists.py`); `build/mudgham_check.md` quotes the book and is not tracked; a few minutes | S, B | idghām kabīr data or rule |
-| `python3 -m render.lines check`, `render.numbering check`, `render.marks check`, `render.ruku check` | the files of `data/layout` against their sources or their own counts ([data.md](data.md#layout)) | S | layout data |
+| `python3 -m render.lines check`, `render.lines13 check`, `render.lines16 check`, `render.numbering check`, `render.marks check`, `render.ruku check`, `render.pause_signs check` | the files of `data/layout` against their sources or their own counts ([data.md](data.md#layout)) | S | layout data |
 
 `checks/kfgqpc.py` holds KFGQPC's texts and the key a word is compared by.
 
@@ -217,8 +217,10 @@ verses of the rulings, `python -m render.shapes`, and web's typecheck, assets an
 them. With `--accept`, or where no reading moved, they stop the run: read the ruling's page; where the ruling still stands
 and only the recorded word changed, correct the row's `engine_checked` in `data/ledger`, else the edit is wrong.
 
-**On the push** GitHub runs the checks again, builds the packs and the site from the commit and proves them, so a push is
-the deploy: on `main`, with every job green, CI publishes that build ([deploy.md](deploy.md)).
+**On the push** GitHub runs most of the checks again, builds the packs and the site from the commit and proves them, so a push is
+the deploy: on `main`, with every job green, CI publishes that build ([deploy.md](deploy.md)). Three things only `ship.py`
+covers: KFGQPC over every sūrah (`checks.usul_debt`; CI compares sūrahs 1-3), `tools/check.py`'s report, and the tests
+that need `books/` (`checks.book_quotes` among them).
 
 ### After an edit to the farsh or the statements: `tools/check.py`
 
@@ -246,9 +248,10 @@ fix (**Problems**); **To look at** lists what a person should read but need not 
 
 A key that no row of the record has a rule of is also a problem.
 
-### What each kind of change needs, run by hand
+### What each kind of change needs beside it
 
-`./mushaf record check` and `python3 -m checks.api --quick` are for between edits. Before you finish:
+Between edits: `./mushaf record check` and the test modules of what you changed. Before a push `tools/ship.py` runs what "Run"
+lists (with `--site` for `engine/`, `render/` and `web/`), so do not run it again by hand; "Also" is what it does not do.
 
 | Change | Run | Also |
 | --- | --- | --- |
@@ -380,7 +383,7 @@ the exported ones: a view older than the data shows the old reading.
 
 ### The margins
 
-`tools/print_margin.py`: seven of the books carry a second rāwī in the outer margin (al-Bazzī: Qunbul; al-Sūsī:
+`tools/print_margin.py`: eight of the books, of seven qāriʾs, carry a second rāwī in the outer margin (al-Bazzī: Qunbul; al-Sūsī:
 al-Dūrī; Hishām: Ibn Dhakwān; Khalaf: Khallād; al-Layth, two books: al-Dūrī ʿan al-Kisāʾī; Ibn Wardān: Ibn Jammāz;
 Ruways: Rawḥ). A word with a note carries a thin line under it, and the note stands at the height of the line with the
 word written again, the changed letter blue (muṣḥaf p614-615). The tool reads the underlined words and the notes and
