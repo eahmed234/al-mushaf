@@ -5,8 +5,8 @@
  */
 import type { Style } from "./style.ts";
 
-/** The ground of the page by day and by night (index.html's `--paper`). */
-export const PAPER = { day: "#fbf7ec", night: "#191712" } as const;
+/** The ground of the page by day and by night (tokens.css `--page`). */
+export const PAPER = { day: "#ffffff", night: "#171614" } as const;
 
 type V3 = [number, number, number];
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -47,17 +47,17 @@ export function nightMark(hex: string): string {
   return hexOf([0.7 + 0.14 * Math.min(1, Math.max(0, (L - 0.35) / 0.45)), C * 0.85, h]);
 }
 
-/** The night form of a style: ink and rules light, the header's ground dark. */
+/** The night form of a style: ink and rules light on the night's ground, the header's lines in the ink. */
 export function nightStyle(day: Style): Style {
   const all = (c: string | Readonly<Record<string, string>>) =>
     (typeof c === "string" ? nightMark(c) : Object.fromEntries(Object.entries(c).map(([k, v]) => [k, nightMark(v)])));
   return {
     ...day,
-    ink: "#ece4d2", missing: "#7d776a",
+    ink: "#e9e6df", missing: "#857f78",
     farsh: nightMark(day.farsh), fallback: nightMark(day.fallback), wajhFallback: nightMark(day.wajhFallback),
     colours: day.colours.map(([p, c]) => [p, all(c)] as const),
-    lineNumbers: day.lineNumbers && { ...day.lineNumbers, colour: "#7d776a" },
-    header: { ...day.header, rule: "#8f7436", ground: "#26221a", panel: "#1d1a14" },
-    ruku: { ...day.ruku, colour: "#ece4d2" },
+    lineNumbers: day.lineNumbers && { ...day.lineNumbers, colour: "#857f78" },
+    header: { ...day.header, rule: "#e9e6df", ground: PAPER.night, panel: PAPER.night },
+    ruku: { ...day.ruku, colour: "#e9e6df" },
   };
 }

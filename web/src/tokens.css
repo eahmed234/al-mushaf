@@ -1,0 +1,35 @@
+/* The app's colours and faces, linked by index.html and landing.html: the only place a colour is written (test/tokens.test.ts);
+   the colours of the marks on the page are style.ts's. Day, night and black and white under the same names, every text on its
+   ground 4.5:1 (test/theme.test.ts). The fonts are under the SIL OFL 1.1 (web/licenses/, published beside them). */
+@font-face { font-family: Commissioner; src: url("./fonts/commissioner.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: Marhey; src: url("./fonts/marhey.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: Amiri; src: url("./fonts/amiri.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --ink: #141211;      /* text, everything pressed */
+  --mute: #5b5854;     /* second lines */
+  --dim: #73706c;      /* what cannot be read or had */
+  --line: #dcdad6;     /* rules between rows */
+  --page: #ffffff;     /* the page and the margin */
+  --table: #edecea;    /* behind the page */
+  --madder: #7d1128;   /* the reader you are on */
+  --blush: #f4e6e8;    /* the word in hand, words that differ */
+  --on: #ffffff;       /* text on ink */
+  --on-madder: #ffffff;
+  --veil: rgba(20, 18, 17, .25);   /* over the page behind a sheet */
+
+  --ui: Commissioner, "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;   /* Latin */
+  --ar: Marhey, "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", "Arabic Typesetting", serif;   /* Arabic names */
+  --poem: Amiri, "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;   /* the poems' verses */
+}
+:root[data-theme=night] {
+  color-scheme: dark;
+  --ink: #e9e6df; --mute: #aaa59d; --dim: #857f78; --line: #35322e; --page: #171614; --table: #0e0d0c; --madder: #a82e47; --blush: #3a1a22;
+  --on: #171614; --on-madder: #ffffff; --veil: rgba(0, 0, 0, .55);
+}
+/* black and white (View, Page colour), for a screen with no colour; the page's own style is src/mono.ts */
+:root[data-theme=mono] {
+  --ink: #000000; --mute: #333333; --dim: #6b6b6b; --line: #8a8a8a; --page: #ffffff; --table: #ffffff; --madder: #000000; --blush: #e2e2e2;
+  --on: #ffffff; --on-madder: #ffffff; --veil: rgba(0, 0, 0, .25);
+}

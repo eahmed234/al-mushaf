@@ -36,7 +36,7 @@ test("a mark keeps its hue, and two colours apart by day are apart by night", ()
   assert.equal(night.header.height, SLICE_STYLE.header.height);
 });
 
-test("the grounds are the page's own (index.html)", () => {
-  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8").toLowerCase();
-  assert.ok(css.includes(`--paper: ${PAPER.day}`), "by day");
+test("the grounds are the page's own (tokens.css)", () => {
+  const css = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8").toLowerCase();
+  for (const g of [PAPER.day, PAPER.night]) assert.ok(css.includes(`--page: ${g}`), g);
 });

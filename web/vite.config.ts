@@ -43,6 +43,21 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** The licences of the app's own faces (src/tokens.css: src/fonts/, which Vite puts in assets/ under hashed names, so the
+ *  worker's shell holds them): web/licenses/{name}-OFL.txt, published as {name}.woff2.LICENSE.txt at the root, as
+ *  hb-madina.otf's is beside it. A font there with no licence fails the build. */
+export function fontLicences(): Plugin {
+  return {
+    name: "al-mushaf-font-licences",
+    apply: "build",
+    generateBundle() {
+      const here = (f: string) => fileURLToPath(new URL(f, import.meta.url));
+      for (const font of readdirSync(here("./src/fonts/")).sort())
+        this.emitFile({ type: "asset", fileName: `${font}.LICENSE.txt`, source: readFileSync(here(`./licenses/${font.replace(/\.woff2$/, "")}-OFL.txt`)) });
+    },
+  };
+}
+
 /** `vite build --mode app` (npm run build:app): the same index.html and screens, entered through src/app.ts instead
  *  of src/web.ts (which starts src/demo.ts), into dist-app/ with the renderer, the fonts, site.json and pack/v{schema}/ (the packs of every
  *  rāwī, the app's seed: src/store.ts reads them from inside the app and syncs newer files from the site), madd/v{schema}/ and
@@ -100,7 +115,7 @@ export default defineConfig(({ command, mode }) => ({
   define: { __FONT_V__: JSON.stringify(fontV), __FONT_IP_V__: JSON.stringify(fontIpV), __SW__: JSON.stringify(command === "build" && mode !== "app" && !SW_OFF) },
   optimizeDeps: { exclude: ["harfbuzzjs"] },
   build: { target: "es2022", ...(mode === "app" ? { outDir: "dist-app" } : {}) },
-  ...(mode === "app" ? { publicDir: false, plugins: [appBuild()] } : { plugins: [serviceWorker()] }),
+  ...(mode === "app" ? { publicDir: false, plugins: [appBuild(), fontLicences()] } : { plugins: [serviceWorker(), fontLicences()] }),
   // (besides web/ itself: the pause signs' tables, src/pause_table.ts and src/pause_print16.ts)
   server: { fs: { strict: true, allow: [".", "../data/layout"] } },
 }));

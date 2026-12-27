@@ -444,7 +444,7 @@ test("a lost connection mid-file is retried before the round is given up", async
 
 test("an index answered with a web page (200 and HTML) is told from a bad index and from a missing one", async () => {
   const site = new Site(CONTENT);
-  site.fetch = async () => new Response("<!doctype html><title>al-Mushaf</title>", { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+  site.fetch = async () => new Response("<!doctype html><title>Wujūh</title>", { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
   const r = await store(site).download("a");
   assert.equal(r.status, "failed");
   assert.match(r.message, /web page, not the index/);

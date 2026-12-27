@@ -1,6 +1,6 @@
 /**
  * The look: colours and mark geometry, passed to layout as data. The colour table is provisional (one colour per feature
- * family, matched by category prefix; #76923c is the decided imālah green), those under 3:1 on the cream page darkened,
+ * family, matched by category prefix; #76923c is the decided imālah green), those under 3:1 on the page darkened,
  * each in its own hue and apart from the rest (test/colours.test.ts). Nothing here is a qirāʾāt rule: it maps a rule's
  * (cat, wajh) label from the page view to a colour.
  */
@@ -70,7 +70,7 @@ export const SLICE_STYLE: Style = {
   bar: { offset: 620, step: 6, inset: 5, width: 3, dash: [6, 3], labelFont: "sans-serif" },
   lineNumbers: { size: 11, colour: "#999999", x: 6 },
   overline: { y: 1200, width: 60 },
-  header: { outer: 2, inner: 1, gap: 4, height: 0.8, cartouche: 0.4, nameScale: 0.78, rule: "#b08d3c", ground: "#f3ead3", panel: "#fdfaf1",
+  header: { outer: 2, inner: 1, gap: 4, height: 0.8, cartouche: 0.4, nameScale: 0.78, rule: "#000000", ground: "#ffffff", panel: "#ffffff",
     shared: { cartouche: 0.46, side: 0.22, nameScale: 0.58, textScale: 0.7 } },
   ruku: { colour: "#000000", textScale: 0.45, textGap: 60, height: 1.2, frameScale: 1.9, digitScale: 1.3, insideScale: 1.1,
     stackGap: 90, sideGap: 120, insideX: 0.72, insideY: 0.6 },

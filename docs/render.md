@@ -561,7 +561,8 @@ every item on each push. Every check has a broken input it must catch.
 | `over_signs.test.ts` | the sīn of a sakt, the empty diamond of ishmām and ikhtilās, the small ḍammah on a tanwīn: on every page once and clear, on the right letter, gone at a stop with the hamzah or the tanwīn |
 | `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `hamzah_join.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; a hamzah on a join; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
 | `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the published data (skipped where not built): forms and shapes, the publish contract, the reader's path, and the pages clear |
-| `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the cream page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script and text contrast |
+| `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the white page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script, text contrast and the page's marks against `tokens.css` |
+| `tokens.test.ts` | `index.html` names no colour of its own and no old variable; each face of `tokens.css` is in `src/fonts/` and has its licence |
 | `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `stopgroups.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); every stop's ways each in one group, named as the data names it; the screen reader's text layer; the font's licence; the icons |
 | `free.test.ts`, `scroller.test.ts` | free text: no word lost or doubled in the lines or from screen to screen, on and back the same screens; the scroller on a fake view: no gap between pages, nothing being read moved |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen |
@@ -903,6 +904,7 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `hb-madina.otf` | `sources/digitalkhatt/digitalkhatt-js/hb-madina.otf` | the sha256 of `MADINA` in `shape.ts` |
 | `hb-madina.otf.LICENSE.txt` | the font's name table and `sources/digitalkhatt/digitalkhatt-js-be4e771/fonts-madina/LICENSE` | `fontlicence.ts`; the publish fails if the font does not name the OFL 1.1 |
 | `indopak.otf`, `indopak.otf.LICENSE.txt` | `sources/digitalkhatt/digitalkhatt-js-d562f16/indopak.otf` | the IndoPak script's font; the licence is the one its own name table holds |
+| `{font}.woff2.LICENSE.txt` | `web/licenses/{font}-OFL.txt` | the app's own faces, written by the build (`vite.config.ts` `fontLicences`), not by `assets.mjs` |
 | `indopak13/`, `indopak16/` | `build/indopak13/`, `build/indopak16/` | the other two layouts: `site.json`, `ayat/`, `pack/v5/`, `stop/v1/` and `madd/v1/` as below, each in its own folder; `indopak16/CREDIT.txt` too ([packs.md](packs.md#the-other-page-layouts)) |
 | `pack/v5/madinah15/{rawi}/{bundle}.{sha16}.json` | `build/pack/madinah15/` | the build's input `hash` dropped, constraint cites reduced, compact JSON (`publishBundle`); named by the first 16 hex digits of its sha256 |
 | `pack/v5/options/{rawi}.{sha16}.json` | `build/pack/options/` | `slimCatalogue`; named the same way |
@@ -995,19 +997,19 @@ Up to date and offline are never over the page.
 
 ### The reader's shell
 
-`index.html`, `demo.ts`. The look ("Madinah print") is CSS custom properties in `index.html` `:root`: ground `#F7F1E1`,
-paper `#FBF7EC`, green `#1F5B45` (what acts, the selected), ink `#2A2118`, muted text `#5E5345`, gold `#B08D3C` for
-hairlines only, outlines `#C9B98F`, selected fill `#E1EADB`, errors `#8A2F1B` on `#F8E9E1`. A system UI font stack (no
-web font); the marks' colours on the page are `style.ts`'s.
+`index.html`, `demo.ts`. The look is [design.md](design.md)'s. Its colours and faces are the custom properties and
+`@font-face` rules of `src/tokens.css`, the only place a colour of the screen is written; `index.html`'s style asks for them
+(`tokens.test.ts`). What is pressed or chosen is `--ink` with `--on` on it, `--madder` is the reader you are on, `--blush`
+the word in hand and the words that differ. Commissioner, Marhey (Arabic names) and Amiri (the poems' verses) are in
+`src/fonts/`, built into `assets/` and so into the worker's shell. The marks' colours on the page are `style.ts`'s.
 
-- **Page colour** (View): Paper (default), Night, Black and white or As the device (paper or night), kept per device (`al-mushaf:reader:v1` `colour`),
-  never in the link. `data-theme="night"` on `<html>` swaps the `:root` colours (ground `#12110D`, paper `#191712`, ink
-  `#ECE4D2`, green and gold lighter), `color-scheme` and `theme-color`; a script in the head sets it before the first
-  paint; the page is drawn with `nightStyle`, and the words in the panel and card follow. Every colour outside `:root`
-  is a variable. Black and white is the same with `data-theme="mono"` and `monoStyle` (`mono.ts`): black on white, no hue
-  anywhere, frames in place of shadows, and with `Style.letterLine` a line right under each letter that has a colour on paper
-  (`letterSpans`, `LETTER_LINE`; neighbours share one line), the word's bars below it. For a screen with no colour and for a
-  reader who does not tell the colours apart. The signs are the same in the four.
+- **Page colour** (View): Paper (default: a white page), Night, Black and white or As the device (paper or night), kept per
+  device (`al-mushaf:reader:v1` `colour`), never in the link. `data-theme="night"` on `<html>` swaps the colours of
+  `tokens.css` and `theme-color`; a script in the head sets it before the first paint; the page is drawn with
+  `nightStyle`, and the words in the panel and card follow. Black and white is the same with `data-theme="mono"` and
+  `monoStyle` (`mono.ts`): black on white, no hue anywhere, and with `Style.letterLine` a line right under each letter
+  that has a colour on paper (`letterSpans`, `LETTER_LINE`; neighbours share one line), the word's bars below it. For a
+  screen with no colour and for a reader who does not tell the colours apart. The signs are the same in the four.
 - **Page, Script, Pause signs, Sajdahs, Stops and their sign, Browsing and free text** (View; `edition.ts`), settings apart from each
   other, kept in `al-mushaf:edition:v1` `{layout, script, pauses, sajdahs, stops, light, stopMarks, flow, free, text}`.
   - **Page**: 15 lines (the Madinah print, `madinah15`, the default), 13 lines (an Indo-Pak print, `indopak13`,
@@ -1114,7 +1116,7 @@ web font); the marks' colours on the page are `style.ts`'s.
   Arabic name; past that, two rows (`#bar.rows`). Key, View, the picker and Go to drop down under the bar. A button in
   the options panel's header folds the panel away and the bar's Options brings it back (kept per device, `folded`).
 - **The rāwī picker** (`#rawi-sheet`): the twenty from `site.json ruwat`, two a row beside their qāriʾ, under "The seven
-  · al-Shāṭibiyyah" and "The three · al-Durrah"; each button the Latin and the Arabic name, the current one filled green
+  · al-Shāṭibiyyah" and "The three · al-Durrah"; each button the Latin and the Arabic name, the current one filled madder
   (`aria-current`). Arrow keys move in the grid (roving tabindex), Enter or Space chooses, Escape closes; focus is
   trapped while open and goes back to the button that opened it. `<select id="rawi">` stays in the DOM, visually hidden
   and out of the tab order, its option texts unchanged (the scripts read it). A rāwī change is a history entry.
@@ -1334,6 +1336,7 @@ Licences in use:
 | `web/src/justify.ts` (port of `just.service.ts` and the page geometry, be4e771) | MIT | `web/licenses/digitalkhatt-js-MIT.txt`, header of `justify.ts` |
 | `madinah15.json` line breaks (from `quran_text_madina.ts`) | MIT (only ids and widths taken) | `tools/sources.tsv`, `render/lines.py` |
 | KFGQPC texts (spine, sūrah names, prints for numbering and signs) | no licence file; treated as redistributable by the maintainer | `tools/sources.tsv` |
+| Commissioner, Marhey, Amiri (`web/src/fonts/`, the app's own faces) | OFL-1.1 | `web/licenses/{commissioner,marhey,amiri}-OFL.txt`; the build publishes each as `{font}.woff2.LICENSE.txt` |
 | harfbuzzjs 1.6.4 | MIT | `web/node_modules/harfbuzzjs/package.json` |
 | `indopak.otf` (DigitalKhatt's IndoPak font, digitalkhatt-js d562f16) | OFL-1.1 (the font's own name table) | `tools/sources.tsv`; `assets.mjs` publishes `indopak.otf.LICENSE.txt` beside the font |
 | `web/src/pause_shapes.ts` (the outlines of 13 signs of `indopak.otf`, digitalkhatt-js d562f16) | OFL-1.1, as the font | its own head; `tools/sources.tsv`; `indopak.otf.LICENSE.txt` beside the font |

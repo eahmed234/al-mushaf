@@ -19,7 +19,7 @@ test("fetchJson tells a missing file, a web page, an error status, a stall, a lo
   assert.deepEqual(await fetchJson("/x", opts(reply('{"a":1}'))), { a: 1 });
   assert.equal(await kind(fetchJson("/x", opts(reply("<!doctype html>", 404, "text/html")))), "missing");
   // the case the site had before 404.html: 200 and the app's own page
-  assert.equal(await kind(fetchJson("/x", opts(reply("<!doctype html><title>al-Mushaf</title>", 200, "text/html; charset=utf-8")))), "html");
+  assert.equal(await kind(fetchJson("/x", opts(reply("<!doctype html><title>Wujūh</title>", 200, "text/html; charset=utf-8")))), "html");
   assert.equal(await kind(fetchJson("/x", opts(reply("", 500)))), "http");
   assert.equal(await kind(fetchJson("/x", opts(reply("not json")))), "bad");
   assert.equal(await kind(fetchJson("/x", opts(async () => { throw new TypeError("Failed to fetch"); }))), "network");

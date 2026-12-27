@@ -1,5 +1,5 @@
 /** The page colour (src/theme.ts): index.html's first script says what theme.ts says, and by day and by night every text
- *  colour is readable on every ground it is set on. */
+ *  colour (src/tokens.css) is readable on every ground it is set on. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { SLICE_STYLE } from "../src/style.ts";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
-test("paper unless another is chosen, or the device's night is asked for", () => {
+test("the white page (\"paper\") unless another is chosen, or the device's night is asked for", () => {
   assert.deepEqual(["night", "auto", "mono", "paper", "dark", undefined, 1].map(readColour), ["night", "auto", "mono", "paper", "paper", "paper", "paper"]);
   assert.equal(themeOf("paper", true), "day");
   assert.equal(themeOf("night", false), "night");
@@ -36,48 +36,62 @@ test("the first script of the page sets the theme as theme.ts would", () => {
   assert.deepEqual(first("{bad", true), ["day", THEME_COLOR.day]);
 });
 
+const tokens = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8");
 const block = (selector: string) => {
-  const body = html.slice(html.indexOf(`${selector} {`)).split("}")[0];
+  const body = tokens.slice(tokens.indexOf(`${selector} {`)).split("}")[0];
   return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]]));
 };
 const day = block(":root"), night = { ...day, ...block(":root[data-theme=night]") }, mono = { ...day, ...block(":root[data-theme=mono]") };
 
 /** [text, the grounds it is set on] (index.html's rules). */
 const PAIRS: [string, string[]][] = [
-  ["ink", ["ground", "paper", "sel", "hair", "field", "refuse-bg", "flash"]],
-  ["muted", ["ground", "paper", "sel", "hair", "flash", "refuse-bg"]],
-  ["green", ["ground", "paper", "sel", "hair"]],
-  ["green-dark", ["sel"]],
-  ["gold-text", ["ground", "paper"]],
-  ["refuse", ["paper", "refuse-bg"]],
-  ["tag-ink", ["tint"]],
-  ["placeholder", ["field"]],
-  ["paper", ["green", "green-dark"]],
-  ["on-green", ["green"]],
+  ["ink", ["page", "table", "blush"]],
+  ["mute", ["page", "table", "blush"]],
+  ["on", ["ink"]],
+  ["on-madder", ["madder"]],
 ];
 const faint = (v: Record<string, string>) => PAIRS.flatMap(([text, grounds]) =>
   grounds.map((g) => [text, g, contrast(v[text], v[g])] as const).filter(([, , c]) => !(c >= 4.5)).map(([t, g, c]) => `${t} on ${g}: ${c.toFixed(2)}`));
+/** `--dim` is only for what cannot be read or had, which WCAG 2.2, 1.4.3 holds to no ratio; it is there to be read all the
+ *  same: 4.5:1 on the page, where the choices are, and 3:1 behind it. */
+const lost = (v: Record<string, string>) => ([["page", 4.5], ["table", 3]] as const).filter(([g, least]) => !(contrast(v.dim, v[g]) >= least)).map(([g]) => g);
 
 const coloured = (v: Record<string, string>) => Object.entries(v).filter(([, c]) => new Set([1, 3, 5].map((i) => c.slice(i, i + 2).toLowerCase())).size > 1).map(([k]) => k);
 test("in black and white no variable of the screen has a hue: a grey screen shows it as it is", () => {
   assert.deepEqual(coloured(mono), []);
-  assert.ok(coloured({ ...mono, green: day.green }).includes("green"), "broken input: a day colour left");
-  for (const c of [PAGE_MARKS.mono.changed, PAGE_MARKS.mono.line]) assert.deepEqual(coloured({ c }), []);
-  assert.equal(mono.paper.toLowerCase(), PAPER_MONO);
-  assert.equal(mono.ground.toUpperCase(), THEME_COLOR.mono);
+  assert.ok(coloured({ ...mono, madder: day.madder }).includes("madder"), "broken input: a day colour left");
+  for (const c of Object.values(PAGE_MARKS.mono)) assert.deepEqual(coloured({ c }), []);
+  assert.equal(mono.page.toLowerCase(), PAPER_MONO);
+  assert.equal(mono.page.toUpperCase(), THEME_COLOR.mono);
   assert.equal(mono.ink.toLowerCase(), monoStyle(SLICE_STYLE).ink);
   assert.ok(contrast(monoStyle(SLICE_STYLE).ink, PAGE_MARKS.mono.changed) >= 7);
 });
 
 test("every text on its ground is 4.5:1 or more, by day, by night and in black and white", () => {
-  assert.deepEqual(faint(day), []);
-  assert.deepEqual(faint(night), []);
-  assert.deepEqual(faint(mono), []);
-  assert.ok(faint({ ...night, muted: day.muted }).length > 0, "broken input: a day colour left at night");
-  assert.equal(night.paper.toLowerCase(), PAPER.night);
-  assert.equal(night.ground, THEME_COLOR.night);
-  assert.equal(day.ground, THEME_COLOR.day);
+  for (const v of [day, night, mono]) assert.deepEqual([faint(v), lost(v)], [[], []]);
+  assert.ok(faint({ ...night, mute: day.mute }).length > 0, "broken input: a day colour left at night");
+  assert.deepEqual(faint({ ...night, "on-madder": night.on }), ["on-madder on madder: 2.71"], "broken input: the text on ink, on madder at night");
+  assert.deepEqual(lost({ ...night, dim: night.line }), ["page", "table"]);
+  assert.deepEqual(lost({ ...night, dim: "#807b74" }), ["page"], "broken input: 4.31 on the page");
+  assert.equal(night.page.toLowerCase(), PAPER.night);
+  assert.equal(day.page.toLowerCase(), PAPER.day);
+  assert.equal(night.page.toUpperCase(), THEME_COLOR.night);
+  assert.equal(day.page.toUpperCase(), THEME_COLOR.day);
   assert.equal(night.ink.toLowerCase(), nightStyle(SLICE_STYLE).ink);
+});
+
+/** What of the page's own drawing is not the screen's: the marks behind and under the words, and the sūrah header's lines. */
+const astray = (marks: typeof PAGE_MARKS, header: typeof SLICE_STYLE.header) => [
+  ...(["day", "night", "mono"] as const).flatMap((k) => {
+    const v = { day, night, mono }[k], want = { changed: v.blush, chosen: v.blush, line: v.madder, sign: v.ink };
+    return Object.entries(want).filter(([part, c]) => marks[k][part as keyof typeof want] !== c.toLowerCase()).map(([part]) => `${k} ${part}`);
+  }),
+  ...[["ground", header.ground, PAPER.day], ["panel", header.panel, PAPER.day], ["rule", header.rule, SLICE_STYLE.ink]].filter(([, a, b]) => a !== b).map(([part]) => `header ${part}`),
+];
+test("the page's marks are the screen's colours, and its sūrah header is ink lines on the white page", () => {
+  assert.deepEqual(astray(PAGE_MARKS, SLICE_STYLE.header), []);
+  assert.deepEqual(astray({ ...PAGE_MARKS, night: { ...PAGE_MARKS.night, line: day.madder } }, { ...SLICE_STYLE.header, rule: "#b08d3c", ground: "#f3ead3" }),
+    ["night line", "header ground", "header rule"], "broken input: the day's frame at night, and the gold header on cream");
 });
 
 test("the page's words stay readable on the boxes behind them at night", () => {

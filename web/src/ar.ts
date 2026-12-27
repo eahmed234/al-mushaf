@@ -28,7 +28,7 @@ export const AR: Readonly<Record<string, string>> = {
   "+local edits": "+تعديلات محلية",
 
   // --- the bar
-  "al-Mushaf": "المصحف",
+  "Wujūh": "وجوه",
   "Which reading to show": "أي القراءتين تُعرض",
   "Compare": "مقارنة",
   "Compare with": "قارن برواية",
@@ -225,7 +225,7 @@ export const AR: Readonly<Record<string, string>> = {
   "Looking…": "جارٍ البحث…",
   "They read every page after this one the same.": "لا خلاف بينهما في جميع الصفحات التالية.",
   "The next pages could not be loaded. Check the connection and try again.": "تعذّر تحميل الصفحات التالية. تحقق من الاتصال وحاول مرة أخرى.",
-  "Comparing {0} with {1}: a box is round each word the two read differently. The other marks show where each differs from Ḥafṣ.": "مقارنة {0} مع {1}: حول كل كلمة اختلفا فيها إطار. وسائر العلامات تبيّن مواضع مخالفة كل منهما لحفص.",
+  "Comparing {0} with {1}: the words the two read differently are shaded. The other marks show where each differs from Ḥafṣ.": "مقارنة {0} مع {1}: الكلمات التي اختلفا فيها مظللة. وسائر العلامات تبيّن مواضع مخالفة كل منهما لحفص.",
   "Words with more than one way to stop, a form of their own there, or an imālah read only at a stop: {0}": "كلمات لها في الوقف أكثر من وجه، أو صورة خاصة، أو إمالة لا تُقرأ إلا في الوقف: {0}",
   "Nothing on this page is marked.": "لا شيء معلَّم في هذه الصفحة.",
   "Marks are off (View, Marks).": "العلامات متوقفة (العرض، العلامات).",

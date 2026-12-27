@@ -778,7 +778,7 @@ function showRawi() {
   cmpB.setAttribute("aria-pressed", String(showCmp));
   const k = $("key-cmp");
   k.hidden = !c;
-  if (c) k.textContent = t("Comparing {0} with {1}: a box is round each word the two read differently. The other marks show where each differs from Ḥafṣ.", r?.label ?? "", c.label);
+  if (c) k.textContent = t("Comparing {0} with {1}: the words the two read differently are shaded. The other marks show where each differs from Ḥafṣ.", r?.label ?? "", c.label);
   fitBar();
 }
 /** The other rāwī of the same qāriʾ. */
@@ -1905,7 +1905,7 @@ function signStops(r: Reading) {
   const dl = r.dl!, on = new Set(signed(r));
   dl.decorations = dl.decorations.filter((x) => !(x.kind === "poly" && x.slot));
   if (!on.size) return;
-  dl.decorations.push(...stopMarks(dl, r.shaper!, on, PAGE_MARKS[theme].line));
+  dl.decorations.push(...stopMarks(dl, r.shaper!, on, PAGE_MARKS[theme].sign));
   for (const s of on) r.marked!.add(s);
 }
 /** The reading area changed (a window, a phone turned, a note over the page): where it asks for another pitch, the pages are
@@ -2019,11 +2019,11 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
   // setting's stops have none: they are on every line)
   const stopAt = r.stops?.asked;
   const look = PAGE_MARKS[theme];
-  // comparing: a box round each word the two read differently
+  // comparing: a box behind each word the two read differently (a frame is for the word in hand, and the one stopped on)
   const differs = r.differs ?? NONE;
   const rects = dl.words.filter((w) => hl.has(w.slot) || differs.has(w.slot) || w.slot === chosen || w.slot === stopAt).map((w) => {
-    const sel = w.slot === chosen || differs.has(w.slot);
-    return { x: w.x0 - 3, y: w.y0 + 4, w: w.x1 - w.x0 + 6, h: w.y1 - w.y0 - 8, fill: hl.has(w.slot) ? look.changed : w.slot === chosen ? look.chosen : "none", stroke: sel || w.slot === stopAt ? look.line : "none", dash: !sel && w.slot === stopAt };
+    const sel = w.slot === chosen;
+    return { x: w.x0 - 3, y: w.y0 + 4, w: w.x1 - w.x0 + 6, h: w.y1 - w.y0 - 8, fill: hl.has(w.slot) || differs.has(w.slot) ? look.changed : sel ? look.chosen : "none", stroke: sel || w.slot === stopAt ? look.line : "none", dash: !sel && w.slot === stopAt };
   });
   // the āyah asked for: a box on each line it is on, under the others
   for (const q of runsOf(dl.words, ayah)) rects.unshift({ x: q.x0 - 5, y: q.y0 + 4, w: q.x1 - q.x0 + 10, h: q.y1 - q.y0 - 8, fill: look.chosen, stroke: look.line, dash: false });

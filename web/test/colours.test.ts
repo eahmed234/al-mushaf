@@ -1,4 +1,4 @@
-/** The marks' colours by day (src/style.ts): each readable on the cream page, and no two alike. */
+/** The marks' colours by day (src/style.ts): each readable on the white page, and no two alike. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { contrast, oklch, PAPER } from "../src/night.ts";
@@ -23,7 +23,7 @@ function alike(s: Style): string[] {
   return all.flatMap((a, i) => all.slice(i + 1).filter((b) => Math.hypot(...lab(a).map((x, k) => x - lab(b)[k])) < NEAR).map((b) => `${a} ${b}`)).filter((p) => !KNOWN.has(p));
 }
 
-test("every mark is readable on the cream page", () => {
+test("every mark is readable on the white page", () => {
   assert.deepEqual(faint(SLICE_STYLE), []);
   // broken input: idghām's yellow before 2026-12-23, 1.9:1
   assert.deepEqual(faint(recolour(SLICE_STYLE, "#877d07", "#bcbd22")), ["idgham_"]);

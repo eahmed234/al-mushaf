@@ -35,12 +35,14 @@ In `web/src/tokens.css`. The colours of the rules on the page are not among them
 |---|---|---|---|---|
 | ink | #141211 | #e9e6df | #000 | text, everything pressed |
 | mute | #5b5854 | #aaa59d | #333 | second lines |
-| dim | #73706c | #807b74 | #6b6b6b | a way that cannot be read, on hatching |
+| dim | #73706c | #857f78 | #6b6b6b | a way that cannot be read, on hatching |
 | line | #dcdad6 | #35322e | #8a8a8a | rules between rows |
 | page | #fff | #171614 | #fff | the page and the margin |
 | table | #edecea | #0e0d0c | #fff | behind the page |
 | madder | #7d1128 | #a82e47 | #000 | the reader you are on, the brand |
 | blush | #f4e6e8 | #3a1a22 | #e2e2e2 | the word in hand, words that differ |
+| on | #fff | #171614 | #fff | text on ink |
+| on-madder | #fff | #fff | #fff | text on madder |
 
 - **Type**: Commissioner (flared for titles, plain for the app), Marhey for Arabic names and the letters, Amiri for the
   poems, the muṣḥaf's own face for the muṣḥaf. All are bundled in the app, so ʿ ʾ ḥ ṭ look the same everywhere; their
