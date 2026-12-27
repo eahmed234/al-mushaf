@@ -95,9 +95,10 @@ emulator or simulator has not been checked by eye.
 
 ## What has been run, and what has not
 
-Run: the Android emulator (AVD `almushaf`, Android 17, API 37, google_apis x86_64), 2026-12-27: every check passed but c,
-which needs `data/v6/` on the live site and got a 404 there (not yet deployed). The iOS checks as they are now have not
-been run on a Mac: the probe's phases ab, d1, d2, d4, d6 and f were driven in the Android web view. On one Android
+Run: the Android emulator (AVD `almushaf`, Android 17, API 37, google_apis x86_64), 2026-12-27: every check passed
+on the build released as `app-2026-12-27.2`, over several runs (three were cut short by the crash of the emulator's system
+said above); installed over the release before it, that build kept the reader's place and choices. The iOS checks as they
+are now have not been run on a Mac: the probe's phases ab, d1, d2, d4, d6 and f were driven in the Android web view. On one Android
 phone (Android 14, arm64, a small black-and-white screen; over Wi-Fi, `adb pair`) the debug build of 2026-12-24 was installed by hand, opened and read, every sheet looked at (upright; on its side
 the page and its bars only), and the Back check run (it clears nothing). An update over it (`adb install -r`, same day)
 kept the reader's place and settings, and All stops drew and left out its stops there. The 13-line pages were opened
