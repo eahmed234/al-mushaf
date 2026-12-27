@@ -9,7 +9,8 @@
  * - two lines of Warsh's page 3 (the badal's and the alif from yāʾ's) for each pair of badal and imālah that the page
  *   offers. The pairs go through src/settle.ts and src/pack.ts: one the data refuses fails this script, and so does a pair
  *   the page calls "not read" that the data takes;
- * - a page of each layout, and the word of 2:9 that Warsh and Ḥafṣ read otherwise.
+ * - a page of each layout, and the word of 2:9 that Warsh and Ḥafṣ read otherwise;
+ * - the picture a link to the site is shown with (og.ts).
  *
  * A picture is cropped round its ink, never inside it, and named by a hash of its content (scripts/landing_html.ts puts
  * the names into the HTML). Nothing here decides a reading.
@@ -29,6 +30,7 @@ import { table as print16 } from "../src/pause_print16.ts";
 import { signsShown } from "../src/pausesigns.ts";
 import { toSVG } from "../src/paint.ts";
 import { wholeChoice } from "../src/options.ts";
+import { OG_SIZE, ogPicture } from "./og.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { withSajdahs } from "../src/sajdahs.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
@@ -38,6 +40,7 @@ import { SLICE_STYLE, type Style } from "../src/style.ts";
 
 export const PUB = fileURLToPath(new URL("../public/", import.meta.url));
 export const OUT = join(PUB, "landing");
+const TEMPLATE = fileURLToPath(new URL("../landing.html", import.meta.url));
 
 /** The page as the reader draws it by day, the sūrah header in ink lines on the page's white. */
 const STYLE: Style = { ...SLICE_STYLE, lineNumbers: null, header: { ...SLICE_STYLE.header, rule: SLICE_STYLE.ink, ground: "#ffffff", panel: "#ffffff" } };
@@ -65,6 +68,7 @@ export interface Manifest {
   refused: string[];
   pages: Record<string, Picture>;
   word: { warsh: Picture; hafs: Picture };
+  og: Picture;
 }
 
 interface Rawi { id: string; full: string; label: string }
@@ -145,15 +149,17 @@ const framed = (box: Box, pad: number, full?: number): Box =>
 
 // --- the files ---------------------------------------------------------------------------------------------------------
 
-export interface Drawn { files: Map<string, string>; manifest: Manifest }
+export interface Drawn { files: Map<string, string | Buffer>; manifest: Manifest }
 
-function writer(files: Map<string, string>) {
+const named = (name: string, content: string | Buffer, ext: string) => `${name}.${createHash("sha256").update(content).digest("hex").slice(0, 16)}.${ext}`;
+
+function writer(files: Map<string, string | Buffer>) {
   return (name: string, dl: DrawList, [x0, y0, x1, y1]: Box): Picture => {
     const w = x1 - x0, h = y1 - y0;
     // (the page's own root says where it starts: at y 0; these are cut where their ink is)
     const svg = toSVG(dl, shaper, { background: null }).replace(/^<svg [^>]*>/,
       `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="${x0} ${y0} ${w} ${h}">`);
-    const file = `${name}.${createHash("sha256").update(svg).digest("hex").slice(0, 16)}.svg`;
+    const file = named(name, svg, "svg");
     files.set(file, svg);
     return { src: `/landing/${file}`, w, h };
   };
@@ -187,7 +193,7 @@ export function pairFaults(cat: SlimCatalogue, shown: readonly (readonly [string
 
 /** Every picture of the landing page, and which is which. */
 export async function pictures(): Promise<Drawn> {
-  const files = new Map<string, string>(), write = writer(files);
+  const files = new Map<string, string | Buffer>(), write = writer(files);
   const { ruwat } = site();
 
   const fatihas: DrawList[] = [];
@@ -243,7 +249,11 @@ export async function pictures(): Promise<Drawn> {
     hafs: write("word-hafs", h.dl, framed([hb[0], top, hb[2], bottom], 2)),
   };
 
-  return { files, manifest: { fatihah, distinct: new Set(Object.values(srcs)).size, pairs, refused: pairsOf(cat).refused, pages, word: two } };
+  const png = ogPicture(readFileSync(TEMPLATE, "utf8")), file = named("og", png, "png");
+  files.set(file, png);
+  const og = { src: `/landing/${file}`, ...OG_SIZE };
+
+  return { files, manifest: { fatihah, distinct: new Set(Object.values(srcs)).size, pairs, refused: pairsOf(cat).refused, pages, word: two, og } };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

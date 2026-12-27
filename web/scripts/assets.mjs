@@ -27,6 +27,8 @@
 //   _headers                               Cloudflare Pages: the content-named files cached for good (scripts/site_files.ts)
 //   manifest.webmanifest, apple-touch-icon.png, icons/   from web/icons/ (tracked), for adding the site to a home screen
 //                                          (the worker, sw.js, is the web build's: vite.config.ts, src/sw.ts)
+//   landing/                               the landing page's pictures and the Open Graph picture, drawn from the packs
+//                                          published here (scripts/landing.ts, run last)
 //   404.html                               what Pages serves, with status 404, for a path the site does not have
 //                                          (without it Pages answers 200 with the app); pack/v{schema}/index.json also
 //                                          carries `build`: the commit and day of this publish
@@ -53,6 +55,7 @@
 // reduced to book and page, and this script fails if an Arabic letter is left in any published cite. Of the catalogues' free text only labels are published (src/publish.ts `assertPublic`).
 // Fails too if the font, the packs or the views are missing, if the packs' schema is not the resolver's
 // (src/pack.ts PACK_SCHEMA), or if a published tree is not what its index says.
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -118,7 +121,7 @@ try {
   writeFileSync(join(pub, "indopak.otf.LICENSE.txt"),
     fontLicence(fontNames(readFileSync(fontIndopak)), null, FONT_INDOPAK_SOURCE, "indopak.otf"));
 } catch (e) { fail(`the font's licence: ${e.message}`); }
-for (const d of ["page", "pack", "options", "_headers", "ayat", "stop", "madd", "shawahid", "search", "icons", "manifest.webmanifest", "apple-touch-icon.png",
+for (const d of ["page", "pack", "options", "_headers", "ayat", "stop", "madd", "shawahid", "search", "landing", "icons", "manifest.webmanifest", "apple-touch-icon.png",
   ...LAYOUTS.map((id) => baseOf(id).slice(1)).filter(Boolean)]) rmSync(join(pub, d), { recursive: true, force: true });
 for (const id of LAYOUTS) {
   let credit;
@@ -325,3 +328,6 @@ writeFileSync(join(pub, "_headers"), done.map((d) => d.headers).join("") + asset
 writeFileSync(join(pub, "404.html"), notFoundPage());
 console.log(`assets: two fonts and their licences + the shawāhid (${(verseText.length / 1024).toFixed(0)} KB) + ${ruwat.length} ruwāt → web/public/ in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 for (const d of done) console.log(`assets: ${d.note}`);
+// the landing page's pictures, drawn from what was just published (the site build reads them: vite.config.ts)
+if (spawnSync(process.execPath, [fileURLToPath(new URL("./landing.ts", import.meta.url))], { stdio: "inherit" }).status !== 0)
+  fail("the landing page's pictures were not drawn (scripts/landing.ts)");

@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { imalaAtStop, STOP_MARK, stopMarks, waysOf, wordsToMark, type StopMark } from "../src/stopmarks.ts";
-import { ayahLink, ISSUES, linkSite, marksAyah, reportBody, reportUrl, shareText, useLinkSite, type Report } from "../src/share.ts";
+import { ayahLink, ISSUES, linkSite, placeLink, marksAyah, reportBody, reportUrl, shareText, useLinkSite, type Report } from "../src/share.ts";
 import type { DrawList } from "../src/layout.ts";
 import type { StopBundle, StopRow } from "../src/stops.ts";
 import type { PackItem } from "../src/pack.ts";
@@ -137,13 +137,16 @@ test("on the page as it is read no sign touches a letter or leaves the page", { 
 
 test("a link to an āyah opens it marked, and carries nothing of the sender's", () => {
   const link = ayahLink("http://localhost:8795", "khalaf_an_hamzah", "2:255:1");
-  assert.equal(link, "http://localhost:8795/#r=khalaf_an_hamzah&at=2:255:1&ay=1");
+  assert.equal(link, "http://localhost:8795/read/#r=khalaf_an_hamzah&at=2:255:1&ay=1");
+  assert.equal(placeLink("http://localhost:8795", "/read/", "#r=warsh&p=3"), "http://localhost:8795/read/#r=warsh&p=3");
   assert.equal(marksAyah(new URL(link).hash), true);
   for (const h of ["#r=warsh&at=2:255:1", "#r=warsh&day=1", "#r=warsh&ay=10", ""]) assert.equal(marksAyah(h), false, h);
   // in the app the site's address, never the app's own
   useLinkSite("https://site.example/");
   assert.equal(linkSite("https://localhost"), "https://site.example");
-  assert.ok(ayahLink("https://localhost", "warsh", "1:1:1").startsWith("https://site.example/#"));
+  assert.ok(ayahLink("https://localhost", "warsh", "1:1:1").startsWith("https://site.example/read/#"));
+  // (the app's own page is at its root; the link is to the site's, where the app is at /read/)
+  assert.equal(placeLink("https://localhost", "/", "#r=warsh&p=3"), "https://site.example/read/#r=warsh&p=3");
   useLinkSite("");
   assert.equal(shareText({ words: ["a", "b"], sign: "1", place: "P 1", rawi: "R", link: "L" }), "a b 1\nP 1 · R\nL");
   assert.equal(shareText({ words: ["a"], sign: null, place: "P", rawi: "R", link: "L" }), "a\nP · R\nL");

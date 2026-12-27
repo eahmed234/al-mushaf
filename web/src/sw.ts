@@ -3,8 +3,9 @@
  * one file (no imports) into `sw.js` of the web build; the app build and `vite dev` have none.
  *
  * Two caches.
- *   mushaf-shell-{id}   index.html and everything it needs to start (its bundles, the WASM, the font, the manifest and
- *                       icons), put in all together at install; one per build, `{id}` a hash of all of them.
+ *   mushaf-shell-{id}   the two pages (the landing page at /, the app at /read/) and everything they need to start (their
+ *                       bundles, the WASM, the font, the manifest and icons), put in all together at install; one per
+ *                       build, `{id}` a hash of all of them.
  *   mushaf-data-v1      the readings: files named by their content (cache first), and the files that say which those are
  *                       (site.json, the index.json files, ayat/, page/: network first). At most `DATA_MAX` content files,
  *                       the oldest dropped. Also the IndoPak script's font (`USED_FONT`), one version of it.
@@ -13,16 +14,18 @@
  * are cached when they are used, none of them is in the shell.
  *
  * The page and the index it reads must match, with a deploy possible between any two visits:
- * - A cached index.html is only ever the one installed with its own bundles (all or nothing, and `strangers` refuses an
- *   index.html that names a bundle of another build), and it is answered from this worker's own shell cache, never from a
- *   newer worker's. A navigation answered by the network is not stored. So old bundles gone from the server do not
- *   matter, and a page and its code never mix.
+ * - A cached page is only ever the one installed with its own bundles (all or nothing, and `strangers` refuses a page
+ *   that names a bundle of another build), and it is answered from this worker's own shell cache, never from a
+ *   newer worker's. Each address gets its own page (`PAGES`). A navigation answered by the network is not stored. So
+ *   old bundles gone from the server do not matter, and a page and its code never mix.
  * - Code and data: a pack, stop or madd file of another format is under another path (`v{schema}`, docs/packs.md), so
  *   old code cannot read new formats. A page that came from the cache also reads the cached site.json and indexes (and
  *   refreshes them for next time); a page that came from the network reads the network's.
  * - The cached index never points away from what was read: when an index changes, the new versions of the files held are
  *   fetched first, and only when all are in does it replace the cached one (`carryOver`).
  * - A new worker waits until every page of the old one is closed (no skipWaiting): nothing changes under a reader.
+ * - The app was at / until 2026-12-27. A reader whose worker is from then gets the network's / when there is one (the
+ *   landing page, which sends him on to /read/, web/landing.html) and the app he has at / when there is none.
  *
  * The kill switch (docs/deploy.md): `SW_OFF = true` in vite.config.ts and a push. The `sw.js` that build ships takes
  * over at once, empties the caches and unregisters; the page is not reloaded. Never just delete sw.js: a browser keeps
@@ -46,12 +49,19 @@ const INDEX = /^(?:\/indopak1[36])?\/(?:pack|stop|madd)\/v\d+\/index\.json$/;
 const FRESH = /^(?:(?:\/indopak1[36])?\/(?:site\.json|ayat\/[^/]+\.json|page\/.+\.json)|\/(?:manifest\.webmanifest|apple-touch-icon\.png|icons\/[^/]+))$/;
 /** The IndoPak script's font: not of the shell, so it is kept in the data cache, which a new build's worker leaves. */
 const USED_FONT = "/indopak.otf";
+/** The landing page's pictures (scripts/landing.ts), named by their content: kept as they are seen, none of the shell. */
+const LANDING = /^\/landing\/[^/]+\.[0-9a-f]{16}\.(?:svg|png)$/;
+/** The site's two pages by every address they are asked for, and the address each is kept under. */
+const PAGES: Readonly<Record<string, "/" | "/read/">> = { "/": "/", "/index.html": "/", "/read/": "/read/", "/read/index.html": "/read/" };
+const pageOf = (path: string) => (Object.hasOwn(PAGES, path) ? PAGES[path] : null);
+/** The file of the built folder that a page's address answers with. */
+export const fileOf = (url: string) => (url.endsWith("/") ? `${url}index.html` : url);
 
 export function route(req: { url: string; method: string; mode?: string }, origin: string): Kind {
   const u = new URL(req.url);
   if (req.method !== "GET" || u.origin !== origin) return "pass";
-  if (req.mode === "navigate") return u.pathname === "/" || u.pathname === "/index.html" ? "page" : "pass";
-  if (u.pathname.startsWith("/assets/") || CONTENT.test(u.pathname)) return "fixed";
+  if (req.mode === "navigate") return pageOf(u.pathname) ? "page" : "pass";
+  if (u.pathname.startsWith("/assets/") || CONTENT.test(u.pathname) || LANDING.test(u.pathname)) return "fixed";
   if (u.pathname === "/hb-madina.otf" || u.pathname === USED_FONT) return u.searchParams.has("v") ? "fixed" : "pass";
   if (INDEX.test(u.pathname) || FRESH.test(u.pathname)) return "fresh";
   return "pass";
@@ -73,7 +83,7 @@ export async function rightBytes(path: string, bytes: ArrayBuffer): Promise<bool
   return [...d.slice(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join("") === want;
 }
 
-/** What `html` (an index.html) loads from /assets/ that is not in `shell`: any, and it is another build's page. */
+/** What `html` (one of the two pages) loads from /assets/ that is not in `shell`: any, and it is another build's page. */
 export function strangers(html: string, shell: readonly string[]): string[] {
   const has = new Set(shell);
   return [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]).filter((a) => !has.has(a));
@@ -101,10 +111,10 @@ export function carryOver(was: AnyIndex, now: AnyIndex, base: string, held: Read
   return out;
 }
 
-/** The shell's files, from the built folder's paths ("assets/x.js"): "/" is index.html. `font`: the `?v=` of the font's
+/** The shell's files, from the built folder's paths ("assets/x.js"): "/" is index.html and "/read/" read/index.html. `font`: the `?v=` of the font's
  *  URL (vite.config.ts `__FONT_V__`), or null without one. */
 export function shellOf(files: readonly string[], font: string | null): string[] {
-  const out = ["/"];
+  const out = ["/", "/read/"];
   for (const f of [...files].sort()) {
     if ((f.startsWith("assets/") && !f.endsWith(".map")) || f.startsWith("icons/") || f === "manifest.webmanifest" || f === "apple-touch-icon.png") out.push("/" + f);
     if (f === "hb-madina.otf" && font) out.push(`/hb-madina.otf?v=${font}`);
@@ -180,8 +190,8 @@ export function worker(env: WorkerEnv) {
   }
 
   async function page(req: WorkerRequest, resulting: string): Promise<Response> {
-    // this worker's own shell only: a newer worker's index.html must not answer beside this one's bundles
-    const cached = await (await env.caches.open(SHELL)).match(abs("/"), match);
+    // this worker's own shell only: a newer worker's page must not answer beside this one's bundles
+    const cached = await (await env.caches.open(SHELL)).match(abs(pageOf(new URL(req.url).pathname)!), match);
     const net = env.fetch(req);
     if (!cached) return net;
     try {
@@ -223,12 +233,12 @@ export function worker(env: WorkerEnv) {
     async install(): Promise<void> {
       const c = await env.caches.open(SHELL);
       await Promise.all(env.shell.map(async (path) => {
-        const kind: Kind = path === "/" ? "page" : "fixed";
+        const kind: Kind = pageOf(path) ? "page" : "fixed";
         const r = await env.fetch(abs(path), { cache: path.startsWith("/assets/") || path.includes("?v=") ? "default" : "no-cache" });
         if (!cacheable(kind, r)) throw new Error(`${path}: not the file (HTTP ${r.status})`);
-        if (path === "/") {
+        if (kind === "page") {
           const other = strangers(await r.clone().text(), env.shell);
-          if (other.length) throw new Error(`index.html is another build's: it loads ${other[0]}`);
+          if (other.length) throw new Error(`${fileOf(path).slice(1)} is another build's: it loads ${other[0]}`);
         }
         await c.put(abs(path), r);
       }));

@@ -28,8 +28,21 @@ function iconProblems(m: typeof manifest): string[] {
   return out;
 }
 
-test("the manifest opens like an app at /, in the reader's colours, with icons that are what it says", () => {
-  assert.deepEqual([manifest.name, manifest.short_name, manifest.display, manifest.start_url, manifest.scope, manifest.lang, manifest.dir], ["Wujūh", "Wujūh", "standalone", "/", "/", "en", "ltr"]);
+/** What is wrong with where the installed app opens: the app is at /read/; `id` stays /, what an app installed before is
+ *  known by, and `scope` holds both pages. */
+const opensProblems = (m: typeof manifest): string[] => Object.entries({ id: "/", start_url: "/read/", scope: "/" })
+  .filter(([k, v]) => m[k] !== v).map(([k, v]) => `${k} is ${m[k]}, not ${v}`);
+
+test("the installed app opens at /read/ and is the same app as before", () => {
+  assert.deepEqual(opensProblems(manifest), []);
+  assert.deepEqual(opensProblems({ ...manifest, id: undefined }), ["id is undefined, not /"]);
+  assert.deepEqual(opensProblems({ ...manifest, id: "/read/" }), ["id is /read/, not /"]);
+  assert.deepEqual(opensProblems({ ...manifest, start_url: "/" }), ["start_url is /, not /read/"]);
+  assert.deepEqual(opensProblems({ ...manifest, scope: "/read/" }), ["scope is /read/, not /"]);
+});
+
+test("the manifest opens like an app, in the reader's colours, with icons that are what it says", () => {
+  assert.deepEqual([manifest.name, manifest.short_name, manifest.display, manifest.lang, manifest.dir], ["Wujūh", "Wujūh", "standalone", "en", "ltr"]);
   assert.deepEqual([manifest.background_color, manifest.theme_color], [PALETTE.ground, PALETTE.ground]);
   assert.deepEqual(iconProblems(manifest), []);
   const broken = structuredClone(manifest);

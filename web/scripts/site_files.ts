@@ -11,9 +11,11 @@ const FOREVER = "  Cache-Control: public, max-age=31536000, immutable\n";
  *  - `/hb-madina.otf`: the font, 2.4 MB, requested as `hb-madina.otf?v={hash}` (vite.config.ts `__FONT_V__`), so a new
  *    font is a new URL;
  *  - `/indopak.otf`: the IndoPak script's font, likewise (`__FONT_IP_V__`);
- *  - `/shawahid/*` and `/search/*`: the verses that give the rulings and the text to search, named by their content. */
+ *  - `/shawahid/*` and `/search/*`: the verses that give the rulings and the text to search, named by their content;
+ *  - `/landing/*.svg` and `.png`: the landing page's pictures (scripts/landing.ts), likewise; `pictures.json` beside them
+ *    is not. (A rule takes one `*`.) */
 export function assetHeaders(): string {
-  return `/assets/*\n${FOREVER}/hb-madina.otf\n${FOREVER}/indopak.otf\n${FOREVER}/shawahid/*\n${FOREVER}/search/*\n${FOREVER}`;
+  return `/assets/*\n${FOREVER}/hb-madina.otf\n${FOREVER}/indopak.otf\n${FOREVER}/shawahid/*\n${FOREVER}/search/*\n${FOREVER}/landing/*.svg\n${FOREVER}/landing/*.png\n${FOREVER}`;
 }
 
 /** The page layouts the site serves, the default first (engine/src/layout.rs `LAYOUTS`). The default's files are at the
@@ -93,7 +95,7 @@ main{max-width:30em;padding:24px}a{color:inherit}
 <main>
 <h1>Not found</h1>
 <p>There is nothing at this address.</p>
-<p><a href="/">Open Wujūh</a></p>
+<p><a href="/read/">Open Wujūh</a></p>
 </main>
 </body>
 </html>
@@ -101,7 +103,7 @@ main{max-width:30em;padding:24px}a{color:inherit}
 }
 
 /** The inputs a published reading depends on; edits to any of them make the stamp `dirty`. */
-export const STAMP_INPUTS = ["data", "mushaf_model", "mushaf_core", "render", "web/src", "web/scripts", "web/index.html"];
+export const STAMP_INPUTS = ["data", "mushaf_model", "mushaf_core", "render", "web/src", "web/scripts", "web/index.html", "web/landing.html"];
 
 type Run = (args: string[]) => { status: number | null; stdout: string };
 const git = (repo: string): Run => (args) => {

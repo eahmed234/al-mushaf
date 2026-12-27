@@ -4,6 +4,15 @@ The site (al-mushaf.pages.dev, on Cloudflare Pages) is built and published by Gi
 that was pushed. Nobody deploys from a laptop: so the packs always come from the commit, and nothing is published that
 did not pass every check.
 
+## The two pages
+
+The landing page is at `/` and the app at `/read/`, built from `web/landing.html` and `web/index.html`
+(`web/vite.config.ts` writes them there; the app build is the app alone, at its root). The app was at `/` until
+2026-12-27, so the landing page's first script sends on to `/read/`, with its query and hash, a link with a place in it, a
+reader with a stored place and an installed app; `/?home` always shows the landing page
+([`web/test/routes.test.ts`](../web/test/routes.test.ts)). The manifest's `start_url` is `/read/` and its `id` stays `/`,
+so an app installed before is the same app.
+
 ## What happens on a push
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) has four jobs:
@@ -11,7 +20,7 @@ did not pass every check.
 | Job | Does | Needs |
 | --- | --- | --- |
 | `tests` | the engine's tests (`cargo test --release`), `./mushaf check`, the whole record (`./mushaf record check`), the Python tests (`tools/test.py -j 4 --strict`), `checks.ledger` (every ruling read off the books against the engine) and `checks.api` (KFGQPC's eight riwāyāt against it) | |
-| `site` | builds from the commit: `./mushaf build` (the packs, options, vectors, page views, stop data and madd data of all twenty for every page layout, with their proof and checks; any error fails the job), `render.shapes`, the verses of the rulings (`render.shawahid_data`), then in `web/` the assets, `typecheck` and `npm run bundle` (the site from those assets). It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days), the two proofs as `proof` (90 days), and `build/` with the published assets as `built` (1 day), for `web` | |
+| `site` | builds from the commit: `./mushaf build` (the packs, options, vectors, page views, stop data and madd data of all twenty for every page layout, with their proof and checks; any error fails the job), `render.shapes`, the verses of the rulings (`render.shawahid_data`), then in `web/` the assets (the landing page's pictures drawn last), `typecheck` and `npm run bundle` (the site from those assets). It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days), the two proofs as `proof` (90 days), and `build/` with the published assets as `built` (1 day), for `web` | |
 | `web` | `npm test` on what `site` built, in four parts at the same time, each on a machine of its own (`npm test -- --part 1/4`; [`web/test/parts.ts`](../web/test/parts.ts) divides them, and its test holds that together they are all of the checks) | `site` |
 | `deploy` | publishes the artifact `site` with `wrangler pages deploy`, then checks that the live `pack/vN/index.json` is the built one, and tags the commit `pack-vN-DATE` (`.2`, `.3` … for a second one the same day UTC) when the packs changed: the built index, without its `build` stamp (commit and day, new at every build), differs from the live one. Stop-data, madd-data or web-only changes get no tag, nor do changes of the other two layouts' packs alone (only `pack/vN/index.json`, the Madinah print's, is compared and checked) | `tests`, `site`, `web` |
 
@@ -37,7 +46,7 @@ whole repository, so what is published is what that commit makes.
 
 The site holds three trees of the same shape: the Madinah print's at the root and the 13-line and 16-line Indo-Pak prints' under
 `/indopak13/` and `/indopak16/` ([packs.md](packs.md#the-other-page-layouts)); the fonts, `shawahid/`, the icons, the manifest, `sw.js` and
-`404.html` are served once, at the root. About 15,200 files; Cloudflare Pages allows 20,000 a site.
+`404.html` are served once, at the root, as are the two pages and the landing page's pictures (`landing/`). About 15,200 files; Cloudflare Pages allows 20,000 a site.
 
 ## What to do after a change
 
@@ -62,10 +71,13 @@ The web build ships `sw.js` (`web/src/sw.ts`, built by `web/vite.config.ts`; its
 page and the data it reads stay matched). It lets the site be opened again with no connection. What a deploy means for
 a reader who has it:
 
+- It holds both pages and answers each address with its own. The landing page's pictures are not held: each is kept
+  once it has been seen.
 - A visit with a connection gets the new page at once (the page is network first, three seconds' patience). The new
   worker installs beside the old one and takes over at the next launch, when no page of the site is open; an open page
   is never reloaded.
-- Without a connection the reader gets the page of the worker in charge, with that page's own bundles.
+- Without a connection the reader gets the page of the worker in charge, with that page's own bundles. A worker from
+  when the app was at `/` answers `/` with that app until the new one takes over.
 - `_headers` sends `sw.js` with `Cache-Control: no-cache` (`web/scripts/assets.mjs`), so a change to it is seen on the
   next visit.
 
