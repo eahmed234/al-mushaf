@@ -200,6 +200,10 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
         out = S.sh("shawahid", [py, "-m", "render.shawahid_data", "build"])[1]
         return last(out, r"^shawahid:")
 
+    def reconciled():
+        out = S.sh("reconciled", [py, "-m", "render.reconciled_data", "build"])[1]
+        return last(out, r"^reconciled:")
+
     steps = {"engine tests": ((), one("engine-tests", ["cargo", "test", "--release"], cwd=ROOT / "engine")),
              "data": ((), one("data", [mushaf, "check"], r".")),
              "kfgqpc": ((), kfgqpc),
@@ -208,10 +212,12 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
     if site:
         steps |= {"build": ((), build),
                   "shawahid": (("build",), shawahid),
+                  "reconciled": ((), reconciled),
                   "shapes": (("build",), one("shapes", [py, "-m", "render.shapes"], r"texts shaped")),
                   "typecheck": ((), one("typecheck", [*npm, "typecheck"], cwd=ROOT / "web")),
                   "assets": (("build", "shawahid", "shapes"), one("assets", [*npm, "assets"], cwd=ROOT / "web")),
-                  "web": (("assets",), one("web", ["npm", "test"], r"^ℹ fail", cwd=ROOT / "web"))}
+                  # (web/test/decisions.test.ts makes the page /decisions/ of what `reconciled` wrote)
+                  "web": (("assets", "reconciled"), one("web", ["npm", "test"], r"^ℹ fail", cwd=ROOT / "web"))}
         steps["tests"] = (("build", "shawahid", "shapes"), steps["tests"][1])   # (a few of them read what was built)
     if take:
         steps["take"] = ((), one("take", [mushaf, "record", "take", "--accept"], r"^recorded"))

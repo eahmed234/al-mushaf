@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 import { textWidth } from "../src/edition.ts";
 import { fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { catalogueLabeller } from "../src/labels.ts";
-import type { DrawGlyph, DrawList, Item } from "../src/layout.ts";
+import type { DrawGlyph, DrawList, Item, PageView } from "../src/layout.ts";
 import { MaddData } from "../src/madd_data.ts";
 import { maddShown } from "../src/madd_reader.ts";
 import { pageChoice, resolve, bundleOf, PACK_SCHEMA, type Pack, type PackIndex } from "../src/pack.ts";
@@ -103,14 +103,20 @@ const shaper = await Shaper.load(readFileSync(need("hb-madina.otf")), MADINA);
 async function page(rawi: string, n: number, layout: string, choice: Record<string, string> = {}, style: Style = STYLE, marks = true) {
   const pack = packOf(rawi, n, layout), cat = catalogueOf(rawi, layout);
   const view = resolve(pack, pageChoice(pack, wholeChoice(cat, choice)).choice);
-  const data = new MaddData(async (p) => json(under(layout, p)), null);
+  return { ...await drawn(rawi, pack, view, layout, style, marks), view };
+}
+
+/** The draw list of `view`, a resolved view of `pack`'s page (or that page with a stop drawn), as the reader dresses it. */
+export async function drawn(rawi: string, pack: Pack, view: PageView, layout = "madinah15", style: Style = STYLE, marks = true) {
+  const cat = catalogueOf(rawi, layout);
+  const data = new MaddData(async (p) => json(under(layout, p)));
   const madd = maddShown(view, await data.side(pack));
-  if (madd.state !== "on") throw new Error(`${rawi}, page ${n} (${layout}): the madd data is ${madd.state} ${madd.error ?? ""}`);
+  if (madd.state !== "on") throw new Error(`${rawi}, page ${pack.page} (${layout}): the madd data is ${madd.state} ${madd.error ?? ""}`);
   const own = withSajdahs(madd.view, "print"), signs = signsShown(layout, null, print16, false);
   const l = site().layouts.find((x) => x.id === layout)!;
   const geometry = readerGeometry(shaper.upem, textWidth(layout), LINE_PITCH, l.rows);
   const dl = layoutSpaced(shaper, signs ? signs.put(own) : own, { style, geometry, marks, label: catalogueLabeller(cat), legend: false, ...madd.layout, fitLine: fitMadina });
-  return { dl, view };
+  return { dl, shaper };
 }
 
 // --- the crop ----------------------------------------------------------------------------------------------------------

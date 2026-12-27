@@ -1,4 +1,5 @@
-/** The two pages of the site and their addresses: the landing page at / and the app at /read/. What comes to / for the app
+/** The pages of the site and their addresses: the landing page at /, the app at /read/ and, unlisted, where the books
+ *  differ at /decisions/. What comes to / for the app
  *  (an old link, a reader's stored place, an installed app) is sent on by web/landing.html's first script, which is run
  *  here as it is written; the build and the servers put each page at its address (vite.config.ts). */
 import { test } from "node:test";
@@ -133,26 +134,30 @@ test("dev and preview answer /read as /read/; dev answers / with landing.html an
   assert.deepEqual(dev("/index.html"), { as: "/landing.html" });
   assert.deepEqual(dev("/read/?dev"), { as: "/index.html?dev" });
   assert.equal(dev("/index.html?html-proxy&index=0.css"), null, "Vite's own request for what index.html holds inline");
+  for (const at of [dev, preview]) assert.deepEqual(at("/decisions"), { to: "/decisions/" });
+  assert.deepEqual(dev("/decisions/"), { as: "/decisions.html" });
   // the built files are where they are asked for
-  for (const u of ["/", "/read/", "/index.html"]) assert.equal(preview(u), null, u);
+  for (const u of ["/", "/read/", "/index.html", "/decisions/"]) assert.equal(preview(u), null, u);
 });
 
 type Plugin = { name: string; generateBundle?: { handler(this: unknown, o: unknown, bundle: Record<string, { fileName: string }>): void } };
 const config = (mode: string) => (viteConfig as (e: object) => { build: { rollupOptions?: { input: object } }; plugins: Plugin[] })({ command: "build", mode });
 
-test("the site build writes the app to read/index.html and the landing page to index.html", () => {
+test("the site build writes each page to its address", () => {
   const plugin = config("production").plugins.find((p) => p.name === "al-mushaf-pages")!;
   const run = (bundle: Record<string, { fileName: string }>) => {
     plugin.generateBundle!.handler.call({ error: (m: string) => { throw new Error(m); } }, {}, bundle);
     return Object.fromEntries(Object.entries(bundle).map(([k, v]) => [k, v.fileName]));
   };
-  assert.deepEqual(run({ "index.html": { fileName: "index.html" }, "landing.html": { fileName: "landing.html" } }), { "index.html": "read/index.html", "landing.html": "index.html" });
-  assert.throws(() => run({ "index.html": { fileName: "index.html" } }), /not both pages/);
+  const sources = () => ({ "index.html": { fileName: "index.html" }, "landing.html": { fileName: "landing.html" }, "decisions.html": { fileName: "decisions.html" } });
+  assert.deepEqual(run(sources()), { "index.html": "read/index.html", "landing.html": "index.html", "decisions.html": "decisions/index.html" });
+  const { "decisions.html": _, ...two } = sources();
+  assert.throws(() => run(two), /not all its pages/);
 });
 
 test("the app build is the one page at its root, with nothing of the landing page", () => {
-  const landing = (mode: string) => [...Object.keys(config(mode).build.rollupOptions?.input ?? {}).filter((k) => k === "landing"),
-    ...config(mode).plugins.map((p) => p.name).filter((n) => n === "al-mushaf-pages" || n === "al-mushaf-landing")];
+  const landing = (mode: string) => [...Object.keys(config(mode).build.rollupOptions?.input ?? {}).filter((k) => k === "landing" || k === "decisions"),
+    ...config(mode).plugins.map((p) => p.name).filter((n) => ["al-mushaf-pages", "al-mushaf-landing", "al-mushaf-decisions"].includes(n))];
   assert.deepEqual(landing("app"), []);
-  assert.deepEqual(landing("production"), ["landing", "al-mushaf-landing", "al-mushaf-pages"]);
+  assert.deepEqual(landing("production"), ["landing", "decisions", "al-mushaf-landing", "al-mushaf-decisions", "al-mushaf-pages"]);
 });

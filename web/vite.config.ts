@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { defineConfig, transformWithEsbuild, type Connect, type Plugin } from "vite";
 import { fileOf, shellOf } from "./src/sw.ts";
 import { landingPlugin } from "./scripts/landing_html.ts";
+import { decisionsPlugin } from "./scripts/decisions_html.ts";
 import { appSiteProblems, baseOf, layoutCredit, LAYOUTS } from "./scripts/site_files.ts";
 
 const pub = fileURLToPath(new URL("./public/", import.meta.url));
@@ -19,19 +20,23 @@ const fontIpV = versionOf("indopak.otf");
  *  worker and its caches; the page registers none. */
 export const SW_OFF = false;
 
-/** The site's two pages (docs/design.md): the landing page (landing.html) at /, the app (index.html) at /read/. The
- *  sources keep their names; the build writes the app to read/index.html and the landing page to index.html. The app
- *  build (--mode app) has index.html alone and none of this. */
-const SITE_PAGES = { index: fileURLToPath(new URL("./index.html", import.meta.url)), landing: fileURLToPath(new URL("./landing.html", import.meta.url)) };
+/** The site's three pages (docs/design.md): the landing page (landing.html) at /, the app (index.html) at /read/, and
+ *  where the books differ (decisions.html, unlisted) at /decisions/. The sources keep their names; the build writes the
+ *  app to read/index.html, the landing page to index.html and the third to decisions/index.html. The app build (--mode
+ *  app) has index.html alone and none of this. */
+const SITE_PAGES = { index: fileURLToPath(new URL("./index.html", import.meta.url)), landing: fileURLToPath(new URL("./landing.html", import.meta.url)),
+  decisions: fileURLToPath(new URL("./decisions.html", import.meta.url)) };
 
 /** What an address of `vite dev` (the sources, `dev`) or `vite preview` (the built site) stands for: /read is sent on to
- *  /read/; under dev / is landing.html and /read/ index.html. Null: as it is. */
+ *  /read/ and /decisions to /decisions/; under dev / is landing.html, /read/ index.html and /decisions/ decisions.html.
+ *  Null: as it is. */
 export function siteAddress(url: string, dev: boolean): { to: string } | { as: string } | null {
   const q = url.indexOf("?"), path = q < 0 ? url : url.slice(0, q), query = q < 0 ? "" : url.slice(q);
-  if (path === "/read") return { to: `/read/${query}` };
+  if (path === "/read" || path === "/decisions") return { to: `${path}/${query}` };
   // (`?html-proxy`: Vite's own requests for what a page holds inline)
   if (!dev || /[?&]html-proxy\b/.test(query)) return null;
-  const as = path === "/" || path === "/index.html" ? "/landing.html" : path === "/read/" || path === "/read/index.html" ? "/index.html" : null;
+  const as = path === "/" || path === "/index.html" ? "/landing.html" : path === "/read/" || path === "/read/index.html" ? "/index.html"
+    : path === "/decisions/" || path === "/decisions/index.html" ? "/decisions.html" : null;
   return as ? { as: as + query } : null;
 }
 
@@ -47,12 +52,13 @@ function sitePages(): Plugin {
     configureServer(s) { s.middlewares.use(serve(true)); },
     configurePreviewServer(s) { s.middlewares.use(serve(false)); },
     generateBundle: {
-      order: "post",   // (after Vite has made the two pages of the sources)
+      order: "post",   // (after Vite has made the three pages of the sources)
       handler(_, bundle) {
-        const app = bundle["index.html"], landing = bundle["landing.html"];
-        if (!app || !landing) this.error("the site build has not both pages, index.html and landing.html");
+        const app = bundle["index.html"], landing = bundle["landing.html"], decisions = bundle["decisions.html"];
+        if (!app || !landing || !decisions) this.error("the site build has not all its pages, index.html, landing.html and decisions.html");
         app.fileName = "read/index.html";
         landing.fileName = "index.html";
+        decisions.fileName = "decisions/index.html";
       },
     },
   };
@@ -101,7 +107,7 @@ export function fontLicences(): Plugin {
 /** `vite build --mode app` (npm run build:app): the same index.html and screens, entered through src/app.ts instead
  *  of src/web.ts (which starts src/demo.ts), into dist-app/ with the renderer, the fonts, site.json and pack/v{schema}/ (the packs of every
  *  rāwī, the app's seed: src/store.ts reads them from inside the app and syncs newer files from the site), madd/v{schema}/ and
- *  stop/v{schema}/ (the signs' and the stops' data of the same pages: src/madd_data.ts `useMaddSeed`, src/stops.ts `useStopSeed`), for the default page layout at the root and for the other under
+ *  stop/v{schema}/ (the signs' and the stops' data of the same pages: src/side_store.ts), for the default page layout at the root and for the other under
  *  its folder, but no page/. Needs web/public/ from `npm run assets`. */
 function appBuild(): Plugin {
   return {
@@ -155,7 +161,7 @@ export default defineConfig(({ command, mode }) => ({
   define: { __FONT_V__: JSON.stringify(fontV), __FONT_IP_V__: JSON.stringify(fontIpV), __SW__: JSON.stringify(command === "build" && mode !== "app" && !SW_OFF) },
   optimizeDeps: { exclude: ["harfbuzzjs"] },
   build: { target: "es2022", ...(mode === "app" ? { outDir: "dist-app" } : { rollupOptions: { input: SITE_PAGES } }) },
-  ...(mode === "app" ? { publicDir: false, plugins: [appBuild(), fontLicences()] } : { plugins: [landingPlugin(), sitePages(), serviceWorker(), fontLicences()] }),
+  ...(mode === "app" ? { publicDir: false, plugins: [appBuild(), fontLicences()] } : { plugins: [landingPlugin(), decisionsPlugin(), sitePages(), serviceWorker(), fontLicences()] }),
   // (besides web/ itself: the pause signs' tables, src/pause_table.ts and src/pause_print16.ts)
   server: { fs: { strict: true, allow: [".", "../data/layout"] } },
 }));

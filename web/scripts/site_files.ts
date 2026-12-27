@@ -18,6 +18,11 @@ export function assetHeaders(): string {
   return `/assets/*\n${FOREVER}/hb-madina.otf\n${FOREVER}/indopak.otf\n${FOREVER}/shawahid/*\n${FOREVER}/search/*\n${FOREVER}/landing/*.svg\n${FOREVER}/landing/*.png\n${FOREVER}`;
 }
 
+/** The page that no link leads to and no search engine is to list: where the books differ, /decisions/ (web/decisions.html). */
+export function unlistedHeaders(): string {
+  return "/decisions/*\n  X-Robots-Tag: noindex\n";
+}
+
 /** The page layouts the site serves, the default first (engine/src/layout.rs `LAYOUTS`). The default's files are at the
  *  root (built into build/); another's are the same ones under /{id}/ (built into build/{id}/). The shawāhid, the icons,
  *  the manifest and the 404 page are at the root once. */
@@ -103,7 +108,7 @@ main{max-width:30em;padding:24px}a{color:inherit}
 }
 
 /** The inputs a published reading depends on; edits to any of them make the stamp `dirty`. */
-export const STAMP_INPUTS = ["data", "mushaf_model", "mushaf_core", "render", "web/src", "web/scripts", "web/index.html", "web/landing.html"];
+export const STAMP_INPUTS = ["data", "mushaf_model", "mushaf_core", "render", "web/src", "web/scripts", "web/index.html", "web/landing.html", "web/decisions.html"];
 
 type Run = (args: string[]) => { status: number | null; stdout: string };
 const git = (repo: string): Run => (args) => {

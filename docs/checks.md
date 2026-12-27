@@ -62,8 +62,19 @@ cd web && npm test          # layout, justification, packs, labels …; a page u
 cd web && npm run typecheck # tsc --noEmit
 ```
 
-The web tests read what is built: run `./mushaf build`, `python3 -m render.shawahid_data build`, `python3 -m render.shapes` and `npm run assets` first
+The web tests read what is built: run `./mushaf build`, `python3 -m render.shawahid_data build`,
+`python3 -m render.reconciled_data build`, `python3 -m render.shapes` and `npm run assets` first
 ([render.md §2](render.md#2-commands)). CI runs them in its four `web` jobs, a part each (`npm test -- --part 2/4`), on Node 26 ([deploy.md](deploy.md)).
+
+### Where the books differ
+
+```bash
+python3 -m render.reconciled_data check      # data/reconciled.yaml: its fields, its pages, its words against the engine
+```
+
+It exits 1 on a word whose reading is not the pinned one (the entry is read again, then `pin`), a value said to be absent
+that is offered, an unknown book or slot, or a page past a book's end where the book is on disk (CI has none: its line
+says so). The page's build then fails on a word the packs do not draw as that reading ([data.md](data.md#reconciledyaml)).
 
 ### The madd data
 

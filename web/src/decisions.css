@@ -1,0 +1,137 @@
+/* The page /decisions/ (web/decisions.html). Colours and faces: tokens.css. Read on a phone, a computer, a
+   black-and-white screen and on paper: nothing is told by colour alone. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--ui); font-size: 16px; line-height: 1.5;
+  overflow-wrap: break-word; }
+* { box-sizing: border-box; }
+h1, h2, h3, h4, p, figure, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+::selection { background: var(--blush); color: var(--ink); }
+[hidden], html:not(.js) .js-only { display: none !important; }
+[id] { scroll-margin-top: 12px; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+cite { font-style: normal; font-weight: 600; }
+.ar { font-family: var(--poem); font-size: 1.2em; line-height: 1; }
+
+.head, .frame { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.head { padding-top: 24px; padding-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+.brand svg { width: 20px; height: 21px; }
+h1 { font-size: clamp(30px, 6vw, 48px); line-height: 1.1; font-weight: 650; letter-spacing: -.015em; margin-top: 20px;
+  font-variation-settings: "FLAR" 100; text-wrap: balance; }
+.lede { font-size: 18px; max-width: 34em; margin-top: 12px; }
+.note { font-size: 14px; color: var(--mute); max-width: 42em; margin-top: 8px; }
+
+.find { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px 0; border-top: 1.5px solid var(--ink); }
+.find label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; min-width: 0; }
+.find .wide, .find .count { grid-column: 1 / -1; }
+.find select, .find input { font: inherit; font-weight: 400; color: var(--ink); background: var(--page); border: 1.5px solid var(--ink);
+  border-radius: 12px; min-height: 44px; padding: 0 12px; width: 100%; }
+.find input::placeholder { color: var(--mute); }
+.count { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 14px; }
+button { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--page); border: 1.5px solid var(--ink);
+  border-radius: 12px; min-height: 44px; padding: 0 16px; cursor: pointer; }
+
+.contents { padding: 12px 0 8px; border-top: 1.5px solid var(--ink); }
+.contents h2 { font-size: 13px; font-weight: 600; }
+.contents li { display: flex; align-items: center; gap: 12px; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.contents li a { display: flex; align-items: center; min-height: 44px; flex: 1; text-decoration: none; }
+.contents li a:hover { text-decoration: underline; }
+.contents li span { font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+
+main { min-width: 0; }
+main h2 { font-size: 26px; line-height: 1.2; font-weight: 650; padding-top: 40px; padding-bottom: 8px;
+  font-variation-settings: "FLAR" 100; text-wrap: balance; }
+main p { max-width: 42em; }
+main p + p { margin-top: 8px; }
+.rules div { padding: 14px 0; border-top: 1px solid var(--line); }
+.rules dt { font-weight: 650; margin-bottom: 4px; }
+.lead { margin-bottom: 8px; color: var(--mute); }
+.none { padding: 32px 0; font-weight: 600; }
+
+.entry { padding: 24px 0 16px; border-top: 1.5px solid var(--ink); margin-top: 24px; }
+.entry:target { border-top-width: 6px; }
+.where { display: flex; flex-wrap: wrap; column-gap: 16px; font-size: 14px; }
+.who { color: var(--madder); font-weight: 650; }
+:root[data-theme=night] .who { color: var(--ink); }   /* (the night's madder is a ground for white letters: as text it is under 4.5:1) */
+.places { font-variant-numeric: tabular-nums; }
+.entry h3 { font-size: 21px; line-height: 1.3; font-weight: 650; margin-top: 6px; text-wrap: balance; }
+.entry h3 a { text-decoration: none; }
+.entry h3 a:hover { text-decoration: underline; }
+.entry h4 { font-size: 13px; font-weight: 650; margin: 18px 0 4px; color: var(--mute); }
+
+.words { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.ways { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.ways li { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 112px;
+  max-width: 100%; padding: 10px 14px 8px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; line-height: 1.35;
+  text-align: center; }
+.ways li.first { border: 1.5px solid var(--ink); }
+.ways li b { font-weight: 650; }
+.ways .name { color: var(--mute); max-width: 15em; }
+.w { display: block; max-width: 100%; height: auto; overflow: visible; margin: auto 0; }
+.many { gap: 6px; }
+.many li { flex: 1 1 130px; max-width: 210px; min-width: 0; padding: 8px 8px 6px; font-size: 12.5px; }
+.word figcaption { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; font-size: 13px; color: var(--mute); }
+.open { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+
+.sources { border-bottom: 1px solid var(--line); }
+.sources li { padding: 8px 0; border-top: 1px solid var(--line); }
+.sources .book { display: block; font-size: 14px; }
+.pages { font-weight: 650; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.says { display: block; max-width: 42em; }
+.read { margin-top: 18px; padding: 12px 16px 14px; border: 1.5px solid var(--ink); border-radius: 12px; }
+.read h4 { margin-top: 0; color: var(--ink); }
+.entry footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px;
+  font-size: 13px; color: var(--mute); min-height: 44px; }
+
+.books h3 { font-size: 17px; margin-top: 20px; }
+.books li { padding: 8px 0; border-top: 1px solid var(--line); }
+.books { padding-bottom: 64px; }
+
+@media (min-width: 560px) {
+  .find { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .frame { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 56px; align-items: start; }
+  aside { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 4px 4px 24px; margin: 0 -4px; }
+  .find { grid-template-columns: minmax(0, 1fr); }
+  main h2:first-child, main > section:first-child h2 { padding-top: 0; }
+}
+
+/* paper: the document alone, in day colours (decisions.html), set close so that two entries go to a sheet; an entry is
+   kept together where it fits */
+@media print {
+  @page { margin: 12mm 14mm; }
+  body { font-size: 9pt; line-height: 1.35; }
+  aside, .find, .open, .entry footer button, .none { display: none !important; }
+  .head, .frame { display: block; max-width: none; padding: 0; }
+  h1 { font-size: 22pt; margin-top: 8pt; }
+  .lede { font-size: 11pt; }
+  .note { font-size: 8.5pt; }
+  main p, .says { max-width: none; }
+  main h2 { font-size: 15pt; padding-top: 16pt; break-after: avoid; }
+  .rules div { padding: 6pt 0; }
+  .entry { break-inside: avoid; margin-top: 10pt; padding: 8pt 0 0; }
+  .entry:target { border-top-width: 1.5px; }
+  .entry h3 { font-size: 12pt; margin-top: 2pt; }
+  .entry h3, .entry h4, .where { break-after: avoid; }
+  .where, .sources .book { font-size: 9pt; }
+  .entry h4 { font-size: 8pt; margin: 6pt 0 1pt; }
+  .words { flex-direction: row; flex-wrap: wrap; gap: 6pt 14pt; margin-top: 6pt; }
+  .w { zoom: .62; }
+  .ways { gap: 4pt; }
+  .ways li, .many li { flex: none; min-width: 56pt; max-width: 150pt; padding: 3pt 6pt; font-size: 8pt; gap: 1pt; }
+  .word figcaption { font-size: 8pt; }
+  .sources li { padding: 2.5pt 0; }
+  .sources .book, .says { display: inline; }
+  .ways li, .sources li, .read, .word, .rules div, .books li { break-inside: avoid; }
+  .read { margin-top: 6pt; padding: 4pt 8pt; }
+  .read h4 { margin-top: 0; }
+  .entry footer { min-height: 0; margin-top: 2pt; font-size: 8pt; }
+  .books li { padding: 3pt 0; }
+  .entry[hidden] { display: none !important; }
+  a, .entry h3 a { text-decoration: none; }
+}

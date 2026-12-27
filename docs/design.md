@@ -78,6 +78,14 @@ One message per section, each shown by the app's own pages.
 It is at `/`, and the app at `/read/`. A reader who has been here before goes from `/` straight to the page last read. The
 links to the stores and to the guide are left out until there is something behind them.
 
+## Where the books differ
+
+The page `/decisions/`, unlisted: a document to open beside a teacher or to print, so it reads whole with JavaScript off.
+An entry shows the reader's names (madder), the places, the word in the muṣḥaf's letters with each way numbered (First in
+a 1.5 px frame, never told by colour alone), the question, a line per source with its book and page, what is read in a
+box, the reason and the date. The script adds only finding (reader, sūrah, words) and copying an entry's address. On paper
+it is the document alone, set close, an entry unbroken where it fits.
+
 ## The tutorial
 
 **First opening**: four steps in the margin over a real page, each done by doing it, with Skip on every one.

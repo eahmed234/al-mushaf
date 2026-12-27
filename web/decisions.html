@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Where the books differ · {{name}}</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<script>
+/* the page colour the reader chose in the app, else the device's day or night (src/tokens.css); paper is always day */
+(function () {
+  var c, root = document.documentElement;
+  try { c = JSON.parse(localStorage.getItem("al-mushaf:reader:v1")).colour; } catch (e) {}
+  var t = c === "mono" || c === "night" ? c : (c === "auto" || !c) && matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "";
+  var set = function (v) { if (v) root.setAttribute("data-theme", v); else root.removeAttribute("data-theme"); };
+  set(t);
+  root.className = "js";
+  addEventListener("beforeprint", function () { set(""); });
+  addEventListener("afterprint", function () { set(t); });
+})();
+</script>
+<link rel="stylesheet" href="/src/tokens.css">
+<link rel="stylesheet" href="/src/decisions.css">
+<script type="module" src="/src/decisions.ts"></script>
+</head>
+<body id="top">
+{{defs}}
+<header class="head">
+<p class="brand"><svg viewBox="6 11 73 77" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark}}"/></svg>{{name}}</p>
+<h1>Where the books differ</h1>
+<p class="lede">The places where the books or the printed muṣḥafs differ and we had to decide what to show: what each says, what we read, and why.</p>
+<p class="note">Āyah numbers are those of the muṣḥaf of Ḥafṣ. Where a word has more than one way, they are shown in our order, marked First, Second and so on.</p>
+</header>
+<div class="frame">
+<aside>
+<form class="find js-only" role="search" aria-label="Find a place" autocomplete="off">
+<label>Reader<select id="f-reader"><option value="">Every reader</option>{{readers}}</select></label>
+<label>Sūrah<select id="f-surah"><option value="">Every sūrah</option>{{surahs}}</select></label>
+<label class="wide">Search<input id="f-text" type="search" placeholder="Title, place or reader"></label>
+<p class="count"><span id="f-count" aria-live="polite">{{count}} places</span> <button type="reset" id="f-clear" hidden>Clear</button></p>
+</form>
+<nav class="contents" aria-labelledby="h-contents">
+<h2 id="h-contents">Contents</h2>
+<ul>
+<li class="fixed"><a href="#sec-rules">How a place is decided</a></li>
+{{contents}}
+<li class="fixed"><a href="#sec-books">The books and the muṣḥafs</a></li>
+</ul>
+</nav>
+</aside>
+<main>
+{{rules}}
+<p class="none" id="f-none" hidden>Nothing found. Try another word, or press Clear.</p>
+{{groups}}
+<section id="sec-books" class="books" aria-labelledby="h-books">
+<h2 id="h-books">The books and the muṣḥafs</h2>
+<h3>Books</h3>
+<p class="note">Page numbers are those of the printing we hold.</p>
+<ul>{{books}}</ul>
+{{prints}}
+</section>
+</main>
+</div>
+</body>
+</html>

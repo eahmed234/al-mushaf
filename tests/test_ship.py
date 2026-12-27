@@ -188,7 +188,7 @@ class Run(unittest.TestCase):
 class Graph(unittest.TestCase):
     """What the steps wait for."""
 
-    SITE = {"build", "shawahid", "shapes", "typecheck", "assets", "web"}
+    SITE = {"build", "shawahid", "reconciled", "shapes", "typecheck", "assets", "web"}
 
     def needs(self, take, site):
         return {n: set(needs) for n, (needs, _) in S.other_steps(S.Steps(), sys.executable, take, site).items()}

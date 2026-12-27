@@ -1,0 +1,1387 @@
+# Where the books or the prints differ, and what is read here: the entries of the site's page /decisions/ (render/reconciled_data.py
+# checks them and builds the page's data; docs/data.md). Written from docs/decisions.md, for a reader who knows the qirāʾāt and not this
+# repository. No book's words: what a source says is said in our own.
+#
+# An entry:
+#   id        a short name, the entry's address on the page (#yakhruj)
+#   group     one of `groups`
+#   title     what the entry is about, in a few words
+#   readers   rāwī ids, or `all`
+#   places    slots sūrah:āyah:word ([] for a rule that has no one place)
+#   question  what the sources leave to be decided
+#   sources   what each says: {book: slug of tools/books.tsv, pages} | {print: a qāriʾ, or kfgqpc, pages} | {other: name, pages}, and `says`
+#   reading   what is read here: the way read first, then what else is offered
+#   why       the reason
+#   ruled     the date
+#   words     the words shown, asked of the engine: {rawi, at, stop?, key?}. `ways` (the values of the key in their order, with the text
+#             of each) is written by `python3 -m render.reconciled_data pin`, never by hand, and held to the engine by `check`: where
+#             a reading moves, the entry has to be read again. `absent`: values the engine must not offer.
+rules:
+- title: Whose decisions these are
+  text: 'Those of the people who make this app, from the pages named. They are not a scholar’s rulings, and none of them says that another way is wrong. Where a page has been misread, we want to correct it.'
+- title: Whose page is followed
+  text: 'For the seven, al-Wāfī on the Shāṭibiyyah. For Abū Jaʿfar, Yaʿqūb and Khalaf al-ʿĀshir, the Durrah with al-Īḍāḥ; al-Wāfī does not outweigh it for them. Where the Durrah is silent on one of the three, he reads as his aṣl: Abū Jaʿfar as Nāfiʿ, Yaʿqūb as Abū ʿAmr, Khalaf as his own riwāyah from Ḥamzah.'
+- title: Where a second book is read
+  text: 'Al-Budūr al-Zāhirah and Ghayth al-Nafʿ are read where those two leave something open or seem to differ. They settle an order or bear out one side. Where a reading rests on one of them alone, the entry says so.'
+- title: Which way is read first
+  text: 'The way the book prefers, in performance or because it is the ṭarīq. Where the book only lists the ways, the one it names first. At a few words where the books prefer neither, the reader’s own printed muṣḥaf decides. Where an entry departs from this, it says why. The other ways can be chosen in the app.'
+- title: What is not offered
+  text: 'A way that a commentator puts outside al-Shāṭibī’s ṭarīq, or that every page read refuses. It may come back with the ways of the Ṭayyibah.'
+- title: What the printed muṣḥafs are for
+  text: 'They are a check. The eight riwāyāt of the King Fahd Complex are compared word by word, and each of the ten readers’ coloured prints is looked at where there is a doubt. Where a print differs from the page of the book, the book is followed.'
+- title: Which letters a word is written on
+  text: 'Those of the rasm books, al-Dānī’s al-Muqniʿ and Abū Dāwūd’s Mukhtaṣar al-Tabyīn, over those of a print.'
+groups:
+- {id: order, title: Which way comes first, lead: 'Both ways are read. The books order them differently, or give no order.'}
+- {id: whose, title: What the reader reads, lead: 'Two pages, or a page and a print, do not say the same.'}
+- {id: out, title: Ways that are not offered, lead: 'Named in the books, but outside the ṭarīq or refused.'}
+- {id: length, title: Lengths}
+- {id: waqf, title: Stopping and starting}
+- {id: hamz, title: 'Ḥamzah and Hishām stopping on a hamzah', lead: 'The rule behind these: where the books differ, both readings are offered, and the eased one comes first unless an entry says otherwise.'}
+- {id: tahrir, title: Ways tied to each other}
+- {id: rasm, title: The letters of the muṣḥaf}
+- {id: counts, title: Verse counts}
+- {id: kfgqpc, title: 'Where the King Fahd Complex prints otherwise', lead: 'Of 619,400 words in its eight riwāyāt, 618,810 agree. Nearly all of the other 590 are ways of writing the same reading. These are the ones where the reading itself, or the way put first, is another.'}
+entries:
+
+# ---- order
+- id: yakhruj
+  group: order
+  title: The two ways of Ibn Wardān at 7:58
+  readers: [ibn_wardan]
+  places: ['7:58:10']
+  question: 'He has two ways. Both books name the ḍammah of the yāʾ first, and his print has the fatḥah in the line.'
+  sources:
+  - {book: idah, pages: 259-260, says: 'The text names the ḍammah, the way of one transmitter. The notes give the fatḥah as the second, the better known, and read both.'}
+  - {book: budur, pages: '118', says: 'Names the ḍammah first.'}
+  - {print: abu_jafar, pages: '158', says: 'Has the fatḥah in the line and the ḍammah as his second way.'}
+  reading: 'The fatḥah first, the ḍammah second.'
+  why: 'It is the better known, and his print has it in the line.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: ibn_wardan, at: '7:58:10', key: 'farsh:7:58:10', ways: [{value: يَخۡرُجُ, text: يَخۡرُجُ}, {value: يُخۡرِجُ, text: يُخۡرِجُ}]}
+- id: ibn-dhakwan-ten-words
+  group: order
+  title: Ibn Dhakwān’s ten words with fatḥ and imālah
+  readers: [ibn_dhakwan]
+  places: ['2:259:45', '3:33:9', '3:35:4', '3:37:14', '24:33:46', '38:21:7', '55:27:6', '55:78:6', '62:5:9', '66:12:3']
+  question: 'Al-Wāfī gives him both ways in these words, names the fatḥ first and prefers neither.'
+  sources:
+  - {book: wafi, pages: 154-155, says: 'Both ways, the fatḥ named first, neither preferred.'}
+  - {print: ibn_amir, pages: '43, 54, 354, 454, 532, 534, 553, 561', says: 'The imālah as his first way at 2:259, 3:37, 38:21 and 62:5; as his second at the others.'}
+  - {book: rawd, pages: '341, 366, 487', says: 'Traces the imālah to the Shāṭibiyyah in the words of the first group; the fatḥ is the way of most in the others.'}
+  reading: 'The imālah first at 2:259, 3:37, 38:21 and 62:5. The fatḥ first at 3:33, 3:35, 24:33, 55:27, 55:78 and 66:12.'
+  why: 'The page leaves the order open, and his print and al-Mutawallī divide the words alike.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: ibn_dhakwan, at: '2:259:45', key: 'imala_ra@2:259:45', ways: [{value: imala, text: حِمٜارِكَ}, {value: fath, text: حِمَارِكَ}]}
+  - {rawi: ibn_dhakwan, at: '3:33:9', key: 'imala_listed@3:33:9', ways: [{value: fath, text: عِمۡرَٰنَ}, {value: imala, text: عِمۡرٰٜنَ}]}
+- id: musaytirun
+  group: order
+  title: The ṣād and the sīn at 52:37
+  readers: [hafs]
+  places: ['52:37:7']
+  question: 'Ḥafṣ reads the word with ṣād and with sīn. Which is in the line?'
+  sources:
+  - {book: wafi, pages: '364', says: 'Both, the sīn named first, neither preferred.'}
+  - {book: budur, pages: '306', says: 'Both, the sīn named first, neither preferred.'}
+  - {print: kfgqpc, pages: '525', says: 'The ṣād with a small sīn below it, the sign that its closing notes explain as: the ṣād is the better known.'}
+  - {print: asim, pages: '525', says: 'The ṣād, the sīn as Ḥafṣ’s second way.'}
+  reading: 'The ṣād first, with a small sīn below it. The sīn second, with the small sīn above.'
+  why: 'The books prefer neither, and the muṣḥafs in use have the ṣād.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: hafs, at: '52:37:7', key: 'farsh:52:37:7', ways: [{value: ٱلۡمُصَۣيۡطِرُونَ, text: ٱلۡمُصَۣيۡطِرُونَ}, {value: ٱلۡمُصَۜيۡطِرُونَ, text: ٱلۡمُصَۜيۡطِرُونَ}]}
+- id: tawrah-qalun
+  group: order
+  title: Al-Tawrāh for Qālūn
+  readers: [qalun]
+  places: ['3:3:10']
+  question: 'He has fatḥ and taqlīl throughout. Which is first?'
+  sources:
+  - {book: wafi, pages: '230', says: 'Names the fatḥ first.'}
+  - {book: budur, pages: '60', says: 'Names the taqlīl first.'}
+  - {print: qalun, pages: '50', says: 'The fatḥ in the line, the taqlīl as the second way.'}
+  reading: 'The fatḥ first, the taqlīl second.'
+  why: 'Al-Wāfī is followed for the seven.'
+  ruled: '2026-12-02'
+  words:
+  - {rawi: qalun, at: '3:3:10', key: 'imala_tawrah@3:3:10', ways: [{value: fath, text: ٱلتَّوۡرَىٰةَ}, {value: taqlil, text: ٱلتَّوۡرٜىٰةَ}]}
+- id: khallad-atika
+  group: order
+  title: Khallād at 4:9 and 27:39-40
+  readers: [khallad]
+  places: ['4:9:8', '27:39:6', '27:40:8']
+  question: 'Khallād has fatḥ and imālah in these two words, and Khalaf from Ḥamzah the imālah alone. The books do not put Khallād’s two in an order.'
+  sources:
+  - {book: wafi, pages: 153-154, says: 'Both ways for him.'}
+  - {book: budur, pages: '76, 237', says: 'Both ways for him.'}
+  - {print: hamzah, pages: '78, 380', says: 'The fatḥ as his first way, the imālah as his second.'}
+  reading: 'The fatḥ first, the imālah second.'
+  why: 'No page read orders them; his print has the fatḥ first.'
+  ruled: '2026-12-05'
+  words:
+  - {rawi: khallad, at: '4:9:8', key: 'imala_listed@4:9:8', ways: [{value: fath, text: ضِعَٰفًا}, {value: imala, text: ضِعٰٜفًا}]}
+  - {rawi: khallad, at: '27:39:6', key: 'imala_listed@27:39:6', ways: [{value: fath, text: ءَاتِيكَ}, {value: imala, text: ءٜاتِيكَ}]}
+- id: lanajziyanna
+  group: order
+  title: The nūn and the yāʾ at 16:96
+  readers: [ibn_dhakwan]
+  places: ['16:96:8']
+  question: 'Ibn Dhakwān has both, and the books name them in different orders.'
+  sources:
+  - {book: wafi, pages: '306', says: 'The yāʾ first. Al-Shāṭibī hints that the nūn is weak; Ibn al-Jazarī holds both to be sound, and both are read.'}
+  - {book: ghayth-1, pages: 165-166, says: 'Al-Dānī calls the nūn an error; the author answers him and keeps both.'}
+  - {book: budur, pages: '182', says: 'Both sound, the nūn first.'}
+  - {print: ibn_amir, pages: '278', says: 'The nūn as his first way, the yāʾ as his second.'}
+  reading: 'The nūn first, the yāʾ second.'
+  why: 'The order of al-Budūr and of his print, against al-Wāfī’s.'
+  ruled: '2026-12-05'
+  words:
+  - {rawi: ibn_dhakwan, at: '16:96:8', key: 'farsh:16:96:8', ways: [{value: وَلَنَجۡزِيَنَّ, text: وَلَنَجۡزِيَنَّ}, {value: وَلَيَجۡزِيَنَّ, text: وَلَيَجۡزِيَنَّ}]}
+- id: siqayah
+  group: order
+  title: Ibn Wardān at 9:19
+  readers: [ibn_wardan]
+  places: ['9:19:2', '9:19:4']
+  question: 'He reads the two words in a way of his own, and as the others do. The books and his print put them in opposite orders.'
+  sources:
+  - {book: idah, pages: '269', says: 'His own way first.'}
+  - {book: budur, pages: '134', says: 'His own way first.'}
+  - {print: abu_jafar, pages: '189', says: 'The reading of the others in the line, his own as the second way.'}
+  reading: 'His own way first, the reading of the others second.'
+  why: 'The two books agree, and al-Īḍāḥ is followed for Abū Jaʿfar.'
+  ruled: '2026-12-05'
+  words:
+  - {rawi: ibn_wardan, at: '9:19:2', key: 'farsh:9:19:2', ways: [{value: سُقَايْةَ, text: سُقَايْةَ}, {value: سِقَايَةَ, text: سِقَايَةَ}]}
+- id: araayta-warsh
+  group: order
+  title: Warsh’s araʾayta, easing or an alif
+  readers: [warsh]
+  places: ['6:46:2']
+  question: 'He eases the second hamzah, or turns it into an alif with a full madd. Al-Wāfī and his print differ on which is first.'
+  sources:
+  - {book: wafi, pages: '257', says: 'Names the easing first.'}
+  - {print: warsh, pages: '133', says: 'The alif in the line, the easing as the second way.'}
+  reading: 'The easing first, the alif second.'
+  why: 'Al-Wāfī is followed over the print.'
+  ruled: '2026-12-05'
+  words:
+  - {rawi: warsh, at: '6:46:2', key: 'farsh:6:46:2', ways: [{value: أَرَٰ۬يۡتُمۡ, text: اَرَٰ۬يۡتُمُۥٓ}, {value: أَرَٰٓيۡتُمۡ, text: اَرَٰٓيۡتُمُۥٓ}]}
+- id: two-kasrahs-warsh
+  group: order
+  title: Two hamzahs with kasrah in two words, for Warsh
+  readers: [warsh]
+  places: ['2:31:12', '24:33:32']
+  question: 'At these two places he has a way of their own beside his usual ones: a yāʾ with a light kasrah.'
+  sources:
+  - {book: wafi, pages: 93-94, says: 'The easing first, then the madd letter, then the yāʾ.'}
+  - {print: warsh, pages: '6, 354', says: 'Has the yāʾ in the line.'}
+  reading: 'Al-Wāfī’s order: the easing first, the yāʾ last.'
+  why: 'Al-Wāfī is followed over the print.'
+  ruled: '2026-12-15'
+  words:
+  - {rawi: warsh, at: '2:31:12', key: 'hamzatayn_kal_kasr@2:31:12', ways: [{value: tashil_thaniya, text: هَٰٓؤُلَآءِ}, {value: ibdal_thaniya, text: هَٰٓؤُلَآءِ}, {value: ibdal_thaniya_ya, text: هَٰٓؤُلَآءِ}]}
+  - {rawi: warsh, at: '24:33:32', key: 'hamzatayn_kal_kasr@24:33:32', ways: [{value: tashil_thaniya, text: ٱلۡبِغَآءِ}, {value: ibdal_thaniya_ishba, text: ٱلۡبِغَآءِ}, {value: ibdal_thaniya, text: ٱلۡبِغَآءِ}, {value: ibdal_thaniya_ya, text: ٱلۡبِغَآءِ}]}
+- id: tamanna
+  group: order
+  title: 12:11, the idghām with ishmām and the ikhfāʾ
+  readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+  places: ['12:11:6']
+  question: 'All but Abū Jaʿfar have two ways here. Which is first?'
+  sources:
+  - {book: wafi, pages: '294', says: 'Explains the ikhfāʾ first, and calls the idghām with ishmām the better known and the way of most.'}
+  - {book: budur, pages: '161', says: 'Names the idghām with ishmām first for the nine.'}
+  - {book: idah, pages: '66', says: 'Yaʿqūb and Khalaf have both ways, as in the Shāṭibiyyah. It gives no preference; the verse it quotes has the ikhfāʾ first.'}
+  - {book: idah, pages: '65', says: 'Abū Jaʿfar has the pure idghām alone.'}
+  - {print: hamzah, pages: '236', says: 'The ikhfāʾ first, as in the prints of all the seven.'}
+  - {print: yaqub, pages: '236', says: 'The idghām with ishmām first, as in Khalaf’s.'}
+  reading: 'For the seven, the idghām with ishmām first. For Yaʿqūb and Khalaf al-ʿĀshir, the ikhfāʾ first. For Abū Jaʿfar, the pure idghām.'
+  why: 'For the seven, al-Wāfī’s preference. For the two, the order of the verse al-Īḍāḥ quotes. The prints have the reverse in both.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: hafs, at: '12:11:6', key: 'farsh:12:11:6', ways: [{value: تَأۡمَ۬نَّا, text: تَأۡمَ۬نَّا}, {value: تَأۡمَ۬نَّا +ikhtilas@3, text: تَأۡمَ۬نَّا}]}
+  - {rawi: ishaq, at: '12:11:6', key: 'farsh:12:11:6', ways: [{value: تَأۡمَ۬نَّا +ikhtilas@3, text: تَأۡمَ۬نَّا}, {value: تَأۡمَ۬نَّا, text: تَأۡمَ۬نَّا}]}
+- id: tatughhuna-qalun
+  group: order
+  title: Qālūn at 4:154
+  readers: [qalun]
+  places: ['4:154:13']
+  question: 'The Shāṭibiyyah gives him one way, the ikhtilās of the ʿayn’s fatḥah.'
+  sources:
+  - {book: wafi, pages: '250', says: 'Adds the sukūn as a second, from al-Taysīr.'}
+  - {print: qalun, pages: '102', says: 'The ikhtilās, then the sukūn.'}
+  reading: 'The ikhtilās first, the sukūn second.'
+  why: 'The poem’s own way comes first, and al-Wāfī allows the other.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: qalun, at: '4:154:13', key: 'farsh:4:154:13', ways: [{value: تَعَدُّواْ +ikhtilas@1, text: تَعَدُّواْ}, {value: تَعۡدُّواْ, text: تَعۡدُّواْ}]}
+- id: sihr-abu-jafar
+  group: order
+  title: 10:81 for Abū Jaʿfar
+  readers: [ibn_wardan, ibn_jammaz]
+  places: ['10:81:8']
+  question: 'After the hamzah of the question, the hamzat al-waṣl becomes an alif or is eased.'
+  sources:
+  - {book: idah, pages: '278', says: 'Names the easing first and prefers neither.'}
+  - {book: wafi, pages: '87', says: 'Prefers the alif in every word of this kind.'}
+  - {book: budur, pages: '150', says: 'Names the alif first.'}
+  - {print: abu_jafar, pages: '218', says: 'The alif, then the easing.'}
+  reading: 'The alif first, the easing second.'
+  why: 'Al-Īḍāḥ prefers neither, so the preference comes from the other two.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: ibn_wardan, at: '10:81:8', key: 'farsh:10:81:8', ways: [{value: ءَآلسِّحۡرُۖ, text: ءَآلسِّحۡرُۖ}, {value: ءَا۬لسِّحۡرُۖ, text: ءَا۬لسِّحۡرُۖ}]}
+- id: arakahum
+  group: order
+  title: 8:43 for Warsh
+  readers: [warsh]
+  places: ['8:43:8']
+  question: 'The one word with a rāʾ before the alif in which he has two ways, fatḥ and taqlīl. In the rest he has the taqlīl alone.'
+  sources:
+  - {book: wafi, pages: 148-149, says: 'Both ways, the fatḥ named first.'}
+  - {book: budur, pages: '132', says: 'The same.'}
+  reading: 'The fatḥ first, the taqlīl second.'
+  why: 'Both books name it first.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: warsh, at: '8:43:8', key: 'imala_ya_ra@8:43:8', ways: [{value: fath, text: اَرَىٰكَهُمۡ}, {value: taqlil, text: اَرٜىٰكَهُمۡ}]}
+- id: man-tagha
+  group: order
+  title: 79:37 for Abū ʿAmr
+  readers: [duri_abuamr, susi]
+  places: ['79:37:3']
+  question: 'The word ends a verse in some counts and not in others, and his taqlīl of verse ends goes with the count.'
+  sources:
+  - {book: budur, pages: '337', says: 'The taqlīl alone if he follows the Baṣrī count, the fatḥ alone if he follows the first Madanī. It holds the Baṣrī to be the stronger.'}
+  - {book: ghayth-1, pages: '300', says: 'The same two views; the author’s Maghribī teachers went by the second.'}
+  - {print: abu_amr, pages: '584', says: 'The taqlīl in the line, the fatḥ as the second way.'}
+  reading: 'The taqlīl first, the fatḥ second.'
+  why: 'Al-Budūr prefers the Baṣrī count for him, and his print has the same order.'
+  ruled: '2026-12-02'
+  words:
+  - {rawi: duri_abuamr, at: '79:37:3', key: 'imala_ras_ay@79:37:3', ways: [{value: taqlil, text: طَغٜىٰ}, {value: fath, text: طَغَىٰ}]}
+- id: ya-asafa
+  group: order
+  title: 12:84 for al-Dūrī from Abū ʿAmr
+  readers: [duri_abuamr]
+  places: ['12:84:4']
+  question: 'Al-Wāfī gives him the taqlīl alone; another view holds the fatḥ to be sounder.'
+  sources:
+  - {book: wafi, pages: '149', says: 'The taqlīl alone.'}
+  - {book: ghayth-1, pages: '153', says: 'Both ways sound, the fatḥ the sounder, as the way of most.'}
+  - {book: budur, pages: '167', says: 'Quotes Ghayth al-Nafʿ.'}
+  - {print: abu_amr, pages: '245', says: 'The taqlīl alone.'}
+  reading: 'The taqlīl first, the fatḥ second.'
+  why: 'Al-Wāfī’s way comes first, and the other view is offered beside it.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: duri_abuamr, at: '12:84:4', key: 'imala_ya@12:84:4', ways: [{value: taqlil, text: يَٰأَسَفٜىٰ}, {value: fath, text: يَٰأَسَفَىٰ}]}
+- id: ajmiu
+  group: order
+  title: 10:71 for Ruways
+  readers: [ruways]
+  places: ['10:71:20']
+  question: 'The verse of the Durrah gives him the hamzat al-waṣl. Al-Īḍāḥ calls the hamzat al-qaṭʿ the sound way from him.'
+  sources:
+  - {book: idah, pages: '277', says: 'The hamzat al-qaṭʿ is the sound way from him in the Durrah’s ṭarīq. Its note names three scholars who do not read the other, and several who accept it.'}
+  - {book: budur, pages: '149', says: 'The hamzat al-waṣl alone.'}
+  - {print: yaqub, pages: '217', says: 'The hamzat al-waṣl first, the hamzat al-qaṭʿ second.'}
+  reading: 'The hamzat al-qaṭʿ first, the hamzat al-waṣl second.'
+  why: 'Al-Īḍāḥ’s preference decides the order. The other stays because it is the Durrah’s own verse.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: ruways, at: '10:71:20', key: 'farsh:10:71:20', ways: [{value: فَأَجۡمِعُوٓاْ, text: فَأَجۡمِعُواْ}, {value: فَٱجۡمَعُوٓاْ, text: فَٱجۡمَعُواْ}]}
+- id: khallad-sakt
+  group: order
+  title: Khallād with or without the sakt
+  readers: [khallad]
+  places: []
+  question: 'When he reads on, he has two ways on the lām of the article and on the word shayʾ: with the sakt and without it.'
+  sources:
+  - {book: wafi, pages: 105-106, says: 'Without it in the way of Abū al-Fatḥ Fāris, given first; with it in the way of Ṭāhir b. Ghalbūn.'}
+  - {book: budur, pages: '24', says: 'Names the sakt first.'}
+  reading: 'Without the sakt first, with it second.'
+  why: 'The order of al-Wāfī’s chapter, against al-Budūr’s.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: khallad, at: '2:4:10', key: sakt_al, ways: [{value: none, text: وَبِٱلۡأٓخِرَةِ}, {value: sakt, text: وَبِٱلۡأٓخِرَةِ}]}
+- id: susi-sakin
+  group: order
+  title: Al-Sūsī’s idghām after a sākin letter
+  readers: [susi]
+  places: ['2:185:1']
+  question: 'Where the letter before is sākin and is neither a madd nor a līn letter, is the idghām full, or is it an ikhfāʾ?'
+  sources:
+  - {book: ghayth-1, pages: 53-55, says: 'Defends the full idghām as the sound view, and gives the ikhfāʾ as that of many later scholars.'}
+  - {book: budur, pages: '31', says: 'Both, the full idghām first.'}
+  - {book: wafi, pages: '67', says: 'Names both schools; al-Shāṭibī’s verse follows the later one, the ikhfāʾ.'}
+  - {print: abu_amr, pages: '28', says: 'Writes the full idghām.'}
+  reading: 'The full idghām first, the ikhfāʾ second.'
+  why: 'It is the view of the early scholars, and his print has it. The Shāṭibiyyah’s own verse leans to the other.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: susi, at: '2:185:1', key: kabir_sakin_damm, ways: [{value: idgham, text: شَهۡر}, {value: idgham_ishmam, text: شَهۡر}, {value: ikhfa_rawm, text: شَهۡر}]}
+- id: idgham-qalun
+  group: order
+  title: 7:176 and 11:42 for Qālūn
+  readers: [qalun]
+  places: ['7:176:20', '11:42:14']
+  question: 'He has idghām and iẓhār at both. The books name the iẓhār first; one prefers the idghām at 7:176.'
+  sources:
+  - {book: wafi, pages: '137', says: 'Both ways, the iẓhār named first.'}
+  - {book: budur, pages: '127, 156', says: 'Both ways, the iẓhār named first.'}
+  - {book: ghayth-1, pages: '121', says: 'At 7:176, calls the idghām the sounder.'}
+  - {print: kfgqpc, pages: '173, 226', says: 'The idghām at both.'}
+  - {print: qalun, pages: '173, 226', says: 'The iẓhār in the line at 7:176, the idghām at 11:42.'}
+  reading: 'The idghām first, the iẓhār second.'
+  why: 'Ghayth al-Nafʿ prefers it at 7:176, and the King Fahd print has it at both.'
+  ruled: '2026-12-12'
+  words:
+  - {rawi: qalun, at: '7:176:20', key: 'idgham_saghir@7:176:20', ways: [{value: idgham, text: يَلۡهَثۚ}, {value: izhar, text: يَلۡهَثۡۚ}]}
+  - {rawi: qalun, at: '11:42:14', key: 'idgham_saghir@11:42:14', ways: [{value: idgham, text: ٱرۡكَب}, {value: izhar, text: ٱرۡكَبۡ}]}
+- id: ha-tanith
+  group: order
+  title: Al-Kisāʾī’s imālah of the hāʾ of the feminine
+  readers: [abul_harith, duri_kisai]
+  places: []
+  question: 'There are two schools: fifteen letters are tilted before it and four more under a condition, or every letter but the alif.'
+  sources:
+  - {book: wafi, pages: 158-160, says: 'Both, and prefers the first.'}
+  - {book: budur, pages: 25-26, says: 'Both, and prefers the first.'}
+  - {print: kisai, pages: '615', says: 'Its first volume follows the second school, its second volume the first.'}
+  reading: 'The first school. The second can be chosen, for the whole reading at once.'
+  why: 'Both books prefer the first.'
+  ruled: '2026-12-26'
+  words: []
+- id: fitrah
+  group: order
+  title: Al-Kisāʾī stopping at 30:30
+  readers: [abul_harith, duri_kisai]
+  places: ['30:30:5']
+  question: 'A sākin letter of elevation stands between the kasrah and the rāʾ, and the scholars differ on whether it bars the imālah.'
+  sources:
+  - {book: wafi, pages: '159', says: 'Says only that the word is disputed, and why.'}
+  - {book: budur, pages: '248', says: 'The imālah, with a difference reported from him.'}
+  - {book: ghayth-1, pages: '222', says: 'The imālah is the way of the majority and the apparent sense of al-Shāṭibī’s words; several scholars chose the fatḥ.'}
+  reading: 'The imālah first, the fatḥ second.'
+  why: 'It is the way of the majority.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: abul_harith, at: '30:30:5', stop: true, key: 'imala_ha_tanith@30:30:5', ways: [{value: imala, text: فِطۡرٜهۡ}, {value: fath, text: فِطۡرَهۡ}]}
+
+# ---- whose
+- id: yauddun
+  group: whose
+  title: 22:47 for Ibn Kathīr
+  readers: [bazzi, qunbul]
+  places: ['22:47:14']
+  question: 'The prose of al-Wāfī names two readers for the yāʾ. The verse it explains has three.'
+  sources:
+  - {book: wafi, pages: '325', says: 'The letters of the verse include Ibn Kathīr; the prose leaves him out.'}
+  - {book: budur, pages: '216', says: 'Ibn Kathīr reads the yāʾ.'}
+  - {print: ibn_kathir, pages: '338', says: 'Has the yāʾ.'}
+  reading: 'The yāʾ.'
+  why: 'The verse stands over the prose, and al-Budūr bears it out.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: bazzi, at: '22:47:14', ways: [{text: يَعُدُّونَ}]}
+- id: waqawmi-nuh
+  group: whose
+  title: 51:46 for Abū ʿAmr
+  readers: [duri_abuamr, susi]
+  places: ['51:46:1']
+  question: 'As at 22:47: the prose of al-Wāfī leaves out a reader whom the verse has.'
+  sources:
+  - {book: wafi, pages: '363', says: 'The letters of the verse include Abū ʿAmr.'}
+  - {book: budur, pages: '304', says: 'He reads the kasrah of the mīm.'}
+  reading: 'The kasrah of the mīm.'
+  why: 'The verse stands over the prose, and al-Budūr bears it out.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: duri_abuamr, at: '51:46:1', ways: [{text: وَقَوۡمِ}]}
+- id: yukhrajuna-45
+  group: whose
+  title: 45:35 for the three
+  readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+  places: ['45:35:12']
+  question: 'Al-Īḍāḥ treats three places in one sentence and words the first letter as the other two have it. Is it a yāʾ or a tāʾ here?'
+  sources:
+  - {book: idah, pages: '257', says: 'Settles only whether the verb is active or passive.'}
+  - {book: budur, pages: '294', says: 'The yāʾ for all ten: active for Ḥamzah, al-Kisāʾī and Khalaf, passive for the rest.'}
+  - {book: wafi, pages: '270', says: 'The yāʾ, for the seven.'}
+  - {print: khalaf, pages: '502', says: 'The yāʾ.'}
+  reading: 'The yāʾ for all. Abū Jaʿfar and Yaʿqūb passive, Khalaf al-ʿĀshir active.'
+  why: 'The sentence is about the vowels, and every other page has the yāʾ.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: ishaq, at: '45:35:12', ways: [{text: يَخۡرُجُونَ}]}
+  - {rawi: ibn_wardan, at: '45:35:12', ways: [{text: يُخۡرَجُونَ}]}
+- id: nahshuruhum
+  group: whose
+  title: '25:17 for Khalaf al-ʿĀshir'
+  readers: [ishaq, idris]
+  places: ['25:17:2']
+  question: 'The printed text of al-Īḍāḥ gives him the yāʾ with Abū Jaʿfar and Yaʿqūb. Its own note says otherwise.'
+  sources:
+  - {book: idah, pages: '323', says: 'The text has him read the yāʾ; note 2 corrects it to the nūn.'}
+  - {book: wafi, pages: '330', says: 'The nūn for Ḥamzah, whom he follows where nothing else is said.'}
+  - {book: budur, pages: '226', says: 'The yāʾ for four readers, he not among them; the nūn for the rest.'}
+  - {print: khalaf, pages: '361', says: 'The nūn.'}
+  reading: 'The nūn. Abū Jaʿfar and Yaʿqūb have the yāʾ.'
+  why: 'It is a slip of one sentence, and the note mends it.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: ishaq, at: '25:17:2', ways: [{text: نَحۡشُرُهُمۡ}]}
+- id: turjauna-43
+  group: whose
+  title: '43:85 for the three'
+  readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+  places: ['43:85:13']
+  question: 'Who reads the yāʾ and who the tāʾ? One of the books has them the opposite way round.'
+  sources:
+  - {book: idah, pages: '359', says: 'Ruways the yāʾ and Rawḥ the tāʾ, both active by Yaʿqūb’s rule for this verb. Note 4 adds Khalaf to the yāʾ and Abū Jaʿfar to the tāʾ.'}
+  - {book: budur, pages: '291', says: 'Has the two letters the other way round, for all ten.'}
+  - {book: wafi, pages: '358', says: 'The yāʾ for Ḥamzah, al-Kisāʾī and Ibn Kathīr, to whom al-Budūr gives the tāʾ.'}
+  - {print: yaqub, pages: '495', says: 'The yāʾ in the line, the tāʾ in the margin.'}
+  - {print: khalaf, pages: '495', says: 'The yāʾ.'}
+  - {print: abu_jafar, pages: '495', says: 'The tāʾ.'}
+  reading: 'Ruways and Khalaf the yāʾ, Rawḥ and Abū Jaʿfar the tāʾ. Yaʿqūb’s two read it active, the others passive.'
+  why: 'Al-Īḍāḥ is followed for the three. Al-Wāfī and the prints bear it out.'
+  ruled: '2026-12-12'
+  words:
+  - {rawi: ruways, at: '43:85:13', ways: [{text: يَرۡجِعُونَ}]}
+  - {rawi: rawh, at: '43:85:13', ways: [{text: تَرۡجِعُونَ}]}
+- id: nabiyy-abu-jafar
+  group: whose
+  title: The word nabī for Abū Jaʿfar
+  readers: [ibn_wardan, ibn_jammaz]
+  places: ['19:30:8', '19:41:8', '19:49:14', '19:51:10', '19:53:7', '19:54:11', '19:56:8']
+  question: 'Nāfiʿ reads it with a hamzah, and Abū Jaʿfar’s aṣl is Nāfiʿ. Does he follow him?'
+  sources:
+  - {book: idah, pages: '115', says: 'He does not: he reads it with a doubled yāʾ.'}
+  - {book: wafi, pages: '204', says: 'The hamzah, for Nāfiʿ.'}
+  - {print: abu_jafar, pages: 307-309, says: 'No hamzah.'}
+  reading: 'Without the hamzah, as Ḥafṣ, here and wherever the word comes.'
+  why: 'Al-Īḍāḥ says so, and his print has it.'
+  ruled: '2026-12-12'
+  words:
+  - {rawi: ibn_wardan, at: '19:41:8', ways: [{text: نَّبِيًّا}]}
+- id: lanunjiyannahu
+  group: whose
+  title: The nūn before the jīm at 29:32
+  readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+  places: ['29:32:10']
+  question: 'These readers have the jīm light. Al-Wāfī’s wording names a kasrah on the nūn.'
+  sources:
+  - {book: wafi, pages: '304', says: 'Names a kasrah on the nūn here, and a sukūn in the like words at 15:59 and 29:33.'}
+  - {book: budur, pages: '245', says: 'The nūn sākin, for all of them.'}
+  - {book: ghayth-1, pages: '219', says: 'The nūn sākin, for Ḥamzah and al-Kisāʾī.'}
+  - {book: idah, pages: '248', says: 'Does not name the vowel of the nūn.'}
+  - {print: hamzah, pages: '400', says: 'The nūn bare, before the jīm.'}
+  - {print: kisai, pages: '400', says: 'The same.'}
+  - {print: yaqub, pages: '400', says: 'The same.'}
+  reading: 'The nūn sākin, hidden before the jīm.'
+  why: 'Al-Budūr and Ghayth al-Nafʿ say so, and the prints have it.'
+  ruled: '2026-12-12'
+  words:
+  - {rawi: khalaf_an_hamzah, at: '29:32:10', ways: [{text: لَنُنجِيَنَّهُۥ}]}
+- id: hadani
+  group: whose
+  title: 'Three of the words al-Kisāʾī alone tilts, for Khalaf al-ʿĀshir'
+  readers: [ishaq, idris]
+  places: ['6:80:8', '19:30:5', '27:36:8']
+  question: 'Al-Kisāʾī tilts these words and Ḥamzah does not. Khalaf is not named on them.'
+  sources:
+  - {other: 'Ibn al-Jazarī, al-Nashr', pages: '2:37', says: 'Lists them among the words al-Kisāʾī tilts without Ḥamzah and Khalaf.'}
+  - {book: idah, pages: 142-143, says: 'He is as Ḥamzah in every word it does not list.'}
+  - {book: budur, pages: '107, 200, 237', says: 'The imālah for al-Kisāʾī alone.'}
+  - {print: khalaf, pages: '137, 307, 380', says: 'No imālah.'}
+  reading: 'With fatḥ.'
+  why: 'Al-Nashr names him, and al-Īḍāḥ’s rule leads to the same.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: ishaq, at: '6:80:8', key: 'imala_ya@6:80:8', ways: [{value: fath, text: هَدَىٰنِۚ}]}
+- id: yuridni
+  group: whose
+  title: The yāʾ at 36:23 for Abū Jaʿfar
+  readers: [ibn_wardan, ibn_jammaz]
+  places: ['36:23:6']
+  question: 'Two pages of al-Īḍāḥ do not agree on whether he keeps the added yāʾ.'
+  sources:
+  - {book: idah, pages: '183', says: 'The commentary on the Durrah’s line that names the word: he keeps it, open when joined and sākin at a stop.'}
+  - {book: idah, pages: '156', says: 'An editor’s note: dropped in both states.'}
+  - {book: budur, pages: '265', says: 'He keeps it.'}
+  reading: 'He keeps it: open when joined, sākin at a stop.'
+  why: 'The Durrah names the word, and that stands over a general note.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: ibn_wardan, at: '36:23:6', ways: [{text: يُرِدۡنِۦَ}]}
+- id: tasalni
+  group: whose
+  title: The yāʾ at 18:70 for the three
+  readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+  places: ['18:70:5']
+  question: 'Al-Īḍāḥ does not mention the word.'
+  sources:
+  - {book: budur, pages: '194', says: 'All ten keep the yāʾ, but for a khilāf from Ibn Dhakwān.'}
+  - {book: wafi, pages: '197', says: 'The same for the seven.'}
+  reading: 'They keep it, joined and at a stop.'
+  why: 'Al-Budūr counts all ten.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: ibn_wardan, at: '18:70:5', ways: [{text: تَسۡـَٔلَنِّي}]}
+  - {rawi: ibn_dhakwan, at: '18:70:5', key: 'ya_zaida_listed@18:70:5', ways: [{value: kept_both, text: تَسۡـَٔلَنِّي}, {value: dropped, text: تَسۡـَٔلَنِّ}]}
+- id: nukr-18-87
+  group: whose
+  title: 18:87 and 18:74
+  readers: [all]
+  places: ['18:87:13', '18:74:16']
+  question: 'Do the readers of 18:87 divide as those of 18:74 do?'
+  sources:
+  - {book: idah, pages: '211', says: 'Names the two places together.'}
+  - {book: wafi, pages: '252', says: 'Its prose names only 18:74.'}
+  reading: 'The same readers at both.'
+  why: 'Al-Īḍāḥ joins them, and nothing in al-Wāfī parts them.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: ishaq, at: '18:87:13', ways: [{text: نُّكۡرٗا}]}
+- id: awaamina-warsh
+  group: whose
+  title: 7:98 for Warsh
+  readers: [warsh]
+  places: ['7:98:1']
+  question: 'After his naql, is there a līn madd on the wāw?'
+  sources:
+  - {book: wafi, pages: '82', says: 'The madd of līn is for a hamzah in the same word.'}
+  - {book: budur, pages: '120', says: 'Writes the wāw and the hamzah as two words.'}
+  - {book: wafi, pages: '273', says: 'Writes them as two words too, without saying so.'}
+  reading: 'The naql alone, no līn madd.'
+  why: 'The wāw and the hamzah belong to two words.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: warsh, at: '7:98:1', ways: [{text: أَوَامِنَ}]}
+- id: man-idturra
+  group: whose
+  title: The nūn before the kasrah of the ṭāʾ, for Abū Jaʿfar
+  readers: [ibn_wardan, ibn_jammaz]
+  places: ['2:173:13', '5:3:51', '6:145:30', '16:115:13']
+  question: 'He reads the ṭāʾ with a kasrah. Does the nūn before it still take the ḍammah of his aṣl?'
+  sources:
+  - {book: idah, pages: '206', says: 'Note 3: the poem leaves it unsaid because it is known from his aṣl.'}
+  - {book: budur, pages: '44, 183', says: 'The ḍammah on the nūn, with the kasrah of the ṭāʾ.'}
+  reading: 'The ḍammah on the nūn, the kasrah on the ṭāʾ.'
+  why: 'The note and al-Budūr agree.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: ibn_wardan, at: '2:173:13', ways: [{text: فَمَنُ}]}
+- id: ataidanini
+  group: whose
+  title: 46:17 for Hishām
+  readers: [hisham]
+  places: ['46:17:6']
+  question: 'One nūn with a shaddah, and the rasm books report no muṣḥaf that differs here.'
+  sources:
+  - {book: wafi, pages: '361', says: 'One nūn with a shaddah and a kasrah.'}
+  - {book: budur, pages: '295', says: 'The same, with a full madd for the two sākins.'}
+  - {print: ibn_amir, pages: '504', says: 'Writes one nūn and the maddah.'}
+  - {other: 'al-Dānī, al-Muqniʿ', pages: 106-116, says: 'Reports no difference of the muṣḥafs here.'}
+  reading: 'One nūn with a shaddah and a kasrah, after a full madd.'
+  why: 'Both books give the nūn, al-Budūr gives the madd, and his print writes it so.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: hisham, at: '46:17:6', ways: [{text: أَتَعِدَآنِّيٓ}]}
+- id: taraa
+  group: whose
+  title: 26:61 for Warsh and al-Kisāʾī
+  readers: [warsh, abul_harith, duri_kisai]
+  places: ['26:61:2']
+  question: 'The word has a tilt that only a stop lets be heard. Which letter, and who?'
+  sources:
+  - {book: budur, pages: '232', says: 'Warsh: fatḥ when joined; at a stop, fatḥ or taqlīl of the hamzah. Al-Kisāʾī: fatḥ when joined; at a stop, imālah of the hamzah.'}
+  - {book: wafi, pages: 146-147, says: 'Agrees for al-Kisāʾī. It does not name Warsh here.'}
+  reading: 'As al-Budūr sets out. Warsh’s taqlīl is tied to the length of his badal.'
+  why: 'It is the page that treats the word in full.'
+  ruled: '2026-12-17'
+  words:
+  - {rawi: warsh, at: '26:61:2', stop: true, key: 'imala_listed_stop@26:61:2', ways: [{value: fath, text: تَرَٰٓءَا}, {value: taqlil, text: تَرَٰٓءٜا}]}
+  - {rawi: abul_harith, at: '26:61:2', stop: true, key: 'imala_listed_stop@26:61:2', ways: [{value: imala, text: تَرَٰٓءٜا}]}
+- id: nakhlukkum
+  group: whose
+  title: 77:20 for al-Sūsī
+  readers: [susi]
+  places: ['77:20:2']
+  question: 'The others may keep a trace of the qāf’s elevation in the idghām. May he?'
+  sources:
+  - {book: wafi, pages: '61', says: 'Both ways. The full idghām is the well-known one and the one taken. No reader is set apart.'}
+  - {book: budur, pages: '335', says: 'Both ways, the full idghām that of the majority; for al-Sūsī the full idghām alone.'}
+  reading: 'The full idghām alone for him; both ways for the other nineteen.'
+  why: 'This rests on al-Budūr alone.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: susi, at: '77:20:2', key: 'idgham_saghir_word@77:20:2', ways: [{value: idgham, text: نَخۡلُقكُّم}]}
+  - {rawi: hafs, at: '77:20:2', key: 'idgham_saghir_word@77:20:2', ways: [{value: idgham, text: نَخۡلُقكُّم}, {value: naqis, text: نَخۡلُقكُم}]}
+
+# ---- out
+- id: outside-tariq
+  group: out
+  title: Ways outside al-Shāṭibī’s ṭarīq
+  readers: [qalun, bazzi, qunbul, susi, hisham, ibn_dhakwan, duri_kisai]
+  places: ['2:284:21', '5:31:9', '5:31:20', '6:90:6', '7:195:24', '12:12:4', '12:23:11', '20:75:2', '28:78:6', '30:19:14', '39:7:13', '39:17:12', '40:15:16', '40:32:6']
+  question: 'Al-Shāṭibī’s verse gives a second way at each of these places. The commentators say that it is not from his ṭarīq, that of al-Taysīr.'
+  sources:
+  - {book: wafi, pages: '137', says: 'Ibn Kathīr’s idghām at 2:284.'}
+  - {book: wafi, pages: '154', says: 'Al-Dūrī from al-Kisāʾī, the imālah at both words of 5:31.'}
+  - {book: wafi, pages: '262', says: 'Ibn Dhakwān, the kasrah of the hāʾ without its ṣilah at 6:90.'}
+  - {book: wafi, pages: '195', says: 'Hishām, the yāʾ dropped at 7:195.'}
+  - {book: wafi, pages: '197', says: 'Qunbul’s yāʾ at 12:12, and al-Sūsī’s open yāʾ at 39:17.'}
+  - {book: budur, pages: '161', says: 'Hishām, the ḍammah of the tāʾ at 12:23. Al-Wāfī 295 gives both.'}
+  - {book: wafi, pages: '70', says: 'Hishām, the short hāʾ at 20:75.'}
+  - {book: budur, pages: '243', says: 'At 28:78, al-Bazzī’s open yāʾ and Qunbul’s sākin one.'}
+  - {book: budur, pages: '248', says: 'Ibn Dhakwān, the ḍammah of the tāʾ at 30:19.'}
+  - {book: budur, pages: '274', says: 'Hishām, the sukūn at 39:7.'}
+  - {book: wafi, pages: '196', says: 'Qālūn’s yāʾ at 40:15 and 40:32.'}
+  - {print: ibn_amir, pages: '238, 406, 459', says: 'Still shows three of them: second at 12:23 and 30:19, first at 39:7.'}
+  reading: 'Only the way of the ṭarīq.'
+  why: 'The app follows the Shāṭibiyyah and the Durrah. These may come back with the ways of the Ṭayyibah.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: hisham, at: '39:7:13', key: 'silah_ha_listed@39:7:13', absent: [sukun], ways: [{value: none, text: يَرۡضَهُ}]}
+  - {rawi: susi, at: '39:17:12', key: ya_zaida_listed, ways: [{value: dropped, text: عِبَادِ}]}
+  - {rawi: ibn_dhakwan, at: '30:19:14', ways: [{text: تَخۡرُجُونَ}]}
+- id: raa-before-sakin
+  group: out
+  title: The imālah of raʾā
+  readers: [shuba, susi]
+  places: ['6:77:2', '6:78:2', '16:85:2', '16:86:2', '18:53:1', '33:22:2']
+  question: 'Al-Shāṭibī’s verse gives a khilāf when the word is joined to a sākin letter: in the hamzah for Shuʿbah, in the rāʾ and the hamzah for al-Sūsī.'
+  sources:
+  - {book: wafi, pages: 260-261, says: 'Not to be taken. Nor is al-Sūsī’s imālah of the rāʾ before a vowelled letter.'}
+  - {book: budur, pages: '107', says: 'The same, and not from the ways of al-Nashr either.'}
+  - {book: budur, pages: '182', says: 'Outside the ṭarīq.'}
+  reading: 'Joined to a sākin letter, Shuʿbah tilts the rāʾ alone and al-Sūsī neither. Elsewhere, and at a stop, Shuʿbah tilts both and al-Sūsī the hamzah alone.'
+  why: 'Both books refuse the other ways.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: shuba, at: '6:77:2', ways: [{text: رٜءَا}]}
+  - {rawi: susi, at: '6:77:2', ways: [{text: رَءَا}]}
+- id: wajabat
+  group: out
+  title: 22:36 for Ibn Dhakwān
+  readers: [ibn_dhakwan]
+  places: ['22:36:16']
+  question: 'Al-Shāṭibī’s verse gives him a khilāf here. Is the idghām read beside the iẓhār?'
+  sources:
+  - {book: wafi, pages: '132', says: 'The iẓhār alone.'}
+  - {book: budur, pages: '215', says: 'The iẓhār alone.'}
+  - {book: ghayth-1, pages: '192', says: 'The same.'}
+  - {book: dabba, pages: '232', says: 'The same.'}
+  - {print: ibn_amir, pages: '336', says: 'Shows no second way.'}
+  reading: 'The iẓhār alone.'
+  why: 'Every page refuses the idghām in this ṭarīq.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: ibn_dhakwan, at: '22:36:16', key: idgham_taa_jim_zay_sin, absent: [idgham], ways: [{value: izhar, text: وَجَبَتۡ}]}
+- id: araayta-stop
+  group: out
+  title: Warsh stopping on araʾayta
+  readers: [warsh]
+  places: ['18:63:2', '25:43:1', '96:9:1']
+  question: 'Joined, he eases the hamzah or turns it into an alif. If he turns it into an alif and stops, three sākins meet.'
+  sources:
+  - {book: budur, pages: '194, 227, 345', says: 'At a stop, the easing alone.'}
+  - {book: dabba, pages: 207-208, says: 'The same, though it reports that al-Dānī and others allowed the alif.'}
+  - {book: wafi, pages: '85', says: 'The scholars barred the alif at the stop; some report that al-Dānī allowed it.'}
+  reading: 'At a stop, the easing alone.'
+  why: 'Al-Budūr and al-Ḍabbāʿ give the easing alone, and al-Wāfī reports the bar.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: warsh, at: '96:9:1', stop: true, ways: [{text: أَرَٰ۬يۡتَ}]}
+- id: badal-taqlil-314
+  group: out
+  title: A short badal with the taqlīl at 3:14
+  readers: [warsh]
+  places: ['3:14:24']
+  question: 'Al-Budūr counts a short length with the taqlīl at Warsh’s stop here, for the sake of the passing sukūn. Its own rules do not lead to it.'
+  sources:
+  - {book: budur, pages: '30', says: 'The taqlīl goes with the middle and the full badal, not the short.'}
+  - {book: budur, pages: '22', says: 'Whoever reads the badal middle stops with the middle or the full.'}
+  - {book: budur, pages: '59', says: 'Counts ten ways for the stop, one of them the short with the taqlīl and a plain sukūn.'}
+  reading: 'Not offered.'
+  why: 'The two rules are kept.'
+  ruled: '2026-12-26'
+  words: []
+
+# ---- length
+- id: three-lengths
+  group: length
+  title: How many lengths of madd
+  readers: [all]
+  places: []
+  question: 'Two degrees above the natural madd, or four?'
+  sources:
+  - {book: budur, pages: '17', says: 'Al-Dānī and others had four degrees: three alifs, two and a half, two, one and a half.'}
+  - {book: budur, pages: '18', says: 'Al-Shāṭibī and others had two: full for Warsh and Ḥamzah, middle for the others.'}
+  reading: 'Three lengths in all: short, middle and full, counted as one, two and three alifs.'
+  why: 'It is al-Shāṭibī’s view. Al-Dānī’s four degrees are not offered.'
+  ruled: '2026-11-25'
+  words: []
+- id: arid-order
+  group: length
+  title: The madd before a letter made sākin by the stop
+  readers: [all]
+  places: ['1:2:4']
+  question: 'All three lengths are allowed. Which is first?'
+  sources:
+  - {book: wafi, pages: 79-80, says: 'The full and the middle are the well-known two, the short the third. Its summary lists the short first.'}
+  - {book: budur, pages: '15', says: 'The same order.'}
+  - {book: idah, pages: '85', says: 'Gives the three no order of their own.'}
+  reading: 'Full, then middle, then short, for all twenty.'
+  why: 'It is the order of the two books that give one.'
+  ruled: '2026-12-22'
+  words:
+  - {rawi: hafs, at: '1:2:4', stop: true, key: madd_arid, ways: [{value: ishba, text: ٱلۡعَٰلَمِينَ}, {value: tawassut, text: ٱلۡعَٰلَمِينَ}, {value: qasr, text: ٱلۡعَٰلَمِينَ}]}
+- id: arid-none
+  group: length
+  title: Where the stop makes nothing sākin
+  readers: [all]
+  places: ['2:14:5', '18:110:14', '2:275:3', '2:40:13', '6:162:5']
+  question: 'A word may end in the madd letter itself, or in a letter that was sākin already. Does a stop on it still have the three lengths?'
+  sources:
+  - {book: wafi, pages: 79-80, says: 'The three lengths are for a vowelled letter that the stop makes sākin after a madd letter. It names 6:162 with a sākin yāʾ among the words of the full length, and does not name those that end in the madd letter.'}
+  - {book: budur, pages: '50, 57, 113', says: 'At 2:233, 2:282 and 6:162, where the letter is always sākin: the full length alone.'}
+  - {book: idah, pages: '215', says: 'The full length for Abū Jaʿfar at 2:233 and 2:282.'}
+  - {book: idah, pages: '353', says: 'The full length for Ibn Wardān at 39:56, where he reads the yāʾ sākin.'}
+  reading: 'No. The length of the word when joined stays: natural where the word ends in the madd letter, full where a sākin letter follows it. Whoever has a fatḥah on the yāʾ at 6:162, or drops the yāʾ at 2:40, keeps the three.'
+  why: 'It follows from the definition. A silent alif written after a wāw is not read, so the wāw is the last letter.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: hafs, at: '2:14:5', stop: true, ways: [{text: قَالُوٓاْ}]}
+  - {rawi: ibn_wardan, at: '6:162:5', stop: true, ways: [{text: وَمَحۡيَآي}]}
+- id: ayn
+  group: length
+  title: The ʿayn at 19:1 and 42:2
+  readers: [all]
+  places: ['19:1:1', '42:2:1']
+  question: 'The letter is a līn letter before a lasting sukūn. Full or middle?'
+  sources:
+  - {book: wafi, pages: 80-81, says: 'Both, and the full is preferred. The same for Ibn Kathīr at 28:27 and 41:29.'}
+  - {book: budur, pages: '197, 285', says: 'Both, for all ten.'}
+  - {book: budur, pages: '240, 283', says: 'At 28:27 and 41:29, the short as well; at 28:27 it calls the short the way of the majority.'}
+  - {book: idah, pages: '85', says: 'A note: the three follow their aṣls in this kind of madd.'}
+  reading: 'The full length first, the middle second. So too for Ibn Kathīr at 28:27 and 41:29, where the short is not offered.'
+  why: 'Al-Shāṭibī’s verse prefers the full. At the two words of Ibn Kathīr al-Wāfī is followed.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: hafs, at: '19:1:1', key: madd_lazim_lin, ways: [{value: ishba, text: كٓهيعٓصٓ}, {value: tawassut, text: كٓهيعٓصٓ}]}
+- id: mim-allah
+  group: length
+  title: The opening of Āl ʿImrān for Abū Jaʿfar
+  readers: [ibn_wardan, ibn_jammaz]
+  places: ['3:1:1', '3:2:1']
+  question: 'He makes a sakt on each letter of the opening. So how is the mīm read before the Name, and how is the Name written?'
+  sources:
+  - {book: idah, pages: '188', says: 'The sakt on each letter, and the hamzah of the Name kept after it.'}
+  - {book: budur, pages: '58', says: 'The mīm with its full length only, and the Name begun with its hamzah.'}
+  - {print: abu_jafar, pages: '50', says: 'Has the sign of the hamzat al-waṣl on the Name.'}
+  reading: 'The mīm full, and the Name with its hamzah, written on the alif.'
+  why: 'The sakt on the mīm parts the two. How to write it is our own judgement.'
+  ruled: '2026-12-05'
+  words:
+  - {rawi: ibn_wardan, at: '3:2:1', ways: [{text: أَللَّهُ}]}
+- id: ansaba
+  group: length
+  title: 23:101 for Ruways
+  readers: [ruways]
+  places: ['23:101:6']
+  question: 'He merges the bāʾ here without a khilāf. What is the length of the alif before it?'
+  sources:
+  - {book: idah, pages: '63', says: 'The idghām with a full madd.'}
+  - {book: budur, pages: '221', says: 'The same.'}
+  - {print: yaqub, pages: '348', says: 'Draws the sign of the madd.'}
+  reading: 'The full length alone.'
+  why: 'The three sources agree. Al-Īḍāḥ counts it with the lāzim.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: ruways, at: '23:101:6', ways: [{text: أَنسَآب}]}
+
+# ---- waqf
+- id: salasila
+  group: waqf
+  title: Stopping at 76:4
+  readers: [hafs, bazzi, ibn_dhakwan]
+  places: ['76:4:4']
+  question: 'They stop with the alif and without it. Which is first?'
+  sources:
+  - {book: wafi, pages: '375', says: 'The verse names the stop without the alif; the summary below names the alif first.'}
+  - {book: budur, pages: '332', says: 'Names the alif first.'}
+  - {print: asim, pages: '578', says: 'Without it in the line, with it as Ḥafṣ’s second way.'}
+  reading: 'Without the alif first, with it second.'
+  why: 'As al-Shāṭibī’s verse and the print.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: hafs, at: '76:4:4', stop: true, key: waqf, ways: [{value: no_alif, text: سَلَٰسِلَاْ}, {value: alif, text: سَلَٰسِلَا۠}]}
+- id: allai
+  group: waqf
+  title: Stopping on allāʾī
+  readers: [warsh, bazzi, duri_abuamr, susi, ibn_wardan, ibn_jammaz]
+  places: ['33:4:12', '58:2:12', '65:4:1', '65:4:12']
+  question: 'Three ways at a stop: a sākin yāʾ, or the eased hamzah with rawm, long or short.'
+  sources:
+  - {book: wafi, pages: 342-343, says: 'Names the sākin yāʾ first.'}
+  - {book: idah, pages: '113', says: 'The three ways for Abū Jaʿfar, the sākin yāʾ first.'}
+  - {book: budur, pages: '253', says: 'Names the eased hamzah first.'}
+  reading: 'The sākin yāʾ with a full madd first, then the eased hamzah with rawm, long and short.'
+  why: 'The order of al-Wāfī and al-Īḍāḥ.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: warsh, at: '33:4:12', stop: true, key: waqf, ways: [{value: ya_sakinah_madd, text: ٱلَّٰٓيۡ}, {value: tashil_rawm_madd, text: ٱلَّٰٓى۬}, {value: tashil_rawm_qasr, text: ٱلَّٰى۬}]}
+- id: kilta
+  group: waqf
+  title: Stopping at 18:33
+  readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris, duri_abuamr, susi, warsh]
+  places: ['18:33:1']
+  question: 'Is its alif that of a dual, and so not tilted, or that of a feminine?'
+  sources:
+  - {book: wafi, pages: '150', says: 'Both views. The dual, with no imālah, is that of the majority.'}
+  - {book: budur, pages: '193', says: 'Both views, and quotes al-Nashr: both are good, and its author leans to the fatḥ.'}
+  reading: 'The fatḥ first. Second, the imālah for Ḥamzah, al-Kisāʾī and Khalaf, and the taqlīl for Abū ʿAmr and Warsh.'
+  why: 'The fatḥ is the view of the majority.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: khalaf_an_hamzah, at: '18:33:1', stop: true, key: 'imala_listed@18:33:1', ways: [{value: fath, text: كِلۡتَا}, {value: imala, text: كِلۡتٜا}]}
+- id: rawm-pronoun
+  group: waqf
+  title: Rawm and ishmām in the hāʾ of a pronoun
+  readers: [all]
+  places: []
+  question: 'There are two schools: barred after a ḍammah, a kasrah, a wāw or a yāʾ, or allowed throughout.'
+  sources:
+  - {book: wafi, pages: 178-179, says: 'Both schools, the one that bars them first. After a fatḥah, an alif or a sākin letter both allow them.'}
+  reading: 'Barred after those four. The school that allows them throughout is shown beside it.'
+  why: 'The order of al-Wāfī.'
+  ruled: '2026-12-05'
+  words: []
+- id: between-surahs
+  group: waqf
+  title: Between two sūrahs
+  readers: [all]
+  places: []
+  question: 'The basmalah, the sakt or joining: the readers differ, and for three of them the choice came from the teachers and not from a text.'
+  sources:
+  - {book: wafi, pages: 45-50, says: 'Who has which. For Warsh, Abū ʿAmr and Ibn ʿĀmir it prefers the sakt to joining; its summary lists joining first.'}
+  - {book: budur, pages: 13-15, says: 'The same ways, the sakt before joining.'}
+  - {book: idah, pages: 50-52, says: 'Abū Jaʿfar the basmalah, Yaʿqūb all the ways of Abū ʿAmr, Khalaf joining alone.'}
+  reading: 'A page shows no joining between two sūrahs. The reader can turn on any way his rāwī has, and the sakt stands before joining.'
+  why: 'It is a choice of the one who recites. The order is the one al-Wāfī prefers.'
+  ruled: '2026-12-26'
+  words: []
+- id: start-al-ula
+  group: waqf
+  title: Starting at the second word of ʿĀdan al-Ūlā, 53:50
+  readers: [qalun, duri_abuamr, susi, ibn_wardan, ibn_jammaz, ruways, rawh]
+  places: ['53:50:4']
+  question: 'Whoever starts on the word has three ways to do so. Which is first?'
+  sources:
+  - {book: wafi, pages: 107-108, says: 'Prefers the original form for Qālūn and Abū ʿAmr.'}
+  - {book: wafi, pages: '109', says: 'Lists it third.'}
+  - {book: budur, pages: '308', says: 'Lists it third.'}
+  - {book: idah, pages: '117', says: 'An editor’s note: Abū Jaʿfar and Yaʿqūb follow their aṣls here.'}
+  reading: 'The original form first, for all of them.'
+  why: 'A stated preference stands over an order in a list. For Abū Jaʿfar and Yaʿqūb it is carried over from their aṣls.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: qalun, at: '53:50:4', ways: [{text: ٱلُّاؤۡلَىٰ}]}
+
+# ---- hamz
+- id: huzuwan
+  group: hamz
+  title: Ḥamzah stopping on huzuwan and kufuwan
+  readers: [khalaf_an_hamzah, khallad]
+  places: ['2:67:13', '2:231:25', '5:57:9', '5:58:6', '18:56:18', '18:106:9', '21:36:8', '25:41:6', '31:6:14', '45:9:7', '45:35:6', '112:4:4']
+  question: 'He stops by moving the vowel back and dropping the hamzah, or by turning it into a wāw. Neither book parts his two rāwīs.'
+  sources:
+  - {book: budur, pages: '34, 349', says: 'Names the moved vowel first.'}
+  - {book: wafi, pages: 204-205, says: 'Names the wāw first.'}
+  - {print: hamzah, pages: '10, 37, 117, 118, 300, 304, 325, 363, 411, 499, 502', says: 'At the eleven places of huzuwan: the moved vowel first for Khalaf, the wāw first for Khallād.'}
+  - {print: hamzah, pages: '604', says: 'At kufuwan, the moved vowel first for both.'}
+  reading: 'At huzuwan, the moved vowel first for Khalaf and the wāw first for Khallād. At kufuwan, the moved vowel first for both.'
+  why: 'The two books differ, so the print decides.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: khalaf_an_hamzah, at: '2:67:13', stop: true, key: waqf, ways: [{value: naql, text: هُزَوْاۖ}, {value: ibdal_waw, text: هُزۡوَاۖ}]}
+  - {rawi: khallad, at: '2:67:13', stop: true, key: waqf, ways: [{value: ibdal_waw, text: هُزۡوَاۖ}, {value: naql, text: هُزَوْاۖ}]}
+- id: hamz-zaid
+  group: hamz
+  title: A vowelled hamzah after an added letter
+  readers: [khalaf_an_hamzah, khallad]
+  places: ['2:30:1', '2:6:6']
+  question: 'After a wāw, a fāʾ, a bāʾ and the like, or after the hamzah of a question, is the hamzah counted as inside the word?'
+  sources:
+  - {book: wafi, pages: 122-123, says: 'Both ways: kept as it is, or eased.'}
+  - {book: muradi, pages: 143-156, says: 'Both ways.'}
+  - {book: budur, pages: '45, 48, 72, 73', says: 'Both ways.'}
+  - {print: hamzah, pages: '615', says: 'Its key: the kept hamzah first for Khalaf, the eased one first for Khallād.'}
+  reading: 'Kept first for Khalaf; eased first for Khallād.'
+  why: 'The books allow both, and the key of the print gives the order.'
+  ruled: '2026-12-16'
+  words:
+  - {rawi: khalaf_an_hamzah, at: '2:6:6', stop: true, key: waqf, ways: [{value: tahqiq, text: ءَأَنذَرۡتَهُمۡ}, {value: tashil, text: ءَا۬نذَرۡتَهُمۡ}]}
+  - {rawi: khallad, at: '2:6:6', stop: true, key: waqf, ways: [{value: tashil, text: ءَا۬نذَرۡتَهُمۡ}, {value: tahqiq, text: ءَأَنذَرۡتَهُمۡ}]}
+- id: hamz-sakin-zaid
+  group: hamz
+  title: 'A sākin hamzah after an added letter or another word'
+  readers: [khalaf_an_hamzah, khallad]
+  places: ['2:23:9', '18:96:16']
+  question: 'Is it changed to a madd letter only, or may it also be kept?'
+  sources:
+  - {book: wafi, pages: '123', says: 'Both.'}
+  - {book: muradi, pages: '155, 159-160', says: 'Both. Al-Mahdawī preferred the kept hamzah where the letter before is of another word.'}
+  - {book: budur, pages: '24', says: 'The madd letter alone, here and in all words like it.'}
+  - {book: budur, pages: '57, 104, 119, 136, 190', says: 'Give the madd letter and name no other way.'}
+  - {book: dabba, pages: '232', says: 'An editor’s note: the kept hamzah is a shādhdh view, not to be taken, and Ibn al-Jazarī faulted it.'}
+  reading: 'The madd letter first, the kept hamzah second.'
+  why: 'Al-Wāfī and al-Murādī give both. The kept hamzah is disputed, so it stands second.'
+  ruled: '2026-12-12'
+  words:
+  - {rawi: khalaf_an_hamzah, at: '2:23:9', stop: true, key: waqf, ways: [{value: ibdal, text: فَاتُواْ}, {value: tahqiq, text: فَأۡتُواْ}]}
+- id: yawmaidhin
+  group: hamz
+  title: Yawmaʾidhin and ḥīnaʾidhin
+  readers: [khalaf_an_hamzah, khallad]
+  places: ['3:167:20', '56:84:2']
+  question: 'Is the hamzah that of one word, or does it begin a second?'
+  sources:
+  - {book: wafi, pages: '116, 122', says: 'The easing; a note allows the kept hamzah.'}
+  - {book: muradi, pages: 144-145, says: 'Both.'}
+  - {book: budur, pages: '72', says: 'The easing alone.'}
+  reading: 'Eased first, kept second.'
+  why: 'Both readings are offered where the books differ.'
+  ruled: '2026-12-12'
+  words:
+  - {rawi: khalaf_an_hamzah, at: '3:167:20', stop: true, key: waqf, ways: [{value: tashil, text: يَوۡمَي۬ذٍ}, {value: tahqiq, text: يَوۡمَئِذٍ}]}
+- id: nasi
+  group: hamz
+  title: A hamzah after an added yāʾ or wāw
+  readers: [khalaf_an_hamzah, khallad, hisham]
+  places: ['9:37:2']
+  question: 'Is the hamzah merged into that letter only, or may its vowel also be moved to it?'
+  sources:
+  - {book: wafi, pages: '115, 125', says: 'The idghām alone. The naql is for a yāʾ or wāw of the root.'}
+  - {book: budur, pages: '50, 101, 105, 145', says: 'The idghām alone in the like words; at 2:228 it says there is no naql.'}
+  - {book: muradi, pages: 99-100, says: 'The idghām; it reports the naql as weak.'}
+  reading: 'The idghām first, the naql second.'
+  why: 'The naql rests only on what al-Murādī reports as weak.'
+  ruled: '2026-12-12'
+  words:
+  - {rawi: khalaf_an_hamzah, at: '9:37:2', stop: true, key: waqf, ways: [{value: idgham, text: ٱلنَّسِيّ}, {value: idgham_rawm, text: ٱلنَّسِيُّ}, {value: idgham_ishmam, text: ٱلنَّسِيّ}, {value: naql, text: ٱلنَّسِي}, {value: naql_rawm, text: ٱلنَّسِيُ}, {value: naql_ishmam, text: ٱلنَّسِي}]}
+- id: ruya
+  group: hamz
+  title: The word ruʾyā
+  readers: [khalaf_an_hamzah, khallad]
+  places: ['17:60:10']
+  question: 'Once the hamzah is a wāw, is it turned into a yāʾ and merged into the yāʾ after it?'
+  sources:
+  - {book: wafi, pages: 117-118, says: 'Both: the wāw kept, or merged.'}
+  - {book: budur, pages: '160, 163, 270', says: 'Both, the wāw first.'}
+  - {book: muradi, pages: '118-119, 186', says: 'Puts the merging outside the poem.'}
+  reading: 'The wāw first, the merging second.'
+  why: 'Al-Wāfī and al-Budūr allow both.'
+  ruled: '2026-12-12'
+  words:
+  - {rawi: khalaf_an_hamzah, at: '17:60:10', stop: true, key: waqf, ways: [{value: ibdal, text: ٱلرُّۥيَا}, {value: idgham, text: ٱلرُّيَّا}]}
+- id: like-letters
+  group: hamz
+  title: A changed hamzah beside a letter like it
+  readers: [khalaf_an_hamzah, khallad]
+  places: ['19:74:9', '33:51:5', '70:13:3']
+  question: 'The hamzah becomes a letter that stands beside its like. Are the two merged?'
+  sources:
+  - {book: wafi, pages: '117', says: 'Both, the unmerged first.'}
+  - {book: budur, pages: '257, 327', says: 'At 33:51 and 70:13, the unmerged first.'}
+  - {book: budur, pages: '201', says: 'At 19:74, the merged first.'}
+  reading: 'The unmerged first, the merged second.'
+  why: 'Al-Wāfī’s order.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: khalaf_an_hamzah, at: '19:74:9', stop: true, key: waqf, ways: [{value: ibdal, text: وَّرِۦيٗا}, {value: idgham, text: وَّرِيّٗا}]}
+- id: anbihum
+  group: hamz
+  title: The hāʾ at 2:33, 15:51 and 54:28
+  readers: [khalaf_an_hamzah, khallad]
+  places: ['2:33:3', '15:51:1', '54:28:1']
+  question: 'When the hamzah becomes a yāʾ, does the hāʾ after it take a kasrah?'
+  sources:
+  - {book: wafi, pages: '118', says: 'Both are sound; it names the kasrah first.'}
+  - {book: ghayth-1, pages: '38', says: 'The ḍammah is nearer to his way.'}
+  - {book: muradi, pages: 119-120, says: 'The same. Ibn Mujāhid chose the kasrah.'}
+  reading: 'The ḍammah first, the kasrah second.'
+  why: 'Al-Wāfī only orders them, and the other two give a preference.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: khalaf_an_hamzah, at: '2:33:3', stop: true, key: waqf, ways: [{value: ibdal, text: أَنۢبِيهُم}, {value: ibdal_kasr_ha, text: أَنۢبِيهِم}]}
+- id: abna
+  group: hamz
+  title: A final hamzah written on a wāw, 5:18 and 40:47
+  readers: [khalaf_an_hamzah, khallad, hisham]
+  places: ['5:18:5', '40:47:6']
+  question: 'Some final hamzahs may also be read as the wāw they are written on. Al-Wāfī lists the words and does not name these two.'
+  sources:
+  - {book: wafi, pages: 119-120, says: 'The list, without them.'}
+  - {book: budur, pages: '90, 281', says: 'Names both. At 5:18, twelve ways by the muṣḥafs that write it on a wāw and five by the others; at 40:47, twelve.'}
+  - {book: muradi, pages: 222-224, says: 'The lengths of that wāw.'}
+  reading: 'Twelve ways: five by the rule of the hamzah and seven by the wāw it is written on.'
+  why: 'Al-Budūr counts twelve for both when they are written on a wāw, as they are here.'
+  ruled: '2026-12-25'
+  words:
+  - {rawi: khalaf_an_hamzah, at: '5:18:5', stop: true, key: waqf, ways: [{value: ibdal_madd, text: أَبۡنَٰٓوْاْ}, {value: ibdal_tawassut, text: أَبۡنَٰٓوْاْ}, {value: ibdal_qasr, text: أَبۡنَٰوْاْ}, {value: tashil_rawm_madd, text: أَبۡنَٰٓو۬اْ}, {value: tashil_rawm_qasr, text: أَبۡنَٰو۬اْ}, {value: rasm_madd, text: أَبۡنَٰٓواْ}, {value: rasm_tawassut, text: أَبۡنَٰٓواْ}, {value: rasm_qasr, text: أَبۡنَٰواْ}, {value: rasm_rawm_qasr, text: أَبۡنَٰوُاْ}, {value: rasm_ishmam_madd, text: أَبۡنَٰٓوُاْ}, {value: rasm_ishmam_tawassut, text: أَبۡنَٰٓوُاْ}, {value: rasm_ishmam_qasr, text: أَبۡنَٰوُاْ}]}
+- id: medial-on-rasm
+  group: hamz
+  title: A hamzah inside the word, read as the letter it is written on
+  readers: [khalaf_an_hamzah, khallad]
+  places: []
+  question: 'After an alif, may it be read as the wāw or yāʾ of the rasm?'
+  sources:
+  - {book: wafi, pages: '119', says: 'Only in words handed down so, and says that these are not.'}
+  - {book: budur, pages: '90', says: 'At 5:18, calls the ways other than the easing irregular or weak, and not to be read.'}
+  - {book: muradi, pages: '206-209, 225', says: 'Mentions the way.'}
+  reading: 'Eased, by default. The other can be turned on for the whole reading.'
+  why: 'Al-Wāfī and al-Budūr refuse it, so it is never read unasked.'
+  ruled: '2026-12-08'
+  words: []
+- id: stop-counts
+  group: hamz
+  title: Ways some books count and we do not offer
+  readers: [khalaf_an_hamzah, khallad, hisham]
+  places: ['18:58:19', '18:88:7', '20:76:10', '39:34:7']
+  question: 'The books do not count the same number of ways at every stop.'
+  sources:
+  - {book: muradi, pages: 198-199, says: 'The madd letter lengthened after the vowel is moved to it.'}
+  - {book: muradi, pages: '186', says: 'The hamzah of ruʾyā dropped.'}
+  - {book: muradi, pages: '202', says: 'The yāʾ of the rasm at 18:58.'}
+  - {book: budur, pages: '194', says: 'At 18:58, two ways: the naql and the idghām.'}
+  - {book: budur, pages: '196, 205, 276', says: 'At 18:88 (Hishām only), 20:76 and 39:34: twelve ways by the muṣḥafs that write a wāw, five by those that do not.'}
+  reading: 'None of these.'
+  why: 'At each, what al-Budūr counts for the word as it is written here stands.'
+  ruled: '2026-12-26'
+  words: []
+
+# ---- tahrir
+- id: fisalan
+  group: tahrir
+  title: 2:233 for Warsh
+  readers: [warsh]
+  places: ['2:233:36', '2:233:55']
+  question: 'An alif stands between the ṣād and the lām, so the lām may be heavy or light. A badal follows in the same verse. May every length go with both?'
+  sources:
+  - {book: wafi, pages: '172', says: 'Both ways of the lām, the heavy preferred, as al-Shāṭibī’s verse has it. It does not speak of the badal.'}
+  - {book: budur, pages: '50', says: 'Both ways of the lām, the heavy preferred. Five ways for the two together: the light lām with all three lengths of the badal, the heavy lām with the middle and the full. It refuses the heavy lām with the short badal.'}
+  reading: 'Those five. So with the short badal, which he reads first, the lām is light.'
+  why: 'Al-Budūr is the page that takes the two together. The heavy lām, which the verse and both books prefer, is there for whoever reads the middle or the full badal.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: warsh, at: '2:233:36', key: 'taghliz_lam@2:233:36', ways: [{value: tarqiq, text: فِصَالًا}, {value: taghliz, text: فِصَالًا}]}
+- id: tawrah-eight
+  group: tahrir
+  title: Al-Tawrāh, the separate madd and the mīm, for Qālūn
+  readers: [qalun]
+  places: ['3:93:17', '5:46:12', '5:66:4', '5:68:9', '5:110:25', '7:157:11', '48:29:28', '61:6:17']
+  question: 'Where the three meet in one verse there are eight combinations. Are all of them read?'
+  sources:
+  - {book: budur, pages: '63, 68, 93-95', says: 'Five of the eight. It says the other three are not read by the way of the Shāṭibiyyah.'}
+  - {book: ghayth-2, pages: '41', says: 'The same five, the other three forbidden.'}
+  - {book: ghayth-1, pages: '70', says: 'Lists all eight, at 3:48-49.'}
+  - {print: kfgqpc, says: 'At 3:93 has one of the three: the fatḥ, the short separate madd and the mīm without ṣilah.'}
+  reading: 'All eight.'
+  why: 'Ghayth al-Nafʿ lists all eight, and the print reads one of the three the other two books forbid.'
+  ruled: '2026-12-27'
+  words: []
+- id: maliyah
+  group: tahrir
+  title: 69:28-29 for Warsh
+  readers: [warsh]
+  places: ['69:28:4', '69:19:9']
+  question: 'Between the two verses he has a sakt, or merges the hāʾ. Which is first?'
+  sources:
+  - {book: wafi, pages: 109-110, says: 'Ties the sakt to his keeping the hamzah at 69:19-20, and the merging to his moving its vowel there.'}
+  - {book: budur, pages: 326-327, says: 'The same tie.'}
+  - {book: ghayth-1, pages: 290-291, says: 'At 69:19-20 the kept hamzah comes first. It does not speak of the tie.'}
+  - {print: warsh, pages: '567', says: 'The same.'}
+  - {print: kfgqpc, says: 'Prints the merging.'}
+  reading: 'The sakt first, tied to the kept hamzah at 69:19-20. The merging goes with the moved vowel.'
+  why: 'The kept hamzah is his first way there, and the pages tie the two.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: warsh, at: '69:28:4', key: 'idgham_saghir@69:28:4', ways: [{value: izhar, text: مَالِيَهۡۜ}, {value: idgham, text: مَالِيَه}]}
+- id: khallad-sirat
+  group: tahrir
+  title: The ṣād of al-Fātiḥah and the sakt, for Khallād
+  readers: [khallad]
+  places: ['1:6:2']
+  question: 'He has two ways at the first ṣirāṭ and two with the sakt. Do they cross?'
+  sources:
+  - {book: wafi, pages: 50-51, says: 'The two ways of the ṣād.'}
+  - {book: dabba, pages: '162', says: 'Note 1, from al-Mutawallī: the plain ṣād and the sakt come from Abū al-Ḥasan, the ishmām without the sakt from Abū al-Fatḥ.'}
+  reading: 'The ishmām goes with no sakt, the plain ṣād with the sakt.'
+  why: 'Each pair is one teacher’s way.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: khallad, at: '1:6:2', key: 'farsh:1:6:2', ways: [{value: ٱلصِّرَٰطَ +ishmam@2, text: ٱلصِّرَٰطَ}, {value: ٱلصِّرَٰطَ, text: ٱلصِّرَٰطَ}]}
+- id: qalun-silah
+  group: tahrir
+  title: Qālūn’s ṣilah of the mīm
+  readers: [qalun]
+  places: []
+  question: 'May he lengthen the mīm before a hamzah and not before other letters, or the reverse?'
+  sources:
+  - {book: wafi, pages: 51-52, says: 'Gives him the choice for every plural mīm before a vowelled letter, and sets the hamzah apart for Warsh alone.'}
+  reading: 'One choice for the whole reading.'
+  why: 'The page gives it as one.'
+  ruled: '2026-12-09'
+  words: []
+- id: dhikran
+  group: tahrir
+  title: Dhikran and its sisters with the badal, for Warsh
+  readers: [warsh]
+  places: ['2:200:10']
+  question: 'The rāʾ may be heavy or light, and the badal has three lengths. May all six be read?'
+  sources:
+  - {book: wafi, pages: '164', says: 'Both ways of the rāʾ, the heavy first.'}
+  - {book: dabba, pages: 257-258, says: 'With the middle badal, the heavy rāʾ alone.'}
+  - {book: budur, pages: '47', says: 'The same five, at this verse.'}
+  reading: 'Five: the middle badal has the heavy rāʾ only.'
+  why: 'Both books that take the two together say so.'
+  ruled: '2026-12-22'
+  words:
+  - {rawi: warsh, at: '2:200:10', key: 'tarqiq_ra@2:200:10', ways: [{value: tafkhim, text: ذِكۡرٗاۗ}, {value: tarqiq, text: ذِكۡرٗاۗ}]}
+- id: alan-lin
+  group: tahrir
+  title: 10:51 and 10:91 for Warsh, with a līn letter
+  readers: [warsh]
+  places: ['10:51:7', '10:91:1']
+  question: 'May the full līn go with a short alif after the lām of this word?'
+  sources:
+  - {book: dabba, pages: '202', says: 'The general rule: a short badal has the middle līn.'}
+  - {book: dabba, pages: 177-183, says: 'Lets this alif be short beside a long badal.'}
+  - {book: budur, pages: '147', says: 'The same.'}
+  reading: 'It may.'
+  why: 'No page names the pair. This alif is known to stand apart from the other badals.'
+  ruled: '2026-12-26'
+  words: []
+
+# ---- rasm
+- id: another-citys-letters
+  group: rasm
+  title: When a reading does not fit its own city’s letters
+  readers: [ibn_wardan, ibn_jammaz, shuba]
+  places: ['10:22:3', '21:4:1']
+  question: 'The rasm books give each city its letters, and at these two words the reading does not fit those of the reader’s city.'
+  sources:
+  - {other: 'al-Dānī, al-Muqniʿ', pages: '108, 115', says: 'The nūn and the shīn at 10:22 are in the muṣḥafs of Shām.'}
+  - {other: 'al-Dānī, al-Muqniʿ', pages: '108', says: 'At 21:4 the muṣḥafs of Kufa have the alif and the others do not.'}
+  - {other: 'al-Dānī, al-Muqniʿ', pages: 117-118, says: 'A reading may go against the letters of its own city.'}
+  - {other: 'Abū Dāwūd, Mukhtaṣar al-Tabyīn', pages: 857-858, says: 'Counts Shuʿbah at 21:4 with the muṣḥafs that leave the alif out.'}
+  - {print: abu_jafar, pages: '211', says: 'Writes 10:22 with the nūn and the shīn.'}
+  - {print: kfgqpc, says: 'Writes 21:4 for Shuʿbah without the alif.'}
+  reading: 'The word takes the letters of another ʿUthmānic muṣḥaf that holds the reading.'
+  why: 'The rasm books know such readings, and the prints of both write the words so.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: ibn_wardan, at: '10:22:3', ways: [{text: يَنشُرُكُمُۥ}]}
+  - {rawi: shuba, at: '21:4:1', ways: [{text: قُل}]}
+- id: khatayakum
+  group: rasm
+  title: The teeth of khaṭāyā, 7:161 and 71:25
+  readers: [duri_abuamr, susi]
+  places: ['7:161:18', '71:25:2']
+  question: 'Abū ʿAmr reads a plural that could stand on one tooth or on two.'
+  sources:
+  - {other: 'Abū Dāwūd, Mukhtaṣar al-Tabyīn', pages: '579-580, 1232', says: 'Two teeth in every muṣḥaf.'}
+  - {other: 'al-Dānī, al-Muqniʿ', pages: '24', says: 'Two teeth: at 7:161 as Abū ʿUbayd saw it in ʿUthmān’s muṣḥaf, at 71:25 in every muṣḥaf.'}
+  - {print: abu_amr, pages: '171', says: 'One tooth at 7:161.'}
+  reading: 'Two teeth at both.'
+  why: 'The rasm books decide over a print.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: duri_abuamr, at: '7:161:18', ways: [{text: خَطَٰيَىٰكُمۡۚ}]}
+  - {rawi: duri_abuamr, at: '71:25:2', ways: [{text: خَطَٰيَىٰهُمۡ}]}
+- id: anjakum
+  group: rasm
+  title: 7:141 for Ibn ʿĀmir
+  readers: [hisham, ibn_dhakwan]
+  places: ['7:141:2']
+  question: 'He reads the verb with an alif and no yāʾ or nūn. Is the alif written?'
+  sources:
+  - {other: 'al-Dānī, al-Muqniʿ', pages: '108, 115', says: 'The muṣḥafs of Shām have the alif.'}
+  reading: 'With the alif in the line.'
+  why: 'It is the muṣḥaf of his own city.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: hisham, at: '7:141:2', ways: [{text: أَنجَاكُم}]}
+- id: bilkitab
+  group: rasm
+  title: 'The two bāʾs at 3:184 for Ibn ʿĀmir'
+  readers: [hisham, ibn_dhakwan]
+  places: ['3:184:9', '3:184:11']
+  question: 'He reads a bāʾ in the first word, and Hishām in the second too. The muṣḥafs of the other cities have neither. Did the muṣḥaf of Shām have them?'
+  sources:
+  - {book: wafi, pages: '241', says: 'The first for both his rāwīs, the second for Hishām alone, since the muṣḥafs of Shām differ in it.'}
+  - {other: 'al-Dānī, al-Muqniʿ', pages: '106', says: 'Reports both for Shām, and another report with the first only.'}
+  - {other: 'Abū Dāwūd, Mukhtaṣar al-Tabyīn', pages: 385-386, says: 'Both, in the muṣḥafs of Shām and in no others.'}
+  - {other: 'Ibn al-Jazarī, al-Nashr', pages: '2:245-246', says: 'Saw both in the muṣḥaf of Damascus.'}
+  reading: 'With the bāʾ, for the rāwī who reads it.'
+  why: 'A report from Shām stands behind it.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: hisham, at: '3:184:11', ways: [{text: وَبِٱلۡكِتَٰبِ}]}
+- id: danin
+  group: rasm
+  title: The ẓāʾ at 81:24
+  readers: [bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai, ruways]
+  places: ['81:24:5']
+  question: 'They read ẓāʾ where the muṣḥafs have ḍād. How is it written?'
+  sources:
+  - {other: 'al-Dānī, al-Muqniʿ', pages: 95-96, says: 'Written with ḍād.'}
+  - {other: 'Abū Dāwūd, Mukhtaṣar al-Tabyīn', pages: '1274', says: 'The same. The editor’s note 8 says the two letters differ in the script only by the longer head of the ẓāʾ.'}
+  reading: 'Written with the letter that is read.'
+  why: 'The two shapes hardly differ in the old script, so the letter that is read is shown.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: bazzi, at: '81:24:5', ways: [{text: بِضظَنِينٖ}]}
+- id: li-ahaba
+  group: rasm
+  title: The yāʾ at 19:19
+  readers: [qalun, warsh, duri_abuamr, susi, ruways, rawh]
+  places: ['19:19:6']
+  question: 'Every muṣḥaf has an alif there. How is the reading with a yāʾ written?'
+  sources:
+  - {book: wafi, pages: '317', says: 'The yāʾ, for Warsh, Abū ʿAmr and, with a khilāf, Qālūn.'}
+  - {book: idah, pages: '306', says: 'The yāʾ, for Yaʿqūb.'}
+  - {print: warsh, pages: '306', says: 'A small yāʾ above the alif.'}
+  - {print: kfgqpc, says: 'A small yāʾ for al-Sūsī, a dot for al-Dūrī, the bare alif for Warsh.'}
+  - {other: 'Abū Dāwūd, Mukhtaṣar al-Tabyīn', pages: '828', says: 'An alif in every muṣḥaf. The editor’s note 10: Abū Dāwūd puts a yāʾ at the head of the alif for this reading.'}
+  - {other: 'al-Dānī, al-Muqniʿ', pages: '49', says: 'An alif in every muṣḥaf.'}
+  reading: 'The alif stays, with a small yāʾ above it.'
+  why: 'The letters of the muṣḥaf are kept and the reading is still shown.'
+  ruled: '2026-12-12'
+  words:
+  - {rawi: warsh, at: '19:19:6', ways: [{text: لِاَۧهَبَ}]}
+
+# ---- counts
+- id: whose-count
+  group: counts
+  title: By whose count the verses are numbered
+  readers: [all]
+  places: []
+  question: 'The King Fahd Complex prints eight riwāyāt, each with its count. For the other twelve, the coloured prints number by the Kūfī count and only mark the other.'
+  sources:
+  - {book: faraid, pages: '26-27, 33', says: 'The count of each city.'}
+  - {book: bayan, pages: '67-71, 79-81', says: 'From whom each count is handed down, and the totals.'}
+  - {book: murshid, pages: '27-28, 64', says: 'The totals, and the places where Abū Jaʿfar and Shaybah differ.'}
+  - {print: abu_jafar, pages: '615', says: 'Names the first Madanī count for his reading, 6,217, and numbers by the Kūfī.'}
+  reading: 'Each takes the count of his own city: Ibn ʿĀmir the Dimashqī, 6,226; Yaʿqūb the Baṣrī, 6,205; Abū Jaʿfar the first Madanī, 6,214; Ḥamzah, al-Kisāʾī and Khalaf the Kūfī, 6,236.'
+  why: 'The last Madanī is handed down from Abū Jaʿfar too, but his print names the first. The books total the first Madanī at 6,217 or 6,214; ours is 6,214, with his own side where he and Shaybah differ. The Baṣrī is 6,204 in the books, and 6,205 with 38:84. Only the numbers move, no reading.'
+  ruled: '2026-12-26'
+  words: []
+- id: aqulu-38-84
+  group: counts
+  title: The end of a verse at 38:84
+  readers: [ruways, rawh]
+  places: ['38:84:4']
+  question: 'Is it the end of a verse in the count Yaʿqūb follows?'
+  sources:
+  - {book: faraid, pages: '55', says: 'Yaʿqūb counts it.'}
+  - {book: murshid, pages: '146', says: 'Yaʿqūb counts it.'}
+  - {book: bayan, pages: '69, 214', says: 'Al-Dānī names Ayyūb, not Yaʿqūb, as counting it. He has Yaʿqūb follow ʿĀṣim al-Jaḥdarī, who on the sounder report does not.'}
+  - {book: bayan, pages: '80', says: 'The Baṣrī total: 6,204, or 6,205 with this verse.'}
+  reading: 'Counted, so his total is 6,205.'
+  why: 'The two books that name Yaʿqūb at this verse say he counts it. Al-Dānī’s account differs.'
+  ruled: '2026-12-26'
+  words: []
+- id: mulk-31
+  group: counts
+  title: The verses of al-Mulk for al-Sūsī
+  readers: [susi, duri_abuamr]
+  places: ['67:9:5']
+  question: 'Thirty or thirty-one? The Complex numbers Abū ʿAmr’s two riwāyāt by the first Madanī count, and in it Shaybah ends a verse here and Abū Jaʿfar does not.'
+  sources:
+  - {book: faraid, pages: '66', says: 'Both Madanī counts and the Makkī end a verse here, except Abū Jaʿfar.'}
+  - {book: bayan, pages: '251', says: 'Only the last Madanī and the Makkī have 31. Shaybah counts it and Abū Jaʿfar does not.'}
+  - {print: kfgqpc, says: 'Al-Sūsī has 31, al-Dūrī 30.'}
+  reading: 'As each is printed: 31 for al-Sūsī, 30 for al-Dūrī.'
+  why: 'For the riwāyāt the Complex prints, its numbering is followed.'
+  ruled: '2026-12-26'
+  words: []
+- id: ruus-al-ay
+  group: counts
+  title: Which verse ends are tilted
+  readers: [warsh, duri_abuamr, susi]
+  places: []
+  question: 'Warsh’s and Abū ʿAmr’s taqlīl of verse ends depends on the count. Which one?'
+  sources:
+  - {book: budur, pages: '203', says: 'Warsh by the last Madanī and Abū ʿAmr by the Baṣrī, the view the practice rests on.'}
+  reading: 'As al-Budūr. Where the first Madanī adds a verse end, its way is offered second.'
+  why: 'It is the preferred view.'
+  ruled: '2026-12-02'
+  words: []
+
+# ---- kfgqpc
+- id: kf-qunbul-20-71
+  group: kfgqpc
+  title: 20:71 for Qunbul
+  readers: [qunbul]
+  places: ['20:71:2']
+  question: 'One hamzah or two?'
+  sources:
+  - {book: wafi, pages: '86', says: 'At this place he drops the first hamzah and reads one.'}
+  - {print: kfgqpc, says: 'Two hamzahs, the second eased.'}
+  reading: 'One hamzah.'
+  why: 'The page names the place.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: qunbul, at: '20:71:2', ways: [{text: ءَامَنتُمُۥ}]}
+- id: kf-susi-7-143
+  group: kfgqpc
+  title: 7:143 for al-Sūsī
+  readers: [susi]
+  places: ['7:143:11', '7:143:12']
+  question: 'Is the kāf merged into the qāf of the next word?'
+  sources:
+  - {book: wafi, pages: '61', says: 'Not where the letter before the kāf is sākin.'}
+  - {book: budur, pages: '124', says: 'Does not list the pair here.'}
+  - {book: budur, pages: '126', says: 'Of the same two words at 7:156: no idghām, for that reason.'}
+  - {print: kfgqpc, says: 'Merges it.'}
+  reading: 'No idghām.'
+  why: 'The letter before the kāf is sākin.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: susi, at: '7:143:11', ways: [{text: إِلَيۡكَۚ}]}
+- id: kf-bazzi-10-16
+  group: kfgqpc
+  title: 10:16 for al-Bazzī
+  readers: [bazzi]
+  places: ['10:16:8']
+  question: 'With the alif of lā, or without it?'
+  sources:
+  - {book: wafi, pages: '286', says: 'Both ways.'}
+  - {print: kfgqpc, says: 'Its text of 2021 has the alif, its later one is without it.'}
+  reading: 'Without it first, with it second.'
+  why: 'Both are his, and the later print agrees with the order.'
+  ruled: '2026-12-26'
+  words:
+  - {rawi: bazzi, at: '10:16:8', key: 'farsh:10:16:8', ways: [{value: وَلَاْ, text: وَلَاْ}, {value: وَلَآ, text: وَلَا}]}
+- id: kf-surah-ends
+  group: kfgqpc
+  title: The end of one sūrah and the start of the next, for Warsh
+  readers: [warsh]
+  places: ['47:38:29', '20:135:11', '93:11:4']
+  question: 'The Complex prints some last words of a sūrah joined to the next one.'
+  sources:
+  - {book: wafi, pages: '46-47, 50', says: 'Between two sūrahs he has the basmalah, or without it the sakt or joining; of these two the sakt is preferred.'}
+  - {book: wafi, pages: '52', says: 'His ṣilah comes only before a hamzah and only when joined.'}
+  - {print: kfgqpc, says: 'Prints 47:38 with the ṣilah, 93:11 with the moved vowel and 20:135 without the taqlīl.'}
+  reading: 'Each sūrah’s last word is read on its own.'
+  why: 'Without the basmalah the sakt is preferred, and with it nothing is joined.'
+  ruled: '2026-12-27'
+  words:
+  - {rawi: warsh, at: '47:38:29', ways: [{text: أَمۡثَٰلَكُم}]}

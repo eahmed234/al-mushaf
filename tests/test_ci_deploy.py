@@ -21,7 +21,7 @@ RUNS = {
     "tests": ("cargo test --release --manifest-path engine/Cargo.toml", "./mushaf check", "./mushaf record check",
               "python tools/test.py -j 4 --strict", "python -m checks.api"),
     "site": ("./mushaf build", "python -m render.shapes", "python tools/test.py test_madd_data", "python -m render.shawahid_data build",
-             "npm run assets", "npm run typecheck", "npm run bundle", "tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public"),
+             "python -m render.reconciled_data build", "npm run assets", "npm run typecheck", "npm run bundle", "tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public"),
     "web": ("tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/4"),
 }
 # the site is made of what `npm run assets` published, which is what the `web` jobs are given to check

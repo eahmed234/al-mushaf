@@ -65,7 +65,7 @@ import { PACK_SCHEMA } from "../src/pack.ts";
 import { cacheHeaders, packTree } from "./pack_contract.ts";
 import { onWorkers, workerCount } from "./pool.ts";
 import { slimLines, treeDir, TREES } from "./publish_rawi.ts";
-import { assetHeaders, baseOf, buildStamp, juzProblems, layoutCredit, LAYOUTS, notFoundPage, siteLayout } from "./site_files.ts";
+import { assetHeaders, baseOf, buildStamp, juzProblems, layoutCredit, LAYOUTS, notFoundPage, siteLayout, unlistedHeaders } from "./site_files.ts";
 import { stopHeaders, stopTree } from "./stop_contract.ts";
 import { maddHeaders, maddTree } from "./madd_contract.ts";
 import { fontLicence, fontNames } from "../src/fontlicence.ts";
@@ -323,7 +323,7 @@ for (const l of layouts) {
   const bad = [...new Set(wrong.flatMap((w, i) => (jobs[i].layout === l.id ? w : [])))];
   if (bad.length) fail(`${l.id}: the published files are not their indexes:\n  ${bad.slice(0, 20).join("\n  ")}`);
 }
-writeFileSync(join(pub, "_headers"), done.map((d) => d.headers).join("") + assetHeaders() + SW_HEADERS);
+writeFileSync(join(pub, "_headers"), done.map((d) => d.headers).join("") + unlistedHeaders() + assetHeaders() + SW_HEADERS);
 // a path the site does not have answers 404, not 200 with the app (site_files.ts notFoundPage)
 writeFileSync(join(pub, "404.html"), notFoundPage());
 console.log(`assets: two fonts and their licences + the shawāhid (${(verseText.length / 1024).toFixed(0)} KB) + ${ruwat.length} ruwāt → web/public/ in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

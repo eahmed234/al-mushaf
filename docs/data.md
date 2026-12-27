@@ -22,6 +22,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`labels.yaml`](#labelsyaml) | per rule table, its `what` and the Arabic and English label of each wajh | by hand | `engine/src/labels.rs`, `catalogue.rs` |
 | [`counts.yaml`](#countsyaml) | ʿadd al-āy: where the seven verse counts differ | by hand | `engine/src/layout.rs`, `render/numbering.py`, `checks/counts.py` |
 | [`spine/slots.yaml`](#spineslotsyaml) | word slots some ruwāt add to or drop from Ḥafṣ's text | by hand | the engine, `mushaf_core/spine.py` |
+| [`reconciled.yaml`](#reconciledyaml) | where the books or the prints differ and what is read: the entries of the page `/decisions/` | by hand; `ways` by `render.reconciled_data pin` | `render/reconciled_data.py`, `web/scripts/decisions_html.ts` |
 | [`readers.yaml`](#readersyaml) | how al-Budūr names the ruwāt (Arabic name → ids) | by hand | `web/scripts/assets.mjs`, `checks/book_quotes.py` |
 | [`kfgqpc_explained.yaml`](#kfgqpc_explainedyaml) | KFGQPC differences that are not errors | by hand | `checks/api.py`, `checks/usul_debt.py` |
 | [`layout/madinah15.json`](#layoutmadinah15json) | line breaks of the 15-line Madinah muṣḥaf, as slot ranges | `python3 -m render.lines build` | `engine/src/layout.rs`, `render/lines.py` |
@@ -42,7 +43,8 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
   `farsh_books/`, `farsh_text/`. `tahrir/budur.yaml` is attached to results as notes and changes no text.
 - **Renderer inputs**: `layout/`, `counts.yaml`, `labels.yaml` (the catalogue and the stop data), plus everything a
   reading reads.
-- **Shown beside a reading**: `matn/`, `shawahid/`. They change no reading: the page cites of the data stay its proof.
+- **Shown beside a reading**: `matn/`, `shawahid/`, `reconciled.yaml`. They change no reading: the page cites of the data
+  stay its proof.
 - **Used by checks only**: `ledger/`, `kfgqpc_explained.yaml`. They never change a reading.
 
 ### Inputs outside `data/` (gitignored)
@@ -522,12 +524,12 @@ lemma > tag > empty, then the key's own over its table's, then a `when` that hol
 | `kabir_letters.yaml` | META: al-Sūsī's idghām kabīr letter tables read by `engine/src/rules/idgham/table.rs`: `mutaqaribayn` (each first letter, the letters it merges into, `scope` all or places, `needs`, `except`; `in_word` the same inside one word, `at: first` for the word's first two letters, merged only when read on from the word before; `stops` the conditions that stop it), `mithlayn` (the stops and rules of two like letters) and `silah` (a merged hāʾ's ṣilah rule) |
 | `saghir_letters.yaml` | META: the idghām ṣaghīr across two words read by `engine/src/rules/idgham/table.rs` for `find_saghir` (`rules/idgham.rs`): `classes` (each class's last sākin letter, the words it ends, `after`, and the key each letter it meets asks: إذ، قد، the feminine tāʾ، هل وبل، the rāʾ before lām) and `named` (the near pairs the chapter names, and the hāʾ before hāʾ of ماليه هلك, merged only where both words carry the tag `saghir_pair`; at ماليه the idghām also drops the sakt); `agreed` (the near pairs every reader merges, wafi 134: no key and no choice, read by `find_mithlayn`; Ḥafṣ's text writes his own) and `openings` (the opening letter whose name ends in a letter that merges into the next word's first, where its `idgham_saghir_word` statement says idghām: ص before ذ, 19:1:1) |
 | `zaid_letters.yaml` | META: the zāʾid letters before a hamzah by word form (`word_form` in `engine/src/rules/waqf/hamzah.rs`: a word's letters, its hamzahs on their seats, alif al-waṣl as ٱ, no vowel or sign), read by `engine/src/rules/waqf.rs` for the stop of Ḥamzah and Hishām. `prefix`: every form whose first letters of و ف ب ل ك س (each with a vowel) stand before a hamzah, `zaid` (form → how many of them are zāʾid, all those written; `cite` for the part) and `root` (form → `{zaid: n, cite}`, fewer than written: a root letter among them, the بئس, سأل, فئة kind); `madd`: every form with a madd letter (wāw after ḍammah, yāʾ after kasrah) before a hamzah, in `zaid` (added between the ʿayn and the lām, the فعيل kind: idghām first) or `asli`. A form not listed is refused by the engine, not guessed |
-| `waqf_rasm.yaml` | META: the stops of the chapter on stopping on the rasm (wafi 179-183, idah 145-158) that differ from the word as read, read by `engine/src/rules/rasm.rs`. `write`: how a form is written from the word as read (`cut` letters at its end, `keep` letters at its start, `add` after them, `madd`: the sign on the last letter kept, true put there, false taken off; `lengths: false`: the form names its own length, so the stop has no madd ʿāriḍ; `label` where it is not the form's name). `rows`: the words (`place`, a `tag` of `tags.yaml`, or `words` / `ends` as the rāwī reads them before the uṣūl, in the spine or in a farsh text; `after_fath`: a singular's fatḥah before its last letter) and `who`: groups of `readers`, their `forms` (the first the default) and `cite` |
+| `waqf_rasm.yaml` | META: the stops of the chapter on stopping on the rasm (wafi 179-183, idah 145-158) that differ from the word as read, read by `engine/src/rules/rasm.rs`. `write`: how a form is written from the word as read (`cut` letters at its end, `keep` letters at its start, `add` after them, `madd`: the sign on the last letter kept, true put there, false taken off; `lengths: false`: the form names its own length, so the stop has no madd ʿāriḍ; `label` where it is not the form's name). `rows`: the words (`place`, a `tag` of `tags.yaml`, or `words` / `ends` as the rāwī reads them before the uṣūl, in the spine or in a farsh text; `after_fath`: a singular's fatḥah before its last letter) and `who`: groups of `readers`, their `forms` (the first the default) and `cite`. `joined_only`: farsh readings (`words`) that `readers` have joined alone, with `cite`: a stop on the word reads the rāwī's first of the others |
 | `stop_ends.yaml` | META: how a stopped word's last letter is read, read by `engine/src/ends.rs`. `cites`: the pages of each rule, a list or by rāwī with `default`. `arid`: the words whose last kasrah, before a hamzat waṣl, is not their own (wafi 177) and that the spine does not write sākin elsewhere. `idhin`: the letters two words end in. `ayyuh`, `iqtadih`: the words whose hāʾ has a vowel in waṣl only (budur 106, 223). `left`: words no page read settles, given no ways |
 | `bayn_suratayn.yaml` | META: no rule asks its keys, so they are not in keys.yaml and the record (`./mushaf record`) holds only the default way (`tests/test_starts_joins.py` holds the others). Per key the `values` and `cite` of each rāwī or `default`, read by `engine/src/joins.rs`: `bayn_suratayn` and `bayn_anfal_tawbah`, each rāwī's ways between two sūrahs, `none` (no connection) or `waqf` first; `bayn_suratayn_back` and `bayn_tawbah_back`, the ways to a sūrah before or to the same one; `basmalah_start`, `basmalah_start_tawbah`, `basmalah_inside`, the basmalah where a reading starts |
 | `starts.yaml` | META: the words a reading starts on otherwise than as they are read joined, read by `engine/src/starts.rs`. `forms`: how a start is read (`set` values at the word, `as` another rāwī's reading of it, `text`, `drop_wasl`; `label`, a wajh of `start` in labels.yaml). `rows`: the words (`place`, or `when`: a kind of word) and each group's `readers`, `forms` (the first the default) and `cite`. `resume`: where he starts again after a stop on the word (`from` a slot or `self`; `form`, only after that stop; `keep`, inside the word after so many letters) |
 | `place_wujuh.yaml` | statements of kind `place`: a rāwī's wujūh at one named place (`Mushaf.places` lists them), with their `elsewhere` statements |
-| `fixed.yaml` | statements of kind `fixed`: a key with no table case, read as `values.default`, its first value (Ḥafṣ's), for every rāwī it does not name; a rāwī named reads his own, with a cite (`waqf_ha_tanith`: al-Kisāʾī's two; `dabt`: Abū Jaʿfar's `ikhfa_ghayn_kha`, with a listed statement of the three places he excepts) |
+| `fixed.yaml` | statements of kind `fixed`: a key with no table case, read as `values.default`, its first value (Ḥafṣ's), for every rāwī it does not name; a rāwī named reads his own, with a cite (`waqf_ha_tanith`: al-Kisāʾī's two; `dabt`: Abū Jaʿfar's `ikhfa_ghayn_kha`, with a listed statement of the three places he excepts; `waqf_madhhab_order`: with one of Khallād's eleven places) |
 | `lemmas.yaml` | word → the spine slots whose word it is with the hamzah left out, where another table's listed entry writes the hamzah (a listed word Ḥafṣ writes without it) |
 | `tags.yaml` | tag → slots: the base words' tags that come from a place list or a table (`engine/src/data.rs`) |
 | `lexicon.yaml` | name → a word list read by the tags' patterns (`engine/src/patterns.rs`, `Lexicon`). Each has `cite` (book and page) and its list: `pattern` (a regular expression's text: `root_ha`, `ha_yaa`), `words` (`faala`, `never_mumal`, `iltiqa_arid`: the ʿāriḍ-ḍamm words of iltiqāʾ al-sākinayn; `iltiqa_arid_kasr`: the word whose third letter's kasr is ʿāriḍ over a lāzim ḍamm; `only_at`: skeleton → the āyāt where the word counts), `openings` (opening → [category, letter index]: `fawatih_letters`), `entries` ([{category, pattern}]: `word_imala`) or `letters` (group → letters: `ha_tanith`, the letters before hāʾ al-taʾnīth by al-Kisāʾī's imālah at a stop) |
@@ -626,6 +628,25 @@ Which verse gives which ruling. al-Shāṭibiyyah's are for the seven, the Durra
 | `shatibiyyah`, `durrah` | list of entries | `verses`, and what narrows them: `readers` (ruwāt or imāms), `wujuh`, `words` (slots), `but_wujuh`, `but_words`; `note` is for the editor. A reader is shown the verses of **every** entry that fits him, the way he reads and the word |
 | `silent` | list of imāms or ruwāt | whom the Durrah does not speak of where none of its entries fits: they take their aṣl's verses |
 | `none` | str, or a list | what no verse gives and where it is said: for the whole rule, or `{why, readers?, wujuh?, words?}`. The site shows the page there |
+
+## `reconciled.yaml`
+
+The entries of the site's page `/decisions/` ([deploy.md](deploy.md#the-three-pages)), in our own words: what each source
+says, what is read, and why. The head of the file gives the fields of an entry. Beside `entries` it has `rules`
+(`{title, text}`, how a place is decided) and `groups` (`{id, title, lead?}`, the page's parts in order). A print is one of
+`qalun`, `warsh`, `ibn_kathir`, `abu_amr`, `ibn_amir`, `asim`, `hamzah`, `kisai`, `abu_jafar`, `yaqub`, `khalaf`,
+`kfgqpc`; its `pages` may be left out. An `other` source names a work whose printing is in
+`render/reconciled_data.py` (`OTHERS`).
+
+A word of an entry is asked of the engine (`stop`: the passage ends at it). `ways` is what the engine gave when the entry
+was last read: the values of `key` in its order with the text of each, or the one text where there is no key or the key has
+no choice left. When a reading moves, the check names the entry: read it again, then pin it.
+
+```bash
+python3 -m render.reconciled_data pin      # writes `ways`, nothing else in the file
+python3 -m render.reconciled_data check    # the fields, the pages (where the books are on disk), the words
+python3 -m render.reconciled_data build    # the same, then build/reconciled/reconciled.json for the page
+```
 
 ## `labels.yaml`
 
