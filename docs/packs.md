@@ -82,6 +82,10 @@ brotli or gzip). The largest file is the index, under 100 KB compressed.
    ruwāt kept) is downloaded and checked; then store the new index as current and delete the files it no longer
    lists. A bundle and a catalogue from two different deploys must not be used together: the catalogue's constraints
    are worked out from all of that build's pages.
+6. **A page's stops and signs belong to its build.** A client that shows them ("Stop data", "Madd data" below) fetches those
+   of the changed pages before it switches, or the page has none until it is online again. They also change with no page of
+   the packs changed (2026-12-27: every stop bundle, no pack), which the packs' index does not show: look at `stop/v1/index.json`
+   and `madd/v1/index.json` too.
 
 A first install is the same steps with an empty store. An app that bundles some packs for offline first use ships
 them with the index they came from, and syncs from there.
@@ -140,7 +144,7 @@ A reader can tap any word and stop on it (decisions.md, "Stops" and "Stops, the 
 stop form and the next word as a fresh start; where the rāwī has a choice at the stop, the choices are listed and only
 the chosen one is drawn. A page pack holds the stop only on a sūrah's last word, so the stops are separate files beside
 the packs, fetched the first time a reader presses "Stop here" on a page of that bundle. They are not part of the sync
-and not part of the pack schema: a client that does not know them reads the packs as before.
+above (the app fetches of them what it needs beside it: [render.md](render.md#the-app-entry)) and not part of the pack schema: a client that does not know them reads the packs as before.
 
 ```
 stop/v1/index.json                                    {schema: 1, layout, pack: 5, bundles: {"rawi/pAAA-BBB": {file, sha256, bytes, pages}}}
@@ -190,6 +194,9 @@ e?, w?, n?, r?}}, b?, m?}`, a row for every word of the page:
   first. `f` draws the default, so its map is empty; another's items go over the form's. One value means there is no choice
   on this word: `imala_ha_tanith`, which both madhhabs tilt, against `imala_ha_tanith_all`, on which they differ. The names
   are the bundle's `by_names` ({key: {wajh: {ar, en}}}). Such a key is not in `k`: the stop is drawn whatever its value.
+- `j`: `true` only on a word with another reading that is read joined only (Warsh's ibdāl of أرأيت: `joined_only` in
+  `data/statements/waqf_rasm.yaml`): where the reader chose that one, a client draws the stop with the page's default item
+  of the word, which is how the forms were read.
 - `r`: only where the reader starts again elsewhere than at the next word (`Mushaf.resumes`): by form, `null` or `[slot,
   text or null, cites]`, `text` the rest of the word where he starts inside it. That form redraws no next word.
 
@@ -198,7 +205,7 @@ e?, w?, n?, r?}}, b?, m?}`, a row for every word of the page:
 - `m`, of the page: `[[slot, slot, {slot: item index}]]`, two words near each other and how the words after the first, up to the second,
   are with a stop on both (111:4:1 for Khalaf, begun on and stopped on), where neither stop alone draws them so; by their default forms.
 
-A client that does not know `n`, `o`, `r`, `b` and `m` draws the default start and value and one stop at a time: the schema stays 1.
+A client that does not know `n`, `o`, `r`, `b`, `m` and `j` draws the default start and value and one stop at a time: the schema stays 1.
 
 **Many stops on a page.** Each word is redrawn by the last stop before it or by the next one, itself included, and by no other. Where one of
 the two redraws it, that one's item is taken; where both do, the item of `m`; where neither, the page's own. `composed` in
@@ -254,7 +261,7 @@ form, way to start and rule on a stopped word has a name.
 The page shows the length a madd is read with by its sign (decisions.md, "Marks, not bars" and "Madd lengths are three":
 qaṣr none, tawassuṭ the ordinary maddah, ṭūl a second sign). The view says which rule a word has and its wajh; the letter
 the sign sits on is not in the pack, so it is a separate file beside the packs, fetched the first time a reader of that
-rāwī wants the signs on a page of that bundle; the app carries its own copy ([render.md](render.md#the-app-entry)). Not part of the sync and not part of the pack schema: a client that does not
+rāwī wants the signs on a page of that bundle; the app carries its own copy and fetches what changed as for the stops ([render.md](render.md#the-app-entry)). Not part of the sync and not part of the pack schema: a client that does not
 know it reads the packs as before.
 
 ```

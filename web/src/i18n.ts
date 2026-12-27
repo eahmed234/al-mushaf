@@ -105,7 +105,8 @@ const SAID: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
     t("updated: {0} files downloaded ({1} rāwī, {2} files in all){3}. Close and reopen the app to use them.", +m[1], +m[2], +m[3], m[4] ? t("; not on the site: {0}", iso(m[4])) : "")],
   [/^(.*)\. Close and reopen the app to use them\.$/s, (m) => t("{0}. Close and reopen the app to use them.", iso(m[1]))],
   [/^Readings are up to date\.$/, () => t("Readings are up to date.")],
-  [/^Offline or too slow: using the readings built into the app\. \((.*)\)$/s, (m) => t("Offline or too slow: using the readings built into the app. ({0})", iso(m[1]))],
+  [/^Stops and signs updated\. Reopen the app to see them on every page\.$/, () => t("Stops and signs updated. Reopen the app to see them on every page.")],
+  [/^Offline or too slow: using the readings already in the app\. \((.*)\)$/s, (m) => t("Offline or too slow: using the readings already in the app. ({0})", iso(m[1]))],
   [/^This version of the app is too old: update it\. The built-in readings still work\.$/, () => t("This version of the app is too old: update it. The built-in readings still work.")],
   [/^the stored state is unreadable \((.*)\); the stored packs are not used$/s, (m) => t("the stored state is unreadable ({0}); the stored packs are not used", iso(m[1]))],
   // version.ts

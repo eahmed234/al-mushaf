@@ -26,3 +26,9 @@ let opener: (base: string) => Promise<PackSource> = webSource;
 export const usePackSource = (open: (base: string) => Promise<PackSource>) => { opener = open; };
 /** The packs of the layout under `base` ("" for the default). */
 export const packSource = (base = "") => opener(base);
+
+/** The verses of the rulings (src/shawahid.ts), by the file's path in site.json: the site's own, unless the app's entry has a
+ *  newer one. */
+let verses = (file: string): Promise<unknown> => fetchJson("/" + file, { what: "the verses of the rulings" });
+export const useVerses = (newer: (file: string) => Promise<unknown>) => { const own = verses; verses = async (file) => await newer(file) ?? own(file); };
+export const readVerses = (file: string) => verses(file);

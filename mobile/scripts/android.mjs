@@ -1,6 +1,6 @@
 // From nothing to a result, unattended: build the web bundle, add/sync the Android project, build the debug APK, boot
 // the emulator if none runs, install, launch, check, and write the evidence to mobile/report/android/.
-//   node scripts/android.mjs [--no-web] [--no-gradle] [--keep-emulator] [--only a,b,c,d,e] [--port 8802]
+//   node scripts/android.mjs [--no-web] [--no-gradle] [--keep-emulator] [--only a,b,c,d,e,f] [--port 8802]
 // Exit code 0 only if every check passed. State is read from the web view through its devtools socket
 // (adb forward → localabstract:webview_devtools_remote_<pid>, then the Chrome DevTools protocol; scripts/lib/cdp.mjs).
 // Screenshots are the web view's own (Page.captureScreenshot): adb screencap aborts surfaceflinger on this emulator.
@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { ADB, adb, airplane, ensureEmulator, onlyEmulator, pidOf, run, san, sh } from "./lib/adb.mjs";
 import { connect, sleep } from "./lib/cdp.mjs";
 import { applyAndroid } from "./lib/resources.mjs";
-import { foundCurrent, makeHost, packRequests, serve } from "./lib/packhost.mjs";
+import { foundCurrent, makeHost, packRequests, serve, STOP_PROBE, stopHost } from "./lib/packhost.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const mobile = join(here, "..");
@@ -22,7 +22,7 @@ const out = join(mobile, "report", "android");
 const args = process.argv.slice(2);
 const flag = (k) => args.includes(k);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const only = new Set((opt("--only", "a,b,c,d,e")).split(","));
+const only = new Set((opt("--only", "a,b,c,d,e,f")).split(","));
 const PORT = +opt("--port", 8802);
 const DEBUG_PORT = 9333;
 const PKG = JSON.parse(readFileSync(join(mobile, "capacitor.config.json"), "utf8")).appId;
@@ -185,7 +185,7 @@ async function checkAB() {
   const res = await resources();
   const img = await shot("a_qalun_p3_offline.png");
   const qalunFetches = res.filter((n) => n.includes("/madinah15/qalun/"));
-  check("a", l.pid && t.ok && t.paths > 20 && String(st).startsWith("Offline or too slow: using the readings built into the app.") && String(offlineLive).startsWith("ERR"),
+  check("a", l.pid && t.ok && t.paths > 20 && String(st).startsWith("Offline or too slow: using the readings already in the app.") && String(offlineLive).startsWith("ERR"),
     { pageUrl: await cdp.ev("location.origin + location.pathname"), header: t.header, glyphPaths: t.paths, status: st, liveSiteFromWebView: offlineLive, bundleReadFromSeed: qalunFetches, airplaneMode: sh("settings get global airplane_mode_on"), screenshot: img });
   drainErrors("a");
   // b: more pages and ruwāt; timings (emulator numbers)
@@ -289,7 +289,7 @@ async function checkD() {
     const seedRead600 = after600.filter((n) => n.includes("p577-584") || /p5[7-9]\d-\d+/.test(n)).length > 0;
     const storedAfter = stored();
     const pluginReads = adb(["logcat", "-d", "-v", "time", `--uid=${uid()}`], { check: false }).split("\n").filter((x) => /methodName: readFile/.test(x) && x.includes(newB.replace(/\//g, "\\/"))).length;
-    check("d2_reopen_offline", String(st2).startsWith("Offline or too slow: using the readings built into the app.") && t50.ok && t50.paths > 20 && !readsOld50 && !readsNew50 && pluginReads >= 1 && t600.ok && t600.paths > 20 && seedRead600 && JSON.stringify(storedAfter) === JSON.stringify(expect),
+    check("d2_reopen_offline", String(st2).startsWith("Offline or too slow: using the readings already in the app.") && t50.ok && t50.paths > 20 && !readsOld50 && !readsNew50 && pluginReads >= 1 && t600.ok && t600.paths > 20 && seedRead600 && JSON.stringify(storedAfter) === JSON.stringify(expect),
       { statusAfterReopen: st2, page50: { header: t50.header, glyphPaths: t50.paths, changedBundleNameNotRequestedFromAppAssets: !readsNew50, seedCopyOfThatBundleNotRead: !readsOld50 }, page600: { header: t600.header, glyphPaths: t600.paths, seedBundleRead: after600.filter((n) => !after50.includes(n)) }, seedBundleReadsBeforePage50: before.length, filesystemReadFileCallsForTheChangedBundle: pluginReads, storageStillHolds: storedAfter, screenshots: [img50, img600], proof: "offline, the host not reachable, the page-50 bundle (only in device storage under its new name) drew with no read of the seed's copy of it, so it was read through CapacitorStorage.get" });
     drainErrors("d2");
 
@@ -388,6 +388,69 @@ async function checkE() {
   drainErrors("e");
 }
 
+/** Open a word's card by a long press and stop on it; the card's words. The page is opened with `?dev`, which gives `wordRect`. */
+async function stopOn(slot) {
+  await cdp.waitFor(`wordRect('${slot}')`, `the word ${slot}`, 60_000);
+  await cdp.ev(`(() => { const b = wordRect('${slot}'); document.querySelector('main').scrollTop += b.top - innerHeight / 3; })()`);
+  await sleep(400);
+  const b = await cdp.ev(`wordRect('${slot}')`), at = { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, button: "left", clickCount: 1 };
+  await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...at });
+  await sleep(700);
+  await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...at });
+  await cdp.waitFor(`document.getElementById('card').dataset.slot === '${slot}' && document.querySelector('#card [data-stop]')`, "the word's card", 15_000);
+  await cdp.ev("document.querySelector('#card [data-stop]').click()");
+  await cdp.waitFor("document.querySelector('#card [data-readon], #card .note.warn')", "the stop, or why not", 30_000);
+  return cdp.ev("document.getElementById('card').innerText.replace(/\\s+/g, ' ')");
+}
+const beside = () => sh(`run-as ${PKG} find files/stop files/madd -type f`, { check: false }).split("\n").filter(Boolean).map((p) => p.replace(/^files\//, "")).filter((n) => !/state(\.next)?\.json$/.test(n)).sort();
+
+/** f: corrected stops and signs reach the installed app from the site (web/src/side_store.ts), and stay offline. */
+async function checkF() {
+  const app = join(web, "dist-app"), origin = `http://localhost:${PORT}`, at = (hash) => ({ url: `https://localhost/?dev&site=${encodeURIComponent(origin)}#${hash}` });
+  const opened = async (tag, o) => {   // (Android's system may restart under it: lib/adb.mjs `ensureEmulator`)
+    await launch(tag, o);
+    try { await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 20_000); }
+    catch (e) { say(`${tag}: ${san(e.message)}; opened again`); await launch(tag, o); await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 60_000); }
+  };
+  // f1: one stop bundle changed, no pack. The page opened first keeps the app's own words, the next page has the site's
+  const one = await stopHost(app, "hafs", 3);
+  let srv = await serve(app, PORT, { instead: one.files });
+  adb(["reverse", `tcp:${PORT}`, `tcp:${PORT}`]);
+  try {
+    freshData();
+    await offline(false);
+    await opened("f1", at("r=hafs&p=3"));
+    await skipIntro();
+    const st = await waitStatus(120_000), first = await stopOn("2:14:5"), files = beside();
+    const asked = srv.log.filter((x) => /\/(pack|stop|madd)\/.*\/p\d/.test(x.path)).map((x) => x.path.slice(1));
+    check("f1_stops_alone", st.startsWith("Stops and signs updated.") && !first.includes(STOP_PROBE) && JSON.stringify(asked) === JSON.stringify(one.changed) && JSON.stringify(files) === JSON.stringify(one.changed),
+      { status: st, fetched: asked, kept: files, theOpenPageKeepsWhatItHad: !first.includes(STOP_PROBE), screenshot: await shot("f1_stop_before_reopening.png") });
+    drainErrors("f1");
+    // f2: reopened with no network: the site's words, from the device
+    await srv.close();
+    await offline(true);
+    await opened("f2", { url: "https://localhost/?dev#r=hafs&p=3" });
+    const st2 = await waitStatus(60_000), then = await stopOn("2:14:5");
+    check("f2_stops_offline", st2.startsWith("Offline or too slow") && then.includes(STOP_PROBE), { status: st2, card: then.slice(0, 400), screenshot: await shot("f2_stop_offline.png") });
+    drainErrors("f2");
+    // f3: a page changed with its stops and signs: they come with its pack, and the page is whole offline
+    const two = await stopHost(app, "hafs", 3, { rawi: "warsh", page: 50 });
+    srv = await serve(app, PORT, { instead: two.files });
+    await offline(false);
+    await opened("f3", at("r=hafs&p=3"));
+    const st3 = await waitStatus(120_000), files3 = beside();
+    await srv.close();
+    await offline(true);
+    await opened("f3b", { url: "https://localhost/?dev#r=warsh&p=50" });
+    await waitStatus(60_000);
+    const slot = await cdp.ev("(() => { for (let a = 1; a < 200; a++) for (let w = 1; w < 6; w++) { const s = `3:${a}:${w}`; if (wordRect(s)) return s; } return null; })()");
+    const card = await stopOn(slot), notices = await cdp.ev("document.getElementById('notices').textContent.trim()"), stopped = await cdp.ev("!!document.querySelector('#card [data-readon]')");
+    check("f3_page_with_its_stops", /^updated: 1 files downloaded /.test(st3) && two.changed.filter((f) => !f.startsWith("pack/")).every((f) => files3.includes(f)) && stopped && !notices,
+      { status: st3, kept: files3, offlineThen: { slot, stopped, notices, card: card.slice(0, 200) }, screenshot: await shot("f3_warsh_p50_stop_offline.png") });
+    drainErrors("f3");
+  } finally { await srv.close().catch(() => {}); adb(["reverse", "--remove", `tcp:${PORT}`], { check: false }); await offline(false); }
+}
+
 /** The app's own lines, without the verbose plugin traffic and console echoes (those carry whole pack files, base64):
  *  errors and warnings, the Capacitor lifecycle lines, lines cut at 240 characters. */
 function appLog(raw) {
@@ -416,6 +479,7 @@ try {
   if (only.has("c")) await guard("c", checkC);
   if (only.has("d")) await guard("d", checkD);
   if (only.has("e")) await guard("e", checkE);
+  if (only.has("f")) await guard("f", checkF);
   const dataKb = sh(`run-as ${PKG} du -sk .`, { check: false }).split(/\s+/)[0];
   result.sizes.appDataDirBytesAtEnd = dataKb ? +dataKb * 1024 : null;
   result.sizes.sizesNote = "apkBytes is the file; the JSON packs compress inside it (apkUncompressedBytes is the same archive unpacked)";

@@ -214,10 +214,10 @@ test("the squares' letters: a lām for taghlīẓ, a rāʾ for tarqīq, by the r
   const p4 = squares((await at(4)).madd.view);
   assert.ok(p4.some((s) => s.f === "thick") && p4.some((s) => s.f === "thin"));
   for (const s of p4) assert.equal(s.letter, s.f === "thick" ? "ل" : "ر", s.slot);
-  // two places with a choice (wafi 172, 164): the full square goes with the lām's tarqīq, the empty one comes with the rāʾ's
+  // two places with a choice (wafi 172, 164): the full square comes with the lām's taghlīẓ, the empty one comes with the rāʾ's
   const has = async (page: number, slot: string, choice?: Record<string, string>) => squares((await at(page, choice)).madd.view).filter((s) => s.slot === slot).map((s) => s.f);
-  assert.deepEqual(await has(37, "2:233:36"), ["thick"]);
-  assert.deepEqual(await has(37, "2:233:36", { "taghliz_lam@2:233:36": "tarqiq" }), []);
+  assert.deepEqual(await has(37, "2:233:36"), []);   // (with the badal's qaṣr, his default, the tarqīq alone: budur 50)
+  for (const badal of ["tawassut", "tul"]) assert.deepEqual(await has(37, "2:233:36", { badal, imala_ya: "taqlil", "taghliz_lam@2:233:36": "taghliz" }), ["thick"], badal);
   assert.deepEqual(await has(31, "2:200:10"), []);
   assert.deepEqual(await has(31, "2:200:10", { "tarqiq_ra@2:200:10": "tarqiq" }), ["thin"]);
   // 3:72:15 (p59) with the badal's ṭūl: a maddah goes in before the rāʾ and its range moves

@@ -104,15 +104,15 @@ const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
  *  up to iCloud), under `packs/v{schema}/`; another layout's than the default under `packs/{layout}/v{schema}/`, which no
  *  listing of the default's folder reaches.
  *  Run on the Android emulator (base64 write and read back, `list`, `delete`, missing files; LIBRARY_NO_CLOUD is the
- *  app's files/ folder there). Not yet run on iOS. */
+ *  app's files/ folder there). Not yet run on iOS. `kind`: the folder in place of `packs`, for what is beside them (side_store.ts). */
 export class CapacitorStorage implements FileStorage {
   private readonly dir: string;
   private readonly fs: CapFilesystem;
   private readonly directory: string;
-  constructor(fs: CapFilesystem, schema = PACK_SCHEMA, directory = "LIBRARY_NO_CLOUD", base = "") {
+  constructor(fs: CapFilesystem, schema = PACK_SCHEMA, directory = "LIBRARY_NO_CLOUD", base = "", kind = "packs") {
     this.fs = fs;
     this.directory = directory;
-    this.dir = `packs${base}/v${schema}/`;
+    this.dir = `${kind}${base}/v${schema}/`;
   }
   async get(name: string) {
     try {
@@ -144,10 +144,10 @@ export class CapacitorStorage implements FileStorage {
 }
 
 /** The storage this page should use for the layout under `base` ("" for the default; src/edition.ts): the shell's Filesystem if
- *  there, else IndexedDB. Each layout has its own, as each has its own index and state. */
-export const defaultStorage = (base = ""): FileStorage => {
+ *  there, else IndexedDB. Each layout has its own, as each has its own index and state; so has each `kind` of data. */
+export const defaultStorage = (base = "", kind = "packs", schema = PACK_SCHEMA): FileStorage => {
   const fs = capacitorFilesystem();
-  return fs ? new CapacitorStorage(fs, PACK_SCHEMA, "LIBRARY_NO_CLOUD", base) : new IndexedDbStorage(`al-mushaf-packs${base.replace("/", "-")}`);
+  return fs ? new CapacitorStorage(fs, schema, "LIBRARY_NO_CLOUD", base, kind) : new IndexedDbStorage(`al-mushaf-${kind}${base.replace("/", "-")}`);
 };
 
 // --- the store ------------------------------------------------------------------------------------------
@@ -158,26 +158,43 @@ export interface State { schema: number; index: PackIndex; ruwat: string[]; drop
 /** The state is written to `NEXT` first, then over `STATE`, and `NEXT` is deleted: a file being written is cut short until it
  *  is done, and the app may be closed or the page loaded again meanwhile. One of the two is whole at every moment. */
 const STATE = "state.json", NEXT = "state.next.json";
+export const STATE_FILES: readonly string[] = [STATE, NEXT];
+/** Writes a state so that it can be read at every moment of the writing. */
+export async function keepWhole(storage: FileStorage, bytes: Uint8Array): Promise<void> {
+  await storage.put(NEXT, bytes);
+  await storage.put(STATE, bytes);
+  await storage.delete(NEXT).catch(() => {});   // left there it does no harm: it is only read where STATE cannot be
+}
+/** The state kept, by `read`, which throws at what is not one; null where none can be read. */
+export async function readWhole<T>(storage: FileStorage, read: (bytes: Uint8Array) => T): Promise<T | null> {
+  for (const name of [STATE, NEXT, STATE]) {   // (STATE again: the write it was cut short by may have ended meanwhile)
+    const b = await storage.get(name);
+    try { if (b) return read(b); } catch { /* the next one */ }
+  }
+  return null;
+}
 
 /** The one status line for a finished (or failed) update. The offline line must start with the words the mobile checks
  *  look for (mobile/scripts/ios.mjs, android.mjs). A sync that throws is "Update failed", never "Checking…" for good. */
 export function syncLine(r: SyncOutcome | { error: unknown }): string {
   if ("error" in r) return `Update failed: ${r.error instanceof Error ? r.error.message : String(r.error)}`;
   return r.status === "ok" ? `${r.message}. Close and reopen the app to use them.`
+    : r.status === "beside" ? "Stops and signs updated. Reopen the app to see them on every page."
     : r.status === "current" ? "Readings are up to date."
-    : r.status === "offline" ? `Offline or too slow: using the readings built into the app. (${r.message})`
+    : r.status === "offline" ? `Offline or too slow: using the readings already in the app. (${r.message})`
     : r.status === "retired" ? "This version of the app is too old: update it. The built-in readings still work."
     : `Update failed: ${r.message}`;
 }
 
 /** Whether that line asks something of the reader (reopen the app, update it) or tells of a failure: only then is it shown
- *  over the page (packnote.ts). Up to date and offline are how the app always is: the View sheet's line is enough. */
-export const syncAsks = (r: SyncOutcome | { error: unknown }): boolean => "error" in r || (r.status !== "current" && r.status !== "offline");
+ *  over the page (packnote.ts). Up to date and offline are how the app always is, and corrected stops are on the pages opened from
+ *  then on: the View sheet's line is enough. */
+export const syncAsks = (r: SyncOutcome | { error: unknown }): boolean => "error" in r || !["current", "offline", "beside"].includes(r.status);
 
 /** What is said of the layouts' syncs together: the one that asks most of the reader (a failure, then an app too old, then an
  *  update to reopen for), and "up to date" only where every one of them is. */
 export function weightiest(got: readonly (SyncOutcome | { error: unknown })[]): SyncOutcome | { error: unknown } {
-  const weight = (r: SyncOutcome | { error: unknown }) => ("error" in r ? 5 : { current: 0, offline: 1, ok: 2, retired: 3, failed: 4 }[r.status]);
+  const weight = (r: SyncOutcome | { error: unknown }) => ("error" in r ? 5 : { current: 0, beside: 0, offline: 1, ok: 2, retired: 3, failed: 4 }[r.status]);
   return got.reduce((a, b) => (weight(b) > weight(a) ? b : a));
 }
 
@@ -197,11 +214,17 @@ export async function updateEach(bases: readonly string[], update: (base: string
 export type SyncOutcome =
   | { status: "ok"; message: string }                  // everything is in; the stored index is the new one
   | { status: "current"; message: string }             // nothing to do
+  | { status: "beside"; message: string }              // the packs are current; stops or signs were fetched (side_store.ts)
   | { status: "offline"; message: string }             // no network (or the site did not answer); what is stored is untouched
   | { status: "retired"; message: string }             // the schema's index is 404: keep what is stored, the app needs updating
   | { status: "failed"; message: string };             // a file stayed wrong, the site changed under us, or the device would not store
 
 export interface Progress { files: number; totalFiles: number; bytes: number; totalBytes: number }
+
+/** `keepOld`: the files a sync replaces stay until the next `open`. `beside`: what goes with the packs of the new index, fetched
+ *  once they are all in and before the switch to them (side_store.ts); false where the connection was lost, and nothing is
+ *  switched: the next sync finds what came. */
+export interface SyncOptions { keepOld?: boolean; beside?: (index: PackIndex) => Promise<boolean> }
 
 /** The copy of the packs inside the app (the app build's own `pack/v5/`): an index and a way to read its files. A file
  *  the seed has (by name: names carry the content hash) is read from it and never copied into the store or downloaded. */
@@ -234,11 +257,37 @@ export const sha256Hex = async (b: Uint8Array) => hex(await crypto.subtle.digest
 const matches = async (b: Uint8Array, e: IndexFile) => b.length === e.bytes && (await sha256Hex(b)) === e.sha256;
 const enc = new TextEncoder(), dec = new TextDecoder();
 
-class Offline extends Error {}
+export class Offline extends Error {}
 /** The device would not open its storage (blocked by the browser, a private window, no room): nothing can be kept, and the
  *  start-up error box says so (src/startup.ts). */
 export class StorageError extends StartupError {}
-class Stale extends Error {}   // a file the index lists is missing or wrong: the site was deployed since the index
+export class Stale extends Error {}   // a file the index lists is missing or wrong: the site was deployed since the index
+
+/** A file of an index from the site: its bytes only where they are what the index says, so nothing else is ever stored.
+ *  `Offline`: the connection was lost; `Stale`: the file is gone or stayed wrong, so the index is no longer the site's. */
+export async function fetchFile(net: typeof fetch, url: string, e: IndexFile, o: { tries: number; headersMs: number; stallMs: number; retryMs: number }): Promise<Uint8Array> {
+  let why = "";
+  for (let t = 1; t <= o.tries; t++) {
+    if (t > 1 && o.retryMs) await new Promise((ok) => setTimeout(ok, o.retryMs * (t - 1)));
+    // a retry goes past the web view's HTTP cache: pack files are served as immutable, so a plain fetch would be
+    // answered with the same wrong bytes again (seen in the Android emulator, 2026-12-07). Every try has a limit on
+    // silence, not on the whole download (src/load.ts): a stalled download ends in a retry and then a message, not in
+    // "Downloading…" for good, and a slow one that keeps delivering is left to finish.
+    const init: RequestInit | undefined = t > 1 ? { cache: "reload" } : undefined;
+    const lost = (x: unknown) => (x as { name?: string })?.name === "TimeoutError" || (x as { name?: string })?.name === "AbortError"
+      ? `${e.file}: ${(x as Error).message}` : `${e.file}: the connection broke (${(x as Error).message})`;
+    let r: Response;
+    try { r = await fetchBegin(net, url, init, o.headersMs); } catch (x) { why = lost(x); if (t < o.tries) continue; throw new Offline(`${why}, after ${o.tries} tries`); }
+    if (r.status === 404) throw new Stale(`${e.file}: HTTP 404 (the site was deployed after the index was fetched)`);
+    if (!r.ok) { why = `${e.file}: HTTP ${r.status}`; continue; }
+    if ((r.headers.get("content-type") ?? "").toLowerCase().includes("text/html")) { why = `${e.file}: the site answered with a web page, not the file`; continue; }
+    let b: Uint8Array;
+    try { b = await readBody(r, o.stallMs); } catch (x) { why = lost(x); if (t < o.tries) continue; throw new Offline(`${why}, after ${o.tries} tries`); }
+    if (!(await matches(b, e))) { why = `${e.file}: ${b.length} bytes, sha256 not the index's`; continue; }
+    return b;
+  }
+  throw new Stale(why);
+}
 
 export class PackStore {
   readonly origin: string;
@@ -301,10 +350,7 @@ export class PackStore {
   }
   /** Writes the state so that it can be read at every moment of the writing (see `NEXT`). */
   private async keep(state: State): Promise<void> {
-    const bytes = enc.encode(JSON.stringify(state));
-    await this.storage.put(NEXT, bytes);
-    await this.storage.put(STATE, bytes);
-    await this.storage.delete(NEXT).catch(() => {});   // left there it does no harm: it is only read where STATE cannot be
+    await keepWhole(this.storage, enc.encode(JSON.stringify(state)));
   }
 
   /** What reads now: the state of the last finished sync, else the seed's index with all its ruwāt, else nothing. */
@@ -369,7 +415,7 @@ export class PackStore {
     return this.sync([...new Set([...this.ruwat, rawi])], onProgress, opts);
   }
   /** Bring the store to the live index: every rāwī of it when there is a seed (the app keeps all), else the kept ones. */
-  update(onProgress?: (p: Progress) => void, opts: { keepOld?: boolean } = {}): Promise<SyncOutcome> {
+  update(onProgress?: (p: Progress) => void, opts: SyncOptions = {}): Promise<SyncOutcome> {
     return this.sync(this.seed ? null : this.ruwat, onProgress, opts);
   }
 
@@ -379,13 +425,13 @@ export class PackStore {
    * write the state (the switch). Then delete what no state lists, unless `keepOld` (a page is still reading the old
    * files: they are deleted at the next `open`).
    */
-  sync(want: string[] | null, onProgress?: (p: Progress) => void, opts: { keepOld?: boolean } = {}): Promise<SyncOutcome> {
+  sync(want: string[] | null, onProgress?: (p: Progress) => void, opts: SyncOptions = {}): Promise<SyncOutcome> {
     const run = this.chain.then(() => this.syncNow(want, onProgress, opts));   // one sync at a time
     this.chain = run.catch(() => undefined);
     return run;
   }
   private chain: Promise<unknown> = Promise.resolve();
-  private async syncNow(wantIn: string[] | null, onProgress: ((p: Progress) => void) | undefined, opts: { keepOld?: boolean }): Promise<SyncOutcome> {
+  private async syncNow(wantIn: string[] | null, onProgress: ((p: Progress) => void) | undefined, opts: SyncOptions): Promise<SyncOutcome> {
     let last = "";
     for (let round = 1; round <= this.o.rounds; round++) {
       const live = await this.fetchIndex();
@@ -406,6 +452,7 @@ export class PackStore {
         if (e instanceof Stale) { last = e.message; continue; }   // the site was deployed since the index: start again from it
         return { status: "failed", message: `could not store the packs: ${(e as Error).message}` };
       }
+      if (opts.beside && !await opts.beside(index)) return { status: "offline", message: "the connection was lost" };
       const keep = new Set([...files.keys(), STATE, NEXT]);
       const dropNow = (await this.storage.list()).filter((n) => !keep.has(n));
       const next: State = { schema: this.schema, index, ruwat: [...wanted].sort(), drop: opts.keepOld ? dropNow : [], seed: this.seedId };
@@ -417,6 +464,11 @@ export class PackStore {
       return { status: "ok", message: `updated: ${fetched} files downloaded (${wanted.length} rāwī, ${files.size} files in all)${missingRawi.length ? `; not on the site: ${missingRawi.join(", ")}` : ""}` };
     }
     return { status: "failed", message: `the site kept changing or a file stayed wrong after ${this.o.rounds} tries (${last})` };
+  }
+
+  /** The bundles of an index (its keys) that are not in the seed. */
+  notInSeed(index: PackIndex): string[] {
+    return Object.entries(index.bundles).filter(([, e]) => !this.seedFiles.has(e.file)).map(([k]) => k);
   }
 
   /** Is the stored state the same for these ruwāt as `index` (every entry, by sha256)? */
@@ -444,7 +496,8 @@ export class PackStore {
     const worker = async () => {
       while (!failure && next < todo.length) {
         const e = todo[next++];
-        try { await this.fetchOne(e); } catch (x) { failure ??= x as Error; return; }
+        try { await this.storage.put(e.file, await fetchFile(this.net, this.url(e.file), e, { tries: this.o.fileTries, headersMs: this.o.fileHeadersMs, stallMs: this.o.fileStallMs, retryMs: this.o.retryMs })); }
+        catch (x) { failure ??= x as Error; return; }
         p.files++; p.bytes += e.bytes;
         onProgress?.({ ...p });
       }
@@ -452,31 +505,5 @@ export class PackStore {
     await Promise.all(Array.from({ length: Math.min(this.o.concurrency, todo.length) }, worker));
     if (failure) throw failure;
     return todo.length;
-  }
-
-  private async fetchOne(e: IndexFile): Promise<void> {
-    let why = "";
-    const tries = this.o.fileTries;
-    for (let t = 1; t <= tries; t++) {
-      if (t > 1 && this.o.retryMs) await new Promise((ok) => setTimeout(ok, this.o.retryMs * (t - 1)));
-      // a retry goes past the web view's HTTP cache: pack files are served as immutable, so a plain fetch would be
-      // answered with the same wrong bytes again (seen in the Android emulator, 2026-12-07). Every try has a limit on
-      // silence, not on the whole download (src/load.ts): a stalled download ends in a retry and then a message, not in
-      // "Downloading…" for good, and a slow one that keeps delivering is left to finish.
-      const init: RequestInit | undefined = t > 1 ? { cache: "reload" } : undefined;
-      const lost = (x: unknown) => (x as { name?: string })?.name === "TimeoutError" || (x as { name?: string })?.name === "AbortError"
-        ? `${e.file}: ${(x as Error).message}` : `${e.file}: the connection broke (${(x as Error).message})`;
-      let r: Response;
-      try { r = await fetchBegin(this.net, this.url(e.file), init, this.o.fileHeadersMs); } catch (x) { why = lost(x); if (t < tries) continue; throw new Offline(`${why}, after ${tries} tries`); }
-      if (r.status === 404) throw new Stale(`${e.file}: HTTP 404 (the site was deployed after the index was fetched)`);
-      if (!r.ok) { why = `${e.file}: HTTP ${r.status}`; continue; }
-      if ((r.headers.get("content-type") ?? "").toLowerCase().includes("text/html")) { why = `${e.file}: the site answered with a web page, not the file`; continue; }
-      let b: Uint8Array;
-      try { b = await readBody(r, this.o.fileStallMs); } catch (x) { why = lost(x); if (t < tries) continue; throw new Offline(`${why}, after ${tries} tries`); }
-      if (!(await matches(b, e))) { why = `${e.file}: ${b.length} bytes, sha256 not the index's`; continue; }
-      await this.storage.put(e.file, b);   // only a file that is what the index says is ever stored
-      return;
-    }
-    throw new Stale(why);
   }
 }

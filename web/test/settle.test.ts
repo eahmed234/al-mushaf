@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { globalConflicts, judged, wholeChoice, type Catalogue } from "../src/options.ts";
 import { pageChoice, resolve, Refused } from "../src/pack.ts";
 import { admit, constrained, offer, open, press, settle } from "../src/settle.ts";
+import { loadPack } from "./packs.ts";
 import { allPacks, cat, ruwatWithConstraints, wujuhOf } from "./pack_checks.ts";
 
 type Choice = Record<string, string>;
@@ -372,4 +373,27 @@ test("every page takes the settled choice", () => {
   const c = cat("warsh"), packs = allPacks("warsh");
   // broken input: the set choice read as it is, nothing following it
   assert.ok(refusedPages(c, packs, (e) => e, [{ badal: "tawassut" }]).length > 0);
+});
+
+test("a choice kept or linked before a ruling took it away: it is dropped, and its page is read", () => {
+  /** The page as the reader's `read` (src/demo.ts) takes a kept choice: cut down where it cannot stand, then settled. */
+  const page = (rawi: string, n: number, slot: string, kept: Choice) => {
+    const c = cat(rawi), a = admit(c, kept), pack = loadPack(rawi, n);
+    const now = settle(c, a.kept)!.choice, read = pageChoice(pack, wholeChoice(c, now));
+    const word = (ch: Choice) => { const v = resolve(pack, ch); return JSON.stringify([v.rules.filter((r) => r.slot === slot).map((r) => [r.cat, r.wajh]), v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).find((it) => it.t === "word" && it.slot === slot)]); };
+    return { left: a.left.map(([k]) => k), now, is: word(read.choice), byDefault: word({}), said: read.dropped, whole: resolve(pack, read.choice) };
+  };
+  // Warsh, 2:233: the taghlīẓ of 2:233:36 is not read with the badal's qaṣr (budur 50)
+  const lam = "taghliz_lam@2:233:36", both = page("warsh", 37, "2:233:36", { badal: "qasr", [lam]: "taghliz" });
+  assert.deepEqual([both.left, both.is], [[lam], both.byDefault]);
+  // the taghlīẓ kept alone, from when it was the default's and the badal unset: the badal follows it
+  const alone = page("warsh", 37, "2:233:36", { [lam]: "taghliz" });
+  assert.deepEqual([alone.left, ["tawassut", "tul"].includes(alone.now.badal)], [[], true]);
+  assert.notEqual(alone.is, alone.byDefault);
+  // Ibn Dhakwān's idghām at 22:36:16 is no option any more (wafi 132)
+  const gone = page("ibn_dhakwan", 336, "22:36:16", { "idgham_saghir@22:36:16": "idgham" });
+  assert.deepEqual([gone.is, gone.said], [gone.byDefault, []]);
+  // broken input: the two of Warsh read as they were kept are refused by the page
+  const c = cat("warsh");
+  assert.ok(refusedPages(c, allPacks("warsh"), (e) => e, [{ badal: "qasr", [lam]: "taghliz" }]).length > 0);
 });

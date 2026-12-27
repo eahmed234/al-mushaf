@@ -7,6 +7,7 @@
  */
 import { canonicalJSON, indices, resolve, type Choice, type IndexFile, type Pack, type PackItem } from "./pack.ts";
 import type { PageView } from "./layout.ts";
+import type { SideStore } from "./side_store.ts";
 
 /** The option a stop only names, in the rule of the stopped word: the length of the madd before its last letter. A stop is
  *  drawn whatever its value is (engine/src/stops.rs `SAID`; its build reads the stops by each value). */
@@ -47,6 +48,9 @@ export interface StopRow {
   /** The option of the word that only a stop reads (the page has no key of it), with its values: each with its cites and
    *  the items it draws otherwise than the first, which the forms draw. One value: there is no choice on this word. */
   o?: [key: string, values: [wajh: string, cites: string[], items: Record<string, number>][]];
+  /** The word has another reading that is read joined only (Warsh's ibdāl of araʾayta: engine/src/span.rs `read_at`): where the
+   *  reader chose it the stop still has the word by the first, as the forms are read. */
+  j?: true;
 }
 /** How a stop's last letter is read, the writing being the same (engine/src/ends.rs): the ways in the engine's order,
  *  the default first, each its end (sukūn, ishmām, rawm) and the length before it; those only the second madhhab of the
@@ -203,19 +207,30 @@ function saidValue(pack: Pack, choice: Choice, b: StopBundle): string | null {
   return wujuh && got !== undefined && got !== wujuh[0] && wujuh.includes(got) ? got : null;
 }
 
+/** The page's own item of a word, by its default, in place of one of the bundle's. */
+const OWN = -1;
+/** Whether the stop has its word by the word's first reading, the reader having chosen the one that is read joined only (`j`). */
+function readFirst(pack: Pack, choice: Choice, row: StopRow, slot: string): boolean {
+  const k = row.j ? pack.keys.findIndex((x) => x[0] === `farsh:${slot}`) : -1;
+  return k >= 0 && indices(pack, choice)[k] !== 0;
+}
+
 /** Why the stop cannot be drawn for this choice: the keys (named as the pack or the stop names them) whose wajh is not
  *  the default the forms were read at. Empty: it can. `start`: the way to start on the next word (`n`). A key of the pack that a word the stop redraws depends on
- *  (`var`), and a key of the stop's own reading (`k`, e.g. the length of a madd before the stopped letter). */
-export function stopBlockers(pack: Pack, choice: Choice, b: StopBundle, row: StopRow, start = 0): string[] {
+ *  (`var`), and a key of the stop's own reading (`k`, e.g. the length of a madd before the stopped letter). `slot`, the stopped
+ *  word: its joined-only reading (`j`) is no such key, and the word is then redrawn. */
+export function stopBlockers(pack: Pack, choice: Choice, b: StopBundle, row: StopRow, start = 0, slot?: string): string[] {
   const ix = indices(pack, choice);
   const out = new Set<string>();
   const slots = new Set<string>();
   for (const f of row.f) for (const s of Object.keys(f[2] ?? {})) slots.add(s);
   for (const s of Object.keys(row.n?.[start]?.[2] ?? {})) slots.add(s);
+  const first = slot !== undefined && readFirst(pack, choice, row, slot);
+  if (first) slots.add(slot);
   for (const s of slots) {
     const v = pack.var[s];
     if (!v) continue;
-    for (const d of v[0]) if (pack.keys[d][2] !== "w" && ix[d] !== 0) out.add(pack.keys[d][0]);
+    for (const d of v[0]) if (pack.keys[d][2] !== "w" && ix[d] !== 0 && !(first && pack.keys[d][0] === `farsh:${slot}`)) out.add(pack.keys[d][0]);
   }
   out.delete(SAID);
   const pos = new Map(pack.keys.map((k, i) => [k[0], i]));
@@ -240,7 +255,7 @@ export function stoppedView(pack: Pack, choice: Choice, b: StopBundle, row: Stop
 /** The page with these items of the bundle in place of the pack's own, the rest resolved under the choice. */
 function withItems(pack: Pack, choice: Choice, b: StopBundle, over: ReadonlyMap<string, number>): PageView {
   const length = saidValue(pack, choice, b);
-  const put = (it: PackItem) => { const x = merged(it, b.items[over.get(it.slot!)!]); return length === null ? x : said(x, length); };
+  const put = (it: PackItem) => { const n = over.get(it.slot!)!, x = n === OWN ? it : merged(it, b.items[n]); return length === null ? x : said(x, length); };
   const lines = pack.view.lines.map((ln) => !ln.items ? ln : { ...ln, items: ln.items.map((it) => (it.t === "word" && over.has(it.slot!) ? put(it) : it)) });
   const varLeft: Pack["var"] = {};
   for (const [s, v] of Object.entries(pack.var)) if (!over.has(s)) varLeft[s] = v;
@@ -272,12 +287,15 @@ export function composed(pack: Pack, choice: Choice, b: StopBundle, page: StopPa
   if (page.b) place.set(page.b[0], -1);
   let on = wanted.filter((x) => place.has(x.slot)).sort((x, y) => place.get(x.slot)! - place.get(y.slot)!);
   on = on.filter((x) => {
-    const keys = x.row ? stopBlockers(pack, choice, b, x.row, x.start) : [];
+    const keys = x.row ? stopBlockers(pack, choice, b, x.row, x.start, x.slot) : [];
     const ok = !keys.length && (!x.row || stopItems(x.row, x.form, x.start, x.value) !== null);
     if (!ok) left.set(x.slot, keys);
     return ok;
   });
-  const items = new Map(on.map((x) => [x.slot, (x.row && stopItems(x.row, x.form, x.start, x.value)) ?? {}] as const));
+  const items = new Map(on.map((x) => {
+    const own = x.row && readFirst(pack, choice, x.row, x.slot) ? { [x.slot]: OWN } : {};
+    return [x.slot, { ...own, ...(x.row && stopItems(x.row, x.form, x.start, x.value)) } as Record<string, number>] as const;
+  }));
   const plain = (x: StopOn) => x.form === (x.row?.d ?? 0) && !x.start && !x.value;
   for (;;) {
     const over = new Map<string, number>();
@@ -303,23 +321,19 @@ export function stopSlots(row: StopRow, form: number, slot: string, start = 0): 
   return [slot, ...s.filter((x) => x !== slot)];
 }
 
-/** Where the stop data comes from: the site the packs come from, same origin by default (`useStopOrigin` for the app, which
- *  carries its own copy too: `useStopSeed`). */
-let origin = "", base = "", seeded = false;
-export const useStopOrigin = (o: string) => { origin = o.replace(/\/+$/, ""); };
+/** Where the stop data comes from: the site the packs come from, same origin. */
+let base = "", local: ((base: string) => Promise<SideStore>) | null = null;
 /** The folder of the layout read (src/edition.ts), "" for the default: its stop data is under it. */
 export const useStopBase = (b: string) => { base = b; };
-/** The app has each layout's stop data beside its packs (vite.config.ts `appBuild`), so that a stop needs no connection: read
- *  there first, and from the site for a page its copy is not of (a pack the app took newer from the site). */
-export const useStopSeed = (on = true) => { seeded = on; };
+/** The app: each layout's stop data is in it, with what it fetched newer from its site (src/side_store.ts); all is read there. */
+export const useStopStore = (open: typeof local) => { local = open; };
 
 export type FetchJson = (path: string) => Promise<unknown>;
-const from = (at: () => string): FetchJson => async (path) => {
-  const r = await fetch(`${at()}${base}/${path}`);
+const fetchJson: FetchJson = async (path) => {
+  const r = await fetch(`${base}/${path}`);
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
 };
-const fetchJson = from(() => origin), fetchSeed = from(() => "");
 
 /** What a stop on a word is, as the card needs it. */
 export type StopLookup =
@@ -332,17 +346,10 @@ export class StopData {
   private files = new Map<string, Promise<StopBundle>>();
   private bases = new WeakMap<Pack, Promise<string>>();
   private readonly get: FetchJson;
-  private readonly seed: StopData | null;
-  /** `seed`: a copy to read first (`useStopSeed`; null for the copy itself). */
-  constructor(get: FetchJson = fetchJson, seed: FetchJson | null = fetchSeed) { this.get = get; this.seed = seed && new StopData(seed, null); }
-  private get own(): StopData | null { return seeded ? this.seed : null; }
+  constructor(get: FetchJson = fetchJson) { this.get = get; }
 
-  /** The index: the app's own where it has one, else the site's. */
   async index(): Promise<StopIndex> {
-    if (this.own) try { return await this.own.index(); } catch { /* the site's */ }
-    return this.siteIndex();
-  }
-  private siteIndex(): Promise<StopIndex> {
+    if (local) return this.known = (await local(base)).index as StopIndex;
     if (!this.idx) {
       const p = this.get(stopIndexPath()).then((x) => {
         const i = x as StopIndex;
@@ -359,9 +366,7 @@ export class StopData {
   /** Whether the stop data has the rāwī's page: null until the index is in (`index()`), and while it cannot be had (the
    *  card then offers the stop, and a press says why it failed). */
   covers(rawi: string, page: number): boolean | null {
-    const own = this.own?.covers(rawi, page);
-    if (own) return true;
-    if (!this.known) return own ?? null;
+    if (!this.known) return null;
     return Object.entries(this.known.bundles).some(([k, e]) => k.startsWith(`${rawi}/`) && page >= e.pages[0] && page <= e.pages[1]);
   }
   private known: StopIndex | null = null;
@@ -373,8 +378,9 @@ export class StopData {
   }
   /** The stops of the rāwī's page `pack`. */
   async page(pack: Pack): Promise<{ kind: "ok"; bundle: StopBundle; page: StopPage } | { kind: "unbuilt" | "stale" }> {
-    if (this.own) try { const got = await this.own.page(pack); if (got.kind === "ok") return got; } catch { /* the site's */ }
-    const idx = await this.siteIndex();
+    if (!this.bases.has(pack)) this.bases.set(pack, baseHash(pack));
+    if (local) return (await local(base)).page<StopBundle>(pack.rawi, pack.page, await this.bases.get(pack)!);
+    const idx = await this.index();
     const at = Object.entries(idx.bundles).find(([k, e]) => k.startsWith(`${pack.rawi}/`) && pack.page >= e.pages[0] && pack.page <= e.pages[1]);
     if (!at) return { kind: "unbuilt" };
     const file = at[1].file;
@@ -386,7 +392,6 @@ export class StopData {
     const b = await this.files.get(file)!;
     const pg = b.pages[String(pack.page)];
     if (!pg) return { kind: "unbuilt" };
-    if (!this.bases.has(pack)) this.bases.set(pack, baseHash(pack));
     if (await this.bases.get(pack) !== pg.base) return { kind: "stale" };
     return { kind: "ok", bundle: b, page: pg };
   }

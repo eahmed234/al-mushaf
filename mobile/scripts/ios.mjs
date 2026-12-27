@@ -34,7 +34,7 @@ const LIVE = "https://al-mushaf.pages.dev";
 const ID = JSON.parse(readFileSync(join(mobile, "capacitor.config.json"), "utf8")).appId;
 const HOSTDIR = process.env.PACKHOST_DIR ?? join(tmpdir(), "al-mushaf-mobile", "packhost-ios");
 // the status line starts so, then names the cause in brackets (web/src/app.ts)
-const OFFLINE = "Offline or too slow: using the readings built into the app.";
+const OFFLINE = "Offline or too slow: using the readings already in the app.";
 // check b's pages (the rāwī keys are the index's)
 const PAGES = [["hafs", 3], ["warsh", 3], ["hafs", 300], ["warsh", 50], ["warsh", 600], ["khallad", 120], ["ibn_wardan", 400]];
 const T0 = Date.now();

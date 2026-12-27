@@ -134,6 +134,11 @@ test("a response with no body stream cannot hang the loader: it ends as a timeou
 test("app.ts shows the sync's line on a rejection too", () => {
   // updateEach never rejects (store.test.ts); app.ts must sync through it and say what it answers
   const app = readFileSync(here("src/app.ts"), "utf8");
-  assert.match(app, /const r = await updateEach\([\s\S]*?\n    \}\);\n    box\.say\(syncLine\(r\), syncAsks\(r\)\);/);
-  assert.equal(app.match(/store\.update\(/g)?.length, 1, "no sync beside it");
+  const said = /let r = await updateEach\([\s\S]*?\n    \}\);\n([\s\S]*?)    box\.say\(syncLine\(r\), syncAsks\(r\)\);/.exec(app);
+  assert.ok(said);
+  // what is awaited between the two is caught: a rejection there would leave "Checking…" on the screen
+  const uncaught = (code: string) => code.split("\n").filter((l) => /\bawait\b/.test(l) && !/=> 0\) : 0;$/.test(l) && !/const inHand = async/.test(l));
+  assert.deepEqual(uncaught(said[1]), []);
+  assert.equal(uncaught("    const came = await bringInHand(await Promise.all([stopsOf(read)]), progress).catch(() => 0);").length, 1);
+  assert.equal(app.match(/store\.update\(/g), null, "no sync beside it (side_store.ts `updateLayout` has the packs')");
 });

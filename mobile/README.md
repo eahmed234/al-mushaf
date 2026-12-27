@@ -1,8 +1,8 @@
 # Wujūh mobile shell (Capacitor)
 
 The iOS and Android apps are a [Capacitor](https://capacitorjs.com) shell around the web build `web/dist-app/`
-(`npm run build:app` in `web/`: the renderer plus `pack/v5/` of all twenty ruwāt in every page layout as the seed, the madd signs' and the stops' data and the text to search) that syncs changed pack
-files from the site into device storage ([docs/render.md](../docs/render.md#the-app-entry),
+(`npm run build:app` in `web/`: the renderer plus `pack/v5/` of all twenty ruwāt in every page layout as the seed, the madd signs' and the stops' data and the text to search) that takes corrected
+readings, stops, signs and verses from the site into device storage ([docs/render.md](../docs/render.md#the-app-entry),
 [docs/packs.md](../docs/packs.md)). The app has no design of its own and does not use Ionic. `appId`
 `dev.almushaf.app` (in `capacitor.config.json`) is a placeholder: the real id is the maintainer's to choose, and it
 changes the data folder and the installed app's identity.
@@ -19,7 +19,7 @@ cd mobile && npm ci
 node scripts/android.mjs        # build web, cap add/sync android, assembleDebug, boot an emulator if none, install, check
 ```
 
-Flags: `--no-web`, `--no-gradle`, `--only a,b,c,d,e`, `--keep-emulator`, `--port`. The exit code is 0 only if every check
+Flags: `--no-web`, `--no-gradle`, `--only a,b,c,d,e,f`, `--keep-emulator`, `--port`. The exit code is 0 only if every check
 passed. It runs on an emulator only: with a phone connected too, every command goes to the emulator (`onlyEmulator`).
 `PACKHOST_DIR` (default in the OS temp folder, outside the repo) is where check d's pack host is built.
 
@@ -46,7 +46,7 @@ most. That is not a failure of the app; a check that failed is not run again. Th
 
 ## The checks
 
-The same five on both:
+The first five on both:
 
 - a: offline start on the seed (on iOS, `a_bars_safe_area` also measures the phone's bars and the app's note, put up for
   it, against the safe area, must catch the spacing taken out, and fails if an offline start shows the note by itself);
@@ -58,6 +58,8 @@ The same five on both:
   offline reading it back, reopen online is current, a second update then cleanup of the old files, bad bytes give
   "Update failed" with nothing stored for the bad file and no `state.json`;
 - e: the plugin's call shapes and error texts.
+- f1-f3, on Android only: corrected stops and signs (`web/src/side_store.ts`). One stop bundle changed and no pack: that file
+  alone is fetched, and after reopening offline the stop is the site's; a page changed with its stops and signs is whole offline.
 
 The Back button has its own, for a phone: `node scripts/back.mjs`. Back closes the open margin and the app stays, undoes a
 jump, and at last leaves the app in the background. It catches a build without `withBack`; it clears nothing and puts the
@@ -86,7 +88,7 @@ kept the reader's place and settings, and All stops drew and left out its stops 
 there too, in both scripts, with the stops, the rukūʿ marks, Compare, the word card and the black-and-white page. The build of
 2026-12-25 went over it the same way: the stop signs, Go to with its search, Compare, large text, the options and the
 Arabic interface were opened there, and the stops' data came from the app itself. That of
-2026-12-26 too: free text (pinch, long scroll, by pages) and the three layouts scrolled, with touches sent through devtools. a to e
+2026-12-26 too: free text (pinch, long scroll, by pages) and the three layouts scrolled, with touches sent through devtools. a to f
 were not run on it: they turn airplane mode on, uninstall the app and clear its data, which is why `android.mjs` takes
 an emulator only. Not run: an iOS device, a release build, signing, store packaging.
 

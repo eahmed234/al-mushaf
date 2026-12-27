@@ -9,6 +9,7 @@
  */
 import { type IndexFile, type Pack } from "./pack.ts";
 import { baseHash } from "./stops.ts";
+import type { SideStore } from "./side_store.ts";
 import type { MaddRow, MaddSide } from "./madd.ts";
 
 /** The madd data's schema (engine/src/madd_data.rs `SCHEMA`): its own folder, `madd/v1/`, beside `pack/v5/` and `stop/v1/`. */
@@ -40,25 +41,15 @@ export interface MaddBundle {
   pages: Record<string, MaddPage>;
 }
 
-/** Where the madd data comes from: the site the packs come from, same origin by default (`useMaddOrigin` for the app, which
- *  carries its own copy too: `useMaddSeed`). */
-let origin = "", base = "", seeded = false;
-export const useMaddOrigin = (o: string) => { origin = o.replace(/\/+$/, ""); };
+/** Where the madd data comes from: the site the packs come from, same origin. */
+let base = "", local: ((base: string) => Promise<SideStore>) | null = null;
 /** The folder of the layout read (src/edition.ts), "" for the default: its madd data is under it. */
 export const useMaddBase = (b: string) => { base = b; };
-
-/** The app has each layout's madd data beside its packs (vite.config.ts `appBuild`): read there first, and from the site for a
- *  page its copy is not of (a pack the app took newer from the site). */
-export const useMaddSeed = (on = true) => { seeded = on; };
+/** The app: each layout's madd data is in it, with what it fetched newer from its site (src/side_store.ts); all is read there. */
+export const useMaddStore = (open: typeof local) => { local = open; };
 
 export type FetchJson = (path: string) => Promise<unknown>;
 const fetchJson: FetchJson = async (path) => {
-  const r = await fetch(`${origin}${base}/${path}`);
-  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
-  return r.json();
-};
-
-const fetchSeed: FetchJson = async (path) => {
   const r = await fetch(`${base}/${path}`);
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
@@ -82,17 +73,10 @@ export class MaddData {
   private files = new Map<string, Promise<MaddBundle>>();
   private bases = new WeakMap<Pack, Promise<string>>();
   private readonly get: FetchJson;
-  private readonly seed: MaddData | null;
-  /** `seed`: a copy to read first (`useMaddSeed`; null for the copy itself). */
-  constructor(get: FetchJson = fetchJson, seed: FetchJson | null = fetchSeed) { this.get = get; this.seed = seed && new MaddData(seed, null); }
-  private get own(): MaddData | null { return seeded ? this.seed : null; }
+  constructor(get: FetchJson = fetchJson) { this.get = get; }
 
-  /** The index: the app's own where it has one, else the site's. */
   async index(): Promise<MaddIndex> {
-    if (this.own) try { return await this.own.index(); } catch { /* the site's */ }
-    return this.siteIndex();
-  }
-  private siteIndex(): Promise<MaddIndex> {
+    if (local) return (await local(base)).index as MaddIndex;
     if (!this.idx) {
       const p = this.get(maddIndexPath()).then((x) => {
         const i = x as MaddIndex;
@@ -107,14 +91,17 @@ export class MaddData {
 
   /** The side data of `pack`'s page (`pack.view` is the default view it was made against). Never throws. */
   async side(pack: Pack): Promise<MaddLookup> {
-    const own = await this.own?.side(pack);
-    if (own?.kind === "ok") return own;
     try {
-      const idx = await this.siteIndex();
+      const idx = await this.index();
       const mine = Object.entries(idx.bundles).filter(([k]) => k.startsWith(`${pack.rawi}/`));
       if (!mine.length) return { kind: "unbuilt", why: "rawi" };
       const at = mine.find(([, e]) => pack.page >= e.pages[0] && pack.page <= e.pages[1]);
       if (!at) return { kind: "unbuilt", why: "page" };
+      if (!this.bases.has(pack)) this.bases.set(pack, baseHash(pack));
+      if (local) {
+        const got = await (await local(base)).page<MaddBundle>(pack.rawi, pack.page, await this.bases.get(pack)!);
+        return got.kind === "ok" ? { kind: "ok", side: sideOf(got.bundle, got.page) } : got.kind === "stale" ? got : { kind: "unbuilt", why: "page" };
+      }
       const file = at[1].file;
       if (!this.files.has(file)) {
         const p = this.get(`madd/v${MADD_SCHEMA}/${file}`) as Promise<MaddBundle>;
@@ -125,7 +112,6 @@ export class MaddData {
       if (b.schema !== MADD_SCHEMA || b.rawi !== pack.rawi) return { kind: "failed", error: `${file}: not the madd data of ${pack.rawi} (schema ${b.schema}, rāwī ${b.rawi})` };
       const pg = b.pages[String(pack.page)];
       if (!pg) return { kind: "unbuilt", why: "page" };
-      if (!this.bases.has(pack)) this.bases.set(pack, baseHash(pack));
       if (await this.bases.get(pack) !== pg.base) return { kind: "stale" };
       return { kind: "ok", side: sideOf(b, pg) };
     } catch (e) {

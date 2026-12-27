@@ -19,7 +19,7 @@ import { SLICE_STYLE } from "./style.ts";
 import { catalogueLabeller, farshKeySaid, farshSaid, FEATURE_CAT, FEATURE_LABELS, featureName, maddLength } from "./labels.ts";
 import { publicLabel } from "./publish.ts";
 import { changedSlots, defaultView, farshFeature, farshText, indices, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
-import { packSource } from "./source.ts";
+import { packSource, readVerses } from "./source.ts";
 import { during, fetchBytes, fetchJson, LoadError, startupMessage } from "./load.ts";
 import { versionLine } from "./version.ts";
 import { ayahPage, foldArabic, foldLatin, matchSurahs, splitQuery, type AyahIndex } from "./nav.ts";
@@ -1369,7 +1369,7 @@ let shawahid: Shawahid | null = null;
 let shawahidLoad: Promise<void> | null = null, shawahidFailed = false;
 function needShawahid() {
   if (shawahid || shawahidLoad || !shawahidFile) return;
-  shawahidLoad = fetchJson<Shawahid>("/" + shawahidFile, { what: "the verses of the rulings" }).then((d) => {
+  shawahidLoad = (readVerses(shawahidFile) as Promise<Shawahid>).then((d) => {
     if (d.schema !== SHAWAHID_SCHEMA) throw new Error(`schema ${d.schema}`);
     shawahid = d;
   }).catch(() => { shawahidFailed = true; }).then(() => {
@@ -3909,7 +3909,7 @@ async function stopHere(r: Reading, slot: string) {
       const got = await stopData.lookup(r.pack, slot);
       if (got.kind !== "ok") note = { ...at, kind: got.kind };
       else {
-        const block = got.row ? stopBlockers(r.pack, r.pageChoice, got.bundle, got.row) : [];
+        const block = got.row ? stopBlockers(r.pack, r.pageChoice, got.bundle, got.row, 0, slot) : [];
         if (block.length) note = { ...at, kind: "blocked", keys: block, of: { bundle: got.bundle, row: got.row! } };
         else if (still()) {
           stop = { ...at, ...stopOf(r.rawi, slot, got.row), bundle: got.bundle };

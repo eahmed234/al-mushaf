@@ -162,7 +162,7 @@ const PLACES: [WordPlace, string | undefined][] = [
   [{ surah: 2, ayah: 14, word: 9, hafs: "2:14" }, "al-Kūfī"], [{ surah: 2, ayah: 13, word: 9, hafs: "2:14" }, "al-Madanī al-akhīr"],
   [{ surah: 2, ayah: 13, word: null, hafs: "2:14" }, undefined], [{ surah: 2, ayah: null, word: null, hafs: "2:14" }, "x"],
 ];
-const OUTCOMES = [{ error: new Error("disk full") }, ...(["current", "offline", "retired", "failed"] as const).map((status) => ({ status, message: "HTTP 500" })),
+const OUTCOMES = [{ error: new Error("disk full") }, ...(["current", "beside", "offline", "retired", "failed"] as const).map((status) => ({ status, message: "HTTP 500" })),
   { status: "ok", message: "updated: 3 files downloaded (20 rāwī, 90 files in all)" }, { status: "ok", message: "updated: 3 files downloaded (2 rāwī, 9 files in all); not on the site: susi" }] as (SyncOutcome | { error: unknown })[];
 const INDEXES = [{ schema: 5 }, { schema: 5, build: { commit: "abc", dirty: true, date: "2026-12-25" } }, { schema: 5, build: { commit: "abc", dirty: false, date: "2026-12-25" } }] as Parameters<typeof versionLine>[0][];
 

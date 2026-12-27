@@ -12,8 +12,13 @@ export const EMULATOR = join(ANDROID_HOME, "emulator", "emulator");
 /** Evidence files never carry the user's home path. */
 export const san = (s) => String(s).replaceAll(homedir(), "/home/<user>").replace(/\/home\/(?!<user>)[^/\s"]+/g, "/home/<user>").replaceAll(userInfo().username, "<user>");
 
+/** Until Android's own system answers again after a restart, 100 s at most (`ensureEmulator` says when it restarts). */
+const SYSTEM_BACK = "for i in $(seq 100); do pm path android >/dev/null 2>&1 && service check connectivity | grep -q ': found' && [ -n \"$(pidof com.android.systemui)\" ] && break; sleep 1; done; sleep 5";
+
 export function adb(args, { binary = false, input, check = true } = {}) {
-  const r = spawnSync(ADB, args, { input, maxBuffer: 1 << 30, encoding: binary ? "buffer" : "utf8" });
+  const go = () => spawnSync(ADB, args, { input, maxBuffer: 1 << 30, encoding: binary ? "buffer" : "utf8" });
+  let r = go();
+  if (check && r.status !== 0 && /Can't find service/.test(String(r.stderr) + r.stdout)) { spawnSync(ADB, ["shell", SYSTEM_BACK]); r = go(); }
   if (check && r.status !== 0) throw new Error(`adb ${args.join(" ")} failed (${r.status}): ${san(r.stderr || r.stdout)}`);
   return binary ? r.stdout : (r.stdout ?? "").replace(/\r/g, "");
 }
@@ -42,7 +47,8 @@ export function run(cmd, args, { cwd, env, onLine } = {}) {
  *  ("!hasReadColorBufferDma") a few seconds after boot and restarts the whole framework every ~25 s, so no app can be
  *  launched; with GLDirectMem off it does not. The same abort can still come once in a while when the app is stopped
  *  and Android saves its picture for the recent apps (TaskSnapshotPersister, in the log of 2026-12-24): then "Can't
- *  find service: …" ends the checks after it. That is no fault of the app; run those checks again (`--only`). (adb
+ *  find service: …" is answered, and `adb` waits for the system and asks once more; a check it was in the middle of still
+ *  fails. That is no fault of the app; run it again (`--only`). (adb
  *  screencap still aborts surfaceflinger: the screenshots here come from the web view through devtools instead.) */
 export async function ensureEmulator(avd = "almushaf", log = console.log) {
   let started = false;

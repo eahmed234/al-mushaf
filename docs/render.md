@@ -464,6 +464,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the Page tab's way back to the landing page) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with the cause and a Retry (`startupErrorHtml`), never a blank page. `index.html` has a `<noscript>` line |
 | `app.ts` | the app's entry: opens the pack store of the page layout asked for over its bundled seed (`usePackSource`), starts the background sync of every layout and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
 | `store.ts` | the pack store: `PackStore` (the sync of [packs.md](packs.md) for one schema over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests) |
+| `side_store.ts` | the app's stops and signs: `SideStore` (its own copy and the bundles fetched since, the one given that was made for the page shown), `updateLayout` and `bringInHand` (what is fetched beside the packs' sync), `VersesStore` ([The app entry](#the-app-entry)) |
 | `source.ts` | `PackSource`: where the reader gets the index and the pack files (`webSource`: the site's own `pack/v5/`; the app names its own with `usePackSource`, by the layout's folder) |
 | `load.ts` | `fetchJson` / `fetchBytes`: a limit on the response beginning and a limit on silence in the body (a slow body that keeps moving is never cut off; a response with no body stream has a total limit of six times that), a retry for a stall or a lost connection, and a `LoadError` that says missing (404), web page where data was asked for (a 200 with the app's HTML), HTTP status, timeout, network or bad file; `during` names a start-up step; `startupMessage` is the cause as a sentence |
 | `edition.ts` | the settings of the edition: page layout, script, pause signs, sajdahs, stops and their sign, by pages or scrolling, free text ([§7](#the-readers-shell)): their stored values, the layouts a site.json offers, the layout a link names, and finding a word on another layout's pages |
@@ -486,10 +487,10 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `theme.ts` | the page colour: the setting, the theme it gives, `theme-color`, the colours of the boxes drawn over the page |
 | `labels.ts` | `catalogueLabeller`: legend text and bar names (tooltips) from the published catalogue's labels, never an id; `FEATURE_LABELS` |
 | `marks_check.ts` | `markOverlaps`: labels, bars, legend entries and glyph ink against each other |
-| `madd_data.ts` | the madd data of a page: `MaddData.side(pack)` (index and bundle fetched once, a failed fetch tried again) gives the `MaddSide` for `maddView`, or `unbuilt` (no data for the rāwī or the page), `failed` or `stale` (made against another build of the page); `useMaddOrigin` names the site the data comes from |
+| `madd_data.ts` | the madd data of a page: `MaddData.side(pack)` (index and bundle fetched once, a failed fetch tried again) gives the `MaddSide` for `maddView`, or `unbuilt` (no data for the rāwī or the page), `failed` or `stale` (made against another build of the page); `useMaddStore`: in the app, read from its `SideStore` |
 | `madd.ts`, `madd_shapes.ts`, `madd_check.ts`, `outline.ts` | the madd signs and squares: `maddView` rewrites a resolved view's graded madd places by their length; `madd_shapes.ts` draws the ṭūl sign; `clearance` measures a sign against all other ink by outline ([Madd signs](#madd-signs-and-the-squares)) |
 | `madd_reader.ts` | the reader's path for the madd signs, shared with the tests: `readMadd` (the page's madd data, fetched with the page, put in its view), `maddShown` (`on`, `off`, `none`, `failed`, `stale`: the view drawn and the options added to `layoutPage`'s), `maddBarSlots` and `squareSlots` (the words that had a madd bar and those with a square, words that have a mark), `maddNotice`, the key's lines (`KEY_SIGNS`, `KEY_SQUARES`, `lengthNames`: the catalogue's own length names) |
-| `stops.ts` | the stop on a word: `StopData` (the stop index and bundles fetched once, a failed fetch tried again; `lookup` says ok, `unbuilt` or `stale`; `covers`: whether the index has the rāwī's page), `baseHash` (the hash of the pack page view the stop data was made against), `stopForms` (default first), `stopValues` and `chosenValue` (the word's own option at a stop), `stopItems`, `stopBlockers` (an option of the reader's that changes a redrawn word), `stoppedView` |
+| `stops.ts` | the stop on a word: `StopData` (the stop index and bundles fetched once, a failed fetch tried again; `lookup` says ok, `unbuilt` or `stale`; `covers`: whether the index has the rāwī's page; `useStopStore`: in the app, read from its `SideStore`), `baseHash` (the hash of the pack page view the stop data was made against), `stopForms` (default first), `stopValues` and `chosenValue` (the word's own option at a stop), `stopItems`, `stopBlockers` (an option of the reader's that changes a redrawn word), `stoppedView` |
 | `stopgroups.ts` | the ways to stop on a word in their groups for the card: `stopGroups` (by ruling, `RULE` and `RULING`), `eachAlone` |
 | `shawahid.ts` | the verse of a ruling: `shahidOf` (an uṣūl rule), `farshShahid` (a farsh word), `formRules` (the rules behind a stop's forms), `shahidLine`; the same lookup as `render/shawahid_data.py`, both held to `tests/fixtures/shawahid_cases.json` |
 | `ruwat.ts` | the reader tab's twenty ruwāt from `mushaf_core/ruwat.py` and `data/readers.yaml` (read as text), the Latin names, `ruwatProblems`; run by `assets.mjs` |
@@ -967,9 +968,27 @@ cd web && npm run build:app    # → web/dist-app/: index.html, assets/ (rendere
 with no public folder, and copies in the files above from `web/public/`. `dist-app/index.html` is the app's one page: the landing page and `/read/` are the site's alone. It fails (`appSiteProblems`) if a layout's
 `site.json` is missing, does not list them all, or lists a page view without a pack (`page/` is not shipped).
 
-**The signs' data.** Each layout's `madd/v1/` is in the build too (about 60 MB in all), so the madd signs and the squares are there
-offline from the first start. `MaddData` reads that copy first (`useMaddSeed`) and the site's where the copy is not of the
-page read (a pack page a sync has changed) or is missing.
+**The stops and the signs.** Each layout's `stop/v1/` and `madd/v1/` are in the build too, so both are there offline from
+the first start. `StopData` and `MaddData` read them through a `SideStore` (`side_store.ts`; `useStopStore`, `useMaddStore`),
+one for each of the two and each layout: the app's own copy, and over it the bundles fetched since. They are not synced whole:
+one rule changed in the engine changes nearly every stop bundle (2026-12-27: 5,020 files, 357 MB on the device, about 47 MB on
+the wire). So a bundle is fetched alone, where the site's index names another file for it than the app has:
+
+- with the packs' sync, those of the pages it changes, of every rāwī: they come before the switch to the new packs, so a
+  corrected page is whole when it is first shown (`updateLayout`, `bring`; a lost connection leaves the packs as they were);
+- after it, all those of the rāwī the app was opened on (`bringInHand`: at most 76 stop bundles, about 1 MB on the wire);
+- any other when a page of it is opened.
+
+A page never waits for this. `SideStore.page` gives it at once the newest bundle on the device made for the page as it is
+shown (`base`), and the network is waited for, 8 s at most, only where there is none. A page keeps the bundle it was given
+until the app is closed (a stop is never drawn from two), so a correction is on the pages opened after it came, and on all of
+them after reopening. A file is held to the hash in its name when it is fetched and each time it is read. Files the site no
+longer names go at a launch that finds the packs current; what was fetched over an older app's copy goes when the app is
+updated. As with the packs, the site is what counts: an app built from data not yet published goes back to the site's while online.
+
+**The verses** of the rulings (`shawahid/`) are one file, named in `site.json`; the site's, where it is another, is fetched
+after the sync (about 90 KB) and read from the next launch on (`VersesStore`). The text to search, the āyah indexes and
+`site.json` itself are the build's until the app is.
 
 **Reading.** The seed is the build's own `pack/v5/`, read same-origin. `PackStore` (`store.ts`) is the app's pack
 source. Its current index starts as the seed's; a file is read from the store if the store holds it, else from the seed.
@@ -990,14 +1009,14 @@ the others, so that a corrected reading reaches them all:
 
 One plain status line for all (`#pack-status`, the foot of the view settings; of their outcomes the one that asks most of
 the reader, `weightiest`; a sync that throws counts as a failure and does not stop the other layouts', `updateEach`)
-says: up to date, updated (reopen the app), offline using the built-in copy, this version of the app is too old (the
+says: up to date, stops and signs updated, updated (reopen the app), offline using what the app has, this version of the app is too old (the
 index answers 404: schema retired), or the failure. What asks something of the reader (`syncAsks`: updated, too old, a
 failure) is also a note over the page (`#pack-note`, `packnote.ts`), with a ✕ that puts it away until the next launch.
-Up to date and offline are never over the page.
+Up to date, offline and the stops' line are never over the page.
 
 **Storage:** `IndexedDbStorage` in a browser; in the shell, the Filesystem plugin found at
 `window.Capacitor.Plugins.Filesystem` (`CapacitorStorage`, directory `LIBRARY_NO_CLOUD`, `packs/v5/…` and
-`packs/indopak13/v5/…`, base64). It has run on the Android emulator, the iOS simulator and one Android phone
+`packs/indopak13/v5/…`, base64; `stop/v1/…`, `madd/v1/…` and `shawahid/v1/` beside them). It has run on the Android emulator, the iOS simulator and one Android phone
 ([mobile/README.md](../mobile/README.md)). The site the updates come from is `https://al-mushaf.pages.dev`, or
 `VITE_SITE_ORIGIN` at build time, or `?site=` for a pack host on localhost only.
 

@@ -685,7 +685,7 @@ test("an index request that never begins is offline within the headers limit", a
 });
 
 test("the status line: a finished update, and an update that throws instead of resolving", async () => {
-  assert.ok(syncLine({ status: "offline", message: "x" }).startsWith("Offline or too slow: using the readings built into the app."), "the words the mobile checks look for");
+  assert.ok(syncLine({ status: "offline", message: "x" }).startsWith("Offline or too slow: using the readings already in the app."), "the words the mobile checks look for");
   const site = new Site(CONTENT);
   site.idx = await site.index();
   const st = new MemoryStorage();
