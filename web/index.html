@@ -742,7 +742,8 @@
       body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); z-index: 7;
         background: var(--page); pointer-events: none; }
       :is(main, .leaf).two { gap: 6px; }
-      .reader > #notices, #pack-note { position: fixed; left: 8px; right: 8px; top: calc(max(4px, env(safe-area-inset-top))); z-index: 9; margin: 0; padding: 0; }
+      .reader > #notices, #pack-note { position: fixed; left: 8px; right: 8px; top: calc(max(4px, env(safe-area-inset-top))); z-index: 9; margin: 0; }
+      .reader > #notices { padding: 0; }
       /* at rest only what must be said; the rest with the margin open */
       body:not([data-margin]) #pack-note, body:not([data-margin]) #notices > :not(.always), body:not([data-margin]) #notices:not(:has(.always)) { display: none; }
       /* the page's notes with the margin open: in its pane (demo.ts `placeNotices`), never over what is left of the page */

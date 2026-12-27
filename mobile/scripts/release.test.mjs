@@ -2,7 +2,7 @@
 // refuses. `npm test` in mobile/.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { appId, checkAppId, checkReleaseConfig, config, missingPackages, version, versionCode, withVersion } from "./lib/project.mjs";
+import { appId, appProblems, checkAppId, checkReleaseConfig, config, missingPackages, version, versionCode, withIosVersion, withVersion } from "./lib/project.mjs";
 import { KEY_VARIABLES, aabSignArgs, apkSignArgs, keyFromEnv, redact } from "./lib/signing.mjs";
 
 const ID = "io.github.eahmed234.wujuh";
@@ -34,6 +34,13 @@ test("the version goes into build.gradle once however often; another shape is re
     assert.throws(() => withVersion(other, "1.2.3"), /not the one expected/);
 });
 
+test("the version goes into the Xcode project's two configurations; another shape is refused", () => {
+  const one = "CURRENT_PROJECT_VERSION = 1;\n\t\t\t\tMARKETING_VERSION = 1.0;\n", out = withIosVersion(one + one, "1.2.3");
+  assert.equal(out, (one + one).replaceAll("VERSION = 1;", "VERSION = 10203;").replaceAll("VERSION = 1.0;", "VERSION = 1.2.3;"));
+  assert.equal(withIosVersion(out, "1.2.3"), out);
+  for (const other of [one, one + one + one, (one + one).replace("MARKETING_VERSION", "OTHER")]) assert.throws(() => withIosVersion(other, "1.2.3"), /not the one expected/);
+});
+
 test("a project generated for another id is refused, with what to do", () => {
   assert.equal(appId(), ID);
   checkAppId("android", GRADLE(ID), ID);
@@ -47,7 +54,24 @@ test("a project generated for another id is refused, with what to do", () => {
 test("a release's config does not force the web view's debugging on", () => {
   checkReleaseConfig(config(), ID);
   assert.throws(() => checkReleaseConfig({ ...config(), android: { webContentsDebuggingEnabled: true } }, ID), /webContentsDebuggingEnabled is on/);
+  assert.throws(() => checkReleaseConfig({ ...config(), ios: { webContentsDebuggingEnabled: true } }, ID), /ios\.webContentsDebuggingEnabled is on/);
   assert.throws(() => checkReleaseConfig({ appId: "dev.almushaf.app" }, ID), /is of dev\.almushaf\.app/);
+});
+
+test("an iPhone app that is not one to give out is refused, and why is said", () => {
+  const want = { id: ID, version: "1.2.3", code: 10203, name: "Wujūh" };
+  const good = { info: { CFBundleIdentifier: ID, CFBundleDisplayName: "Wujūh", CFBundleShortVersionString: "1.2.3", CFBundleVersion: "10203" }, archs: "arm64", config: { appId: ID },
+    files: ["index.html", "assets/app.js", "data/v6/index.json"], text: '<script src="/assets/app.js"></script> "https://al-mushaf.pages.dev"' };
+  assert.deepEqual(appProblems(good, want), []);
+  const said = (change) => appProblems({ ...good, ...change }, want).join("; ");
+  assert.match(said({ info: { ...good.info, CFBundleIdentifier: "a.b" } }), /^the id is a\.b/);
+  assert.match(said({ info: { ...good.info, CFBundleShortVersionString: "1.0", CFBundleVersion: "1" } }), /the version is 1\.0.*the build number is 1,/);
+  assert.match(said({ archs: "x86_64 arm64" }), /the processor/);
+  assert.match(said({ config: { appId: ID, ios: { webContentsDebuggingEnabled: true } } }), /ios\.webContentsDebuggingEnabled is on/);
+  assert.match(said({ files: [...good.files, "ios-probe.js"] }), /probe is in it/);
+  assert.match(said({ text: '<script src="/ios-probe.js"></script>' }), /probe is in it/);
+  assert.match(said({ text: '"http://localhost:8802"' }), /its site is a local one/);
+  assert.match(said({ files: ["index.html"] }), /readings are not in it/);
 });
 
 test("a plugin that is not installed, or at another version, is found", () => {

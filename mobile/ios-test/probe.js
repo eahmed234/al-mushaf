@@ -22,6 +22,11 @@
   const consoleError = console.error.bind(console);
   console.error = (...a) => { pageErrors.push({ kind: "console.error", text: a.map(text).join(" ").slice(0, 600) }); consoleError(...a); };
 
+  // Every file the page asks for, by its path: WebKit lists none of an app's own (capacitor:) under performance's
+  // "resource", so the page's fetch is counted here, before any script of the app has run.
+  const asked = [], plainFetch = window.fetch.bind(window);
+  window.fetch = (what, ...a) => { asked.push(new URL(what?.url ?? what, location.href)); return plainFetch(what, ...a); };
+
   async function waitFor(f, ms, what) {
     const t0 = Date.now();
     for (;;) { const v = await f(); if (v) return v; if (Date.now() - t0 > ms) throw new Error(`timed out (${ms} ms) waiting for ${what}`); await sleep(50); }
@@ -68,7 +73,7 @@
     return { ok, ms: performance.now() - t, rawi: document.querySelector("#rawi")?.value ?? "", paths: DRAWN(), header: document.querySelector("#pages .page h2")?.textContent ?? "", layoutMs: d.layout, paintMs: d.paint, error: document.getElementById("error")?.textContent ?? "" };
   }
   // the files of the readings the page asked of the app's own copy, by their paths
-  const resources = () => performance.getEntriesByType("resource").map((e) => e.name.replace(location.origin, "")).filter((n) => n.startsWith(`/${DATA}`) && !n.endsWith("/index.json"));
+  const resources = () => asked.filter((u) => u.protocol === location.protocol && u.host === location.host).map((u) => u.pathname).filter((n) => n.startsWith(`/${DATA}`) && !n.endsWith("/index.json"));
   /** The ṭūl signs drawn on the page: its paths that are the outline the key shows for that sign. Null: no key to read it from. */
   const tulSigns = () => {
     const d = document.querySelectorAll("#key-madd li")[2]?.querySelector("path")?.getAttribute("d");

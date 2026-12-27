@@ -172,7 +172,8 @@ async function checkAB() {
   check("a_bars_safe_area", b.insets.top > 20 && b.insets.bottom > 0 && ["rawi-open", "options-open", "goto-open", "mclose", "pack-note"].every((x) => b.controlsSeen.includes(x)) && b.noteShownUnasked === false && b.problems.length === 0 && b.brokenInputProblems.length >= 2,
     { ...b, status: b.problems.join("; ") || `clear of the clock (${b.insets.top} px) and the home indicator (${b.insets.bottom} px)`, screenshot: shots.find((s) => s.includes("a_bars")) });
   const turns = r.pages.map((p) => p.turnMs);
-  check("b", r.pages.length === PAGES.length && r.pages.every((p, i) => p.ok && p.selectedRawi === PAGES[i][0] && p.glyphPaths > 20 && !p.error), {
+  // (fileReadsAtStart: none counted means the probe is blind, and d2 could not tell which files were read)
+  check("b", r.fileReadsAtStart > 0 && r.pages.length === PAGES.length && r.pages.every((p, i) => p.ok && p.selectedRawi === PAGES[i][0] && p.glyphPaths > 20 && !p.error), {
     pages: r.pages.map((p) => ({ ...p, screenshot: `report/ios/b_${p.rawi}_p${p.page}.png` })), note: "iOS simulator numbers (Mac CPU, not a phone's)",
     timeToFirstPageFromLaunchCommandMs: r.firstDrawn.epochMs - launchedAt, timeToFirstPageNote: "Mac clock; from just before `simctl launch` to the probe's first poll (every 50 ms) that saw the page drawn: an upper bound, simctl's own start-up included",
     firstPageInPageClockMs: r.firstDrawn.perfMs, paintsInPageClockMs: r.firstDrawn.paint,

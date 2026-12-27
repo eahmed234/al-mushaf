@@ -4,8 +4,9 @@ run-name: iOS simulator, ${{ github.event.workflow_run.head_sha || github.ref_na
 # The Capacitor shell in mobile/ built for the iOS simulator and run there on a GitHub-hosted Mac, unattended: the same
 # checks as the Android emulator run (mobile/README.md). It is apart from the site: it starts after CI passed on main, the
 # app is made of the site that CI run built (its artifact `site`), and the app's site in the test is the Mac itself, so
-# neither the live site nor a deploy can change a result. CI and the deploy do not wait for it. Unsigned simulator build;
-# no secrets. Where GitHub has no Mac free, .github/workflows/ios-retry.yml starts it again.
+# neither the live site nor a deploy can change a result. CI and the deploy do not wait for it. Then the app for a real
+# iPhone (scripts/ipa.mjs), unsigned: the run's artifact `wujuh-iphone-unsigned`. No secrets.
+# Where GitHub has no Mac free, .github/workflows/ios-retry.yml starts it again.
 on:
   workflow_run:
     workflows: [CI]
@@ -112,6 +113,11 @@ jobs:
       - name: Build the test app and run checks a-f in the simulator
         working-directory: mobile
         run: node scripts/ios.mjs
+      # (built even where a check failed, so that one wait for a Mac tells both; given out only where all passed)
+      - name: Build the app for an iPhone, unsigned
+        if: ${{ !cancelled() }}
+        working-directory: mobile
+        run: node scripts/ipa.mjs
       - name: Job summary
         if: always()
         working-directory: mobile
@@ -122,3 +128,8 @@ jobs:
           name: ios-report
           path: mobile/report/ios
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wujuh-iphone-unsigned
+          path: mobile/build/release/*.ipa
+          if-no-files-found: error

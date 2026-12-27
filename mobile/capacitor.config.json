@@ -4,8 +4,7 @@
   "webDir": "../web/dist-app",
   "backgroundColor": "#FFFFFF",
   "ios": {
-    "contentInset": "never",
-    "webContentsDebuggingEnabled": true
+    "contentInset": "never"
   },
   "plugins": {
     "SystemBars": {

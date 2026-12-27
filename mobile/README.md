@@ -85,6 +85,29 @@ most. That is not a failure of the app; a check that failed is not run again. Th
 
 `scripts/ios.mjs` needs a Mac with Xcode. Flags: `--no-web`, `--no-build`, `--only ab,c,d,e,f`, `--port`, `--keep-sim`.
 
+WebKit lists none of an app's own files under `performance`'s resources, so the probe counts what the page fetches itself; a
+run in which it counts nothing fails (check b).
+
+### On an iPhone
+
+The same run then builds the app for a real iPhone (`node scripts/ipa.mjs`, a Release build for the live site, web debugging
+off) and, where every check passed, keeps it as the artifact `wujuh-iphone-unsigned`: `wujuh-<version>-unsigned.ipa`. The
+script reads the built app back and refuses one of another id or version, with the test's probe or the test's site in it, or
+with no readings. The version is `package.json`'s, as on Android.
+
+```
+gh run download RUN -n wujuh-iphone-unsigned
+```
+
+An iPhone opens only what an Apple account has signed, so the file is signed by whoever installs it:
+
+- **A free Apple account**: a tool such as Sideloadly or AltStore, on Windows or a Mac with the phone connected, signs the
+  file and installs it. The phone asks to trust the account (Settings, General, VPN & Device Management) and to turn on
+  Developer Mode. The signing lasts 7 days
+  ([Apple's comparison](https://developer.apple.com/support/compare-memberships)), then the same is done again; for trying it only.
+- **The Apple Developer Program** (paid, the maintainer's to join): TestFlight, whose builds last 90 days and reach testers
+  by a link, and the App Store. The signing step for it is not written.
+
 ## The checks
 
 Both run these:
@@ -137,8 +160,9 @@ emulator or simulator has not been checked by eye.
 
 Run: the Android emulator (AVD `almushaf`, Android 17, API 37, google_apis x86_64), 2026-12-27: every check passed
 on the build released as `app-2026-12-27.2`, over several runs (three were cut short by the crash of the emulator's system
-said above); installed over the release before it, that build kept the reader's place and choices. The iOS checks as they
-are now have not been run on a Mac: the probe's phases ab, d1, d2, d4, d6 and f were driven in the Android web view. On one Android
+said above); installed over the release before it, that build kept the reader's place and choices. The iOS simulator
+(iPhone 18 Pro, iOS 27.2), 2026-12-27: every check passed but d2, whose list of the files read was always empty there; the
+probe counts them itself since. On one Android
 phone (Android 14, arm64, a small black-and-white screen; over Wi-Fi, `adb pair`) the debug build of 2026-12-24 was installed by hand, opened and read, every sheet looked at (upright; on its side
 the page and its bars only), and the Back check run (it clears nothing). An update over it (`adb install -r`, same day)
 kept the reader's place and settings, and All stops drew and left out its stops there. The 13-line pages were opened
@@ -147,7 +171,7 @@ there too, in both scripts, with the stops, the rukūʿ marks, Compare, the word
 Arabic interface were opened there, and the stops' data came from the app itself. That of
 2026-12-26 too: free text (pinch, long scroll, by pages) and the three layouts scrolled, with touches sent through devtools. a to f
 were not run on it: they turn airplane mode on, uninstall the app and clear its data, which is why `android.mjs` takes
-an emulator only. Not run: an iOS device, a release build, signing, store packaging.
+an emulator only. Not run: an iOS device, an Android release build, signing, store packaging.
 
 Rough Android emulator numbers (2026-12-27): debug APK 15 MB (web build 54 MB unpacked), first page about 3 s from
 process start; a jump to another page, its files read from the app, 0.06 to 0.2 s. A page turn in the iOS simulator took

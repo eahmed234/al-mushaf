@@ -34,6 +34,15 @@ export function withVersion(gradle, v) {
   return set(set(gradle, /\bversionCode \d+/g, `versionCode ${versionCode(v)}`), /\bversionName "[^"]*"/g, `versionName "${v}"`);
 }
 
+/** ios/App/App.xcodeproj/project.pbxproj with that version in it, in both its configurations (`cap add` writes 1.0 and 1). */
+export function withIosVersion(pbxproj, v) {
+  const set = (src, line, value) => {
+    if (src.match(line)?.length !== 2) throw new Error("ios/App/App.xcodeproj is not the one expected (the version is not in)");
+    return src.replace(line, () => value);
+  };
+  return set(set(pbxproj, /\bMARKETING_VERSION = [^;]*;/g, `MARKETING_VERSION = ${v};`), /\bCURRENT_PROJECT_VERSION = [^;]*;/g, `CURRENT_PROJECT_VERSION = ${versionCode(v)};`);
+}
+
 // where a generated project names its id
 const NAMES = {
   android: { file: "app/build.gradle", lines: [/\bapplicationId\s*=?\s*"([^"]+)"/g, /\bnamespace\s*=?\s*"([^"]+)"/g] },
@@ -57,10 +66,29 @@ export function checkGenerated(platform) {
 }
 
 /** The config inside a build that is given out: the right id, and the web view's devtools socket not forced on. Left
- *  unset, Capacitor turns it on in debuggable builds only (CapConfig.java), which is what the emulator checks read. */
+ *  unset, Capacitor turns it on in debuggable builds only (CapConfig.java, CAPInstanceDescriptor.swift), which is what the
+ *  emulator checks read. */
 export function checkReleaseConfig(config, id) {
   if (config.appId !== id) throw new Error(`release: the generated config is of ${config.appId}, not ${id}`);
-  if (config.android?.webContentsDebuggingEnabled === true) throw new Error("release: android.webContentsDebuggingEnabled is on; leave it unset in capacitor.config.json");
+  for (const p of ["android", "ios"])
+    if (config[p]?.webContentsDebuggingEnabled === true) throw new Error(`release: ${p}.webContentsDebuggingEnabled is on; leave it unset in capacitor.config.json`);
+}
+
+/** What is wrong with a built iPhone app that is to be given out, read off the .app itself: another id, name or version, not for the
+ *  phone's processor, the test's probe or the test's site in it, or no readings. */
+export function appProblems({ info, archs, config, files, text }, { id, version, code, name }) {
+  const out = [];
+  const same = (what, is, want) => { if (is !== want) out.push(`${what} is ${is}, not ${want}`); };
+  same("the id", info.CFBundleIdentifier, id);
+  same("the name", info.CFBundleDisplayName, name);
+  same("the version", info.CFBundleShortVersionString, version);
+  same("the build number", info.CFBundleVersion, String(code));
+  same("the processor", archs, "arm64");
+  try { checkReleaseConfig(config, id); } catch (e) { out.push(e.message); }
+  if (files.some((f) => /^ios-(probe\.js|test\.json)$/.test(f)) || text.includes("ios-probe.js")) out.push("the simulator test's probe is in it");
+  if (/http:\/\/localhost:\d/.test(text)) out.push("its site is a local one: a web build of the simulator test");
+  if (!files.includes("index.html") || !files.some((f) => /^data\/v\d+\/index\.json$/.test(f))) out.push("the page or its readings are not in it");
+  return out;
 }
 
 /** The packages of package.json that are not installed at its version: a plugin added since the last `npm ci` would be left out

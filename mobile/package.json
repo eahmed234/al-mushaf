@@ -10,6 +10,7 @@
   "scripts": {
     "android": "node scripts/android.mjs",
     "release": "node scripts/release.mjs",
+    "ipa": "node scripts/ipa.mjs",
     "test": "node --test \"scripts/**/*.test.mjs\""
   },
   "dependencies": {
