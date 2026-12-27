@@ -19,10 +19,14 @@ import { catalogueLabeller, farshKeySaid, farshSaid, FEATURE_CAT, FEATURE_LABELS
 import { publicLabel } from "./publish.ts";
 import { changedSlots, defaultView, farshFeature, farshText, indices, pageChoice, resolve, Refused, type Choice, type Pack, type Refusal } from "./pack.ts";
 import { openSource } from "./source.ts";
-import { Readings } from "./readings.ts";
-import { during, fetchBytes, fetchJson, LoadError, startupMessage } from "./load.ts";
+import { dataPath, Readings } from "./readings.ts";
+import { offlineFiles } from "./offline.ts";
+import { makeDevice } from "./device.ts";
+import { creditsHtml } from "./credits.ts";
+import { sendText } from "./send.ts";
+import { during, fetchBytes, fetchJson, LoadError } from "./load.ts";
 import { versionLine } from "./version.ts";
-import { ayahPage, foldArabic, foldLatin, matchSurahs, splitQuery, type AyahIndex } from "./nav.ts";
+import { ayahPage, foldArabic, foldLatin, hafsOf, matchSurahs, ownOf, splitQuery, type AyahIndex, type HafsAyat } from "./nav.ts";
 import { ayahAt, ayatOf, runsOf, wordsOfAyah, type PageAyah } from "./ayat.ts";
 import { BOOKMARK_STORE, listed, readBookmarks, sameMark, toggled, type Bookmark } from "./bookmarks.ts";
 import { NAME_MAX, readSets, sameChosen, SET_STORE, suggestedName, withoutSet, withSet, type Chosen } from "./sets.ts";
@@ -226,11 +230,14 @@ const defaults = new WeakMap<Pack, PageView>();
 const defaultOf = (p: Pack) => { if (!defaults.has(p)) defaults.set(p, defaultView(p)); return defaults.get(p)!; };
 /** The āyah indexes, one per numbering (site.json `ayat`), loaded when first needed. */
 const ayahIx = new Map<string, Promise<AyahIndex>>();
+/** Of the indexes that have arrived: Ḥafṣ's numbers for the sūrahs that numbering divides otherwise (src/nav.ts). */
+const hafsNow = new Map<string, HafsAyat>();
 function ayahIndexOf(rawi: string): Promise<AyahIndex> | null {
   const a = site.ayat?.[rawi];
   if (!a) return null;
   if (!ayahIx.has(a.file)) {
-    const p = fetchJson<{ surahs: AyahIndex }>(atBase(a.file), { what: `the āyah index ${a.file}` }).then((j: { surahs: AyahIndex }) => j.surahs);
+    const p = fetchJson<{ surahs: AyahIndex; hafs?: HafsAyat }>(atBase(a.file), { what: `the āyah index ${a.file}` })
+      .then((j) => { hafsNow.set(a.file, j.hafs ?? {}); return j.surahs; });
     p.catch(() => ayahIx.delete(a.file));
     ayahIx.set(a.file, p);
   }
@@ -591,6 +598,7 @@ function setMargin(to: mg.Margin) {
     if (was === "choices") closeWhy();
     if (now === "reader") fillPicker("read");
     if (now === "goto") fillGoto();
+    if (now === "page") onDevice.opened();
     // the card left for a pane: its word is let go
     if (was === "card" && selected) { selected = null; paint(); }
     if (wasWhole) followArea();   // (the screen may have been turned meanwhile)
@@ -1033,16 +1041,40 @@ async function needIndexes() {
     if (file && !ayahNow.has(file)) await ayahIndexOf(rawi)?.then((got) => ayahNow.set(file, got), () => {});
   }
 }
+/** Ḥafṣ's numbers beside the rāwī's own, once his index is in; empty where he counts as Ḥafṣ does. */
+const hafsHere = (): HafsAyat => hafsNow.get(site.ayat?.[rawiSel.value]?.file ?? "") ?? {};
+/** "Ḥafṣ 255", or "Ḥafṣ 1–2" for an āyah that is more than one of his. */
+const hafsSaid = ([a, b]: readonly [number, number]) => t("Ḥafṣ {0}", a === b ? num(a) : `${num(a)}–${num(b)}`);
+/** An āyah found by Ḥafṣ's number, in a list: its number in the rāwī's own count, and Ḥafṣ's beside it where that is another. */
+function ayahSaid(surah: number, hafs: number): string {
+  if (site.ayat?.[rawiSel.value]?.count === site.ayat?.hafs?.count) return num(hafs);
+  const own = hafsNow.has(site.ayat?.[rawiSel.value]?.file ?? "") ? ownOf(hafsHere(), surah, hafs) : null;
+  return own === null ? hafsSaid([hafs, hafs]) : own === hafs ? num(hafs) : `${num(own)} · ${hafsSaid([hafs, hafs])}`;
+}
+/** A number asked for that Ḥafṣ gives to another āyah than the rāwī does: his is offered under the rāwī's own. */
+const HAFS_ROWS = 3;
+function hafsRow(s: Site["surahs"][number], ayah: number): string {
+  const own = ownOf(hafsHere(), s.n, ayah), slot = `${s.n}:${ayah}:1`, page = pageNear(slot);
+  if (own === null || own === ayah || page === null) return "";
+  const name = isArabic() ? s.name ?? "" : s.en ?? "", said = `${num(own)} · ${hafsSaid([ayah, ayah])}`;
+  return `<li><button data-hit="${slot}" aria-label="${esc(`${name} ${said}, ${t("page {0}", page)}`)}"><span class="no"></span><span class="sa" lang="ar" dir="rtl">${esc(s.name ?? "")}</span>` +
+    `<span class="se">${esc(isArabic() ? said : `${name} ${said}`)}</span><span class="sp">${t("p. {0}", page)}</span></button></li>`;
+}
 function renderSurahList() {
   const here = surahAt(+pageIn.value), { ayah } = splitQuery(gq.value);
   const ss = matchSurahs(site.surahs, gq.value), hits = hitsHtml(gq.value);
+  const near = (s: Site["surahs"][number]) => (ayah !== null && ss.length <= HAFS_ROWS ? hafsRow(s, ayah) : ""), ix = ayahNow.get(site.ayat?.[rawiSel.value]?.file ?? "");
   gList.innerHTML = ss.map((s) => {
-    const page = (ayah !== null && pageOfAyah(s.n, ayah)) || s.page, name = `${(isArabic() ? s.name : s.en) ?? ""}${ayah !== null ? ` ${num(ayah)}` : ""}`;
+    // (his count has no āyah of that number, and Ḥafṣ's has: that one alone)
+    const other = near(s);
+    if (other && ix && ayah !== null && ayahPage(ix, s.n, ayah) === null) return other;
+    const page = (ayah !== null && pageOfAyah(s.n, ayah)) || s.page, his = ayah !== null ? hafsOf(hafsHere(), s.n, ayah) : null;
+    const asked = ayah !== null ? `${num(ayah)}${his ? ` · ${hafsSaid(his)}` : ""}` : "", name = `${(isArabic() ? s.name : s.en) ?? ""}${asked && ` ${asked}`}`;
     // (in Arabic the name is already there: beside it only the āyah asked for)
-    const beside = isArabic() ? (ayah !== null ? num(ayah) : "") : name;
+    const beside = isArabic() ? asked : name;
     return `<li><button data-surah="${s.n}"${s.n === here ? ` aria-current="true"` : ""} aria-label="${esc(`${num(s.n)} ${name}, ${t("page {0}", page)}${s.n === here ? `, ${t("you are here")}` : ""}`)}">` +
       `<span class="no">${num(s.n)}</span><span class="sa" lang="ar" dir="rtl">${esc(s.name ?? "")}</span>` +
-      `<span class="se">${esc(beside)}${s.n === here ? ` <span class="here">${t("you are here")}</span>` : ""}</span><span class="sp">${t("p. {0}", page)}</span></button></li>`;
+      `<span class="se">${esc(beside)}${s.n === here && ayah === null ? ` <span class="here">${t("you are here")}</span>` : ""}</span><span class="sp">${t("p. {0}", page)}</span></button></li>${other}`;
   }).join("") + hits || `<li class="empty">${t("No sūrah matches “{0}”.", esc(gq.value.trim()))}</li>`;
 }
 
@@ -1061,12 +1093,11 @@ function hitsHtml(q: string): string {
   }
   const { hits, total, near } = search(searchIn, q);
   if (!total) return head(t("No āyah has these words."));
-  const count = site.ayat?.[rawiSel.value]?.count, own = count === site.ayat?.hafs?.count;
-  return head(`${near ? t("Āyāt with words near these: {0}", total) : t("Āyāt with these words: {0}", total)}${total > hits.length ? ` · ${t("the first {0} are listed", hits.length)}` : ""}${own ? "" : ` · ${t("numbered as Ḥafṣ counts")}`}`) +
+  return head(`${near ? t("Āyāt with words near these: {0}", total) : t("Āyāt with these words: {0}", total)}${total > hits.length ? ` · ${t("the first {0} are listed", hits.length)}` : ""}`) +
     hits.map((h) => {
       const [a, b, c] = snippet(h), s = surahName(h.surah), slot = `${h.surah}:${h.ayah}:1`, page = pageNear(slot);
       return `<li><button class="hit" data-hit="${slot}"><span class="ht" lang="ar" dir="rtl">${esc(a)}<b>${esc(b)}</b>${esc(c)}</span>` +
-        `<span class="hr"><span>${esc(isArabic() ? s?.name ?? "" : s?.en ?? "")} ${num(h.ayah)}</span>${page ? `<span class="sp">${t("p. {0}", page)}</span>` : ""}</span></button></li>`;
+        `<span class="hr"><span>${esc(isArabic() ? s?.name ?? "" : s?.en ?? "")} ${ayahSaid(h.surah, h.ayah)}</span>${page ? `<span class="sp">${t("p. {0}", page)}</span>` : ""}</span></button></li>`;
     }).join("");
 }
 
@@ -1305,8 +1336,6 @@ function wajhText(k: CatKey | undefined, w: string): string {
 /** A name the data has in both languages, as HTML: the interface's, the other where it has only one. */
 const dataName = (l: { ar?: string | null; en?: string | null }): string =>
   ((isArabic() && l.ar) || !l.en ? `<span dir="rtl" lang="ar">${esc(l.ar ?? "")}</span>` : esc(l.en));
-/** English inside an Arabic page (HTML), kept in its own direction: an error's own words. */
-const english = (html: string) => (isArabic() ? `<bdi lang="en" dir="ltr">${html}</bdi>` : html);
 /** A key's name in running text: its label, or for a farsh key its word. */
 function keyText(k: CatKey | undefined): string {
   if (!k) return t("An option");
@@ -1683,8 +1712,8 @@ function drawFailed(e: unknown, page: number) {
   zoomed(1);
   shownKey = "";
   const updated = e instanceof LoadError && e.kind === "missing";
+  // (which file, and why, is in the console: a reader can do nothing with either)
   const why = updated ? t("The site was updated after you opened it. Reload it to read page {0}.", page)
-    : e instanceof LoadError ? t("Page {0} could not be opened: {1}. If you are offline, reconnect and try again.", page, english(esc(startupMessage(e))))
     : t("Page {0} could not be opened. If you are offline, reconnect and try again.", page);
   errorBox.innerHTML = `<p>${why}</p>` +
     `<button data-retry>${updated ? t("Reload") : t("Try again")}</button>` + (DEV ? `<pre>${esc(stack)}</pre>` : "");
@@ -3210,6 +3239,40 @@ function saveSet(rawi: string) {
   renderPanel(current[0]);
 }
 
+// --- on this device: everything offline, and a copy of the bookmarks and the sets (src/device.ts); the credits --------------
+
+const onDevice = makeDevice({
+  ruwat,
+  now: () => ({ bookmarks, sets }),
+  put: (k) => { keepSets(k.sets); setBookmarks([...k.bookmarks]); if (current[0]) renderPanel(current[0]); },
+  files: async () => {
+    const folders = await Promise.all(layouts.map(async ({ base }) => {
+      const x = base === layout.base ? site : await fetchJson<Site>(`${base}/site.json`, { what: "a page layout" });
+      return { base, ayat: Object.values(x.ayat ?? {}).map((a) => a.file) };
+    }));
+    return offlineFiles(index, `/${dataPath()}`, folders, [`/${INDOPAK.file}${typeof __FONT_IP_V__ === "string" ? `?v=${__FONT_IP_V__}` : ""}`]);
+  },
+});
+const credits = $<HTMLDetailsElement>("credits");
+credits.addEventListener("toggle", () => { if (credits.open && !$("credits-list").firstChild) $("credits-list").innerHTML = creditsHtml("Capacitor" in globalThis); });
+$("credits-list").addEventListener("click", async (e) => {
+  const b = (e.target as Element).closest<HTMLElement>("[data-licence]"), li = b?.closest("li");
+  if (!b || !li) return;
+  const shown = li.querySelector("pre");
+  b.setAttribute("aria-expanded", String(!shown));
+  if (shown) { shown.remove(); return; }
+  const pre = document.createElement("pre");
+  pre.lang = "en";
+  pre.dir = "ltr";
+  pre.tabIndex = 0;
+  li.append(pre);
+  try {
+    const got = await fetch(b.dataset.licence!);
+    if (!got.ok || (got.headers.get("content-type") ?? "").includes("html")) throw new Error(`HTTP ${got.status}`);
+    pre.textContent = await got.text();
+  } catch (x) { console.error(x); pre.textContent = t("The licence could not be loaded. Check the connection and try again."); }
+});
+
 // --- the other options: three folded groups and a filter ---------------------------------------------------------
 
 /** What the reader has open and typed, kept across redraws. */
@@ -3595,7 +3658,7 @@ function otherReading(r: Reading, slot: string): string {
 
 // --- the āyah of the word: bookmarked, shared; a mistake reported -------------------------------------------------------
 
-type Act = "mark" | "share" | "report" | "copy";
+type Act = "mark" | "share" | "report" | "send" | "copy";
 /** The bookmark on the āyah of a word, if there is one. */
 const ayahMark = (r: Reading, a: PageAyah | null) => a && bookmarks.find((b) => b.of === "ayah" && b.rawi === r.rawi && b.surah === a.surah && b.ayah === a.ayah);
 function cardActs(r: Reading, slot: string): string {
@@ -3659,9 +3722,14 @@ function reportOf(r: Reading, slot: string): Report {
 async function actOn(r: Reading, slot: string, act: Act) {
   const say = (html: string) => { const n = card.querySelector(".act-note"); if (n) { n.innerHTML = html; n.scrollIntoView({ block: "nearest" }); } };
   if (act === "report") {
-    say(`<p>${t("A form opens on the project's page on GitHub, with this word's details in it. What you send there is public; nothing is sent until you press its button.")}</p>` +
-      `<div class="acts"><a class="btn" target="_blank" rel="noopener" href="${esc(reportUrl(reportOf(r, slot)))}">${t("Open the form")}</a><button data-act="copy">${t("Copy the details")}</button></div>`);
-    card.querySelector<HTMLElement>("[data-act=copy]")!.addEventListener("click", () => void actOn(r, slot, "copy"));
+    say(`<p>${t("Share this word's details with someone who can pass them on, or send them by a form on GitHub, which is public and needs an account. Nothing is sent until you send it.")}</p>` +
+      `<div class="acts"><button data-act="send">${t("Share the details")}</button><a class="btn" target="_blank" rel="noopener" href="${esc(reportUrl(reportOf(r, slot)))}">${t("Open the form")}</a><button data-act="copy">${t("Copy the details")}</button></div>`);
+    for (const x of ["send", "copy"] as const) card.querySelector<HTMLElement>(`.act-note [data-act=${x}]`)!.addEventListener("click", () => void actOn(r, slot, x));
+    return;
+  }
+  if (act === "send") {
+    const text = reportBody(reportOf(r, slot));
+    if (await sendText(text) === "none") say(await copyText(text) ? t("Copied: paste it in a message.") : t("It could not be copied."));
     return;
   }
   if (act === "copy") { say(await copyText(reportBody(reportOf(r, slot))) ? t("Copied.") : t("It could not be copied.")); return; }
@@ -3677,9 +3745,7 @@ async function actOn(r: Reading, slot: string, act: Act) {
   }
   const name = surahName(a.surah)?.name;
   const text = shareText({ words: a.words, sign: a.end, place: `${SURAH_WORD} ${name ?? ""} ${a.ayah !== null ? arDigits(a.ayah) : ""}`.trim(), rawi: RAWI.get(r.rawi)?.full ?? r.rawi, link: ayahLink(location.origin, r.rawi, a.slots[0]) });
-  if (typeof navigator.share === "function") {
-    try { await navigator.share({ text }); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
-  }
+  if (await sendText(text) !== "none") return;
   say(await copyText(text) ? t("Copied, with a link to the āyah: paste it where you like.") : t("It could not be copied."));
 }
 

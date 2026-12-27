@@ -86,6 +86,11 @@ h2{font-size:clamp(34px,4vw,56px)}
 .facts p:not(.fact){font-size:17px;line-height:1.55;max-width:36em}
 .facts a{text-decoration:underline;text-underline-offset:4px}
 .facts a:hover{color:var(--on)}
+.facts summary{cursor:pointer;font-size:17px;font-weight:600;min-height:44px;line-height:44px}
+.facts summary:focus-visible{outline:2px solid var(--on-madder);outline-offset:2px}
+.facts ul{list-style:none;margin:8px 0 0;padding:0;max-width:40em}
+.facts li{padding:12px 0;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);font-size:15px;line-height:1.5}
+.facts li b,.facts li span{display:block}
 
 .end{padding:96px 0 40px}
 .end h2{font-size:clamp(40px,5.4vw,78px)}

@@ -1,6 +1,7 @@
 {
   "name": "al-mushaf-web",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "assets": "node scripts/assets.mjs",

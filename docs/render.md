@@ -499,6 +499,9 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `publish.ts` | `reduceCite`, `slimCatalogue`, `publicLabel`, `assertNoBookText`, `assertPublic` |
 | `fontlicence.ts` | the font's licence file from its name table |
 | `ayat.ts` | the āyāt of a drawn page in the rāwī's own numbering (`ayatOf`, `ayahAt`, `wordsOfAyah`), and `runsOf`: a run of words as one box a line |
+| `device.ts`, `backup.ts`, `offline.ts` | the Page tab's "On this device": everything asked of the service worker to be kept (`keepAll`), and the copy of the bookmarks and sets (`copyOf`, `readCopy`, `withCopy`) |
+| `send.ts` | a text or a file handed to the share sheet: the app's Share plugin, else the browser's |
+| `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, in the Page tab and on the landing page |
 | `bookmarks.ts`, `sets.ts` | the bookmarks, and the saved sets of choices, as kept in `localStorage`: read back whatever is there, added to, taken from |
 | `search.ts` | the search of the text: `searchText` (written by `assets.mjs`), letters folded to their skeleton, whole words first, then words near them |
 | `hizb.ts` | the 240 quarters of the ḥizb and where each begins; `quarterOn` a page |
@@ -916,7 +919,8 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `hb-madina.otf` | `sources/digitalkhatt/digitalkhatt-js/hb-madina.otf` | the sha256 of `MADINA` in `shape.ts` |
 | `hb-madina.otf.LICENSE.txt` | the font's name table and `sources/digitalkhatt/digitalkhatt-js-be4e771/fonts-madina/LICENSE` | `fontlicence.ts`; the publish fails if the font does not name the OFL 1.1 |
 | `indopak.otf`, `indopak.otf.LICENSE.txt` | `sources/digitalkhatt/digitalkhatt-js-d562f16/indopak.otf` | the IndoPak script's font; the licence is the one its own name table holds |
-| `{font}.woff2.LICENSE.txt` | `web/licenses/{font}-OFL.txt` | the app's own faces, written by the build (`vite.config.ts` `fontLicences`), not by `assets.mjs` |
+| `{font}.woff2.LICENSE.txt` | `web/licenses/{font}-OFL.txt` | the app's own faces, written by the build (`vite.config.ts` `licences`), not by `assets.mjs` |
+| `licenses/{name}.txt` | `web/licenses/{name}.txt`, and `LICENSE` as `wujuh.txt` | the licences of the code in the build that is not ours, and of ours; the credits link to them (`web/src/credits.ts`) |
 | `indopak13/`, `indopak16/` | `build/indopak13/`, `build/indopak16/` | the other two layouts' `site.json` and `ayat/`; `indopak16/CREDIT.txt` too ([packs.md](packs.md#the-other-page-layouts)) |
 | `data/v6/text/`, `stop/`, `pages/{layout}/` | every layout's `pack/`, `stop/` and `madd_data/` under `build/` | the words, stops and pages cut again (`shelve_all.ts`), compact JSON, each file named by the first 16 hex digits of its sha256; the publish fails unless every page of every rāwī, put together from them, is the built one ([packs.md](packs.md#what-is-published)) |
 | `data/v6/options/{layout}/{rawi}.{sha16}.json` | every layout's `build/…/pack/options/` | `slimCatalogue`; named the same way |
@@ -927,7 +931,7 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `_headers` | `site_files.ts`, `data_tree.ts`, `sw.ts` | Cloudflare Pages: the content-named files are `immutable` for a year (the readings under `data/v6/`, Vite's `/assets/*`, the landing pictures, and the fonts, requested as `hb-madina.otf?v={hash}`: `__FONT_V__` in `vite.config.ts`); the index, `site.json` and the page are revalidated; `sw.js` is `no-cache` and `/decisions/` `noindex` |
 | `404.html` | `notFoundPage` | what Pages serves, with status 404, for a path the site does not have. Without it Pages answers 200 with the app's page, so a missing file of the readings reads as a JSON error and a retired schema is never seen. A plain page with no script |
 | `site.json` | generated | below |
-| `ayat/{count}.json` | generated | `{schema: 1, count, surahs: [[page per āyah] per sūrah]}`: the page each āyah starts on in that numbering (`ayahStarts` over the built pages' default views: a word belongs to the verse after its sūrah's last āyah end); one file per distinct index. The publish fails if an āyah end skips a number, an āyah has no page, or Ḥafṣ's index differs from KFGQPC's `page` at any āyah. `build:app` ships them; the app does not sync them |
+| `ayat/{count}.json` | generated | `{schema: 1, count, surahs: [[page per āyah] per sūrah], hafs}`: the page each āyah starts on in that numbering (`ayahStarts` over the built pages' default views: a word belongs to the verse after its sūrah's last āyah end); one file per distinct index. `hafs`: for each sūrah the count divides otherwise than Ḥafṣ's, his first and last āyah in each of its āyāt (`hafsAyat`). The publish fails if an āyah end skips a number, an āyah has no page, or Ḥafṣ's index differs from KFGQPC's `page` at any āyah. `build:app` ships them; the app does not sync them |
 
 `site.json`: `{schema: 3, surahs: [{n, name, en, page}], juz: [juz per page], ruwat: [{id, en, ar, full, label, qari,
 qariEn, group}], ayat: {rawi: {file, count, name, ruling?}}, juzStart: [page per juzʾ], hizb: {slots, pages, ruwat},
@@ -1135,8 +1139,9 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   in the rāwī's own numbering (`ayat/`, fetched when Go to opens); out of range, a plain line and no jump. A line under
   the fields names whose count the numbers follow. Enter in either field takes the first of the list. The āyah gone to is boxed until
   the page is touched or turned. Two Arabic words, or one of three letters or more, are looked for in the text too (`search.ts`, its
-  file fetched then): the āyāt are listed under the sūrahs, numbered as Ḥafṣ counts, with a line that says so for a rāwī of another
-  count. Juzʾ: thirty buttons to `juzStart`, the page of the āyah it begins with, and the eight quarters of one juzʾ, for the sixteen
+  file fetched then): the āyāt are listed under the sūrahs. Where the rāwī's count gives an āyah another number than Ḥafṣ's, the list
+  shows both ("Al-Baqarah 255 · Ḥafṣ 256"), and a number typed also gives the āyah that has it in Ḥafṣ's (2:255 for Warsh: his 255, and
+  "Al-Baqarah 253 · Ḥafṣ 255" under it). Juzʾ: thirty buttons to `juzStart`, the page of the āyah it begins with, and the eight quarters of one juzʾ, for the sixteen
   ruwāt whose prints divide it so. Page: a field 1-604 with Go, and a slider that sets it. al-Kahf 45 is p299 for Warsh, p298 for
   Ḥafṣ. Bookmarks: the page read, kept or removed, and the list, newest first, of every rāwī or his alone; each opens in the rāwī it
   was made in. A bookmark holds a word, not a page number, so it is the same place in every page layout. One removed can be put back
@@ -1261,6 +1266,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Language (View) | English or Arabic | not in the hash: `al-mushaf:lang:v1` |
 | Bookmarks (Go to, the word card) | | not in the hash: `al-mushaf:bookmarks:v1` |
 | Saved sets (Choices) | | not in the hash: `al-mushaf:sets:v1` |
+| Keep everything offline (Page tab; the site alone) | every file of `data/v6/`, the three layouts' `site.json` and `ayat/`, the IndoPak font, eight at a time; Stop, and it goes on where it was | not kept: what the worker's cache holds is asked each time |
+| Save a copy, Bring in a copy (Page tab) | the bookmarks and the saved sets as `wujuh-{day}.json`; a copy is added to what is there and replaces nothing | a file of the reader's own |
 | Page size (Page tab; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px; in free text the size of its letters | not in the hash: `al-mushaf:reader:v1` `zoom` |
 | Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (Reader tab) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
@@ -1291,9 +1298,9 @@ words is kept on one of them, and the other's card names it "with the next word"
 the reading's, not the drawn page's (no sign added, no maddah taken off). A word that had a madd bar stays a marked word,
 so at a phone's edge it opens its card.
 
-The card's foot bookmarks the āyah, shares it, or reports a mistake. The report opens the form for a new issue on the
-project's GitHub page with the place, the word, the choices and the build filled in (`reportBody`), or copies the same; nothing is sent
-from the reader.
+The card's foot bookmarks the āyah, shares it, or reports a mistake. A report is the place, the word, the choices and the build
+(`reportBody`), handed over three ways: shared by the device's own sheet (`send.ts`; for whoever has no GitHub account), put in the form
+for a new issue on the project's GitHub page, or copied. Nothing is sent from the reader.
 
 **Stop here**, at the card's foot (the verses over it can be longer than a phone's card), with the number of ways where there are several, redraws
 the word in its stop form and the next word as a fresh start, the word framed by a dashed box. A stop of the setting has no box; its
@@ -1361,18 +1368,20 @@ which is published in the shawāhid file and nowhere else ([decisions.md](decisi
 - Farsh wujūh, place words and stop-word texts are Qurʾānic word texts and are published.
 - `data/layout/` holds no source text: `tests/test_lines.py` checks that `madinah15.json` has no Arabic character.
 
-Licences in use:
+Licences in use (the credits, `web/src/credits.ts`, name them to the reader; `web/test/credits.test.ts` holds every package and font to a line there):
 
 | Component | Licence | Where recorded |
 | --- | --- | --- |
 | `hb-madina.otf` (DigitalKhatt New Madina, digitalkhatt-js 78372d7) | OFL-1.1 (the font's own name table, IDs 0, 13, 14: copyright Amine Anane and Tarteel Inc.) | `tools/sources.tsv`; `assets.mjs` publishes `hb-madina.otf.LICENSE.txt` beside the font: its name-table notice and the OFL text of `fonts-madina/LICENSE` |
-| `web/src/justify.ts` (port of `just.service.ts` and the page geometry, be4e771) | MIT | `web/licenses/digitalkhatt-js-MIT.txt`, header of `justify.ts` |
-| `madinah15.json` line breaks (from `quran_text_madina.ts`) | MIT (only ids and widths taken) | `tools/sources.tsv`, `render/lines.py` |
+| `web/src/justify.ts` (port of `just.service.ts` and the page geometry, be4e771) | MIT | `web/licenses/digitalkhatt-js.txt`, header of `justify.ts` |
+| `madinah15.json` line breaks and widths (from `quran_text_madina.ts`) | MIT (only ids and widths taken) | `tools/sources.tsv`, `render/lines.py` |
 | KFGQPC texts (spine, sūrah names, prints for numbering and signs) | no licence file; treated as redistributable by the maintainer | `tools/sources.tsv` |
 | Commissioner, Marhey, Amiri (`web/src/fonts/`, the app's own faces) | OFL-1.1 | `web/licenses/{commissioner,marhey,amiri}-OFL.txt`; the build publishes each as `{font}.woff2.LICENSE.txt` |
-| harfbuzzjs 1.6.4 | MIT | `web/node_modules/harfbuzzjs/package.json` |
+| harfbuzzjs 1.6.4, with HarfBuzz compiled in it | MIT, and HarfBuzz's "Old MIT" | `web/licenses/harfbuzz.txt` |
+| Capacitor and its plugins (the apps alone) | MIT | `web/licenses/capacitor.txt` |
+| Ours: the code; the data | MIT; CC BY 4.0 | `LICENSE`; `data/LICENSE.md` |
 | `indopak.otf` (DigitalKhatt's IndoPak font, digitalkhatt-js d562f16) | OFL-1.1 (the font's own name table) | `tools/sources.tsv`; `assets.mjs` publishes `indopak.otf.LICENSE.txt` beside the font |
 | `web/src/pause_shapes.ts` (the outlines of 13 signs of `indopak.otf`, digitalkhatt-js d562f16) | OFL-1.1, as the font | its own head; `tools/sources.tsv`; `indopak.otf.LICENSE.txt` beside the font |
 | Indo-Pak 13-line scan (rukūʿ places, line breaks, pause signs) | not in `tools/sources.tsv`; only places, numbers and the signs' names are committed | `render/ruku.py`, `render/lines13.py`, `render/pause_signs.py` |
-| QUL's layout of the Taj Company's 16 lines (Quranic Universal Library, Tarteel), the first draft of `indopak16.json` | CC BY 4.0: credit, the licence's name and that it was changed | `source.first_draft` in `data/layout/indopak16.json`; published as `indopak16/CREDIT.txt` (`layoutCredit`). No page of the app shows it |
+| QUL's layout of the Taj Company's 16 lines (Quranic Universal Library, Tarteel), the first draft of `indopak16.json` | CC BY 4.0: credit, the licence's name and that it was changed | `source.first_draft` in `data/layout/indopak16.json`; published as `indopak16/CREDIT.txt` (`layoutCredit`), linked from the credits |
 | Darussalam's 16-line page images | none named; only slot ids and row numbers are committed, no image and no text | `source` in `data/layout/indopak16.json`, `render/lines16.py` |

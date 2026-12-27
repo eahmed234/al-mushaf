@@ -60,4 +60,13 @@ function start() {
   });
 }
 
-if (typeof document !== "undefined") start();
+/** The footer's link to the credits opens them. */
+function openCredits() {
+  const d = document.getElementById("credits") as HTMLDetailsElement;
+  const follow = () => { if (location.hash === "#credits") d.open = true; };
+  addEventListener("hashchange", follow);
+  document.querySelector('a[href="#credits"]')!.addEventListener("click", () => { d.open = true; });
+  follow();
+}
+
+if (typeof document !== "undefined") { start(); openCredits(); }

@@ -38,6 +38,12 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
 - **The order of a khulf is its default** (2026-12-01): the first group of a khulf in `data/farsh_text` that
   has the rāwī is his default, unless a group's `first` names him.
 - **This repo stands alone**: it depends on no other project.
+- **Licences** (the maintainer, 2026-12-27): the code MIT, the data and the published readings CC BY 4.0, both in the names of
+  Eisa and Yusuf ([../LICENSE](../LICENSE), [../data/LICENSE.md](../data/LICENSE.md)).
+- **The app's id** is `io.github.eahmed234.wujuh` (the maintainer, 2026-12-27). It does not change: another id is another app on
+  the phone.
+- **A mistake is reported without an account** by sharing its details (the maintainer, 2026-12-27): no address of ours is
+  published, and the GitHub form stays beside it.
 
 ## Sources and their roles
 
@@ -895,7 +901,8 @@ Places:
   readings' data; at its four other places (7:23, 7:184, 12:29, 28:23) it is shown for Ḥafṣ alone (the maintainer, 2026-12-23).
   Drawing only. How it is done: [render.md](render.md), "The Indo-Pak pause signs".
 - **Line breaks:** `data/layout/madinah15.json` from DigitalKhatt's per-line text, all 604 pages. DigitalKhatt's lines are kept
-  on the 78 pages where KFGQPC's differ (decided 2026-12-05; the Ḥafṣ print sides with DigitalKhatt on most).
+  on the 78 pages where KFGQPC's differ (decided 2026-12-05; the Ḥafṣ print sides with DigitalKhatt on most). How wide the lines of
+  page 2 are is measured off the prints of Ḥafṣ and Warsh (2026-12-27): DigitalKhatt's even steps closed up its line of 2:2-3.
 - **Justification:** a port of DigitalKhatt's justifier (`web/src/justify.ts`, MIT, pinned be4e771) with marked
   deviations on by default: `spaceFloor` 50, `silahPad` 60, `skipOverflow` (decided 2026-12-03).
   DigitalKhatt's exact fit stays selectable and byte-identical.

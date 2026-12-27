@@ -7,7 +7,8 @@
  * - `bar`: the wajh's English label cut by `publicLabel` (before its first gloss, " (", ";", ":" or ","): a prefix of
  *   the catalogue's own words, nothing added ("tawassuṭ, 2 alifs (4 ḥarakāt)" → "tawassuṭ"); the Arabic label when
  *   there is no English one.
- * - `legend`: the key's label, then the same wajh label ("madd al-badal · tawassuṭ").
+ * - `legend`: the key's label, then the same wajh label ("madd al-badal · tawassuṭ"); the way alone where it says all
+ *   the name does (`legendOf`).
  *
  * A farsh feature (`farsh_feature`: ishmām, ikhtilās, imālah, taqlīl; mushaf_core/farsh_features.py) is no choice, so the catalogue
  * has no key for it and data/labels.yaml no label: its labels are this module's
@@ -57,6 +58,17 @@ export const farshKeySaid = (k: Pick<SlimKey, "slot" | "verse">, english = false
 /** The names of `names` (the engine's FARSH_FEATURES) that FEATURE_LABELS does not label. */
 export const missingFeatureLabels = (names: readonly string[]) => names.filter((n) => !Object.hasOwn(FEATURE_LABELS, n));
 
+/** A rule's name and its way, "madd al-badal · tawassuṭ". Where the way says every word of the name ("naql of a hamzah's vowel to the sākin
+ *  before it" twice), it is enough. Never the name alone: a way is which of what the name lists ("imālah and taqlīl · taqlīl"). A way that
+ *  tells what the name's own thing is turned into goes on from it ("ibdāl of the sākin hamzah: turned into a madd letter…"). */
+export function legendOf(name: string, way: string): string {
+  const words = (s: string) => new Set(s.toLowerCase().split(/[\s:،,()]+/u).filter((w) => w && w !== "a" && w !== "the"));
+  const said = words(way);
+  if ([...words(name)].every((w) => said.has(w))) return way;
+  const of = / of (.+)$/.exec(name)?.[1];
+  return of && way.startsWith(`${of} turned into `) ? `${name}: ${way.slice(of.length + 1)}` : `${name} · ${way}`;
+}
+
 /** The labeller of a published catalogue (a rāwī's). */
 export function catalogueLabeller(cat: Pick<SlimCatalogue, "keys">): RuleLabeller {
   const keys = new Map<string, SlimKey>(cat.keys.map((k) => [k.key, k]));
@@ -72,6 +84,6 @@ export function catalogueLabeller(cat: Pick<SlimCatalogue, "keys">): RuleLabelle
     if (!k || !l) return null;
     const w = (isArabic() ? l.ar : undefined) || ((l.en ? publicLabel(l.en, { comma: true }) : undefined) ?? l.ar);
     if (!w) return null;
-    return { bar: w, legend: k.label ? `${term(k.label)} · ${w}` : w };
+    return { bar: w, legend: k.label ? legendOf(term(k.label), w) : w };
   };
 }

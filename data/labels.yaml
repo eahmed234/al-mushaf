@@ -14,20 +14,20 @@ badal:
     ar: المد (ست حركات)
     en: ṭūl, 3 alifs (6 ḥarakāt)
 basmalah:
-  what: the basmalah between surahs and at a surah's start; al-Anfāl/Barāʾah; the start of a juzʾ (one wording for all twenty)
+  what: the basmalah between sūrahs and at a sūrah's start; al-Anfāl/Barāʾah; the start of a juzʾ (one wording for all twenty)
   wujuh:
   - id: none
     ar: الوقف بلا وصل بين السورتين
-    en: no connection between the two surahs
+    en: no connection between the two sūrahs
   - id: basmalah_waqf
     ar: 'البسملة: الوقف على آخر السورة وعلى البسملة'
-    en: stop on the surah's end and on the basmalah
+    en: stop on the sūrah's end and on the basmalah
   - id: basmalah_ibtida
     ar: 'البسملة: الوقف على آخر السورة ووصل البسملة بأول التالية'
-    en: stop on the surah's end then join the basmalah to the next
+    en: stop on the sūrah's end then join the basmalah to the next
   - id: basmalah_wasl
     ar: 'البسملة: وصل الجميع'
-    en: join the surah's end and the basmalah and the next
+    en: join the sūrah's end and the basmalah and the next
   - id: basmala
     ar: البسملة
     en: basmalah between the two
@@ -39,7 +39,7 @@ basmalah:
     en: waṣl without basmalah
   - id: waqf
     ar: الوقف على آخر السورة
-    en: waqf at the end of the surah
+    en: waqf at the end of the sūrah
   - id: no_basmala
     ar: ترك البسملة
     en: no basmalah

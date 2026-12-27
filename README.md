@@ -131,5 +131,9 @@ After either, `python3 tools/check.py` checks the files you changed and shows wh
 reading, with KFGQPC's verdict. Before a push, `python3 tools/ship.py` runs everything
 ([docs/checks.md](docs/checks.md)). Terms are in [docs/glossary.md](docs/glossary.md).
 
-Sources and licences are listed in [`tools/sources.tsv`](tools/sources.tsv) and
-[`web/licenses/`](web/licenses/).
+## Licence
+
+The code is under the [MIT licence](LICENSE). The data, and the readings published from it, are under
+[CC BY 4.0](data/LICENSE.md): use them with credit. What is not ours (the fonts, HarfBuzz, DigitalKhatt's line setting,
+KFGQPC's texts, QUL's layout) keeps its own terms: [`web/licenses/`](web/licenses/),
+[`tools/sources.tsv`](tools/sources.tsv), and the table at the end of [docs/render.md](docs/render.md).

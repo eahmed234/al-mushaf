@@ -554,7 +554,7 @@
     #card .cfoot button svg { width: 20px; height: 20px; flex: none; }
     #card .cfoot [aria-pressed=true] { font-weight: 700; }
     #card .cfoot [aria-pressed=true] svg { fill: currentColor; }
-    #card .act-note { font-size: 13px; margin-top: 8px; }
+    #card .act-note { font-size: 13px; margin-top: 8px; scroll-margin-bottom: 72px; }   /* (clear of the foot) */
     #card .act-note:empty { display: none; }
     #card .act-note p { margin: 0; }
     #card .act-note .acts { margin-top: 8px; }
@@ -671,6 +671,19 @@
       body[data-tour] #tour { position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; max-height: 100%; border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
       body:is([data-tour=reader], [data-tour=done]) #tour { height: 100%; border-top: 0; padding-top: env(safe-area-inset-top); }
     }
+    /* the Page tab: what is kept on the device, and whose work is in it */
+    #device .row > button { flex: none; }
+    #device progress { width: 100%; height: 6px; accent-color: var(--ink); }
+    #device .two { display: flex; flex-wrap: wrap; gap: 8px; }
+    #device .two button { flex: 1 1 140px; }
+    #credits > summary { min-height: 48px; padding: 0 16px; line-height: 48px; cursor: pointer; font-size: 18px; font-weight: 600; font-variation-settings: "FLAR" 100; }
+    .credits { list-style: none; margin: 0; padding: 0 16px 12px; }
+    .credits li { padding: 10px 0 4px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
+    .credits b { display: block; font-weight: 600; }
+    .credits li > span { display: block; color: var(--mute); }
+    .credits .cl { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; min-height: 40px; font-size: 13px; }
+    .credits .cl > :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+    .credits pre { max-height: 260px; overflow: auto; margin: 4px 0 12px; padding: 10px; border: 1px solid var(--line); font-size: 11.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
     /* the Page tab's foot: the first opening again, and on the site the way back to its landing page */
     .more { display: flex; flex-wrap: wrap; column-gap: 24px; padding: 4px 16px 16px; }
     .more button.link, .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
@@ -909,6 +922,22 @@
               <span id="stats" class="dev-only"></span>
             </div>
           </section>
+          <section id="device" aria-labelledby="device-h">
+            <div class="sh-h"><h2 id="device-h">On this device</h2></div>
+            <div class="sh-b">
+              <div id="offline-row" hidden>
+                <div class="row"><span>Offline<small>Pages you have opened are kept already. All of them, for every reader in every page layout, are about 6 MB to download and take 55 MB on the device</small></span></div>
+                <button id="offline-go">Keep everything offline</button>
+                <progress id="offline-bar" aria-label="Files kept" hidden></progress>
+                <p class="note" id="offline-said" role="status"></p>
+              </div>
+              <div class="row"><span>Bookmarks and saved sets<small>They are kept on this device alone. Save a copy to have them on another, or to be sure of them</small></span></div>
+              <div class="two"><button id="copy-save">Save a copy</button><button id="copy-open">Bring in a copy</button></div>
+              <input type="file" id="copy-file" accept=".json,application/json" hidden>
+              <p class="note" id="copy-said" role="status"></p>
+            </div>
+          </section>
+          <details id="credits"><summary>Credits and licences</summary><div id="credits-list"></div></details>
           <div class="more"><button class="link" id="tour-again">Show the introduction again</button><a id="about-link" href="/?home" hidden>About Wujūh</a></div>
         </section>
         <div id="card" role="dialog" aria-label="Word" hidden></div>

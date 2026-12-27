@@ -83,6 +83,8 @@ a reader who has it:
   is never reloaded.
 - Without a connection the reader gets the page of the worker in charge, with that page's own bundles. A worker from
   when the app was at `/` answers `/` with that app until the new one takes over.
+- "Keep everything offline" (the Page tab) asks it for every file of the readings; from then on a new build's files
+  replace them by themselves, as for any page it holds (`carryOver`).
 - `_headers` sends `sw.js` with `Cache-Control: no-cache` (`web/scripts/assets.mjs`), so a change to it is seen on the
   next visit.
 

@@ -5,6 +5,9 @@ import type { PageView } from "./layout.ts";
 
 /** `[surah - 1][ayah - 1]` → the page the āyah starts on. */
 export type AyahIndex = number[][];
+/** Per sūrah (its number a key) that this numbering divides otherwise than Ḥafṣ's: for each of its āyāt, Ḥafṣ's āyah of its first word
+ *  and of its last. A sūrah that is not there is divided as his. */
+export type HafsAyat = Record<string, [first: number, last: number][]>;
 
 /** The page each āyah starts on, from the page views in page order: a word belongs to the verse after the last āyah
  *  end of its sūrah. Throws where an āyah end does not follow the one before it (a number skipped or repeated). */
@@ -35,6 +38,36 @@ export function ayahStarts(pages: Iterable<[page: number, view: Pick<PageView, "
     if (row.length !== (ended[s] ?? 0)) throw new Error(`sūrah ${s}: words after its last āyah end (${ended[s] ?? 0})`);
   }
   return ix;
+}
+
+/** Where a numbering parts from Ḥafṣ's, read off the slots of the same pages, which are numbered as he counts: an āyah's first word
+ *  and its end sign's. The basmalah of al-Fātiḥah is drawn for every rāwī, before a first āyah it is no part of where a count does not
+ *  number it: that āyah begins at Ḥafṣ's second. */
+export function hafsAyat(pages: Iterable<[page: number, view: Pick<PageView, "lines">]>): HafsAyat {
+  const all: HafsAyat = {}, of = (slot: string) => slot.split(":").map((x) => parseInt(x, 10));
+  let first: number | null = null;
+  for (const [, v] of pages) for (const ln of v.lines) {
+    if (ln.type !== "text") continue;
+    for (const it of ln.items) {
+      const [s, a] = of(it.slot);
+      if (!(s >= 1 && s <= 114)) continue;
+      if (it.t === "word") first ??= a;
+      else if (it.t === "ayah" && first !== null) { (all[s] ??= []).push([s === 1 && first === 1 && a > 1 ? 2 : first, a]); first = null; }
+    }
+  }
+  return Object.fromEntries(Object.entries(all).filter(([, row]) => row.some(([a, b], i) => a !== i + 1 || b !== i + 1)));
+}
+/** Ḥafṣ's āyah for one of this numbering, or his first and last where it is more than one; null where the two agree. */
+export function hafsOf(h: HafsAyat, surah: number, ayah: number): [number, number] | null {
+  const x = h[surah]?.[ayah - 1];
+  return x && (x[0] !== ayah || x[1] !== ayah) ? x : null;
+}
+/** The āyah of this numbering that Ḥafṣ's begins in. */
+export function ownOf(h: HafsAyat, surah: number, hafs: number): number | null {
+  const row = h[surah];
+  if (!row) return hafs;
+  const i = row.findIndex(([a, b]) => a <= hafs && hafs <= b);
+  return i < 0 ? null : i + 1;
 }
 
 /** What is wrong with an index: not 114 sūrahs, an āyah with no page, a page going backwards or outside the layout's

@@ -37,7 +37,8 @@
 //                                          page) and which one this file is of (`layout`). `juz` starts at page 1, null for
 //                                          a page the layout has not; `ayat[rawi].file` is relative to the layout's prefix
 //   ayat/{count}.json                      the page each āyah starts on, one file per numbering in use (src/nav.ts
-//                                          ayahStarts); Ḥafṣ's on madinah15 must equal KFGQPC's pages
+//                                          ayahStarts); Ḥafṣ's on madinah15 must equal KFGQPC's pages. `hafs`: his number of
+//                                          each āyah, for the sūrahs a numbering divides otherwise (nav.ts hafsAyat)
 //   CREDIT.txt                             for a layout drafted from another's data (the 16 lines: QUL's, CC BY 4.0), whose it is
 //                                          and that it was changed (scripts/site_files.ts `layoutCredit`)
 // Book text is never published but for the two poems of the shawāhid file (docs/decisions.md, "The two poems"): every cite is
@@ -59,7 +60,7 @@ import { SW_HEADERS } from "../src/sw.ts";
 import { shawahidProblems } from "../src/shawahid.ts";
 import { searchText } from "../src/search.ts";
 import { buildQuarters, juzStarts, parseUnsigned } from "../src/hizb.ts";
-import { ayahIndexProblems, ayahStarts, latinMarks } from "../src/nav.ts";
+import { ayahIndexProblems, ayahStarts, hafsAyat, latinMarks } from "../src/nav.ts";
 import { buildRuwat, parseCountNames } from "../src/ruwat.ts";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -192,7 +193,7 @@ function publishLayout({ id, base, first, last }, { lines, heads }, index) {
     const problems = ayahIndexProblems(ix, last, first);
     if (problems.length) fail(of(`the āyah index of ${r}: ${problems.slice(0, 10).join("; ")}`));
     if (r === "hafs") hafsIx = ix;
-    const text = JSON.stringify({ schema: 1, count, surahs: ix });
+    const text = JSON.stringify({ schema: 1, count, surahs: ix, hafs: hafsAyat(lines[r]) });
     let name = ayatFiles.get(text);
     if (!name) {
       name = [...ayatFiles.values()].includes(count) ? `${count}-${r}` : count;

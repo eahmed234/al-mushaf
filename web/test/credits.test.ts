@@ -1,0 +1,48 @@
+/** The credits (src/credits.ts): everything published that is another's has a line, and every licence linked is published whole. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { CREDITS, creditsHtml, type Credit } from "../src/credits.ts";
+import { useLang } from "../src/i18n.ts";
+import { landingCredits } from "../scripts/landing_html.ts";
+import { REPO } from "../scripts/node.ts";
+import { licenceFiles } from "../vite.config.ts";
+
+const read = (f: string) => readFileSync(join(REPO, f), "utf8");
+const packages = [...Object.keys(JSON.parse(read("web/package.json")).dependencies), ...Object.keys(JSON.parse(read("mobile/package.json")).dependencies)];
+const parts = [...packages, ...readdirSync(join(REPO, "web/src/fonts")), ...readdirSync(join(REPO, "web/licenses")), "hb-madina.otf", "indopak.otf"];
+
+test("every package, font and licence of the builds has a line, and no line is of something gone", () => {
+  const uncredited = (of: readonly string[], list = CREDITS) => of.filter((p) => !list.some((c) => c.of?.includes(p)));
+  assert.deepEqual(uncredited(parts), []);
+  assert.deepEqual(uncredited([...parts, "left-pad"]), ["left-pad"], "broken input");
+  assert.deepEqual(CREDITS.flatMap((c) => c.of ?? []).filter((p) => !parts.includes(p)), []);
+});
+
+test("each licence linked is a file of the build that names its holder", () => {
+  const out = licenceFiles();
+  // the two of the page's fonts and QUL's are written by scripts/assets.mjs
+  const made = new Set(["/hb-madina.otf.LICENSE.txt", "/indopak16/CREDIT.txt"]);
+  const faults = (list: readonly Credit[]) => list.filter((c) => c.text && !made.has(c.text)).flatMap((c) => {
+    const from = out.get(c.text!.slice(1));
+    return !from || !existsSync(from) ? [`${c.name.en}: no ${c.text}`] : /copyright/i.test(readFileSync(from, "utf8")) ? [] : [`${c.name.en}: no holder`];
+  });
+  assert.deepEqual(faults(CREDITS), []);
+  assert.deepEqual(faults([{ ...CREDITS[0], text: "/licenses/none.txt" }]), ["The readings: no /licenses/none.txt"]);
+  for (const c of CREDITS) assert.ok(!c.text || c.licence, `${c.name.en}: a text and no licence named`);
+});
+
+test("HarfBuzz's and Capacitor's notices are those of the packages installed", () => {
+  assert.ok(read("web/licenses/harfbuzz.txt").includes(read("web/node_modules/harfbuzzjs/LICENSE").trim()));
+  assert.ok(read("web/licenses/harfbuzz.txt").includes(`harfbuzzjs ${JSON.parse(read("web/package.json")).dependencies.harfbuzzjs}`));
+});
+
+test("the lists: the phone app's shell is credited in the app alone, in both languages", () => {
+  assert.match(creditsHtml(true), /Capacitor/);
+  assert.doesNotMatch(creditsHtml(false), /Capacitor/);
+  assert.doesNotMatch(landingCredits(), /Capacitor/);
+  for (const c of CREDITS.filter((c) => !c.app)) assert.ok(landingCredits().includes(`<b>${c.name.en}</b>`), c.name.en);
+  useLang("ar");
+  try { for (const c of CREDITS) assert.ok(creditsHtml(true).includes(c.what.ar) && /[\u0600-\u06ff]/.test(c.what.ar), c.name.en); } finally { useLang("en"); }
+});

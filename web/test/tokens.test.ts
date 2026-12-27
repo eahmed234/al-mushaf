@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { shellOf } from "../src/sw.ts";
-import { fontLicences } from "../vite.config.ts";
+import { licences } from "../vite.config.ts";
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const html = read("index.html"), tokens = read("src/tokens.css");
@@ -68,8 +68,8 @@ test("each face is loaded from src/fonts/, swaps in, and its licence is publishe
   assert.deepEqual(faces([...fonts, "new.woff2"], tokens, licenceOf), ["new.woff2: not in tokens.css", "new.woff2: no licence"], "broken input");
   assert.deepEqual(faces(fonts.slice(1), tokens, licenceOf), ["amiri.woff2: not in src/fonts/"], "broken input");
   const out: Record<string, string> = {};
-  (fontLicences().generateBundle as any).call({ emitFile: (f: { fileName: string; source: Buffer }) => { out[f.fileName] = String(f.source); } });
-  assert.deepEqual(Object.keys(out), fonts.map((f) => `${f}.LICENSE.txt`));
+  (licences().generateBundle as any).call({ emitFile: (f: { fileName: string; source: Buffer }) => { out[f.fileName] = String(f.source); } });
+  assert.deepEqual(Object.keys(out).filter((f) => !f.includes("/")), fonts.map((f) => `${f}.LICENSE.txt`));
   for (const f of fonts) assert.equal(out[`${f}.LICENSE.txt`], licenceOf(f.replace(/\.woff2$/, "")));
   // Vite names them in assets/, which the worker's shell holds whole (src/sw.ts `shellOf`)
   const built = fonts.map((f) => `assets/${f.replace(".woff2", "-0a1b2c3d.woff2")}`);

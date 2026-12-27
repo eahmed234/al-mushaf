@@ -314,7 +314,8 @@ if (typeof scope.ServiceWorkerGlobalScope === "function" && scope instanceof sco
       if (r) e.respondWith(r);
     });
     scope.addEventListener("message", (e: any) => {
-      if (e.data?.type === "keep" && Array.isArray(e.data.urls)) e.waitUntil(w.keep(e.data.urls));
+      // (`ports`: who asks to be told when they are in, src/offline.ts)
+      if (e.data?.type === "keep" && Array.isArray(e.data.urls)) e.waitUntil(w.keep(e.data.urls).then(() => e.ports?.[0]?.postMessage("done")));
     });
   }
 }

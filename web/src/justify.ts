@@ -5,7 +5,7 @@
  * Derived from digitalkhatt-js, apps/site-angular/src/app/components/hbmedina/just.service.ts (and the geometry in
  * hbmedina/page_view.ts, mushaf-viewer/base-mushaf-viewer.component.ts), commit
  * be4e771fe0fd664042c11cc48c0b846e0e548a9b, https://github.com/DigitalKhatt/digitalkhatt-js
- *   Copyright (c) 2020–present DigitalKhatt contributors. MIT License: see web/licenses/digitalkhatt-js-MIT.txt.
+ *   Copyright (c) 2020–present DigitalKhatt contributors. MIT License: see web/licenses/digitalkhatt-js.txt.
  * Changes are marked DEVIATION below.
  *
  * The algorithm (`justifyLine`, JustStyle.XScale, MushafLayoutType.NewMadinah):

@@ -89,17 +89,28 @@ function serviceWorker(): Plugin {
   };
 }
 
-/** The licences of the app's own faces (src/tokens.css: src/fonts/, which Vite puts in assets/ under hashed names, so the
- *  worker's shell holds them): web/licenses/{name}-OFL.txt, published as {name}.woff2.LICENSE.txt at the root, as
- *  hb-madina.otf's is beside it. A font there with no licence fails the build. */
-export function fontLicences(): Plugin {
+/** The licences that go with every copy, by the path each is published under (src/credits.ts links to them): the app's own faces'
+ *  (src/tokens.css: src/fonts/, which Vite puts in assets/ under hashed names, so the worker's shell holds them;
+ *  web/licenses/{name}-OFL.txt as {name}.woff2.LICENSE.txt at the root, as hb-madina.otf's is beside it), the code's that is
+ *  not ours (web/licenses/{name}.txt under licenses/), and our own. A font with no licence fails the build. */
+export function licenceFiles(): Map<string, string> {
+  const here = (f: string) => fileURLToPath(new URL(f, import.meta.url));
+  const out = new Map([["licenses/wujuh.txt", here("../LICENSE")]]);
+  for (const font of readdirSync(here("./src/fonts/")).sort()) out.set(`${font}.LICENSE.txt`, here(`./licenses/${font.replace(/\.woff2$/, "")}-OFL.txt`));
+  for (const f of readdirSync(here("./licenses/")).sort()) if (!f.endsWith("-OFL.txt")) out.set(`licenses/${f}`, here(`./licenses/${f}`));
+  return out;
+}
+export function licences(): Plugin {
   return {
-    name: "al-mushaf-font-licences",
-    apply: "build",
-    generateBundle() {
-      const here = (f: string) => fileURLToPath(new URL(f, import.meta.url));
-      for (const font of readdirSync(here("./src/fonts/")).sort())
-        this.emitFile({ type: "asset", fileName: `${font}.LICENSE.txt`, source: readFileSync(here(`./licenses/${font.replace(/\.woff2$/, "")}-OFL.txt`)) });
+    name: "al-mushaf-licences",
+    generateBundle() { for (const [fileName, from] of licenceFiles()) this.emitFile({ type: "asset", fileName, source: readFileSync(from) }); },
+    configureServer(s) {
+      s.middlewares.use((req, res, next) => {
+        const from = licenceFiles().get((req.url ?? "").slice(1));
+        if (!from) { next(); return; }
+        res.setHeader("content-type", "text/plain; charset=utf-8");
+        res.end(readFileSync(from));
+      });
     },
   };
 }
@@ -150,7 +161,7 @@ export default defineConfig(({ command, mode }) => ({
   define: { __FONT_V__: JSON.stringify(fontV), __FONT_IP_V__: JSON.stringify(fontIpV), __SW__: JSON.stringify(command === "build" && mode !== "app" && !SW_OFF) },
   optimizeDeps: { exclude: ["harfbuzzjs"] },
   build: { target: "es2022", ...(mode === "app" ? { outDir: "dist-app" } : { rollupOptions: { input: SITE_PAGES } }) },
-  ...(mode === "app" ? { publicDir: false, plugins: [appBuild(), fontLicences()] } : { plugins: [landingPlugin(), decisionsPlugin(), sitePages(), serviceWorker(), fontLicences()] }),
+  ...(mode === "app" ? { publicDir: false, plugins: [appBuild(), licences()] } : { plugins: [landingPlugin(), decisionsPlugin(), sitePages(), serviceWorker(), licences()] }),
   // (besides web/ itself: the pause signs' tables, src/pause_table.ts and src/pause_print16.ts)
   server: { fs: { strict: true, allow: [".", "../data/layout"] } },
 }));

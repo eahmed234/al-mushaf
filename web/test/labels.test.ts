@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { layoutPage, sliceGeometry, type PageView } from "../src/layout.ts";
-import { catalogueLabeller, farshKeySaid, farshSaid, maddLength, missingFeatureLabels } from "../src/labels.ts";
+import { legendOf, catalogueLabeller, farshKeySaid, farshSaid, maddLength, missingFeatureLabels } from "../src/labels.ts";
 import { farshText } from "../src/pack.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { SLICE_STYLE } from "../src/style.ts";
@@ -21,6 +21,20 @@ const catOf = (rawi: string) => {
   if (!cats.has(rawi)) cats.set(rawi, publishedCatalogue(rawi)!);
   return cats.get(rawi)!;
 };
+
+test("the key's line: a rule and its way, and only one of them where it says all of the other", () => {
+  assert.equal(legendOf("madd al-badal", "tawassuṭ"), "madd al-badal · tawassuṭ");
+  assert.equal(legendOf("naql of a hamzah's vowel to the sākin before it", "naql of the hamzah's vowel to the sākin before it"), "naql of the hamzah's vowel to the sākin before it");
+  assert.equal(legendOf("ibdāl", "ibdāl of the sākin hamzah"), "ibdāl of the sākin hamzah");
+  assert.equal(legendOf("ibdāl of the sākin hamzah", "the sākin hamzah turned into a madd letter"), "ibdāl of the sākin hamzah: turned into a madd letter");
+  // which of the two it is, is never left out
+  assert.equal(legendOf("imālah and taqlīl", "taqlīl"), "imālah and taqlīl · taqlīl");
+  assert.equal(legendOf("idghām of nūn into yāʾ with or without ghunnah", "idghām with ghunnah"), "idghām of nūn into yāʾ with or without ghunnah · idghām with ghunnah");
+  assert.equal(legendOf("ibdāl of the sākin hamzah", "the sākin hamzah pronounced"), "ibdāl of the sākin hamzah · the sākin hamzah pronounced");
+  assert.equal(legendOf("الإمالة والتقليل", "تقليل"), "الإمالة والتقليل · تقليل");
+  // alike, and not the same
+  assert.equal(legendOf("ibdāl of the sākin hamzah", "ibdāl of the hamzah with a kasrah"), "ibdāl of the sākin hamzah · ibdāl of the hamzah with a kasrah");
+});
 
 test("bar and legend text is the catalogue's labels; no id is drawn", { skip: !published && "nothing published (npm run assets)" }, async (t) => {
   const r = await usable("views");

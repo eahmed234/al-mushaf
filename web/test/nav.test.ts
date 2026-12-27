@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildRuwat, parseCountNames, parseReadersRuwat, parseRuwatPy, ruwatProblems } from "../src/ruwat.ts";
-import { ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, latinMarks, matchSurahs } from "../src/nav.ts";
+import { hafsAyat, hafsOf, ownOf, type HafsAyat, ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, latinMarks, matchSurahs } from "../src/nav.ts";
 import type { PageView } from "../src/layout.ts";
 import { REPO, VIEWS } from "../scripts/node.ts";
 
@@ -91,6 +91,45 @@ test("āyah index: broken inputs are refused", () => {
   assert.deepEqual(ayahIndexProblems(other), Array.from({ length: 113 }, (_, i) => `${i + 2}:1 has no page`));
   other[0] = [1];
   assert.deepEqual(ayahIndexProblems(other, 848, 2), ["1:1 has no page"]);
+});
+
+test("where a count parts from Ḥafṣ's: an āyah's numbers in both", () => {
+  // al-Fātiḥah with the basmalah not numbered and 1:7 as two; sūrah 2 with Ḥafṣ's 1 and 2 as one; sūrah 3 as his
+  const pages: [number, Pick<PageView, "lines">][] = [[1, { lines: [
+    line([w("1:1:1"), w("1:1:4"), w("1:2:1"), end("1:2:4", 1), w("1:7:1"), end("1:7:4", 2), w("1:7:5"), end("1:7:9", 3)]),
+    line([w("2:1:1"), w("2:2:1"), end("2:2:7", 1), w("2:3:1"), end("2:3:8", 2), w("3:1:1"), end("3:1:1", 1)]),
+  ] }]];
+  const h = hafsAyat(pages);
+  assert.deepEqual(h, { 1: [[2, 2], [7, 7], [7, 7]], 2: [[1, 2], [3, 3]] });
+  assert.deepEqual(hafsOf(h, 2, 1), [1, 2]);
+  assert.deepEqual(hafsOf(h, 2, 2), [3, 3]);
+  assert.equal(hafsOf(h, 3, 1), null, "the two agree");
+  assert.equal(hafsOf(h, 2, 9), null, "no such āyah");
+  assert.equal(ownOf(h, 2, 2), 1);
+  assert.equal(ownOf(h, 1, 7), 2, "the first of two");
+  assert.equal(ownOf(h, 1, 1), null, "the basmalah is no āyah here");
+  assert.equal(ownOf(h, 3, 1), 1);
+  assert.equal(ownOf(h, 2, 9), null);
+});
+
+const pub = join(REPO, "web/public");
+test("the published indexes: every āyah of a count in Ḥafṣ's numbers, in order and none left out", { skip: !existsSync(join(pub, "site.json")) }, () => {
+  const read = (f: string) => JSON.parse(readFileSync(join(pub, f), "utf8"));
+  const site = read("site.json"), files = new Set<string>(Object.values(site.ayat as Record<string, { file: string }>).map((a) => a.file));
+  const hafs = read(site.ayat.hafs.file) as { surahs: number[][]; hafs: HafsAyat };
+  assert.deepEqual(hafs.hafs, {}, "he counts as himself");
+  const faults = (x: { surahs: number[][]; hafs: HafsAyat }) => Object.entries(x.hafs).flatMap(([s, row]) => {
+    const his = hafs.surahs[+s - 1].length, own = x.surahs[+s - 1].length, out: string[] = [];
+    if (row.length !== own) out.push(`${s}: ${row.length} of ${own} āyāt`);
+    if (row[row.length - 1][1] !== his) out.push(`${s} ends at ${row[row.length - 1][1]}, his at ${his}`);
+    row.forEach(([a, b], i) => { if (b < a || (i && a !== row[i - 1][1] && a !== row[i - 1][1] + 1)) out.push(`${s}:${i + 1} is ${a}-${b}`); });
+    return out;
+  }).concat(x.surahs.flatMap((r, i) => (r.length !== hafs.surahs[i].length && !x.hafs[i + 1] ? [`${i + 1} differs and is not there`] : [])));
+  assert.ok(files.size > 1);
+  for (const f of files) assert.deepEqual(faults(read(f)), [], f);
+  const other = read([...files].find((f) => f !== site.ayat.hafs.file)!);
+  assert.notDeepEqual(faults({ ...other, hafs: { ...other.hafs, 2: other.hafs[2].slice(1) } }), [], "broken input: an āyah left out");
+  assert.notDeepEqual(faults({ ...other, hafs: {} }), [], "broken input: no map");
 });
 
 const hafsData = join(REPO, "sources/kfgqpc/mirror/hafs/hafsData_v18.json");

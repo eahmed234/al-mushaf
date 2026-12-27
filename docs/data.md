@@ -327,7 +327,8 @@ Built by `python3 -m render.lines build` (proof in `build/lines_proof.json`); `c
 Top level: `layout` (`madinah15`), `source` (`{repo, commit, files, licence}`), `note`, `pages` (`[{page, lines}]`).
 A line has `type` (`text` \| `surah_header` \| `basmalah`); a `text` line has `first` and `last` (slot ids); a header
 or basmalah line has `surah` (int); `width` (float below 1) means the line is justified to that fraction of the full
-width and centred.
+width and centred. The widths are DigitalKhatt's, but for the text of page 2, which has the proportions of the print's circle
+(`render/lines.py` `CIRCLE`).
 
 ```json
 {"page": 3, "lines": [{"type": "text", "first": "2:6:1", "last": "2:6:9"}, {"type": "text", "first": "2:6:10", "last": "2:7:7"}]}

@@ -5,6 +5,7 @@
  * - the name (src/name.ts) and the mark (src/mark.ts);
  * - the site's address (src/store.ts), which a link's preview needs whole;
  * - the verse of al-Shāṭibiyyah it quotes, read from data/matn/ (the one place the poems' text is kept);
+ * - the credits, `<!--credits-->` (src/credits.ts), each licence a link to its text;
  * - the pictures' names, sizes and what is computed of them (`{{fatihah.warsh.same}}`, `{{distinct_words}}`), from
  *   web/public/landing/pictures.json (scripts/landing.ts draws them: run it first).
  *
@@ -13,6 +14,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
+import { CREDITS } from "../src/credits.ts";
 import { MARK, MARK_BOX } from "../src/mark.ts";
 import { NAME, NAME_AR } from "../src/name.ts";
 import { DEFAULT_ORIGIN } from "../src/store.ts";
@@ -49,9 +51,15 @@ export function values(manifest: Manifest) {
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** `html` with every `{{path}}` filled from `from`; fails on one that names nothing. */
+/** The credits of the site: what is in the phone app alone is left to it. */
+export const landingCredits = (): string => `<ul>${CREDITS.filter((c) => !c.app).map((c) => {
+  const links = [c.licence && (c.text ? `<a href="${escape(c.text)}">${escape(c.licence.en)}</a>` : escape(c.licence.en)), c.url && `<a href="${escape(c.url)}">Its site</a>`].filter(Boolean);
+  return `<li><b>${escape(c.name.en)}</b> ${escape(c.what.en)}${links.length ? ` <span>${links.join(" · ")}</span>` : ""}</li>`;
+}).join("")}</ul>`;
+
+/** `html` with every `{{path}}` filled from `from`, and the credits put in; fails on one that names nothing. */
 export function fillLanding(html: string, from: object): string {
-  return html.replace(/\{\{([\w.-]+)\}\}/g, (all, path: string) => {
+  return html.replace("<!--credits-->", landingCredits).replace(/\{\{([\w.-]+)\}\}/g, (all, path: string) => {
     const v = path.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" && Object.hasOwn(o, k) ? (o as Record<string, unknown>)[k] : undefined), from);
     if (typeof v !== "string" && typeof v !== "number") throw new Error(`landing.html: nothing for ${all}`);
     return escape(String(v));
