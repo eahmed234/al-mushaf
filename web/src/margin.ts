@@ -68,12 +68,37 @@ export function tap({ word, marked, at, phone, turned, open }: Tap): Act {
   return open ? "close" : edge ?? "nothing";
 }
 
+/** What takes the arrows itself: a text field, the slider, a select, the tabs, a radio group, the lists moved in by
+ *  arrows. Anywhere else they turn the page, so a button left with the focus in the margin does not swallow them. */
+export const OWN_ARROWS = "input:not([type=checkbox]), textarea, select, [role=tablist], [role=radiogroup], #rawi-body, #goto-juz";
+/** Whether ← and → turn the page with the focus on `at`; never under a pane of the whole height. */
+export const arrowsTurn = (at: { closest(selector: string): unknown } | null, covered: boolean): boolean => !covered && !at?.closest(OWN_ARROWS);
+
+/** How far the reading area (`total` tall) must scroll for the word's line to lie inside it, before the page is cut: a
+ *  page can be taller than the area (a low screen, Fit width, a zoom), and `cut` shows nothing that is not in it.
+ *  0 where the line is inside already. */
+export function bring(ends: readonly number[], total: number, line: number | null): number {
+  if (line === null || !ends.length) return 0;
+  // (the first line's top: a line above its bottom)
+  const from = line > 0 ? ends[line - 1] : ends.length > 1 ? ends[0] - (ends[1] - ends[0]) : Math.min(0, ends[0]);
+  return (from < 0 && ends[line] - from <= total) || ends[line] > total || ends[line] <= 0 ? from : 0;
+}
+
+/** Go to's page field and slider as the page changes under them: the page read and the greatest one; the one in hand
+ *  keeps what is typed. */
+export function followFields(fields: readonly { value: string; max: string }[], inHand: unknown, page: string, last: number): void {
+  for (const f of fields) {
+    f.max = String(last);
+    if (f !== inHand) f.value = page;
+  }
+}
+
 /** The part of the page shown when the margin leaves `left` px of the reading area's `total`: whole lines, the word's
  *  line among them with the one after it. `ends`: each line's bottom on the drawn page, px from the area's top, rising;
  *  `line`: the word's, an index into them (null: no word, from the top). The view begins at the area's top or between two
  *  lines, and ends between two lines. */
 export function cut(ends: readonly number[], total: number, left: number, line: number | null): { top: number; height: number } {
-  if (left >= total) return { top: 0, height: total };
+  if (left >= total) return { top: 0, height: total };   // whatever is given, the view lies within 0..total
   let top = 0;
   if (line !== null && ends.length) {
     const after = ends[Math.min(line + 1, ends.length - 1)];
@@ -81,7 +106,8 @@ export function cut(ends: readonly number[], total: number, left: number, line: 
     if (after > left) top = Math.min([0, ...ends].find((y) => y >= after - left) ?? 0, line > 0 ? ends[line - 1] : 0);
   }
   const bottom = [...ends, total].findLast((y) => y > top && y <= top + left);
-  return { top, height: bottom === undefined ? left : bottom - top };
+  const height = Math.max(0, Math.min(total, bottom === undefined ? left : bottom - top));
+  return { top: Math.max(0, Math.min(top, total - height)), height };
 }
 
 /** What of the reading area is left to the page over a margin that needs `need` px (the foot line's `rest` is there

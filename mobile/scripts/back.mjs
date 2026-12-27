@@ -56,6 +56,9 @@ async function open() {
   adb(["forward", `tcp:${PORT}`, `localabstract:webview_devtools_remote_${pid}`]);
   const cdp = await connect(`http://localhost:${PORT}`);
   await cdp.waitFor("document.querySelectorAll('#pages .page svg path').length > 20", "a page drawn", 30_000);
+  // (an app just installed opens on the introduction, web/src/tour.ts: skipped)
+  await cdp.ev("document.querySelector('#tour [data-tour=skip]')?.click(); document.querySelector('#tour [data-tour=finish]')?.click();");
+  await cdp.waitFor("!document.body.dataset.tour", "the introduction skipped", 30_000);
   return cdp;
 }
 

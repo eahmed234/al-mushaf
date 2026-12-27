@@ -35,13 +35,16 @@ export interface TurnerEnv {
 export function makeTurner(env: TurnerEnv) {
   const timer = env.timer ?? ((f, ms) => setTimeout(f, ms));
   const untimer = env.untimer ?? ((h) => clearTimeout(h as number));
-  let side: Turn = 0, x = 0;
+  let side: Turn = 0, x = 0, up = 0;
   let running: { done: () => void; stop: () => void } | null = null;
 
+  // the two boxes' transform is written here alone: the turn's way sideways, with the lift the margin asked for
+  const moved = (a: number) => (up ? `translate(${a}px, ${-up}px)` : `translateX(${a}px)`);
+  const still = (a: number) => (a || up ? moved(a) : "");
   const place = (at: number) => {
     x = at;
-    env.main.style.transform = at ? `translateX(${at}px)` : "";
-    if (side && !env.leaf.hidden) env.leaf.style.transform = `translateX(${at - side * (env.width() + GAP)}px)`;
+    env.main.style.transform = still(at);
+    if (side && !env.leaf.hidden) env.leaf.style.transform = moved(at - side * (env.width() + GAP));
   };
   const show = (d: Turn) => {
     if (d === side) return;
@@ -51,15 +54,14 @@ export function makeTurner(env: TurnerEnv) {
   };
   const reset = () => {
     side = 0; x = 0;
-    env.main.style.transform = "";
-    env.leaf.style.transform = "";
+    env.main.style.transform = env.leaf.style.transform = still(0);
     env.leaf.hidden = true;
     env.clear();
   };
   /** From where the page is to `to`, then `then`. */
   const run = (to: number, ms: number, then: () => void) => {
     const from = x, off = side ? -side * (env.width() + GAP) : 0;
-    const move = (b: Box, a: number, z: number) => b.animate?.([{ transform: `translateX(${a}px)` }, { transform: `translateX(${z}px)` }], { duration: ms, easing: EASE, fill: "forwards" });
+    const move = (b: Box, a: number, z: number) => b.animate?.([{ transform: moved(a) }, { transform: moved(z) }], { duration: ms, easing: EASE, fill: "forwards" });
     const anims = [move(env.main, from, to), env.leaf.hidden ? undefined : move(env.leaf, from + off, to + off)];
     let over = false;
     const stop = () => { over = true; untimer(late); for (const a of anims) a?.cancel(); running = null; };
@@ -73,6 +75,13 @@ export function makeTurner(env: TurnerEnv) {
 
   return {
     finish,
+    /** The page shown from `px` down (the margin lies over it, src/margin.ts `cut`); 0, from the top. Kept through a
+     *  drag, a turn and a spring back. */
+    lift(px: number) {
+      up = px;
+      env.main.style.transform = still(side ? x : 0);
+      env.leaf.style.transform = side ? moved(x - side * (env.width() + GAP)) : still(0);
+    },
     /** Drop the turn: nothing is committed (a jump, another rāwī, the area resized). */
     cancel() { running?.stop(); reset(); },
     /** Is the page away from its place? */

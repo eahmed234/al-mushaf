@@ -165,3 +165,25 @@ test("a sheet follows a touch on its handle only, and closes when dragged far", 
   await new Promise((ok) => setTimeout(ok, 250));
   assert.equal(closed, 1);
 });
+
+test("the lift the margin asked for is kept through a drag, a turn and a spring back", () => {
+  const r = rig();
+  const lifted = (t: string) => /, -140px\)$|^translateY\(-140px\)$/.test(t);
+  r.turner.lift(140);
+  assert.ok(lifted(r.main.style.transform), r.main.style.transform);
+  r.turner.drag(50);
+  assert.equal(r.main.style.transform, "translate(50px, -140px)");
+  assert.equal(r.leaf.style.transform, `translate(${50 - (W + GAP)}px, -140px)`, "the neighbour beside it, as far up");
+  r.turner.end(50, 0);
+  r.run();
+  assert.ok(lifted(r.main.style.transform) && lifted(r.leaf.style.transform), r.main.style.transform);
+  r.turner.slide(1, false);
+  assert.ok(lifted(r.main.style.transform));
+  r.run();
+  r.turner.cancel();
+  assert.ok(lifted(r.main.style.transform));
+  r.turner.lift(0);
+  assert.equal(r.main.style.transform, "");
+  // broken input: the sideways move written alone, which drops the lift
+  assert.ok(!lifted("translateX(50px)") && !lifted(""));
+});

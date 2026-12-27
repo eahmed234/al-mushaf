@@ -154,6 +154,12 @@ const freshData = () => { sh(`am force-stop ${PKG}`); sh(`pm clear ${PKG}`); };
 const stored = () => sh(`run-as ${PKG} find files/packs -type f`, { check: false }).split("\n").filter(Boolean).map((p) => p.replace(/^files\/packs\/v5\//, "")).filter((n) => n !== "state.next.json").sort();
 const storedBytes = (name) => adb(["exec-out", "run-as", PKG, "cat", `files/packs/v5/${name}`], { binary: true });
 
+/** A fresh install opens on the introduction (web/src/tour.ts), over the first page: skipped, and waited out. */
+async function skipIntro() {
+  await cdp.ev("document.querySelector('#tour [data-tour=skip]')?.click(); document.querySelector('#tour [data-tour=finish]')?.click();");
+  await cdp.waitFor("!document.body.dataset.tour && localStorage.getItem('al-mushaf:reader:v1') !== null", "the introduction skipped", 30_000);
+}
+
 // ---- the checks ----------------------------------------------------------------------------------------------------
 async function checkAB() {
   freshData();
@@ -166,6 +172,7 @@ async function checkAB() {
     if (!first) await sleep(50);
   }
   const startToFirst = first ? Math.round(first - l.procStartEpoch) : null;
+  await skipIntro();
   // the browser's own paint times (page clock, epoch ms) give a tighter figure than the polling above
   const paints = await cdp.ev(`new Promise((res) => { const got = {}; new PerformanceObserver((l) => { for (const e of l.getEntries()) got[e.entryType === 'paint' ? e.name : e.entryType] = performance.timeOrigin + e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true }); new PerformanceObserver((l) => { for (const e of l.getEntries()) got[e.name] = performance.timeOrigin + e.startTime; }).observe({ type: 'paint', buffered: true }); setTimeout(() => res(got), 300); })`);
   const sincePs = (t) => (t ? Math.round(t - l.procStartEpoch) : null);

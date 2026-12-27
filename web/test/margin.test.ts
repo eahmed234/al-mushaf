@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { AT_REST, close, COLUMN, cut, escape, holdsBack, openCard, openTab, pressTab, room, seek, SHORT, showing, tabAfter, tap, TABS, whole, type Margin, type Tap } from "../src/margin.ts";
+import { arrowsTurn, AT_REST, bring, close, COLUMN, cut, escape, followFields, holdsBack, openCard, openTab, pressTab, room, seek, SHORT, showing, tabAfter, tap, TABS, whole, type Margin, type Tap } from "../src/margin.ts";
+import { PHONE } from "../src/screen.ts";
 
 const up = (tab: Margin["tab"]): Margin => ({ tab, open: true, card: false });
 
@@ -122,4 +123,51 @@ test("index.html asks for the column at the same width, and for a low screen at 
   const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(css.includes(`@media ${COLUMN} {`), "and in no longer list");
   assert.ok(css.includes(`@media (max-width: 960px) and ${SHORT} {`));
+});
+
+test("a page taller than the area: the line is scrolled into it, and the view never leaves 0..total", () => {
+  const ends = Array.from({ length: 15 }, (_, i) => 80 * (i + 1)), total = 600, left = 250;
+  const inside = (v: { top: number; height: number }) => v.top >= 0 && v.height >= 0 && v.top + v.height <= total;
+  for (let line = 0; line < ends.length; line++) {
+    const by = bring(ends, total, line), moved = ends.map((y) => y - by);
+    assert.ok((line ? moved[line - 1] : 0) >= 0 && moved[line] <= total, `line ${line + 1} lies in the area`);
+    assert.equal(bring(moved, total, line), 0, "and there it stays");
+    assert.ok(inside(cut(moved, total, left, line)), `line ${line + 1}`);
+    // whatever it is given: a line still below the area
+    assert.ok(inside(cut(ends, total, left, line)), `line ${line + 1}, not scrolled`);
+  }
+  assert.equal(bring(ends, total, 3), 0);
+  assert.equal(bring(ends.map((y) => y - 400), total, 1), -320, "a line scrolled past comes back down");
+  assert.equal(bring(ends, total, null), 0);
+  // broken input: the view that lifts the page past what there is (line 15 of a page not scrolled)
+  assert.ok(!inside({ top: ends[13], height: 80 }));
+});
+
+test("an arrow turns the page unless what has the focus takes it", () => {
+  const on = (...is: string[]) => ({ closest: (selector: string) => (selector.split(", ").some((s) => is.includes(s)) ? {} : null) });
+  assert.ok(arrowsTurn(null, false));
+  assert.ok(arrowsTurn(on("button", "#drawer"), false), "a button left with the focus in the margin");
+  for (const own of ["input:not([type=checkbox])", "select", "[role=tablist]", "[role=radiogroup]", "#rawi-body", "#goto-juz"]) assert.ok(!arrowsTurn(on(own), false), own);
+  // broken input: nothing turns under a pane of the whole height, whatever has the focus
+  assert.ok(!arrowsTurn(on("button"), true));
+});
+
+test("Go to's fields follow the page, but not the one in hand", () => {
+  const typed = { value: "12", max: "604" }, slider = { value: "3", max: "604" };
+  followFields([typed, slider], typed, "4", 610);
+  assert.deepEqual([typed, slider], [{ value: "12", max: "610" }, { value: "4", max: "610" }]);
+  // broken input: with nothing in hand what was typed is replaced
+  followFields([typed, slider], null, "4", 610);
+  assert.equal(typed.value, "4");
+});
+
+test("the compare switch is shown where one page is shown at a time", () => {
+  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const only = (html: string) => {
+    const phone = html.indexOf(`@media ${PHONE} {`), next = html.indexOf("@media", phone + 1);
+    return /#cmp-switch \{ display: none;/.test(html) && phone > 0 && html.slice(phone, next).includes("#cmp-switch { display: flex; }");
+  };
+  assert.ok(only(css));
+  // broken input: the switch shown at every width
+  assert.ok(!only(css.replace("#cmp-switch { display: none;", "#cmp-switch { display: flex;")));
 });

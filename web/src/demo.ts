@@ -56,6 +56,8 @@ import { cardRules, placeLine, wordPlace } from "./card.ts";
 import { browserWake, wakeKeeper } from "./wake.ts";
 import { dragToClose } from "./sheetdrag.ts";
 import * as mg from "./margin.ts";
+import { choose, firstOpening, move, says, startTour, TOUR_FIRST, TOUR_KEYS, TOUR_RAWI, TOUR_RULE, TOUR_WORD, type Move, type Says, type Tour, type TourKey } from "./tour.ts";
+import { answerStep, choiceStep, doneStep, readerStep, saysText, twoStep, wordStep } from "./tour_view.ts";
 import { glyph, IMAMS, seal } from "./letters.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -67,8 +69,8 @@ const fitSel = $<HTMLSelectElement>("fit"), hlBox = $<HTMLInputElement>("highlig
 const stats = $("stats"), main = $("pages"), notices = $("notices"), panel = $("panel"), panelBody = $("panel-body");
 const card = $("card"), errorBox = $("error");
 const optBtn = $<HTMLButtonElement>("options-open"), gotoBtn = $<HTMLButtonElement>("goto-open"), rawiBtn = $<HTMLButtonElement>("rawi-open");
-const keyEl = $("key"), gotoEl = $("goto"), marginEl = $("margin"), drawer = $("drawer"), reader = main.parentElement!;
-const firstRunBox = $("firstrun"), linkNote = $("linknote"), editionNote = $("editionnote"), live = $("live");
+const tourEl = $("tour"), keyEl = $("key"), gotoEl = $("goto"), marginEl = $("margin"), drawer = $("drawer"), reader = main.parentElement!;
+const linkNote = $("linknote"), editionNote = $("editionnote"), live = $("live");
 const cmpBtn = $<HTMLButtonElement>("cmp-open"), cmpDone = $<HTMLButtonElement>("cmp-done"), cmpA = $<HTMLButtonElement>("cmp-a"), cmpB = $<HTMLButtonElement>("cmp-b");
 /** `?dev`: the margin line numbers, the timing line, the Painter choice, the slot range in the heading, an error's stack. */
 const DEV = new URLSearchParams(location.search).has("dev");
@@ -306,6 +308,10 @@ let cmpRawi: string | null = null;
 let showCmp = false;
 /** The next saveState pushes a history entry: a deliberate jump (Go to, a sūrah, a juzʾ, a rāwī, an example page). */
 let pushNext = false;
+/** The first opening (src/tour.ts), while it is shown: nothing is stored, and what it changes to show its steps is put back
+ *  from `tourKept` at its end. */
+let tour: Tour | null = null;
+let tourKept: { replay: boolean; rawi: string; page: number; choices?: Record<string, string>; atStop?: AtStop; cmp: string | null; free: boolean; flow: Flow; zoom: Zoom | null; marks: boolean; highlight: boolean } | null = null;
 /** The hash this page last wrote or applied: a popstate / hashchange to anything else is a navigation to apply. */
 let stateHash = "";
 let selected: string | null = null;
@@ -370,8 +376,8 @@ function applyTheme() {
   for (const b of document.querySelectorAll<HTMLElement>("[data-colour]")) b.setAttribute("aria-pressed", String(b.dataset.colour === colour));
 }
 applyTheme();
-/** The first visit: nothing stored and nothing in the URL (a one-line note names the rāwī shown). */
-const firstRun = !resumed && !/(?:^#|&)(?:r|p)=/.test(location.hash) && !new URLSearchParams(location.search).has("rawi");
+/** The first visit: nothing stored and nothing in the URL (the first opening is shown). */
+const firstRun = firstOpening(resumed, location.hash, location.search);
 
 /** Pages under one another, scrolled; else one at a time, turned. */
 const scrolling = () => settings.flow === "scroll";
@@ -385,10 +391,11 @@ let goTo: Goal | null = null;
 const back = backStack({
   history,
   url: () => location.pathname + location.search + stateHash,
-  close: () => shut(),
+  // (after the pop is done with: the step before pushes an entry of its own)
+  close: () => { if (tour) setTimeout(() => tourMove("back")); else shut(); },
 });
-/** After the margin opens or shuts. */
-const syncBack = () => back.set(mg.holdsBack(margin, column()));
+/** After the margin opens or shuts, or a step of the first opening. */
+const syncBack = () => back.set(tour ? tour.at !== "reader" : mg.holdsBack(margin, column()));
 back.start();
 
 const wujuhOf = (rawi: string) => (key: string) => catalogues.get(rawi)?.keys.filter((k) => k.key === key).map(linkWujuh)[0];
@@ -438,7 +445,7 @@ opening = false;
 /** The layout is changing and the next load is on its way: nothing more is written. */
 let leaving = false;
 function saveState(page: number) {
-  if (leaving) return;
+  if (leaving || tour) return;
   const rawi = rawiSel.value;
   const h = withLayout(encodeHash({ rawi, page, choice: choices[rawi] ?? {}, highlight: hlBox.checked, marks: marks.checked, fit: fitSel.value as "justified" | "digitalkhatt" | "natural", cmp: cmpRawi ?? undefined, ruku: rukuBox.checked }, wujuhOf(rawi)), layout.id);
   // F12: a deliberate jump is a history entry (Back returns); a page turn or a toggle replaces the current one
@@ -451,7 +458,7 @@ function saveState(page: number) {
 /** The choices and the place, kept: the page with the layout it is a page of, and (once it is read) the word it begins
  *  with, by which another layout finds it. */
 function storePlace(page: number) {
-  if (leaving) return;
+  if (leaving || tour) return;
   const rawi = rawiSel.value, own = current[0], line = scrolling() ? anchorHere() : null;
   const slot = !own || own.rawi !== rawi || own.page !== page ? undefined : line?.slot ?? wordSlots(own.view)[0];
   try {
@@ -505,16 +512,18 @@ prev.addEventListener("click", () => turnBy(-1));
 next.addEventListener("click", () => turnBy(1));
 addEventListener("keydown", (e) => {
   const at = e.target as Element | null;
+  // the first opening: Escape is the step before, and no key turns or sizes the page
+  if (tour) { if (e.key === "Escape") { e.preventDefault(); tourMove("back"); } return; }
   if (e.key === "Escape") {
+    if (inMargin() === "reader" && pickMode === "compare") { cancelCompare(); return; }
     const to = mg.escape(margin, column());
     if (!to) return;
     if (margin.card) closeCard(); else shut();
     return;
   }
-  // the margin's panes, tabs and card take their own keys, and nothing turns under a pane of the whole height
-  if (at?.closest?.("#drawer") || mg.whole(margin, column(), short())) return;
-  // a field that takes arrows itself; a select is blurred after a change (below), so the arrows turn pages again
-  if (at instanceof HTMLSelectElement || at instanceof HTMLTextAreaElement || (at instanceof HTMLInputElement && at.type !== "checkbox")) return;
+  // a field, the tabs, a radio group or a list takes its own arrows, and nothing turns under a pane of the whole height
+  // (a select is blurred after a change, below, so the arrows turn pages again)
+  if (!mg.arrowsTurn(at instanceof Element ? at : null, mg.whole(margin, column(), short()))) return;
   // the page size: + (or =) larger, − smaller, 0 the whole page; with Ctrl or ⌘ it stays the browser's own zoom
   if (!e.ctrlKey && !e.metaKey && !e.altKey) {
     if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomStep(1); return; }
@@ -524,7 +533,7 @@ addEventListener("keydown", (e) => {
   // a muṣḥaf turns right to left: ← is the next page
   if (e.key === "ArrowLeft") turnBy(1);
   if (e.key === "ArrowRight") turnBy(-1);
-  if (at?.closest?.("button, a")) return;   // (Space is theirs)
+  if (at?.closest?.("button, a, #drawer")) return;   // (Space is theirs; up and down are a pane's own scrolling)
   const on = { ArrowDown: 0.12, ArrowUp: -0.12, PageDown: 0.88, PageUp: -0.88, " ": e.shiftKey ? -0.88 : 0.88 }[e.key];
   if (on === undefined || e.ctrlKey || e.metaKey || e.altKey || !(scrolling() || settings.free)) return;
   e.preventDefault();
@@ -545,7 +554,7 @@ async function takeRawi(id: string) {
   if (cmpRawi === id) cmpRawi = was;
   await loadCat(id);
   endStop();
-  why = null; selected = null; sought = null; undo = null; naming = null; hideFirstRun(); showLinkNote(null);
+  why = null; selected = null; sought = null; undo = null; naming = null; showLinkNote(null);
   showRawi();
 }
 rawiSel.addEventListener("change", () => { const id = rawiSel.value; rawiSel.value = current[0]?.rawi ?? id; void setRawi(id); });
@@ -560,8 +569,15 @@ async function onNavigate() {
   if (away(location.hash)) { location.reload(); return; }
   turner.cancel();
   endStop();
+  leaveTour();   // (a link typed or followed during the first opening)
   await applyHash(location.hash);
   showRawi();
+  // (the Reader pane marks the one now read)
+  if (inMargin() === "reader") {
+    const held = $("rawi-body").contains(document.activeElement);
+    fillPicker(pickMode);
+    if (held) $("rawi-body").querySelector<HTMLElement>(`.rw[tabindex="0"]`)?.focus();
+  }
   draw();
 }
 addEventListener("hashchange", onNavigate);
@@ -611,10 +627,10 @@ function setMargin(to: mg.Margin) {
   // (mobile/scripts read the class)
   panel.classList.toggle("open", now === "choices");
   // the page is out of sight under a pane of the whole height: nor to the Tab key or a screen reader
-  reader.inert = mg.whole(margin, column(), short());
+  reader.inert = $("mhead").inert = $("rest").inert = mg.whole(margin, column(), short());
   rawiBtn.setAttribute("aria-expanded", String(now === "reader"));
   optBtn.setAttribute("aria-expanded", String(now === "choices"));
-  gotoBtn.setAttribute("aria-expanded", String(now === "goto"));
+  for (const b of [gotoBtn, $("cmp-menu")]) b.setAttribute("aria-expanded", String(now === "goto"));
   if (now !== was) {
     if (now !== "choices") held = null;
     if (was === "choices") closeWhy();
@@ -658,20 +674,31 @@ function lineEnds(of?: ReadonlySet<string>): { ends: number[]; line: number | nu
 }
 /** Under the page: the drawer's height, and the part of the page it leaves (src/margin.ts `cut`). The page keeps its size. */
 function fitMargin() {
-  drawer.style.height = drawer.style.maxHeight = main.style.transform = leaf.style.transform = "";
+  drawer.style.height = drawer.style.maxHeight = tourEl.style.height = tourEl.style.maxHeight = "";
+  turner.lift(0);
   shownPart = { top: 0, height: main.offsetHeight };
-  if (column() || inMargin() === null || mg.whole(margin, column(), short())) return;
-  const total = main.offsetHeight, rest = $("rest").offsetHeight, need = Math.max(rest, drawer.offsetHeight);
-  const { ends, line } = lineEnds();
+  // what lies over the page: the drawer, or in the first opening its step (the first and last take the whole height)
+  const over = tour ? tourEl : drawer;
+  if (column() || (tour ? tour.at === "reader" || tour.at === "done" : inMargin() === null || mg.whole(margin, column(), short()))) return;
+  const total = main.offsetHeight, rest = $("rest").offsetHeight, need = Math.max(rest, over.offsetHeight);
+  let { ends, line } = lineEnds();
+  // the word's line is brought into the area first, at once: the cut shows nothing that is outside it
+  const by = mg.bring(ends, total, line);
+  if (by) { main.scrollBy({ top: by, behavior: "instant" }); ({ ends, line } = lineEnds()); }
   const view = shownPart = mg.cut(ends, total, mg.room(total, rest, need, ends, line), line);
   if (view.height >= total) return;
-  drawer.style.maxHeight = "none";
-  drawer.style.height = `${total + rest - view.height}px`;
-  main.style.transform = leaf.style.transform = `translateY(${-view.top}px)`;
+  over.style.maxHeight = "none";
+  over.style.height = `${total + rest - view.height}px`;
+  turner.lift(view.top);
 }
 drawer.addEventListener("toggle", () => fitMargin(), true);   // (a verse unfolded)
 
-for (const tab of mg.TABS) tabOf(tab).addEventListener("click", () => setMargin(mg.pressTab(margin, tab, column())));
+for (const tab of mg.TABS) tabOf(tab).addEventListener("click", () => {
+  if (tab === "reader" && inMargin() === "reader" && pickMode === "compare") { cancelCompare(); return; }
+  const to = mg.pressTab(margin, tab, column());
+  // (pressed again it shuts the margin: the focus goes back to what opened it, not away with the tab)
+  if (mg.showing(to, column()) === null) shut(); else setMargin(to);
+});
 // the tabs: ← → move between them (and never turn the page)
 $("mtabs").addEventListener("keydown", (e) => {
   const to = mg.tabAfter(margin.tab, across(e.key));
@@ -688,7 +715,165 @@ function openFrom(from: HTMLElement, tab: mg.Tab) {
 optBtn.addEventListener("click", () => { openFrom(optBtn, "choices"); tabOf("choices").focus({ preventScroll: true }); });
 // the margin dragged down by its tabs or the card's head, as a sheet is (src/sheetdrag.ts)
 dragToClose(drawer, { active: () => !column(), handle: (e) => !!(e.target as Element).closest("#mtabs, #card .ch"), dir: () => 1, close: () => shut() });
-for (const q of [mg.COLUMN, mg.SHORT]) matchMedia(q).addEventListener("change", () => setMargin(margin));
+for (const q of [mg.COLUMN, mg.SHORT]) matchMedia(q).addEventListener("change", () => { setMargin(margin); renderTour(); });
+// --- the first opening (src/tour.ts its states, src/tour_view.ts what it shows) -----------------------------------------
+
+/** What step 3 says of the last press. */
+let tourSays: Says = { kind: "start" };
+/** The first opening begins (`replay`: asked for again from the Page tab): steps 2 to 4 are over the page with the default
+ *  choices, turned by pages with its marks, whatever the reader has set; that is kept, to be put back. */
+function enterTour(replay: boolean) {
+  endStop();
+  if (margin.card) closeCard();
+  shut();
+  tourKept = { replay, rawi: rawiSel.value, page: +pageIn.value, choices: choices[TOUR_RAWI], atStop: atStop[TOUR_RAWI], cmp: cmpRawi, free: settings.free, flow: settings.flow, zoom, marks: marks.checked, highlight: hlBox.checked };
+  tour = startTour(replay ? rawiSel.value : TOUR_FIRST);
+  tourSays = { kind: "start" };
+  choices[TOUR_RAWI] = {};
+  atStop[TOUR_RAWI] = {};
+  leftOut.delete(TOUR_RAWI);
+  Object.assign(settings, { free: false, flow: "pages" });
+  zoom = null; marks.checked = true; hlBox.checked = false; sought = null; why = null; showLinkNote(null);
+}
+/** The step's page drawn and the step beside it; `focus`: on its heading (a new step). */
+async function showStep(focus: boolean) {
+  const now = tour;
+  if (!now) return;
+  const own = now.at === "reader" || now.at === "done";
+  const rawi = own ? now.rawi : TOUR_RAWI;
+  cmpRawi = now.at === "two" ? TOUR_FIRST : null;
+  showCmp = now.other;
+  rawiSel.value = rawi;
+  const page = own ? pagesOf.get(rawi)![0] : await pageOfSlot(rawi, TOUR_WORD);
+  if (tour !== now) return;
+  pageIn.value = String(page);
+  showRawi();
+  renderTour();
+  goTo = { page, quiet: true };
+  await draw();
+  if (tour !== now) return;
+  renderTour();
+  if (focus) tourEl.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  syncBack();
+}
+/** The step in the margin, from the page on screen. */
+function renderTour() {
+  if (!tour) return;
+  const at = tour.at, r = current[0]?.rawi === TOUR_RAWI ? current[0] : null;
+  const who = (id: string) => RAWI.get(id)?.label ?? id;
+  document.body.dataset.tour = at;
+  // (the page answers in step 2 only)
+  reader.inert = at !== "word";
+  $("rest").inert = true;   // (the foot line lies under the step)
+  let html: string, hand: string | undefined;
+  if (at === "reader") html = readerStep(readerTable("read", tour.rawi, tour.rawi), esc(who(tour.rawi)), esc(who(TOUR_FIRST)));
+  else if (at === "word") { html = wordStep(esc(who(TOUR_RAWI)), theme === "mono"); hand = TOUR_WORD; }
+  else if (at === "answer") {
+    needShawahid();
+    const it = r && wordOf(r.view, TOUR_WORD);
+    html = answerStep(it ? cardWords(r, TOUR_WORD, it) : "", it ? cardItems(r, TOUR_WORD, it, new Set(), false, TOUR_RULE) : []);
+    hand = TOUR_WORD;
+  } else if (at === "choice") {
+    const name = (key: TourKey, w: string) => wayShown(keyOf(TOUR_RAWI, key)!, w).name;
+    const rows = r ? TOUR_KEYS.map((key) => {
+      const pk = r.keys.find((x) => x.cat.key === key) ?? null;
+      // (a second row of the panel's own: its id stays the panel's)
+      return optRow(pk?.cat ?? keyOf(TOUR_RAWI, key)!, pk, r).replace(` id="opt-`, ` data-row="`);
+    }).join("") : "";
+    const ask = r ? name(TOUR_KEYS[0], keyOf(TOUR_RAWI, TOUR_KEYS[0])!.wujuh[1].wajh) : "";
+    html = choiceStep(saysText(tourSays, name, who(TOUR_RAWI), ask), rows, tour);
+    hand = r?.keys.find((x) => x.cat.key === TOUR_KEYS[0])?.slots[0];
+  } else if (at === "two") {
+    html = twoStep([who(TOUR_RAWI), who(TOUR_FIRST)], [seal(TOUR_RAWI, !tour.other), seal(TOUR_FIRST, tour.other)], r?.differs?.size ?? null, tour.other);
+  } else html = doneStep(column());
+  const same = tourEl.dataset.at === at, scrolled = same ? tourEl.querySelector(".tbody")?.scrollTop ?? 0 : 0;
+  tourEl.dataset.at = at;
+  tourEl.innerHTML = html;
+  const body = tourEl.querySelector(".tbody");
+  if (body) body.scrollTop = scrolled;
+  // the word the step is about stays in the part of the page shown
+  held = hand && current[0] ? { page: current[0].page, slot: hand } : null;
+  fitMargin();
+}
+function tourMove(by: Move) {
+  if (!tour) return;
+  const to = move(tour, by);
+  if (to === tour) return;
+  tour = to;
+  void showStep(true);
+}
+/** A way pressed in step 3: the page set by it, and the step says what followed. */
+async function pressTour(b: HTMLElement) {
+  const r = current[0], key = b.dataset.key as TourKey, i = +b.dataset.w!, cat = catalogues.get(TOUR_RAWI)!;
+  if (!tour || !r || b.getAttribute("aria-checked") === "true") return;
+  const k = keyOf(TOUR_RAWI, key)!, pk = r.keys.find((x) => x.cat.key === key) ?? null;
+  const before = choices[TOUR_RAWI] ?? {};
+  const after = choose(cat, before, key, rowWujuh(k, pk?.here ?? null)[i], pk ? pk.here[0] : k.wujuh[0].wajh);
+  tourSays = says(cat, before, after, key);
+  tour = { ...tour, pressed: true };
+  await setExplicit(TOUR_RAWI, after);
+  if (!tour) return;
+  renderTour();
+  live.textContent = [...tourEl.querySelectorAll("h2, .says")].map((x) => x.textContent).join(" ");
+  tourEl.querySelector<HTMLElement>(`[data-key="${key}"][data-w="${i}"]`)?.focus({ preventScroll: true });
+}
+/** The first opening is over, or left: what it set for its steps is put back. */
+function leaveTour() {
+  const was = tourKept;
+  if (!tour || !was) return;
+  tour = tourKept = null;
+  for (const [all, mine] of [[choices, was.choices], [atStop, was.atStop]] as const)
+    if (mine) (all as Record<string, typeof mine>)[TOUR_RAWI] = mine; else delete all[TOUR_RAWI];
+  Object.assign(settings, { free: was.free, flow: was.flow });
+  zoom = was.zoom; marks.checked = was.marks; hlBox.checked = was.highlight; cmpRawi = was.cmp; showCmp = false; held = null;
+  delete document.body.dataset.tour;
+  delete tourEl.dataset.at;
+  tourEl.innerHTML = "";
+  showRawi();
+  setMargin(margin);
+}
+/** Its end: the reader chosen in step 1, on al-Fātiḥah; asked for again, on the page he was on. */
+async function finishTour() {
+  const chosen = tour?.rawi, was = tourKept;
+  if (!chosen || !was) return;
+  leaveTour();
+  rawiSel.value = chosen;
+  if (cmpRawi === chosen) cmpRawi = null;
+  const then = stateHash;
+  await loadCat(chosen);
+  if (stateHash !== then) return;   // (a link was followed meanwhile)
+  pageIn.value = String(was.replay ? was.page : pagesOf.get(chosen)![0]);
+  goTo = { page: +pageIn.value };
+  showRawi();
+  await draw();
+  (column() ? tabOf(margin.tab) : rawiBtn).focus({ preventScroll: true });
+}
+tourEl.addEventListener("click", (e) => {
+  const b = (e.target as Element).closest<HTMLElement>("button");
+  if (!b || !tour || b.getAttribute("aria-disabled") === "true" && b.dataset.key === undefined) return;
+  const again = (of: string) => void showStep(false).then(() => tourEl.querySelector<HTMLElement>(of)?.focus({ preventScroll: true }));
+  if (b.dataset.rawi !== undefined) { tour = { ...tour, rawi: b.dataset.rawi }; again(`[data-rawi="${tour.rawi}"]`); return; }
+  if (b.dataset.key !== undefined) { void pressTour(b); return; }
+  const to = b.dataset.tour;
+  if (to === "mine" || to === "other") { tour = { ...tour, other: to === "other" }; again(`[data-tour="${to}"]`); }
+  else if (to === "finish") void finishTour();
+  else if (to === "next" || to === "skip" || to === "word") tourMove(to);
+});
+tourEl.addEventListener("keydown", (e) => {
+  const at = e.target as HTMLElement;
+  if (at.closest(".rw")) { tableKeys(tourEl, e); return; }
+  // a radio group: the arrows move and choose
+  const group = at.closest("[role=radiogroup]");
+  const key = across(e.key), d = key === "ArrowDown" || key === "ArrowRight" ? 1 : key === "ArrowUp" || key === "ArrowLeft" ? -1 : 0;
+  if (!group || !d) return;
+  e.preventDefault();
+  const all = [...group.querySelectorAll<HTMLButtonElement>("button")], to = all[(all.indexOf(at as HTMLButtonElement) + d + all.length) % all.length];
+  to.focus();
+  to.click();
+});
+// step 2: the ringed word answers a tap
+main.addEventListener("click", (e) => { if (tour?.at === "word" && wordAt(e.clientX, e.clientY)?.slot === TOUR_WORD) tourMove("word"); });
+
 // --- the page colour (View), and the screen kept awake while reading by touch -----------------------------------
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-colour]")) b.addEventListener("click", () => {
   colour = readColour(b.dataset.colour);
@@ -700,28 +885,13 @@ const wake = wakeKeeper(browserWake());
 addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") wake.touch(); }, true);
 document.addEventListener("visibilitychange", () => wake.visibility());
 
-// the app's own notes (the first visit's, F24's, the pages shown): over the foot line (index.html #footnotes)
-function hideFirstRun() { firstRunBox.hidden = true; }
+// the app's own notes (F24's, the pages shown): over the foot line, or at the column's foot (index.html #footnotes)
 /** F24: the sentence (HTML, escaped) naming the reading shown in place of the one a link asked for; null clears it. */
 function showLinkNote(html: string | null) {
   $("linknote-text").innerHTML = html ?? "";
   linkNote.hidden = html === null;
 }
 $("linknote-x").addEventListener("click", () => showLinkNote(null));
-// the first visit: a note naming the rāwī shown and where to change it; on a phone also how to bring up the controls and
-// which way the next page is (dropped if it would not stay on two lines)
-if (firstRun) {
-  const full = esc(RAWI.get(rawiSel.value)?.full ?? rawiSel.value);
-  const text = $("firstrun-text");
-  const change = `<button class="link" id="firstrun-change">${t("Change the rāwī here.")}</button>`;
-  const lines = () => Math.round(text.getBoundingClientRect().height / parseFloat(getComputedStyle(text).lineHeight));
-  const set = (hint: boolean) => { text.innerHTML = `${t("Reading {0}.", full)} ${change}${hint ? ` ${t("Tap the left edge for the next page.")}` : ""}`; };
-  firstRunBox.hidden = false;
-  set(phone());
-  if (phone() && lines() > 2) set(false);
-  $("firstrun-change").addEventListener("click", () => { hideFirstRun(); openPicker("read", rawiBtn); });
-  $("firstrun-x").addEventListener("click", hideFirstRun);
-}
 
 /** An arrow key as a control laid out in the interface's direction takes it: right to left, ← is onward. The page's own
  *  arrows (a turn) are the muṣḥaf's in both. */
@@ -764,11 +934,21 @@ function fillPicker(mode: "read" | "compare") {
   pickMode = mode;
   $("pane-reader").dataset.mode = mode;
   cmpBtn.hidden = mode === "compare";
+  $("cmp-cancel").hidden = mode !== "compare";
   const own = rawiSel.value;
   // compare: the current comparison, else the other rāwī of the same qāriʾ, is where the focus starts
   const mark = mode === "read" ? own : cmpRawi ?? sibling(own);
   $("rawi-h").textContent = mode === "read" ? t("Rāwī") : t("Compare with");
   $("rawi-sub").textContent = mode === "read" ? "" : t("A second reading of this page, beside yours");
+  const hafs = RAWI.get("hafs");
+  // Ḥafṣ first, as a shortcut, when comparing anyone else
+  const shortcut = mode === "compare" && own !== "hafs" && cmpRawi !== "hafs" && hafs
+    ? `<div class="shortcut"><button data-rawi="hafs">${t("Compare with {0}", esc(hafs.full))}</button></div>` : "";
+  $("rawi-body").innerHTML = shortcut + readerTable(mode, own, mark!);
+}
+/** The twenty under their qāriʾ, for the Reader tab and the first opening: `own` the one read, `mark` the one the focus
+ *  starts on. */
+function readerTable(mode: "read" | "compare", own: string, mark: string): string {
   // a cell: the seal (filled where he is the one read) and the name, the seal on the right as the table runs
   const btn = (r: RawiEntry) => {
     const off = mode === "compare" && r.id === own, has = pagesOf.has(r.id);
@@ -789,11 +969,7 @@ function fillPicker(mode: "read" | "compare") {
     }
     return `<h3><span>${title}</span><span>${poem}</span></h3>` + rows.join("");
   };
-  const hafs = RAWI.get("hafs");
-  // Ḥafṣ first, as a shortcut, when comparing anyone else
-  const shortcut = mode === "compare" && own !== "hafs" && cmpRawi !== "hafs" && hafs
-    ? `<div class="shortcut"><button data-rawi="hafs">${t("Compare with {0}", esc(hafs.full))}</button></div>` : "";
-  $("rawi-body").innerHTML = shortcut + group("seven", t("The seven"), t("al-Shāṭibiyyah")) + group("three", t("The three"), t("al-Durrah"));
+  return group("seven", t("The seven"), t("al-Shāṭibiyyah")) + group("three", t("The three"), t("al-Durrah"));
 }
 /** The Reader pane opened on the names, the focus on the one that stands. */
 function openPicker(mode: "read" | "compare", from: HTMLElement) {
@@ -801,6 +977,12 @@ function openPicker(mode: "read" | "compare", from: HTMLElement) {
   fillPicker(mode);
   $("rawi-body").querySelector<HTMLElement>(`.rw[tabindex="0"]`)?.focus();
 }
+/** "Compare with" put off: the Reader pane is for choosing who is read again. */
+function cancelCompare() {
+  fillPicker("read");
+  cmpBtn.focus();
+}
+$("cmp-cancel").addEventListener("click", cancelCompare);
 rawiBtn.addEventListener("click", () => openPicker("read", rawiBtn));
 cmpBtn.addEventListener("click", () => openPicker("compare", cmpBtn));
 $("rawi-body").addEventListener("click", (e) => {
@@ -817,9 +999,10 @@ $("rawi-body").addEventListener("click", (e) => {
   // (in the column the margin stays: on to what the two read differently)
   if (column()) { setMargin(mg.openTab(margin, "choices", true)); $("mtab-choices").focus(); }
 });
-// arrow keys move in the table (two a row, right to left whatever the interface), Enter or Space chooses (the button's own click)
-$("rawi-body").addEventListener("keydown", (e) => {
-  const all = [...$("rawi-body").querySelectorAll<HTMLButtonElement>(".rw")];
+/** Arrow keys move in the table of names (two a row, right to left whatever the interface); Enter or Space chooses (the
+ *  button's own click). */
+function tableKeys(box: HTMLElement, e: KeyboardEvent) {
+  const all = [...box.querySelectorAll<HTMLButtonElement>(".rw")];
   const i = all.indexOf(document.activeElement as HTMLButtonElement);
   if (i < 0) return;
   const key = e.key, d = { ArrowRight: -1, ArrowLeft: 1, ArrowUp: -2, ArrowDown: 2, Home: -i, End: all.length - 1 - i }[key];
@@ -831,9 +1014,11 @@ $("rawi-body").addEventListener("keydown", (e) => {
   all[i].tabIndex = -1;
   all[j].tabIndex = 0;
   all[j].focus();
-});
+}
+$("rawi-body").addEventListener("keydown", (e) => tableKeys($("rawi-body"), e));
 for (const b of [cmpDone, $("who-one")]) b.addEventListener("click", () => { cmpRawi = null; showCmp = false; showRawi(); draw(); });
 $("mclose").addEventListener("click", shut);
+$("tour-again").addEventListener("click", () => { enterTour(true); void showStep(true); });
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-turn]")) b.addEventListener("click", () => step(+b.dataset.turn! as Turn));
 for (const [b, v] of [[cmpA, false], [cmpB, true]] as const) b.addEventListener("click", () => { if (showCmp === v) return; turner.cancel(); showCmp = v; showRawi(); if (scrolling()) { void draw(); return; } paint(); noteDrawn(); renderKey(); announce(shown()); prepareAround(); });
 
@@ -994,37 +1179,49 @@ $("marks-list").addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>("button"), i = +(b?.dataset.bm ?? b?.dataset.bmX ?? -1), m = marksShown[i];
   if (!b || !m) return;
   if (b.dataset.bmX !== undefined) { marksUndo = bookmarks; setBookmarks(bookmarks.filter((x) => !sameMark(x, m))); return; }
-  shut();
+  leaveGoto();
   if (pagesOf.has(m.rawi)) void openPlace(m.rawi, m.slot, m.of === "ayah");
 });
 
+/** What of the Go to pane follows the page read and the rāwī, as it comes up and as they change under it (`turned`: the
+ *  page or the rāwī did). A field in hand, a search and what it found, and where a list is scrolled to stay as they are. */
+function followGoto(turned: boolean) {
+  const scrolled = [gotoEl, ...gotoEl.querySelectorAll<HTMLElement>("*")].filter((e) => e.scrollTop).map((e) => [e, e.scrollTop] as const);
+  const last = pages()[pages().length - 1];
+  countNote(rawiSel.value);
+  if (!gq.value) renderSurahList();
+  if (turned) quartersOf = quarterOn(site.hizb, rawiSel.value, +pageIn.value)?.juz ?? juzOf(+pageIn.value) ?? 1;
+  renderJuz();
+  renderMarks();
+  mg.followFields([gPage, gRange], document.activeElement, pageIn.value, last);
+  $("goto-range-max").textContent = num(last);
+  $("goto-page-label").textContent = t("Page, {0} to {1}", layout.first, last);
+  for (const [e, y] of scrolled) e.scrollTop = y;
+}
 /** The Go to pane as it comes up: the lists for the rāwī and the page read. */
 function fillGoto() {
-  const last = pages()[pages().length - 1];
   gMsg.textContent = $("goto-page-msg").textContent = "";
   gAyah.removeAttribute("aria-invalid");
   gPage.removeAttribute("aria-invalid");
-  countNote(rawiSel.value);
-  renderSurahList();
-  quartersOf = quarterOn(site.hizb, rawiSel.value, +pageIn.value)?.juz ?? juzOf(+pageIn.value) ?? 1;
-  renderJuz();
   marksUndo = null;
-  renderMarks();
-  gPage.max = gRange.max = String(last);
-  $("goto-range-max").textContent = num(last);
-  $("goto-page-label").textContent = t("Page, {0} to {1}", layout.first, last);
-  gPage.value = gRange.value = pageIn.value;
+  followGoto(true);
   void needIndexes().then(() => { if (inMargin() === "goto") { renderSurahList(); renderMarks(); } });   // fetched now, used if an āyah is given
   if (gotoTab === "surah" && !gq.value) gList.querySelector<HTMLElement>("[aria-current=true]")?.scrollIntoView({ block: "nearest" });
 }
-gotoBtn.addEventListener("click", () => { openFrom(gotoBtn, "goto"); $(`tab-${gotoTab}`).focus({ preventScroll: true }); });
+for (const b of [gotoBtn, $("cmp-menu")]) b.addEventListener("click", () => { openFrom(b, "goto"); $(`tab-${gotoTab}`).focus({ preventScroll: true }); });
+
+/** Go to is done with: the margin shut; in a column, which stays, the focus back to the page, for its keys. */
+function leaveGoto() {
+  shut();
+  if (column()) main.focus({ preventScroll: true });
+}
 
 /** A sūrah chosen: its first page, or with an āyah the page that āyah starts on in the rāwī's own numbering. */
 async function gotoSurah(n: number) {
   const s = site.surahs.find((x) => x.n === n);
   if (!s) return;
   const raw = gAyah.value.trim() || String(splitQuery(gq.value).ayah ?? "");
-  if (!raw) { shut(); jump(s.page, null, `${n}:1:1`); return; }
+  if (!raw) { leaveGoto(); jump(s.page, null, `${n}:1:1`); return; }
   const a = Number(raw), name = surahSaid(s), who = NAMES[rawiSel.value] ?? rawiSel.value;
   let ix: AyahIndex | null = null;
   try { ix = await ayahIndexOf(rawiSel.value); } catch { /* below */ }
@@ -1038,7 +1235,7 @@ async function gotoSurah(n: number) {
     gAyah.focus();
     return;
   }
-  shut();
+  leaveGoto();
   jump(page, { page, words: (v) => wordsOfAyah(v, n, a) });
 }
 gq.addEventListener("input", () => { gMsg.textContent = ""; renderSurahList(); gList.scrollTop = 0; });
@@ -1054,12 +1251,12 @@ for (const el of [gq, gAyah]) el.addEventListener("keydown", (e) => {
 gList.addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>("button");
   if (b?.dataset.surah) void gotoSurah(+b.dataset.surah);
-  else if (b?.dataset.hit) { shut(); void openPlace(rawiSel.value, b.dataset.hit, true); }
+  else if (b?.dataset.hit) { leaveGoto(); void openPlace(rawiSel.value, b.dataset.hit, true); }
 });
 $("goto-juz").addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>("button[data-page]");
   if (!b) return;
-  shut();
+  leaveGoto();
   // (the juzʾ's first word, where it is known: it can begin some way down the page)
   const page = +b.dataset.page!, i = [...$("goto-juz").children].indexOf(b) * 8, q = site.hizb;
   jump(page, null, q?.pages[i] === page ? q.slots[i] : undefined);
@@ -1070,7 +1267,7 @@ $("goto-hizb").addEventListener("click", (e) => {
     quartersOf += +b.dataset.qj;
     renderJuz();
     ($("goto-hizb").querySelector<HTMLButtonElement>(`[data-qj="${b.dataset.qj}"]:not(:disabled)`) ?? $("goto-hizb").querySelector<HTMLButtonElement>("[data-qj]:not(:disabled)"))?.focus();
-  } else if (b?.dataset.slot) { shut(); void openPlace(rawiSel.value, b.dataset.slot, true); }
+  } else if (b?.dataset.slot) { leaveGoto(); void openPlace(rawiSel.value, b.dataset.slot, true); }
 });
 // the juzʾ grid: arrows move among the thirty (five a row)
 $("goto-juz").addEventListener("keydown", (e) => {
@@ -1091,7 +1288,7 @@ function gotoPage() {
     gPage.focus();
     return;
   }
-  shut();
+  leaveGoto();
   jump(p);
 }
 $("goto-go").addEventListener("click", gotoPage);
@@ -1171,6 +1368,7 @@ function needShawahid() {
   }).catch(() => { shawahidFailed = true; }).then(() => {
     if (selected && !card.hidden) openCard(selected);
     if (current[0]) renderPanel(current[0]);
+    renderTour();
     shawahidLoad = null;   // (last: the card drawn above must not ask again at once)
   });
 }
@@ -1506,7 +1704,7 @@ function showBeside(turning: boolean) {
   renderKey();
   if (!selected) closeCard();
   else openCard(selected);
-  if (inMargin() === "goto") renderSurahList();
+  if (inMargin() === "goto") followGoto(turning);
 }
 /** The dev line: how long the layout (`tl` to `tp`) and the painting took. */
 function timed(tl: number, tp: number, ahead: boolean) {
@@ -1958,8 +2156,9 @@ function soughtIn(r: Reading): ReadonlySet<string> {
   return has.length ? new Set(has) : NONE;
 }
 
-/** Of the readings of a page, those shown: both when comparing on a wide screen; on a phone the one the switch shows. */
-const shownOf = (rs: Reading[]) => (rs.length > 1 && phone() ? [rs[showCmp ? 1 : 0]] : rs);
+/** Of the readings of a page, those shown: both when comparing on a wide screen; on a phone, and in the first opening, the
+ *  one the switch shows. */
+const shownOf = (rs: Reading[]) => (rs.length > 1 && (phone() || tour) ? [rs[showCmp ? 1 : 0]] : rs);
 const shown = () => shownOf(current);
 let shownTwo = false;
 /** The first page has been drawn: from then on a turn is announced. */
@@ -2010,9 +2209,12 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
   const look = PAGE_MARKS[theme];
   // comparing: a box behind each word the two read differently (a frame is for the word in hand, and the one stopped on)
   const differs = r.differs ?? NONE;
-  const rects = dl.words.filter((w) => hl.has(w.slot) || differs.has(w.slot) || w.slot === chosen || w.slot === stopAt).map((w) => {
+  // the first opening's word: ringed to be tapped, then chosen as a tapped word is
+  const toTap = tour?.at === "word" && r.rawi === TOUR_RAWI ? TOUR_WORD : null;
+  if (tour?.at === "answer" && r.rawi === TOUR_RAWI) chosen = TOUR_WORD;
+  const rects = dl.words.filter((w) => hl.has(w.slot) || differs.has(w.slot) || w.slot === chosen || w.slot === stopAt || w.slot === toTap).map((w) => {
     const sel = w.slot === chosen;
-    return { x: w.x0 - 3, y: w.y0 + 4, w: w.x1 - w.x0 + 6, h: w.y1 - w.y0 - 8, fill: hl.has(w.slot) || differs.has(w.slot) ? look.changed : sel ? look.chosen : "none", stroke: sel || w.slot === stopAt ? look.line : "none", dash: !sel && w.slot === stopAt };
+    return { x: w.x0 - 3, y: w.y0 + 4, w: w.x1 - w.x0 + 6, h: w.y1 - w.y0 - 8, fill: hl.has(w.slot) || differs.has(w.slot) ? look.changed : sel ? look.chosen : "none", stroke: sel || w.slot === stopAt || w.slot === toTap ? look.line : "none", dash: !sel && (w.slot === stopAt || w.slot === toTap) };
   });
   // the āyah asked for: a box on each line it is on, under the others
   for (const q of runsOf(dl.words, ayah)) rects.unshift({ x: q.x0 - 5, y: q.y0 + 4, w: q.x1 - q.x0 + 10, h: q.y1 - q.y0 - 8, fill: look.chosen, stroke: look.line, dash: false });
@@ -2068,7 +2270,7 @@ function paint(turning = false, come = "", ahead?: Section[]) {
   shownTwo = rs.length > 1;
   main.classList.toggle("two", shownTwo);
   const ayah = current[0] ? soughtIn(current[0]) : NONE;
-  const built = ahead && !selected && !ayah.size ? ahead : rs.map((r) => buildSection(r, selected, ayah));
+  const built = ahead && !selected && !ayah.size && !tour ? ahead : rs.map((r) => buildSection(r, selected, ayah));
   drawn = [];
   for (const x of built) {
     x.el.className = turning && come ? `page ${come}` : "page";
@@ -2657,7 +2859,7 @@ const LONG_PRESS = 500, SLOP = 10;
 /** `axis`: which way a touch went first; sideways, the page is dragged from `from` on. */
 let gesture: { id: number; x: number; y: number; dx: number; dy: number; long: boolean; timer: number; touch: boolean; axis: "" | "x" | "y"; from: number; at: number; samples: [number, number][] } | null = null;
 main.addEventListener("pointerdown", (e) => {
-  if (e.button !== 0) return;
+  if (e.button !== 0 || tour) return;
   // a second finger (a pinch): neither a turn nor a tap
   if (gesture && e.pointerId !== gesture.id && !e.isPrimary) { dropGesture(); return; }
   dropGesture();   // a gesture whose pointerup went elsewhere
@@ -2781,7 +2983,10 @@ function renderKey() {
   }
   // comparing: the words the two read differently, and the way to the next page that has one
   const [mine, other] = current, differs = mine?.differs, wordButton = (r: Reading, s: string, more = "") => { const it = wordOf(r.view, s); return it ? `<li><button data-word="${s}" data-in="${r.rawi}">${wordSVG(drawnText(it), "qw", false, it.thanks)}${more}</button></li>` : ""; };
-  $("cmp-count").innerHTML = !differs || !other ? "" : differs.size ? t("{0} words differ on this page", `<b>${num(differs.size)}</b>`) : t("The two read this page the same.");
+  // (said shorter on the narrowest screens: index.html)
+  const either = (long: string, short: string) => `<span class="long">${long}</span><span class="short">${short}</span>`;
+  const n = `<b>${num(differs?.size ?? 0)}</b>`;
+  $("cmp-count").innerHTML = !differs || !other ? "" : differs.size ? either(t("{0} words differ on this page", n), t("{0} differ", n)) : either(t("The two read this page the same."), t("No difference"));
   $("key-diff").hidden = !differs || !other;
   if (differs && other) {
     $("key-diff-h").textContent = differs.size ? t("Words they read differently on this page: {0}", differs.size) : t("The two read this page the same.");
@@ -3332,10 +3537,63 @@ function openCard(slot: string) {
   if (!it) { if (margin.card) setMargin(mg.closeCard(margin)); return; }
   needShawahid();
   const shown = new Set<string>();   // the verses this card has: one that gives two of its rulings is written once
-  const rules = cardRules(r.view, it);   // what differs from Ḥafṣ first
   // (a word redrawn by the stop is not changed by a choice: the stop says so itself)
   const ch = r.base && changedSlots(r.base, r.view).has(slot) && r.showing === "choice" && !r.stops?.slots.has(slot);
-  const onPage = new Set(r.keys.map((k) => k.cat.key));
+  const items = cardItems(r, slot, it, shown, true);
+  const was = cardFocus && !card.hidden && card.dataset.slot === slot ? card.querySelector(cardFocus)?.getBoundingClientRect().top : undefined;
+  // (drawn again for the same word, its body stays where it was scrolled to)
+  const scrolled = card.dataset.slot === slot && !card.hidden ? card.querySelector(".cbody")?.scrollTop ?? 0 : 0;
+  card.dataset.slot = slot;
+  const stopHead = stopControl(r, slot);
+  card.innerHTML = `<div class="ch"><div class="cw">${cardWords(r, slot, it)}` +
+    (DEV ? `<span class="slot">${esc(slot)}</span>` : "") + `</div><button class="x ib" aria-label="${t("Close the word card")}">${CLOSE_ICON}</button></div>` +
+    `<div class="cbody">` + placeNote(r, slot) + stopHead.notes + rukuNote(r.view, slot) +
+    (it.text == null ? `<div class="note">${t("No written text for this rāwī here; Ḥafṣ's is drawn in grey.")}</div>` : "") +
+    (ch ? `<div class="note"><span class="tag">${t("changed by your choices")}</span></div>` : "") +
+    otherReading(r, slot) +
+    (items.length ? `<ul>${items.join("")}</ul>` : r.stops?.on.has(slot) ? "" : `<div class="note">${r.stops?.slots.has(slot) ? t("No rule on this word.") : t("No rule on this word in the joined reading.")}</div>`) +
+    stopSection(r, slot, shown) + `<div class="act-note" role="status"></div></div>` + cardFoot(stopHead.button, cardActs(r, slot));
+  const body = card.querySelector<HTMLElement>(".cbody")!;
+  setMargin(mg.openCard(margin));
+  body.scrollTop = scrolled;
+  card.querySelector("button")!.addEventListener("click", closeCard);
+  card.querySelectorAll<HTMLElement>("[data-act]").forEach((b) => b.addEventListener("click", () => void actOn(r, slot, b.dataset.act as Act)));
+  card.querySelectorAll<HTMLElement>("[data-opt]").forEach((a) => a.addEventListener("click", () => flash(a.dataset.opt!)));
+  card.querySelector<HTMLElement>("[data-stop]")?.addEventListener("click", () => void stopHere(r, slot));
+  card.querySelector<HTMLElement>("[data-readon]")?.addEventListener("click", () => readOn(r, slot));
+  for (const [kind, by] of [["form", setStopForm], ["start", setStopStart], ["value", setStopValue]] as const) {
+    const set = (i: number) => { const on = askedFor(r, slot); if (on) by(on, i); };
+    card.querySelectorAll<HTMLElement>(`[data-${kind}]`).forEach((b) => b.addEventListener("click", () => set(+b.dataset[kind]!)));
+    const forms = [...card.querySelectorAll<HTMLElement>(`[data-${kind}]:not([disabled])`)];
+    forms.forEach((b, i) => b.addEventListener("keydown", (e) => {
+      // a radio group: the arrows move and choose (the card's own keys: they never turn the page)
+      const key = across(e.key), d = key === "ArrowDown" || key === "ArrowRight" ? 1 : key === "ArrowUp" || key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const to = forms[(i + d + forms.length) % forms.length];
+      cardFocus = `[data-${kind}="${to.dataset[kind]}"]`;
+      set(+to.dataset[kind]!);
+    }));
+  }
+  if (cardFocus) {
+    // (a stop just made: on the way it is drawn in, from the head of its part of the card; with no ways, on Read on)
+    const opens = cardFocus === JUST_STOPPED, to = card.querySelector<HTMLElement>(cardFocus) ?? (opens ? card.querySelector<HTMLElement>("[data-readon]") : null);
+    to?.focus({ preventScroll: true });
+    if (opens) card.querySelector(".stoph")?.scrollIntoView({ block: "start" });
+    // (Read on: the card is the word's again, from its top, where Stop here is)
+    else if (cardFocus === "[data-stop]") body.scrollTop = 0;
+    // a way just chosen stays under the finger, though the verse of the one before it has closed, and its own verse is in sight
+    if (to && was !== undefined) body.scrollTop += to.getBoundingClientRect().top - was;
+    (to?.closest(".way") ?? to)?.scrollIntoView({ block: "nearest" });
+    cardFocus = null;
+  }
+}
+
+/** What rules a word, as the card lists it: what differs from Ḥafṣ first. The verses written are added to `shown`, so that
+ *  one that gives two of the rulings is written once; `changes`: with the buttons to the choices. */
+function cardItems(r: Reading, slot: string, it: Extract<Item, { t: "word" }>, shown: Set<string>, changes: boolean, only?: string): string[] {
+  const rules = cardRules(r.view, it).filter((x) => only === undefined || x.cat === only);
+  const onPage = new Set(changes ? r.keys.map((k) => k.cat.key) : []);
   const labelled = catalogueLabeller(catalogues.get(r.rawi)!);
   const change = (k: CatKey | undefined) => (k && onPage.has(k.key) ? `<button class="change" data-opt="${esc(k.key)}">${t("Change")}</button>` : "");
   // (the word's own option at the stop: where it has a choice, the stop's part of the card names the value; where it has
@@ -3377,55 +3635,13 @@ function openCard(slot: string) {
     const s = shawahid && farshShahid(shawahid, slot, r.rawi);
     if (s && !s.verses.every((n) => shown.has(`${s.poem} ${n}`))) items.push(`<li>${t("The readers differ on this word.")}${shahidHtml(s, "", shown)}</li>`);
   }
-  const was = cardFocus && !card.hidden && card.dataset.slot === slot ? card.querySelector(cardFocus)?.getBoundingClientRect().top : undefined;
-  // (drawn again for the same word, its body stays where it was scrolled to)
-  const scrolled = card.dataset.slot === slot && !card.hidden ? card.querySelector(".cbody")?.scrollTop ?? 0 : 0;
-  card.dataset.slot = slot;
-  const stopHead = stopControl(r, slot);
+  return items;
+}
+/** A word at the head of its card: as this rāwī has it, and where Ḥafṣ differs, his. */
+function cardWords(r: Reading, slot: string, it: Extract<Item, { t: "word" }>): string {
   const word = (svg: string, whose: string, cls: string) => `<span class="${cls}">${svg}<small>${esc(whose)}</small></span>`;
-  card.innerHTML = `<div class="ch"><div class="cw">${word(wordSVG(drawnText(it), "qw", ownHamzah(r.stops?.joined.get(slot)), it.thanks), NAMES[r.rawi] ?? r.rawi, "mine")}` +
-    (it.hafs && it.hafs !== it.text ? word(wordSVG(it.hafs), t("Ḥafṣ"), "hafs") : "") +
-    (DEV ? `<span class="slot">${esc(slot)}</span>` : "") + `</div><button class="x ib" aria-label="${t("Close the word card")}">${CLOSE_ICON}</button></div>` +
-    `<div class="cbody">` + placeNote(r, slot) + stopHead.notes + rukuNote(r.view, slot) +
-    (it.text == null ? `<div class="note">${t("No written text for this rāwī here; Ḥafṣ's is drawn in grey.")}</div>` : "") +
-    (ch ? `<div class="note"><span class="tag">${t("changed by your choices")}</span></div>` : "") +
-    otherReading(r, slot) +
-    (items.length ? `<ul>${items.join("")}</ul>` : own1 || r.stops?.on.has(slot) ? "" : `<div class="note">${r.stops?.slots.has(slot) ? t("No rule on this word.") : t("No rule on this word in the joined reading.")}</div>`) +
-    stopSection(r, slot, shown) + `<div class="act-note" role="status"></div></div>` + cardFoot(stopHead.button, cardActs(r, slot));
-  const body = card.querySelector<HTMLElement>(".cbody")!;
-  setMargin(mg.openCard(margin));
-  body.scrollTop = scrolled;
-  card.querySelector("button")!.addEventListener("click", closeCard);
-  card.querySelectorAll<HTMLElement>("[data-act]").forEach((b) => b.addEventListener("click", () => void actOn(r, slot, b.dataset.act as Act)));
-  card.querySelectorAll<HTMLElement>("[data-opt]").forEach((a) => a.addEventListener("click", () => flash(a.dataset.opt!)));
-  card.querySelector<HTMLElement>("[data-stop]")?.addEventListener("click", () => void stopHere(r, slot));
-  card.querySelector<HTMLElement>("[data-readon]")?.addEventListener("click", () => readOn(r, slot));
-  for (const [kind, by] of [["form", setStopForm], ["start", setStopStart], ["value", setStopValue]] as const) {
-    const set = (i: number) => { const on = askedFor(r, slot); if (on) by(on, i); };
-    card.querySelectorAll<HTMLElement>(`[data-${kind}]`).forEach((b) => b.addEventListener("click", () => set(+b.dataset[kind]!)));
-    const forms = [...card.querySelectorAll<HTMLElement>(`[data-${kind}]:not([disabled])`)];
-    forms.forEach((b, i) => b.addEventListener("keydown", (e) => {
-      // a radio group: the arrows move and choose (the card's own keys: they never turn the page)
-      const key = across(e.key), d = key === "ArrowDown" || key === "ArrowRight" ? 1 : key === "ArrowUp" || key === "ArrowLeft" ? -1 : 0;
-      if (!d) return;
-      e.preventDefault();
-      const to = forms[(i + d + forms.length) % forms.length];
-      cardFocus = `[data-${kind}="${to.dataset[kind]}"]`;
-      set(+to.dataset[kind]!);
-    }));
-  }
-  if (cardFocus) {
-    // (a stop just made: on the way it is drawn in, from the head of its part of the card; with no ways, on Read on)
-    const opens = cardFocus === JUST_STOPPED, to = card.querySelector<HTMLElement>(cardFocus) ?? (opens ? card.querySelector<HTMLElement>("[data-readon]") : null);
-    to?.focus({ preventScroll: true });
-    if (opens) card.querySelector(".stoph")?.scrollIntoView({ block: "start" });
-    // (Read on: the card is the word's again, from its top, where Stop here is)
-    else if (cardFocus === "[data-stop]") body.scrollTop = 0;
-    // a way just chosen stays under the finger, though the verse of the one before it has closed, and its own verse is in sight
-    if (to && was !== undefined) body.scrollTop += to.getBoundingClientRect().top - was;
-    (to?.closest(".way") ?? to)?.scrollIntoView({ block: "nearest" });
-    cardFocus = null;
-  }
+  return word(wordSVG(drawnText(it), "qw", ownHamzah(r.stops?.joined.get(slot)), it.thanks), NAMES[r.rawi] ?? r.rawi, "mine") +
+    (it.hafs && it.hafs !== it.text ? word(wordSVG(it.hafs), t("Ḥafṣ"), "hafs") : "");
 }
 
 /** Comparing: what the other rāwī has where the two differ, over the word's rulings. */
@@ -4028,5 +4244,6 @@ else if (settings.pauses === "indopak" && !pauses) { dim(pauseButtons.find((b) =
 
 showRawi();
 setMargin(margin);
+if (firstRun) enterTour(false);
 await needPrint();
-await draw();
+if (tour) await showStep(true); else await draw();

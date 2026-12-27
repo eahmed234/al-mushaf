@@ -7,5 +7,7 @@ import { registerWorker } from "./sw.register.ts";
 /** vite.config.ts: true in the web build, unless the worker is switched off. */
 declare const __SW__: boolean;
 
+// the landing page is the site's alone: the Page tab's way back to it (the app has none)
+document.getElementById("about-link")!.hidden = false;
 await guarded(() => import("./demo.ts"));   // demo.ts ends with its first draw
 if (__SW__ && document.body.dataset.startup !== "failed") registerWorker();

@@ -218,6 +218,11 @@
     await waitFor(() => DRAWN() > 20, 120_000, "the app's first page");
     const firstDrawn = { epochMs: Date.now(), perfMs: Math.round(performance.now()), paint: Object.fromEntries(performance.getEntriesByType("paint").map((e) => [e.name, Math.round(e.startTime)])) };
     if (!fs()) return; // a plain browser: nothing to drive
+    // a fresh install opens on the introduction (web/src/tour.ts): skipped, and waited out
+    if (document.body.dataset.tour) {
+      for (const step of ["skip", "finish"]) document.querySelector(`#tour [data-tour=${step}]`)?.click();
+      await waitFor(() => !document.body.dataset.tour && localStorage.getItem("al-mushaf:reader:v1") !== null, 30_000, "the introduction skipped");
+    }
     const cfg = await fetch("/ios-test.json").then((r) => r.json());
     await waitFor(async () => (await documents()).includes("phase.json"), 600_000, "Documents/phase.json");
     const ph = JSON.parse(await readDoc("phase.json"));

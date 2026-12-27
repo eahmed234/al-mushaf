@@ -83,7 +83,8 @@
     #cmpbar { display: none; flex-direction: column; gap: 10px; padding: 10px 12px; }
     body.comparing #foot { display: none; }
     body.comparing #cmpbar { display: flex; }
-    #cmp-switch { display: flex; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
+    /* (the switch is for a phone, which shows one of the two at a time; wider, both are side by side: below) */
+    #cmp-switch { display: none; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
     #cmp-switch button { flex: 1 1 0; min-width: 0; height: 52px; border: 0; border-radius: 0; background: none; gap: 9px; font-size: 16px; }
     #cmp-switch button + button { border-inline-start: 1.5px solid var(--ink); }
     #cmp-switch button[aria-pressed=true] { background: var(--ink); color: var(--on); font-weight: 600; }
@@ -91,6 +92,7 @@
     #cmp-switch .nm, .tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cmp-row { display: flex; align-items: center; gap: 6px; }
     #cmp-count { flex: 1 1 0; min-width: 0; }
+    #cmp-count .short { display: none; }
     #cmp-next-msg:empty { display: none; }
 
     /* a reader's seal (src/letters.ts): square for al-Shāṭibiyyah's ruwāt, round for al-Durrah's; filled madder: the one read */
@@ -145,6 +147,7 @@
       scrollbar-gutter: stable both-edges; overscroll-behavior: contain;
       align-items: flex-start; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     /* a page larger than the area: the browser pans it (a sideways swipe turns the page only while nothing scrolls sideways) */
+    main:focus { outline: none; }   /* (focused after a jump from Go to, for its keys) */
     main[data-over=y] { touch-action: pan-y pinch-zoom; }
     main[data-over=x] { touch-action: pan-x pan-y pinch-zoom; }
     .page { flex: none; display: flex; flex-direction: column; align-items: center; margin-block: auto; --pw: 400px; }
@@ -206,7 +209,7 @@
     #error p { margin: 0; flex: 1 1 16em; }
     #error button { font-weight: 600; }
     #error pre { flex: 1 0 100%; margin: 0; white-space: pre-wrap; font-size: 12.5px; color: var(--mute); }
-    /* the app's own notes (the first visit's, a link naming a rāwī that is not here, the pages shown): over the foot line,
+    /* the app's own notes (a link naming a rāwī that is not here, the pages shown): over the foot line,
        never over the page; beside the page, at the column's foot */
     #footnotes { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; display: flex; flex-direction: column; }
     .appnote { display: flex; align-items: center; gap: 4px 10px; min-height: 59px; padding-block: 4px; padding-inline: max(16px, env(safe-area-inset-left)) 4px;
@@ -304,10 +307,10 @@
     #pane-reader .sh-b { flex: 1 0 auto; gap: 0; }
     #cmp-open { width: 100%; height: 48px; gap: 9px; font-weight: 600; font-size: 15.5px; }
     .rawi-foot { position: sticky; bottom: 0; padding: 10px 16px 16px; background: var(--page); }
-    #rawi-body h3 { display: flex; justify-content: space-between; margin: 10px 0 0; padding-bottom: 6px; font-size: 13px; line-height: 16px;
+    :is(#rawi-body, .ttable) h3 { display: flex; justify-content: space-between; margin: 10px 0 0; padding-bottom: 6px; font-size: 13px; line-height: 16px;
       font-weight: 600; border-bottom: 1px solid var(--line); }
-    #rawi-body h3:first-child { margin-top: 0; }
-    #rawi-body h3 span + span { font-weight: 400; color: var(--mute); }
+    :is(#rawi-body, .ttable) h3:first-child { margin-top: 0; }
+    :is(#rawi-body, .ttable) h3 span + span { font-weight: 400; color: var(--mute); }
     /* a row an imam, right to left: his letter and name, then his two ruwāt, each his seal and name */
     .qrow { display: grid; grid-template-columns: 95px minmax(0, 1.1fr) minmax(0, .96fr); align-items: center; border-bottom: 1px solid var(--line); }
     .imam { display: flex; align-items: center; gap: 4px; min-width: 0; padding-left: 6px; font-size: 12.5px; line-height: 15px; color: var(--mute); }
@@ -514,21 +517,21 @@
     .notice { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--page);
       font-size: 13px; line-height: 1.45; }
     .notice.always, #pack-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 4px; padding-inline: 14px 4px; }
-    .notice .qw, #card li .qw { height: 1.6em; width: auto; vertical-align: middle; }
+    .notice .qw, :is(#card, #tour) li .qw { height: 1.6em; width: auto; vertical-align: middle; }
 
 
     /* the card: the word at its head, what rules it (scrolls), the acts at its foot */
     #card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
     #card[hidden] { display: none; }
     #card .ch { flex: none; display: flex; align-items: flex-start; gap: 10px; padding-block: 8px 0; padding-inline: 16px 8px; }
-    #card .cw { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 18px; }
-    #card .cw > span:not(.slot) { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-    #card .cw small { font-size: 13px; font-weight: 600; }
-    #card .cw .mine svg { height: 46px; width: auto; max-width: 100%; }
-    #card .cw .hafs { color: var(--mute); }
-    #card .cw .hafs svg { height: 38px; width: auto; max-width: 100%; }
-    #card .cw .hafs small { font-weight: 400; }
-    #card .cw .slot { color: var(--mute); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    :is(#card, #tour) .cw { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 18px; }
+    :is(#card, #tour) .cw > span:not(.slot) { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+    :is(#card, #tour) .cw small { font-size: 13px; font-weight: 600; }
+    :is(#card, #tour) .cw .mine svg { height: 46px; width: auto; max-width: 100%; }
+    :is(#card, #tour) .cw .hafs { color: var(--mute); }
+    :is(#card, #tour) .cw .hafs svg { height: 38px; width: auto; max-width: 100%; }
+    :is(#card, #tour) .cw .hafs small { font-weight: 400; }
+    :is(#card, #tour) .cw .slot { color: var(--mute); font-size: 12.5px; font-variant-numeric: tabular-nums; }
     #card .ch button { flex: none; }
     #card .cbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 10px; }
     #card .where { margin-top: 8px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
@@ -550,16 +553,16 @@
     #card .act-note:empty { display: none; }
     #card .act-note p { margin: 0; }
     #card .act-note .acts { margin-top: 8px; }
-    #card ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
-    #card li { font-size: 15px; line-height: 1.4; padding-block: 8px; }
-    #card li + li { border-top: 1px solid var(--line); }
-    #card li h3 { margin: 0; font-size: 15px; }
-    #card li p { margin: 2px 0 0; }
-    #card li code { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; }
-    #card .citerow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
-    #card .citerow .cites { min-width: 0; margin: 0; }
+    :is(#card, #tour) ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+    :is(#card, #tour) li { font-size: 15px; line-height: 1.4; padding-block: 8px; }
+    :is(#card, #tour) li + li { border-top: 1px solid var(--line); }
+    :is(#card, #tour) li h3 { margin: 0; font-size: 15px; }
+    :is(#card, #tour) li p { margin: 2px 0 0; }
+    :is(#card, #tour) li code { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; }
+    :is(#card, #tour) .citerow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+    :is(#card, #tour) .citerow .cites { min-width: 0; margin: 0; }
     #card .change { flex: none; min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; }
-    #card .tag { display: inline-block; margin-inline-start: 6px; padding: 0 8px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+    :is(#card, #tour) .tag { display: inline-block; margin-inline-start: 6px; padding: 0 8px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
       background: var(--table); border: 1px solid var(--line); color: var(--ink); }
     /* the card's stop: "Stop here" beside the word's place, then the stop's forms and "Read on" (src/stops.ts) */
     #card .stopbox { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 6px; justify-items: start; }
@@ -588,6 +591,86 @@
     #card .forms .def { font-size: 12.5px; font-weight: 600; color: var(--mute); }
     #card .forms button[aria-checked=true] .def { color: inherit; }
 
+    /* --- the first opening (src/tour.ts): a step in the margin, over the app's own page --- */
+    #tour { display: none; flex-direction: column; min-height: 0; background: var(--page); }
+    body[data-tour] #tour { display: flex; flex: 1 1 0; }
+    body[data-tour] :is(#drawer, #mhead, #footnotes, #notices, #pack-note, #sizetip) { display: none !important; }
+    /* (the foot line's room is kept, so that the page keeps its size from step to step) */
+    body[data-tour] #rest { visibility: hidden; }
+    body[data-tour] #cmpbar { display: none; }
+    body[data-tour].comparing #foot { display: flex; }
+    .st { display: flex; flex: none; align-items: center; gap: 12px; height: 50px; padding-inline: 16px 8px; border-bottom: 1px solid var(--line); }
+    .st .sn { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .pips { display: flex; flex: 1 1 0; gap: 5px; }
+    .pips i { width: 16px; height: 4px; background: var(--line); }
+    .pips i.on { background: var(--ink); }
+    .st button.link { display: inline-flex; min-height: 44px; min-width: 52px; color: var(--mute); text-decoration: none; }
+    #tour .tbody { display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 12px; }
+    #tour .tbody > * { flex: none; }
+    #tour h2 { margin: 0; font-size: 23px; line-height: 27px; font-weight: 650; font-variation-settings: "FLAR" 100; text-wrap: balance; }
+    #tour h2:focus { outline: none; }
+    #tour p { margin: 0; font-size: 15.5px; }
+    #tour .m, #tour .sub2 { color: var(--mute); font-size: 14.5px; }
+    #tour .sub2 { margin-top: -8px; }
+    #tour .says { min-height: 46px; margin-top: -6px; }
+    #tour .tnote { border-top: 1px solid var(--line); padding-top: 12px; }
+    #tour .keyonly:focus { position: static; width: auto; height: auto; clip: auto; margin: 0; overflow: visible; white-space: normal; }
+    .tfoot { display: flex; flex: none; flex-direction: column; gap: 10px; padding: 8px 14px 14px; }
+    .tbtn { width: 100%; min-height: 50px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--ink); color: var(--on); font-size: 16px; font-weight: 650; }
+    /* step 1: the Reader tab's table */
+    .ttable .qrow button.rw { min-height: 50px; }
+    /* step 2: the card's head and rulings */
+    #tour .cw { display: flex; align-items: flex-end; gap: 18px; }
+    #tour .cw > span { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+    #tour .cw small { font-size: 13px; font-weight: 600; }
+    #tour .cw .mine svg { height: 46px; width: auto; max-width: 100%; }
+    #tour .cw .hafs { color: var(--mute); }
+    #tour .cw .hafs svg { height: 38px; width: auto; max-width: 100%; }
+    #tour .cw .hafs small { font-weight: 400; }
+    #tour ul:not(.tips) { margin-top: 0; }
+    /* step 3: the panel's two rows, with nothing but their names and ways */
+    .trows .opt { padding: 0; }
+    .trows .opt + .opt { margin-top: 14px; }
+    .trows .opt :is(.reset, .note, .why, .shahid, .cites, .ex, .def) { display: none; }
+    /* step 4: the two readers */
+    .tswitch { display: flex; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
+    .tswitch button { flex: 1 1 0; min-width: 0; min-height: 54px; gap: 9px; border: 0; border-radius: 0; background: none; font-size: 16px; }
+    .tswitch button + button { border-inline-start: 1.5px solid var(--ink); }
+    .tswitch button[aria-checked=true] { background: var(--ink); color: var(--on); font-weight: 600; }
+    .tswitch button:focus-visible { outline-offset: -5px; }
+    .tswitch .seal { --seal: 34px; }
+    .tswitch [aria-checked=true] > .seal:not(.on) { color: var(--on); box-shadow: inset 0 0 0 1.5px var(--on); }
+    :root[data-theme=mono] .tswitch [aria-checked=true] > .seal.on { box-shadow: 0 0 0 1.5px var(--on); }
+    /* the last screen */
+    .tbanner { display: flex; flex: none; align-items: flex-end; height: 178px; padding: 20px; background: var(--madder); color: var(--on-madder); }
+    .tbanner svg { width: 64px; height: 68px; fill: currentColor; }
+    #tour .tips { list-style: none; margin: 0; padding: 0; }
+    .tips li { display: flex; align-items: flex-start; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+    .tips svg { width: 26px; height: 26px; flex: none; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .tips b { display: block; font-size: 16px; }
+    .tips li > span > span { display: block; color: var(--mute); }
+    @media (max-height: 640px) { .tbanner { height: 96px; } .tbanner svg { width: 44px; height: 47px; } .tips li { padding: 8px 0; } }
+    /* (a phone on its side: less around each step) */
+    @media (max-height: 479.98px) {
+      .st { height: 40px; }
+      #tour .tbody { gap: 6px; padding-block: 8px 4px; }
+      #tour h2 { font-size: 19px; line-height: 23px; }
+      #tour .says { min-height: 0; }
+      #tour .sublabel { display: none; }
+      .trows .opt + .opt { margin-top: 6px; }
+      .tfoot { padding-block: 4px 6px; }
+      .tbtn { min-height: 44px; }
+    }
+    /* under the page: the step lies over it as the drawer does; the first and the last take the whole screen */
+    @media (max-width: 960px) {
+      body[data-tour] #tour { position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; max-height: 100%; border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+      body:is([data-tour=reader], [data-tour=done]) #tour { height: 100%; border-top: 0; padding-top: env(safe-area-inset-top); }
+    }
+    /* the Page tab's foot: the first opening again, and on the site the way back to its landing page */
+    .more { display: flex; flex-wrap: wrap; column-gap: 24px; padding: 4px 16px 16px; }
+    .more button.link, .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+    .more [hidden] { display: none; }
+
     /* --- under the page: the tabs open upward over a page that keeps its size (demo.ts fitMargin shows a part of it) --- */
     @media (max-width: 960px) {
       #mhead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -597,6 +680,8 @@
       #mhead:focus-within #pagebar { padding-block: 6px; }
       #drawer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; max-height: 60%; border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
       #margin[data-show=reader] #drawer, #margin[data-show=goto] #drawer { max-height: none; height: 100%; border-top: 0; padding-top: env(safe-area-inset-top); }
+      /* (the app's notes lie over the foot line: out of the way of an open tab or a card) */
+      body[data-margin] .appnote { display: none; }
       #flowhead, #notices { position: relative; z-index: 1; background: var(--page); }
       button.link { display: inline-flex; align-items: center; min-height: 44px; }
       .filter input { font-size: 16px; }
@@ -615,12 +700,14 @@
       /* (the column's head and Differences tab say what the foot line and the compare bar do under the page) */
       #rest { display: none; }
       #drawer { display: flex; flex: 1 1 0; }
-      #footnotes { left: auto; right: auto; inset-inline-end: 0; width: 400px; }
+      /* the app's notes have their own place at the column's foot, the pane over them the shorter for it */
+      #footnotes { position: static; flex: none; }
     }
 
     /* --- a phone: the page and the foot line --- */
     @media (max-width: 719.98px), (max-width: 960px) and (max-height: 479.98px) and (pointer: coarse) {
       .sh-h h2 { font-size: 23px; line-height: 28px; }
+      #cmp-switch { display: flex; }
       main { padding: max(3px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) 4px max(4px, env(safe-area-inset-left)); }
       /* the page is the whole screen: no table behind it */
       body, .leaf, .ghost { background: var(--page); }
@@ -642,8 +729,11 @@
       body:not([data-margin]) #pack-note, body:not([data-margin]) #notices > :not(.always), body:not([data-margin]) #notices:not(:has(.always)) { display: none; }
       /* the two have one place: the page's own notice first, the app's when there is none */
       body:has(#notices:not(:empty)) #pack-note { display: none; }
-      body[data-margin] .appnote { display: none; }
       #error { margin: 8px; }
+    }
+    @media (max-width: 419.98px) {
+      #cmp-count .long { display: none; }
+      #cmp-count .short { display: inline; }
     }
     @media (max-width: 379.98px) {
       #mtabs { padding: 0 4px; }
@@ -660,18 +750,12 @@
 <body>
   <label class="sr-only" for="rawi">Rāwī</label><select id="rawi" class="sr-only" tabindex="-1" aria-hidden="true"></select>
   <div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
-  <div id="footnotes">
-    <div id="firstrun" class="appnote" role="status" hidden><span id="firstrun-text"></span><button id="firstrun-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div id="linknote" class="appnote" role="status" hidden><span id="linknote-text"></span><button id="linknote-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div id="editionnote" class="appnote" role="status" hidden><span id="editionnote-text"></span><button id="editionnote-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <noscript><div class="appnote"><span>Wujūh needs JavaScript to draw the pages. Turn it on for this site and reload.</span></div></noscript>
-  </div>
   <div id="error" role="alert"></div>
   <div class="app">
     <div class="reader">
       <div id="notices" aria-live="polite"></div>
       <div id="flowhead" aria-hidden="true" hidden><div id="flownames" hidden></div><div lang="ar" dir="rtl"><span></span><span></span><span></span></div></div>
-      <main id="pages"></main>
+      <main id="pages" tabindex="-1"></main>
       <output id="sizetip" hidden></output>
       <div id="leaf" class="leaf" aria-hidden="true" inert hidden></div>
     </div>
@@ -691,7 +775,7 @@
         </footer>
         <div id="cmpbar">
           <div id="cmp-switch" role="group" aria-label="Which reading to show"><button id="cmp-a" aria-pressed="true"></button><button id="cmp-b" aria-pressed="false"></button></div>
-          <div class="cmp-row"><span id="cmp-count"></span><button id="cmp-next" class="ib" aria-label="Next page where they differ" title="Next page where they differ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button id="cmp-done" title="Stop comparing">Done</button></div>
+          <div class="cmp-row"><span id="cmp-count"></span><button id="cmp-next" class="ib" aria-label="Next page where they differ" title="Next page where they differ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button id="cmp-menu" class="ib" aria-controls="drawer" aria-expanded="false" aria-label="Go to" title="Go to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button id="cmp-done" title="Stop comparing">Done</button></div>
           <p class="note" id="cmp-next-msg" role="status"></p>
         </div>
       </div>
@@ -706,7 +790,7 @@
         <button id="mclose" class="ib" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
         <section class="pane" id="pane-reader" role="tabpanel" aria-labelledby="mtab-reader" hidden>
-          <div class="sh-h"><div><h2 id="rawi-h">Rāwī</h2><span class="sh-sub" id="rawi-sub"></span></div></div>
+          <div class="sh-h"><div><h2 id="rawi-h">Rāwī</h2><span class="sh-sub" id="rawi-sub"></span></div><button id="cmp-cancel" class="link" hidden>Cancel</button></div>
           <div class="sh-b" id="rawi-body"></div>
           <div class="rawi-foot"><button id="cmp-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="cmp-open-label">Compare with another reader</span></button></div>
         </section>
@@ -817,8 +901,15 @@
               <span id="stats" class="dev-only"></span>
             </div>
           </section>
+          <div class="more"><button class="link" id="tour-again">Show the introduction again</button><a id="about-link" href="/?home" hidden>About Wujūh</a></div>
         </section>
         <div id="card" role="dialog" aria-label="Word" hidden></div>
+      </div>
+      <div id="tour" role="region" aria-label="Introduction"></div>
+      <div id="footnotes">
+        <div id="linknote" class="appnote" role="status" hidden><span id="linknote-text"></span><button id="linknote-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div id="editionnote" class="appnote" role="status" hidden><span id="editionnote-text"></span><button id="editionnote-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <noscript><div class="appnote"><span>Wujūh needs JavaScript to draw the pages. Turn it on for this site and reload.</span></div></noscript>
       </div>
     </aside>
   </div>
