@@ -20,8 +20,8 @@
   --veil: rgba(20, 18, 17, .25);   /* over the page behind a sheet */
 
   --ui: Commissioner, "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;   /* Latin */
-  --ar: Marhey, "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", "Arabic Typesetting", serif;   /* Arabic names */
-  --poem: Amiri, "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;   /* the poems' verses */
+  --ar: Marhey, "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", "Arabic Typesetting", serif;   /* the readers' names in Arabic */
+  --poem: Amiri, "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;   /* the poems' verses, the sūrahs' names, the page's head and number */
 }
 :root[data-theme=night] {
   color-scheme: dark;

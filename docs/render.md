@@ -1010,8 +1010,8 @@ Up to date and offline are never over the page.
 `index.html`, `demo.ts`. The look is [design.md](design.md)'s. Its colours and faces are the custom properties and
 `@font-face` rules of `src/tokens.css`, the only place a colour of the screen is written; `index.html`'s style asks for them
 (`tokens.test.ts`). What is pressed or chosen is `--ink` with `--on` on it, `--madder` is the reader you are on, `--blush`
-the word in hand and the words that differ. Commissioner, Marhey (Arabic names) and Amiri (the poems' verses) are in
-`src/fonts/`, built into `assets/` and so into the worker's shell. The marks' colours on the page are `style.ts`'s.
+the word in hand and the words that differ. Commissioner, Marhey (the readers' Arabic names) and Amiri (the poems'
+verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, built into `assets/` and so into the worker's shell. The marks' colours on the page are `style.ts`'s.
 
 - **Page colour** (View): Paper (default: a white page), Night, Black and white or As the device (paper or night), kept per
   device (`al-mushaf:reader:v1` `colour`), never in the link. `data-theme="night"` on `<html>` swaps the colours of
@@ -1211,8 +1211,11 @@ the word in hand and the words that differ. Commissioner, Marhey (Arabic names) 
   the sentence with `?dev`).
 - **`?dev`**: the margin line numbers, the timing line (`#stats`), the Painter choice, the Lines setting, the slot range
   in the heading, "options preview" beside the name.
+- The page's own notes (`#notices`) are at its head. On a phone at rest only those that must be said show, over the page
+  (`.always`); with Choices or Page open all of them are at the head of that pane (`placeNotices`), so what is left of the
+  page is not covered, and under the other panes and the card they wait.
 - The app's note (`#pack-note`, `app.ts`) sits over the pages on a wide screen; on a phone it shows at the top while
-  the margin is open, where a notice of the page itself comes first.
+  the margin is open, unless the page has a note of its own.
 - On a phone a page larger than the screen scrolls under a strip of the ground kept behind the clock and the phone's icons
   (`body::before`).
 

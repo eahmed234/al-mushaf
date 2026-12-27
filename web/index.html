@@ -127,12 +127,14 @@
     #margin[data-show] #drawer { display: flex; }
     #tabrow { display: flex; flex: none; align-items: center; border-bottom: 1px solid var(--line); }
     #tabrow:has(> #mtabs[hidden]) { display: none; }
-    #mtabs { display: flex; flex: 1 1 auto; min-width: 0; height: 50px; padding: 0 8px; }
+    /* (a tab is not positioned and its underline is its background, over the row's own line: a positioned one is painted after the
+       pane's scroller, in a small layer of its own, and an Android 14 phone's web view (Chrome 159) drew those layers squashed) */
+    #mtabs { display: flex; flex: 1 1 auto; min-width: 0; height: 51px; margin-bottom: -1px; padding: 0 8px; }
     #mclose { margin-inline-end: 2px; }
     #mtabs button { flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 4px; border: 0; border-radius: 0; background: none; gap: 7px;
-      font-size: 14.5px; font-weight: 500; color: var(--mute); position: relative; white-space: nowrap; }
-    #mtabs button[aria-selected=true] { color: var(--ink); font-weight: 650; }
-    #mtabs button[aria-selected=true]::after { content: ""; position: absolute; inset-inline: 8px; bottom: -1px; height: 3px; background: var(--ink); }
+      font-size: 14.5px; font-weight: 500; color: var(--mute); white-space: nowrap; }
+    #mtabs button[aria-selected=true] { color: var(--ink); font-weight: 650;
+      background: linear-gradient(var(--ink), var(--ink)) 50% 100% / calc(100% - 16px) 3px no-repeat; }
     #mtabs i { font-style: normal; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
     #mtab-reader .seal { --seal: 26px; }
     .pane { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
@@ -165,13 +167,15 @@
     :is(main, .leaf):not(.two) .page h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     body.dev :is(main, .leaf) .page h2 { position: static; width: auto; height: auto; clip: auto; }
     /* the running head and the folio take their size from the page's width (--pw, set by fitPages): about the print's
-       proportion, never under 13 px; the head's ends line up with the text block (the page's 20/1040 margin) */
-    .rhead { width: 100%; padding: 0 calc(var(--pw) * .02 + 2px); display: flex; align-items: center; justify-content: space-between;
-      font-size: clamp(13px, calc(var(--pw) * .026), 22px); line-height: 1.7; color: var(--mute); }
-    .folio { display: flex; align-items: center; font-size: clamp(13px, calc(var(--pw) * .026), 22px); line-height: 1.7;
+       proportion, never under 13 px (`--head`; the naskh is small for its size, so it is written larger on the same line);
+       the head's ends line up with the text block (the page's 20/1040 margin) */
+    .rhead, .folio { --head: clamp(13px, calc(var(--pw) * .026), 22px); font-size: calc(var(--head) * 1.2); line-height: calc(var(--head) * 1.7); }
+    .rhead { width: 100%; padding: 0 calc(var(--pw) * .02 + 2px); display: flex; align-items: center; justify-content: space-between; color: var(--mute); }
+    .folio { display: flex; align-items: center;
       color: var(--mute); font-variant-numeric: tabular-nums; }
+    .rhead, .folio, .pmark, #flowhead > [lang=ar] { font-family: var(--poem); }
     .rhead .ribbon { width: 9px; height: 1.1em; align-self: flex-start; fill: var(--ink); }
-    .placeholder .rhead { min-height: calc(clamp(13px, calc(var(--pw) * .026), 22px) * 1.7); }
+    .placeholder .rhead { min-height: calc(var(--head) * 1.7); }
     .surface { position: relative; cursor: pointer; background: var(--page); border: 1px solid var(--line); border-radius: 3px; }
     .surface > svg, .surface > canvas { display: block; width: 100%; height: auto; }
     /* free text: the number of each printed page, in the margin beside the line it begins on */
@@ -195,6 +199,7 @@
     body.flow.free .surface { background: none; border: 0; border-radius: 0; }
     #flowhead { flex: none; padding: 2px 20px; color: var(--mute); border-bottom: 1px solid var(--line); overflow: hidden; scrollbar-gutter: stable both-edges; }
     #flowhead > div { max-width: var(--pw); margin: 0 auto; display: flex; justify-content: space-between; font-size: clamp(13px, calc(var(--pw) * .026), 17px); line-height: 1.7; }
+    #flowhead > [lang=ar] { font-size: clamp(15.5px, calc(var(--pw) * .031), 20px); line-height: 1.42; }
     #flowhead span { flex: 1 1 0; white-space: nowrap; } #flowhead span:nth-child(2) { text-align: center; } #flowhead span:nth-child(3) { text-align: end; }
     #flowhead #flownames { max-width: none; direction: ltr; font-size: 13px; font-weight: 600; } #flownames span { text-align: center !important; }
     #sizetip { position: fixed; left: 50%; transform: translateX(-50%); z-index: 12; padding: 6px 14px; border-radius: 12px; background: var(--ink); color: var(--on);
@@ -352,7 +357,7 @@
     .slist button:hover { background: var(--table); }
     .slist button[aria-current=true] { background: var(--blush); }   /* where you are */
     .slist .no { width: 28px; flex: none; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
-    .slist .sa { font-size: 18px; line-height: 28px; font-weight: 600; }
+    .slist .sa { font-family: var(--poem); font-size: 21px; line-height: 32px; font-weight: 400; }
     .slist .se { flex: 1 1 0; min-width: 0; font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .slist .here { font-size: 12.5px; font-weight: 600; color: var(--ink); margin-inline-start: 6px; }
     .slist .sp { font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -724,9 +729,12 @@
       body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); z-index: 7;
         background: var(--page); pointer-events: none; }
       :is(main, .leaf).two { gap: 6px; }
-      #notices, #pack-note { position: fixed; left: 8px; right: 8px; top: calc(max(4px, env(safe-area-inset-top))); z-index: 9; margin: 0; padding: 0; }
+      .reader > #notices, #pack-note { position: fixed; left: 8px; right: 8px; top: calc(max(4px, env(safe-area-inset-top))); z-index: 9; margin: 0; padding: 0; }
       /* at rest only what must be said; the rest with the margin open */
       body:not([data-margin]) #pack-note, body:not([data-margin]) #notices > :not(.always), body:not([data-margin]) #notices:not(:has(.always)) { display: none; }
+      /* the page's notes with the margin open: in its pane (demo.ts `placeNotices`), never over what is left of the page */
+      body[data-margin] .reader > #notices { display: none; }
+      .pane > #notices { position: static; padding: 12px 16px 0; }
       /* the two have one place: the page's own notice first, the app's when there is none */
       body:has(#notices:not(:empty)) #pack-note { display: none; }
       #error { margin: 8px; }

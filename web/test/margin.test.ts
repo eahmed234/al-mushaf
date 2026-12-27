@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { arrowsTurn, AT_REST, bring, close, COLUMN, cut, escape, followFields, holdsBack, openCard, openTab, pressTab, room, seek, SHORT, showing, tabAfter, tap, TABS, whole, type Margin, type Tap } from "../src/margin.ts";
+import { arrowsTurn, AT_REST, bring, close, COLUMN, cut, escape, followFields, holdsBack, openCard, openTab, pressTab, room, seek, SHORT, showing, tabAfter, tap, TABS, whole, type Margin, type Tap, notesIn } from "../src/margin.ts";
 import { PHONE } from "../src/screen.ts";
 
 const up = (tab: Margin["tab"]): Margin => ({ tab, open: true, card: false });
@@ -170,4 +170,22 @@ test("the compare switch is shown where one page is shown at a time", () => {
   assert.ok(only(css));
   // broken input: the switch shown at every width
   assert.ok(!only(css.replace("#cmp-switch { display: none;", "#cmp-switch { display: flex;")));
+});
+
+test("on a phone the page's notes are in the pane open over it, never over what is left of the page", () => {
+  for (const tab of ["choices", "page"] as const) assert.equal(notesIn(tab, true), tab);
+  for (const up of ["reader", "goto", "card", null] as const) assert.equal(notesIn(up, true), null);
+  assert.equal(notesIn("choices", false), null, "beside the page, or on a wider screen: at the page's head");
+  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const waits = (html: string) => html.includes("body[data-margin] .reader > #notices { display: none; }") && !/^ *#notices[^{]*\{ position: fixed/m.test(html);
+  assert.ok(waits(css));
+  // broken input: the notes left fixed at the top with the margin open
+  assert.ok(!waits(css.replace(".reader > #notices, #pack-note {", "#notices, #pack-note {")));
+});
+
+test("no tab is positioned (a positioned one is a layer of its own over the pane, drawn squashed on one phone)", () => {
+  const placed = (html: string) => [...html.matchAll(/^ *(#mtabs button[^{]*)\{([^}]*)\}/gm)].filter((m) => /position:|will-change|::(before|after)/.test(m[1] + m[2])).map((m) => m[1].trim());
+  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.deepEqual(placed(css), []);
+  assert.deepEqual(placed(css.replace("color: var(--mute); white-space: nowrap; }\n    #mtabs", "color: var(--mute); position: relative; white-space: nowrap; }\n    #mtabs")), ["#mtabs button"], "broken input");
 });

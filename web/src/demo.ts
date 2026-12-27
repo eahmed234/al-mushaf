@@ -624,6 +624,7 @@ function setMargin(to: mg.Margin) {
   }
   $("mtabs").hidden = now === "card";
   card.hidden = now !== "card";
+  placeNotices(now);
   // (mobile/scripts read the class)
   panel.classList.toggle("open", now === "choices");
   // the page is out of sight under a pane of the whole height: nor to the Tab key or a screen reader
@@ -642,6 +643,12 @@ function setMargin(to: mg.Margin) {
   }
   syncBack();
   fitMargin();
+}
+/** The page's own notes put where they are read (src/margin.ts `notesIn`). With another pane or the card up on a phone they wait
+ *  (index.html). */
+function placeNotices(now: mg.Tab | "card" | null) {
+  const pane = mg.notesIn(now, phone()), at = pane ? PANES[pane] : reader;
+  if (notices.parentElement !== at) at.prepend(notices);
 }
 /** The margin shut (a column only puts its card away); the focus goes back to what opened it. */
 function shut() {
@@ -715,7 +722,7 @@ function openFrom(from: HTMLElement, tab: mg.Tab) {
 optBtn.addEventListener("click", () => { openFrom(optBtn, "choices"); tabOf("choices").focus({ preventScroll: true }); });
 // the margin dragged down by its tabs or the card's head, as a sheet is (src/sheetdrag.ts)
 dragToClose(drawer, { active: () => !column(), handle: (e) => !!(e.target as Element).closest("#mtabs, #card .ch"), dir: () => 1, close: () => shut() });
-for (const q of [mg.COLUMN, mg.SHORT]) matchMedia(q).addEventListener("change", () => { setMargin(margin); renderTour(); });
+for (const q of [mg.COLUMN, mg.SHORT, PHONE]) matchMedia(q).addEventListener("change", () => { setMargin(margin); renderTour(); });
 // --- the first opening (src/tour.ts its states, src/tour_view.ts what it shows) -----------------------------------------
 
 /** What step 3 says of the last press. */
@@ -3104,8 +3111,8 @@ function renderNotices(r: Reading, all: Reading[] = [r]) {
   }
   notices.innerHTML = [...new Set(out)].join("");
   if (rs.every((x) => x.stops && !x.stops.none)) joinedKnown = false;
-  notices.querySelector<HTMLButtonElement>("[data-joined-x]")?.addEventListener("click", () => { joinedKnown = true; renderNotices(r, all); });
-  notices.querySelector<HTMLButtonElement>("[data-leftout-x]")?.addEventListener("click", () => { leftOut.clear(); renderNotices(r, all); });
+  notices.querySelector<HTMLButtonElement>("[data-joined-x]")?.addEventListener("click", () => { joinedKnown = true; renderNotices(r, all); fitMargin(); });
+  notices.querySelector<HTMLButtonElement>("[data-leftout-x]")?.addEventListener("click", () => { leftOut.clear(); renderNotices(r, all); fitMargin(); });
 }
 
 // --- the options panel ----------------------------------------------------------------------------------------

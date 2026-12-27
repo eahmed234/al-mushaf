@@ -44,8 +44,8 @@ In `web/src/tokens.css`. The colours of the rules on the page are not among them
 | on | #fff | #171614 | #fff | text on ink |
 | on-madder | #fff | #fff | #fff | text on madder |
 
-- **Type**: Commissioner (flared for titles, plain for the app), Marhey for Arabic names and the letters, Amiri for the
-  poems, the muṣḥaf's own face for the muṣḥaf. All are bundled in the app, so ʿ ʾ ḥ ṭ look the same everywhere; their
+- **Type**: Commissioner (flared for titles, plain for the app), Marhey for the readers' Arabic names and the letters, Amiri for the
+  poems, the sūrahs' names and the page's head and number, the muṣḥaf's own face for the muṣḥaf. All are bundled in the app, so ʿ ʾ ḥ ṭ look the same everywhere; their
   licences (SIL OFL) go in `web/licenses/`.
 - **Sizes**: 15 px in the app, 12.5 px at the least; titles 23 on a phone, 44 to 88 on the site.
 - **Corners** 12, press targets 44 or more, lines of 1 and 1.5 px. No shadows.

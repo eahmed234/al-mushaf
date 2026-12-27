@@ -53,6 +53,14 @@ function faces(files: string[], css: string, licence: (name: string) => string |
 const fonts = readdirSync(new URL("../src/fonts/", import.meta.url)).sort();
 const licenceOf = (name: string) => (existsSync(new URL(`../licenses/${name}-OFL.txt`, import.meta.url)) ? read(`licenses/${name}-OFL.txt`) : null);
 
+/** Where the page's Arabic is not in the naskh: the sūrahs' names in the lists, and the running head and the number of a page. */
+const NASKH = [".slist .sa", ".rhead", ".folio", ".pmark", "#flowhead > [lang=ar]"];
+const notNaskh = (css: string) => NASKH.filter((s) => ![...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].some((m) => m[1].split(",").some((x) => x.trim() === s) && /font-family: var\(--poem\)/.test(m[2])));
+test("the sūrahs' names and the page's head are in the naskh, not in the readers' face", () => {
+  assert.deepEqual(notNaskh(read("index.html")), []);
+  assert.deepEqual(notNaskh(read("index.html").replace(".slist .sa { font-family: var(--poem);", ".slist .sa {")), [".slist .sa"], "broken input");
+});
+
 test("each face is loaded from src/fonts/, swaps in, and its licence is published beside it", () => {
   assert.deepEqual(fonts, ["amiri.woff2", "commissioner.woff2", "marhey.woff2"]);
   assert.deepEqual(faces(fonts, tokens, licenceOf), []);

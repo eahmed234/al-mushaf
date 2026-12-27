@@ -38,6 +38,10 @@ export const whole = (m: Margin, column: boolean, short = false): boolean => {
 };
 export const PART = 0.6;
 
+/** The pane that holds the page's own notes (index.html `#notices`): on a phone the one open over a part of the page, so that
+ *  what is left of it is not covered. Null: they are at the page's head. */
+export const notesIn = (now: Tab | "card" | null, phone: boolean): Tab | null => (phone && (now === "choices" || now === "page") ? now : null);
+
 /** The tab an arrow moves to from `tab` (the keys already turned for a right-to-left row); null: not the row's key. */
 export function tabAfter(tab: Tab, key: string): Tab | null {
   const i = TABS.indexOf(tab), n = TABS.length;
