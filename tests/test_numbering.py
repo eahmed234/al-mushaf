@@ -20,11 +20,30 @@ class Numbering(unittest.TestCase):
             with self.subTest(r):
                 self.assertEqual(N.count(r), want)
                 self.assertEqual(N.derive(r)["best"], want)
-        others = [r for r in N.table()["ruwat"] if r not in self.PRINTED]
-        self.assertEqual(len(others), 12)
-        for r in others:
-            self.assertEqual((N.count(r), N.entry(r).get("ruling")), ("kufi", "none"))
-            self.assertEqual(N.ends(r), N.ends("hafs"))
+        self.assertEqual({r for r in N.table()["ruwat"] if r not in self.PRINTED}, {r for r, *_ in self.PAGES})
+
+    # The twelve KFGQPC does not print: the count of the qāriʾ's city, its āyāt, and the places where the books name him on the
+    # other side than the count's default (ruled 2026-12-26; the pages are in the data file).
+    PAGES = [(r, count, total, sides) for ruwat, count, total, sides in (
+        (("hisham", "ibn_dhakwan"), "dimashqi", 6226, {}),
+        (("khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai", "ishaq", "idris"), "kufi", 6236, {}),
+        (("ibn_wardan", "ibn_jammaz"), "madani1", 6214,
+         {"3:92:7": False, "3:97:5": True, "37:167:3": False, "67:9:5": False, "80:24:4": False, "81:26:2": False}),
+        (("ruways", "rawh"), "basri", 6205, {"38:84:4": True})) for r in ruwat]
+
+    def test_the_twelve_by_their_own_city(self):
+        for r, count, total, sides in self.PAGES:
+            with self.subTest(r):
+                self.assertEqual((N.count(r), len(N.ends(r))), (count, total))
+                self.assertEqual({s: s in N.ends(r) for s in sides}, sides)
+                changed = {o["slot"]: o["end"] for o in N.entry(r).get("overrides") or []}
+                self.assertEqual(changed, {s: v for s, v in sides.items() if (s in C.ends(count)) != v})   # no override idle or missing
+                self.assertTrue(N.entry(r)["pages"])
+        self.assertEqual(N.verses("ruways")["38:85:1"], N.verses("ruways")["38:84:4"] + 1)   # a planted loss of the override is seen:
+        with mock.patch.object(N, "ends", lambda r: frozenset(C.ends(N.count(r)))):
+            N.numbers.cache_clear(); N.verses.cache_clear()
+            self.assertEqual(N.verses("ruways")["38:85:1"], N.verses("ruways")["38:84:4"])
+        N.numbers.cache_clear(); N.verses.cache_clear()
 
     def test_numbers_equal_the_prints(self):
         """Every verse end and number of the eight equals KFGQPC's."""
@@ -47,7 +66,7 @@ class Numbering(unittest.TestCase):
                 self.assertEqual(N.surah_totals(r), {s: len(v) for s, v in verses.items()})
 
     def test_khulf_overrides_follow_the_print(self):
-        for r, slot, end in (("bazzi", "73:15:11", True), ("qunbul", "78:40:4", True), ("bazzi", "91:14:2", False),
+        for r, slot, end in (("qunbul", "78:40:4", True), ("bazzi", "91:14:2", False),
                              ("duri_abuamr", "3:92:7", True), ("susi", "3:97:5", False), ("susi", "67:9:5", True)):
             with self.subTest(r=r, slot=slot):
                 self.assertNotEqual(slot in C.ends(N.count(r)), end)        # the table's default is the other side

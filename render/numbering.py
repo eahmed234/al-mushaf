@@ -3,8 +3,8 @@
 The maintainer's rule (ruled 2026-12-03): a rāwī's āyah numbering follows the count KFGQPC's own print of his riwāyah uses.
 KFGQPC prints eight (sources/kfgqpc/, the file of each in the data file); for them the count is not taken on trust but derived here from the print's
 verse ends, and every place where the print departs from the count's default is an explicit override in the data file,
-so the numbers equal KFGQPC's verse numbers exactly. The other twelve ruwāt keep the Kūfī (Ḥafṣ's) numbering, marked
-"no ruling yet".
+so the numbers equal KFGQPC's verse numbers exactly. The other twelve ruwāt take the count of their qāriʾ's city from the books
+(ruled 2026-12-26), each with its pages in the data file.
 
     python3 -m render.numbering check     # derive from KFGQPC, compare with the data file, write build/numbering_check.md
     python3 -m render.numbering derive    # the same, and print the overrides the data file should hold

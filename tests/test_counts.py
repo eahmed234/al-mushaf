@@ -58,7 +58,9 @@ class TestTable(unittest.TestCase):
         got = {c: len(C.ends(c)) for c in C.COUNTS}
         self.assertEqual(got["kufi"], 6236)
         self.assertEqual(got["madani2"], 6214)
-        self.assertEqual(got["makki"], 6219)  # bayan 81 gives the Makkīs 6219; 6210 is Ubayy's (faraid 26 gives that one)
+        # bayan 79 gives the Makkīs 6219, the whole without 73:15:11, which is counted since 2026-12-26 (faraid 69 and bayan 257 call
+        # that the sound report); 6210 is Ubayy's (faraid 26 gives that one)
+        self.assertEqual((got["makki"], len(C.ends("makki") - {"73:15:11"})), (6220, 6219))
         self.assertEqual(got["basri"], 6204)
         # Dimashqī: faraid 26 says 6227 "or" 6226; this table has 6226, the sum of al-Bayān's totals for it (data/counts.yaml
         # `totals`, sūrahs 1-114), and none of its places is a khulf of the Dimashqī, so no side of a khulf gives 6227
@@ -117,7 +119,7 @@ class TestRasAy(unittest.TestCase):
         self.assertEqual(warsh, {"imala_ras_ay": ["taqlil"]})
 
 
-ODD = {"bazzi": {73: ["73:15:11"], 78: ["78:40:4"], 91: ["91:14:2"]}, "qunbul": {73: ["73:15:11"], 78: ["78:40:4"], 91: ["91:14:2"]},
+ODD = {"bazzi": {78: ["78:40:4"], 91: ["91:14:2"]}, "qunbul": {78: ["78:40:4"], 91: ["91:14:2"]},
        "duri_abuamr": {3: ["3:92:7", "3:97:5"]}, "susi": {3: ["3:92:7", "3:97:5"], 67: ["67:9:5"]}}   # pinned; each is a khulf place
 # (67:9:5 came with KFGQPC's v3.0 of al-Sūsī: faraid 66, bayan 251)
 

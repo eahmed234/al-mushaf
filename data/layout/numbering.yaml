@@ -7,8 +7,10 @@
 # take at a khulf place: ruled on 2026-12-03, follow the print (at the first five the books read for it: faraid 33, 69, 70,
 # 72-73; bayan 143, 257, 262, 275; al-Mukhallalātī's sharḥ of Nāẓimat al-Zuhr, Aljam3 16495, pp. 175, 329, 335, 347; Maʿālim
 # al-Yusr pp. 17, 79, 202, 206, 211. Counting 73:15:11 is called the sound report from the Makkī by bayan 257 and Maʿālim
-# al-Yusr 202; at the other four no book prefers a side; the sixth, al-Sūsī's 67:9:5, came with KFGQPC's v3.0: faraid 66, bayan 251).
-# The twelve ruwāt without a print: `count: kufi`, `ruling: none` (no ruling yet: Ḥafṣ's numbering for now).
+# al-Yusr 202, and is the table's default since 2026-12-26; at the other four no book prefers a side; the sixth, al-Sūsī's 67:9:5, came with KFGQPC's v3.0: faraid 66, bayan 251).
+# The twelve ruwāt without a print take their own city's count (ruled 2026-12-26; `pages` says where it is said): Ibn ʿĀmir's two the Dimashqī,
+# Yaʿqūb's two the Baṣrī, Abū Jaʿfar's two the first Madanī, the other six the Kūfī. Their overrides are the khulf places where the
+# books name the qāriʾ himself on the other side than the table's default (docs/decisions.md, "Āyah numbering per rāwī").
 ruwat:
   qalun:
     count: madani2
@@ -26,11 +28,6 @@ ruwat:
       file: kfgqpc/official/bazzi-3.0.zip
       derived: "makki (2026-12-03, render.numbering check: equal to the print at every verse end with the overrides)"
     overrides:
-    - slot: '73:15:11'
-      word: رَسُولٗا
-      end: true
-      kind: khulf
-      reason: "faraid 69, bayan 257: a khulf of the Makkī; the table's default (khulf_default false, al-Bayān's total 19 'with khulf') leaves it; KFGQPC's print counts it (al-Dānī's own riwāyah, 20, bayan 257)"
     - slot: '78:40:4'
       word: قَرِيبٗا
       end: true
@@ -47,11 +44,6 @@ ruwat:
       file: kfgqpc/mirror/qumbul/QumbulData_v07.json
       derived: "makki (2026-12-03, render.numbering check: equal to the print at every verse end with the overrides)"
     overrides:
-    - slot: '73:15:11'
-      word: رَسُولٗا
-      end: true
-      kind: khulf
-      reason: "faraid 69, bayan 257: a khulf of the Makkī; the table's default (khulf_default false, al-Bayān's total 19 'with khulf') leaves it; KFGQPC's print counts it (al-Dānī's own riwāyah, 20, bayan 257)"
     - slot: '78:40:4'
       word: قَرِيبٗا
       end: true
@@ -100,11 +92,11 @@ ruwat:
       kind: khulf
       reason: "faraid 66, bayan 251: a khulf of the Madanī awwal (Shaybah counts, Abū Jaʿfar does not); the table's default (khulf_default false) leaves it; KFGQPC's v3.0 of al-Sūsī counts it (Shaybah's side), where its text of 2021 did not and its al-Dūrī does not"
   hisham:
-    count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    count: dimashqi
+    pages: "faraid 26, murshid 28, bayan 69-70, 81-82: the Dimashqī count is Ibn ʿĀmir's, handed down through his two ruwāt"
   ibn_dhakwan:
-    count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    count: dimashqi
+    pages: "faraid 26, murshid 28, bayan 69-70, 81-82: the Dimashqī count is Ibn ʿĀmir's, handed down through his two ruwāt"
   shuba:
     count: kufi
     source:
@@ -117,31 +109,75 @@ ruwat:
       derived: "kufi (2026-12-03, render.numbering check: equal to the print at every verse end)"
   khalaf_an_hamzah:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    pages: "faraid 26-27, murshid 28, bayan 69, 80: the Kūfī count is Ḥamzah's"
   khallad:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    pages: "faraid 26-27, murshid 28, bayan 69, 80: the Kūfī count is Ḥamzah's"
   abul_harith:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    pages: "bayan 69, 80: al-Kisāʾī has the Kūfī count from Ḥamzah"
   duri_kisai:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    pages: "bayan 69, 80: al-Kisāʾī has the Kūfī count from Ḥamzah"
   ibn_wardan:
-    count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    count: madani1
+    pages: "bayan 67: Nāfiʿ has the first Madanī from Abū Jaʿfar; his coloured print, p. 615, names it as the count of his reading. The last is handed down from him too (faraid 26, bayan 67-68, 79); the maintainer chose the first"
+    overrides:
+    - slot: '37:167:3'
+      word: لَيَقُولُونَ
+      end: false
+      kind: khulf
+      reason: "the six places where Abū Jaʿfar and Shaybah differ, of which he counts 3:97:5 alone: faraid 33 (fn. 1), murshid 64 (fn. 1); bayan 212; the table's default counts it"
+    - slot: '80:24:4'
+      word: طَعَامِهِۦٓ
+      end: false
+      kind: khulf
+      reason: "the six places where Abū Jaʿfar and Shaybah differ, of which he counts 3:97:5 alone: faraid 33 (fn. 1), murshid 64 (fn. 1); bayan 264; the table's default counts it"
+    - slot: '81:26:2'
+      word: تَذۡهَبُونَ
+      end: false
+      kind: khulf
+      reason: "the six places where Abū Jaʿfar and Shaybah differ, of which he counts 3:97:5 alone: faraid 33 (fn. 1), murshid 64 (fn. 1); bayan 265; the table's default counts it"
   ibn_jammaz:
-    count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    count: madani1
+    pages: "bayan 67: Nāfiʿ has the first Madanī from Abū Jaʿfar; his coloured print, p. 615, names it as the count of his reading. The last is handed down from him too (faraid 26, bayan 67-68, 79); the maintainer chose the first"
+    overrides:
+    - slot: '37:167:3'
+      word: لَيَقُولُونَ
+      end: false
+      kind: khulf
+      reason: "the six places where Abū Jaʿfar and Shaybah differ, of which he counts 3:97:5 alone: faraid 33 (fn. 1), murshid 64 (fn. 1); bayan 212; the table's default counts it"
+    - slot: '80:24:4'
+      word: طَعَامِهِۦٓ
+      end: false
+      kind: khulf
+      reason: "the six places where Abū Jaʿfar and Shaybah differ, of which he counts 3:97:5 alone: faraid 33 (fn. 1), murshid 64 (fn. 1); bayan 264; the table's default counts it"
+    - slot: '81:26:2'
+      word: تَذۡهَبُونَ
+      end: false
+      kind: khulf
+      reason: "the six places where Abū Jaʿfar and Shaybah differ, of which he counts 3:97:5 alone: faraid 33 (fn. 1), murshid 64 (fn. 1); bayan 265; the table's default counts it"
   ruways:
-    count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    count: basri
+    pages: "bayan 69: the Baṣrī count is the one Yaʿqūb is counted by"
+    overrides:
+    - slot: '38:84:4'
+      word: أَقُولُ
+      end: true
+      kind: khulf
+      reason: "faraid 55, murshid 146: Yaʿqūb and Ayyūb count it, al-Jaḥdarī does not; the table's default leaves it; ruled by the maintainer, 2026-12-26"
   rawh:
-    count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    count: basri
+    pages: "bayan 69: the Baṣrī count is the one Yaʿqūb is counted by"
+    overrides:
+    - slot: '38:84:4'
+      word: أَقُولُ
+      end: true
+      kind: khulf
+      reason: "faraid 55, murshid 146: Yaʿqūb and Ayyūb count it, al-Jaḥdarī does not; the table's default leaves it; ruled by the maintainer, 2026-12-26"
   ishaq:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    pages: "bayan 71: Khalaf has the Kūfī count from Sulaym; his coloured print, p. 615, numbers by it"
   idris:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
+    pages: "bayan 71: Khalaf has the Kūfī count from Sulaym; his coloured print, p. 615, numbers by it"

@@ -70,13 +70,14 @@ class RukuMarks(unittest.TestCase):
         self.assertEqual(m["2:46:8"], {"in_surah": 5, "ayat": 7, "in_juz": 5})
         self.assertEqual(m["1:7:9"], {"in_surah": 1, "ayat": 7, "in_juz": None})
 
-    def test_every_rukuc_word_is_an_ayah_end_of_every_printed_count(self):
+    def test_every_rukuc_word_is_an_ayah_end_of_every_count(self):
         """The report's finding: no rāwī's count lacks an āyah end at a rukūʿ's place (so every small ع stands over an
         āyah end today; the drawing still handles a word with none)."""
         res = RM.not_ayah_ends()
         self.assertEqual(res["hafs_check"], [])
-        self.assertEqual({tuple(g["count"]) for g in res["groups"]}, {("madani2",), ("makki",), ("madani1",)})
-        self.assertEqual(set(RM.differing_ruwat()), {"warsh", "qalun", "bazzi", "qunbul", "duri_abuamr", "susi"})
+        self.assertEqual({tuple(g["count"]) for g in res["groups"]}, {("madani2",), ("makki",), ("madani1",), ("dimashqi",), ("basri",)})
+        self.assertEqual(set(RM.differing_ruwat()), {"warsh", "qalun", "bazzi", "qunbul", "duri_abuamr", "susi",
+                                                     "hisham", "ibn_dhakwan", "ibn_wardan", "ibn_jammaz", "ruways", "rawh"})
         for g in res["groups"]:
             self.assertEqual(g["places"], [], g["ruwat"])
             for r in g["ruwat"]:

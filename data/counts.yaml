@@ -3114,12 +3114,13 @@ surahs:
     totals:
       madani1: 20
       madani2: 18
-      makki: 19
+      makki: 20
       basri: 19
       dimashqi: 20
       kufi: 20
     cite: bayan 257
-    note: makki total 19 'with khulf', 20 in al-Dani's own riwayah (bayan 257); the khulf is رسولا 73:15:11. faraid also lists جحيما (Himsi only),
+    note: makki total 20 in al-Dani's own riwayah, 19 'with khulf' (bayan 257); the khulf is رسولا 73:15:11, counted by default since
+      2026-12-26 (called sound from the Makki by faraid 69 and bayan 257). faraid also lists جحيما (Himsi only),
       bayan does not.
     places:
     - slot: '73:1:2'
@@ -3161,7 +3162,7 @@ surahs:
       - kufi
       khulf:
       - makki
-      khulf_default: false
+      khulf_default: true
       cite:
       - faraid 69
       - bayan 257
