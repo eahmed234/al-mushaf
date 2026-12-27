@@ -96,7 +96,7 @@ it is the document alone, set close, an entry unbroken where it fits.
 4. Press Ḥafṣ, then Warsh again.
 
 Steps 2 to 4 use Warsh on page 3, where all three can be shown. The reader's own page opens at the end. It can be
-opened again from the Page tab.
+opened again from the Settings tab.
 
 **The guide** on the site is not written yet. It has seven chapters, and each needs its text written from the pages before it is published:
 

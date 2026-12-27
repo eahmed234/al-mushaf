@@ -85,7 +85,7 @@ const NIGHT_STYLE = nightStyle(DAY_STYLE), MONO_STYLE = monoStyle(DAY_STYLE);
 let PAGE_STYLE = DAY_STYLE;
 /** A phone: the page alone, the bars summoned by a tap (src/screen.ts). */
 const phone = () => matchMedia(PHONE).matches;
-// the interface's language (View, "Language"): set, and the markup put in it, before anything is drawn (src/i18n.ts)
+// the interface's language (Settings, "Language"): set, and the markup put in it, before anything is drawn (src/i18n.ts)
 startLang(document);
 const icon = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const CLOSE_ICON = icon("M6 6l12 12M18 6L6 18");
@@ -195,7 +195,7 @@ function needPrint(): Promise<void> | null {
   if (print || !usesPrint(layout.id, !!pauses, settings.free)) return null;
   return loadPrint().then((got) => { print = got; }, (e) => { console.error(e); sayEdition(printSignsNotice()); });
 }
-$("version").textContent = said(versionLine(index));   // which data this is, for a bug report (the View sheet's last line)
+$("version").textContent = said(versionLine(index));   // which data this is, for a bug report (the settings' last line)
 const coldStart = performance.now() - t0;
 /** The rāwī's names (site.json `ruwat`): `label` in running text and the page heading, `full` in the bar. In the Arabic
  *  interface they are the data's Arabic names: `en` the name alone, `label` with his qāriʾ where the English has it. */
@@ -294,7 +294,7 @@ const seekWord = (page: number, slot: string) => ({ page, words: (v: PageView) =
  *  rāwī, an option or Read on ends it. `row` null: the word is read the same at a stop. src/stops.ts. */
 interface Stop extends StopOn { rawi: string; page: number; bundle: StopBundle }
 let stop: Stop | null = null;
-/** The stops of the setting (View, "Stops") that Read on has joined over: on one reading, until the page is turned or read
+/** The stops of the setting (Settings, "Stops") that Read on has joined over: on one reading, until the page is turned or read
  *  otherwise. */
 let readOver: { rawi: string; page: number; slots: ReadonlySet<string> } | null = null;
 /** What the last "Stop here" on a word found when it drew nothing: shown in that word's card. */
@@ -563,7 +563,7 @@ let shownPart = { top: 0, height: 0 };
 let margin: mg.Margin = mg.AT_REST;
 /** What is in the margin now: a tab's pane, the word's card, or nothing but the foot line. */
 const inMargin = () => mg.showing(margin, column());
-const PANES: Record<mg.Tab, HTMLElement> = { reader: $("pane-reader"), choices: panel, goto: gotoEl, page: $("pane-page") };
+const PANES: Record<mg.Tab, HTMLElement> = { reader: $("pane-reader"), choices: panel, goto: gotoEl, settings: $("pane-settings") };
 const tabOf = (tab: mg.Tab) => $<HTMLButtonElement>(`mtab-${tab}`);
 /** What was last shown, so that a pane is filled as it comes up. */
 let shownInMargin: mg.Tab | "card" | null = null;
@@ -598,7 +598,7 @@ function setMargin(to: mg.Margin) {
     if (was === "choices") closeWhy();
     if (now === "reader") fillPicker("read");
     if (now === "goto") fillGoto();
-    if (now === "page") onDevice.opened();
+    if (now === "settings") onDevice.opened();
     // the card left for a pane: its word is let go
     if (was === "card" && selected) { selected = null; paint(); }
     if (wasWhole) followArea();   // (the screen may have been turned meanwhile)
@@ -689,7 +689,7 @@ for (const q of [mg.COLUMN, mg.SHORT, PHONE]) matchMedia(q).addEventListener("ch
 
 /** What step 3 says of the last press. */
 let tourSays: Says = { kind: "start" };
-/** The first opening begins (`replay`: asked for again from the Page tab): steps 2 to 4 are over the page with the default
+/** The first opening begins (`replay`: asked for again from the Settings tab): steps 2 to 4 are over the page with the default
  *  choices, turned by pages with its marks, whatever the reader has set; that is kept, to be put back. */
 function enterTour(replay: boolean) {
   endStop();
@@ -843,7 +843,7 @@ tourEl.addEventListener("keydown", (e) => {
 // step 2: the ringed word answers a tap
 main.addEventListener("click", (e) => { if (tour?.at === "word" && wordAt(e.clientX, e.clientY)?.slot === TOUR_WORD) tourMove("word"); });
 
-// --- the page colour (View), and the screen kept awake while reading by touch -----------------------------------
+// --- the page colour (Settings), and the screen kept awake while reading by touch -----------------------------------
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-colour]")) b.addEventListener("click", () => {
   colour = readColour(b.dataset.colour);
   applyTheme();
@@ -1502,7 +1502,7 @@ async function read(rawi: string, page: number): Promise<Reading> {
   return r;
 }
 
-/** The stops put in a reading: the setting's (View, "Stops"), and the one the reader asked for on it. Where the stop data
+/** The stops put in a reading: the setting's (Settings, "Stops"), and the one the reader asked for on it. Where the stop data
  *  cannot be had the page stays joined, and `none` says so. */
 async function putStops(r: Reading, pack: Pack, choice: Choice) {
   const { rawi, page } = r, asked = stop && stop.rawi === rawi && stop.page === page ? stop : null;
@@ -2987,7 +2987,7 @@ function renderKey() {
   $("key-stops-h").textContent = t("Words with more than one way to stop, a form of their own there, or an imālah read only at a stop: {0}", stops.length);
   $("key-stops-list").innerHTML = stops.map(({ r, s }) => wordButton(r, s)).join("");
   empty.hidden = seen.size > 0 || stops.length > 0;
-  empty.textContent = marks.checked ? t("Nothing on this page is marked.") : t("Marks are off (View, Marks).");
+  empty.textContent = marks.checked ? t("Nothing on this page is marked.") : t("Marks are off (Settings, Marks).");
 }
 
 keyEl.addEventListener("click", (e) => {
@@ -3778,7 +3778,7 @@ function stopSection(r: Reading, slot: string, shown: Set<string>): string {
   const on = r.stops?.on.get(slot), b = r.stops?.bundle;
   if (!on || !b) return "";
   const back = `<button class="readon" data-readon>${t("Read on")}</button><div class="note">` +
-    (settingStops(r).has(slot) ? t("Read on joins it to the next word until you turn the page. All the stops: View, Stops.") : t("Read on joins it to the next word.")) + `</div>`;
+    (settingStops(r).has(slot) ? t("Read on joins it to the next word until you turn the page. All the stops: Settings, Stops.") : t("Read on joins it to the next word.")) + `</div>`;
   const head = `<div class="stoph" role="status">${t("Stopped here")}</div>`;
   if (!on.row) return `<div class="stopbox on">${head}<div class="note">${t("Written the same at a stop, and the next word starts the same way.")}</div>${back}</div>`;
   const row = on.row;
@@ -3963,7 +3963,7 @@ function endStop() {
   stopNote = null;
 }
 
-// --- the layout, the script and the pause signs (View; src/edition.ts) ------------------------------------------------
+// --- the layout, the script and the pause signs (Settings; src/edition.ts) ------------------------------------------------
 
 const layoutButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-layout]")];
 const flowButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-flow]")];
@@ -4038,14 +4038,14 @@ function showEdition() {
   lightBox.checked = settings.light;
   stopMarksBox.checked = settings.stopMarks;
 }
-/** The one line about a choice that could not be had: under the three rows while the View sheet is open, else at the top
+/** The one line about a choice that could not be had: under the three rows while the Settings tab is open, else at the top
  *  of the page; null clears it. */
 function sayEdition(text: string | null) {
   const msg = $("edition-msg");
   msg.textContent = text ?? "";
   msg.hidden = text === null;
   $("editionnote-text").textContent = text ?? "";
-  editionNote.hidden = text === null || inMargin() === "page";
+  editionNote.hidden = text === null || inMargin() === "settings";
 }
 $("editionnote-x").addEventListener("click", () => sayEdition(null));
 
@@ -4205,7 +4205,7 @@ for (const b of scriptButtons) b.addEventListener("click", () => void setScript(
 for (const b of sajdahButtons) b.addEventListener("click", () => void setSajdahs(b.dataset.sajdahs as SajdahCount));
 for (const b of pauseButtons) b.addEventListener("click", () => void setPauses(b.dataset.pauses as PauseSet));
 
-// --- the interface's language (View; src/i18n.ts) --------------------------------------------------------------------
+// --- the interface's language (Settings; src/i18n.ts) --------------------------------------------------------------------
 
 /** The other language: kept, and the document loaded again in it. The place, the choices and the settings are all kept
  *  already, and the hash holds through the reload. */

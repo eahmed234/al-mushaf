@@ -1,5 +1,5 @@
 /**
- * The interface's language: English, or Arabic (View, "Language"). A sentence is written in English where it is used,
+ * The interface's language: English, or Arabic (Settings, "Language"). A sentence is written in English where it is used,
  * `t("Page {0}", 5)`, and that English is its key in src/ar.ts; test/i18n.test.ts holds the two to each other. The Qurʾān's
  * text and the names of the readings are not sentences of the interface: they come from the data, which has both languages
  * (`named`). The sentences that modules make in English alone (their tests hold the words) are put in Arabic by `said`.

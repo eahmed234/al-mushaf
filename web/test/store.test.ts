@@ -577,7 +577,7 @@ test("an index request that never begins is offline within the headers limit", a
 test("the status line: what each outcome says, and which of them are shown over the page", async () => {
   assert.ok(syncLine({ status: "offline", message: "x" }).startsWith("Offline or too slow: using the readings already in the app."), "the words the mobile checks look for");
   const over = (["ok", "current", "offline", "retired", "failed"] as const).filter((status) => syncAsks({ status, message: "x" }));
-  assert.deepEqual(over, ["ok", "retired", "failed"], "up to date and offline are the View sheet's line alone");
+  assert.deepEqual(over, ["ok", "retired", "failed"], "up to date and offline are the Settings tab's line alone");
   // a device that fails in the middle ends in a line, and so does a sync that throws (app.ts), never in "Checking…" for good
   const site = new Site(CONTENT), st = new MemoryStorage();
   st.list = async () => { throw new Error("disk gone"); };

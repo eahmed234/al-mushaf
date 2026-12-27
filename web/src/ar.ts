@@ -72,7 +72,7 @@ export const AR: Readonly<Record<string, string>> = {
   "{0} on this page": "في هذه الصفحة: {0}",
   "{0} set": "المختار منها: {0}",
   "Key": "المفتاح",
-  "View": "العرض",
+  "Settings": "الإعدادات",
   "of {0}": "من {0}",
   "Juzʾ {0}": "الجزء {0}",
   "page {0}": "صفحة {0}",
@@ -292,9 +292,9 @@ export const AR: Readonly<Record<string, string>> = {
   "Comparing {0} with {1}: the words the two read differently are shaded. The other marks show where each differs from Ḥafṣ.": "مقارنة {0} مع {1}: الكلمات التي اختلفا فيها مظللة. وسائر العلامات تبيّن مواضع مخالفة كل منهما لحفص.",
   "Words with more than one way to stop, a form of their own there, or an imālah read only at a stop: {0}": "كلمات لها في الوقف أكثر من وجه، أو صورة خاصة، أو إمالة لا تُقرأ إلا في الوقف: {0}",
   "Nothing on this page is marked.": "لا شيء معلَّم في هذه الصفحة.",
-  "Marks are off (View, Marks).": "العلامات متوقفة (العرض، العلامات).",
+  "Marks are off (Settings, Marks).": "العلامات متوقفة (الإعدادات، العلامات).",
 
-  // --- the View sheet
+  // --- the Settings tab
   "Marks": "العلامات",
   "Letter colours and bars where the reading differs from Ḥafṣ": "ألوان الحروف والأشرطة حيث تخالف القراءة حفصًا",
   "Highlight what my choices change": "إبراز ما تغيّره اختياراتي",
@@ -432,7 +432,7 @@ export const AR: Readonly<Record<string, string>> = {
   "You are stopped on another word; this moves the stop here.": "أنت واقف على كلمة أخرى، وهذا ينقل الوقف إلى هنا.",
   "Read on": "واصل القراءة",
   "Read on joins it to the next word.": "«واصل القراءة» يصلها بما بعدها.",
-  "Read on joins it to the next word until you turn the page. All the stops: View, Stops.": "«واصل القراءة» يصلها بما بعدها حتى تقلب الصفحة. لكل الوقوف: العرض، الوقف.",
+  "Read on joins it to the next word until you turn the page. All the stops: Settings, Stops.": "«واصل القراءة» يصلها بما بعدها حتى تقلب الصفحة. لكل الوقوف: الإعدادات، الوقف.",
   "Stopped here": "وقفت هنا",
   "Written the same at a stop, and the next word starts the same way.": "رسمها في الوقف كرسمها في الوصل، ويُبتدأ بالكلمة التالية كذلك.",
   "Written the same at a stop.": "رسمها في الوقف كرسمها في الوصل.",

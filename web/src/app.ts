@@ -23,7 +23,7 @@ function siteOrigin(): string {
 await guarded(async () => {
   startLang(document);
   const site = siteOrigin();
-  // what the sync found: a line at the foot of the View sheet, and a note over the page only where it asks something of
+  // what the sync found: a line at the foot of the Settings tab, and a note over the page only where it asks something of
   // the reader (src/packnote.ts; index.html's #pack-note: on a phone it shows with the bars). Nothing waits on it.
   const line = document.createElement("p");
   line.id = "pack-status";

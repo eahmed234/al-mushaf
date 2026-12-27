@@ -39,7 +39,7 @@
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0);
       white-space: nowrap; border: 0; }
     [lang=ar] { font-family: var(--ar); }
-    /* right to left (View, "Language"): the interface's Arabic in the system's face; the reading area is the muṣḥaf's, not the
+    /* right to left (Settings, "Language"): the interface's Arabic in the system's face; the reading area is the muṣḥaf's, not the
        interface's, so it is laid out as in English and only its sentences turn */
     :root[lang=ar] { font-family: var(--ui); }
     [dir=rtl] main, [dir=rtl] .leaf { direction: ltr; }
@@ -238,7 +238,7 @@
     .sh-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 8px; }
     .sh-h h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
     .sh-h h2, #who-name { font-variation-settings: "FLAR" 100; }   /* titles are flared */
-    .sh-h .sh-sub { display: block; font-size: 12.5px; line-height: 16px; color: var(--mute); }
+    :is(.sh-h, #key > summary) .sh-sub { display: block; font-size: 12.5px; line-height: 16px; color: var(--mute); }
     .sh-b { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
     .row { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px;
       font-weight: 500; border-bottom: 1px solid var(--line); padding: 4px 0; }
@@ -275,8 +275,18 @@
     .words button svg.qw { height: 28px; width: auto; stroke: none; fill: currentColor; }
     #key-next { margin-top: 8px; }
     #key-next-msg:empty { display: none; }
+    /* folded to one row: the settings are what the tab is opened for */
+    #key > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 16px; cursor: pointer; list-style: none; border-bottom: 1px solid var(--line); }
+    #key > summary::-webkit-details-marker { display: none; }
+    #key > summary h2 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
+    #key > summary svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    /* (the row is as wide as its pane, which would cut an outline drawn outside it) */
+    :is(#key, details.all) > summary:focus-visible { outline-offset: -3px; }
+    #key[open] > summary svg { transform: rotate(180deg); }
+    #key[open] { border-bottom: 1px solid var(--line); }
+    #key > .sh-b, #settings > .sh-b { padding-top: 12px; }
     #key .empty { color: var(--mute); margin: 4px 0; }
-    /* the page size in the View sheet (a phone; the bar has it on a wider screen) */
+    /* the page size in the settings (a phone; the bar has it on a wider screen) */
     .zgrp { display: inline-flex; align-items: center; gap: 4px; }
     .zgrp button { width: 44px; height: 44px; padding: 0; border-radius: 12px; }
     .zgrp output { min-width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -671,7 +681,7 @@
       body[data-tour] #tour { position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; max-height: 100%; border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
       body:is([data-tour=reader], [data-tour=done]) #tour { height: 100%; border-top: 0; padding-top: env(safe-area-inset-top); }
     }
-    /* the Page tab: what is kept on the device, and whose work is in it */
+    /* the Settings tab: what is kept on the device, and whose work is in it */
     #device .row > button { flex: none; }
     #device progress { width: 100%; height: 6px; accent-color: var(--ink); }
     #device .two { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -684,7 +694,7 @@
     .credits .cl { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; min-height: 40px; font-size: 13px; }
     .credits .cl > :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
     .credits pre { max-height: 260px; overflow: auto; margin: 4px 0 12px; padding: 10px; border: 1px solid var(--line); font-size: 11.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
-    /* the Page tab's foot: the first opening again, and on the site the way back to its landing page */
+    /* the Settings tab's foot: the first opening again, and on the site the way back to its landing page */
     .more { display: flex; flex-wrap: wrap; column-gap: 24px; padding: 4px 16px 16px; }
     .more button.link, .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
     .more [hidden] { display: none; }
@@ -708,7 +718,7 @@
     }
     /* (a screen too low to share: a tab takes all of it, src/margin.ts `SHORT`) */
     @media (max-width: 960px) and (max-height: 479.98px) {
-      #margin:is([data-show=choices], [data-show=page]) #drawer { max-height: none; height: 100%; border-top: 0; padding-top: env(safe-area-inset-top); }
+      #margin:is([data-show=choices], [data-show=settings]) #drawer { max-height: none; height: 100%; border-top: 0; padding-top: env(safe-area-inset-top); }
     }
     /* --- beside the page: a column, always open --- */
     @media (min-width: 960.02px) {
@@ -756,10 +766,14 @@
     @media (max-width: 419.98px) {
       #cmp-count .long { display: none; }
       #cmp-count .short { display: inline; }
-    }
-    @media (max-width: 379.98px) {
+      /* (the longest names of a rāwī whole beside "Settings") */
       #mtabs { padding: 0 4px; }
-      #mtabs button { gap: 4px; padding: 0 2px; font-size: 13px; }
+      #mtabs button { gap: 5px; padding: 0 2px; }
+    }
+    @media (max-width: 389.98px) { #mtabs button { font-size: 14px; } }
+    @media (max-width: 339.98px) { #mtabs { padding: 0 2px; } #mtabs button { padding: 0 1px; } }
+    @media (max-width: 379.98px) {
+      #mtabs button { gap: 4px; font-size: 13px; }
       #mtab-reader .seal { display: none; }
       #foot { gap: 6px; padding-inline: 8px 4px; }
       .qrow { grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr); }
@@ -807,7 +821,7 @@
           <button role="tab" id="mtab-reader" aria-controls="pane-reader" aria-selected="false" tabindex="-1"><span id="mtab-seal"></span><span class="tab-name" id="mtab-name"></span></button>
           <button role="tab" id="mtab-choices" aria-controls="panel" aria-selected="true"><span id="mtab-label">Choices</span> <i id="mtab-n"></i></button>
           <button role="tab" id="mtab-goto" aria-controls="goto" aria-selected="false" tabindex="-1">Go to</button>
-          <button role="tab" id="mtab-page" aria-controls="pane-page" aria-selected="false" tabindex="-1">Page</button>
+          <button role="tab" id="mtab-settings" aria-controls="pane-settings" aria-selected="false" tabindex="-1">Settings</button>
         </div>
         <button id="mclose" class="ib" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
@@ -857,9 +871,9 @@
             </div>
           </div>
         </section>
-        <section class="pane" id="pane-page" role="tabpanel" aria-labelledby="mtab-page" hidden>
-          <section id="key" aria-labelledby="key-h">
-            <div class="sh-h"><div><h2 id="key-h">Key</h2><span class="sh-sub">What is marked on this page</span></div></div>
+        <section class="pane" id="pane-settings" role="tabpanel" aria-labelledby="mtab-settings" hidden>
+          <details id="key">
+            <summary><div><h2>Key</h2><span class="sh-sub">What is marked on this page</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
             <div class="sh-b">
               <div class="kinds"><span id="key-letter"><span class="sw"></span>coloured letter</span><span><span class="sw bar"></span>bar under the word</span><span><span class="sw bar dash"></span>farsh word</span></div>
               <ul class="kinds" id="key-signs" aria-label="Signs in the text">
@@ -879,9 +893,8 @@
               <p class="empty" id="legend-empty" hidden></p>
               <div id="key-stops" hidden><h3><svg class="sg" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-9 -6H9L0 6Z"/></svg><span id="key-stops-h"></span></h3><ul class="words" id="key-stops-list" aria-labelledby="key-stops-h"></ul></div>
             </div>
-          </section>
-          <section id="view-menu" aria-labelledby="view-h">
-            <div class="sh-h"><h2 id="view-h">View</h2></div>
+          </details>
+          <section id="settings" aria-labelledby="mtab-settings">
             <div class="sh-b">
               <label class="row"><span>Marks<small>Letter colours and bars where the reading differs from Ḥafṣ</small></span><input type="checkbox" id="marks" checked></label>
               <label class="row"><span>Highlight what my choices change<small>Tints the words your options read otherwise</small></span><input type="checkbox" id="highlight"></label>

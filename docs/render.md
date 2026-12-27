@@ -463,7 +463,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | File | Does |
 | --- | --- |
 | `demo.ts` | the reader: loads font, `site.json` and the index of the readings (from a data source), gets its pages from `readings.ts`; the page, the margin (reader, choices, Go to, key and view), page turns, word card, page colour, URL hash, resume ([§7](#the-readers-shell)) |
-| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the Page tab's way back to the landing page) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with the cause and a Retry (`startupErrorHtml`), never a blank page. `index.html` has a `<noscript>` line |
+| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the Settings tab's way back to the landing page) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with the cause and a Retry (`startupErrorHtml`), never a blank page. `index.html` has a `<noscript>` line |
 | `app.ts` | the app's entry: opens the store of the readings over the build's own copy as the seed (`useSource`), removes what apps before schema 6 stored, starts the background sync and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
 | `store.ts` | the app's store: `ReadingsStore` (the sync of [packs.md](packs.md#syncing) over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests); `dropOld`, `syncLine`, `syncAsks` |
 | `readings.ts` | the published readings: their types, `Readings` (a page's pack, madd places and stops put together from the files) and the steps the publish shares ([packs.md](packs.md#a-page-from-the-files)) |
@@ -499,9 +499,9 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `publish.ts` | `reduceCite`, `slimCatalogue`, `publicLabel`, `assertNoBookText`, `assertPublic` |
 | `fontlicence.ts` | the font's licence file from its name table |
 | `ayat.ts` | the āyāt of a drawn page in the rāwī's own numbering (`ayatOf`, `ayahAt`, `wordsOfAyah`), and `runsOf`: a run of words as one box a line |
-| `device.ts`, `backup.ts`, `offline.ts` | the Page tab's "On this device": everything asked of the service worker to be kept (`keepAll`), and the copy of the bookmarks and sets (`copyOf`, `readCopy`, `withCopy`) |
+| `device.ts`, `backup.ts`, `offline.ts` | the Settings tab's "On this device": everything asked of the service worker to be kept (`keepAll`), and the copy of the bookmarks and sets (`copyOf`, `readCopy`, `withCopy`) |
 | `send.ts` | a text or a file handed to the share sheet: the app's Share plugin, else the browser's |
-| `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, in the Page tab and on the landing page |
+| `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, in the Settings tab and on the landing page |
 | `bookmarks.ts`, `sets.ts` | the bookmarks, and the saved sets of choices, as kept in `localStorage`: read back whatever is there, added to, taken from |
 | `search.ts` | the search of the text: `searchText` (written by `assets.mjs`), letters folded to their skeleton, whole words first, then words near them |
 | `hizb.ts` | the 240 quarters of the ḥizb and where each begins; `quarterOn` a page |
@@ -1010,14 +1010,14 @@ on localhost only.
 the word in hand and the words that differ. Commissioner, Marhey (the readers' Arabic names) and Amiri (the poems'
 verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, built into `assets/` and so into the worker's shell. The marks' colours on the page are `style.ts`'s.
 
-- **Page colour** (View): Paper (default: a white page), Night, Black and white or As the device (paper or night), kept per
+- **Page colour** (Settings): Paper (default: a white page), Night, Black and white or As the device (paper or night), kept per
   device (`al-mushaf:reader:v1` `colour`), never in the link. `data-theme="night"` on `<html>` swaps the colours of
   `tokens.css` and `theme-color`; a script in the head sets it before the first paint; the page is drawn with
   `nightStyle`, and the words in the panel and card follow. Black and white is the same with `data-theme="mono"` and
   `monoStyle` (`mono.ts`): black on white, no hue anywhere, and with `Style.letterLine` a line right under each letter
   that has a colour on paper (`letterSpans`, `LETTER_LINE`; neighbours share one line), the word's bars below it. For a
   screen with no colour and for a reader who does not tell the colours apart. The signs are the same in the four.
-- **Page, Script, Pause signs, Sajdahs, Stops and their sign, Browsing and free text** (View; `edition.ts`), settings apart from each
+- **Page, Script, Pause signs, Sajdahs, Stops and their sign, Browsing and free text** (Settings; `edition.ts`), settings apart from each
   other, kept in `al-mushaf:edition:v1` `{layout, script, pauses, sajdahs, stops, light, stopMarks, flow, free, text}`.
   - **Page**: 15 lines (the Madinah print, `madinah15`, the default), 13 lines (an Indo-Pak print, `indopak13`,
     pages 2-848) or 16 lines (Darussalam's Indo-Pak print, `indopak16`, pages 2-549). `site.json` lists the layouts and the folder of each; the row is not shown where it lists one.
@@ -1067,7 +1067,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   fit the width and the height left; two pages in Compare on a wide screen share the width), then sized by the zoom: Fit
   page; Fit width (as wide as the reading area, at most 900 CSS px a page: a longer line is hard to follow); or a step
   of − / +, about 12% apart (`ZOOM_STEPS`), from the fitted size to 1,400 px.
-  - The control is in the Page tab: −, the state ("Fit page", "Fit width" or a percentage of the fitted page) and +,
+  - The control is in the Settings tab: −, the state ("Fit page", "Fit width" or a percentage of the fitted page) and +,
     with Fit page / Fit width / Default under them. Keys: + or = larger, − smaller, 0 Fit page (not in a field or the
     margin; Ctrl/⌘ with them stays the browser's own zoom, and Ctrl+wheel is not taken). Kept per device (`zoom`),
     never in the hash.
@@ -1077,20 +1077,20 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   - A page larger than the reading area scrolls inside it, both ways (the margin stays put); a size change keeps the point
     at the centre of the view, else starts at the top and the right edge, where the lines begin (two pages: the left
     one). A pinch on a printed page is not taken: the browser's own stays (`touch-action`). In free text it is (below).
-- **Free text** (`free.ts`; Free in View, Free text in the page-size menu): letters of any size, 14 to 120 px, and so any number
+- **Free text** (`free.ts`; Free in Settings, Free text in the page-size menu): letters of any size, 14 to 120 px, and so any number
   of words in a line. The printed pages' words are one text, broken anew to the width with the least unevenness over a whole page (`breaks`),
   and justified as the print's lines are. A sūrah header and its basmalah keep lines of their own; where the letters are so large that the name is longer than the header's frame, the frame grows with it. A line that only gaps wider
   than `WIDE` would fill (two short words of very large letters) stands at its own width at the right (`eased`).
-  - **The size** by two fingers on the text, − / +, Ctrl or ⌘ with the wheel (a trackpad's pinch), or the slider in View. While
+  - **The size** by two fingers on the text, − / +, Ctrl or ⌘ with the wheel (a trackpad's pinch), or the slider in Settings. While
     the fingers are down the text is only scaled; it is broken anew when they are lifted, and the word between them stays where it was.
     The percentage is of the letters on a 15-line page as wide as the text.
-  - **Set in View:** the letter size; the line spacing (from `SPACING.min`, where lines still clear each other); the text width, up to
+  - **Set in Settings:** the letter size; the line spacing (from `SPACING.min`, where lines still clear each other); the text width, up to
     the whole screen, 760 px (`COLUMN`) where nothing is set; the printed page numbers, a small number in the margin at the line in which each page of
     the print begins; each āyah on a new line. One button takes all of it back.
   - **By pages**, each screen is filled and the next begins with the word after its last, as in an e-reader. The page number is that of
     the layout last used (15, 13 or 16 lines). In Compare the second reading's lines are broken where the first's are (`sameLines`).
   - A reader who had the earlier "large text" is given free text, scrolled, with letters of the same size.
-- **By pages or scrolling** (Browsing in View), for every layout. Scrolled, the printed pages stand one under another with their own lines, and free
+- **By pages or scrolling** (Browsing in Settings), for every layout. Scrolled, the printed pages stand one under another with their own lines, and free
   text runs on as one text with one running head over it. `scroller.ts` makes the pages about one and a half screens ahead and takes away those far
   behind; a page not made yet has a guessed height, and what a wrong guess leaves is put right when the scrolling has stopped, so nothing being read moves. The page
   number, the options panel and the Key follow the line an eighth of the way down the view. The place kept is a word and its height on the
@@ -1182,7 +1182,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   `r=` / `p=` (the hash wins).
 - **The first opening** (`tour.ts`, `tour_view.ts`, `#tour`): where nothing is stored and the link names no page and no
   rāwī, four steps in the margin over the app's own page, each done by doing it, with Skip on every one, then a last
-  screen; a link with a page never shows it, and the Page tab's "Show the introduction again" does. Step 1 is the
+  screen; a link with a page never shows it, and the Settings tab's "Show the introduction again" does. Step 1 is the
   Reader tab's table, Ḥafṣ chosen; steps 2 to 4 are Warsh on the page of 2:6 with the default choices: a tap on the
   ringed word gives the card's words and its ruling of the two hamzahs; two rows of the panel set taqlīl and the badal,
   and the step says what the data moved (`says`); the two readers' switch shows the page as Ḥafṣ reads it and back, with
@@ -1217,7 +1217,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 - On a phone a page larger than the screen scrolls under a strip of the ground kept behind the clock and the phone's icons
   (`body::before`).
 
-- **The interface's language** (View; `i18n.ts`): English or Arabic, by the device's until one is chosen. Arabic sets the whole
+- **The interface's language** (Settings; `i18n.ts`): English or Arabic, by the device's until one is chosen. Arabic sets the whole
   interface from the right (the column is then on the left); the page, the way it turns and the place of Next and
   Previous are the same. The names of ruwāt,
   sūrahs, rules and ways to stop are the data's own in that language; an option's, which the data has in English alone, is in `ar_terms.ts`, and a book's name in `books.ts`. A change loads the document again at the same place.
@@ -1248,36 +1248,36 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 - A link or stored choice that cannot stand is admitted in part, with one dismissible line naming what was left out. A
   page that still refused the settled choice would be drawn in its default reading with a neutral line.
 
-### View options
+### Settings
 
 | Control | Effect | Hash |
 | --- | --- | --- |
 | Reader tab, Go to, the page field, Next / Previous | which page (arrow keys, swipes and edge taps too); jumps are history entries | `r=`, `p=` |
 | Choices tab | the reading choice | `c=key.wajh,…`, what the reader set and nothing else; a farsh wajh is written as its index |
 | Key | the page's marks: a colour and its label per coloured letter, word bar or farsh word; where the page has madd signs, the three lengths drawn from the same outlines as the page's, each named by the catalogue's length name, and the two squares where the page has one | |
-| Page colour (View) | Paper, Night, Black and white or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
-| Page (View) | 15, 13 or 16 lines, or free; the reader stays at the same words | `l=indopak13`, `l=indopak16`; none for 15 lines. Free is not in the hash: `al-mushaf:edition:v1` `free` |
-| Browsing (View) | by pages, or scrolling | not in the hash: `al-mushaf:edition:v1` `flow` |
-| Letter size, Line spacing, Text width, Printed page numbers, Each āyah on a new line (View, in free text) | how free text is set | not in the hash: `al-mushaf:edition:v1` `text` |
-| Script (View) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
-| Pause signs (View) | the Madinah print's or the 13-line Indo-Pak one's | not in the hash: `al-mushaf:edition:v1` `pauses` |
-| Stops (View) | none, the āyah ends, or every pause sign that allows one too, with or without صلى, ز, ق and ص | not in the hash: `al-mushaf:edition:v1` `stops`, `light` |
-| Sign the words a stop changes (View) | the triangle under them, on by default | not in the hash: `al-mushaf:edition:v1` `stopMarks` |
-| Language (View) | English or Arabic | not in the hash: `al-mushaf:lang:v1` |
+| Page colour (Settings) | Paper, Night, Black and white or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
+| Page (Settings) | 15, 13 or 16 lines, or free; the reader stays at the same words | `l=indopak13`, `l=indopak16`; none for 15 lines. Free is not in the hash: `al-mushaf:edition:v1` `free` |
+| Browsing (Settings) | by pages, or scrolling | not in the hash: `al-mushaf:edition:v1` `flow` |
+| Letter size, Line spacing, Text width, Printed page numbers, Each āyah on a new line (Settings, in free text) | how free text is set | not in the hash: `al-mushaf:edition:v1` `text` |
+| Script (Settings) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
+| Pause signs (Settings) | the Madinah print's or the 13-line Indo-Pak one's | not in the hash: `al-mushaf:edition:v1` `pauses` |
+| Stops (Settings) | none, the āyah ends, or every pause sign that allows one too, with or without صلى, ز, ق and ص | not in the hash: `al-mushaf:edition:v1` `stops`, `light` |
+| Sign the words a stop changes (Settings) | the triangle under them, on by default | not in the hash: `al-mushaf:edition:v1` `stopMarks` |
+| Language (Settings) | English or Arabic | not in the hash: `al-mushaf:lang:v1` |
 | Bookmarks (Go to, the word card) | | not in the hash: `al-mushaf:bookmarks:v1` |
 | Saved sets (Choices) | | not in the hash: `al-mushaf:sets:v1` |
-| Keep everything offline (Page tab; the site alone) | every file of `data/v6/`, the three layouts' `site.json` and `ayat/`, the IndoPak font, eight at a time; Stop, and it goes on where it was | not kept: what the worker's cache holds is asked each time |
-| Save a copy, Bring in a copy (Page tab) | the bookmarks and the saved sets as `wujuh-{day}.json`; a copy is added to what is there and replaces nothing | a file of the reader's own |
-| Page size (Page tab; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px; in free text the size of its letters | not in the hash: `al-mushaf:reader:v1` `zoom` |
-| Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
+| Keep everything offline (Settings tab; the site alone) | every file of `data/v6/`, the three layouts' `site.json` and `ayat/`, the IndoPak font, eight at a time; Stop, and it goes on where it was | not kept: what the worker's cache holds is asked each time |
+| Save a copy, Bring in a copy (Settings tab) | the bookmarks and the saved sets as `wujuh-{day}.json`; a copy is added to what is there and replaces nothing | a file of the reader's own |
+| Page size (Settings tab; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px; in free text the size of its letters | not in the hash: `al-mushaf:reader:v1` `zoom` |
+| Marks (Settings) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (Reader tab) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
-| Highlight what my choices change (View) | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
-| Rukūʿ marks (View) | a small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The numbers are drawn at `digitScale` 1.3 and the stack fitted at `frameScale` 1.9 (`SLICE_STYLE.ruku`), so the ع and the āyāt count keep their size and place | `ruku=1` |
-| Lines: Justified (View; the setting is shown only with `?dev`) | `fitMadina` at `DEFAULT_TEXT_WIDTH` with `DEFAULT_JUSTIFY` | default, not written |
+| Highlight what my choices change (Settings) | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
+| Rukūʿ marks (Settings) | a small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The numbers are drawn at `digitScale` 1.3 and the stack fitted at `frameScale` 1.9 (`SLICE_STYLE.ruku`), so the ع and the āyāt count keep their size and place | `ruku=1` |
+| Lines: Justified (Settings; the setting is shown only with `?dev`) | `fitMadina` at `DEFAULT_TEXT_WIDTH` with `DEFAULT_JUSTIFY` | default, not written |
 | Lines: Justified (DigitalKhatt exact) | `fitDigitalKhatt` at DigitalKhatt's width | `fit=digitalkhatt` |
 | Lines: Natural | no justification; font size so the widest line fits 1000 px | `fit=natural` |
 | Painter (SVG / Canvas; only with `?dev`) | `toSVG` or `toCanvas` | not stored |
-| Copy link (View) | copies the URL with the hash; in the apps, the site's address | |
+| Copy link (Settings) | copies the URL with the hash; in the apps, the site's address | |
 | Share āyah (word card) | the āyah's words as read, its place and a link, to the device's share sheet, else copied | the link: `r=`, `at=` and `ay=1`, which boxes the āyah; none of the sender's choices |
 | a word (a tap or click; at a phone's edges a long press on an unmarked one) | the word card (below) | not stored |
 | Stop here (word card) | below | not stored |

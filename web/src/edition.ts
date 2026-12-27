@@ -1,5 +1,5 @@
 /**
- * The reader's settings of the page (the View sheet), independent of each other: the page layout, as a print sets its pages, the
+ * The reader's settings of the page (the Settings tab), independent of each other: the page layout, as a print sets its pages, the
  * script the words are drawn in, whose pause signs stand between them, whose count of the sajdahs is marked (src/sajdahs.ts), and which of the stops are drawn unasked
  * (src/stopset.ts), and whether the words a stop changes are signed (src/stopmarks.ts). Here: their values and how they are kept, the layouts a site offers, how a link names a layout, and how the same words are found again on another layout's pages (a page number means nothing there). No DOM.
  */

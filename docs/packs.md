@@ -61,7 +61,7 @@ immutable`, so any cache may keep it for good; the index is revalidated on every
 ```
 
 - `build` (optional): the commit and the day (UTC) of the publish, and `"dirty": true` when the inputs had uncommitted
-  edits (`web/scripts/site_files.ts buildStamp`). The site shows it in the View sheet, so a report can name the data
+  edits (`web/scripts/site_files.ts buildStamp`). The site shows it in the Settings tab, so a report can name the data
   the reader saw. A client that compares indexes leaves it out: it changes every day and says nothing about the files.
 - `font`, `ruku`, `alifs` and `ruwat` are what every page view says, so no page file repeats them ([render.md
   §3](render.md#3-the-page-view-schema-5); `alifs` in "Madd data" below).

@@ -1,4 +1,4 @@
-/** The Page tab's "On this device" (index.html #device): everything kept for reading offline (src/offline.ts, the site alone), and the
+/** The Settings tab's "On this device" (index.html #device): everything kept for reading offline (src/offline.ts, the site alone), and the
  *  reader's bookmarks and saved sets as a file to save and to bring in (src/backup.ts). */
 import { copyName, copyOf, countOf, readCopy, withCopy, type Kept } from "./backup.ts";
 import { keepAll, workerKeeper, type Keeper } from "./offline.ts";

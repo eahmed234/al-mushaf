@@ -1,5 +1,5 @@
 /**
- * The stops a page is drawn with unasked (the View sheet's "Stops"): none, each āyah's end, or each pause sign that allows a
+ * The stops a page is drawn with unasked (the Settings tab's "Stops"): none, each āyah's end, or each pause sign that allows a
  * stop as well. Here: the values of the setting, what each sign allows, and the words of a page it gives. How they are drawn
  * is src/stops.ts `composed`. No DOM.
  */

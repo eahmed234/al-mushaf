@@ -183,7 +183,7 @@ export function syncLine(r: SyncOutcome | { error: unknown }): string {
 }
 
 /** Whether that line asks something of the reader (reopen the app, update it) or tells of a failure: only then is it shown
- *  over the page (packnote.ts). Up to date and offline are how the app always is: the View sheet's line is enough. */
+ *  over the page (packnote.ts). Up to date and offline are how the app always is: the Settings tab's line is enough. */
 export const syncAsks = (r: SyncOutcome | { error: unknown }): boolean => "error" in r || !["current", "offline"].includes(r.status);
 
 export type SyncOutcome =

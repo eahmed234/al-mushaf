@@ -1,5 +1,5 @@
 /**
- * Whose count of the sajdahs of recitation is marked: a setting of the reader's (View), the same for every rāwī. "print": the
+ * Whose count of the sajdahs of recitation is marked: a setting of the reader's (Settings), the same for every rāwī. "print": the
  * signs the page packs carry, each rāwī's muṣḥaf's own (data/layout/signs.json). Else a madhhab's (data/layout/sajdahs.json):
  * the page's signs are taken out and the madhhab's put in, each after the word its books name, which is not one place for all
  * four. The sajdah of Ṣād, for the Shāfiʿīs and Ḥanbalīs a sajdah of thanks and not one of their fourteen, has its sign drawn

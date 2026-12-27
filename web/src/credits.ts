@@ -1,4 +1,4 @@
-/** Whose work is in the muṣḥaf, and under what licence: the one list, shown in the Page tab (`creditsHtml`) and on the landing page
+/** Whose work is in the muṣḥaf, and under what licence: the one list, shown in the Settings tab (`creditsHtml`) and on the landing page
  *  (scripts/landing_html.ts). `text`: the licence's own text as the build publishes it (vite.config.ts `licences`), which the
  *  licences ask to go with every copy. test/credits.test.ts holds every package and font that is published to a line here. */
 import { BOOKS } from "./books.ts";

@@ -4,8 +4,8 @@
  *  Beside the page (`COLUMN`) it is a column, always open. Under the page it is a foot line that opens upward into the
  *  tabs, over a page that keeps its size: the page is not laid out again, a part of it is shown. */
 
-export type Tab = "reader" | "choices" | "goto" | "page";
-export const TABS: readonly Tab[] = ["reader", "choices", "goto", "page"];
+export type Tab = "reader" | "choices" | "goto" | "settings";
+export const TABS: readonly Tab[] = ["reader", "choices", "goto", "settings"];
 /** A screen wide enough for the column (index.html asks the same). */
 export const COLUMN = "(min-width: 960.02px)";
 /** A screen too low to share: under the page, a tab takes its whole height (index.html asks the same). */
@@ -40,7 +40,7 @@ export const PART = 0.6;
 
 /** The pane that holds the page's own notes (index.html `#notices`): on a phone the one open over a part of the page, so that
  *  what is left of it is not covered. Null: they are at the page's head. */
-export const notesIn = (now: Tab | "card" | null, phone: boolean): Tab | null => (phone && (now === "choices" || now === "page") ? now : null);
+export const notesIn = (now: Tab | "card" | null, phone: boolean): Tab | null => (phone && (now === "choices" || now === "settings") ? now : null);
 
 /** The tab an arrow moves to from `tab` (the keys already turned for a right-to-left row); null: not the row's key. */
 export function tabAfter(tab: Tab, key: string): Tab | null {

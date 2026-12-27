@@ -11,7 +11,7 @@ test("under the page: the foot line, then a tab, and the same tab again shuts it
   assert.equal(showing(AT_REST, false), null);
   const m = pressTab(AT_REST, "goto", false);
   assert.equal(showing(m, false), "goto");
-  assert.equal(showing(pressTab(m, "page", false), false), "page");
+  assert.equal(showing(pressTab(m, "settings", false), false), "settings");
   assert.equal(showing(pressTab(m, "goto", false), false), null);
   // broken input: opening is not pressing, and never shuts
   assert.equal(showing(openTab(m, "goto", false), false), "goto");
@@ -25,17 +25,17 @@ test("a column is always open, and a press there shuts nothing", () => {
 });
 
 test("the card takes the tabs' place; Escape shuts it first, then the margin; Back shuts all", () => {
-  const m = openCard(up("page"));
+  const m = openCard(up("settings"));
   assert.equal(showing(m, false), "card");
-  assert.equal(showing(escape(m, false)!, false), "page");
+  assert.equal(showing(escape(m, false)!, false), "settings");
   assert.equal(showing(escape(escape(m, false)!, false)!, false), null);
   assert.equal(escape(AT_REST, false), null);
-  assert.equal(escape(up("page"), true), null, "a column has nothing to shut");
+  assert.equal(escape(up("settings"), true), null, "a column has nothing to shut");
   assert.equal(showing(escape(openCard(AT_REST), false)!, false), null, "a card from the foot line goes back to it");
   assert.ok(holdsBack(m, false) && holdsBack(openCard(AT_REST), false));
   assert.ok(!holdsBack(close(m), false));
   // a pressed tab while a card is up shows the tab, not the foot line
-  assert.equal(showing(pressTab(m, "page", false), false), "page");
+  assert.equal(showing(pressTab(m, "settings", false), false), "settings");
 });
 
 test("the reader and Go to take the whole height, under the page alone", () => {
@@ -44,14 +44,14 @@ test("the reader and Go to take the whole height, under the page alone", () => {
   assert.ok(!whole(up("goto"), true));
   // a screen too low to share: every tab, never the card, never the column, never the foot line alone
   assert.deepEqual(TABS.filter((t) => whole(up(t), false, true)), [...TABS]);
-  assert.ok(!whole(openCard(up("page")), false, true) && !whole(up("page"), true, true) && !whole(AT_REST, false, true));
+  assert.ok(!whole(openCard(up("settings")), false, true) && !whole(up("settings"), true, true) && !whole(AT_REST, false, true));
 });
 
 test("the arrows move along the tabs", () => {
-  assert.equal(tabAfter("page", "ArrowRight"), "reader");
-  assert.equal(tabAfter("reader", "ArrowLeft"), "page");
+  assert.equal(tabAfter("settings", "ArrowRight"), "reader");
+  assert.equal(tabAfter("reader", "ArrowLeft"), "settings");
   assert.equal(tabAfter("goto", "Home"), "reader");
-  assert.equal(tabAfter("goto", "End"), "page");
+  assert.equal(tabAfter("goto", "End"), "settings");
   assert.equal(tabAfter("goto", "a"), null);
 });
 
@@ -173,7 +173,7 @@ test("the compare switch is shown where one page is shown at a time", () => {
 });
 
 test("on a phone the page's notes are in the pane open over it, never over what is left of the page", () => {
-  for (const tab of ["choices", "page"] as const) assert.equal(notesIn(tab, true), tab);
+  for (const tab of ["choices", "settings"] as const) assert.equal(notesIn(tab, true), tab);
   for (const up of ["reader", "goto", "card", null] as const) assert.equal(notesIn(up, true), null);
   assert.equal(notesIn("choices", false), null, "beside the page, or on a wider screen: at the page's head");
   const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -181,6 +181,18 @@ test("on a phone the page's notes are in the pane open over it, never over what 
   assert.ok(waits(css));
   // broken input: the notes left fixed at the top with the margin open
   assert.ok(!waits(css.replace(".reader > #notices, #pack-note {", "#notices, #pack-note {")));
+});
+
+test("the Settings tab opens on the settings: the key over them is folded to its one row", () => {
+  const page = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const first = (html: string) => {
+    const pane = html.slice(html.indexOf('id="pane-settings"'), html.indexOf('id="device"'));
+    return />Settings<\/button>/.test(html) && /<details id="key">\s*<summary>/.test(pane) && pane.indexOf("</details>") < pane.indexOf('id="settings"');
+  };
+  assert.ok(first(page));
+  // broken inputs: the key unfolded over them, and the tab under its old name
+  assert.ok(!first(page.replace('<details id="key">', '<details id="key" open>')));
+  assert.ok(!first(page.replace(">Settings</button>", ">Page</button>")));
 });
 
 test("no tab is positioned (a positioned one is a layer of its own over the pane, drawn squashed on one phone)", () => {

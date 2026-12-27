@@ -1,4 +1,4 @@
-/** The app's sync line (src/packnote.ts): always in the View sheet, over the page only where it asks something of the reader. */
+/** The app's sync line (src/packnote.ts): always in the Settings tab, over the page only where it asks something of the reader. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { packNote, type PackNoteBoxes } from "../src/packnote.ts";
@@ -17,17 +17,17 @@ function faults(asks: (r: SyncOutcome | { error: unknown }) => boolean): string[
     s.say("Checking for updated readings…", false);
     if (!b.note.hidden) out.push("shown while checking");
     s.say(syncLine(r), asks(r));
-    if (b.line.textContent !== syncLine(r)) out.push(`the View sheet does not say: ${syncLine(r)}`);
+    if (b.line.textContent !== syncLine(r)) out.push(`the Settings tab does not say: ${syncLine(r)}`);
     if (b.note.hidden === shown) out.push(`${shown ? "not shown" : "shown"} over the page: ${syncLine(r)}`);
     if (shown && b.words.textContent !== syncLine(r)) out.push(`the note does not say: ${syncLine(r)}`);
     s.dismiss();
     if (!b.note.hidden) out.push("the ✕ does not put it away");
-    if (b.line.textContent !== syncLine(r)) out.push("the ✕ takes the View sheet's line too");
+    if (b.line.textContent !== syncLine(r)) out.push("the ✕ takes the Settings tab's line too");
   }
   return out;
 }
 
-test("only what asks something of the reader is over the page; the View sheet has every line", () => {
+test("only what asks something of the reader is over the page; the Settings tab has every line", () => {
   assert.deepEqual(faults(syncAsks), []);
   // broken inputs: the line as it was, shown at every launch; and one never shown
   assert.deepEqual(faults(() => true).map((f) => f.slice(0, 20)), ["shown over the page:", "shown over the page:"]);
