@@ -6,9 +6,9 @@
  *  packs'. */
 import { INDOPAK, MADINA, Shaper, SIGN_GLYPH } from "./shape.ts";
 import { indopakView, ownHamzah, respell, respellPhrase } from "./indopak.ts";
-import { signsBefore, withPauseSigns, type PauseTable } from "./pausesigns.ts";
+import { signsShown, usesPrint, type PauseTable, type PrintSigns } from "./pausesigns.ts";
 import { withSajdahs, wordWithSajdah, type SajdahCount } from "./sajdahs.ts";
-import { carryHash, compareSlots, EDITION_STORE, findPage, layoutNotice, leadsAway, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, pausesNotice, readSettings, scriptNotice, startLink, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
+import { carryHash, compareSlots, EDITION_STORE, findPage, layoutNotice, leadsAway, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, pausesNotice, printSignsNotice, readSettings, scriptNotice, startLink, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
 import { drawnText, thanksSign, verseOf, fitNatural, layoutPage, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Geometry, type Item, type LayoutOptions, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina, LINE_PITCH } from "./justify.ts";
 import { LINE_CLEAR, layoutSpaced, lineNeeds, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
@@ -16,7 +16,7 @@ import { prefetchAround } from "./prefetch.ts";
 import { PHONE } from "./screen.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
-import { catalogueLabeller, FEATURE_CAT, FEATURE_LABELS, featureName } from "./labels.ts";
+import { catalogueLabeller, farshKeySaid, farshSaid, FEATURE_CAT, FEATURE_LABELS, featureName } from "./labels.ts";
 import { publicLabel } from "./publish.ts";
 import { changedSlots, defaultView, farshFeature, farshText, indices, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
 import { packSource } from "./source.ts";
@@ -36,6 +36,7 @@ import { arDigits, isArabic, iso, keepLang, named, num, said, saidCites, saidFul
 import { announcement, esc, SURAH_WORD, textLayer, textLayerHtml } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
 import { MaddData, useMaddBase } from "./madd_data.ts";
+import { LIGHT_LAM_SLOT, lightLamAt } from "./madd.ts";
 import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddNotice, maddShown, readMadd, squareSlots, type MaddShown } from "./madd_reader.ts";
 import { chosenValue, composed, StopData, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, useStopBase, waysAt, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
 import { stopSet, stopsOf, stopWords, type StopChoice } from "./stopset.ts";
@@ -140,6 +141,15 @@ function loadPauses(): Promise<PauseTable> {
   }
   return pauseTable;
 }
+/** The 16-line print's pause signs: fetched only when one of its pages is shown with the app's own signs; a failure is forgotten. */
+let printTable: Promise<PrintSigns> | null = null;
+function loadPrint(): Promise<PrintSigns> {
+  if (!printTable) {
+    printTable = import("./pause_print16.ts").then((m) => m.table);
+    printTable.catch(() => { printTable = null; });
+  }
+  return printTable;
+}
 const siteJson = (base: string) => fetchJson<Site>(`${base}/site.json`, { what: "the site's list of sūrahs and ruwāt (site.json)" });
 /** A layout's files: its site.json and its packs, under its base. */
 async function loadLayout(l: Layout) {
@@ -173,8 +183,18 @@ useMaddBase(layout.base);
 /** The script drawn, and its shaper: everything on the page and every word drawn beside it. */
 let script: Script = ip ? "indopak" : "madinah";
 let shaper = ip ?? madina;
-/** The Indo-Pak pause signs while they are the ones drawn; null: the pages' own (the Madinah print's). */
+/** The Indo-Pak pause signs while they are the ones drawn; null: the app's own (the Madinah set). */
 let pauses: PauseTable | null = ipPauses;
+/** The 16-line print's signs, once a page has asked for them (`needPrint`). */
+let print: PrintSigns | null = null;
+/** The signs the pages shown have in place of the text's own (src/pausesigns.ts `signsShown`); null: the text's. */
+const pageSigns = () => signsShown(layout.id, pauses, print, settings.free);
+/** Reads the print's table where the pages to be shown take it and it is not in yet; null: nothing to wait for. Where it does
+ *  not load, the pages have the text's signs, and say so. */
+function needPrint(): Promise<void> | null {
+  if (print || !usesPrint(layout.id, !!pauses, settings.free)) return null;
+  return loadPrint().then((got) => { print = got; }, (e) => { console.error(e); sayEdition(printSignsNotice()); });
+}
 const packIndex = source.index;
 $("version").textContent = said(versionLine(packIndex));   // which data this is, for a bug report (the View sheet's last line)
 /** Per rāwī: [bundle, first page, last page, file]. */
@@ -1229,6 +1249,8 @@ interface Reading {
   marked?: Set<string>;
   /** The page's stops, read to sign the words a stop changes (src/stopmarks.ts); null where there are none to be had. */
   rows?: Readonly<Record<string, StopRow>> | null;
+  /** Of those, the words to sign (`wordsToMark`). */
+  toSign?: ReadonlySet<string>;
   /** The words the rāwī compared reads otherwise. */
   differs?: ReadonlySet<string>;
   /** Of free text (src/free.ts), whose lines can be of more than one page: the readings of those pages. This one is then what is drawn:
@@ -1313,7 +1335,7 @@ async function read(rawi: string, page: number): Promise<Reading> {
  *  cannot be had the page stays joined, and `none` says why. */
 async function putStops(r: Reading, pack: Pack, choice: Choice) {
   const { rawi, page } = r, asked = stop && stop.rawi === rawi && stop.page === page ? stop : null;
-  const set = stopSet(settings), signs = pauses;
+  const set = stopSet(settings), signs = pageSigns();
   if (!asked && set === "joined") return;
   let got: Awaited<ReturnType<StopData["page"]>> | { kind: "failed" };
   try { got = await stopData.page(pack); } catch (e) { console.error(e); got = { kind: "failed" }; }
@@ -1323,8 +1345,8 @@ async function putStops(r: Reading, pack: Pack, choice: Choice) {
   }
   const { bundle, page: rows } = got;
   const over = readOver && readOver.rawi === rawi && readOver.page === page ? readOver.slots : null;
-  const signed = signs ? withPauseSigns(r.view, signs) : r.view;
-  const wanted = stopsOf(pack, signed, rows, set, signs ? signsBefore(signed, signs) : undefined, (slot, row) => stopOf(rawi, slot, row))
+  const signed = signs ? signs.put(r.view) : r.view;
+  const wanted = stopsOf(pack, signed, rows, set, signs?.before(signed), (slot, row) => stopOf(rawi, slot, row))
     .filter((x) => !over?.has(x.slot) && x.slot !== asked?.slot);
   if (asked) wanted.push(asked);
   const text = r.view;
@@ -1691,12 +1713,12 @@ function pitchHere(pages: number): number {
 }
 /** The page as drawn: `r.madd.view` (the madd signs in, where there are any), in the script chosen. The IndoPak spelling is for
  *  drawing only: `r.view` stays what the options resolved to, and the text layer is the engine's own text (so are the
- *  sajdahs of the count chosen, and the Indo-Pak pause signs, put in first: that spelling goes by the signs shown). */
+ *  sajdahs of the count chosen, and the pause signs shown (`pageSigns`), put in first: that spelling goes by them). */
 function dressed(r: Reading): PageView {
-  const own = withSajdahs(r.madd.view, settings.sajdahs), v = pauses ? withPauseSigns(own, pauses) : own;
+  const own = withSajdahs(r.madd.view, settings.sajdahs), signs = pageSigns(), v = signs ? signs.put(own) : own;
   if (script !== "indopak") return v;
   const { before, after } = (r.pack ?? {}) as { before?: string; after?: string };
-  return indopakView(v, { before, after, ...(pauses ? { beforeSigns: signsBefore(v, pauses) } : {}), stops: r.stops?.joined, begun: r.stops?.begun, lengths: r.madd.state === "on" });
+  return indopakView(v, { before, after, beforeSigns: signs?.before(v), stops: r.stops?.joined, begun: r.stops?.begun, lengths: r.madd.state === "on" });
 }
 /** A reading's draw list, of `view` as `geometry` sets it, and the words of it that open their card on a tap. */
 function drawIn(r: Reading, view: PageView, geometry: Geometry, more: Partial<LayoutOptions>) {
@@ -1869,13 +1891,14 @@ async function readRows(r: Reading): Promise<boolean> {
   try {
     const got = await stopData.page(r.pack);
     r.rows = got.kind === "ok" ? got.page.stops : null;
+    if (got.kind === "ok") r.toSign = wordsToMark(got.page, got.bundle.items, r.pack.view);
     return !!r.rows;
   } catch { return false; }
 }
 /** The words of a reading that are signed: those a stop changes and is not drawn on. */
 const signed = (r: Reading): string[] => {
   if (r.parts) { const here = new Set(r.dl!.words.map((w) => w.slot)); return r.parts.flatMap(signed).filter((s) => here.has(s)); }
-  return settings.stopMarks && r.rows ? [...wordsToMark({ stops: r.rows })].filter((s) => !r.stops?.on.has(s)) : [];
+  return settings.stopMarks && r.toSign ? [...r.toSign].filter((s) => !r.stops?.on.has(s)) : [];
 };
 /** The signs put under them (src/stopmarks.ts): a tap on such a word opens its card. */
 function signStops(r: Reading) {
@@ -2774,8 +2797,10 @@ function renderKey() {
     const sign = [svg("", [0, 0, 0, 0]), svg(shaper.glyphPath(G) ?? "", [bx0, by0, bx1, by1]), svg(tul.d, tul.box)];
     list.innerHTML = KEY_SIGNS.map((k, i) => `<li><span>${sign[i]}${esc([names.get(k.alifs), said(k.how)].filter(Boolean).join(": "))}</span></li>`).join("");
     // the squares, those on the page
-    const drawn = new Set(shown().flatMap((r) => r.dl!.glyphs.filter((g) => g.mark === "sound").map((g) => g.g)));
-    list.innerHTML += KEY_SQUARES.filter((k) => drawn.has(k.glyph)).map((k) => `<li><span>${svg(shaper.glyphPath(k.glyph) ?? "", shaper.inkBounds(k.glyph))}${esc(said(k.how))}</span></li>`).join("");
+    const squares = shown().flatMap((r) => r.dl!.glyphs.filter((g) => g.mark === "sound"));
+    const drawn = new Set(squares.map((g) => g.g)), lam = squares.some((g) => g.slot === LIGHT_LAM_SLOT);
+    const how = (k: (typeof KEY_SQUARES)[number]) => (lam && k.glyph === SIGN_GLYPH.square ? "empty square: tarqīq, a light rāʾ or lām" : k.how);
+    list.innerHTML += KEY_SQUARES.filter((k) => drawn.has(k.glyph)).map((k) => `<li><span>${svg(shaper.glyphPath(k.glyph) ?? "", shaper.inkBounds(k.glyph))}${esc(said(how(k)))}</span></li>`).join("");
   }
   // the empty sajdah sign, where the page has it
   const thanks = SIGN_GLYPH.sajdahThanks, li = $("key-thanks");
@@ -2794,7 +2819,7 @@ function renderKey() {
   // the words a stop changes
   const stops = shown().flatMap((r) => signed(r).sort(compareSlots).map((s) => ({ r, s })));
   $("key-stops").hidden = !stops.length;
-  $("key-stops-h").textContent = t("Words with more than one way to stop, or a form of their own at a stop: {0}", stops.length);
+  $("key-stops-h").textContent = t("Words with more than one way to stop, a form of their own there, or an imālah read only at a stop: {0}", stops.length);
   $("key-stops-list").innerHTML = stops.map(({ r, s }) => wordButton(r, s)).join("");
   empty.hidden = seen.size > 0 || stops.length > 0;
   empty.textContent = marks.checked ? t("Nothing on this page is marked.") : t("Marks are off (View, Marks).");
@@ -2847,13 +2872,14 @@ function keyName(k: CatKey | undefined, report = false): string {
   // (the report's words are English, as the project reads it)
   const some = report ? "an option" : t("an option");
   if (!k) return some;
+  if (k.kind === "farsh" && k.slot) return farshKeySaid(k, report);
   const name = k.label ? (report ? k.label : term(k.label)) : some;
   if (k.scope !== "place" || !k.slot) return name;
   return report ? `${name} at ${placeOf(k)}` : t("{0} at {1}", name, said(placeOf(k)));
 }
 /** A wajh in a sentence, its length or gloss left off: "tawassuṭ, 2 alifs (4 ḥarakāt)" → "tawassuṭ". */
 function wajhName(k: CatKey | undefined, w: string, report = false): string {
-  if (k?.kind === "farsh") return farshText(w);
+  if (k?.kind === "farsh") return farshSaid(w, report);
   const l = k?.labels?.[w];
   return (!report && isArabic() ? l?.ar : "") || l?.en?.split(/,| \(/u)[0] || l?.ar || w;
 }
@@ -3303,6 +3329,8 @@ function openCard(slot: string) {
     return `<li>${head}<b>${name}</b>${beside}${x.differs ? `<span class="tag">${t("differs from Ḥafṣ")}</span>` : ""}` +
       `${shahidHtml(verse, cites, shown)}${change(k)}</li>`;
   }).filter(Boolean);
+  // al-lāt stopped on with a hāʾ: what the square under its lām says (src/madd.ts `lightLamAt`)
+  if (lightLamAt(slot, it.text ?? "") !== null) items.push(`<li><b>${t("The empty square under the lām: tarqīq, a light lām")}</b></li>`);
   const fk = keyOf(r.rawi, `farsh:${slot}`);
   if (fk) {
     items.push(`<li>${t("Farsh, {0} wujūh:", fk.wujuh.length)}${fk.wujuh.map((w) => ` ${wordSVG(farshText(w.wajh))}`).join("")}` +
@@ -3449,7 +3477,7 @@ function reportOf(r: Reading, slot: string): Report {
     word: (it && drawnText(it)) ?? "",
     choices: Object.entries(choices[r.rawi] ?? {}).map(([k, w]) => `${keyName(keyOf(r.rawi, k), true)}: ${wajhName(keyOf(r.rawi, k), w, true)}`),
     stop: on ? (label ? r.stops?.bundle?.labels[label]?.en ?? label : "its plain stop") : null,
-    shown: `${script} script, ${pauses ? "indopak" : "madinah"} signs, sajdahs: ${settings.sajdahs}`, version: versionLine(packIndex),
+    shown: `${script} script, ${pauses ? "indopak" : print && usesPrint(layout.id, false, settings.free) ? "madinah (16-line print's)" : "madinah"} signs, sajdahs: ${settings.sajdahs}`, version: versionLine(packIndex),
   };
 }
 async function actOn(r: Reading, slot: string, act: Act) {
@@ -3681,7 +3709,7 @@ function setStopValue(on: Stop, i: number) {
 
 /** The words of a reading the setting puts a stop on, whatever has been read over. */
 const settingStops = (r: Reading): ReadonlySet<string> =>
-  new Set(stopWords(pauses ? withPauseSigns(r.view, pauses) : r.view, stopSet(settings)));
+  new Set(stopWords(pageSigns()?.put(r.view) ?? r.view, stopSet(settings)));
 
 function readOn(r: Reading, slot: string) {
   const { rawi, page } = r;
@@ -3715,7 +3743,7 @@ const STOPS_SAID: Record<StopChoice, () => string> = {
   signs: () => t("At each āyah's end and each pause sign that allows a stop: the word as it is read when you stop on it, and the next as a fresh start"),
 };
 const SAJDAHS_SAID: Record<SajdahCount, () => string> = {
-  print: () => t("Where each rāwī's own muṣḥaf marks them: 11 for Warsh and Qālūn, 15 for the others"),
+  print: () => t("Where each rāwī's own muṣḥaf marks them: 13 for Warsh, 12 for Qālūn, 15 for the others"),
   hanafi: () => t("14 for every rāwī: Ṣād is one of them, the second of al-Ḥajj is not"),
   maliki: () => t("11 for every rāwī: neither the second of al-Ḥajj nor those of the Mufaṣṣal"),
   shafii: () => t("14 for every rāwī: both of al-Ḥajj. Ṣād has an empty sign: a sajdah of thanks, not one of them"),
@@ -3811,7 +3839,8 @@ function setReading(to: { flow?: Flow; free?: boolean }) {
   goTo = here;
   pageIn.value = String(here.page);
   showEdition();
-  void draw();
+  const wait = needPrint();
+  if (wait) void wait.then(drawAnew); else void draw();
 }
 /** Free text set another way; the words in view stay there. */
 function setText(to: Partial<FreeText>) {
@@ -3906,6 +3935,8 @@ async function setPauses(id: PauseSet) {
       return;
     }
   }
+  // (the print's signs are in before its pages are drawn with the app's own set)
+  else if (!print && usesPrint(layout.id, false, settings.free)) await loadPrint().then((got) => { print = got; }, (e) => { console.error(e); sayEdition(printSignsNotice()); });
   if (wantedPauses !== id) return;
   settings.pauses = id;
   keepSettings();
@@ -3967,4 +3998,5 @@ if (opened.missing) sayEdition(layoutNotice(opened.missing, layout));
 else if (settings.script === "indopak" && !ip) { dim(scriptButtons.find((b) => b.dataset.script === "indopak"), true); sayEdition(scriptNotice()); }
 else if (settings.pauses === "indopak" && !pauses) { dim(pauseButtons.find((b) => b.dataset.pauses === "indopak"), true); sayEdition(pausesNotice()); }
 
+await needPrint();
 await draw();

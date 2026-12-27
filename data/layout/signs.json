@@ -1,5 +1,5 @@
 {
- "about": "Ḥizb (U+06DE), sajdah (U+06E9) and sajdah-overline (U+06E4) places per KFGQPC print, as spine word ids: `hizb` the word the sign stands before, `sajdah` the word the sign follows, `overline` the words under the line. Built by `python3 -m render.marks build` from the files named; a rāwī with no print takes Ḥafṣ's (own: false). Warsh's print has two sajdahs more and Qālūn's one, not listed until they are ruled on (HELD in render/marks.py). No text of the sources is recorded.",
+ "about": "Ḥizb (U+06DE), sajdah (U+06E9) and sajdah-overline (U+06E4) places per KFGQPC print, as spine word ids: `hizb` the word the sign stands before, `sajdah` the word the sign follows, `overline` the words under the line. Built by `python3 -m render.marks build` from the files named; a rāwī with no print takes Ḥafṣ's (own: false). No text of the sources is recorded.",
  "prints": {
   "kfgqpc/mirror/doori/DooriData_v09.json": {
    "hizb": [
@@ -1678,7 +1678,8 @@
     "27:26:8",
     "32:15:15",
     "38:24:32",
-    "41:37:19"
+    "41:37:19",
+    "53:62:3"
    ],
    "overline": []
   },
@@ -2861,7 +2862,9 @@
     "27:26:8",
     "32:15:15",
     "38:24:32",
-    "41:37:19"
+    "41:37:19",
+    "84:21:6",
+    "96:19:5"
    ],
    "overline": []
   }

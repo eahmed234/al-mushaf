@@ -92,6 +92,7 @@ export const layoutNotice = (missing: string, shown: Layout): string =>
       : t("That page layout is not available here. Showing {0} lines.", shown.rows);
 export const scriptNotice = () => t("The IndoPak script could not be loaded. Showing Madinah.");
 export const pausesNotice = () => t("The IndoPak pause signs could not be loaded. Showing Madinah.");
+export const printSignsNotice = () => t("The 16-line print's pause signs could not be loaded. Showing the text's own.");
 
 // --- the link --------------------------------------------------------------------------------------------------
 

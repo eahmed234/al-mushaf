@@ -31,7 +31,8 @@ import { clearance } from "../src/madd_check.ts";
 import { indopakView } from "../src/indopak.ts";
 import { bundleOf } from "../src/pack.ts";
 import { PAUSE_SETS, SCRIPTS, type PauseSet, type Script } from "../src/edition.ts";
-import { signsBefore, withPauseSigns } from "../src/pausesigns.ts";
+import { signsShown } from "../src/pausesigns.ts";
+import { table as print } from "../src/pause_print16.ts";
 import { table } from "../src/pause_table.ts";
 import type { Shaper } from "../src/shape.ts";
 import { loadIndopak, loadShaper } from "./node.ts";
@@ -88,21 +89,23 @@ export async function measureKinds(rawi: string, pages: number[], kinds: readonl
   const data = new MaddData(servedMadd(rawi, pages, undefined, layout).get), maddah = shaper.glyphOf(0x0653);
   const all: ByKind = Object.fromEntries(kinds.map((k): [Signs, Collisions] => [k, { pages: pages.length, signs: 0, within: 0, touching: 0, missing: 0, min: Infinity, worst: [] }]));
   const geometry = readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH, PAGES[layout].rows);
+  // the signs of the pages as the reader has them (the 16-line pages' own set is that print's)
+  const shown = signsShown(layout, pauses === "indopak" ? table : null, print, false);
   for (const page of pages) {
     let on: ReturnType<typeof composed> | null = null;
     const r = await readerPage(data, rawi, page, choice, layout, (pack, v, own) => {
       const b = stops === "joined" ? null : loadStops(rawi, page, layout);
       if (stops === "joined") return v;
       if (!b) throw new Error(`${rawi} page ${page}: no stop data (./mushaf build)`);
-      const signed = pauses === "indopak" ? withPauseSigns(v, table) : v, rows = b.pages[String(page)];
-      on = composed(pack, own, b, rows, stopsOf(pack, signed, rows, stops, pauses === "indopak" ? signsBefore(signed, table) : undefined));
+      const signed = shown?.put(v) ?? v, rows = b.pages[String(page)];
+      on = composed(pack, own, b, rows, stopsOf(pack, signed, rows, stops, shown?.before(signed)));
       return on.view;
     });
     if (r.madd.state !== "on") throw new Error(`${rawi} page ${page}: no madd signs (${r.madd.state})`);
     const lin = new Set(r.madd.placed.filter((p) => p.cat === "lin_hamz" && (p.form === "A" || p.form === "B")).map((p) => p.slot));
     if (!lin.size && kinds.every((k) => k === "lin")) continue;   // (nothing on the page to measure)
-    const own = pauses === "indopak" ? withPauseSigns(r.madd.view, table) : r.madd.view;
-    const view = script === "indopak" ? indopakView(own, { lengths: true, ...(on ? { stops: new Map((on as ReturnType<typeof composed>).on.map((x) => [x.slot, undefined])) } : {}), ...(pauses === "indopak" ? { beforeSigns: signsBefore(own, table) } : {}) }) : own;
+    const own = shown?.put(r.madd.view) ?? r.madd.view;
+    const view = script === "indopak" ? indopakView(own, { lengths: true, ...(on ? { stops: new Map((on as ReturnType<typeof composed>).on.map((x) => [x.slot, undefined])) } : {}), beforeSigns: shown?.before(own) }) : own;
     let dl = layoutSpaced(shaper, view, { style: SLICE_STYLE, geometry, legend: false, ...r.madd.layout });
     if (fault) dl = fault(dl, page);
     for (const [signs, out] of Object.entries(all) as [Signs, Collisions][]) {

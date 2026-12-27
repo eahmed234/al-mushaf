@@ -51,8 +51,8 @@ export const MADINA: FontConfig = {
 
 /**
  * DigitalKhatt's IndoPak font, for the text src/indopak.ts writes. It has the signs of the Indo-Pak muṣḥafs alone; the signs
- * of the other readings (imālah, tas-hīl, the small letters of a changed hamzah) and the sign قلى are drawn from its own
- * letters.
+ * of the other readings (imālah, tas-hīl, the small letters of a changed hamzah), the small sīn below a ṣād (Ḥafṣ, 52:37;
+ * its own sīn above, set where it sets a kasrah) and the sign قلى are drawn from its own letters.
  */
 export const INDOPAK: FontConfig = {
   file: "indopak.otf",
@@ -60,6 +60,7 @@ export const INDOPAK: FontConfig = {
   map: { 0x06e1: 0x0652, 0x06e4: 0x034f, 0x06ea: 0x065c },
   standIn: {
     0x065c: { as: 0x0650, draw: "dot", height: 150 },
+    0x06e3: { as: 0x0650, draw: "\u06dc", height: 240 },
     0x06ec: { as: 0x0652, draw: "dot", height: 150 },
     0x06e5: { as: 0x06e6, draw: "و", height: 300 },
     0x08f3: { as: 0x0652, draw: "و", height: 300 },

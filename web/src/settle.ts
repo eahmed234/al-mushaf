@@ -6,7 +6,7 @@
  * the catalogue's. Validity is options.ts `globalConflicts`, compiled here into small clauses so that the panel can ask
  * about every wajh at once; web/test/settle.test.ts holds the two equal.
  */
-import { offered } from "./options.ts";
+import { judged, offered } from "./options.ts";
 import type { SlimCatalogue } from "./publish.ts";
 
 type Choice = Readonly<Record<string, string>>;
@@ -22,10 +22,10 @@ type Clause =
 
 interface Model {
   clauses: Clause[];
-  /** The keys a repair may move: untied uṣūl keys with two or more wujūh → their wujūh, the default first. */
+  /** The keys a repair may move: untied keys of `defaults` with two or more wujūh → their wujūh, the default first. */
   free: Map<string, string[]>;
-  /** Every uṣūl key → its default wajh (options.ts `readingChoice`). */
-  usul: Map<string, string>;
+  /** Every key a row can read (options.ts `judged`) → its default wajh. */
+  defaults: Map<string, string>;
   tied: Record<string, string[]>;
   order: Map<string, number>;
   /** The keys whose wajh some clause reads (directly or through a tie): no other key can be blocked or moved. */
@@ -60,11 +60,12 @@ function compile(cat: SlimCatalogue): Model {
       if (terms.length === own.cats.length) clauses.push({ id: c.id, kind: "pack", terms, allowed: own.allowed });
     }
   }
-  const free = new Map<string, string[]>(), usul = new Map<string, string>(), order = new Map<string, number>();
+  const free = new Map<string, string[]>(), defaults = new Map<string, string>(), order = new Map<string, number>();
+  const reads = judged(cat);
   cat.keys.forEach((k, i) => {
     order.set(k.key, i);
-    if (k.kind !== "usul" || !k.wujuh.length) return;
-    usul.set(k.key, k.wujuh[0].wajh);
+    if (!reads(k)) return;
+    defaults.set(k.key, k.wujuh[0].wajh);
     if (!k.tied_to && !Object.hasOwn(cat.tied, k.key) && k.wujuh.length > 1) free.set(k.key, k.wujuh.map((w) => w.wajh));
   });
   const bound = new Set<string>();
@@ -74,7 +75,7 @@ function compile(cat: SlimCatalogue): Model {
       for (const p of cat.tied[n] ?? []) bound.add(p);
     }
   }
-  return { clauses, free, usul, tied: cat.tied, order, bound };
+  return { clauses, free, defaults, tied: cat.tied, order, bound };
 }
 
 function model(cat: SlimCatalogue): Model {
@@ -94,7 +95,7 @@ function holds(m: Model, c: Clause, set: Choice): boolean {
   if (c.kind === "reading") {
     const vals: string[] = [];
     for (const n of c.names) {
-      const v = whole(m, set, n) ?? m.usul.get(n);
+      const v = whole(m, set, n) ?? m.defaults.get(n);
       if (v === undefined) return true;   // a key the reading has not: the row does not bind on it
       vals.push(v);
     }

@@ -17,7 +17,8 @@
  *   way: the sign put back into the text (`drawnItem`) and shaped with the word, where the font sets it.
  * - The Indo-Pak muṣḥafs' pause signs (`Pause.set`, put in by src/pausesigns.ts; `INDOPAK_PAUSE`) are set as their print sets
  *   them: low in the gap after the word, several in a column, the line kept shorter for one after its last word; and over
- *   an āyah's circle, several in a row, beside the small ع where a rukūʿ ends there and is drawn.
+ *   an āyah's circle, several in a row, beside the small ع where a rukūʿ ends there and is drawn. The app's own sign stands
+ *   over a circle only on the 16-line pages (the print's mīm: `withPrintSigns`), where those do.
  * - The sajdah sign (`sajdah`) is put back into its text and shaped with it as one run (`drawnItem`): a mark on the
  *   letter before it, so the word is the same glyphs as when the sign was in `text`.
  * - A "hizb" item (the ḥizb sign ۞) is its own run, before its word, with an ordinary space after it (KFGQPC's
@@ -65,6 +66,7 @@ import { fontGlyph, PAUSE_GROUP, pauseGroupGlyph, SIGN_GLYPH, SIGN_SHAPE, type F
 import { ruleColour, type Style } from "./style.ts";
 import { fitMadina, type JustInfoOut } from "./justify.ts";
 import type { RuleLabeller } from "./labels.ts";
+import { lightLamAt } from "./madd.ts";
 import { maddShape, type Shape } from "./madd_shapes.ts";
 import { clearOf, drawnPolys, outlineDist, outlinePoints, outlinePolys, pathCommands, type Pt } from "./outline.ts";
 
@@ -124,7 +126,7 @@ export type Item =
   | { t: "hizb"; slot: string; text: string }
   | {
     t: "ayah"; n: number; slot: string; text: string;
-    /** Not in the view: the signs over the āyah's circle (the Indo-Pak set only: src/pausesigns.ts). */
+    /** Not in the view: the signs over the āyah's circle: the Indo-Pak set's, or the 16-line print's mīm (src/pausesigns.ts). */
     pause?: Pause;
   };
 export interface Pause {
@@ -1891,16 +1893,19 @@ export function pauseFloor(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, a: Run
   const whiteA = ia ? ia[0] : a.advance, whiteB = ib ? b.advance - ib[1] : b.advance;
   return Math.max(0, box[2] - box[0] + 2 * PAUSE_SIGN.clear - whiteA - whiteB);
 }
+/** The glyph over an āyah's circle: the Indo-Pak signs in a row, or the app's own sign (the 16-line print's mīm). */
+const overCircle = (shaper: Pick<Shaper, "glyphOf" | "inkBounds">, pause: Pause): number =>
+  pause.set ? pauseGroupGlyph(pause.mark, "row") : pauseGlyph(shaper, pause).g;
 /** The signs over an āyah's circle: their glyph, its ink's width, and the height of their foot. */
-function rowOver(shaper: Pick<Shaper, "inkBounds">, run: Run): { g: number; w: number; y0: number; y1: number } | null {
+function rowOver(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, run: Run): { g: number; w: number; y0: number; y1: number } | null {
   if (run.item.t !== "ayah" || !run.item.pause) return null;
-  const g = pauseGroupGlyph(run.item.pause.mark, "row"), [a, b, c, d] = shaper.inkBounds(g);
+  const g = overCircle(shaper, run.item.pause), [a, b, c, d] = shaper.inkBounds(g);
   const foot = Math.max(...run.pieces.map((p) => p.y + shaper.inkBounds(p.g)[3] * p.scale)) + INDOPAK_PAUSE.over;
   return { g, w: c - a, y0: foot, y1: foot + d - b };
 }
 /** The least gap between two runs that keeps the signs over an āyah's circle, where they are wider than it, clear of the other
  *  run's ink at their height. Font units, 0 where neither has any. */
-function rowFloor(shaper: Pick<Shaper, "inkBounds">, a: Run, b: Run): number {
+function rowFloor(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, a: Run, b: Run): number {
   let need = 0;
   for (const [ay, other, left] of [[a, b, false], [b, a, true]] as const) {
     const r = rowOver(shaper, ay);
@@ -2119,10 +2124,11 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
         }
         glyphs.push(dg);
         signs.forEach((q, k) => { if (q.tanwin ? p.ch === q.at : p.letter === letters[q.at]) own[k].push(dg); });
-        if (opt.squares && it.t === "word" && !p.over) {
-          // (the range's first code point is the letter: a small alif after it is a glyph with room of its own)
-          const at = (rs?: [number, number][]) => rs?.some(([a]) => p.ch === a);
-          const g = at(it.thick) ? SIGN_GLYPH.squareFull : at(it.thin) ? SIGN_GLYPH.square : null;
+        if (it.t === "word" && !p.over) {
+          // (the range's first code point is the letter: a small alif after it is a glyph with room of its own). al-lāt's
+          // light lām has its square with or without the madd data's (src/madd.ts `lightLamAt`)
+          const at = (rs?: [number, number][]) => opt.squares === true && rs?.some(([a]) => p.ch === a);
+          const g = at(it.thick) ? SIGN_GLYPH.squareFull : at(it.thin) || p.ch === lightLamAt(it.slot, it.text ?? "") ? SIGN_GLYPH.square : null;
           if (g !== null) squares.push({ g, base: dg, slot: it.slot });
         }
       }
@@ -2310,7 +2316,7 @@ function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s:
     // run's ink top
     const ks = s * R.textScale;
     const top = p.y - inkTop(p.pieces) * s;
-    const row = over === "ayah" && p.it.t === "ayah" && p.it.pause ? shaper.inkBounds(pauseGroupGlyph(p.it.pause.mark, "row")) : null;
+    const row = over === "ayah" && p.it.t === "ayah" && p.it.pause ? shaper.inkBounds(overCircle(shaper, p.it.pause)) : null;
     const cx = over === "ayah" ? (p.xl + p.xr) / 2 + (row ? besideRuku(shaper, view, style, true, p.it, row[2] - row[0]).ain * s : 0) : p.xl + ((ax1 - ax0) * ks) / 2;
     push(ain, cx - ((ax0 + ax1) / 2) * ks, top - R.textGap * s + ay0 * ks, ks);
     const l = perLine.get(p.li) ?? [];

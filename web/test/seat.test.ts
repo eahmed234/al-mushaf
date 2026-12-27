@@ -27,8 +27,8 @@ for (const { rawi, page } of viewFiles()) {
   }
 }
 const onAlif = (f: Found) => { const cps = Array.from(f.text); return [...seatLetters(cps, letterIndex(cps)).values()].some((s) => cps[s.base] === ALIF); };
-/** The word with the two marks of each such letter swapped (U+06EC before U+0670, as KFGQPC types 43:58:2). */
-const swapped = (text: string) => text.replaceAll(DAGGER + DOT, DOT + DAGGER);
+/** The word with the two marks of each such letter in the other order (a word may be typed in either: 43:58:2 has U+06EC first, as KFGQPC). */
+const swapped = (text: string) => text.replace(new RegExp(`${DAGGER}${DOT}|${DOT}${DAGGER}`, "gu"), (m) => m === DAGGER + DOT ? DOT + DAGGER : DAGGER + DOT);
 /** The font's own drawing: the word shaped as it is, positions as HarfBuzz gives them (before SEAT). */
 function raw(text: string): Piece[] {
   const letter = letterIndex(Array.from(text));

@@ -131,7 +131,7 @@ test("drawn: one sign after each word of the count, in either script, no line wh
   t.diagnostic(`${drawn} signs drawn`);
   assert.equal(drawn, 5 * LAYOUTS.length * 2 * COUNTS.reduce((a, c) => a + Object.keys(allOf(c)).length, 0));
   // broken input: the page as his print has it, under a count that is not its own
-  assert.notDeepEqual(signed(view("build/page/madinah15", "warsh", 598)), signed(withSajdahs(view("build/page/madinah15", "warsh", 598), "hanafi")));
+  assert.notDeepEqual(signed(view("build/page/madinah15", "warsh", 528)), signed(withSajdahs(view("build/page/madinah15", "warsh", 528), "hanafi")));
 });
 
 test("the sign of a sajdah of thanks: the font's own sign, empty, the same size at the same place in either font", async () => {

@@ -30,7 +30,7 @@ export const scriptCtx = async (): Promise<ScriptCtx> =>
 const PAUSE = /[\u06d6-\u06db\u0614\u0615\u0617\u08d5-\u08d7\u08db\u08dd-\u08df\u08e2\u06dd\u06de\u06e9\u034f]/gu;
 const MARK = /[\u064b-\u065f\u0670\u06dc-\u06ed\u08d3-\u08ff\u089c]/u;
 /** The signs of the other readings, which the Indo-Pak muṣḥafs have none for: the script keeps the engine's. */
-const OF_OTHERS = /[\u065c\u06ea\u06ec\u06e5\u06e6\u06e7\u06e8\u08f3\u06dc]/u;
+const OF_OTHERS = /[\u065c\u06ea\u06ec\u06e5\u06e6\u06e7\u06e8\u08f3\u06dc\u06e3]/u;
 
 /** Letters with signs that no word of the Indo-Pak text has and another rāwī's needs, each of signs that text writes: the standing
  *  kasrah of a yāʾ that is read and not written, on a hamzah (دعاءِ, Nāfiʿ's النبيئين, Hishām's أفئيدة) or a letter with shaddah (تسألنّ); the

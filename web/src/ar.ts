@@ -217,6 +217,8 @@ export const AR: Readonly<Record<string, string>> = {
   "a sign of its own": "علامة خاصة",
   "full square: taghlīẓ, a heavy lām": "مربع مملوء: تغليظ اللام",
   "empty square: tarqīq, a light rāʾ": "مربع فارغ: ترقيق الراء",
+  "empty square: tarqīq, a light rāʾ or lām": "مربع فارغ: ترقيق الراء أو اللام",
+  "The empty square under the lām: tarqīq, a light lām": "المربع الفارغ تحت اللام: ترقيق اللام",
   "Words they read differently on this page: {0}": "الكلمات التي اختلفا فيها في هذه الصفحة: {0}",
   "The two read this page the same.": "لا خلاف بينهما في هذه الصفحة.",
   "Next page where they differ": "الصفحة التالية التي يختلفان فيها",
@@ -224,7 +226,7 @@ export const AR: Readonly<Record<string, string>> = {
   "They read every page after this one the same.": "لا خلاف بينهما في جميع الصفحات التالية.",
   "The next pages could not be loaded. Check the connection and try again.": "تعذّر تحميل الصفحات التالية. تحقق من الاتصال وحاول مرة أخرى.",
   "Comparing {0} with {1}: a box is round each word the two read differently. The other marks show where each differs from Ḥafṣ.": "مقارنة {0} مع {1}: حول كل كلمة اختلفا فيها إطار. وسائر العلامات تبيّن مواضع مخالفة كل منهما لحفص.",
-  "Words with more than one way to stop, or a form of their own at a stop: {0}": "كلمات لها في الوقف أكثر من وجه، أو صورة خاصة: {0}",
+  "Words with more than one way to stop, a form of their own there, or an imālah read only at a stop: {0}": "كلمات لها في الوقف أكثر من وجه، أو صورة خاصة، أو إمالة لا تُقرأ إلا في الوقف: {0}",
   "Nothing on this page is marked.": "لا شيء معلَّم في هذه الصفحة.",
   "Marks are off (View, Marks).": "العلامات متوقفة (العرض، العلامات).",
 
@@ -249,7 +251,7 @@ export const AR: Readonly<Record<string, string>> = {
   "Mālikī": "المالكية",
   "Shāfiʿī": "الشافعية",
   "Ḥanbalī": "الحنابلة",
-  "Where each rāwī's own muṣḥaf marks them: 11 for Warsh and Qālūn, 15 for the others": "حيث يضعها مصحف كل راوٍ: ١١ لورش وقالون، و١٥ لغيرهما",
+  "Where each rāwī's own muṣḥaf marks them: 13 for Warsh, 12 for Qālūn, 15 for the others": "حيث يضعها مصحف كل راوٍ: ١٣ لورش، و١٢ لقالون، و١٥ لغيرهما",
   "14 for every rāwī: Ṣād is one of them, the second of al-Ḥajj is not": "١٤ لكل راوٍ: منها سجدة ص، وليست منها ثانية الحج",
   "11 for every rāwī: neither the second of al-Ḥajj nor those of the Mufaṣṣal": "١١ لكل راوٍ: ليست منها ثانية الحج ولا سجدات المفصَّل",
   "14 for every rāwī: both of al-Ḥajj. Ṣād has an empty sign: a sajdah of thanks, not one of them": "١٤ لكل راوٍ: منها سجدتا الحج، وعلامة سجدة ص مفرغة: سجدة شكر ليست منها",
@@ -266,7 +268,7 @@ export const AR: Readonly<Record<string, string>> = {
   "Stop at {0}, {1}, {2} and {3} too": "الوقف على {0} و{1} و{2} و{3} أيضًا",
   "Joining is better at {0} and {1}; at {2} some said to stop; {3} is for when the breath runs out": "الوصل أولى عند {0} و{1}، وعند {2} قيل بالوقف، و{3} لمن انقطع نفسه",
   "Sign the words a stop changes": "تعليم الكلمات التي يغيّرها الوقف",
-  "A small triangle under a word with more than one way to stop, or a form of its own there; tap it for them": "مثلث صغير تحت الكلمة التي لها في الوقف أكثر من وجه أو صورة خاصة، المسها لعرضها",
+  "A small triangle under a word with more than one way to stop, a form of its own there, or an imālah or taqlīl read only at a stop; tap it to see": "مثلث صغير تحت الكلمة التي لها في الوقف أكثر من وجه أو صورة خاصة، أو إمالة أو تقليل لا يُقرأ إلا في الوقف، المسها لعرض ذلك",
   "Page colour": "لون الصفحة",
   "Black and white: a line under each letter that differs, in place of its colour": "أبيض وأسود: خط تحت كل حرف مخالف بدلًا من لونه",
   "Paper": "ورقي",
@@ -282,6 +284,7 @@ export const AR: Readonly<Record<string, string>> = {
   "That page layout is not available here. Showing {0} lines.": "تخطيط الصفحة هذا غير متاح هنا. تُعرض صفحة عدد أسطرها {0}.",
   "The IndoPak script could not be loaded. Showing Madinah.": "تعذّر تحميل الخط الهندي. يُعرض خط المدينة.",
   "The IndoPak pause signs could not be loaded. Showing Madinah.": "تعذّر تحميل علامات الوقف الهندية. تُعرض علامات المدينة.",
+  "The 16-line print's pause signs could not be loaded. Showing the text's own.": "تعذّر تحميل علامات الوقف لطبعة الستة عشر سطرًا. تُعرض علامات النص.",
 
   // --- notices
   "The madd signs of {0} could not be loaded. Check the connection and turn the page to try again. The page is shown without them.": "تعذّر تحميل علامات المد لرواية {0}. تحقق من الاتصال واقلب الصفحة للمحاولة مرة أخرى. الصفحة معروضة بدونها.",

@@ -2,10 +2,11 @@
  *  (src/share.ts). Each with an input it must refuse. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STOP_MARK, stopMarks, waysOf, wordsToMark, type StopMark } from "../src/stopmarks.ts";
+import { imalaAtStop, STOP_MARK, stopMarks, waysOf, wordsToMark, type StopMark } from "../src/stopmarks.ts";
 import { ayahLink, ISSUES, linkSite, marksAyah, reportBody, reportUrl, shareText, useLinkSite, type Report } from "../src/share.ts";
 import type { DrawList } from "../src/layout.ts";
-import type { StopRow } from "../src/stops.ts";
+import type { StopBundle, StopRow } from "../src/stops.ts";
+import type { PackItem } from "../src/pack.ts";
 import type { Shaper } from "../src/shape.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
@@ -14,7 +15,7 @@ import { MaddData } from "../src/madd_data.ts";
 import { drawnPolys, outlineDist, type Pt } from "../src/outline.ts";
 import { loadShaper } from "../scripts/node.ts";
 import { builtMadd, readerPage, servedMadd } from "./madd_built.ts";
-import { loadStops } from "./packs.ts";
+import { loadPack, loadStops } from "./packs.ts";
 
 const row = (labels: (string | null)[], own?: string[]): StopRow =>
   ({ f: labels.map((l) => [l, [], {}]), ...(own ? { o: ["key", own] } : {}) }) as unknown as StopRow;
@@ -26,8 +27,46 @@ test("a word is signed where its stop has a name or ways of its own, not where t
   assert.equal(waysOf(row([null])), 0);
   assert.equal(waysOf(row([null], ["a"])), 0);
   assert.equal(waysOf(undefined), 0);
-  assert.deepEqual([...wordsToMark({ stops: { "1:1:1": row([null]), "1:1:2": row(["ibdal"]) } })], ["1:1:2"]);
+  assert.deepEqual([...wordsToMark({ stops: { "1:1:1": row([null]), "1:1:2": row(["ibdal"]) } }, [], { lines: [] })], ["1:1:2"]);
 });
+
+test("a word is signed where a stop gives it an imālah it has not joined, not where only its end or its madd differ", () => {
+  // (the letters stand for any: a low dot U+065C is the imālah sign, but under a bare alif it is a kasr hamzah's tas-hīl)
+  const word = (text: string): PackItem => ({ t: "word", slot: "1:1:1", text }) as unknown as PackItem;
+  const stopped = (joined: string, at: string) => ({
+    joined: word(joined), items: [{ text: at }] as StopBundle["items"],
+    row: { f: [[null, [], { "1:1:1": 0 }]] } as unknown as StopRow,
+  });
+  const signed = (joined: string, at: string) => { const s = stopped(joined, at); return imalaAtStop(s.row, s.joined, s.items); };
+  assert.ok(signed("بَةٞ", "بَٜةٞ"), "the hāʾ al-taʾnīth's");
+  assert.ok(signed("هُدٗى", "هُدٜٗى"), "a tanwīn's alif");
+  assert.ok(signed("رٜءَا", "رٜءٜا"), "one sign more beside one it had (26:61:2, 6:77:2)");
+  // broken inputs: the last vowel dropped, the length of the madd, a sign it has joined too, the tas-hīl dot under an alif
+  assert.ok(!signed("ٱلۡكِتَٰبُ", "ٱلۡكِتَٰبۡ"));
+  assert.ok(!signed("وَلَآ", "وَلَا"));
+  assert.ok(!signed("تَتۡرٜا", "تَتۡرٜا"));
+  assert.ok(!signed("ءَا", "ءَاٜ"));
+  // and a row with no items of the word's own is the word as it is
+  assert.ok(!imalaAtStop(row([null]), word("هُدٗى"), []));
+  const { joined, items, row: r } = stopped("هُدٗى", "هُدٜٗى"), view = { lines: [{ type: "text", items: [joined] }] } as never;
+  assert.deepEqual([...wordsToMark({ stops: { "1:1:1": r } }, items, view)], ["1:1:1"]);
+});
+
+test("the pages' own words: al-Kisāʾī's hāʾ al-taʾnīth and an alif that is tilted at a stop alone are signed, an ordinary stop is not",
+  { skip: ["duri_kisai", "warsh"].some((r) => !loadStops(r, 2)) && "no packs or stop data (./mushaf build)" }, () => {
+    const toSign = (rawi: string, page: number) => { const b = loadStops(rawi, page)!; return wordsToMark(b.pages[String(page)], b.items, loadPack(rawi, page).view); };
+    const kisai = toSign("duri_kisai", 2), warsh = toSign("warsh", 312);
+    assert.ok(kisai.has("2:4:10"), "وبالآخرة");
+    assert.ok(kisai.has("2:2:6"), "هدى, whose alif comes back at a stop");
+    assert.ok(!kisai.has("2:2:2"), "الكتاب loses its last vowel alone");
+    assert.ok(warsh.has("20:4:6"), "العلى");
+    assert.ok(!warsh.has("20:2:4"), "القرآن");
+    // broken input: by the ways alone, as before 2026-12-26, none of the three is signed
+    for (const [rawi, page, slot] of [["duri_kisai", 2, "2:4:10"], ["duri_kisai", 2, "2:2:6"], ["warsh", 312, "20:4:6"]] as const) {
+      const row = loadStops(rawi, page)!.pages[String(page)].stops[slot];
+      assert.ok(row.o ? waysOf(row) === 0 && row.o[1].length === 1 : waysOf(row) === 0, `${rawi} ${slot}`);
+    }
+  });
 
 /** Two lines of two words, each word one glyph of ink `box`. */
 const page = (box: [number, number, number, number], next: [number, number, number, number]) => {
@@ -75,7 +114,8 @@ test("on the page as it is read no sign touches a letter or leaves the page", { 
     const { madd } = await readerPage(data, RAWI, page);
     assert.equal(madd.state, "on");
     const dl = layoutSpaced(shaper, madd.view, { style: SLICE_STYLE, geometry: readerGeometry(shaper.upem, textWidthOf("madinah15"), LINE_PITCH, 15), legend: false, ...madd.layout });
-    const slots = wordsToMark(loadStops(RAWI, page)!.pages[String(page)]);
+    const stops = loadStops(RAWI, page)!;
+    const slots = wordsToMark(stops.pages[String(page)], stops.items, loadPack(RAWI, page).view);
     const touching = (ms: readonly StopMark[]) => ms.filter((m) => {
       const P = [[...m.points, m.points[0]] as Pt[]], s = spans(m);
       if (s.x0 < 0 || s.x1 > dl.width || s.y1 > dl.height) return true;

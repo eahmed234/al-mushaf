@@ -81,6 +81,8 @@ const SAID: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
   [/^a sign of its own$/, () => t("a sign of its own")],
   [/^full square: taghlīẓ, a heavy lām$/, () => t("full square: taghlīẓ, a heavy lām")],
   [/^empty square: tarqīq, a light rāʾ$/, () => t("empty square: tarqīq, a light rāʾ")],
+  // demo.ts: the Key's line where al-lāt's light lām is drawn
+  [/^empty square: tarqīq, a light rāʾ or lām$/, () => t("empty square: tarqīq, a light rāʾ or lām")],
   // shawahid.ts: the line that names a verse
   [/^(Agrees with (?:Nāfiʿ|Abū ʿAmr|his narration from Ḥamzah): )?(al-Shāṭibiyyah|al-Durrah) ([\d, –]+)$/, (m) => {
     const verse = `${m[2] === "al-Durrah" ? t("al-Durrah") : t("al-Shāṭibiyyah")} ${lang === "ar" ? pagesOf(m[3]) : m[3]}`;

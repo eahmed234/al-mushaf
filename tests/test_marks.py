@@ -29,19 +29,21 @@ class Signs(unittest.TestCase):
             self.assertEqual(p["counts"], p["raw"], r)
             self.assertEqual(p["uncertain"], [], r)
 
-    def test_the_signs_held_are_the_prints_and_not_drawn(self):
-        """Warsh's v3.0 has two sajdahs that wait for a ruling, Qālūn's one: they are in the print, counted, and not on the page."""
-        held = {f: h["sajdah"] for f, h in M.HELD.items()}
-        self.assertEqual(held, {"kfgqpc/official/warsh-3.0.zip": ["84:21:6", "96:19:5"], "kfgqpc/official/qalun-3.0.zip": ["53:62:3"]})
-        for r, n in (("warsh", 13), ("qalun", 12)):
-            p = self.proof["prints"][r]
-            self.assertEqual(p["raw"]["sajdah"], n)
-            self.assertFalse(set(held[p["file"]]) & set(M.signs(r)["sajdah"]))
-        self.assertEqual({r for r, p in self.proof["prints"].items() if p["held"]}, {"warsh", "qalun"})
+    def test_the_sajdahs_of_the_mufassal_are_the_prints(self):
+        """KFGQPC's v3.0 has 84:21 and 96:19 for Warsh and 53:62 for Qālūn, and they are drawn (decisions.md, "Whose sajdahs are marked")."""
+        mufassal = {r: sorted((s for s in M.signs(r)["sajdah"] if int(s.split(":")[0]) >= 50), key=lambda s: int(s.split(":")[0]))
+                    for r in ("warsh", "qalun", "hafs")}
+        self.assertEqual(mufassal, {"warsh": ["84:21:6", "96:19:5"], "qalun": ["53:62:3"], "hafs": ["53:62:3", "84:21:6", "96:19:5"]})
 
-    def test_planted_hold_where_the_print_has_no_sign(self):
-        with mock.patch.object(M, "HELD", {"kfgqpc/official/warsh-3.0.zip": {"sajdah": ["2:2:1"]}}), \
-                self.assertRaisesRegex(SystemExit, "held sajdah at 2:2:1, where the print has none"):
+    def test_planted_sign_of_a_print_left_off_the_page(self):
+        derive = M.derive
+
+        def short(file):
+            d = derive(file)
+            if file.endswith("warsh-3.0.zip"):
+                d["sajdah"].remove("96:19:5")
+            return d
+        with mock.patch.object(M, "derive", short), self.assertRaisesRegex(SystemExit, "warsh: mapped .*'sajdah': 12.* != in the file"):
             M.build()
 
     def test_every_rawi_has_a_print_and_slots_are_spine_words(self):
@@ -56,8 +58,8 @@ class Signs(unittest.TestCase):
     def test_counts_per_print(self):
         n = {r: (len(M.signs(r)["hizb"]), len(M.signs(r)["sajdah"]), len(M.signs(r)["overline"])) for r in RUWAT}
         self.assertEqual(n["hafs"], (199, 15, 26))
-        self.assertEqual(n["warsh"], (435, 11, 0))
-        self.assertEqual(n["qalun"], (437, 11, 0))
+        self.assertEqual(n["warsh"], (435, 13, 0))
+        self.assertEqual(n["qalun"], (437, 12, 0))
         self.assertEqual(n["susi"], (433, 15, 26))
         self.assertEqual(n["khallad"], n["hafs"])
 

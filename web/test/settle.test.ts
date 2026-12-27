@@ -4,7 +4,7 @@
  *  on a broken input it has to catch. The catalogues and packs are the built ones (build/pack). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { globalConflicts, wholeChoice, type Catalogue } from "../src/options.ts";
+import { globalConflicts, judged, wholeChoice, type Catalogue } from "../src/options.ts";
 import { pageChoice, resolve, Refused } from "../src/pack.ts";
 import { admit, constrained, offer, open, press, settle } from "../src/settle.ts";
 import { allPacks, cat, ruwatWithConstraints, wujuhOf } from "./pack_checks.ts";
@@ -14,7 +14,7 @@ type Choice = Record<string, string>;
 const ruwat = ruwatWithConstraints();
 const valid = (c: Catalogue, ch: Choice) => globalConflicts(c, ch).length === 0;
 const def = (c: Catalogue, key: string) => c.keys.find((k) => k.key === key)!.wujuh[0].wajh;
-const isFree = (c: Catalogue, key: string) => c.keys.find((k) => k.key === key)!.kind === "usul" && !Object.hasOwn(c.tied, key);
+const isFree = (c: Catalogue, key: string) => judged(c)(c.keys.find((k) => k.key === key)!) && !Object.hasOwn(c.tied, key);
 /** The keys a choice can clash on: the panel's, and the tied ones an old link may name. */
 const clashKeys = (c: Catalogue) => [...constrained(c), ...Object.keys(c.tied).filter((k) => constrained(c).some((p) => c.tied[k].includes(p)))];
 
@@ -314,6 +314,33 @@ test("admit: a clashing link keeps what can stand, the earlier first, and names 
   const clash = [{ badal: "qasr", imala_ya: "taqlil" }];
   assert.ok(badAdmit(c, (e) => ({ kept: e, left: [] }), clash).some((m) => m.includes("cannot stand")));
   assert.ok(badAdmit(c, () => ({ kept: {}, left: [["badal", "qasr"], ["imala_ya", "taqlil"]] }), clash).some((m) => m.includes("could stand")));
+});
+
+// --- a farsh word tied to a key ------------------------------------------------------------------------------
+
+test("Khallād's sakt and the ṣād of 1:6:2: each moves the other where it is not set, the excluded pair is dimmed", () => {
+  const c = cat("khallad"), row = "khallad_sakt_al_sirat", word = "farsh:1:6:2";
+  const [ishmam, plain] = [true, false].map((f) => wujuhOf(c, word).find((w) => w.includes(" +") === f)!);
+  assert.deepEqual([def(c, "sakt_al"), def(c, word)], ["none", ishmam]);
+  assert.deepEqual(settle(c, {}), { choice: {}, followed: {} });
+  assert.deepEqual(settle(c, { sakt_al: "sakt" }), { choice: { sakt_al: "sakt", [word]: plain }, followed: { [word]: ["sakt_al"] } });
+  assert.deepEqual(settle(c, { [word]: plain }), { choice: { [word]: plain, sakt_al: "sakt" }, followed: { sakt_al: [word] } });
+  // both set: the pair cannot stand, and the other wajh of each is dimmed, with what clears it and the row's cite
+  assert.equal(settle(c, { sakt_al: "sakt", [word]: ishmam }), null);
+  const o = offer(c, { sakt_al: "sakt" }, word, ishmam);
+  assert.ok(!o.open);
+  assert.deepEqual(o.blockers, ["sakt_al"]);
+  assert.deepEqual(o.cites, c.constraints.enforced.find((x) => x.id === row)!.cite);
+  assert.ok(!open(c, { [word]: plain }, "sakt_al", "none"));
+  assert.ok(open(c, {}, word, plain) && open(c, {}, "sakt_al", "sakt"));
+  assert.ok(constrained(c).includes(word));
+  // a farsh word no row names is not let in
+  const other = c.keys.find((k) => k.kind === "farsh" && k.key !== word)!;
+  assert.ok(!judged(c)(other) && !constrained(c).includes(other.key));
+  // broken input: without the row nothing follows the sakt, and the word is not judged at all
+  const without = dropped(c, row);
+  assert.deepEqual(settle(without, { sakt_al: "sakt" }), { choice: { sakt_al: "sakt" }, followed: {} });
+  assert.ok(!judged(without)(without.keys.find((k) => k.key === word)!));
 });
 
 // --- the pages -----------------------------------------------------------------------------------------------

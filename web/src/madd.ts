@@ -31,10 +31,22 @@ export const GRADED: ReadonlySet<string> = new Set(["badal", "munfasil", "muttas
 export const MADD_CATS: ReadonlySet<string> = new Set([...GRADED, "madd_arid", "silah_mim_hamza"]);
 
 /** The rules that put a square under their letter, by the reading that does: the word's field its letters go in. The other
- *  reading of each (the lām's tarqīq, the rāʾ's tafkhīm) is not signed. */
+ *  reading of each (the lām's tarqīq, the rāʾ's tafkhīm) is not signed, but for one lām (`lightLamAt`). */
 export const SOUND_SIGNS: Readonly<Record<string, { wajh: string; field: "thick" | "thin" }>> = {
   taghliz_lam: { wajh: "taghliz", field: "thick" }, tarqiq_ra: { wajh: "tarqiq", field: "thin" },
 };
+
+/** al-lāt stopped on with a hāʾ (al-Kisāʾī's two: wafi 180) is written as the divine Name but for the small alif, and its lām is
+ *  light: the empty square of tarqīq stands under that lām, the second (docs/decisions.md, "Squares for the lām and the rāʾ").
+ *  It is read off the word as drawn, so it needs no madd data and no rule of the engine's. */
+export const LIGHT_LAM_SLOT = "53:19:2";
+/** The code point of that lām in the word's `text`, in either script; null for any other word, and for this one unstopped or
+ *  stopped with its tāʾ. */
+export function lightLamAt(slot: string, text: string): number | null {
+  if (slot !== LIGHT_LAM_SLOT) return null;
+  const letters = Array.from(text).map((c, i) => [c, i] as const).filter(([c]) => /\p{Lo}/u.test(c));
+  return letters.at(-1)?.[0] === "\u0647" ? letters.filter(([c]) => c === "\u0644")[1]?.[1] ?? null : null;
+}
 
 export type Length = "none" | "A" | "B";
 /** The sign a length gives: 1 alif none, 2 A, 3 B; null where the reading name has no number in `alifs`. */

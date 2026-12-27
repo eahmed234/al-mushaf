@@ -22,7 +22,8 @@ Two rules hold on the whole path:
    │     data/layout/numbering.yaml       āyah ends and numbers per rāwī (+ data/counts.yaml)
    │     data/layout/signs.json           ḥizb, sajdah, overline places per print
    │     data/layout/ruku_indopak13.json  rukūʿ mark set (same for every rāwī)
-   │   (data/layout/pause_indopak13.json, the second set of pause signs, is read by the reader itself: §6)
+   │   (data/layout/pause_indopak13.json, the second set of pause signs, and pause_darussalam16.json, the 16-line print's own,
+   │    are read by the reader itself: §6)
    │
    ├──► page.rs    build/page/madinah15/{rawi}_pNNN.json    page views, schema 5 (default readings)
    ├──► pack.rs    build/pack/madinah15/{rawi}/pAAA-BBB.json   page packs, 8 pages a bundle
@@ -132,7 +133,7 @@ sheets), `editor` (`tools/editor.py`, 8765).
 | `python3 -m render.numbering check` / `derive` | `build/numbering_check.md` (proves the data file; does not write it) | KFGQPC prints in `sources/kfgqpc/` |
 | `python3 -m render.marks build` / `check` | `data/layout/signs.json`, `build/signs_proof.json` | KFGQPC prints |
 | `python3 -m render.ruku check` | nothing: `data/layout/ruku_indopak13.json` is edited by hand | the spine only |
-| `python3 -m render.pause_signs check` | nothing: `data/layout/pause_indopak13.json` is edited by hand | the committed data only |
+| `python3 -m render.pause_signs check` | nothing: `data/layout/pause_indopak13.json` and `pause_darussalam16.json` are edited by hand | the committed data only |
 | `python3 -m render.ruku_marks report` | `build/ruku_draw/not_ayah_ends.md` | the data file |
 
 ## 3. The page view (schema 5)
@@ -188,7 +189,7 @@ form, §4).
 | | `farsh` | a farsh place of this rāwī where the reading is marked: some letter differs from Ḥafṣ's (`diff`), the word has no text or is `added`, or the rāwī has a khulf there (a `farsh:` choice). An entry of the books whose reading here is Ḥafṣ's text gets no flag |
 | | `diff` | on a `farsh` word: `[start, end)` code-point ranges of `text` that differ from `hafs`, compared letter by letter (`differing` in `engine/src/page.rs`; the whole word where fewer than half the letters match), less the letters a differing rule colours. Drawn in the farsh colour; a `farsh` word with no `diff` gets the dashed bar |
 | | `marks` | `[{rule, cp: [[start, end), …]}]`: code-point ranges into `text` coloured for rule `rule` |
-| | `bars` | ids of this word's rules that differ from Ḥafṣ but placed no letter: drawn as bars under the word. None for `tarqiq_ra` and `taghliz_lam` (`NO_BAR`: a sound alone, on thousands of Warsh's words; the word card lists them, and the reader's squares are placed by the madd data) |
+| | `bars` | ids of this word's rules that differ from Ḥafṣ but placed no letter: drawn as bars under the word. None for `tarqiq_ra` and `taghliz_lam` (`NO_BAR`: a sound alone, on thousands of Warsh's words; the word card lists them, and the reader's squares are placed by the madd data), nor for the rules the card alone says (`SAID_ONLY`: the ways of al-Sūsī's merged letter, and Abū Jaʿfar's ikhfāʾ before ghayn and khāʾ, `dabt`, idah 138) |
 | | `dot` | `[start, end)` ranges of the standalone tas-hīl dot letter (tatweel + U+06EC), drawn as the eased hamzah's diamond ([Three signs](#three-signs-for-one-dot)) |
 | `empty` | `slot`, `hafs` | a Ḥafṣ slot this rāwī does not read; draws nothing |
 | `hizb` | `slot`, `text` | the ḥizb sign U+06DE, its own run before spine word `slot`, where the rāwī's print has one |
@@ -216,8 +217,8 @@ count (Warsh's verse 1 of al-Baqarah ends after Ḥafṣ's 2:2: `{"n": 1, "slot"
 rāwī's verse takes the `n` of the next `ayah` item of the word's sūrah (`verseOf` in `web/src/layout.ts`).
 
 **Numbering.** Ḥafṣ and Shuʿbah use the Kūfī count, Warsh and Qālūn the Madanī akhīr, al-Bazzī and Qunbul the Makkī,
-al-Dūrī and al-Sūsī the Madanī awwal, each with the print's side at its khulf places (`numbering.yaml` `overrides`). The
-other twelve ruwāt keep the Kūfī numbering (no ruling yet). Line breaks never move: a count's extra or missing end adds
+al-Dūrī and al-Sūsī the Madanī awwal, each with the print's side at its khulf places (`numbering.yaml` `overrides`). Of the
+twelve without a print, Ibn ʿĀmir's two use the Dimashqī, Yaʿqūb's the Baṣrī, Abū Jaʿfar's the Madanī awwal, the other six the Kūfī. Line breaks never move: a count's extra or missing end adds
 or removes one run on the line, and justification absorbs it. The basmalah of al-Fātiḥah is verse 1 in the Kūfī and the
 Makkī only; for the other counts its words are drawn with no āyah end after them, the first end follows 1:2:4, and 1:7:4
 ends verse 6. No Kūfī āyah crosses a page (`python3 -m render.lines check`), but a verse of another count can: the page
@@ -337,7 +338,7 @@ label's derivations from the engine's stop forms), equal row for row (`the_rows_
 
 ### A choice over the whole muṣḥaf
 
-The site keeps one choice per rāwī for every page. A constraint binds only on pages where all its categories occur, so a
+The site keeps one choice per rāwī for every page. A row over a farsh word (Khallād's sakt with the ṣād of 1:6:2) is in no page's constraints, only in the catalogue's. A constraint binds only on pages where all its categories occur, so a
 choice could pass on one page and fail on the next. The catalogue therefore lists under `constraints.enforced[].binds`
 every distinct way each constraint binds on the built pages. `wholeChoice` (in `web/src/options.ts`; unset tied keys
 follow their parent) and `globalConflicts` check the choice against all of them at once. `web/test/global.test.ts`
@@ -418,10 +419,11 @@ Field tables: [data.md](data.md). All are keyed by spine word id and hold no tex
 | `indopak13.json`, `indopak16.json` | the rows of the 13-line and the 16-line print, in the same form; `basmalah` on a header that holds it | edited by hand; checked by `render.lines13 check`, `render.lines16 check` | the prints' page images ([data.md](data.md#layout)); the 16 lines began as QUL's layout |
 | `margin_indopak16.json` | the rows of the 16-line print with a tab in the margin, to hold the breaks to its rukūʿ | measured off its images | the same images |
 | `sajdahs.json`, `hizb_quarters.yaml` | the sajdahs each madhhab counts; the quarters of the ḥizb that begin with a sūrah | edited by hand | the pages they cite ([data.md](data.md#layout)) |
-| `numbering.yaml` | per rāwī: `count`, the KFGQPC `source` it was derived from, `overrides` at khulf places; the twelve without a print `count: kufi`, `ruling: none` | written by hand, proven by `render.numbering check` | KFGQPC's eight prints, `data/counts.yaml` |
+| `numbering.yaml` | per rāwī: `count`, the KFGQPC `source` it was derived from, `overrides` at khulf places; the twelve without a print have `pages` for it | written by hand, proven by `render.numbering check` | KFGQPC's eight prints, `data/counts.yaml` |
 | `signs.json` | per print: ḥizb, sajdah and overline places; per rāwī: which print (`own`) | `render.marks build` | KFGQPC's prints, aligned to the spine by consonantal skeleton |
 | `ruku_indopak13.json` | the rukūʿ ends: spine word, `in_surah`, `ayat`, `in_juz`, scan page and line; `known`, `corrections` | edited by hand; checked by `render.ruku check` | a 13-line Indo-Pak scan (`sources/indopak13/`, private, not in `tools/sources.tsv`) |
-| `pause_indopak13.json` | the Indo-Pak print's pause signs by name: `words`, `ends`, and `differs`, the 37 places where the scan and the text it was taken from have different ones | edited by hand; checked by `render.pause_signs check` | DigitalKhatt's `quran_text_indopak_15.ts`, held to the same scan |
+| `pause_indopak13.json` | the Indo-Pak print's pause signs by name: `words`, `ends`, and `differs`, the 37 places where the scan and the text it was taken from have different ones (the scan's followed; the text's at the 15 where the scan has none) | edited by hand; checked by `render.pause_signs check` | DigitalKhatt's `quran_text_indopak_15.ts`, held to the same scan |
+| `pause_darussalam16.json` | where Darussalam's 16-line print has another sign than the text: `words`, `ends`, `pages` | edited by hand; checked by `render.pause_signs check` | the print's page images, read by eye |
 
 DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are used on all 604 of the Madinah layout.
 
@@ -438,7 +440,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `numbering.py` | `count`, `ends`, `numbers` per rāwī; `check` / `derive` against KFGQPC |
 | `marks.py` | `signs(rawi)`, `source(rawi)` from `signs.json`; `build` and `check` |
 | `ruku.py` | checks `ruku_indopak13.json` |
-| `pause_signs.py` | checks `pause_indopak13.json` |
+| `pause_signs.py` | checks `pause_indopak13.json` and `pause_darussalam16.json` |
 | `breaks.py`, `lines13.py`, `lines16.py` | check the line breaks of `indopak13.json` and `indopak16.json`: what both share, then each print's own |
 | `ruku_marks.py` | `report`: the rukūʿ ends against each rāwī's āyah ends |
 | `shapes.py` | HarfBuzz's shapes of every text the views draw → `build/page/shapes.json`, the parity test's reference (`font_text`, `kashida_alif`, `hamzah_join`, `drawn`) |
@@ -473,7 +475,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `layout.ts` | view schema types; `layoutPage` → draw list (glyphs, decorations, word boxes, legend); `fitNatural`, `sliceGeometry`, `drawnItem`, `verseOf`, `hitTest`, headers, rukūʿ marks, and the placement of every sign ([How each sign is placed](#how-each-sign-is-placed)) |
 | `indopak.ts` | the IndoPak script: `respell` (a word's marks written the Indo-Pak way, each code point with those it stands for), `indopakView` (a page), `moved` (a rule's ranges in the respelt word) ([The IndoPak script](#the-indopak-script)) |
 | `sajdahs.ts` | whose count of the sajdahs is marked: `withSajdahs` (a page's own signs and lines taken out and the madhhab's put in), `wordWithSajdah` for one word |
-| `pausesigns.ts`, `pause_table.ts`, `pause_shapes.ts` | the Indo-Pak pause signs: `withPauseSigns` (a page's own signs taken out and the table's put in), `signsBefore`; the table, loaded only when chosen; the signs' outlines, written by `scripts/pause_shapes.ts` ([The Indo-Pak pause signs](#the-indo-pak-pause-signs)) |
+| `pausesigns.ts`, `pause_table.ts`, `pause_print16.ts`, `pause_shapes.ts` | the pause signs shown in place of the text's own (`signsShown`): `withPauseSigns` (a page's own signs taken out and the Indo-Pak table's put in), `signsBefore`, and `withPrintSigns`, `printBefore` for the 16-line print's; the two tables, each loaded only when its pages are shown; the Indo-Pak signs' outlines, written by `scripts/pause_shapes.ts` ([The Indo-Pak pause signs](#the-indo-pak-pause-signs)) |
 | `justify.ts` | port of DigitalKhatt's `just.service.ts` (MIT, be4e771) with marked DEVIATIONs; `fitMadina` (default), `fitDigitalKhatt`, `madinaGeometry`, `fitWidth` ([Justification](#justification)) |
 | `optical.ts` | `opticalOffsets`: each gap of a line a little wider or narrower by the white its two words' ink leaves; a line's offsets add up to nothing |
 | `setting.ts` | the page's setting: `pagePitch`, `readerGeometry`, `lineNeeds`, `lineShifts`, `layoutSpaced` (what the reader calls in place of `layoutPage`) |
@@ -498,7 +500,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `bookmarks.ts`, `sets.ts` | the bookmarks, and the saved sets of choices, as kept in `localStorage`: read back whatever is there, added to, taken from |
 | `search.ts` | the search of the text: `searchText` (written by `assets.mjs`), letters folded to their skeleton, whole words first, then words near them |
 | `hizb.ts` | the 240 quarters of the ḥizb and where each begins; `quarterOn` a page |
-| `stopmarks.ts` | `wordsToMark` (the words whose stop has a name or several ways) and `stopMarks`, the triangle under each, clear of other ink where there is room |
+| `stopmarks.ts` | `wordsToMark` (the words whose stop has a name or several ways, or gives an imālah the joined word has not: `imalaAtStop`) and `stopMarks`, the triangle under each, clear of other ink and never reading as the next line's |
 | `free.ts` | free text: its settings, its geometry, the printed pages' words broken into lines of the reader's own (`pageLines`), and the screens those fill (`screenFrom`, `screenBefore`) |
 | `scroller.ts` | continuous scrolling: which pages are made, where each stands, and what is being read; no DOM |
 | `share.ts` | an āyah as text with a link, and the form for a mistake; `useLinkSite` gives the apps the site's address |
@@ -546,7 +548,7 @@ every item on each push. Every check has a broken input it must catch.
 | `parity.test.ts` | harfbuzzjs against Python HarfBuzz's shapes of every view text, glyph for glyph; the font's sha256 |
 | `layout.test.ts` | layout invariants over every exported view (a differing rule is drawn, or lies under a later rule's colour: `undrawn` names them); the tas-hīl dot against the committed reference `dot_reference.json` |
 | `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another. The 13-line and the 16-line pages in both scripts: every page of Ḥafṣ and, of the other nineteen, each page in a fifth of them |
-| `pause_signs.test.ts` (+ `pause_checks.ts`) | the Indo-Pak pause signs: every page of Ḥafṣ and a fifth of the other nineteen's, on the 15 lines in the Madinah script and on the 13 and the 16 lines in the IndoPak one: the table's signs, each once and in its place, on no letter, the lines full; Ḥafṣ's words written with them as the Indo-Pak text writes them; the outlines against the font |
+| `pause_signs.test.ts` (+ `pause_checks.ts`) | the Indo-Pak pause signs: every page of Ḥafṣ and a fifth of the other nineteen's, on the 15 lines in the Madinah script and on the 13 and the 16 lines in the IndoPak one: the table's signs, each once and in its place, on no letter, the lines full; Ḥafṣ's words written with them as the Indo-Pak text writes them; the outlines against the font; the 16-line print's signs on its pages, at each place of their table and no other |
 | `justify.test.ts` | justification invariants on a fixed sample |
 | `setting.test.ts` | the pitch of real screens, word spaces even from line to line, and over every page view no line nearer to the next than `LINE_CLEAR` |
 | `pause_gap.test.ts`, `marks_layout.test.ts` | pause signs in the gap, clear of other ink; bars, labels and legend cells without overlap. On a sample of pages, not all |
@@ -645,6 +647,16 @@ The reader's second set (`Pause.set`; `INDOPAK_PAUSE`, `tailRoom`, `rowOver`), a
   either script (`pause_shapes.ts`, 9 kB, in place of a font of 2.6 MB). A column or a row is one glyph of our own
   (`pauseGroupGlyph`), so every measure of ink sees it whole.
 - **Check.** `pause_checks.ts`: no sign's box within 20 units of a letter's of its line.
+
+#### The 16-line print's pause signs
+
+On the 16-line pages the Madinah set is Darussalam's print's ([decisions.md](decisions.md), "The 16-line pages").
+`withPrintSigns` changes only the places of `pause_darussalam16.json`: a sign after a word is the app's own and stands as the
+text's do, also where the rāwī's count ends an āyah there; a mīm of `ends` stands over the circle as the Indo-Pak signs do, in the
+app's own glyph, or after the word where the count has no circle. The stops at the signs, the IndoPak spelling (`printBefore` for the
+word before the page) and the stop forms go by them. Not in free text, which is no print's page, nor with the IndoPak set, which
+stays the 13-line print's. The table is read when such a page is first shown with the Madinah set; without it the page has the
+text's signs, with one line. Test: `web/test/pause_signs.test.ts`.
 
 #### The sakt sīn
 
@@ -798,6 +810,10 @@ Nothing here decides a reading: the places are the view's own rules and the lett
   ink, as high as `clear` 40 units from all ink of its line lets it stand, or a little aside; no place at all is a
   warning of the draw list. The squares count as the line's ink, so `layoutSpaced` keeps the line below off them. The
   outlines are `SIGN_GLYPH`'s (`side` 150 units, the empty one's hole `sideHole` 86).
+- One empty square is no rule's: under the second lām of al-lāt (53:19:2) stopped on with a hāʾ, which al-Kisāʾī's two do
+  (wafi 180) and which is otherwise written as the divine Name but for the small alif. `lightLamAt` (`madd.ts`) reads it
+  off the drawn word, in either script, so it is drawn with or without the madd data; no setting turns the squares off.
+  The word card says it is a light lām (`web/test/light_lam.test.ts`).
 - `web/test/madd_collisions.test.ts` measures every page of Warsh and of Khallād, and every page once among the other nineteen
   ruwāt on the 15 lines and again on the 13 and on the 16 lines in the IndoPak script: no ṭūl sign, ordinary maddah, līn sign or square touches
   other ink, and each letter that should have a square has one. `node web/scripts/madd_collisions.ts --rawi all` does every page of all twenty.
@@ -822,6 +838,7 @@ the packs know of the script. What was decided is in [decisions.md](decisions.md
   view (the colours, the dots) into the new word.
 - **Signs the font lacks** (`StandIn`): imālah, tas-hīl, the small letters of a changed hamzah and the sign قلى. Each is shaped as a
   sign the font has, so the font places it, and drawn from the font's own letters; where it would meet another mark it moves clear.
+  So is the small sīn below a ṣād (Ḥafṣ, 52:37), of which the font has only the one above: that sīn, where a kasrah stands.
   The imālah's dot is shaped as a kasrah, which the font's stacking of a dagger alif on a shaddah does not reach across (تَزَكّٰٜى): the
   signs over such a letter are placed as without the dot (`STACK`). Where HarfBuzz sorts two marks of a letter it gives both one
   cluster, and the sign's glyph is given its own again (`MERGED`; the tas-hīl of أَرٰ۬يْتَ was drawn as a sukūn).
@@ -1007,9 +1024,10 @@ web font); the marks' colours on the page are `style.ts`'s.
     stays Madinah, with one line.
   - **Pause signs**: Madinah (the packs' own, the default) or IndoPak (`pausesigns.ts`), in place like the script. The table is a
     file of the build (122 kB), read only when chosen or saved as chosen, and kept by the service worker with the build's other files;
-    without it the signs stay the Madinah ones, with one line.
+    without it the signs stay the Madinah ones, with one line. On the 16-line pages the Madinah set is that print's
+    ([The 16-line print's pause signs](#the-16-line-prints-pause-signs)).
   - **Sajdahs** (`sajdahs.ts`): whose count of the sajdahs is marked, the same for all twenty ruwāt: as each muṣḥaf (the packs' own signs,
-    the default: 11 for Warsh and Qālūn, 15 for the others), Ḥanafī, Mālikī, Shāfiʿī or Ḥanbalī
+    the default: 13 for Warsh, 12 for Qālūn, 15 for the others), Ḥanafī, Mālikī, Shāfiʿī or Ḥanbalī
     ([decisions.md](decisions.md), "Whose sajdahs are marked"). In place, at once: the page's signs and lines are taken out and the count's put in
     (`withSajdahs`, before the pause signs and the script), on the page, in the card and in the screen reader's text. A place
     is not a difference of reading, so Compare and the highlight pass over it (`changedSlots`). Warsh's and Qālūn's prints draw no line
@@ -1025,8 +1043,17 @@ web font); the marks' colours on the page are `style.ts`'s.
     set shown.
   - The text is set to the layout's width (`textWidthOf`), the same in both scripts, on its own number of rows.
   - **Signs of the stop** (`stopMarks`, on by default): a small filled triangle under each word that has more than one way to
-    stop, or a form of its own there. A tap on such a word opens its card, and the Key lists the page's. The page does not
+    stop, a form of its own there, or an imālah or taqlīl read only there (al-Kisāʾī's hāʾ al-taʾnīth; an alif that comes back
+    at a stop, 20:4:6). The last is told by the page's own word and the stop's item: the stop's text has one imālah sign more.
+    A stop that only drops the last vowel or changes a madd's length has none; nor has any other change that only undoes the
+    joining to the next word (an idghām, a ṣilah, a hāʾ or a hamzah read otherwise in waṣl). A tap on such a word opens its card, and the Key lists the page's. The page does not
     wait for the stop data: the signs come when it is in, and without it there are none.
+    - **Where it stands:** under the word's end, below its ink and bars; along the word toward its start where something is in
+      the way. It never reads as the next line's: a sign placed so that ink of a later line (a waqf sign, a tall letter, a
+      header's frame, the sajdah's line), nearer to it sideways than it is wide, reaches as high as its lowest point (or within
+      the least white under it) is placed anew, as is one the first search left on ink, under its own word and clear of all
+      ink: with the full white, else the least, else at 85% or 70% of its size
+      (`STOP_MARK`; `web/test/stopmarks_line.test.ts`).
 - **The page size** (`fitPages`). First the page is fitted whole (Fit page: the largest size at which all fifteen lines
   fit the width and the height left; two pages in Compare on a wide screen share the width), then sized by the zoom: Fit
   page; Fit width (as wide as the reading area, at most 900 CSS px a page: a longer line is hard to follow); or a step
@@ -1272,7 +1299,7 @@ card is the same, a way chosen there makes it the reader's own stop, and Read on
 | Free text and scrolling | tried in a headless browser at phone and desktop sizes, and on one Android phone (Android 14, 2026-12-26) with touches sent through its devtools: the pinch both ways, a long scroll with no blank between pages, a screen on and back, the place kept over a reload, each printed layout scrolled; not by hand, nor on an iPhone. With the processor slowed four times, a printed page coming in while scrolling holds the page's own work up for 0.2 to 0.5 s (the scrolling itself goes on), and on a desktop scrolled at three screens a second the next page came up to 1 s late, the place blank until then; laying pages out on a worker would take that away |
 | Reader shell | swipes, taps and the sheets' keys were tried with synthetic events in a desktop browser and by hand on one Android phone, not with a screen reader. The bar on a 720-1000 px screen wraps to two rows; on a phone a long name in the rāwī button is cut with an ellipsis (its accessible name is whole). The āyah indexes ship in the app build but are not synced. Comparing on a phone, View is reached after Done |
 | Sūrah header | a drawn frame with the name, provisional design (waits on a review by eye) |
-| Twelve ruwāt without a KFGQPC print | Kūfī numbering and Ḥafṣ's ḥizb and sajdah places (`own: false`), no ruling yet |
+| Twelve ruwāt without a KFGQPC print | their city's numbering (`numbering.yaml`); Ḥafṣ's ḥizb and sajdah places (`own: false`) |
 | Line breaks | DigitalKhatt's lines on all 604 pages; they differ from KFGQPC's line data on some pages and are kept for now (decisions.md) |
 | Stops on a page | only a sūrah's last word is read at its stop (§3), so the pack's `waqf` key and stop rows exist only on those pages |
 | Justification | some lines are still narrowed; the font's shrink features do not run; the ṣilah small wāw sits close to the next word ([Justification](#justification)) |

@@ -13,7 +13,9 @@ import { need, REPO } from "../scripts/node.ts";
 import { PACK_HOW } from "./packs.ts";
 import { SectionsFailed } from "./sections.ts";
 
-export const OPT = join(REPO, "build/pack/options"), PACKS = join(REPO, "build/pack/madinah15");
+/** The build read: build/pack/, or PACK_DIR's (a scratch build of some ruwāt, as test/packs.ts). */
+const BUILT = process.env.PACK_DIR ?? join(REPO, "build/pack");
+export const OPT = join(BUILT, "options"), PACKS = join(BUILT, "madinah15");
 
 export const cat = (rawi: string): Catalogue => slimCatalogue(JSON.parse(readFileSync(join(OPT, `${rawi}.json`), "utf8")));
 const bundleFiles = (rawi: string): string[] => {
@@ -42,6 +44,18 @@ export const wujuhOf = (c: Catalogue, key: string): string[] => {
   const all = [...k.wujuh.map((w) => w.wajh)];
   for (const v of k.wujuh_vary ?? []) for (const w of v.wujuh) if (!all.includes(w)) all.push(w);
   return all;
+};
+
+/** The rows only the whole reading has, by the catalogue: those with a position on a farsh word, which no page binds
+ *  (engine/src/pack.rs `rows_of`), so no page refuses what they refuse. */
+export function wholeOnly(c: Catalogue): Set<string> {
+  const farsh = new Set(c.keys.filter((k) => k.kind === "farsh").map((k) => k.key));
+  return new Set((c.relations?.rows ?? []).filter((r) => r.over.some((p) => farsh.has(p.key))).map((r) => r.id));
+}
+/** Does the global check refuse the choice by a row a page can have? */
+export const refusedByPageRows = (c: Catalogue, choice: Choice): boolean => {
+  const only = wholeOnly(c);
+  return globalConflicts(c, choice).some((g) => !only.has(g.constraint.id));
 };
 
 /** The rāwī with enforced constraints, in name order. */
@@ -91,14 +105,14 @@ export interface GlobalContribution {
 }
 const none = (): GlobalContribution => ({ pairs: 0, refused: 0, unbound: 0, report: [], random: 0, randomRefused: 0 });
 
-/** global.test.ts's first loop on some of a rāwī's pairs: the global check refuses exactly when some built page
- *  refuses. Throws a `pairs:` failure on a disagreement. */
+/** global.test.ts's first loop on some of a rāwī's pairs: the global check, its rows that only the whole reading has
+ *  apart (`wholeOnly`), refuses exactly when some built page refuses. Throws a `pairs:` failure on a disagreement. */
 export function checkPairs(rawi: string, packs: Pack[], pairs: Record<string, string>[]): GlobalContribution {
   const out = none();
   const c = cat(rawi);
   try {
     for (const choice of pairs) {
-      const g = globalConflicts(c, choice).length > 0;
+      const g = refusedByPageRows(c, choice);
       const pages = refusedOn(packs, c, choice);
       out.pairs++;
       if (g) out.refused++;
@@ -117,7 +131,7 @@ export function checkRandom(rawi: string, packs: Pack[], choices: Record<string,
   const c = cat(rawi);
   try {
     for (const choice of choices) {
-      const g = globalConflicts(c, choice).length > 0;
+      const g = refusedByPageRows(c, choice);
       const pages = refusedOn(packs, c, choice);
       out.random++;
       if (g) out.randomRefused++;

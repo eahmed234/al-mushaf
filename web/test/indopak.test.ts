@@ -8,10 +8,10 @@ import { join } from "node:path";
 import { indopakView, moved, ownHamzah, respell, type Around } from "../src/indopak.ts";
 import { layoutPage, lineRuns, naturalWidth, verseOf, type Item, type PageView } from "../src/layout.ts";
 import { madinaGeometry, textWidthOf } from "../src/justify.ts";
-import { INDOPAK, MERGED, STACK } from "../src/shape.ts";
+import { INDOPAK, MERGED, Shaper, STACK } from "../src/shape.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { align, compare, hafsWords, linesOf, printWords } from "../scripts/indopak_text.ts";
-import { loadShaper, loadView, REPO } from "../scripts/node.ts";
+import { FONT_INDOPAK, loadShaper, loadView, REPO } from "../scripts/node.ts";
 import { noFailures, signsOver, total, usable } from "./corpus.ts";
 import { checkScript, meeting, piecesOf, scriptCtx, undrawn } from "./indopak_checks.ts";
 import { SectionsFailed } from "./sections.ts";
@@ -35,7 +35,7 @@ const OTHERWISE: Record<string, string> = {
   "the text joins the word to one it has a sign to stop on": "17:108:1 19:58:29 30:54:18 32:15:10 38:24:32 41:44:10 45:9:6 25:59:1",
   "the word as joined, where the text has a sign to stop or not to, or the other way": "16:121:2 6:46:16 25:58:13 45:9:5 84:15:1 28:35:11",
   "two words in the text": "15:7:1 27:20:4 36:22:1",
-  "Ḥafṣ has two readings, and the text the other": "30:54:5 30:54:10 30:54:17 88:22:3",
+  "Ḥafṣ has two readings, and the text the other": "30:54:5 30:54:10 30:54:17 52:37:7 88:22:3",
   "the text names the sakt with another sign, or not at all": "18:1:11 36:52:6 69:28:4 75:27:2 83:14:2",
   "a sign of the rāwī's that the text has none for (imālah, tas-hīl, ishmām)": "11:41:6 12:11:6 41:44:9",
   "the text has no small zero on an alif that is not read, as it has everywhere else": "2:237:18 27:92:2",
@@ -105,6 +105,24 @@ test("the script's checks see a letter changed, a sign of the engine's, signs th
     assert.equal(meeting(shaper, w), null, slot);
     assert.notEqual(meeting(shaper, w, ps.map((p) => (p.g < 0x10000 ? p : { ...p, x: l.x + mid(l.g)[0] - mid(p.g)[0], y: l.y + mid(l.g)[1] - mid(p.g)[1] }))), null, slot);
   }
+});
+
+/** What is wrong with how the small sīn below the ṣād of Ḥafṣ's 52:37:7 is drawn, or null: the font has no such sign. */
+function lowSin(s: Shaper): string | null {
+  const w = { t: "word", slot: "52:37:7", text: respell("ٱلۡمُصَۣيۡطِرُونَ").text } as Word, cps = Array.from(w.text!);
+  const ps = piecesOf(s, w), sin = ps.find((p) => cps[p.ch] === "\u06e3")!;
+  if (ps.some((p) => p.g === 0)) return "a missing glyph";
+  const ink = (p: typeof sin) => { const [a, b, c, d] = s.inkBounds(p.g); return [p.x + a, p.y + b, p.x + c, p.y + d]; };
+  const sad = ink(ps.find((p) => cps[p.ch] === "ص" && p.g !== sin.g)!), at = ink(sin);
+  if (at[3] > 40 || at[2] < sad[0] || at[0] > sad[2]) return `not below the ṣād: ${at.map(Math.round)} of ${sad.map(Math.round)}`;
+  return meeting(s, w, ps) ?? undrawn(s, w);
+}
+
+test("the small sīn below a ṣād, which the font lacks, is drawn under it from the font's sīn", async () => {
+  assert.equal(lowSin(shaper), null);
+  // broken input: the font's configuration without that sign
+  const { [0x06e3]: _, ...others } = INDOPAK.standIn!;
+  assert.equal(lowSin(await Shaper.load(readFileSync(FONT_INDOPAK), { ...INDOPAK, standIn: others })), "a missing glyph");
 });
 
 test("a dagger alif stands over the shaddah of a letter with the imālah's dot, as over that of one without it", () => {

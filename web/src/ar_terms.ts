@@ -52,6 +52,8 @@ export const TERMS: Readonly<Record<string, string>> = {
   "before a consonant": "قبل حرف متحرك",
   "before hamzat al-qaṭʿ, in waṣl": "قبل همزة القطع، في الوصل",
   "before wāw or yāʾ": "قبل الواو أو الياء",
+  "ikhfāʾ of nūn sākinah/tanwīn before ghayn and khāʾ": "إخفاء النون الساكنة والتنوين عند الغين والخاء",
+  "nūn sākinah or tanwīn before ghayn or khāʾ, read joined": "نون ساكنة أو تنوين قبل الغين أو الخاء، في الوصل",
   "both hamzahs maftūḥah": "الهمزتان مفتوحتان",
   "both hamzahs maksūrah, or both maḍmūmah": "الهمزتان مكسورتان أو مضمومتان",
   "darb 1: first maftūḥah, second maksūrah": "الضرب الأول: الأولى مفتوحة والثانية مكسورة",
@@ -165,6 +167,8 @@ export const TERMS: Readonly<Record<string, string>> = {
   "al-Madanī al-akhīr": "المدني الأخير",
   "al-Makkī": "المكي",
   "al-Kūfī": "الكوفي",
+  "al-Dimashqī": "الدمشقي",
+  "al-Baṣrī": "البصري",
 
   // --- the books, by their ids in a line of pages
   wafi: "الوافي",

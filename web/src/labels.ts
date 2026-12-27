@@ -17,7 +17,9 @@
  * A rule nothing labels (no key, or no label for its wajh) gets null: the page draws its bar or colour with no text.
  */
 import { publicLabel, type SlimCatalogue, type SlimKey } from "./publish.ts";
-import { isArabic, t, term } from "./i18n.ts";
+import { isArabic, said, t, term } from "./i18n.ts";
+import { placeOf } from "./options.ts";
+import { farshFeature, farshText } from "./pack.ts";
 
 export interface RuleLabel {
   bar: string;
@@ -32,6 +34,18 @@ export const FEATURE_LABELS: Readonly<Record<string, string>> = { ishmam: "ishm�
 const FEATURE_SAID: Readonly<Record<string, () => string>> = { ishmam: () => t("ishm훮m"), ikhtilas: () => t("ikhtil훮s"), imala: () => t("im훮lah"), taqlil: () => t("taql카l") };
 /** A feature's name in the interface's language; undefined for a name it has none of. */
 export const featureName = (f: string): string | undefined => (Object.hasOwn(FEATURE_SAID, f) ? FEATURE_SAID[f]() : undefined);
+
+/** A farsh wajh in a sentence: the word, and its feature's name where it has one (two wuj큰h of a word can differ by the
+ *  feature alone). `english`: for a report. */
+export function farshSaid(wajh: string, english = false): string {
+  const f = farshFeature(wajh);
+  const name = f === undefined ? undefined : english ? FEATURE_LABELS[f] : featureName(f);
+  return name ? `${farshText(wajh)} ${name}` : farshText(wajh);
+}
+
+/** A farsh key in a sentence, by its place: it has no label. */
+export const farshKeySaid = (k: Pick<SlimKey, "slot" | "verse">, english = false): string =>
+  (english ? `farsh ${placeOf(k)}` : t("farsh {0}", said(placeOf(k))));
 
 /** The names of `names` (the engine's FARSH_FEATURES) that FEATURE_LABELS does not label. */
 export const missingFeatureLabels = (names: readonly string[]) => names.filter((n) => !Object.hasOwn(FEATURE_LABELS, n));

@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { layoutPage, sliceGeometry, type PageView } from "../src/layout.ts";
-import { catalogueLabeller, missingFeatureLabels } from "../src/labels.ts";
+import { catalogueLabeller, farshKeySaid, farshSaid, missingFeatureLabels } from "../src/labels.ts";
+import { farshText } from "../src/pack.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, publishedCatalogue, publishedIndex, REPO } from "../scripts/node.ts";
@@ -65,4 +66,12 @@ test("every farsh feature of the engine's closed set has a label", () => {
   assert.deepEqual(missingFeatureLabels(names), []);
   // broken input: a feature name the engine adds and the web does not label is caught
   assert.deepEqual(missingFeatureLabels([...names, "imalah_sughra"]), ["imalah_sughra"]);
+});
+
+test("a farsh wajh and its key in a sentence: two wujūh of a word told apart by their feature, the key by its place", () => {
+  const [a, b] = ["x +ishmam@2", "x"];
+  assert.deepEqual([farshSaid(a), farshSaid(b)], ["x ishmām", "x"]);
+  assert.equal(farshText(a), farshText(b));   // (broken input: the word alone says the two the same)
+  assert.equal(farshKeySaid({ slot: "1:6:2", verse: 6 }), "farsh 1:6");
+  assert.equal(farshKeySaid({ slot: "2:220:3", verse: 219 }, true), "farsh 2:219 (Ḥafṣ 2:220)");
 });

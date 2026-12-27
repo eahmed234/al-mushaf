@@ -240,13 +240,23 @@ export function globalConflicts(cat: SlimCatalogue, choice: Choice): GlobalConfl
 }
 
 /**
- * The whole reading's choice (engine/src/validity.rs `whole`): `wholeChoice`, then every uṣūl key of the catalogue the
+ * The keys whose default a row of the whole reading can read or move: every uṣūl key, and a farsh word only where a row
+ * of the catalogue names it (Khallād's sakt and the ṣād of 1:6:2; data/relations/implications.yaml).
+ */
+export function judged(cat: SlimCatalogue): (k: SlimKey) => boolean {
+  const named = new Set((cat.relations?.rows ?? []).flatMap((r) => r.over.flatMap((p) => [p.key, ...(p.also ?? [])])));
+  return (k) => k.wujuh.length > 0 && (k.kind === "usul" || (k.kind === "farsh" && named.has(k.key)));
+}
+
+/**
+ * The whole reading's choice (engine/src/validity.rs `whole`): `wholeChoice`, then every `judged` key of the catalogue the
  * choice leaves unset at its first wajh (its default; the engine refuses a catalogue whose row names a key with
  * wujūh that differ by page).
  */
 export function readingChoice(cat: SlimCatalogue, choice: Choice): Record<string, string> {
   const out = wholeChoice(cat, choice);
-  for (const k of cat.keys) if (k.kind === "usul" && !Object.hasOwn(out, k.key) && k.wujuh.length) out[k.key] = k.wujuh[0].wajh;
+  const reads = judged(cat);
+  for (const k of cat.keys) if (reads(k) && !Object.hasOwn(out, k.key)) out[k.key] = k.wujuh[0].wajh;
   return out;
 }
 
