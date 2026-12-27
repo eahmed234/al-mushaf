@@ -255,6 +255,41 @@ class MaddKeySites(unittest.TestCase):
         with planted({"statements/ya_zaida.yaml": dropped}) as m:
             self.assertEqual(_keys("bazzi", "13:9:5", True, m)["madd_arid"], self.ARID)
 
+    def test_no_arid_where_the_waw_before_a_silent_alif_ends_the_word(self):
+        """The last letter read is the madd letter, the alif after it silent: the stop makes nothing sākin (wafi 79-80). A plural's
+        wāw, a verb's own, and the small alif of 2:275:3."""
+        for r in RUWAT:
+            for slot in ("2:14:5", "2:13:4", "18:110:14", "12:86:3", "2:275:3"):
+                self.assertNotIn("madd_arid", _keys(r, slot, True), (r, slot))
+        self.assertFalse(self.arid("qalun", "30:39:5"))     # (his farsh: the wāw sākin)
+
+    # a vowelled letter before a silent alif, a madd letter before it
+    SILENT = [("hafs", "11:68:7"), ("hafs", "25:38:2"), ("khallad", "33:66:11"), ("khallad", "33:10:16"), ("khallad", "76:15:8"),
+              ("hafs", "76:16:1")]
+
+    def lengths(self, rawi, slot, m=None):
+        w = (m or mushaf()).stop_ways(rawi, slot)
+        return w and [length for end, length in w.ways if end == "sukun"]
+
+    def test_a_vowelled_letter_before_a_silent_alif_keeps_the_three(self):
+        """The stop takes that letter's vowel, and the ways of the stop name the three lengths before it."""
+        for r, slot in self.SILENT:
+            self.assertEqual(self.lengths(r, slot), self.ARID, (r, slot))
+
+    def test_planted_the_letter_after_the_waw(self):
+        """The planted faults: Qālūn's 30:39:5 typed with a vowelled nūn for the silent alif has the three; Khallād's 33:66:11
+        typed without its last lām, a word that ends in the wāw and the silent alif, has none."""
+        def nun(t):
+            g = t["30:39:5"]["groups"][0]
+            g["text"] = g["text"][:-2] + "\u0646\u064e"
+
+        def waw(t):
+            g, = (g for g in t["33:66:11"]["groups"] if "khallad" in g["readers"])
+            g["text"] = g["text"].replace("\u0644\u064e\u0627", "\u0627")
+        with planted({"farsh_text/030.yaml": nun, "farsh_text/033.yaml": waw}) as m:
+            self.assertTrue(self.arid("qalun", "30:39:5", m=m))
+            self.assertIsNone(self.lengths("khallad", "33:66:11", m))
+
     def test_a_listed_place(self):
         """Warsh's listed līn is a key of its own with two values, by its row of the data (wafi 83)."""
         self.assertEqual(_keys("warsh", "7:20")["lin_hamz@7:20:10"], ["qasr", "tawassut"])

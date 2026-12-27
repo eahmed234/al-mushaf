@@ -28,14 +28,17 @@ fn first(w: &[Seg], key: Key, t: Tags) -> Vec<Site> {
 }
 
 /// At a stop: the madd letter before the last letter (the tag `arid`), whose ʿāriḍ is of a vowelled letter the stop makes
-/// sākin (wafi 79-80, idah 85). It gives nothing where:
+/// sākin (wafi 79-80, idah 85). The last letter is the last one read, a silent alif after it passed over. It gives nothing
+/// where:
 ///
 /// - the last letter is sākin in the reading itself, joined too: the madd is lāzim, the full length alone, joined and stopped
 ///   on (محياي with the sākin yāʾ: wafi 79, budur 113, ghayth-2 16; 39:56:4: idah 353; Abū Jaʿfar's 2:233:23, 2:282:112:
 ///   idah 215);
-/// - the last letter is itself a madd letter: a yāʾ zāʾidah kept at the stop (13:9:5 for Ibn Kathīr); dropped, it leaves the
-///   letter before it last;
+/// - the last letter is itself a madd letter: a yāʾ zāʾidah kept at the stop (13:9:5 for Ibn Kathīr; dropped, it leaves the
+///   letter before it last), a wāw or a small alif before a silent alif (2:14:5, 2:275:3);
 /// - none of the word's stops on the rasm leaves a madd letter before the letter stopped on.
+///
+/// A vowelled letter before a silent alif has its lengths in the ways of the stop (`ends.rs`; 11:68:7 for Ḥafṣ), not here.
 fn find_arid(ctx: &Ctx) -> Vec<Site> {
     let (w, forms) = (ctx.word(), &ctx.p.rasm);
     if !ctx.stop() || ends_still(w) || (!forms.is_empty() && !forms.iter().any(|f| f.arid(w))) {
@@ -44,9 +47,9 @@ fn find_arid(ctx: &Ctx) -> Vec<Site> {
     first(w, Key::MaddArid, tag::ARID)
 }
 
-/// The word's last letter is one a stop makes no sākin of: sākin of itself, or a madd letter.
+/// The word's last letter read is one a stop makes no sākin of: sākin of itself, or a madd letter.
 fn ends_still(w: &[Seg]) -> bool {
-    w.last().is_some_and(|s| sakin(s) || madd_letter(w, w.len() - 1))
+    last_sounding(w).is_some_and(|j| sakin(&w[j]) || madd_letter(w, j))
 }
 
 /// The līn letter before a hamzah in its word (the tag `lin`; wafi 82-83, idah 84).
