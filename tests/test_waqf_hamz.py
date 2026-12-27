@@ -81,7 +81,7 @@ class StopForms(unittest.TestCase):
         for slot, want in (
                 ("2:23:9", ["ibdal", "tahqiq"]),          # 1. فأتوا (wafi 123; muradi 155)
                 ("3:167:20", ["tashil", "tahqiq"]),       # 2. يومئذ (wafi 116, 122 n. 1; muradi 144-145)
-                ("9:37:2", ["idgham", "idgham_rawm", "idgham_ishmam", "naql", "naql_rawm", "naql_ishmam"]),   # 4. النسيء (wafi 115; budur 169, 2026-12-25)
+                ("9:37:2", ["idgham", "idgham_rawm", "idgham_ishmam", "naql", "naql_rawm", "naql_ishmam"]),   # 4. النسيء (idghām: wafi 115, budur 169; the naql: muradi 100, 2026-12-25)
                 ("17:60:10", ["ibdal", "idgham"]),        # 5. الرؤيا, the wāw merged into the yāʾ second (wafi 117)
                 ("19:74:9", ["ibdal", "idgham"])):        # 5. رئيا, two like letters merged (wafi 117; budur 201)
             self.assertEqual(forms(KHALAF, slot), want, slot)
@@ -127,6 +127,24 @@ class StopForms(unittest.TestCase):
             next(r for r in rows if r["id"] == "waqf_zaid_order")["values"].pop(KHALAF)
         with planted({"statements/fixed.yaml": order}) as m:   # the broken input: the order not Khalaf's own
             self.assertEqual(read(KHALAF, "3:50", m), "tashil")
+
+    def test_huzuwan_and_kufuwan(self):
+        """The naql (the qiyās) and the wāw (the rasm): Khallād the wāw first at the eleven places of huzuwan (2026-12-27; wafi 204-205;
+        budur 34 has the naql first; the Ḥamzah print, pp. 10, 300, parts the two ruwāt); Khalaf, and both at 112:4 (budur 349; the
+        print, p. 604), the naql first. The planted twin: without Khallād's statement he is as Khalaf."""
+        huzuwan = ("2:67:13", "2:231:25", "5:57:9", "5:58:6", "18:56:18", "18:106:9", "21:36:8", "25:41:6", "31:6:14", "45:9:7",
+                   "45:35:6")
+        naql, waw = ["naql", "ibdal_waw"], ["ibdal_waw", "naql"]
+        for slot in huzuwan:
+            self.assertEqual((forms(KHALAF, slot), forms(KHALLAD, slot)), (naql, waw), slot)
+            self.assertEqual(forms(KHALLAD, joined(slot)), waw, slot)
+        self.assertEqual((forms(KHALAF, "112:4:4"), forms(KHALLAD, "112:4:4")), (naql, naql))
+        self.assertEqual([mushaf().read(r, "18:106")[-1].waqf for r in HAMZAH], ["naql", "ibdal_waw"])   # with nothing chosen
+
+        def without(rows):
+            return [r for r in rows if not (r["rule"] == "waqf_madhhab_order" and r["kind"] == "listed")]
+        with planted({"statements/fixed.yaml": without}) as m:
+            self.assertEqual(forms(KHALLAD, "2:67:13", m), naql)
 
     def test_6_rasm_waw_stays(self):
         """5:18:5 and 40:47:6: the rasm wāw of a final hamzah after an alif is among the forms; not in a word with none."""
@@ -249,10 +267,11 @@ class Labels(unittest.TestCase):
     the merge after the ibdāl of a sākin hamzah into the same letter after it (wafi 117; budur 201, 327), and Hishām's stop on
     a hamzah before the alif of a fatḥ tanwīn."""
 
-    def test_the_waw_after_the_naql(self):
+    def test_the_waw_beside_the_naql(self):
+        """Both words have the two (which is first: test_huzuwan_and_kufuwan)."""
         for slot in WAW:
             for rawi in HAMZAH:
-                self.assertEqual(labels_or_form(rawi, slot), ["naql", "ibdal_waw"], (rawi, slot))
+                self.assertEqual(sorted(labels_or_form(rawi, slot)), ["ibdal_waw", "naql"], (rawi, slot))
 
     def test_the_merge_after_the_ibdal(self):
         """The contrast is a sākin hamzah before another letter (43:78:2)."""

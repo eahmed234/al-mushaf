@@ -257,7 +257,7 @@ rulings:
   places: ["25:43:1"]
   engine_checked:
   - "warsh 25:43:1 stopped on → اَرَٰ۬يۡتَ"
-  - "warsh 25:43:1 rule waqf stopped with farsh:25:43:1=أَرَٰٓيۡتَ → ya_tawassut"
+  - "warsh 25:43:1 stopped on with farsh:25:43:1=أَرَٰٓيۡتَ → اَرَٰ۬يۡتَ: the ban, not al-Dani's leave, is followed (budur 194, 227, 345)"
   - "warsh 5:116:7 offers hamzatayn_waqf stopped → tashil"
   - "warsh 21:62:2 offers hamzatayn_waqf stopped → tashil"
 - page: 85

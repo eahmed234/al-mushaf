@@ -439,6 +439,9 @@
     - 'wafi 268: بتشديد الذال'
 '7:58:10':
   hafs: يَخۡرُجُ
+  note: >-
+    Ibn Wardān's fatḥah first: idah 259 n. 4 calls it the better known way and the ḍammah one transmitter's, and his
+    print has it in the line, the ḍammah as his second (p. 158); budur 118 names the ḍammah first.
   groups:
   - text: يُخۡرِجُ
     readers: [ibn_wardan]
@@ -449,6 +452,7 @@
     readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
       khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     khulf: [ibn_wardan]
+    first: [ibn_wardan]
     base: true
     from:
     - 'idah 259: بفتح الياء وضم الراء'

@@ -118,6 +118,8 @@ pub struct Table {
     at: HashMap<Slot, Vec<usize>>,
     words: HashMap<String, Vec<usize>>,
     ends: Vec<(String, usize)>,
+    /// The farsh readings that are read joined alone, and whose.
+    joined_only: Vec<(String, Ruwat)>,
 }
 
 impl Table {
@@ -126,6 +128,19 @@ impl Table {
         struct File {
             write: IndexMap<String, Write>,
             rows: Vec<RowFile>,
+            #[serde(default)]
+            joined_only: Vec<JoinedOnly>,
+        }
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct JoinedOnly {
+            id: String,
+            #[serde(default, rename = "what")]
+            _what: String,
+            words: Vec<String>,
+            readers: String,
+            #[serde(rename = "cite")]
+            _cite: Vec<String>,
         }
         #[derive(Deserialize)]
         #[serde(deny_unknown_fields)]
@@ -177,7 +192,17 @@ impl Table {
             t.ends.extend(r.ends.iter().map(|x| (plain(x), i)));
             t.rows.push(Row { after_fath: r.after_fath, who });
         }
+        for r in f.joined_only {
+            let who = Ruwat::named(&r.readers).ok_or_else(|| format!("waqf_rasm.yaml: {}: {}", r.id, r.readers))?;
+            t.joined_only.extend(r.words.iter().map(|x| (plain(x), who)));
+        }
         Ok(t)
+    }
+
+    /// The rāwī does not stop with this reading of the word, which he has joined.
+    pub fn joined_only(&self, r: Rawi, text: &str) -> bool {
+        let t = plain(text);
+        self.joined_only.iter().any(|(x, who)| who.has(r) && *x == t)
     }
 
     /// The rāwī's stops at the slot, where he reads `text`: the first his default; none where he stops in the ordinary way.

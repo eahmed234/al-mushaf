@@ -578,14 +578,17 @@ rulings:
   - "warsh 81:4:3 → عُطِّلَتۡ [] (no record)"
 - page: 172
   n: 1
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 1 places"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   ruling: "Warsh: where an alif stands between the ṭāʾ or ṣād and the lām (afa-ṭāla, ṭāla, fa-ṭāla; fiṣālan, yuṣāliḥā) two wujūh, taghlīẓ and tarqīq; taghlīẓ is the majority's and preferred in al-Nashr."
   places: ["20:86:14", "21:44:6", "57:16:21", "2:233:36", "4:128:13"]
   engine_checked:
-  - "warsh 2:233:36 → فِصَالًا []; no taghliz_lam choice"
+  - "warsh 2:233:36 offers taghliz_lam → tarqiq | taghliz"
+  - "warsh 4:128:13 offers taghliz_lam → taghliz | tarqiq"
+  - "warsh 20:86:14 offers taghliz_lam → taghliz | tarqiq"
+  - "warsh 21:44:6 offers taghliz_lam → taghliz | tarqiq"
+  - "warsh 57:16:21 offers taghliz_lam → taghliz | tarqiq"
 - page: 172
   n: 2
   state: "differs"

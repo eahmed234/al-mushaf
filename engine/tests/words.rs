@@ -309,7 +309,7 @@ fn the_base_words_are_bare_and_tagged() {
         Tags(u128::MAX).without(tags).names().join(" "),
         "before_isqat eased_madd from_hamzah ibdal_kal idkhal imala:imala_listed:void imala_at_stop imala_listed isqat_madd kabir:a \
          kabir:i kabir:u merged naql_after naql_madd naql_vowel seat second_changed short silah waqf:all waqf:final waqf:none \
-         waqf_order:tahqiq_first waqf_order:takhfif_first ya_zaida_letter"
+         waqf_order:qiyas_first waqf_order:rasm_first waqf_order:tahqiq_first waqf_order:takhfif_first ya_zaida_letter"
     );
     assert!(M.e.variants.values().flatten().any(|v| v.word.iter().any(|s| s.has(tag::IDKHAL))));
 }

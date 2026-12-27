@@ -873,14 +873,6 @@
   rule: table:idgham_saghir
   kind: listed
   values:
-    ibn_dhakwan: [izhar, idgham]
-  cite: [wafi 132]
-  where:
-    place: ['22:36:16', '22:36:17']
-- id: '{key}@{place}'
-  rule: table:idgham_saghir
-  kind: listed
-  values:
     hisham: [izhar]
   cite: [wafi 133]
   where:

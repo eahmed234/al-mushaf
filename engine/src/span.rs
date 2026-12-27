@@ -141,7 +141,14 @@ impl Engine {
         }
         gs
     }
-    /// The same in the file's order.
+    /// Those of them he reads there: joined, all; stopped on, not one the books bar at a stop (`joined_only` of
+    /// `waqf_rasm.yaml`).
+    pub fn read_at(&self, r: Rawi, s: Slot, stopped: bool) -> Vec<&Group> {
+        let mut gs = self.groups(r, s);
+        gs.retain(|g| !(stopped && self.rasm.joined_only(r, &g.text)));
+        gs
+    }
+    /// The rāwī's written groups in the file's order.
     pub fn file_groups(&self, r: Rawi, s: Slot) -> impl Iterator<Item = &Group> {
         let all = self.d.farsh.get(&s).into_iter().flat_map(|f| &f.groups);
         all.filter(move |g| g.readers.contains(&r) && !g.text.is_empty())
@@ -210,7 +217,8 @@ impl Engine {
                 farsh.push(Farsh::Hafs);
                 continue;
             }
-            let gs = self.groups(who, *s);
+            // (a way chosen that he does not stop with: his first of the others)
+            let gs = self.read_at(who, *s, stop && i + 1 == slots.len());
             let chosen = if choice.is_empty() || i == slots.len() { None } else { choice.get(&format!("farsh:{s}")) };
             let k = chosen.and_then(|v| self.pick(r, *s, v)).filter(|g| gs.iter().any(|x| x.key() == g.key()));
             farsh.push(k.or(gs.first().copied()).map_or(Farsh::Unwritten, Farsh::Text));

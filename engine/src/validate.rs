@@ -496,7 +496,7 @@ fn rasm(w: &Words, root: &Path, table: &Value, tags: &Value) -> Res<Vec<String>>
             say(format!("{} is no wajh of waqf_rasm in labels.yaml", quoted(&label)));
         }
     }
-    // (a farsh word is named as it is read: Warsh's ibdāl of أرأيت)
+    // (a farsh word is named as it is read)
     let mut words: HashMap<String, IndexSet<String>> = HashMap::default();
     let farsh = w.farsh.as_ref().map_err(refused)?.iter().flat_map(|(s, ts)| ts.iter().map(move |t| (s, t)));
     for (s, t) in w.spine.iter().map(|x| (&x.slot, &x.text)).chain(farsh) {
@@ -544,6 +544,17 @@ fn rasm(w: &Words, root: &Path, table: &Value, tags: &Value) -> Res<Vec<String>>
                     say(format!("{x} at {s} is named already by {by}"));
                 }
             }
+        }
+    }
+    for r in table["joined_only"].as_array().into_iter().flatten() {
+        let mut say = |m: String| out.push(format!("waqf_rasm.yaml {}: {m}", show(&r["id"])));
+        unknown(r, &["id", "what", "words", "readers", "cite"]).for_each(|k| say(format!("unknown field {}", quote(k))));
+        let listed = texts(&r["words"]);
+        listed.iter().filter(|x| !words.contains_key(&plain(x))).for_each(|x| say(format!("no farsh text is {x}")));
+        let who = readers(r);
+        who.iter().filter(|x| !is_rawi(x)).for_each(|x| say(format!("unknown reader {}", quote(x))));
+        if listed.is_empty() || who.is_empty() || !some(&r["cite"]) {
+            say("no words, readers or cite".into());
         }
     }
     Ok(out)

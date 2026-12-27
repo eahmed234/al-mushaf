@@ -354,6 +354,8 @@ struct StopRead {
     default: usize,
     options: Options,
     by: Option<ByValue>,
+    /// See [`Stop::joined`].
+    joined: bool,
 }
 /// The word stopped on by each value of an option of [`DRAWN_AT_STOP`]: the value, its pages, and the words. The first is
 /// the default, whose words are the form's.
@@ -507,7 +509,8 @@ impl Reads {
         if by.is_some() && forms.len() > 1 {
             return Err(format!("{} {x}: an option drawn at the stop, and more than one stop form", r.name()));
         }
-        Ok(StopRead { first, forms, default: at, options: Options::of(&c, |_, _| false), by })
+        let joined = e.read_at(r, x, true).len() < e.read_at(r, x, false).len();
+        Ok(StopRead { first, forms, default: at, options: Options::of(&c, |_, _| false), by, joined })
     }
     /// The word by each value of its option that only a stop draws, if it has one.
     fn by_value(c: &Choices<'static>, x: Slot) -> Res<Option<ByValue>> {
@@ -708,6 +711,9 @@ pub struct Stop {
     pub starts: Vec<Form<Drawn<Delta>>>,
     /// The word by each value of its option that only a stop draws ([`DRAWN_AT_STOP`]).
     pub by: Option<By<Drawn<Delta>>>,
+    /// He has another reading of the word that is read joined only (`joined_only` of `waqf_rasm.yaml`): where the reader
+    /// chose it, the stop still has the word as the forms draw it, by the first.
+    pub joined: bool,
 }
 /// An option of the stop's word, and its values: each with its pages and the words it draws otherwise than the first,
 /// which the form draws.
@@ -948,6 +954,7 @@ impl Plan {
             again: if again.iter().any(|a| a.is_some()) { again } else { vec![] },
             starts: self.starts(page)?,
             by,
+            joined: self.stop.joined,
         })
     }
     /// The stop on the word before the page, by its default form, as far as the page has it.
@@ -970,6 +977,7 @@ impl Plan {
             again: vec![],
             starts: self.starts(page)?,
             by: None,
+            joined: false,
         })
     }
     /// The ways he starts on the word after the stop, where they have names, each with the words it draws otherwise
@@ -1160,6 +1168,8 @@ pub struct StopRow {
     pub starts: Vec<Form<Drawn<usize>>>,
     #[serde(rename = "o", default, skip_serializing_if = "Option::is_none")]
     pub by: Option<By<Drawn<usize>>>,
+    #[serde(rename = "j", default, skip_serializing_if = "std::ops::Not::not")]
+    pub joined: bool,
 }
 fn is_first(n: &usize) -> bool {
     *n == 0
@@ -1239,6 +1249,7 @@ impl Bundle {
                     again: s.again,
                     starts: s.starts.into_iter().map(|f| Form(f.0, f.1, number(f.2))).collect(),
                     by: s.by.map(|b| By(b.0, b.1.into_iter().map(|(v, p, d)| (v, p, number(d))).collect())),
+                    joined: s.joined,
                 }
             };
             let stops = p.stops.into_iter().map(|(x, s)| (x, row(s))).collect();
@@ -1300,6 +1311,7 @@ impl Bundle {
                 again: s.again.clone(),
                 starts: s.starts.iter().map(|f| Ok(Form(f.0.clone(), f.1.clone(), items(&f.2)?))).collect::<Res<_>>()?,
                 by: s.by.as_ref().map(by).transpose()?,
+                joined: s.joined,
             })
         };
         let stops = p.stops.iter().map(|(x, s)| Ok((*x, stop(s)?))).collect::<Res<_>>()?;

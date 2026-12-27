@@ -262,12 +262,13 @@ fn the_rows_of_a_page() {
     }
 }
 
-/// The rows of the whole reading: Warsh's over options, 17 of them the badal's with a rāʾ (dabba 257), one its with
+/// The rows of the whole reading: Warsh's over options, 17 of them the badal's with a rāʾ (dabba 257), one its with the
+/// lām of 2:233:36 (budur 50), one its with
 /// the stop on 26:61:2 (budur 232), whose key no page has; Khallād's over the farsh word 1:6:2 (dabba 162). The row on the stop form stays with its pages. An option they
 /// name has one list of values on every page, or there is no default to judge by.
 #[test]
 fn the_rows_of_the_whole_reading() {
-    for (r, n) in [("warsh", 35), ("hafs", 0), ("khallad", 1)] {
+    for (r, n) in [("warsh", 36), ("hafs", 0), ("khallad", 1)] {
         let c = cat_of(r, &of_rawi(r)).unwrap();
         assert_eq!((c.relations.scope, c.relations.rows.len()), ("reading", n), "{r}");
         let ra = |k: &str| k.starts_with("tarqiq_ra@");

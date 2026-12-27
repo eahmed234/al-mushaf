@@ -72,6 +72,23 @@
     khalaf_an_hamzah: [tahqiq_first]
     default: [takhfif_first]
   cite: [Hamzah print p. 615 (decisions.md 2026-12-16)]
+# Ḥamzah's stop on huzuwan and kufuwan: the naql is the qiyās, the wāw the rasm (wafi 204-205 names the wāw first, budur 34 and 349
+# the naql). Neither parts the two ruwāt; the print does, and at 112:4:4 gives both the naql first (p. 604)
+- id: waqf_madhhab_order
+  rule: waqf_madhhab_order
+  kind: fixed
+  where: {}
+  values:
+    default: [qiyas_first]
+  cite: [budur 34, budur 349]
+- id: '{key}@{place}'
+  rule: waqf_madhhab_order
+  kind: listed
+  where:
+    place: ['2:67:13', '2:231:25', '5:57:9', '5:58:6', '18:56:18', '18:106:9', '21:36:8', '25:41:6', '31:6:14', '45:9:7', '45:35:6']
+  values:
+    khallad: [rasm_first]
+  cite: [wafi 204-205, "Hamzah print pp. 10, 37, 117, 118, 300, 304, 325, 363, 411, 499, 502 (decisions.md 2026-12-27)"]
 - id: count
   rule: count
   kind: fixed

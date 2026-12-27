@@ -6,6 +6,7 @@ use mushaf_engine::rawi::Rawi;
 use mushaf_engine::rules::{Ctx, Passage, RULES, Rule, Site};
 use mushaf_engine::seg::{Tags, tag};
 use mushaf_engine::slot::Slot;
+use mushaf_engine::span::{Chosen, Ref};
 use mushaf_engine::vocab::{Key, Val};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -57,17 +58,38 @@ fn naqis_is_a_qafs_before_a_kaf() {
     assert!(act("لَبِثۡتَ").is_none());
 }
 
-/// Warsh's stop on the ibdāl of araʾayta, his second wajh in waṣl (wafi 85): with the tashīl it is the ordinary stop,
-/// and so is that of the word with no three sākins at its end.
+/// Warsh reads the ibdāl of araʾayta and afaraʾayta joined alone (budur 194, 227, 345): a passage that stops on the word is
+/// the same with it chosen as without, and offers him one way. Where no three sākins meet he has both at the stop too, and
+/// in a passage that goes on.
 #[test]
-fn warshs_stop_on_the_ibdal_of_araayta() {
-    let forms = |r, s, t| {
-        let fs = M.e.rasm.forms(&M.e.d, Rawi::parse(r).unwrap(), Slot::parse(s).unwrap(), t).unwrap();
-        fs.into_iter().map(|f| f.label).collect::<Vec<_>>()
+fn warsh_does_not_stop_with_the_ibdal_of_araayta() {
+    let r = Rawi::parse("warsh").unwrap();
+    // (whether the ibdāl is offered on the word, and whether the word it reads is another)
+    let read = |s: &str, stop: bool| {
+        let at = Ref::parse(s).unwrap();
+        let slot = Slot::parse(s).unwrap();
+        let key = format!("farsh:{s}");
+        let ways = M.e.groups(r, slot);
+        assert_eq!(ways.len(), 2, "{s}");
+        let ibdal = Chosen::from([(key.clone(), ways[1].key())]);
+        let none = Chosen::new();
+        let c = M.e.choices(r, at, Some(stop), &none, false).unwrap();
+        let word = |c: &Chosen| {
+            let x = M.e.choices(r, at, Some(stop), c, false).unwrap();
+            let w = x.read_any(c).unwrap().swap_remove(0);
+            (w.text, w.waqf, x.ways(&x.resolve(c, false).unwrap()).unwrap().map(|w| w.ways))
+        };
+        (c.list().contains_key(&key), word(&none) != word(&ibdal))
     };
-    assert_eq!(forms("warsh", "25:43:1", "أَرَٰٓيۡتَ"), ["ya_tawassut"]);
-    assert_eq!(forms("warsh", "26:205:1", "أَفَرَٰٓيۡتَ"), ["ya_tawassut"]);
-    for (r, s, t) in [("warsh", "25:43:1", "أَرَٰ۬يۡتَ"), ("warsh", "6:46:2", "أَرَٰٓيۡتُمۡ"), ("qalun", "25:43:1", "أَرَٰ۬يۡتَ")] {
-        assert!(forms(r, s, t).is_empty(), "{r} {s} {t}");
+    let barred = ["18:63:2", "19:77:1", "25:43:1", "26:205:1", "45:23:1", "53:33:1", "96:9:1", "96:11:1", "96:13:1", "107:1:1"];
+    for s in barred {
+        assert_eq!((read(s, true), read(s, false)), ((false, false), (true, true)), "{s}");
     }
+    // the plural's mīm, and the kāf: he stops with either
+    for s in ["6:46:2", "17:62:2"] {
+        assert_eq!((read(s, true), read(s, false)), ((true, true), (true, true)), "{s}");
+    }
+    // every such word is one of these
+    let all = M.e.reads[r.index()].iter().filter(|s| M.e.groups(r, **s).len() != M.e.read_at(r, **s, true).len());
+    assert_eq!(all.map(|s| s.to_string()).collect::<Vec<_>>(), barred);
 }

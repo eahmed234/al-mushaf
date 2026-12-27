@@ -527,7 +527,7 @@ rulings:
   ruling: "Ibn Dhakwan is reported with izhar and idgham in wajabat junubuha (al-Hajj); but the verifiers hold the idgham not sound from him: only izhar."
   places: ["22:36:16"]
   engine_checked:
-  - "ibn_dhakwan 22:36:16 → وَجَبَتۡ izhar by default; choice idgham_taa_jim_zay_sin@22:36:16: [izhar, idgham]; with idgham → وَجَبَت"
+  - "ibn_dhakwan 22:36:16 → وَجَبَتۡ izhar, no choice (idgham_taa_jim_zay_sin: [izhar])"
 - page: 132
   n: 6
   state: "not_testable"

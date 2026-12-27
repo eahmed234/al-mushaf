@@ -4,7 +4,7 @@
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::rules::waqf::{Combo, Derivation, Form, Hamzah, Length, Madhhab, Mode, Options, Position, Scope, Stop, Takhfif};
-use mushaf_engine::rules::waqf::{ZaidOrder, apply, clusters, label};
+use mushaf_engine::rules::waqf::{MadhhabOrder, ZaidOrder, apply, clusters, label};
 use mushaf_engine::seg::{Seg, Small, Tags, Vowel};
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::{Chosen, Ref};
@@ -40,7 +40,7 @@ fn stopped(r: &str, s: &str) -> Vec<Seg> {
 fn stop(r: &str) -> Stop<'static> {
     let first = |k| M.e.st.first(rawi(r), k).unwrap();
     let (scope, order) = (Scope::of(first(Key::WaqfHamz)).unwrap(), ZaidOrder::of(first(Key::WaqfZaidOrder)).unwrap());
-    Stop { table: &M.e.waqf, scope, prev: None, wasl_after: false, order }
+    Stop { table: &M.e.waqf, scope, prev: None, wasl_after: false, order, madhhabs: MadhhabOrder::QiyasFirst }
 }
 fn count(r: &str, s: &str, opts: Options) -> usize {
     stop(r).count(&stopped(r, s), opts).unwrap()
@@ -478,7 +478,7 @@ fn every_stop_form_keeps_the_rasm() {
                     (Scope::All, ZaidOrder::TakhfifFirst),
                     (Scope::All, ZaidOrder::TahqiqFirst),
                 ] {
-                    let st = Stop { table: &e.waqf, scope, prev: *prev, wasl_after: false, order };
+                    let st = Stop { table: &e.waqf, scope, prev: *prev, wasl_after: false, order, madhhabs: MadhhabOrder::QiyasFirst };
                     let tanwin = st.spots(w).unwrap().iter().any(|h| h.tanwin_fath);
                     for c in st.combos(w, Options::ALL).unwrap() {
                         if !keeps(w, &apply(w, &c), tanwin) {

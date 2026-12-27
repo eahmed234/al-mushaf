@@ -850,6 +850,11 @@ waqf_zaid_order:
   case: null
   listed: null
   values: [takhfif_first, tahqiq_first]
+waqf_madhhab_order:
+  table: null
+  case: null
+  listed: null
+  values: [qiyas_first, rasm_first]
 count: {table: null, case: null, listed: null, values: null}
 kabir_damm:
   table: kabir_ends

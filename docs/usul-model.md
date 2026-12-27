@@ -202,10 +202,14 @@ the passage (`Passage::rasm`), as it does the hāʾ al-taʾnīth. The rule `waqf
 chapter on stopping on the rasm (wafi 179-183, idah 145-158: hāʾ for an open tāʾ, hāʾ al-sakt, a stop on a part of the
 word) gives its forms in the same way, written from the word as read by `data/statements/waqf_rasm.yaml`; so do the stop
 on اللائي in three ways (wafi 342-343, idah 113), each naming its own length, so that the word then has neither a madd
-ʿāriḍ nor a `muttasil_tashil`, and Warsh's stop on the ibdāl of أرأيت (wafi 85). They are
+ʿāriḍ nor a `muttasil_tashil`. They are
 stop forms like the hamzah's: each has a label (`waqf_rasm` in `data/labels.yaml`), the reader chooses with the `waqf` key,
 and the packs' stop data carries them with no change of schema. A word that has both kinds is refused. The farsh places'
 come from the `stops` of the farsh files ([data.md](data.md#farsh_textsssyaml)).
+
+**A reading that is not stopped on** (`joined_only` of `waqf_rasm.yaml`): Warsh's ibdāl of أرأيت and أفرأيت is read joined alone, and
+a stop has the tas-hīl (budur 194, 227, 345; al-Dānī's leave, which wafi 85 reports, is not taken). At a stop on the word `Engine::read_at` leaves it out, so
+it is not offered; chosen for the passage, it is not refused, and the stop reads his first of the others.
 
 **The end of a stopped word** (`ends.rs`; wafi 79-83, 173-179; budur 15, 19, 24; idah 85, 145): sukūn, ishmām and rawm, and
 the length of the madd or līn letter before the last. It is no rule and no key: `Mushaf.stop_ways` reads it off a run whose
@@ -333,7 +337,9 @@ after an alif before the alif of a fatḥ tanwīn (دعاءً) is medial and lef
    included, and the hamzah of istifhām: 2026-12-26, wafi 123; budur 20) is ordered per rāwī by the statement `waqf_zaid_order` (`data/statements/fixed.yaml`, read by the rule
    `waqf_order` and passed on as the stop's `order`): taḥqīq first for Khalaf, takhfīf first for Khallād and Hishām, as the
    Ḥamzah print's key has it (p. 615; decisions.md 2026-12-16). يومئذ and hamzat al-waṣl keep the takhfīf first (the
-   print gives them one sign: pp. 4, 49, 72).
+   print gives them one sign: pp. 4, 49, 72). The qiyās's forms come before the rasm's, but where `waqf_madhhab_order` (the same
+   file; the rule `waqf_madhhab`, passed on as `madhhabs`) says `rasm_first`: Khallād at the eleven places of huzuwan, the wāw and then
+   the naql (wafi 204-205; budur 34 has the naql first; the Ḥamzah print divides the two ruwāt, pp. 10, 300), not at 112:4 (p. 604).
 2a. **Write** a stop form keeping the rasm (decisions.md, "Stop forms keep the rasm"): a hamzah changed into its own
    seat's letter is that letter; into another letter, the seat stays bare (a yāʾ seat dotless, ى) with the small
    letter over it (`on_seat` in `rules/waqf/derive.rs`: wāw U+08F3, yāʾ U+06E7, alif U+0670); with no seat, a small letter in its

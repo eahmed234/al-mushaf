@@ -533,6 +533,20 @@
   cite: [dabba 257]
   enforced: true
   status: candidate
+- id: warsh_fisalan_2_233_36
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'taghliz_lam@2:233:36'}
+  allowed:
+  - [qasr, tarqiq]
+  - [tawassut, tarqiq]
+  - [tul, tarqiq]
+  - [tawassut, taghliz]
+  - [tul, taghliz]
+  cite: [budur 50]
+  enforced: true
+  status: candidate
 - id: warsh_maliyah
   ruwat: [warsh]
   over:

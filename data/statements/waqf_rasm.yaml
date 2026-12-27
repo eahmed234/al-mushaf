@@ -7,7 +7,7 @@
 # group of ruwāt, his stops: `forms`, labels of `waqf_rasm` in labels.yaml, the first his default. A rāwī no row names at a
 # word stops in the ordinary way. `write` says how a form is written from the word as read: `cut`, letters dropped at its
 # end; `keep`, letters kept at its start; `add`, what is written after them; `madd`, the madd sign on the last letter kept (true: put there; false: taken off);
-# `lengths: false`, the form names its own length, so the stop has no madd ʿāriḍ.
+# `lengths: false`, the form names its own length, so the stop has no madd ʿāriḍ. `joined_only`: the readings a stop bars.
 
 write:
   ha: {cut: 1, add: هۡ}
@@ -27,7 +27,6 @@ write:
   tashil_rawm_qasr: {cut: 1, madd: false, add: ى۬, lengths: false}
   tashil_rawm_tawassut_kashida: {label: tashil_rawm_tawassut, cut: 1, madd: true, add: ـِ۬, lengths: false}
   tashil_rawm_qasr_kashida: {label: tashil_rawm_qasr, cut: 1, madd: false, add: ـِ۬, lengths: false}
-  ya_tawassut: {lengths: false}
   ibdal_alif: {cut: 1, add: ا, lengths: false}
 
 rows:
@@ -131,10 +130,13 @@ rows:
   place: ['6:39:9', '42:24:8']
   who:
   - {readers: abu_jafar, forms: [ibdal_alif], cite: [idah 103]}
+
+# a farsh reading of a rāwī's that is read joined alone: a stop on the word reads the first of his others, whatever is chosen
+joined_only:
 - id: araayta
   what: >-
-    Warsh's ibdāl of araʾayta (his second wajh in waṣl): allowed at a stop on this word alone, by al-Dānī, and then with
-    the tawassuṭ of the yāʾ
+    Warsh's ibdāl of araʾayta: at a stop three sākins would meet, so the tas-hīl alone (al-Dānī's leave,
+    reported at wafi 85, ghayth-2 20 and dabba 207-208, is not taken)
   words: [أَرَٰٓيۡتَ, أَفَرَٰٓيۡتَ]
-  who:
-  - {readers: warsh, forms: [ya_tawassut], cite: [wafi 85]}
+  readers: warsh
+  cite: [budur 194, budur 227, budur 345, wafi 85, ghayth-2 20, dabba 207]

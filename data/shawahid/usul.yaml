@@ -863,9 +863,7 @@ idgham_saghir_word:
 idgham_taa_jim_zay_sin:
   shatibiyyah:
   - {verses: [266, 267], readers: [nafi, ibn_kathir, abu_amr, asim, hamzah, kisai]}
-  - {verses: [266, 268], readers: [hisham]}
-  - {verses: [266, 268], readers: [ibn_dhakwan], but_words: ['22:36:16']}
-  - {verses: [269], readers: [ibn_dhakwan], words: ['22:36:16']}
+  - {verses: [266, 268], readers: [ibn_amir]}
   durrah:
   - {verses: [38], readers: [abu_jafar, yaqub]}
   silent: [khalaf_ashir]
@@ -1430,5 +1428,7 @@ rel:warsh_dhikran:
   none: "which way goes with which is the taḥrīr of the books (dabba 257), in neither poem"
 rel:khallad_sakt_al_sirat:
   none: "which way goes with which is the taḥrīr of the books (dabba 162), in neither poem"
+rel:warsh_fisalan:
+  none: "which way goes with which is the taḥrīr of the books (budur 50), in neither poem"
 rel:warsh_maliyah:
   none: "which way goes with which is the taḥrīr of the books (wafi 110, budur 327), in neither poem"

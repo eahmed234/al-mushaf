@@ -186,12 +186,26 @@ class Listed(unittest.TestCase):
 
     def test_khulf_at_a_place(self):
         self.assertEqual(cats("ibn_dhakwan", "67:5:1")["idgham_qad_dhal_zay"], ["idgham", "izhar"])   # wafi 131
-        self.assertEqual(cats("ibn_dhakwan", "22:36:16")["idgham_taa_jim_zay_sin"], ["izhar", "idgham"])  # wafi 132
         self.assertEqual(cats("khallad", "4:155:14")["idgham_hal_bal_za_zay_tah"], ["izhar", "idgham"])  # wafi 133-134
         self.assertEqual(cats("khalaf_an_hamzah", "4:155:14")["idgham_hal_bal_za_zay_tah"], ["izhar"])
         self.assertTrue(merged("ibn_dhakwan", "67:5:1"))
         self.assertFalse(merged("ibn_dhakwan", "67:5:1", choice={"idgham_qad_dhal_zay@67:5:1": "izhar"}))
         self.assertTrue(merged("khallad", "4:155:14", choice={"idgham_hal_bal_za_zay_tah@4:155:14": "idgham"}))
+
+    def test_wajabat_junubuha(self):
+        """22:36, Ibn Dhakwān: the iẓhār alone, the reported khulf not read (2026-12-27; wafi 132; budur 215; ghayth-1 192). The
+        planted twin: a statement with the idghām for the place offers it again."""
+        key = "idgham_taa_jim_zay_sin"
+
+        def offered(m) -> dict:
+            return {k: list(v) for k, v in m.choices("ibn_dhakwan", "22:36").items() if k.split("@")[0] == key}
+        self.assertEqual(cats("ibn_dhakwan", "22:36:16")[key], ["izhar"])
+        self.assertEqual(offered(m()), {key: ["izhar"]})
+        self.assertFalse(merged("ibn_dhakwan", "22:36:16"))
+        khulf = {"id": "{key}@{place}", "rule": "table:idgham_saghir", "kind": "listed", "cite": ["wafi 132"],
+                 "values": {"ibn_dhakwan": ["izhar", "idgham"]}, "where": {"place": ["22:36:16", "22:36:17"]}}
+        with planted({"statements/idgham_saghir.yaml": lambda rows: rows.append(khulf)}) as p:
+            self.assertEqual(offered(p), {f"{key}@22:36:16": ["izhar", "idgham"]})
 
 
 @sources

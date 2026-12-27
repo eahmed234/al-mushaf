@@ -592,5 +592,35 @@ class DuriArina(unittest.TestCase):
         self.assertEqual(faults(Mushaf(), "susi"), list(PLACES))   # al-Sūsī: sukūn (wafi 211)
 
 
+@needs.sources
+class Rulings20261227(unittest.TestCase):
+    def test_ibn_wardan_yakhruju_fathah_first(self):
+        """Ibn Wardān at 7:58: the fatḥah of the yāʾ first, the ḍammah after it (idah 259 n. 4; his print, p. 158; budur 118 has the
+        other order). The planted twin: without `first` the ḍammah is his default."""
+        def first(m) -> list:
+            keys = list(m.choices("ibn_wardan", "7:58")["farsh:7:58:10"])
+            self.assertEqual(len(keys), 2)
+            return [keys[0] == hafs("7:58:10"), next(w for w in m.read("ibn_wardan", "7:58") if w.slot == "7:58:10").text == keys[0]]
+        self.assertEqual(first(mushaf()), [True, True])
+
+        def without(t):
+            for g in t["7:58:10"]["groups"]:
+                g.pop("first", None)
+        with planted({"farsh_text/007.yaml": without}) as m:
+            self.assertEqual(first(m), [False, True])
+
+    def test_warsh_does_not_stop_with_the_ibdal_of_araayta(self):
+        """The planted twin of engine/tests/madd_letters.rs: without `joined_only` the ibdāl is offered at the stop and read there."""
+        slot, key = "25:43:1", "farsh:25:43:1"
+        ibdal = list(mushaf().choices("warsh", slot, False)[key])[1]
+
+        def at_stop(m) -> list:
+            texts = [m.read("warsh", slot, c, True)[0].text for c in ({}, {key: ibdal})]
+            return [key in m.choices("warsh", slot, True), texts[0] != texts[1]]
+        self.assertEqual(at_stop(mushaf()), [False, False])
+        with planted({"statements/waqf_rasm.yaml": lambda t: t.update(joined_only=[])}) as m:
+            self.assertEqual(at_stop(m), [True, True])
+
+
 if __name__ == "__main__":
     unittest.main()

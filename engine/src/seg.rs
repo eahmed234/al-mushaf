@@ -122,6 +122,7 @@ tags! {
     // the stop rules' own: which hamzahs of the word stopped on they change, and which form comes first
     WAQF_NONE = "waqf:none", WAQF_FINAL = "waqf:final", WAQF_ALL = "waqf:all",
     WAQF_TAKHFIF_FIRST = "waqf_order:takhfif_first", WAQF_TAHQIQ_FIRST = "waqf_order:tahqiq_first",
+    WAQF_QIYAS_FIRST = "waqf_order:qiyas_first", WAQF_RASM_FIRST = "waqf_order:rasm_first",
     // a place's only, never on a letter
     IMALA_LISTED = "imala_listed",
     IS_YA = "imala_stop:imala_ya", IS_YA_RA = "imala_stop:imala_ya_ra", IS_LISTED = "imala_stop:imala_listed_stop",

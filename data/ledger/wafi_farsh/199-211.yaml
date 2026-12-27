@@ -432,8 +432,10 @@ rulings:
     reading: "at a stop: naql of the hamzah's vowel to the zāy / fāʾ (huzā, kufā); in waṣl taḥqīq"
     khulf: true
   engine_checked:
-  - "khalaf_an_hamzah, khallad 2:67:13 stopped on → هُزَوْاۖ (naql) | هُزۡوَاۖ (ibdal_waw)"
-  - "khalaf_an_hamzah, khallad 18:106:9 stopped on → هُزَوْا (naql) | هُزۡوَا (ibdal_waw)"
+  - "khalaf_an_hamzah 2:67:13 stopped on → هُزَوْاۖ (naql) | هُزۡوَاۖ (ibdal_waw)"
+  - "khallad 2:67:13 stopped on → هُزۡوَاۖ (ibdal_waw) | هُزَوْاۖ (naql)"
+  - "khalaf_an_hamzah 18:106:9 stopped on → هُزَوْا (naql) | هُزۡوَا (ibdal_waw)"
+  - "khallad 18:106:9 stopped on → هُزۡوَا (ibdal_waw) | هُزَوْا (naql)"
   - "khalaf_an_hamzah, khallad 112:4:4 stopped on → كُفَوْا (naql) | كُفۡوَا (ibdal_waw)"
 - page: 205
   n: 1

@@ -485,8 +485,8 @@ class TheLinOfTheLazim(unittest.TestCase):
 @needs.sources
 class TheOtherSecondWays(unittest.TestCase):
     """77:20's qāf merged whole or with its istiʿlāʾ (wafi 61, budur 335); Warsh's 8:43 (wafi 148); the hāʾ of the pronoun
-    after Ḥamzah's ibdāl (wafi 118). Warsh's stop on the ibdāl of araʾayta (wafi 85), and the rules on words no āyah has:
-    engine/tests/madd_letters.rs."""
+    after Ḥamzah's ibdāl (wafi 118). That Warsh does not stop with the ibdāl of araʾayta (budur 194, 227, 345), and the rules on
+    words no āyah has: engine/tests/madd_letters.rs."""
 
     def test_nakhluqkum(self):
         key = "idgham_saghir_word@77:20:2"

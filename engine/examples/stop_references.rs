@@ -13,7 +13,7 @@
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::decode::decode;
 use mushaf_engine::rawi::Rawi;
-use mushaf_engine::rules::waqf::{Options, Scope, Stop, ZaidOrder, apply};
+use mushaf_engine::rules::waqf::{MadhhabOrder, Options, Scope, Stop, ZaidOrder, apply};
 use mushaf_engine::rules::{Passage, Reader, Site, Stratum, run_stratum};
 use mushaf_engine::seg::{Boundary, Seg, Tags, tag};
 use mushaf_engine::slot::Slot;
@@ -109,7 +109,7 @@ pub fn references(m: &Mushaf) -> [String; 3] {
         for scope in [Scope::Final, Scope::All] {
             for prev in &before {
                 for order in [ZaidOrder::TakhfifFirst, ZaidOrder::TahqiqFirst] {
-                    let stop = Stop { table: &m.e.waqf, scope, prev: *prev, wasl_after: false, order };
+                    let stop = Stop { table: &m.e.waqf, scope, prev: *prev, wasl_after: false, order, madhhabs: MadhhabOrder::QiyasFirst };
                     for c in stop.combos(&w, EVERY).unwrap_or_default() {
                         let f = write(&apply(&w, &c), &Boundary::default()).unwrap();
                         out.entry(f).or_insert_with_key(|f| added(t, f));

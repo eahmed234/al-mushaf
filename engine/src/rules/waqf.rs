@@ -6,9 +6,9 @@
 //!    qiyāsī, then all rasmī): [`Stop::combos`]. The mixed product (muradi 226) is an option.
 //! 4. Combinations whose letters, stop modes and lengths come out the same are one form (muradi 199): [`Stop::forms`].
 //!
-//! Which hamzahs a reader changes at a stop (medial and final, or final alone) is the statement `waqf_hamz`, and the order
-//! of the taḥqīq and the takhfīf after a zāʾid letter `waqf_zaid_order`: the first two rules leave them on the word's last
-//! letter as tags, and the third writes the form chosen. What the word before a stop is read with (sakt, naql) is not
+//! Which hamzahs a reader changes at a stop (medial and final, or final alone) is the statement `waqf_hamz`, the order of the
+//! taḥqīq and the takhfīf after a zāʾid letter `waqf_zaid_order`, and the order of the two madhhabs `waqf_madhhab_order`: the
+//! first three rules leave them on the word's last letter as tags, and the fourth writes the form chosen. What the word before a stop is read with (sakt, naql) is not
 //! bound here to the stop's form: that is a relation's (`data/relations`).
 use super::*;
 use crate::data::yaml;
@@ -38,6 +38,7 @@ pub use hamzah::{Before, Cluster, Hamzah, Position, clusters, initial_spot, madd
 pub static RULES: &[Rule] = &[
     Rule { name: "waqf_scope", stratum: Stratum::F, find: find_scope, act: act_scope },
     Rule { name: "waqf_order", stratum: Stratum::F, find: find_order, act: act_order },
+    Rule { name: "waqf_madhhab", stratum: Stratum::F, find: find_madhhab, act: act_madhhab },
     Rule { name: "waqf", stratum: Stratum::F, find: find_waqf, act: act_waqf },
 ];
 
@@ -168,6 +169,32 @@ impl ZaidOrder {
     }
 }
 
+/// The order of the two madhhabs' ways (`waqf_madhhab_order`): the qiyās's first, but at the words where a rāwī's own is the
+/// rasm's (Ḥamzah's huzuwan: wafi 204-205).
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum MadhhabOrder {
+    #[default]
+    QiyasFirst,
+    RasmFirst,
+}
+
+impl MadhhabOrder {
+    pub fn of(v: Val) -> Option<MadhhabOrder> {
+        Some(match v {
+            Val::QiyasFirst => MadhhabOrder::QiyasFirst,
+            Val::RasmFirst => MadhhabOrder::RasmFirst,
+            _ => return None,
+        })
+    }
+    fn tag(self) -> Tags {
+        [tag::WAQF_QIYAS_FIRST, tag::WAQF_RASM_FIRST][self as usize]
+    }
+    fn on(w: &[Seg]) -> MadhhabOrder {
+        let rasm = w.last().is_some_and(|x| x.has(tag::WAQF_RASM_FIRST));
+        if rasm { MadhhabOrder::RasmFirst } else { MadhhabOrder::QiyasFirst }
+    }
+}
+
 /// One derivation for each hamzah the stop changes, the first hamzah first; empty where it changes none.
 pub type Combo = Vec<(Hamzah, Derivation)>;
 
@@ -195,11 +222,12 @@ pub struct Stop<'a> {
     /// The word after opens with a hamzat al-waṣl.
     pub wasl_after: bool,
     pub order: ZaidOrder,
+    pub madhhabs: MadhhabOrder,
 }
 
 impl Stop<'_> {
-    /// The combinations of one derivation a hamzah: all qiyāsī, then all rasmī, one that is both madhhabs' in either; or
-    /// every combination, with `Options::mixed`. A word with no hamzah to change has the empty one.
+    /// The combinations of one derivation a hamzah: all qiyāsī, then all rasmī (or the rasmī first, by `madhhabs`), one that
+    /// is both madhhabs' in either; or every combination, with `Options::mixed`. A word with no hamzah to change has the empty one.
     pub fn combos(&self, w: &[Seg], opts: Options) -> Res<Vec<Combo>> {
         let hzs = self.spots(w)?;
         if hzs.is_empty() {
@@ -209,6 +237,13 @@ impl Stop<'_> {
         for hz in hzs {
             per.push(self.derive(w, &hz, opts)?.into_iter().map(|d| (hz, d)).collect::<Vec<_>>());
         }
+        let (first, second) = match self.madhhabs {
+            MadhhabOrder::QiyasFirst => (Madhhab::Qiyasi, Madhhab::Rasmi),
+            MadhhabOrder::RasmFirst => {
+                per.iter_mut().for_each(|ds| ds.sort_by_key(|(_, d)| d.madhhab != Madhhab::Rasmi));
+                (Madhhab::Rasmi, Madhhab::Qiyasi)
+            }
+        };
         // the first hamzah moved by naql, the second, made medial by it, is not read with taḥqīq (budur 41, 61, 282)
         let kept = |c: &Combo| {
             let naql = c.first().is_some_and(|(_, d)| d.initial && d.takhfif == Takhfif::Naql);
@@ -219,8 +254,8 @@ impl Stop<'_> {
         let out = if opts.mixed {
             product(&per, |_| true).into_iter().filter(kept).collect()
         } else {
-            let mut out = product(&per, |d| d.madhhab != Madhhab::Rasmi);
-            out.extend(product(&per, |d| d.madhhab != Madhhab::Qiyasi).into_iter().filter(|c| !both(c)));
+            let mut out = product(&per, |d| d.madhhab != second);
+            out.extend(product(&per, |d| d.madhhab != first).into_iter().filter(|c| !both(c)));
             out.retain(kept);
             out
         };
@@ -375,6 +410,10 @@ fn find_order(ctx: &Ctx) -> Vec<Site> {
     find_scope(ctx).into_iter().map(|s| Site::new(Key::WaqfZaidOrder, s.seg)).collect()
 }
 
+fn find_madhhab(ctx: &Ctx) -> Vec<Site> {
+    find_scope(ctx).into_iter().map(|s| Site::new(Key::WaqfMadhhabOrder, s.seg)).collect()
+}
+
 fn tag_last(ctx: &mut Ctx, t: Tags) -> Option<Touched> {
     ctx.word_mut().last_mut()?.tags |= t;
     Some(vec![])
@@ -388,14 +427,25 @@ fn act_order(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
     tag_last(ctx, ZaidOrder::of(v)?.tag())
 }
 
+fn act_madhhab(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
+    tag_last(ctx, MadhhabOrder::of(v)?.tag())
+}
+
 fn prev<'a>(ctx: &'a Ctx) -> Option<&'a [Seg]> {
     ctx.prv().map(|w| w.as_slice())
 }
 
-/// The stop as the first two rules left it on the word.
+/// The stop as the first three rules left it on the word.
 fn stop<'a>(ctx: &'a Ctx) -> Stop<'a> {
     let w = ctx.word();
-    Stop { table: &ctx.e.waqf, scope: Scope::on(w), prev: prev(ctx), wasl_after: ctx.nxt().is_some_and(|n| n.wasl), order: ZaidOrder::on(w) }
+    Stop {
+        table: &ctx.e.waqf,
+        scope: Scope::on(w),
+        prev: prev(ctx),
+        wasl_after: ctx.nxt().is_some_and(|n| n.wasl),
+        order: ZaidOrder::on(w),
+        madhhabs: MadhhabOrder::on(w),
+    }
 }
 
 /// The word stopped on, where the stop changes a hamzah of it. Not a word with stops of its own on the rasm: `rasm` has
@@ -411,7 +461,7 @@ fn find_waqf(ctx: &Ctx) -> Vec<Site> {
 fn act_waqf(ctx: &mut Ctx, _: Site, _: Val) -> Option<Touched> {
     let form = if ctx.p.stops.contains(&ctx.i) { ctx.p.form.as_str() } else { "" };
     let mut new = stop(ctx).write(ctx.word(), form)?;
-    let set = Scope::on(ctx.word()).tag() | ZaidOrder::on(ctx.word()).tag();
+    let set = Scope::on(ctx.word()).tag() | ZaidOrder::on(ctx.word()).tag() | MadhhabOrder::on(ctx.word()).tag();
     if let (Some(x), Some(old)) = (new.last_mut(), ctx.word().last()) {
         x.tags |= Tags(old.tags.0 & set.0);
     }

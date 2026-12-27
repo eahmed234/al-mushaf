@@ -792,9 +792,6 @@ waqf_rasm:
   - id: tashil_rawm_qasr
     ar: تسهيل بالروم مع القصر (اللائي)
     en: tashīl with rawm and qaṣr (اللائي)
-  - id: ya_tawassut
-    ar: الإبدال مع توسط الياء (أرأيت)
-    en: the ibdāl, with tawassuṭ of the yāʾ (أرأيت)
   - id: ibdal_alif
     ar: إبدال الهمزة ألفا (يشإ)
     en: the hamzah turned into an alif (يشإ)

@@ -335,6 +335,27 @@ fn the_word_by_each_madhhab() {
     assert_eq!(unlabelled(&b, &LABELS), BTreeSet::from([format!("{key} imala")]));
 }
 
+/// Warsh's araʾayta, whose ibdāl is read joined only (budur 194, 227, 345): the row says so, and the page's own item, the
+/// stop's, is the tas-hīl. Of 107:1:1, and of no other word of its page; nor of hāʾantum (3:66:1), both of whose readings a stop has.
+#[test]
+fn a_reading_that_is_read_joined_only() {
+    let (got, v) = (stops("warsh", 602), view("warsh", 602));
+    let said: Vec<Slot> = got.stops.iter().filter(|s| s.1.joined).map(|s| *s.0).collect();
+    let x = slot("107:1:1");
+    assert_eq!(said, [x]);
+    let second = X.m.e.groups(rawi("warsh"), x)[1].key();
+    let read = |c: &Chosen| X.m.read(rawi("warsh"), Ref::words(x, x), Some(true), c, false).unwrap()[0].text.clone();
+    assert_eq!(drawn(&v, &got.stops[&x], 0, x).text, read(&Chosen::new()));
+    let barred = X.m.e.choices(rawi("warsh"), Ref::words(x, x), Some(true), &Chosen::new(), false).unwrap().list();
+    assert!(!barred.contains_key(&format!("farsh:{x}")), "{second} is offered at the stop");
+    let b = bundle("warsh", 602, &got);
+    assert_eq!(b.page(602).unwrap().unwrap(), got);
+    assert_eq!(b.json().unwrap().matches("\"j\":true").count(), 1);
+    let other = slot("3:66:1");
+    let page = (55..62).find(|p| view("warsh", *p).words().any(|w| w.slot == other)).unwrap();
+    assert!(X.m.e.groups(rawi("warsh"), other).len() > 1 && !stops("warsh", page).stops[&other].joined);
+}
+
 /// 30:30:5, where the sākin between is a letter of istiʿlāʾ (wafi 159; budur 248): a khulf of its own, under its place.
 #[test]
 fn the_place_with_a_khulf_of_its_own() {

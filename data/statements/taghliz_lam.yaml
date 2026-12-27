@@ -54,7 +54,17 @@
     warsh: [taghliz, tarqiq]
   cite: [wafi 172]
   where:
-    place: ['2:233:36', '4:128:13', '20:86:14', '21:44:6', '57:16:21']
+    place: ['4:128:13', '20:86:14', '21:44:6', '57:16:21']
+# the same with a badal in its āyah: the tarqīq first, for the badal's first is the qaṣr, and budur 50 bars the taghlīẓ with
+# it (data/relations binds the two)
+- id: '{key}@{place}'
+  rule: table:taghliz_lam
+  kind: listed
+  values:
+    warsh: [tarqiq, taghliz]
+  cite: [wafi 172, budur 50]
+  where:
+    place: ['2:233:36']
 # the last lām of the word, stopped on: the nine words the page names (and ṭāla, of the places above)
 - id: '{key}@{place}'
   rule: table:taghliz_lam

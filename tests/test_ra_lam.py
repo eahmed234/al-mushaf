@@ -166,8 +166,35 @@ class Lam(unittest.TestCase):
             self.assertNotIn("taghliz_lam", records("warsh", s, stop=False), s)
 
     def test_an_alif_between(self):
-        for s in ("2:233:36", "4:128:13", "20:86:14", "21:44:6", "57:16:21"):
+        """wafi 172: both, the taghlīẓ first; at 2:233 the tarqīq first (the next test)."""
+        for s in ("4:128:13", "20:86:14", "21:44:6", "57:16:21"):
             self.assertEqual(records("warsh", s)["taghliz_lam"], (TG, [TG, TQ]), s)
+        self.assertEqual(records("warsh", "2:233:36")["taghliz_lam"], (TQ, [TQ, TG]))
+
+    def test_2_233_and_its_badal(self):
+        """budur 50: five of the six, the taghlīẓ barred with the badal's qaṣr, so that the qaṣr of the default has the tarqīq
+        (2026-12-27). The planted twins: without the row nothing is refused; with the taghlīẓ first the āyah's own default is."""
+        key = "taghliz_lam@2:233:36"
+
+        def refused(m) -> set:
+            return {(b, v) for b in BADAL for v in (TG, TQ) if m.ask("refused_by", rawi="warsh", choice={"badal": b, key: v})}
+
+        def fails(m, choice) -> bool:
+            try:
+                m.read("warsh", "2:233", choice)
+            except ValueError:
+                return True
+            return False
+        self.assertEqual(refused(mushaf()), {("qasr", TG)})
+        got = [fails(mushaf(), c) for c in ({}, {key: TG}, {"badal": "tawassut", key: TG}, {"badal": "tul", key: TG}, {"badal": "tul"})]
+        self.assertEqual(got, [False, True, False, False, False])
+        with planted({"relations/implications.yaml": lambda rows: [r for r in rows if r["id"] != "warsh_fisalan_2_233_36"]}) as m:
+            self.assertEqual(refused(m), set())
+
+        def first(rows):
+            next(r for r in rows if r["where"].get("place") == ["2:233:36"])["values"]["warsh"].reverse()
+        with planted({"statements/taghliz_lam.yaml": first}) as m:
+            self.assertTrue(fails(m, {}))
 
     def test_the_last_lam_at_a_stop(self):
         """wafi 172: two wujūh at the stop alone."""

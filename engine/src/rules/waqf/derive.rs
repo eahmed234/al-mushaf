@@ -636,8 +636,8 @@ impl<'a> At<'a> {
             }
         }
         if wy && madd_before(self.cls, self.k) && t.madd_zaid(self.cls)? {
-            // after a zāʾid wāw or yāʾ the idghām first, then the naql (wafi 115; budur 101, 105, 145 have the idghām alone;
-            // muradi 100 the naql weak)
+            // after a zāʾid wāw or yāʾ the idghām first, then the naql (wafi 115, 125 and budur 101, 105, 145 have the idghām
+            // alone; muradi 100 reports the naql and calls it weak)
             out.sort_by_key(|d| d.takhfif != Idgham);
         }
         if let Some(seat) = self.wy_seat().filter(|_| !self.is_final) {

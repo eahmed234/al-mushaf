@@ -434,6 +434,7 @@ impl<'e> Choices<'e> {
             prev: k.checked_sub(1).map(|j| ran.p.words[j].as_slice()),
             wasl_after: ran.p.words.get(k + 1).and_then(|w| w.first()).is_some_and(|n| n.wasl),
             order: waqf::ZaidOrder::of(first(Key::WaqfZaidOrder)?).unwrap_or_default(),
+            madhhabs: waqf::MadhhabOrder::of(first(Key::WaqfMadhhabOrder)?).unwrap_or_default(),
         };
         Ok(Some((k, stop)))
     }
@@ -598,8 +599,9 @@ impl<'e> Choices<'e> {
                 out.insert(k.to_string(), w.iter().cloned().collect());
             }
         }
-        for s in self.span.slots() {
-            let gs = self.e.groups(self.rawi, *s);
+        let slots = self.span.slots();
+        for (i, s) in slots.iter().enumerate() {
+            let gs = self.e.read_at(self.rawi, *s, self.span.stop && i + 1 == slots.len());
             if gs.len() > 1 {
                 out.insert(format!("farsh:{s}"), gs.iter().map(|g| (g.key(), g.from.clone().unwrap_or_default())).collect());
             }

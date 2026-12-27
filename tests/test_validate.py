@@ -218,6 +218,9 @@ class Rasm(unittest.TestCase):
             "no word of the spine is": lambda t: row(t, "ma_istifham")["words"].append("لِمِ"),
             "no word of the spine ends": lambda t: row(t, "hunna")["ends"].append("هِنِّ"),
             "unknown field": lambda t: row(t, "mal").update(plase=[]),
+            "no farsh text is": lambda t: t["joined_only"][0]["words"].append("لِمِ"),
+            "no words, readers or cite": lambda t: t["joined_only"][0].update(cite=[]),
+            "unknown reader 'nobody'": lambda t: t["joined_only"][0].update(readers="nobody"),
         }
         for says, break_ in faults.items():
             t = self.table()
