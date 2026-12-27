@@ -17,16 +17,16 @@
 //!
 //! The forms are read with every option at its default. A client whose choice gives another value to an option a stop
 //! lists does not draw the stop: it says so.
+use crate::canonical;
 use crate::choices::{Choices, Resolved};
 use crate::data::Res;
 use crate::decode::decode;
-use crate::difflib::{self, Tag};
+use crate::diff::{self, Tag};
 use crate::ends;
 use crate::engine::Engine;
 use crate::labels::{self, Label, Labels, WAQF, waqf_pages};
 use crate::pack::{self, At, packed};
 use crate::page::{Item, Mark, Note, Own, Pause, Range, Read, Render, Str, View, WordItem};
-use crate::pyjson::{self, COMPACT};
 use crate::rawi::Rawi;
 use crate::records::{FARSH_FEATURE, Word};
 use crate::seg::{Seg, Silent, Vowel};
@@ -128,7 +128,7 @@ fn changed_hamzahs(before: &[Seg], after: &[Seg]) -> HashSet<usize> {
     let letter = |g: &Seg| if g.hamzah.is_some() { None } else { Some((g.rasm, g.small, g.tatweel)) };
     let of = |w: &[Seg]| w.iter().map(letter).collect::<Vec<_>>();
     let mut out: HashSet<usize> = (0..before.len()).filter(|j| before[*j].hamzah.is_some()).collect();
-    for o in difflib::opcodes(&of(before), &of(after)).iter().filter(|o| o.tag == Tag::Equal) {
+    for o in diff::opcodes(&of(before), &of(after)).iter().filter(|o| o.tag == Tag::Equal) {
         out.retain(|j| !(o.a1..o.a2).contains(j) || after[o.b1 + j - o.a1].tashil);
     }
     out
@@ -772,7 +772,7 @@ pub fn base_hash(v: &View<At>) -> Res<String> {
 }
 /// The same of a view as a file has it.
 pub fn view_hash(v: &serde_json::Value) -> Res<String> {
-    let json = pyjson::canonical(v).map_err(|e| e.to_string())?;
+    let json = canonical::json(v)?;
     Ok(Sha256::digest(json.as_bytes())[..8].iter().map(|b| format!("{b:02x}")).collect())
 }
 
@@ -1310,7 +1310,7 @@ impl Bundle {
 
     /// The text of its file.
     pub fn json(&self) -> Res<String> {
-        Ok(pyjson::dumps(self, COMPACT).map_err(|e| e.to_string())? + "\n")
+        Ok(serde_json::to_string(self).map_err(|e| e.to_string())? + "\n")
     }
 }
 
@@ -1362,7 +1362,7 @@ mod tests {
         let item = WordItem { sajdah: Some(0), ..word(X, "ت", vec![]) };
         let d = Delta::of(&base, &item);
         assert_eq!(d.on(&base), item);
-        let json = pyjson::dumps(&d, COMPACT).unwrap();
+        let json = serde_json::to_string(&d).unwrap();
         assert_eq!(json, r#"{"text":"ت","sajdah":0,"bars":null,"farsh":null,"rules":null}"#);
         assert_eq!(serde_json::from_str::<Delta>(&json).unwrap(), d);
         assert_eq!(Delta::of(&base, &base), Delta::default());

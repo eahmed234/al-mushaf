@@ -13,7 +13,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,525 hold, 189 differ with a reason, 7 not built, 599 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,810 of 619,400 agree, the 590 others explained (`data/kfgqpc_explained.yaml`), none open; six against v3.0, Qunbul and al-Dūrī, which have none, against the 2021-22 texts | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 162; Python 1,348 in 59 modules, 3 of them expected failures; web 639; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 168; Python 1,348 in 59 modules, 3 of them expected failures; web 639; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -65,9 +65,7 @@ What the pages settled is in decisions.md. These are the maintainer's; each with
    gold sūrah header and the darker mark colours of 2026-12-23; a sūrah's last word
    read on into the next is read unjoined (20:135:11, 47:38:29); in the IndoPak script the small mīm of iqlāb stands left of the nūn at a
    line's end, where the print has it over the nūn (2:64:3, page 10 of the 16 lines).
-2. **Code that copies Python's output** (`engine/src/pyrandom.rs`, `pyjson.rs`, `difflib.rs`, `engine/tests/pycompat.rs`; 819 lines): made to
-   match the engine before this one. Take out what nothing else needs, and retake the record once no reading is shown to move?
-3. **Four places where a page refuses what is offered** (put to the maintainer 2026-12-27, left for later; nothing changed). Second ways: (a) Ibn
+2. **Four places where a page refuses what is offered** (put to the maintainer 2026-12-27, left for later; nothing changed). Second ways: (a) Ibn
    Dhakwān's idghām at 22:36:16: iẓhār alone in wafi 132, budur 215, ghayth-1 192, ghayth-2 28, dabba 232, and his print has no second way (p. 336).
    (b) Warsh's stop with ibdāl on أرأيت: tas-hīl alone at a stop in budur 194, 227, 345, ghayth-2 20, dabba 207; wafi 85 reports that bar and
    al-Dānī's leave. Combinations, where a tie would move the default: (c) Qālūn's التوراة with a munfaṣil and the mīm of the plural in one āyah (3:93,
@@ -75,7 +73,7 @@ What the pages settled is in decisions.md. These are the maintainer's; each with
    ghayth-1 70 lists all eight, and KFGQPC prints the default at 3:93. Tied, the taqlīl is the default there. (d) Warsh at 2:233: budur 50 bars
    the taghlīẓ of the lām with the qaṣr of the badal, the default; wafi 172 has both ways of the lām and does not name the badal. Tied, the tarqīq
    is the default. The search went by the words of refusal (wafi, budur, idah): one worded otherwise can be missed.
-4. **The three lengths at a stop on a wāw before a silent alif:** taken off the plural wāw by the maintainer (قالوا 2:14:5 and its like, every rāwī;
+3. **The three lengths at a stop on a wāw before a silent alif:** taken off the plural wāw by the maintainer (قالوا 2:14:5 and its like, every rāwī;
    2026-12-27), not yet applied: the engine still looks at the silent alif as the last letter. Open, with the same fault: a verb's own wāw
    (يرجوا 18:110:14, about 40 places) and الربوا (2:275:3 and six more), where the last letter read is a madd letter too (wafi 79-80).
 

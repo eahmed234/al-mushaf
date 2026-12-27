@@ -8,7 +8,7 @@ use crate::choices::Choices;
 use crate::data::Res;
 use crate::pack::product;
 use crate::page::Render;
-use crate::pyrandom::Random;
+use crate::random::Random;
 use crate::rawi::Rawi;
 use crate::slot::Slot;
 use crate::relations::{FarshRead, Implication, Offered, Scope, Selection, farsh_key};
@@ -158,17 +158,17 @@ pub fn vectors(x: &Render, r: Rawi, cat: &Catalogue) -> Res<Option<Validity>> {
         }
     }
 
-    let mut rng = Random::from_text(&format!("validity:{}", r.name()));
+    let mut rng = Random::new(&format!("validity:{}", r.name()));
     let mut partial = vec![];
     for _ in 0..PARTIAL {
         let mut choice = Chosen::new();
         for (k, w) in &keys {
-            if rng.random() < 0.5 {
+            if rng.chance(0.5) {
                 choice.insert(k.clone(), rng.choice(w).clone());
             }
         }
         if let Some(l) = labels.as_ref().filter(|l| !l.is_empty())
-            && rng.random() < 0.5
+            && rng.chance(0.5)
         {
             choice.insert("waqf".into(), rng.choice(l).clone());
         }

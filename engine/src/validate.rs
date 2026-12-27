@@ -78,7 +78,7 @@ fn unknown<'a>(v: &'a Value, fields: &'a [&str]) -> impl Iterator<Item = &'a Str
 fn show(v: &Value) -> String {
     v.as_str().map_or_else(|| quoted(v), str::to_owned)
 }
-/// The same with a text in quotes, as Python writes a value.
+/// The same with a text in quotes.
 fn quoted(v: &Value) -> String {
     let list = |i: &mut dyn Iterator<Item = String>| i.collect::<Vec<_>>().join(", ");
     match v {

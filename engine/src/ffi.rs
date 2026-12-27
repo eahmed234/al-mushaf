@@ -6,7 +6,6 @@
 use crate::api::{self, Mushaf};
 use crate::data::Res;
 use crate::madd_data;
-use crate::pyjson::{self, COMPACT};
 use crate::rawi::Rawi;
 use crate::shown;
 use crate::slot::Slot;
@@ -150,7 +149,7 @@ pub fn ask(q: &str) -> String {
         Ok(v) => ("ok", v),
         Err(e) => ("error", Value::String(e)),
     };
-    pyjson::dumps(&HashMap::from_iter([(k, v)]), COMPACT).expect("an answer is JSON")
+    serde_json::json!({ k: v }).to_string()
 }
 
 /// `question` is `len` bytes of UTF-8. The answer ends in a zero byte; give it back to `mushaf_free`.

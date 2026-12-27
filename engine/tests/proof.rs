@@ -4,7 +4,7 @@ use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::pack::{self, Pack};
 use mushaf_engine::page::Render;
 use mushaf_engine::prove::{self, Proof};
-use mushaf_engine::pyrandom::Random;
+use mushaf_engine::random::Random;
 use mushaf_engine::rawi::Rawi;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -21,7 +21,7 @@ fn pack(r: &str, page: u32) -> Pack {
 }
 /// The readings and the rows of a page, compared.
 fn proof(p: &Pack) -> (Proof, Proof) {
-    let mut rng = Random::from_text("proof");
+    let mut rng = Random::new("proof");
     (prove::page(&RENDER, p, 40, &mut rng).unwrap(), prove::rows(&RENDER, p, 4096, 2000, &mut rng).unwrap())
 }
 

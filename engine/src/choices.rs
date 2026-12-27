@@ -320,7 +320,7 @@ pub struct Resolved<'a> {
     pub waqf: Option<(String, Stop)>,
 }
 
-/// Python's `repr` of a text.
+/// A name in quotes, for a message: single ones, or double where it has a single one in it.
 fn repr(s: &str) -> String {
     let q = if s.contains('\'') && !s.contains('"') { '"' } else { '\'' };
     let mut out = String::from(q);

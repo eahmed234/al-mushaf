@@ -3,9 +3,9 @@
 //!
 //! The hashes say where; to say which words, `take` keeps each row's capture beside the build (`build/recorded`, not
 //! committed: it is text), and a row that moved is compared with that.
+use crate::canonical;
 use crate::data::Res;
 use crate::engine::Engine;
-use crate::pyjson::{self, COMPACT};
 use crate::rawi::Rawi;
 use crate::record::{Capture, capture, hashes};
 use foldhash::HashMap;
@@ -156,7 +156,7 @@ fn short(v: Option<&Value>) -> String {
     let t = match v {
         None => "nothing".to_owned(),
         Some(Value::String(s)) => s.clone(),
-        Some(v) => pyjson::dumps(v, COMPACT.sorted()).unwrap_or_default(),
+        Some(v) => canonical::json(v).unwrap_or_default(),
     };
     if t.chars().count() > 300 { t.chars().take(300).chain(['…']).collect() } else { t }
 }

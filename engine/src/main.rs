@@ -5,7 +5,6 @@ use mushaf_engine::data::Res;
 use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::madd_data::MaddData;
 use mushaf_engine::page::Render;
-use mushaf_engine::pyjson::{self, INDENTED};
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::recorded::{self, Now, Record};
 use mushaf_engine::span::{Chosen, Ref};
@@ -154,7 +153,7 @@ fn main() -> ExitCode {
 }
 
 fn print(v: &impl serde::Serialize) -> Res<bool> {
-    println!("{}", pyjson::dumps(v, INDENTED).map_err(|e| e.to_string())?);
+    println!("{}", serde_json::to_string_pretty(v).map_err(|e| e.to_string())?);
     Ok(true)
 }
 

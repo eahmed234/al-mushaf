@@ -1,10 +1,10 @@
 //! The proof of the packs: a page under a random choice, as the pack resolves it and as the engine reads it; the rows a page
 //! is judged by against the relations; and the cases every other client of the packs is tested with.
+use crate::canonical;
 use crate::data::Res;
 use crate::page::{Render, View};
 use crate::pack::{Judge, Kind, Pack, Refused, SCHEMA, avail, product};
-use crate::pyjson;
-use crate::pyrandom::Random;
+use crate::random::Random;
 use crate::rawi::Rawi;
 use crate::relations::{FarshRead, Offered, Scope, Selection};
 use crate::rules::waqf::Combo;
@@ -22,7 +22,7 @@ pub const REFUSED: &str = "taḥrīr";
 pub fn random_choice(p: &Pack, rng: &mut Random, switched: f64) -> Chosen {
     let mut out = Chosen::new();
     for k in p.keys.iter().filter(|k| k.1.len() > 1 && !p.tied.contains_key(&k.0)) {
-        if rng.random() < switched {
+        if rng.chance(switched) {
             out.insert(k.0.clone(), rng.choice(&k.1[1..]).clone());
         }
     }
@@ -192,7 +192,7 @@ pub fn rows(x: &Render, p: &Pack, limit: usize, samples: usize, rng: &mut Random
     let combos: Vec<Vec<usize>> = if every {
         product(&sizes).collect()
     } else {
-        (0..samples).map(|_| sizes.iter().map(|n| rng.randrange(*n)).collect()).collect()
+        (0..samples).map(|_| sizes.iter().map(|n| rng.below(*n)).collect()).collect()
     };
     for combo in combos {
         let mut ix = vec![0; p.keys.len()];
@@ -216,7 +216,7 @@ pub fn rows(x: &Render, p: &Pack, limit: usize, samples: usize, rng: &mut Random
 /// The view as its digest is made: `choice` left out, the keys sorted.
 pub fn canonical(v: &View<u32>) -> Res<String> {
     let bare = View { choice: None, ..v.clone() };
-    pyjson::dumps(&bare, pyjson::COMPACT.sorted()).map_err(|e| e.to_string())
+    canonical::json(&bare)
 }
 pub fn digest(v: &View<u32>) -> Res<String> {
     Ok(Sha256::digest(canonical(v)?).iter().map(|b| format!("{b:02x}")).collect())
@@ -249,8 +249,8 @@ pub enum Expect {
     Error { error: &'static str },
 }
 
-const CANONICAL: &str = "json.dumps(view minus 'choice', ensure_ascii=False, sort_keys=True, separators=(',', ':')) as \
-    UTF-8; sha256 hex";
+const CANONICAL: &str = "the view without `choice`, its keys sorted by code point at every depth, no spaces, non-ASCII \
+    unescaped, UTF-8; sha256 hex";
 /// Cases a rāwī has, and of them the ones with the whole view.
 const CASES: usize = 64;
 const WHOLE: usize = 10;
@@ -287,7 +287,7 @@ impl Cases<'_> {
 /// A rāwī's cases: the default, a value no option has, a combination that may not be read, single switches, farsh words, and
 /// random choices of two options or more.
 pub fn vectors(x: &Render, r: Rawi, packs: &[&Pack]) -> Res<Vectors> {
-    let mut rng = Random::from_text(&format!("7:{}", r.name()));
+    let mut rng = Random::new(&format!("7:{}", r.name()));
     let mut c = Cases { x, out: vec![] };
     let one = |k: &str, w: &str| Chosen::from([(k.to_owned(), w.to_owned())]);
     c.add("default", packs.get(18).or(packs.last()).ok_or("a rāwī with no page")?, Chosen::new())?;

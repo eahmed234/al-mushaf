@@ -10,7 +10,6 @@
 use crate::data::Res;
 use crate::madd_place::{self as place, ALIFS, GRADED, Item, Of, Page, Places, RULE, Row, Rule, SOUND, badal_listed, munfasil_of,
     unread_maddahs};
-use crate::pyjson::{self, COMPACT, INDENTED};
 use crate::rawi::Rawi;
 use crate::stops::view_hash;
 use indexmap::IndexMap;
@@ -146,7 +145,7 @@ impl MaddData {
         let numbers = pages.keys().copied().collect();
         let (rawi, bundle, layout) = (rawi.to_owned(), bundle.to_owned(), self.layout.clone());
         let file = File { schema: SCHEMA, rawi, layout, bundle, pack: schema, alifs: lengths(), pages };
-        let text = pyjson::dumps(&file, COMPACT).map_err(|e| e.to_string())? + "\n";
+        let text = serde_json::to_string(&file).map_err(|e| e.to_string())? + "\n";
         write(&self.file(key), &text)?;
         Ok(Entry { pages: numbers, bytes: text.len(), sha256: sha(text.as_bytes()) })
     }
@@ -173,7 +172,7 @@ impl MaddData {
             std::fs::remove_file(self.out.join(f)).map_err(|e| format!("{f}: {e}"))?;
         }
         let index = Index { schema: SCHEMA, layout: self.layout.clone(), ruwat, bundles };
-        write(&self.out.join("index.json"), &(pyjson::dumps(&index, INDENTED).map_err(|e| e.to_string())? + "\n"))
+        write(&self.out.join("index.json"), &(serde_json::to_string(&index).map_err(|e| e.to_string())? + "\n"))
     }
 
     /// The bundles of these ruwāt and the index, from the packs on disk.

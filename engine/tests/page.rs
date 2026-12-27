@@ -4,7 +4,6 @@
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::layout::{LAYOUTS, Layout, Row, RowKind};
 use mushaf_engine::page::{Item, Line, Read, Render, Rule, View, WordItem, split_pause, words_of};
-use mushaf_engine::pyjson::{self, COMPACT};
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::records::Word;
 use mushaf_engine::slot::Slot;
@@ -232,7 +231,7 @@ fn a_fath_of_another_class_is_no_difference() {
 #[test]
 fn the_fields_and_the_font() {
     let v = view("warsh", &lines(MID.0, MID.1));
-    let t = pyjson::dumps(&v, COMPACT).unwrap();
+    let t = serde_json::to_string(&v).unwrap();
     assert_eq!(serde_json::from_str::<View<u32>>(&t).unwrap(), v);
     let j: Value = serde_json::from_str(&t).unwrap();
     let names: Vec<_> = j.as_object().unwrap().keys().collect();

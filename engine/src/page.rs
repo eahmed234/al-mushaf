@@ -6,7 +6,7 @@
 //! view compares with, is read over the same span with the same stop.
 use crate::api::Mushaf;
 use crate::data::Res;
-use crate::difflib::{self, Tag};
+use crate::diff::{self, Tag};
 use crate::joins;
 use crate::layout::{Font, Layout, Row, RowKind, Ruku, Source};
 use crate::rawi::Rawi;
@@ -294,7 +294,7 @@ fn dots(t: &str) -> Vec<Range> {
 fn differing(t: &str, hafs: &str) -> Vec<Range> {
     let (a, b) = (text::clusters(t), text::clusters(hafs));
     let at = offsets(&a);
-    let ops = difflib::opcodes(&a, &b);
+    let ops = diff::opcodes(&a, &b);
     let same: usize = ops.iter().filter(|o| o.tag == Tag::Equal).map(|o| o.a2 - o.a1).sum();
     let mut out = vec![];
     if a.is_empty() {

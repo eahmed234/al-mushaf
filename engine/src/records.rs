@@ -8,7 +8,7 @@
 //! the stop form by the word's letters.
 use crate::choices::{Asked, Choices, HafsRun, Ran, Resolved, Ways, is_part};
 use crate::data::{Feature, Res};
-use crate::difflib;
+use crate::diff;
 use crate::rawi::Rawi;
 use crate::rules::{Ctx, Passage, Reader, Rule as RuleFn, Site, Stratum, Touched, rasm, run_stratum};
 use crate::seg::{Id, Word as Segs};
@@ -133,7 +133,7 @@ pub(crate) fn act(
     let mut marks = vec![];
     for wi in at.into_iter().filter(|wi| (lo..hi).contains(wi)) {
         let w = &mut ctx.p.words[wi];
-        let mut js = difflib::changed(&copy.words[wi - lo].segs, &w.segs);
+        let mut js = diff::changed(&copy.words[wi - lo].segs, &w.segs);
         if w.is_empty() && !copy.words[wi - lo].is_empty() {
             js = vec![0];
         }
@@ -182,7 +182,7 @@ fn sorted(t: &str) -> Vec<Vec<char>> {
 /// The cluster of one text that is cluster `i` of another, by the letters.
 pub fn map_cluster(before: &[Cl], after: &[Cl], i: usize) -> usize {
     let b = |cs: &[Cl]| cs.iter().map(|c| c.chars()[0]).collect::<Vec<_>>();
-    difflib::carried(&b(before), &b(after), i)
+    diff::carried(&b(before), &b(after), i)
 }
 
 /// The stop's own rules, which ask only for the values that are one thing for the rāwī, and the form.
@@ -375,7 +375,7 @@ impl Marker<'_, '_> {
             if !self.words.contains_key(wi) {
                 let starts = write::starts(w);
                 let cluster = (0..w.len()).map(|j| starts.partition_point(|s| *s <= j) - 1).collect();
-                let changed = difflib::changed(&sorted(self.c.span.text(*wi)), &sorted(&text(*wi)?));
+                let changed = diff::changed(&sorted(self.c.span.text(*wi)), &sorted(&text(*wi)?));
                 self.words.insert(*wi, Marked { cluster, changed });
             }
             let m = &self.words[wi];

@@ -3,10 +3,10 @@
 //! A row reads the sūrah through with its marks and its choices, every other reading a single switch gives (and the pairs
 //! of switches that meet on a word, and those a refused switch needs), and each āyah stopped on with every stop form. Any
 //! change to what the engine reads, or to what it says of it, moves a hash.
+use crate::canonical;
 use crate::choices::{Choices, Stop};
 use crate::data::Res;
 use crate::engine::Engine;
-use crate::pyjson::{self, COMPACT, Style};
 use crate::rawi::Rawi;
 use crate::records::Word;
 use crate::rules::waqf::Position;
@@ -74,14 +74,8 @@ fn by_slot<'a, 'e>(ws: &'a [Word<'e>]) -> HashMap<Slot, &'a Word<'e>> {
     ws.iter().map(|w| (w.slot, w)).collect()
 }
 
-const PYTHON: Style = Style { compact: false, ..COMPACT };
-
-fn canon(x: &impl Serialize) -> String {
-    pyjson::dumps(x, COMPACT.sorted()).expect("a record is JSON")
-}
-
-pub fn digest(x: &impl Serialize) -> String {
-    let h = Sha256::digest(canon(x).as_bytes());
+pub fn digest(x: &(impl Serialize + ?Sized)) -> String {
+    let h = Sha256::digest(canonical::json(x).expect("a record is JSON"));
     h.iter().take(8).map(|b| format!("{b:02x}")).collect()
 }
 
@@ -134,7 +128,7 @@ fn switches<'e>(c: &Choices<'e>, list: &IndexMap<String, IndexMap<String, Pages>
             }
         }
     }
-    out.sort_by_cached_key(|s| pyjson::dumps(&s.choice, PYTHON.sorted()).expect("a choice is JSON"));
+    out.sort_by_cached_key(|s| canonical::json(&s.choice).expect("a choice is JSON"));
     out
 }
 
@@ -194,8 +188,7 @@ pub fn capture<'e>(e: &'e Engine, r: Rawi, sura: u32) -> Res<Capture<'e>> {
         let keys = stop_keys(&c);
         stops.push(AyahStop { ayah, words, waqf, keys });
     }
-    let plain_sha = sha1(pyjson::dumps(&plain, PYTHON.sorted()).expect("a word is JSON").as_bytes());
-    Ok(Capture { marked, plain_sha, at_end, choices, candidates, switches, stops })
+    Ok(Capture { marked, plain_sha: digest(&plain), at_end, choices, candidates, switches, stops })
 }
 
 /// The row: the default reading, every other reading, every stop.
@@ -217,48 +210,4 @@ pub fn hashes(c: &Capture) -> [String; 3] {
         digest(&Others { candidates: &c.candidates, switches: &c.switches }),
         digest(&c.stops),
     ]
-}
-
-/// SHA-1, for the hash of the plain reading that a row holds.
-fn sha1(data: &[u8]) -> String {
-    let mut h: [u32; 5] = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0];
-    let mut msg = data.to_vec();
-    msg.push(0x80);
-    msg.resize((msg.len() + 8).next_multiple_of(64), 0);
-    let n = msg.len();
-    msg[n - 8..].copy_from_slice(&(data.len() as u64 * 8).to_be_bytes());
-    for block in msg.chunks_exact(64) {
-        let mut w = [0u32; 80];
-        for i in 0..16 {
-            w[i] = u32::from_be_bytes(block[i * 4..i * 4 + 4].try_into().unwrap());
-        }
-        for i in 16..80 {
-            w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
-        }
-        let [mut a, mut b, mut c, mut d, mut e] = h;
-        for (i, x) in w.iter().enumerate() {
-            let (f, k) = match i / 20 {
-                0 => (b & c | !b & d, 0x5a827999),
-                1 => (b ^ c ^ d, 0x6ed9eba1),
-                2 => (b & c | b & d | c & d, 0x8f1bbcdc),
-                _ => (b ^ c ^ d, 0xca62c1d6u32),
-            };
-            let t = a.rotate_left(5).wrapping_add(f).wrapping_add(e).wrapping_add(k).wrapping_add(*x);
-            (e, d, c, b, a) = (d, c, b.rotate_left(30), a, t);
-        }
-        for (x, y) in h.iter_mut().zip([a, b, c, d, e]) {
-            *x = x.wrapping_add(y);
-        }
-    }
-    h.iter().map(|x| format!("{x:08x}")).collect()
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sha1_is_the_known_one() {
-        assert_eq!(super::sha1(b"abc"), "a9993e364706816aba3e25717850c26c9cd0d89d");
-        assert_eq!(super::sha1(&[b'a'; 56]), "c2db330f6083854c99d4b5bfb6e8f29f201be699");
-        assert_eq!(super::sha1(&[b'a'; 64]), "0098ba824b5c16427bd7a1122a5a442a25ec644d");
-    }
 }

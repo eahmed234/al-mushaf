@@ -10,8 +10,7 @@ use crate::madd_data::{self, MaddData};
 use crate::pack::{self, At, Facts, Pack, SCHEMA, bundle};
 use crate::page::{Render, View, words_of};
 use crate::prove::{self, Proof};
-use crate::pyjson::{self, COMPACT, INDENTED, PLAIN, Style};
-use crate::pyrandom::Random;
+use crate::random::Random;
 use crate::rawi::Rawi;
 use crate::slot::Slot;
 use crate::stops::{self, Reads, checks};
@@ -84,8 +83,8 @@ pub struct Found {
     pub madd: (Vec<String>, usize),
 }
 
-fn json(v: &impl Serialize, s: Style) -> Res<String> {
-    pyjson::dumps(v, s).map_err(|e| e.to_string())
+fn json(v: &impl Serialize) -> Res<String> {
+    serde_json::to_string(v).map_err(|e| e.to_string())
 }
 fn write(f: &Path, text: &str) -> Res<()> {
     let at = |e: std::io::Error| format!("{}: {e}", f.display());
@@ -177,7 +176,7 @@ fn index(dir: &Path, schema: u32, made: impl Iterator<Item = (String, Bundle)>) 
     let before = std::fs::read(&f).ok().and_then(|b| serde_json::from_slice::<Index>(&b).ok()).filter(|i| i.schema == schema);
     let mut bundles = before.map(|i| i.bundles).unwrap_or_default();
     bundles.extend(made);
-    let text = json(&Index { schema, bundles }, INDENTED)? + "\n";
+    let text = json(&Index { schema, bundles })? + "\n";
     write(&f, &text)?;
     Ok(text)
 }
@@ -202,12 +201,14 @@ impl Build<'_> {
         let seed = sha(&index);
         let pages: Vec<&Pack> = made.iter().flat_map(|m| &m.packs).collect();
         let proofs = pages.par_iter().map(|p| {
-            let mut rng = Random::from_text(&format!("{seed}:{}:{}", p.rawi.name(), p.page));
+            let mut rng = Random::new(&format!("{seed}:{}:{}", p.rawi.name(), p.page));
             let views = prove::page(self.x, p, DRAWS, &mut rng)?;
             Ok::<_, String>(views.and(prove::rows(self.x, p, ALL_ROWS, SOME_ROWS, &mut rng)?))
         });
         let proof = proofs.try_reduce(Proof::default, |a, b| Ok(a.and(b)))?;
-        write(&self.packs.join("proof.json"), &(json(&proof, INDENTED)? + "\n"))?;
+        // (laid out in lines: people read it)
+        let text = serde_json::to_string_pretty(&proof).map_err(|e| e.to_string())?;
+        write(&self.packs.join("proof.json"), &(text + "\n"))?;
         Ok((made.into_iter().map(|m| m.catalogue).collect(), proof, seed))
     }
 
@@ -233,14 +234,14 @@ impl Build<'_> {
         let l = &self.x.l;
         let unsettled = UNSETTLED.map(|s| l.page_of(s));
         let settled: Vec<u32> = l.numbers().filter(|p| !unsettled.contains(&Some(*p))).collect();
-        let draw = |r: &Rawi| Random::from_text(&format!("{seed}:stops:{}", r.name())).sample(&settled, n.min(settled.len()));
+        let draw = |r: &Rawi| Random::new(&format!("{seed}:stops:{}", r.name())).sample(&settled, n);
         ruwat.iter().map(draw).collect()
     }
 
     fn rawi(&self, r: Rawi) -> Res<Made> {
         let packs = self.x.l.numbers().into_par_iter().map(|p| {
             let (pack, view) = pack::build_viewed(self.x, r, p)?;
-            write(&self.views.join(format!("{}_p{p:03}.json", r.name())), &(json(&view, INDENTED)? + "\n"))?;
+            write(&self.views.join(format!("{}_p{p:03}.json", r.name())), &(json(&view)? + "\n"))?;
             Ok(pack)
         });
         let packs: Vec<(Pack, Facts)> = packs.collect::<Res<_>>()?;
@@ -253,9 +254,9 @@ impl Build<'_> {
             || validity::vectors(self.x, r, &c),
         );
         let file = |dir: &str| self.packs.join(dir).join(format!("{}.json", r.name()));
-        let c = json(&c, COMPACT)?;
+        let c = json(&c)?;
         write(&file("options"), &format!("{c}\n"))?;
-        write(&file("vectors"), &(json(&vectors?, COMPACT)? + "\n"))?;
+        write(&file("vectors"), &(json(&vectors?)? + "\n"))?;
         let catalogue = serde_json::from_str(&c).map_err(|e| e.to_string())?;
         Ok(Made { bundles, madd, validity: validity?, packs, catalogue })
     }
@@ -273,11 +274,11 @@ impl Build<'_> {
         let name = bundle(pages[0].0.page);
         let (mut body, mut facts) = (vec![], vec![]);
         for (p, f) in pages {
-            body.push(format!("\"{}\":{}", p.page, json(p, COMPACT)?));
-            facts.push(format!("\"{}\":{}", p.page, json(f, COMPACT)?));
+            body.push(format!("\"{}\":{}", p.page, json(p)?));
+            facts.push(format!("\"{}\":{}", p.page, json(f)?));
         }
         let body = body.join(",");
-        let head = json(&Head { schema: SCHEMA, rawi: r, layout: self.x.l.name, bundle: &name, hash: sha(&body) }, COMPACT)?;
+        let head = json(&Head { schema: SCHEMA, rawi: r, layout: self.x.l.name, bundle: &name, hash: sha(&body) })?;
         let text = format!("{},\"pages\":{{{body}}}}}\n", &head[..head.len() - 1]);
         write(&self.packs.join(self.x.l.name).join(r.name()).join(format!("{name}.json")), &text)?;
         let files = [&text, &format!("{{{}}}\n", facts.join(","))].map(|t| sha(t)[..16].to_owned());
@@ -305,14 +306,14 @@ impl Build<'_> {
             };
             all.extend(v.filter(|v| !v.is_null()).map(|v| (r, v)));
         }
-        write(&f, &(json(&File { schema: 1, what: validity::WHAT, ruwat: all }, COMPACT)? + "\n"))
+        write(&f, &(json(&File { schema: 1, what: validity::WHAT, ruwat: all })? + "\n"))
     }
 }
 
 /// A line for each thing the proof found wrong, the first of them.
 pub fn report(p: &Proof, show: usize) -> Vec<String> {
     let line = |f: &prove::Failure| {
-        format!("{} p{} {}: {}", f.rawi.name(), f.page, json(&f.choice, PLAIN).unwrap_or_default(), f.why)
+        format!("{} p{} {}: {}", f.rawi.name(), f.page, json(&f.choice).unwrap_or_default(), f.why)
     };
     p.failures.iter().take(show).map(line).collect()
 }

@@ -8,7 +8,7 @@ use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::pack::{self, Constraint, Facts, Kind, Pack, PageKey, Refused, packed};
 use mushaf_engine::page::{Render, words_of};
 use mushaf_engine::prove::{self, Case, REFUSED};
-use mushaf_engine::pyrandom::Random;
+use mushaf_engine::random::Random;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::relations::{FarshRead, Offered, Scope, Selection};
 use mushaf_engine::slot::Slot;
@@ -84,7 +84,7 @@ fn the_default_is_the_page_view() {
 /// Every switch of one option, and random choices of several.
 #[test]
 fn a_choice_is_what_the_engine_reads() {
-    let mut rng = Random::from_text("pack");
+    let mut rng = Random::new("pack");
     for (p, _) in PACKS.iter() {
         let at = (p.rawi.name(), p.page);
         let judge = p.judge();
@@ -226,7 +226,7 @@ fn the_finer_keys_of_a_row() {
 #[test]
 fn the_rows_of_a_page() {
     let rows = |p: &Pack| p.constraints.iter().map(|c| (c.id.clone(), c.cats.join(" "))).collect::<Vec<_>>();
-    let mut rng = Random::from_text("rows");
+    let mut rng = Random::new("rows");
     let mut failures = |p: &Pack| {
         let proof = prove::rows(&X, p, 4096, 2000, &mut rng).unwrap();
         assert!(proof.cases > 0);
