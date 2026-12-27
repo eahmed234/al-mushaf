@@ -27,6 +27,13 @@ export interface RuleLabel {
 }
 export type RuleLabeller = (r: { cat: string; wajh: string; slot: string }) => RuleLabel | null;
 
+/** A madd length's label, "qaṣr, 1 alif (2 ḥarakāt)": its name and the alifs it is counted in (drawn as that many
+ *  strokes); null for any other label, one that says more than the length included. */
+export function maddLength(en: string): { name: string; alifs: number } | null {
+  const m = /^([^,+]+), ([1-3]) alifs?(?: \([^)]*\))?$/u.exec(en);
+  return m ? { name: m[1].split(" / ")[0], alifs: +m[2] } : null;
+}
+
 /** The farsh features' names (mushaf_core/farsh_features.py FARSH_FEATURES): the rule's wajh is the name. */
 export const FEATURE_CAT = "farsh_feature";
 export const FEATURE_LABELS: Readonly<Record<string, string>> = { ishmam: "ishmām", ikhtilas: "ikhtilās", imala: "imālah", taqlil: "taqlīl" };

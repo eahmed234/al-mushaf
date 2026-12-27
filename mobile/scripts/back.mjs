@@ -21,9 +21,7 @@ async function backCheck(cdp, pkg) {
   const isOpen = () => cdp.ev("document.getElementById('panel').classList.contains('open')");
   const page = () => cdp.ev("+new URLSearchParams(location.hash.slice(1)).get('p')");
   const out = { sheetOpened: false, sheetClosedByBack: false, stayedOpen: false, jumpUndone: false, toBackground: false, stillRunning: false };
-  const barsUp = async () => { if (!(await cdp.ev("document.body.classList.contains('bars')"))) { tap(...await cdp.ev("[innerWidth / 2, innerHeight - 30]")); await until(() => cdp.ev("document.body.classList.contains('bars')")); await sleep(300); } };
-  await barsUp();
-  tap(...await middle("options-open"));
+  tap(...await middle("options-open"));   // (the foot line is always there)
   out.sheetOpened = await until(isOpen);
   await sleep(400);
   back();
@@ -33,7 +31,6 @@ async function backCheck(cdp, pkg) {
   out.sheetClosedByBack = await until(async () => !(await isOpen()));
   // a jump by Go to is an entry of its own
   const was = await page(), to = was === 300 ? 301 : 300;
-  await barsUp();
   for (const id of ["goto-open", "tab-page"]) { tap(...await middle(id)); await sleep(700); }
   await cdp.ev(`document.getElementById('goto-page').value = ${to}`);
   tap(...await middle("goto-go"));

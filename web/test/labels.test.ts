@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { layoutPage, sliceGeometry, type PageView } from "../src/layout.ts";
-import { catalogueLabeller, farshKeySaid, farshSaid, missingFeatureLabels } from "../src/labels.ts";
+import { catalogueLabeller, farshKeySaid, farshSaid, maddLength, missingFeatureLabels } from "../src/labels.ts";
 import { farshText } from "../src/pack.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { SLICE_STYLE } from "../src/style.ts";
@@ -74,4 +74,12 @@ test("a farsh wajh and its key in a sentence: two wujūh of a word told apart by
   assert.equal(farshText(a), farshText(b));   // (broken input: the word alone says the two the same)
   assert.equal(farshKeySaid({ slot: "1:6:2", verse: 6 }), "farsh 1:6");
   assert.equal(farshKeySaid({ slot: "2:220:3", verse: 219 }, true), "farsh 2:219 (Ḥafṣ 2:220)");
+});
+
+test("a madd length is read from its label, and nothing else is", () => {
+  assert.deepEqual(maddLength("qaṣr, 1 alif"), { name: "qaṣr", alifs: 1 });
+  assert.deepEqual(maddLength("tawassuṭ, 2 alifs (4 ḥarakāt)"), { name: "tawassuṭ", alifs: 2 });
+  assert.deepEqual(maddLength("ṭūl / ishbāʿ, 3 alifs (6 ḥarakāt)"), { name: "ṭūl", alifs: 3 });
+  // broken inputs: a label that says more than the length, and one with none
+  for (const x of ["madd, 3 alifs (6 ḥarakāt) + idghām with ishmām", "qaṣr", "rawm (part of the vowel is read) + qaṣr", "fatḥ"]) assert.equal(maddLength(x), null, x);
 });

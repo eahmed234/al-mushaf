@@ -85,9 +85,9 @@
     } catch (e) { return { error: `${e.code ?? ""} ${e.message ?? e}` }; }
   }
 
-  /** The phone's bars against the screen's safe area (the clock and notch above, the home indicator below): what is wrong,
-   *  as sentences; none = all clear. `insets` are the page's own env() values, so a screen without a notch gives 0. */
-  function safeArea() {
+  /** The phone's controls against the screen's safe area (the clock and notch above, the home indicator below): what is
+   *  wrong, as sentences; none = all clear. `insets` are the page's own env() values, so a screen without a notch gives 0. */
+  function safeArea(what) {
     const m = document.createElement("div");
     m.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
     document.body.append(m);
@@ -95,36 +95,42 @@
     m.remove();
     const problems = [], seen = [];
     const box = (e) => { const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) }; };
-    for (const e of document.querySelectorAll("#bar button, #pagebar button, #pack-note")) {
+    for (const e of document.querySelectorAll(what)) {
       if (!e.getClientRects().length || getComputedStyle(e).visibility === "hidden") continue;
       const b = box(e), id = e.id || e.textContent.trim().slice(0, 20);
       seen.push(id);
       if (b.top < insets.top - 1) problems.push(`${id} at ${b.top} is under the clock (safe from ${insets.top})`);
       if (b.bottom > innerHeight - insets.bottom + 1) problems.push(`${id} ends at ${b.bottom}, under the home indicator (safe to ${innerHeight - insets.bottom})`);
     }
-    const s = document.getElementById("pack-note"), bar = box(document.getElementById("bar"));
-    if (s && box(s).top < bar.bottom) problems.push(`pack-note at ${box(s).top} overlaps the bar (ends at ${bar.bottom})`);
+    const s = document.getElementById("pack-note"), drawer = document.getElementById("drawer");
+    if (seen.includes("pack-note") && drawer.getClientRects().length && box(s).bottom > box(drawer).top) problems.push(`pack-note ends at ${box(s).bottom}, over the margin (from ${box(drawer).top})`);
     return { insets, controlsSeen: seen, problems };
   }
-  /** The bars up: measured, shown, then measured again with the notch spacing taken out, which must be caught. The app's
-   *  note, which an offline start does not show, is put up for it. */
+  /** The foot line measured at rest, then the margin's tabs with it open and shown; each measured again with the notch
+   *  spacing taken out, which must be caught. The app's note, which an offline start does not show, is put up for it. */
   async function barsCheck(shoot) {
-    document.body.classList.add("bars");
+    const broken = document.createElement("style");
+    broken.textContent = "#rest { transform: translateY(40px) !important } #pack-note { top: 0 !important }";
+    const measured = (what) => {
+      const good = safeArea(what);
+      document.head.append(broken);
+      const bad = safeArea(what);
+      broken.remove();
+      return { good, bad: bad.problems };
+    };
+    const rest = measured("#foot button");
     const note = document.getElementById("pack-note"), was = note.hidden;
     const unasked = !was;   // a note at an offline start would be over the page at every launch
+    document.getElementById("options-open").click();
     note.querySelector("span").textContent = document.getElementById("pack-status").textContent;
     note.hidden = false;
     await sleep(400);
-    const good = safeArea();
+    const open = measured("#mtabs button, #mclose, #pack-note");
     if (shoot) await shoot();
-    const broken = document.createElement("style");
-    broken.textContent = "#bar { padding-top: 10px !important } #pack-note { top: 40px !important }";
-    document.head.append(broken);
-    const bad = safeArea();
-    broken.remove();
     note.hidden = was;
-    document.body.classList.remove("bars");
-    return { ...good, noteShownUnasked: unasked, brokenInputProblems: bad.problems };
+    document.getElementById("mclose").click();
+    return { insets: rest.good.insets, controlsSeen: [...rest.good.controlsSeen, ...open.good.controlsSeen],
+      problems: [...rest.good.problems, ...open.good.problems], noteShownUnasked: unasked, brokenInputProblems: [...rest.bad, ...open.bad] };
   }
   window.__barsCheck = barsCheck;
 

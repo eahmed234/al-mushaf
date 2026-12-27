@@ -7,6 +7,7 @@
  */
 import { AR } from "./ar.ts";
 import { TERMS } from "./ar_terms.ts";
+import { BOOKS } from "./books.ts";
 
 export type Lang = "en" | "ar";
 /** The localStorage key "al-mushaf:lang:v1": the language chosen, "en" or "ar". */
@@ -113,11 +114,13 @@ const SAID: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
 ];
 /** Pages or verses, "75, 80-82", in Arabic. */
 const pagesOf = (s: string) => num(s).replace(/, /g, "، ");
-/** A line of pages cited (options.ts `citeLine`): the books by their ids in English, by a short name in Arabic. */
-export const saidCites = (line: string) => (lang !== "ar" || !line ? line : line.split(" · ").map((c) => {
+/** A line of pages cited (options.ts `citeLine`), as a reader reads it: each book by its name (src/books.ts). */
+export const saidCites = (line: string) => (!line ? line : line.split(" · ").map((c) => {
   if (c === "as Ḥafṣ") return t("as Ḥafṣ");
-  const [, book, pages] = /^([a-z][a-z\d-]*) ([\d, –-]+)$/.exec(c) ?? [];
-  return book && Object.hasOwn(TERMS, book) ? `${TERMS[book]} ${pagesOf(pages)}` : iso(c);
+  const [, slug, pages] = /^([a-z][a-z\d./_-]*)(?: ([\d, –-]+))?$/.exec(c) ?? [];
+  if (!slug || !Object.hasOwn(BOOKS, slug)) return lang === "ar" ? iso(c) : c;
+  const name = BOOKS[slug][lang === "ar" ? "ar" : "en"], said = pages?.replace(/-/g, "–");
+  return said === undefined ? name : `${name} ${lang === "ar" ? pagesOf(said) : said}`;
 }).join(" · "));
 
 /** The attributes of the markup that a person reads or hears. */

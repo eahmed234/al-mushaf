@@ -169,12 +169,4 @@ export const TERMS: Readonly<Record<string, string>> = {
   "al-Kūfī": "الكوفي",
   "al-Dimashqī": "الدمشقي",
   "al-Baṣrī": "البصري",
-
-  // --- the books, by their ids in a line of pages
-  wafi: "الوافي",
-  idah: "الإيضاح",
-  budur: "البدور",
-  "ghayth-1": "غيث النفع",
-  dabba: "الضباع",
-  muradi: "المرادي",
 };

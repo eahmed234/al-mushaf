@@ -7,6 +7,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import ts from "typescript";
 import { AR } from "../src/ar.ts";
 import { TERMS } from "../src/ar_terms.ts";
+import { BOOKS } from "../src/books.ts";
 import { arDigits, iso, readLang, said, saidCites, saidFull, saidQari, SPOKEN, t, term, useLang } from "../src/i18n.ts";
 import { placeLine, type WordPlace } from "../src/card.ts";
 import { unknownRawiNotice } from "../src/link.ts";
@@ -180,7 +181,7 @@ test("in English, `said` changes no word of what the modules say", () => {
   assert.deepEqual(differ(theirs(), said), []);
   assert.equal(differ(["a sentence"], (s) => `${s}, changed`).length, 1);
   assert.equal(said("A sentence no module says."), "A sentence no module says.");
-  assert.equal(saidCites(citeLine(["wafi 75", "budur 30", "as_hafs"])), "wafi 75 · budur 30 · as Ḥafṣ");
+  assert.equal(saidCites(citeLine(["wafi 75", "budur 30", "as_hafs"])), "al-Wāfī 75 · al-Budūr al-Zāhirah 30 · as Ḥafṣ");
 });
 
 test("in Arabic, nothing of them is left in English but what is data's", () => {
@@ -208,25 +209,20 @@ test("a rāwī's full name in Arabic is his name ʿan his qāriʾ, once", () => 
 
 // ---- the names the data has in English alone (src/ar_terms.ts) ----------------------------------------------------------
 
-/** What the published data names in English alone: options, a word's end at a stop, the counts, the books. */
+/** What the published data names in English alone: options, a word's end at a stop, the counts. */
 function published(pub: URL): Set<string> {
   const out = new Set<string>(), json = (dir: string, f: string) => JSON.parse(readFileSync(new URL(`${dir}/${f}`, pub), "utf8"));
-  const cites = (xs: readonly string[] = []) => { for (const c of xs) { const book = /^([a-z][a-z\d-]*) \d/.exec(c)?.[1]; if (book) out.add(book); } };
   for (const f of readdirSync(new URL("pack/v5/options", pub))) {
     const cat = json("pack/v5/options", f);
     for (const k of cat.keys) {
       for (const s of [k.label, k.sublabel]) if (s) out.add(s);
-      for (const w of k.wujuh) cites(w.cites);
     }
-    for (const list of Object.values<{ cite?: string[] }[]>(cat.constraints ?? {})) for (const c of list) cites(c.cite);
   }
-  // (a bundle in eight of each rāwī: every sentence and book is in many)
+  // (a bundle in eight of each rāwī: every sentence is in many; the books' names are src/books.ts's, test/books.test.ts)
   for (const rawi of readdirSync(new URL("stop/v1/madinah15", pub))) for (const f of readdirSync(new URL(`stop/v1/madinah15/${rawi}`, pub)).filter((_, i) => i % 8 === 0)) {
     const b = json(`stop/v1/madinah15/${rawi}`, f);
-    for (const e of Object.values<{ en: string; cites: string[] }>(b.ends ?? {})) { out.add(e.en); cites(e.cites); }
+    for (const e of Object.values<{ en: string }>(b.ends ?? {})) out.add(e.en);
     for (const w of Object.values<string>(b.why ?? {})) out.add(w);
-    for (const w of b.ways ?? []) cites(w[3]);
-    for (const p of Object.values<{ stops: Record<string, { f: [string, string[]][] }> }>(b.pages)) for (const r of Object.values(p.stops)) for (const x of r.f) cites(x[1]);
   }
   for (const a of Object.values<{ name: string }>(json(".", "site.json").ayat)) out.add(a.name);
   return out;
@@ -250,7 +246,7 @@ test("a name of the data in the interface's language: English as it is, Arabic b
   try {
     assert.equal(term("madd al-badal"), TERMS["madd al-badal"]);
     assert.equal(term("constructor"), "\u2068constructor\u2069");
-    assert.equal(saidCites("wafi 75, 80 · budur 30-31"), `${TERMS.wafi} ٧٥، ٨٠ · ${TERMS.budur} ٣٠-٣١`);
+    assert.equal(saidCites("wafi 75, 80 · budur 30-31"), `${BOOKS.wafi.ar} ٧٥، ٨٠ · ${BOOKS.budur.ar} ٣٠–٣١`);
     assert.equal(saidCites("another 5"), "\u2068another 5\u2069");
   } finally { useLang("en"); }
   for (const [en, ar] of Object.entries(TERMS)) assert.ok(/[\u0621-\u064a]/.test(ar) && !/\p{Script=Latin}/u.test(ar), en);
