@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}} ({{name_ar}}): one muṣḥaf, twenty riwāyāt</title>
+<meta name="description" content="Choose a reader and the muṣḥaf is set again in that reading, on the lines you memorised from.">
+<meta name="theme-color" content="#7d1128">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/tokens.css">
+<link rel="stylesheet" href="/src/landing.css">
+<script type="module" src="/src/landing.ts"></script>
+</head>
+<body id="top">
+<!-- the readers' letters (al-Shāṭibiyyah 45: al-Wāfī p. 23; al-Durrah 8: al-Īḍāḥ pp. 7, 40), outlines cut from Marhey (SIL OFL) -->
+<svg class="defs" aria-hidden="true">
+  <symbol id="l-ba" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M61 99Q1 99 -62 89Q-124 79 -185 54Q-246 29 -301 -15Q-356 -59 -400 -128L-184 -258Q-167 -193 -140 -146Q-113 -99 -80 -68Q-46 -38 -9 -23Q28 -8 64 -8Q113 -8 140 -34Q167 -59 167 -99Q167 -130 158 -162Q149 -194 132 -237L381 -318Q390 -282 395 -247Q400 -212 400 -177Q400 -101 365 -38Q330 24 255 62Q180 99 61 99ZM63 318Q34 299 6 276Q-23 253 -43 228L48 130Q73 158 98 180Q123 202 155 224Z"/></symbol>
+  <symbol id="l-jim" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M30 425Q-57 425 -128 397Q-198 368 -239 308Q-280 247 -280 152Q-280 67 -248 -1Q-215 -69 -158 -119Q-101 -170 -28 -201Q46 -233 128 -246L270 -314L242 -90Q140 -90 62 -70Q-16 -51 -68 -18Q-120 14 -146 54Q-173 93 -173 134Q-173 171 -154 195Q-135 219 -102 230Q-70 241 -30 241Q20 241 76 225Q133 208 179 178L280 377Q216 401 152 413Q89 425 30 425ZM237 -215Q179 -230 118 -238Q57 -246 -4 -244Q-65 -242 -124 -227Q-183 -212 -236 -180L-280 -415Q-224 -426 -164 -425Q-105 -424 -38 -411Q28 -398 104 -373Q180 -349 270 -314ZM48 177Q19 158 -10 135Q-38 112 -58 87L33 -11Q58 17 83 39Q108 61 140 83Z"/></symbol>
+  <symbol id="l-ha" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M-58 256Q-109 256 -142 238Q-176 222 -193 190Q-210 160 -210 118Q-210 74 -192 26Q-173 -22 -137 -76Q-101 -130 -48 -186L8 -136Q-13 -108 -29 -77Q-45 -46 -54 -22Q-63 4 -63 16Q-63 40 -50 48Q-36 56 -12 56Q1 56 15 52Q29 48 42 42Q54 36 62 28Q69 18 69 6Q69 -8 52 -25Q34 -42 4 -59Q-25 -76 -62 -96Q-99 -116 -138 -136L4 -256Q43 -216 80 -176Q117 -136 146 -95Q176 -54 193 -10Q210 34 210 80Q210 126 185 158Q160 192 120 213Q80 234 33 245Q-14 256 -58 256Z"/></symbol>
+  <symbol id="l-zay" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M-41 504 -222 314Q-135 240 -72 174Q-9 108 26 37Q60 -34 60 -122Q60 -154 54 -186Q49 -218 35 -248L165 -296Q191 -228 206 -152Q222 -76 222 6Q222 80 198 164Q173 248 116 334Q59 422 -41 504ZM65 -316Q36 -336 8 -358Q-21 -382 -41 -406L50 -504Q75 -476 100 -454Q125 -432 157 -410Z"/></symbol>
+  <symbol id="l-tah" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M-39 384Q-65 384 -110 378Q-156 374 -208 364Q-259 354 -305 340L-279 244Q-233 254 -186 264Q-140 274 -84 274Q-23 274 12 258Q47 242 62 221Q77 200 77 180Q77 154 61 140Q45 124 25 124Q1 124 -20 141Q-40 158 -60 196Q-80 236 -103 306L-169 280Q-157 206 -127 147Q-97 88 -56 48Q-14 6 32 -15Q78 -36 123 -36Q176 -36 217 -12Q258 14 282 58Q305 104 305 166Q305 238 266 287Q227 336 150 360Q74 384 -39 384ZM-228 334Q-228 148 -236 -18Q-245 -184 -275 -348L-19 -384Q-17 -298 -24 -206Q-32 -114 -46 -22Q-59 70 -76 153Q-94 236 -114 304Z"/></symbol>
+  <symbol id="l-ya" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M1 258Q-60 258 -125 236Q-190 214 -246 170Q-303 126 -342 57Q-380 -12 -390 -104L-163 -194Q-154 -96 -130 -36Q-107 24 -74 55Q-42 86 -4 98Q33 110 71 110Q109 110 144 99Q180 88 204 72Q227 56 227 38Q227 14 188 4Q149 -6 84 -6Q20 -4 -58 8L40 -192Q95 -192 140 -187Q185 -182 220 -170Q255 -158 279 -138Q303 -118 315 -90Q327 -62 327 -22Q327 24 308 74Q290 124 251 165Q212 206 150 232Q88 258 1 258ZM-58 8Q-58 -92 -42 -177Q-25 -262 10 -327Q46 -392 101 -428Q156 -464 234 -464Q282 -464 312 -442Q343 -420 360 -386Q377 -352 384 -312Q390 -272 390 -234L169 -220Q169 -228 166 -244Q164 -258 156 -272Q149 -284 133 -284Q122 -284 106 -271Q91 -258 76 -228Q61 -198 51 -151Q41 -104 41 -36ZM-64 464Q-92 446 -118 424Q-145 402 -165 378L-78 284Q-55 310 -31 332Q-7 354 24 374ZM61 464Q33 446 6 424Q-20 402 -40 378L47 284Q70 310 94 332Q118 354 149 374Z"/></symbol>
+  <symbol id="l-lam" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M-44 495Q-113 495 -174 467Q-234 439 -272 383Q-310 327 -310 245Q-310 193 -292 141Q-274 89 -238 44Q-202 -2 -147 -34L-25 141Q-62 169 -84 212Q-105 255 -105 296Q-105 337 -78 368Q-51 400 -8 400Q42 400 70 365Q97 330 108 274Q119 219 119 156Q119 110 114 53Q109 -4 100 -68Q91 -131 78 -197Q65 -263 49 -328Q33 -393 15 -453L291 -495Q297 -414 301 -330Q305 -245 308 -165Q310 -85 310 -16Q310 58 298 132Q287 205 262 270Q236 336 194 386Q153 437 94 466Q35 495 -44 495Z"/></symbol>
+  <symbol id="l-mim" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M-269 410Q-279 354 -287 285Q-295 216 -295 159Q-295 88 -279 29Q-263 -30 -223 -66Q-183 -101 -112 -101Q-94 -101 -68 -98Q-41 -95 -16 -95Q10 -95 28 -104Q45 -113 45 -138Q45 -157 34 -173Q23 -189 6 -199Q-11 -209 -28 -209Q-50 -209 -62 -197Q-74 -185 -80 -166Q-85 -146 -86 -122Q-87 -98 -87 -75L-199 -47Q-199 -87 -193 -136Q-187 -185 -172 -233Q-158 -281 -134 -321Q-109 -361 -72 -386Q-35 -410 16 -410Q72 -410 122 -386Q173 -363 212 -322Q251 -280 273 -227Q295 -174 295 -114Q295 -58 273 -24Q251 9 216 24Q182 39 144 39Q114 39 80 32Q46 24 14 17Q-17 10 -42 10Q-61 10 -72 18Q-84 26 -89 40Q-94 55 -94 75Q-94 100 -87 134Q-80 167 -68 202Q-56 238 -43 270Q-30 302 -18 324Z"/></symbol>
+  <symbol id="l-sad" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M-274 328Q-343 328 -404 300Q-464 272 -502 216Q-540 160 -540 78Q-540 26 -522 -26Q-504 -78 -468 -124Q-432 -169 -377 -201L-246 -6Q-283 22 -304 55Q-326 88 -326 129Q-326 156 -316 180Q-305 204 -284 218Q-262 233 -229 233Q-193 233 -174 205Q-156 177 -152 130Q-149 83 -158 24Q-167 -36 -186 -100Q-204 -163 -229 -223L34 -262Q45 -199 48 -130Q52 -62 45 4Q38 70 16 128Q-5 187 -42 232Q-80 277 -137 302Q-194 328 -274 328ZM247 92Q175 92 122 72Q70 51 33 13Q-4 -25 -31 -79Q-58 -133 -81 -199L34 -262Q51 -172 80 -122Q108 -72 144 -52Q179 -33 216 -33Q249 -33 270 -44Q291 -56 302 -74Q312 -92 312 -111Q312 -137 296 -152Q280 -167 260 -167Q236 -167 211 -150Q186 -134 162 -95Q137 -56 114 14L48 -24Q60 -99 93 -156Q126 -212 170 -250Q215 -289 264 -308Q313 -328 358 -328Q444 -328 492 -281Q540 -234 540 -159Q540 -101 516 -55Q493 -9 452 24Q412 57 359 74Q306 92 247 92Z"/></symbol>
+  <symbol id="l-ayn" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M4 426Q-66 426 -129 398Q-192 370 -231 314Q-270 257 -270 170Q-270 100 -242 45Q-213 -10 -164 -52Q-114 -94 -51 -124L150 -136L220 -24Q85 -24 0 4Q-84 31 -124 72Q-163 113 -163 152Q-163 177 -153 194Q-143 212 -126 224Q-108 235 -85 240Q-62 246 -35 246Q5 246 64 230Q122 215 180 180L270 376Q214 394 169 405Q124 416 84 421Q45 426 4 426ZM220 -24 55 -41Q-38 -41 -102 -65Q-165 -89 -198 -136Q-230 -182 -230 -247Q-230 -307 -198 -347Q-165 -387 -114 -406Q-62 -426 -5 -426Q47 -426 96 -410Q144 -393 177 -361L46 -216Q28 -229 6 -234Q-16 -240 -36 -240Q-66 -240 -88 -225Q-109 -210 -109 -187Q-109 -171 -100 -160Q-91 -148 -76 -142Q-62 -136 -46 -136Q-18 -136 20 -148Q58 -160 99 -172Q140 -183 177 -183Z"/></symbol>
+  <symbol id="l-dad" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M-274 442Q-343 442 -404 414Q-464 386 -502 330Q-540 274 -540 192Q-540 140 -522 88Q-504 36 -468 -10Q-432 -55 -377 -87L-246 108Q-283 136 -304 169Q-326 202 -326 243Q-326 270 -316 294Q-305 318 -284 332Q-262 347 -229 347Q-193 347 -174 319Q-156 291 -152 244Q-149 197 -158 138Q-167 78 -186 14Q-204 -49 -229 -109L34 -148Q45 -85 48 -16Q52 52 45 118Q38 184 16 242Q-5 301 -42 346Q-80 391 -137 416Q-194 442 -274 442ZM247 206Q175 206 122 186Q70 165 33 127Q-4 89 -31 35Q-58 -19 -81 -85L34 -148Q51 -58 80 -8Q108 42 144 62Q179 81 216 81Q249 81 270 70Q291 58 302 40Q312 22 312 3Q312 -23 296 -38Q280 -53 260 -53Q236 -53 211 -36Q186 -20 162 19Q137 58 114 128L48 90Q60 15 93 -42Q126 -98 170 -136Q215 -175 264 -194Q313 -214 358 -214Q444 -214 492 -167Q540 -120 540 -45Q540 13 516 59Q493 105 452 138Q412 171 359 188Q306 206 247 206ZM314 -254Q285 -273 256 -296Q228 -319 208 -344L299 -442Q324 -414 349 -392Q374 -370 406 -348Z"/></symbol>
+  <symbol id="l-qaf" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M-69 434Q-133 434 -191 418Q-249 404 -294 372Q-338 340 -364 292Q-390 242 -390 176Q-390 136 -374 89Q-359 42 -326 -2Q-292 -46 -237 -78L-115 96Q-152 124 -174 156Q-195 190 -195 230Q-195 264 -180 288Q-166 310 -140 322Q-114 334 -82 334Q-42 334 2 314Q45 294 84 255Q122 216 146 156Q170 96 170 16Q170 -10 162 -28Q153 -46 139 -56Q125 -66 107 -66Q87 -66 73 -58Q59 -48 52 -35Q44 -22 44 -6Q44 16 58 32Q72 48 96 60Q120 72 151 78Q182 84 216 84L179 184Q124 184 77 168Q30 152 -6 124Q-41 96 -61 61Q-81 26 -81 -14Q-81 -62 -54 -109Q-27 -156 28 -186Q82 -218 166 -218Q233 -218 284 -189Q334 -160 362 -106Q390 -52 390 26Q390 108 364 174Q337 240 290 288Q244 336 185 369Q126 402 61 418Q-4 434 -69 434ZM88 -254Q60 -272 34 -294Q7 -316 -13 -340L74 -434Q97 -408 121 -386Q145 -364 176 -344ZM213 -254Q185 -272 158 -294Q132 -316 112 -340L199 -434Q222 -408 246 -386Q270 -364 301 -344Z"/></symbol>
+  <symbol id="l-sin" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M-329 344Q-398 344 -458 312Q-517 282 -554 228Q-590 174 -590 104Q-590 52 -574 0Q-559 -52 -526 -98Q-492 -144 -437 -176L-315 -2Q-352 26 -374 60Q-395 92 -395 134Q-395 160 -385 184Q-375 208 -354 224Q-332 238 -300 238Q-271 238 -254 221Q-237 204 -229 174Q-221 146 -221 114Q-221 24 -236 -50Q-252 -122 -273 -198L-37 -238Q-32 -206 -30 -187Q-29 -168 -28 -146Q-27 -138 -27 -130Q-27 -122 -26 -114Q-24 -30 -36 52Q-48 134 -81 200Q-114 266 -174 304Q-235 344 -329 344ZM68 96Q18 96 -26 76Q-69 56 -96 14Q-123 -28 -123 -96L-26 -114Q-24 -74 -12 -52Q0 -30 27 -30Q50 -30 59 -50Q68 -68 68 -96Q68 -112 66 -128Q65 -144 60 -166Q56 -186 47 -214L279 -248Q278 -234 277 -210Q276 -186 276 -166Q276 -90 252 -30Q227 28 180 62Q134 96 68 96ZM381 98Q319 98 278 76Q236 54 214 20Q191 -12 184 -46L276 -166Q276 -116 282 -83Q287 -50 301 -32Q315 -16 340 -16Q363 -16 373 -34Q383 -52 383 -82Q383 -114 372 -166Q362 -218 336 -294L572 -344Q578 -296 582 -258Q586 -220 588 -188Q590 -156 590 -126Q590 -68 568 -18Q545 34 499 66Q453 98 381 98Z"/></symbol>
+  <symbol id="l-ta" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M61 277Q1 277 -62 267Q-124 257 -185 232Q-246 207 -301 163Q-356 119 -400 50L-184 -80Q-167 -15 -140 32Q-113 79 -80 110Q-46 140 -9 155Q28 170 64 170Q113 170 140 144Q167 119 167 79Q167 48 158 16Q149 -16 132 -59L381 -140Q390 -104 395 -69Q400 -34 400 1Q400 77 365 140Q330 202 255 240Q180 277 61 277ZM-30 -98Q-58 -116 -84 -138Q-111 -160 -131 -184L-44 -277Q-21 -251 3 -230Q27 -208 58 -188ZM95 -98Q67 -116 40 -138Q14 -160 -6 -184L81 -277Q104 -251 128 -230Q152 -208 183 -188Z"/></symbol>
+</svg>
+<header class="hero">
+  <div class="wrap">
+    <nav aria-label="Site">
+      <a class="nm" href="#top"><svg width="36" height="36" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</a>
+      <a class="o" href="#ways">How it works</a>
+      <a class="o" href="#sources">Sources</a>
+      <a class="o" href="https://github.com/eahmed234/al-mushaf">GitHub</a>
+      <a class="cta small" href="/read/">Open the muṣḥaf</a>
+    </nav>
+    <div class="hg">
+      <div>
+        <h1 class="disp">One muṣḥaf. Twenty riwāyāt.</h1>
+        <p class="ld">Choose a reader and the page is set again in that reading, on the lines you memorised from. Where the reader has more than one way, you choose it, and only ways that stand together are offered.</p>
+        <a class="cta" href="/read/">Open the muṣḥaf</a>
+      </div>
+      <div class="paper"><img src="{{fatihah.warsh.src}}" width="{{fatihah.warsh.w}}" height="{{fatihah.warsh.h}}" alt="Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it" id="fatihah"></div>
+    </div>
+    <div class="cap" aria-live="polite">
+      <p><b id="who">Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it</b><span><span id="same">{{fatihah.warsh.same}}</span> Twenty riwāyāt, {{distinct_words}} different pages.<span class="js-only"> Press a letter.</span></span></p>
+    </div>
+    <div class="keys" id="readers" role="radiogroup" aria-label="Reader">
+      <div class="kg" role="presentation"><span aria-hidden="true">Nāfiʿ</span><div class="kp" role="presentation">
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Qālūn ʿan Nāfiʿ" data-rawi="qalun" data-src="{{fatihah.qalun.src}}" data-same="{{fatihah.qalun.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-ba" width="100%" height="100%"/></svg></span>Qālūn</button>
+        <button type="button" class="key" role="radio" aria-checked="true" aria-label="Warsh ʿan Nāfiʿ" data-rawi="warsh" data-src="{{fatihah.warsh.src}}" data-same="{{fatihah.warsh.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-jim" width="100%" height="100%"/></svg></span>Warsh</button>
+      </div></div>
+      <div class="kg" role="presentation"><span aria-hidden="true">Ibn Kathīr</span><div class="kp" role="presentation">
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="al-Bazzī ʿan Ibn Kathīr" data-rawi="bazzi" data-src="{{fatihah.bazzi.src}}" data-same="{{fatihah.bazzi.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-ha" width="100%" height="100%"/></svg></span>al-Bazzī</button>
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Qunbul ʿan Ibn Kathīr" data-rawi="qunbul" data-src="{{fatihah.qunbul.src}}" data-same="{{fatihah.qunbul.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-zay" width="100%" height="100%"/></svg></span>Qunbul</button>
+      </div></div>
+      <div class="kg" role="presentation"><span aria-hidden="true">Abū ʿAmr</span><div class="kp" role="presentation">
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="al-Dūrī ʿan Abī ʿAmr" data-rawi="duri_abuamr" data-src="{{fatihah.duri_abuamr.src}}" data-same="{{fatihah.duri_abuamr.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-tah" width="100%" height="100%"/></svg></span>al-Dūrī</button>
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="al-Sūsī ʿan Abī ʿAmr" data-rawi="susi" data-src="{{fatihah.susi.src}}" data-same="{{fatihah.susi.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-ya" width="100%" height="100%"/></svg></span>al-Sūsī</button>
+      </div></div>
+      <div class="kg" role="presentation"><span aria-hidden="true">Ibn ʿĀmir</span><div class="kp" role="presentation">
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Hishām ʿan Ibn ʿĀmir" data-rawi="hisham" data-src="{{fatihah.hisham.src}}" data-same="{{fatihah.hisham.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-lam" width="100%" height="100%"/></svg></span>Hishām</button>
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Ibn Dhakwān ʿan Ibn ʿĀmir" data-rawi="ibn_dhakwan" data-src="{{fatihah.ibn_dhakwan.src}}" data-same="{{fatihah.ibn_dhakwan.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-mim" width="100%" height="100%"/></svg></span>Ibn Dhakwān</button>
+      </div></div>
+      <div class="kg" role="presentation"><span aria-hidden="true">ʿĀṣim</span><div class="kp" role="presentation">
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Shuʿbah ʿan ʿĀṣim" data-rawi="shuba" data-src="{{fatihah.shuba.src}}" data-same="{{fatihah.shuba.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-sad" width="100%" height="100%"/></svg></span>Shuʿbah</button>
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Ḥafṣ ʿan ʿĀṣim" data-rawi="hafs" data-src="{{fatihah.hafs.src}}" data-same="{{fatihah.hafs.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-ayn" width="100%" height="100%"/></svg></span>Ḥafṣ</button>
+      </div></div>
+      <div class="kg" role="presentation"><span aria-hidden="true">Ḥamzah</span><div class="kp" role="presentation">
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Khalaf ʿan Ḥamzah" data-rawi="khalaf_an_hamzah" data-src="{{fatihah.khalaf_an_hamzah.src}}" data-same="{{fatihah.khalaf_an_hamzah.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-dad" width="100%" height="100%"/></svg></span>Khalaf</button>
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Khallād ʿan Ḥamzah" data-rawi="khallad" data-src="{{fatihah.khallad.src}}" data-same="{{fatihah.khallad.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-qaf" width="100%" height="100%"/></svg></span>Khallād</button>
+      </div></div>
+      <div class="kg" role="presentation"><span aria-hidden="true">al-Kisāʾī</span><div class="kp" role="presentation">
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Abū al-Ḥārith ʿan al-Kisāʾī" data-rawi="abul_harith" data-src="{{fatihah.abul_harith.src}}" data-same="{{fatihah.abul_harith.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-sin" width="100%" height="100%"/></svg></span>Abū al-Ḥārith</button>
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="al-Dūrī ʿan al-Kisāʾī" data-rawi="duri_kisai" data-src="{{fatihah.duri_kisai.src}}" data-same="{{fatihah.duri_kisai.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-ta" width="100%" height="100%"/></svg></span>al-Dūrī</button>
+      </div></div>
+      <div class="kg" role="presentation"><span aria-hidden="true">Abū Jaʿfar</span><div class="kp" role="presentation">
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Ibn Wardān ʿan Abī Jaʿfar" data-rawi="ibn_wardan" data-src="{{fatihah.ibn_wardan.src}}" data-same="{{fatihah.ibn_wardan.same}}"><span class="t rd"><svg width="50" height="50" aria-hidden="true"><use href="#l-ba" width="100%" height="100%"/></svg></span>Ibn Wardān</button>
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Ibn Jammāz ʿan Abī Jaʿfar" data-rawi="ibn_jammaz" data-src="{{fatihah.ibn_jammaz.src}}" data-same="{{fatihah.ibn_jammaz.same}}"><span class="t rd"><svg width="50" height="50" aria-hidden="true"><use href="#l-jim" width="100%" height="100%"/></svg></span>Ibn Jammāz</button>
+      </div></div>
+      <div class="kg" role="presentation"><span aria-hidden="true">Yaʿqūb</span><div class="kp" role="presentation">
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Ruways ʿan Yaʿqūb" data-rawi="ruways" data-src="{{fatihah.ruways.src}}" data-same="{{fatihah.ruways.same}}"><span class="t rd"><svg width="50" height="50" aria-hidden="true"><use href="#l-tah" width="100%" height="100%"/></svg></span>Ruways</button>
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Rawḥ ʿan Yaʿqūb" data-rawi="rawh" data-src="{{fatihah.rawh.src}}" data-same="{{fatihah.rawh.same}}"><span class="t rd"><svg width="50" height="50" aria-hidden="true"><use href="#l-ya" width="100%" height="100%"/></svg></span>Rawḥ</button>
+      </div></div>
+      <div class="kg" role="presentation"><span aria-hidden="true">Khalaf</span><div class="kp" role="presentation">
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Isḥāq ʿan Khalaf al-ʿĀshir" data-rawi="ishaq" data-src="{{fatihah.ishaq.src}}" data-same="{{fatihah.ishaq.same}}"><span class="t rd"><svg width="50" height="50" aria-hidden="true"><use href="#l-dad" width="100%" height="100%"/></svg></span>Isḥāq</button>
+        <button type="button" class="key" role="radio" aria-checked="false" aria-label="Idrīs ʿan Khalaf al-ʿĀshir" data-rawi="idris" data-src="{{fatihah.idris.src}}" data-same="{{fatihah.idris.same}}"><span class="t rd"><svg width="50" height="50" aria-hidden="true"><use href="#l-qaf" width="100%" height="100%"/></svg></span>Idrīs</button>
+      </div></div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="sec" id="ways" aria-labelledby="ways-h">
+    <div class="wrap g2">
+      <div>
+        <h2 class="disp" id="ways-h">Six pairs on paper. Four are read.</h2>
+        <p class="tx">Warsh has three lengths for the badal and two ways with the alif that comes from a yāʾ. Not every length goes with every way. The app knows which do: choose one, and the other follows it.</p>
+      </div>
+      <div>
+        <div class="mx" id="pairs" role="radiogroup" aria-label="Badal and imālah together">
+          <span></span><span class="h"><svg width="5" height="20" viewBox="0 0 4 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/></svg>qaṣr</span><span class="h"><svg width="13.75" height="20" viewBox="0 0 11 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/><path fill="currentColor" d="M7 1.5L11 0L10.4 16H7.6Z"/></svg>tawassuṭ</span><span class="h"><svg width="22.5" height="20" viewBox="0 0 18 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/><path fill="currentColor" d="M7 1.5L11 0L10.4 16H7.6Z"/><path fill="currentColor" d="M14 1.5L18 0L17.4 16H14.6Z"/></svg>ṭūl</span>
+          <span class="v">fatḥ</span>
+          <button type="button" role="radio" aria-checked="true" aria-label="qaṣr with fatḥ" data-pair="qasr-fath" data-badal="qaṣr" data-imala="fatḥ" data-a="{{pairs.qasr-fath.a.src}}" data-b="{{pairs.qasr-fath.b.src}}">shown</button>
+          <span class="no" data-refused="tawassut-fath"><span>not read<span class="sr">: tawassuṭ with fatḥ</span></span></span>
+          <button type="button" role="radio" aria-checked="false" aria-label="ṭūl with fatḥ" data-pair="tul-fath" data-badal="ṭūl" data-imala="fatḥ" data-a="{{pairs.tul-fath.a.src}}" data-b="{{pairs.tul-fath.b.src}}">read</button>
+          <span class="v">taqlīl</span>
+          <span class="no" data-refused="qasr-taqlil"><span>not read<span class="sr">: qaṣr with taqlīl</span></span></span>
+          <button type="button" role="radio" aria-checked="false" aria-label="tawassuṭ with taqlīl" data-pair="tawassut-taqlil" data-badal="tawassuṭ" data-imala="taqlīl" data-a="{{pairs.tawassut-taqlil.a.src}}" data-b="{{pairs.tawassut-taqlil.b.src}}">read</button>
+          <button type="button" role="radio" aria-checked="false" aria-label="ṭūl with taqlīl" data-pair="tul-taqlil" data-badal="ṭūl" data-imala="taqlīl" data-a="{{pairs.tul-taqlil.a.src}}" data-b="{{pairs.tul-taqlil.b.src}}">read</button>
+        </div>
+        <div class="ln">
+          <img src="{{pairs.qasr-fath.a.src}}" width="{{pairs.qasr-fath.a.w}}" height="{{pairs.qasr-fath.a.h}}" alt="A line of page 3 with the badal: qaṣr" id="line-a" loading="lazy">
+          <img src="{{pairs.qasr-fath.b.src}}" width="{{pairs.qasr-fath.b.w}}" height="{{pairs.qasr-fath.b.h}}" alt="A line of page 3 with the alif from yāʾ: fatḥ" id="line-b" loading="lazy">
+        </div>
+        <p class="note">Two lines of page 3 for Warsh, as the app draws them. The lengths and the two ways are in al-Shāṭibiyyah 171–172 and 314; which go together, in al-Budūr al-Zāhirah p. 30.</p>
+      </div>
+    </div>
+  </section>
+  <section class="sec table" aria-labelledby="verse-h">
+    <div class="wrap vs">
+      <figure class="quote">
+        <blockquote class="poem" lang="ar" dir="rtl"><span>{{verse.a}}</span><span class="b2">{{verse.b}}</span></blockquote>
+        <figcaption>al-Shāṭibiyyah 445</figcaption>
+      </figure>
+      <div>
+        <div class="wd">
+          <figure><img src="{{word.warsh.src}}" width="{{word.warsh.w}}" height="{{word.warsh.h}}" alt="The word of 2:9 as Warsh reads it" loading="lazy" style="width:{{word_share.warsh}}"><figcaption><b>Warsh</b></figcaption></figure>
+          <figure class="second"><img src="{{word.hafs.src}}" width="{{word.hafs.w}}" height="{{word.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy" style="width:{{word_share.hafs}}"><figcaption>Ḥafṣ</figcaption></figure>
+        </div>
+        <h2 class="disp" id="verse-h">Tap a word. The verse answers.</h2>
+        <p class="tx">Every ruling shows the verse of the Shāṭibiyyah or the Durrah that gives it. Where no verse does, it gives the page of the book.</p>
+      </div>
+    </div>
+  </section>
+  <section class="sec" aria-labelledby="layouts-h">
+    <div class="wrap">
+      <h2 class="disp" id="layouts-h">The page you already know by heart.</h2>
+      <p class="tx">Three printed layouts, line for line, in the Madinah or the IndoPak script. Or free text, with letters as large as you need.</p>
+      <div class="pg3">
+      <figure>
+        <div class="sheet"><img src="{{pages.madinah15.src}}" width="{{pages.madinah15.w}}" height="{{pages.madinah15.h}}" alt="Page 3 of the 15-line layout" loading="lazy"></div>
+        <figcaption><b>15 lines</b>the Madinah print, 604 pages</figcaption>
+      </figure>
+      <figure>
+        <div class="sheet"><img src="{{pages.indopak13.src}}" width="{{pages.indopak13.w}}" height="{{pages.indopak13.h}}" alt="Page 4 of the 13-line layout" loading="lazy"></div>
+        <figcaption><b>13 lines</b>an Indo-Pak print, 847 pages</figcaption>
+      </figure>
+      <figure>
+        <div class="sheet"><img src="{{pages.indopak16.src}}" width="{{pages.indopak16.w}}" height="{{pages.indopak16.h}}" alt="Page 4 of the 16-line layout" loading="lazy"></div>
+        <figcaption><b>16 lines</b>an Indo-Pak print, 548 pages</figcaption>
+      </figure>
+      </div>
+    </div>
+  </section>
+  <section class="sec dark" id="sources" aria-labelledby="sources-h">
+    <div class="wrap g2 top">
+      <h2 class="disp" id="sources-h">Read off the books. Checked against the print.</h2>
+      <div class="facts">
+        <p class="fact">3,320 rulings were read off al-Wāfī and al-Īḍāḥ, and each one keeps its page number.</p>
+        <p class="fact">618,810 of 619,400 words agree with the King Fahd Complex’s texts of the eight riwāyāt it prints. The other 590 are explained one by one.</p>
+        <p>What is still open is listed in public, with its pages. If a word looks wrong, press it and choose Report. <a href="https://github.com/eahmed234/al-mushaf/blob/main/STATUS.md#needs-a-ruling">See what is open</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="end">
+  <div class="wrap">
+    <div class="g2">
+      <h2 class="disp">Whose reading today?</h2>
+      <div>
+        <a class="cta" href="/read/">Open the muṣḥaf</a>
+        <p>On the web now. Free, with no account. Pages you have opened work offline too.</p>
+      </div>
+    </div>
+    <div class="last">
+      <span class="nm"><svg width="22" height="22" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</span>
+      <a href="#sources">Sources</a>
+      <a href="https://github.com/eahmed234/al-mushaf">GitHub</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
