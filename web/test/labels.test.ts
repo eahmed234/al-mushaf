@@ -22,7 +22,7 @@ const catOf = (rawi: string) => {
   return cats.get(rawi)!;
 };
 
-test("bar and legend text is the catalogue's labels; no id is drawn", { skip: !published && "no published packs (npm run assets)" }, async (t) => {
+test("bar and legend text is the catalogue's labels; no id is drawn", { skip: !published && "nothing published (npm run assets)" }, async (t) => {
   const r = await usable("views");
   noFailures(r, "labels");
   const withLabels = Object.entries(r.contrib).filter(([, c]) => c.labels);

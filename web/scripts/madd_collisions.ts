@@ -26,7 +26,6 @@ import { type DrawList } from "../src/layout.ts";
 import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
-import { MaddData } from "../src/madd_data.ts";
 import { clearance } from "../src/madd_check.ts";
 import { indopakView } from "../src/indopak.ts";
 import { bundleOf } from "../src/pack.ts";
@@ -36,7 +35,7 @@ import { table as print } from "../src/pause_print16.ts";
 import { table } from "../src/pause_table.ts";
 import type { Shaper } from "../src/shape.ts";
 import { loadIndopak, loadShaper } from "./node.ts";
-import { readerPage, servedMadd } from "../test/madd_built.ts";
+import { readerPage } from "../test/madd_built.ts";
 import { loadStops, packRoot } from "../test/packs.ts";
 import { STOP_SETS, stopsOf, type StopSet } from "../src/stopset.ts";
 import { composed } from "../src/stops.ts";
@@ -86,14 +85,14 @@ export type ByKind = Partial<Record<Signs, Collisions>>;
 /** The same for several sets, each page drawn once. */
 export async function measureKinds(rawi: string, pages: number[], kinds: readonly Signs[], fault?: Fault, { choice = {}, script = "madinah", pauses = "madinah", layout = "madinah15", stops = "joined" }: What = {}): Promise<ByKind> {
   const shaper = await shaperOf(script);
-  const data = new MaddData(servedMadd(rawi, pages, undefined, layout).get), maddah = shaper.glyphOf(0x0653);
+  const maddah = shaper.glyphOf(0x0653);
   const all: ByKind = Object.fromEntries(kinds.map((k): [Signs, Collisions] => [k, { pages: pages.length, signs: 0, within: 0, touching: 0, missing: 0, min: Infinity, worst: [] }]));
   const geometry = readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH, PAGES[layout].rows);
   // the signs of the pages as the reader has them (the 16-line pages' own set is that print's)
   const shown = signsShown(layout, pauses === "indopak" ? table : null, print, false);
   for (const page of pages) {
     let on: ReturnType<typeof composed> | null = null;
-    const r = await readerPage(data, rawi, page, choice, layout, (pack, v, own) => {
+    const r = readerPage(rawi, page, choice, layout, (pack, v, own) => {
       const b = stops === "joined" ? null : loadStops(rawi, page, layout);
       if (stops === "joined") return v;
       if (!b) throw new Error(`${rawi} page ${page}: no stop data (./mushaf build)`);
@@ -101,7 +100,6 @@ export async function measureKinds(rawi: string, pages: number[], kinds: readonl
       on = composed(pack, own, b, rows, stopsOf(pack, signed, rows, stops, shown?.before(signed)));
       return on.view;
     });
-    if (r.madd.state !== "on") throw new Error(`${rawi} page ${page}: no madd signs (${r.madd.state})`);
     const lin = new Set(r.madd.placed.filter((p) => p.cat === "lin_hamz" && (p.form === "A" || p.form === "B")).map((p) => p.slot));
     if (!lin.size && kinds.every((k) => k === "lin")) continue;   // (nothing on the page to measure)
     const own = shown?.put(r.madd.view) ?? r.madd.view;

@@ -8,7 +8,7 @@ from pathlib import Path
 from mushaf_core.paths import ROOT
 from mushaf_model.api import madd as _ask
 
-SCHEMA = 1          # madd/v1/
+SCHEMA = 1          # engine/src/madd_data.rs
 LAYOUTS = ("madinah15", "indopak13", "indopak16")   # the page layouts, the default first (engine/src/layout.rs LAYOUTS)
 
 
@@ -26,7 +26,7 @@ def out_of(layout: str) -> Path:
 
 
 def base_hash(view: dict) -> str:
-    """The hash a page's places are held to: of a pack page's view, as the stop data and web/src/stops.ts `baseHash` have it."""
+    """The hash a page's places are held to: of a pack page's view, as the stop data and the publish (web/scripts/built.ts) have it."""
     return _ask("base_hash", view=view)
 
 

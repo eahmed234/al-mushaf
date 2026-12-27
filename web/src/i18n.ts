@@ -73,10 +73,6 @@ export const said = (s: string): string => {
 };
 const SAID: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
   // madd_reader.ts: the notices and the key's words
-  [/^The madd signs of (.*) could not be loaded\. Check the connection and turn the page to try again\. The page is shown without them\.$/,
-    (m) => t("The madd signs of {0} could not be loaded. Check the connection and turn the page to try again. The page is shown without them.", m[1])],
-  [/^The madd signs on the site were made for another version of this page of (.*), so they are not drawn\. The page is shown without them\.$/,
-    (m) => t("The madd signs on the site were made for another version of this page of {0}, so they are not drawn. The page is shown without them.", m[1])],
   [/^no maddah$/, () => t("no maddah")],
   [/^the ordinary maddah$/, () => t("the ordinary maddah")],
   [/^a sign of its own$/, () => t("a sign of its own")],
@@ -101,17 +97,16 @@ const SAID: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
   [/^The link names “(.*)”, which is not a rāwī here\. Showing (.*) instead\.$/, (m) => t("The link names “{0}”, which is not a rāwī here. Showing {1} instead.", iso(m[1]), m[2])],
   // store.ts: what a sync found, and a stored state it cannot read
   [/^Update failed: (.*)$/s, (m) => t("Update failed: {0}", iso(m[1]))],
-  [/^updated: (\d+) files downloaded \((\d+) rāwī, (\d+) files in all\)(?:; not on the site: (.*))?\. Close and reopen the app to use them\.$/, (m) =>
-    t("updated: {0} files downloaded ({1} rāwī, {2} files in all){3}. Close and reopen the app to use them.", +m[1], +m[2], +m[3], m[4] ? t("; not on the site: {0}", iso(m[4])) : "")],
+  [/^updated: (\d+) files downloaded \((\d+) files in all\)\. Close and reopen the app to use them\.$/, (m) =>
+    t("updated: {0} files downloaded ({1} files in all). Close and reopen the app to use them.", +m[1], +m[2])],
   [/^(.*)\. Close and reopen the app to use them\.$/s, (m) => t("{0}. Close and reopen the app to use them.", iso(m[1]))],
   [/^Readings are up to date\.$/, () => t("Readings are up to date.")],
-  [/^Stops and signs updated\. Reopen the app to see them on every page\.$/, () => t("Stops and signs updated. Reopen the app to see them on every page.")],
   [/^Offline or too slow: using the readings already in the app\. \((.*)\)$/s, (m) => t("Offline or too slow: using the readings already in the app. ({0})", iso(m[1]))],
   [/^This version of the app is too old: update it\. The built-in readings still work\.$/, () => t("This version of the app is too old: update it. The built-in readings still work.")],
-  [/^the stored state is unreadable \((.*)\); the stored packs are not used$/s, (m) => t("the stored state is unreadable ({0}); the stored packs are not used", iso(m[1]))],
+  [/^the stored state is unreadable \((.*)\); the stored readings are not used$/s, (m) => t("the stored state is unreadable ({0}); the stored readings are not used", iso(m[1]))],
   // version.ts
-  [/^Readings: pack v(\d+), no build id$/, (m) => t("Readings: pack v{0}, no build id", +m[1])],
-  [/^Readings: pack v(\d+) · (.*?)(\+local edits)? · built (.*)$/, (m) => t("Readings: pack v{0} · {1}{2} · built {3}", +m[1], iso(m[2]), m[3] ? t("+local edits") : "", iso(m[4]))],
+  [/^Readings: v(\d+), no build id$/, (m) => t("Readings: v{0}, no build id", +m[1])],
+  [/^Readings: v(\d+) · (.*?)(\+local edits)? · built (.*)$/, (m) => t("Readings: v{0} · {1}{2} · built {3}", +m[1], iso(m[2]), m[3] ? t("+local edits") : "", iso(m[4]))],
 ];
 /** Pages or verses, "75, 80-82", in Arabic. */
 const pagesOf = (s: string) => num(s).replace(/, /g, "، ");

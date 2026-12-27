@@ -1,6 +1,6 @@
 /**
  * The words of the page /decisions/: each way of each word of build/reconciled/reconciled.json, drawn as inline SVG from
- * the published packs (web/public/, `npm run assets`) by the renderer the reader uses, in the page's ink. A way is the
+ * the published readings (web/public/, `npm run assets`) by the renderer the reader uses, in the page's ink. A way is the
  * rāwī's page read with that value chosen (src/settle.ts moves what else it needs), or with its stop drawn (src/stops.ts);
  * what is drawn is held to the text the engine gave for it. The glyphs' outlines are written once for the whole page.
  * Nothing here decides a reading.
@@ -8,13 +8,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DrawGlyph, DrawList, Item, PageView } from "../src/layout.ts";
-import { pageChoice, resolve, bundleOf, type Pack } from "../src/pack.ts";
+import { pageChoice, resolve, type Pack } from "../src/pack.ts";
 import { toSVG } from "../src/paint.ts";
 import { wholeChoice } from "../src/options.ts";
 import { settle } from "../src/settle.ts";
-import { STOP_SCHEMA, stoppedView, type StopBundle, type StopIndex } from "../src/stops.ts";
+import { stoppedView } from "../src/stops.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { catalogueOf, drawn, inkBox, packOf, PUB, site, type Box } from "./landing.ts";
+import { publishedReadings } from "./node.ts";
 import type { Way, Word } from "./decisions_html.ts";
 
 /** The words' size on the page: CSS px to a px of the reader's page. */
@@ -27,7 +28,7 @@ const json = <T>(path: string): T => JSON.parse(readFileSync(join(PUB, path), "u
 const ayat = new Map<string, number[][]>();
 /** The page that holds the word, and its pack. The āyah index is by the rāwī's own numbering, a slot by Ḥafṣ's: Ḥafṣ's
  *  index gives the page to look near. */
-function packWith(rawi: string, slot: string): { page: number; pack: Pack } {
+async function packWith(rawi: string, slot: string): Promise<{ page: number; pack: Pack }> {
   const file = (site() as unknown as { ayat: Record<string, { file: string }> }).ayat.hafs.file;
   let ix = ayat.get(file);
   if (!ix) ayat.set(file, ix = json<{ surahs: number[][] }>(file).surahs);
@@ -35,22 +36,16 @@ function packWith(rawi: string, slot: string): { page: number; pack: Pack } {
   if (near === undefined) throw new Error(`no page for ${slot}`);
   for (const page of [near, near + 1, near - 1, near + 2, near - 2]) {
     if (page < 1 || page > 604) continue;
-    const pack = packOf(rawi, page);
+    const pack = await packOf(rawi, page);
     if (pack.view.lines.some((l) => l.items?.some((it) => it.t === "word" && it.slot === slot))) return { page, pack };
   }
   throw new Error(`${rawi}: ${slot} is not near page ${near}`);
 }
 
-const stopIndex = () => json<StopIndex>(`stop/v${STOP_SCHEMA}/index.json`);
-function stopBundle(rawi: string, page: number): StopBundle | null {
-  const e = stopIndex().bundles[`${rawi}/${bundleOf(page)}`];
-  return e ? json<StopBundle>(`stop/v${STOP_SCHEMA}/${e.file}`) : null;
-}
-
 /** The resolved view that shows `value` of the word's key. */
-function viewOf(word: Word, value: string | undefined, page: number, pack: Pack): PageView {
+async function viewOf(word: Word, value: string | undefined, page: number, pack: Pack): Promise<PageView> {
   const { rawi, slot, key, stop } = word;
-  const cat = catalogueOf(rawi);
+  const cat = await catalogueOf(rawi);
   const has = (k: string) => pack.keys.some(([name]) => name === k);
   // (a choice of one word that the data has for the whole muṣḥaf alone is made there)
   const k = key && !has(key) && has(key.split("@")[0]) ? key.split("@")[0] : key;
@@ -62,15 +57,14 @@ function viewOf(word: Word, value: string | undefined, page: number, pack: Pack)
   }
   const asked = pageChoice(pack, wholeChoice(cat, choice));
   if (asked.dropped.some((d) => d.key === k)) throw new Error(`${rawi} at ${slot}: page ${page} has no ${k} ${value}`);
-  const bundle = stop ? stopBundle(rawi, page) : null;
-  const row = bundle?.pages[String(page)]?.stops[slot];
-  if (!bundle || !row) return resolve(pack, asked.choice);
+  const stops = stop ? await publishedReadings().stops(pack) : null, row = stops?.page.stops[slot];
+  if (!stops || !row) return resolve(pack, asked.choice);
   let form = row.d ?? 0, own = 0;
   if (key === "waqf") {
     form = row.f.findIndex(([label]) => label === value);
     if (form < 0) throw new Error(`${rawi} at ${slot}: the stop has no form ${value}`);
   } else if (row.o && row.o[0] === key) own = Math.max(0, row.o[1].findIndex(([v]) => v === value));
-  return stoppedView(pack, asked.choice, bundle, row, form, 0, own);
+  return stoppedView(pack, asked.choice, stops.bundle, row, form, 0, own);
 }
 
 interface Ink { glyphs: DrawGlyph[]; box: Box; text: string; shaper: Awaited<ReturnType<typeof drawn>>["shaper"] }
@@ -93,8 +87,8 @@ export const stopOnly = (word: Word, value: string | undefined, pack: Pack): boo
   value !== word.ways[0].value && !pack.keys.some(([name]) => name === word.key);
 
 async function inkOf(word: Word, way: Way): Promise<Ink> {
-  const { rawi, slot } = word, { page, pack } = packWith(rawi, slot);
-  let view = viewOf(word, way.value, page, pack);
+  const { rawi, slot } = word, { page, pack } = await packWith(rawi, slot);
+  let view = await viewOf(word, way.value, page, pack);
   if (stopOnly(word, way.value, pack) && wordOf(view, slot)?.text?.replace(PAUSES, "") !== way.text.replace(PAUSES, ""))
     view = withText(view, slot, way.text);
   const item = wordOf(view, slot);

@@ -11,7 +11,7 @@ import { changedSlots, resolve, type Pack } from "../src/pack.ts";
 import type { PageView } from "../src/layout.ts";
 import { PAUSE_SIGN_NAMES, type PauseSignName } from "../src/pause_shapes.ts";
 import { signsBefore, withPauseSigns, type PauseTable } from "../src/pausesigns.ts";
-import { composed, STOP_SCHEMA, type StopBundle, type StopOn, type StopPage, type StopRow } from "../src/stops.ts";
+import { composed, type StopBundle, type StopOn, type StopPage, type StopRow } from "../src/stops.ts";
 import { allowsStop, stopBefore, stopSet, stopsOf, stopWords } from "../src/stopset.ts";
 import { indopakView } from "../src/indopak.ts";
 import { fontBytes, loadShaper, REPO } from "../scripts/node.ts";
@@ -71,7 +71,7 @@ function small(m: StopPage["m"] = []): { pack: Pack; b: StopBundle; page: StopPa
   const items = [{ text: "stop" }, { text: "start" }, { text: "both" }, { text: "form" }];
   const stops: Record<string, StopRow> = Object.fromEntries(S.map((s, i) => [s, { f: [[null, [], { [s]: 0, ...(S[i + 1] ? { [S[i + 1]]: 1 } : {}) }], ["other", [], { [s]: 3 }]] } as StopRow]));
   const page: StopPage = { base: "0", stops, b: ["1:9:9", { f: [[null, [], { [S[0]]: 1 }]] }], m };
-  return { pack, page, b: { schema: STOP_SCHEMA, rawi: "hafs", items, keys: [["own", ["a", "b"]]], pages: { "1": page } } as unknown as StopBundle };
+  return { pack, page, b: { schema: 1, rawi: "hafs", items, keys: [["own", ["a", "b"]]], pages: { "1": page } } as unknown as StopBundle };
 }
 const on = (page: StopPage, slot: string, form = 0): StopOn => ({ slot, row: slot === page.b?.[0] ? page.b[1] : page.stops[slot], form, start: 0, value: 0 });
 const texts = (v: PageView) => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).map((it) => (it as { text: string }).text).join(" ");

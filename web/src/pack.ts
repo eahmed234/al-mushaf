@@ -32,6 +32,9 @@ export interface Pack {
   constraints: Constraint[];
   view: Record<string, unknown> & { lines: PackLine[] };
   var: Record<string, [deps: number[], table: Record<string, PackItem>]>;
+  /** The word just before the page's first and the one just after its last, where they are of the same āyah. */
+  before?: string;
+  after?: string;
 }
 export interface Bundle {
   schema: number;
@@ -40,28 +43,14 @@ export interface Bundle {
   pages: Record<string, Pack>;
 }
 
-/** The pack schema this resolver reads (engine/src/pack.rs `SCHEMA`). The site publishes each schema under its own
- *  path, `pack/v{schema}/`, so a client built for one schema keeps reading that path (docs/packs.md). */
+/** The schema of the packs this resolver reads, as the engine builds them (engine/src/pack.rs `SCHEMA`). */
 export const PACK_SCHEMA = 5;
-/** Where the index of a schema's packs is published, relative to the site's root. */
-export const packIndexPath = (schema: number = PACK_SCHEMA) => `pack/v${schema}/index.json`;
 
 /** A published file: its path relative to the index's folder (its name carries the first 16 hex digits of its
  *  sha256, so a changed file has a new URL), the sha256 of its bytes and their count. */
 export interface IndexFile { file: string; sha256: string; bytes: number }
 /** The commit the published data was built from (`dirty`: the inputs had uncommitted edits) and the day (UTC). */
 export interface BuildStamp { commit: string; date: string; dirty?: true }
-/** `pack/v{schema}/index.json`: every bundle (`"{rawi}/pAAA-BBB"`, its first and last page) and catalogue (per
- *  rāwī). A file's sha256 changes only when its published bytes do. */
-export interface PackIndex {
-  schema: number;
-  layout: string;
-  /** Which build published this index (scripts/site_files.ts `buildStamp`); absent in an index from before 2026-12-17. */
-  build?: BuildStamp;
-  bundles: Record<string, IndexFile & { pages: [first: number, last: number] }>;
-  options: Record<string, IndexFile>;
-}
-
 /** A choice the page refuses. `disallowed`: taḥrīr constraints (pack.rs `Refused::Disallowed`); `no_wajh`: a key of the page
  *  given a wajh the page's key doesn't have (`Refused::NoWajh`). */
 export type Refusal =

@@ -1,7 +1,7 @@
 /** The whole reading: a catalogue with `relations` is judged by its rows on the whole
  *  choice (src/options.ts `readingConflicts`, the port of mushaf_model/relations.py `check`, scope "reading"), and its
- *  rows on the stop by their `binds`; a catalogue without the field (pack/v5) by `binds`
- *  alone, as before. Small catalogues made here for each rule, with the broken input each catches; then the validity
+ *  rows on the stop by their `binds`; a catalogue without the field by `binds`
+ *  alone. Small catalogues made here for each rule, with the broken input each catches; then the validity
  *  vectors (engine/src/validity.rs) of a build, if one is there, against `globalConflicts`, with
  *  the same broken inputs run on the real rows. */
 import { test } from "node:test";

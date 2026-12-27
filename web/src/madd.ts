@@ -5,7 +5,7 @@
  *
  * Nothing here decides a reading. The places are the view's own rules (category and wajh, for the chosen options); the
  * letter each sign sits on is engine/src/madd_place.rs's (a stated rule per kind, checked against the maddah the texts
- * already carry), published per page as the madd data (engine/src/madd_data.rs, src/madd_data.ts) with the lengths it maps:
+ * already carry), published per page as the madd data (`MaddSide`; engine/src/madd_data.rs) with the lengths it maps:
  * the reading names the decision of 2026-11-25 gives a number for (docs/decisions.md: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs). A name with no number (a
  * ṣilah's own) is left as the text has it. A row with no rule (`i` null) is a length no rule of the word names: the lāzim's, and
  * the munfaṣil's on the ṣilah of the plural mīm. The ʿāriḍ (a stop's length) is left out of the page.

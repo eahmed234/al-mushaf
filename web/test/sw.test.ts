@@ -7,10 +7,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beyondCap, cacheable, carryOver, DATA_CACHE, rightBytes, route, selfRemove, shellOf, strangers, SW_HEADERS, worker } from "../src/sw.ts";
+import { beyondCap, cacheable, carryOver, DATA_CACHE, DATA_MAX, namedIn, rightBytes, route, selfRemove, shellOf, strangers, SW_HEADERS, worker } from "../src/sw.ts";
 import { shouldRegister } from "../src/sw.register.ts";
 import viteConfig, { SW_OFF } from "../vite.config.ts";
 import { baseOf, LAYOUTS } from "../scripts/site_files.ts";
+import { dataPath, indexFiles } from "../src/readings.ts";
+import { publishedIndex } from "../scripts/node.ts";
 
 const O = "https://site.test";
 const get = (path: string, more: object = {}) => ({ url: new URL(path, O).href, method: "GET", mode: "cors", ...more });
@@ -26,30 +28,29 @@ test("which requests are whose", () => {
   // the landing page's pictures, by their content; the list of them beside them is not one
   for (const p of ["/landing/og.0123456789abcdef.png", "/landing/fatihah.0123456789abcdef.svg"]) assert.equal(of(p), "fixed", p);
   for (const p of ["/landing/pictures.json", "/landing/og.png", "/landing/og.0123.png"]) assert.equal(of(p), "pass", p);
-  for (const p of ["/assets/demo-abc.js", "/hb-madina.otf?v=123", "/pack/v5/madinah15/hafs/p001-008.0123456789abcdef.json", "/pack/v5/options/hafs.0123456789abcdef.json", "/stop/v1/madinah15/hafs/p001-008.0123456789abcdef.json", "/madd/v1/madinah15/warsh/p001-008.0123456789abcdef.json", "/shawahid/v1/shawahid.0123456789abcdef.json", "/search/v1/search.0123456789abcdef.json"])
+  for (const p of ["/assets/demo-abc.js", "/hb-madina.otf?v=123", ...["text/p001-008", "stop/00", "pages/madinah15/001", "options/indopak13/hafs", "more/shawahid", "search"].map((f) => `/data/v6/${f}.0123456789abcdef.json`)])
     assert.equal(of(p), "fixed", p);
-  for (const p of ["/site.json", "/pack/v5/index.json", "/stop/v1/index.json", "/madd/v1/index.json", "/ayat/kufi.json", "/page/madinah15/hafs_p001.json", "/manifest.webmanifest"])
+  for (const p of ["/site.json", "/data/v6/index.json", "/ayat/kufi.json", "/manifest.webmanifest"])
     assert.equal(of(p), "fresh", p);
   // not ours: another site, a POST, a page that is not the reader, the font with no hash, the worker itself
   assert.equal(route({ url: "https://other.test/assets/x.js", method: "GET" }, O), "pass");
   assert.equal(route({ ...get("/site.json"), method: "POST" }, O), "pass");
   assert.equal(route(nav("/hb-madina.otf.LICENSE.txt"), O), "pass");
   for (const p of ["/hb-madina.otf", "/sw.js", "/build.json"]) assert.equal(of(p), "pass", p);
-  assert.equal(of("/pack/v5/madinah15/hafs/p001-008.0123.json"), "pass", "a name that is not a content hash is not kept for good");
+  assert.equal(of("/data/v6/text/00.0123.json"), "pass", "a name that is not a content hash is not kept for good");
+  // what an older page still asks for is the browser's business
+  for (const p of ["/pack/v5/index.json", "/pack/v5/options/hafs.0123456789abcdef.json", "/stop/v1/index.json", "/page/madinah15/hafs_p001.json"]) assert.equal(of(p), "pass", p);
 });
 
 test("every layout's files are routed as the first's are, the second font too", () => {
-  const of = (p: string) => route(get(p), O), h = "0123456789abcdef";
+  const of = (p: string) => route(get(p), O);
   for (const id of LAYOUTS) {
     const b = baseOf(id);
-    for (const p of [`${b}/pack/v5/${id}/hafs/p001-008.${h}.json`, `${b}/pack/v5/options/hafs.${h}.json`, `${b}/stop/v1/${id}/hafs/p001-008.${h}.json`, `${b}/madd/v1/${id}/warsh/p001-008.${h}.json`])
-      assert.equal(of(p), "fixed", p);
-    for (const p of [`${b}/site.json`, `${b}/pack/v5/index.json`, `${b}/stop/v1/index.json`, `${b}/madd/v1/index.json`, `${b}/ayat/kufi.json`, `${b}/page/${id}/hafs_p002.json`])
-      assert.equal(of(p), "fresh", p);
+    for (const p of [`${b}/site.json`, `${b}/ayat/kufi.json`]) assert.equal(of(p), "fresh", p);
   }
   assert.equal(of("/indopak.otf?v=123"), "fixed");
   // not ours: the font with no hash, its licence, a prefix no layout has, a layout's copy of what is at the root once
-  for (const p of ["/indopak.otf", "/indopak.otf.LICENSE.txt?v=1", "/other13/site.json", `/other13/pack/v5/index.json`, "/indopak13/manifest.webmanifest", `/indopak13/shawahid/v1/shawahid.${h}.json`, `/indopak13/search/v1/search.${h}.json`, "/search/v1/search.json"])
+  for (const p of ["/indopak.otf", "/indopak.otf.LICENSE.txt?v=1", "/other13/site.json", "/indopak13/data/v6/index.json", "/indopak13/data/v6/text/00.0123456789abcdef.json", "/indopak13/manifest.webmanifest"])
     assert.equal(of(p), "pass", p);
 });
 
@@ -74,20 +75,6 @@ test("the second font is not of the shell: kept when used, past a new build's wo
   assert.deepEqual([...caches.all.get(DATA_CACHE)!.keys()], [`${O}/indopak.otf?v=2`]);
 });
 
-test("a changed index of the second layout carries its own files over", async () => {
-  const file = (body: string) => `indopak13/hafs/p001-008.${hex(body)}.json`;
-  const serve = (body: string) => ({
-    "/indopak13/pack/v5/index.json": () => json({ bundles: { "hafs/p001-008": { file: file(body) } }, options: {} }),
-    [`/indopak13/pack/v5/${file(body)}`]: () => json(body),
-  });
-  const caches = fakeCaches();
-  const first = rig(serve("v1"), { caches });
-  await first.ask(get("/indopak13/pack/v5/index.json")); await first.ask(get(`/indopak13/pack/v5/${file("v1")}`)); await first.settle();
-  const next = rig(serve("v2"), { caches });
-  await next.ask(get("/indopak13/pack/v5/index.json")); await next.settle();
-  assert.ok(caches.all.get(DATA_CACHE)!.has(`${O}/indopak13/pack/v5/${file("v2")}`));
-});
-
 test("only a whole, successful, same-origin answer of the right sort is kept", () => {
   const r = (status: number, type: string, ct: string, redirected = false) => ({ status, type, redirected, headers: new Headers({ "content-type": ct }) });
   assert.ok(cacheable("fixed", r(200, "basic", "application/json")));
@@ -102,7 +89,7 @@ test("only a whole, successful, same-origin answer of the right sort is kept", (
 });
 
 test("a content-named file's bytes are checked against its name", async () => {
-  const path = `/pack/v5/madinah15/hafs/p001-008.${hex("abc")}.json`;
+  const path = `/data/v6/text/00.${hex("abc")}.json`;
   const b = (s: string) => new TextEncoder().encode(s).buffer as ArrayBuffer;
   assert.ok(await rightBytes(path, b("abc")));
   assert.ok(!(await rightBytes(path, b("abd"))), "one byte off");
@@ -110,22 +97,31 @@ test("a content-named file's bytes are checked against its name", async () => {
 });
 
 test("the shell, another build's page, the cap and the carry-over", () => {
-  assert.deepEqual(shellOf(["sw.js", "index.html", "assets/b.js", "assets/a.js", "assets/a.js.map", "hb-madina.otf", "site.json", "icons/i.png", "manifest.webmanifest", "pack/v5/index.json"], "abc"),
+  assert.deepEqual(shellOf(["sw.js", "index.html", "assets/b.js", "assets/a.js", "assets/a.js.map", "hb-madina.otf", "site.json", "icons/i.png", "manifest.webmanifest", "data/v6/index.json"], "abc"),
     ["/", "/read/", "/assets/a.js", "/assets/b.js", "/hb-madina.otf?v=abc", "/icons/i.png", "/manifest.webmanifest"]);
   assert.ok(!shellOf(["index.html", "read/index.html", "landing/og.0123456789abcdef.png", "landing/pictures.json"], null).some((p) => p.includes("landing")), "the pictures are not of the shell");
   const html = '<script type="module" src="/assets/a.js"></script><link rel="modulepreload" href="/assets/b.js">';
   assert.deepEqual(strangers(html, ["/", "/assets/a.js", "/assets/b.js"]), []);
   assert.deepEqual(strangers(html, ["/", "/assets/a.js"]), ["/assets/b.js"]);
 
-  const f = (n: number) => `${O}/pack/v5/madinah15/hafs/p${n}.000000000000000${n}.json`;
+  const f = (n: number) => `${O}/data/v6/text/${n}.000000000000000${n}.json`;
   assert.deepEqual(beyondCap([`${O}/site.json`, f(1), f(2), f(3)], 2), [f(1)], "the oldest, and never an index");
   assert.deepEqual(beyondCap([f(1), f(2)], 2), []);
 
-  const was = { bundles: { "hafs/a": { file: "a.1" }, "hafs/b": { file: "b.1" }, "hafs/c": { file: "c.1" } }, options: { hafs: { file: "o.1" } } };
-  const now = { bundles: { "hafs/a": { file: "a.2" }, "hafs/b": { file: "b.1" }, "hafs/c": { file: "c.2" } }, options: { hafs: { file: "o.2" } } };
-  const held = new Set(["/pack/v5/a.1", "/pack/v5/b.1", "/pack/v5/o.1"]);
-  assert.deepEqual(carryOver(was, now, "/pack/v5/", held), ["/pack/v5/a.2", "/pack/v5/o.2"], "what was held and changed; not the unchanged, not the never read");
-  assert.deepEqual(carryOver(was, was, "/pack/v5/", held), []);
+  const e = (what: string, n: number) => ({ file: `${what}.000000000000000${n}.json` }), at = (what: string, n: number) => `/data/v6/${e(what, n).file}`;
+  const was = { parts: [{ text: e("text/00", 1), stop: e("stop/00", 1) }, { text: e("text/01", 1) }], layouts: { a: { pages: [e("pages/a/001", 1)], options: { hafs: e("options/a/hafs", 1) } } } };
+  const now = { parts: [{ text: e("text/00", 2), stop: e("stop/00", 1) }, { text: e("text/01", 2) }], layouts: { a: { pages: [], options: { hafs: e("options/a/hafs", 2) } } } };
+  const held = new Set([at("text/00", 1), at("stop/00", 1), at("options/a/hafs", 1), at("pages/a/001", 1)]);
+  assert.deepEqual(carryOver(was, now, "/data/v6/", held), [at("text/00", 2), at("options/a/hafs", 2)], "what was held and changed; not the unchanged, not the never read, not what there is no more");
+  assert.deepEqual(carryOver(was, was, "/data/v6/", held), []);
+  assert.deepEqual(carryOver(was, now, "/data/v6/", new Set([...held, at("text/00", 2)])), [at("options/a/hafs", 2)], "what is in already is not fetched");
+});
+
+test("the published index: every file it lists is found, is kept for good, and two builds of them are within the cap", { skip: !publishedIndex() && "nothing published (npm run assets)" }, () => {
+  const index = publishedIndex()!, base = `/${dataPath()}`, files = indexFiles(index).map((e) => base + e.file);
+  assert.deepEqual([...namedIn(index, base).values()].sort(), [...files].sort());
+  for (const f of files) assert.equal(route(get(f), O), "fixed", f);
+  assert.ok(files.length * 2 <= DATA_MAX, `${files.length} files`);
 });
 
 // --- the worker with stand-ins ----------------------------------------------------------------------------------
@@ -285,55 +281,61 @@ test("the worker of a build is another where either page is another", async () =
 });
 
 test("a page from the cache reads the cached index; a page from the network reads the network's", async () => {
-  const r = rig({ ...site(), "/pack/v5/index.json": () => json({ n: 1 }) });
+  const r = rig({ ...site(), "/data/v6/index.json": () => json({ n: 1 }) });
   await r.w.install();
-  await r.ask(get("/pack/v5/index.json"), "first"); await r.settle();
-  const next = rig({ ...site(), "/pack/v5/index.json": () => json({ n: 2 }) }, { caches: r.caches });
-  assert.equal((await next.ask(get("/pack/v5/index.json"), "online")).text, '{"n":2}', "network first");
+  await r.ask(get("/data/v6/index.json"), "first"); await r.settle();
+  const next = rig({ ...site(), "/data/v6/index.json": () => json({ n: 2 }) }, { caches: r.caches });
+  assert.equal((await next.ask(get("/data/v6/index.json"), "online")).text, '{"n":2}', "network first");
   await next.settle();
   // the shell from the cache (the network slow for the page only), then the index
-  const slow = rig({ ...site(), "/pack/v5/index.json": () => json({ n: 3 }) }, { caches: r.caches });
+  const slow = rig({ ...site(), "/data/v6/index.json": () => json({ n: 3 }) }, { caches: r.caches });
   slow.net.hang = true;
   await slow.ask(nav("/"), "", "old");
   slow.net.hang = false;
-  assert.equal((await slow.ask(get("/pack/v5/index.json"), "old")).text, '{"n":2}', "the cached page reads the cache");
+  assert.equal((await slow.ask(get("/data/v6/index.json"), "old")).text, '{"n":2}', "the cached page reads the cache");
   await slow.settle();
-  assert.equal((await slow.ask(get("/pack/v5/index.json"), "other")).text, '{"n":3}');
+  assert.equal((await slow.ask(get("/data/v6/index.json"), "other")).text, '{"n":3}');
   // a web page or an error in place of the index: the cached one, and it stays
-  const bad = rig({ ...site(), "/pack/v5/index.json": () => htm("sign in to this network") }, { caches: r.caches });
-  assert.equal((await bad.ask(get("/pack/v5/index.json"), "x")).text, '{"n":3}');
+  const bad = rig({ ...site(), "/data/v6/index.json": () => htm("sign in to this network") }, { caches: r.caches });
+  assert.equal((await bad.ask(get("/data/v6/index.json"), "x")).text, '{"n":3}');
   await bad.settle();
-  assert.equal(await (await (await r.caches.storage.open(DATA_CACHE)).match(`${O}/pack/v5/index.json`))!.text(), '{"n":3}');
+  assert.equal(await (await (await r.caches.storage.open(DATA_CACHE)).match(`${O}/data/v6/index.json`))!.text(), '{"n":3}');
 });
 
 test("a changed index replaces the cached one only when the files that were read are in again", async () => {
-  const file = (body: string) => `madinah15/hafs/p001-008.${hex(body)}.json`;
-  const index = (body: string) => JSON.stringify({ bundles: { "hafs/p001-008": { file: file(body) } }, options: {} });
+  const file = (body: string) => `text/00.${hex(body)}.json`;
+  const index = (body: string) => JSON.stringify({ parts: [{ words: 1, text: { file: file(body) } }] });
   const serve = (body: string, withFile: boolean) => ({
-    "/pack/v5/index.json": () => json(index(body)),
-    ...(withFile ? { [`/pack/v5/${file(body)}`]: () => json(body) } : {}),
+    "/data/v6/index.json": () => json(index(body)),
+    ...(withFile ? { [`/data/v6/${file(body)}`]: () => json(body) } : {}),
   });
   const caches = fakeCaches();
-  const cached = async () => (await (await caches.storage.open(DATA_CACHE)).match(`${O}/pack/v5/index.json`))!.text();
+  const cached = async () => (await (await caches.storage.open(DATA_CACHE)).match(`${O}/data/v6/index.json`))!.text();
   const first = rig(serve("v1", true), { caches });
-  await first.ask(get("/pack/v5/index.json")); await first.ask(get(`/pack/v5/${file("v1")}`)); await first.settle();
+  await first.ask(get("/data/v6/index.json")); await first.ask(get(`/data/v6/${file("v1")}`)); await first.settle();
   // the new file cannot be had: the old index stays, so offline still reads what was read
   const half = rig(serve("v2", false), { caches });
-  await half.ask(get("/pack/v5/index.json")); await half.settle();
+  await half.ask(get("/data/v6/index.json")); await half.settle();
   assert.equal(await cached(), index("v1"));
   // nor on a save-data connection, or where the file is not the bytes its name says
-  const wrong = rig({ ...serve("v2", false), [`/pack/v5/${file("v2")}`]: () => json("v9") }, { caches });
-  await wrong.ask(get("/pack/v5/index.json")); await wrong.settle();
+  const wrong = rig({ ...serve("v2", false), [`/data/v6/${file("v2")}`]: () => json("v9") }, { caches });
+  await wrong.ask(get("/data/v6/index.json")); await wrong.settle();
   assert.equal(await cached(), index("v1"));
   const whole = rig(serve("v2", true), { caches });
-  await whole.ask(get("/pack/v5/index.json")); await whole.settle();
+  await whole.ask(get("/data/v6/index.json")); await whole.settle();
   assert.equal(await cached(), index("v2"));
   whole.net.down = true;
-  assert.equal((await whole.ask(get(`/pack/v5/${file("v2")}`))).text, "v2", "offline, with the new name");
+  assert.equal((await whole.ask(get(`/data/v6/${file("v2")}`))).text, "v2", "offline, with the new name");
+  // the replaced file stays while a page may still read the old index, and goes with the next change of it
+  const held = () => [...caches.all.get(DATA_CACHE)!.keys()].filter((u) => !u.endsWith("index.json"));
+  assert.deepEqual(held().sort(), [`${O}/data/v6/${file("v1")}`, `${O}/data/v6/${file("v2")}`].sort());
+  const third = rig(serve("v3", true), { caches });
+  await third.ask(get("/data/v6/index.json")); await third.settle();
+  assert.deepEqual(held().sort(), [`${O}/data/v6/${file("v2")}`, `${O}/data/v6/${file("v3")}`].sort());
 });
 
 test("content files: cache first; an error, a web page or wrong bytes are never kept; the oldest go past the cap", async () => {
-  const path = (body: string) => `/pack/v5/options/hafs.${hex(body)}.json`;
+  const path = (body: string) => `/data/v6/text/00.${hex(body)}.json`;
   const r = rig({ [path("a")]: () => json("a"), [path("b")]: () => htm("b"), [path("c")]: () => json("not c") });
   assert.equal((await r.ask(get(path("a")))).text, "a"); await r.settle();
   r.net.down = true;
@@ -352,7 +354,7 @@ test("content files: cache first; an error, a web page or wrong bytes are never 
 
 test("activate drops our old caches and no one else's; the switched-off worker drops all of ours and unregisters", async () => {
   const caches = fakeCaches();
-  for (const n of ["mushaf-shell-old", "mushaf-data-v0", "mushaf-shell-one", DATA_CACHE, "another-app"]) await caches.storage.open(n);
+  for (const n of ["mushaf-shell-old", "mushaf-data-v1", "mushaf-shell-one", DATA_CACHE, "another-app"]) await caches.storage.open(n);
   await rig({}, { caches }).w.activate();
   assert.deepEqual([...caches.all.keys()].sort(), ["another-app", DATA_CACHE, "mushaf-shell-one"].sort());
   let unregistered = false;

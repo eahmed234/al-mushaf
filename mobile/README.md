@@ -1,7 +1,8 @@
 # Wujūh mobile shell (Capacitor)
 
 The iOS and Android apps are a [Capacitor](https://capacitorjs.com) shell around the web build `web/dist-app/`
-(`npm run build:app` in `web/`: the renderer plus `pack/v5/` of all twenty ruwāt in every page layout as the seed, the madd signs' and the stops' data and the text to search) that takes corrected
+(`npm run build:app` in `web/`: the renderer plus `data/v6/` as the seed, every reading of the twenty ruwāt in every page
+layout with the stops, the madd signs' places, the verses of the rulings and the words to search) that takes corrected
 readings, stops, signs and verses from the site into device storage ([docs/render.md](../docs/render.md#the-app-entry),
 [docs/packs.md](../docs/packs.md)). The app has no design of its own and does not use Ionic. `appId`
 `dev.almushaf.app` (in `capacitor.config.json`) is a placeholder: the real id is the maintainer's to choose, and it
@@ -21,7 +22,7 @@ node scripts/android.mjs        # build web, cap add/sync android, assembleDebug
 
 Flags: `--no-web`, `--no-gradle`, `--only a,b,c,d,e,f`, `--keep-emulator`, `--port`. The exit code is 0 only if every check
 passed. It runs on an emulator only: with a phone connected too, every command goes to the emulator (`onlyEmulator`).
-`PACKHOST_DIR` (default in the OS temp folder, outside the repo) is where check d's pack host is built.
+`DATAHOST_DIR` (default in the OS temp folder, outside the repo) is where check d's local host is built.
 
 Evidence goes to `report/android/`: `result.json`, screenshots, `e_plugin_probe.json`, `app-logcat.txt` (warnings,
 errors and lifecycle only), `gradle-tail.txt`. PNGs and logs are gitignored. `android/` and `ios/` are generated and not
@@ -42,24 +43,38 @@ most. That is not a failure of the app; a check that failed is not run again. Th
 `ios-test/probe.js`, which is added to the test app only. Evidence is the run's `ios-report` artifact
 (`report/ios/`).
 
-`scripts/ios.mjs` needs a Mac with Xcode. Flags: `--no-web`, `--no-build`, `--only ab,c,d,e`, `--port`, `--keep-sim`.
+`scripts/ios.mjs` needs a Mac with Xcode. Flags: `--no-web`, `--no-build`, `--only ab,c,d,e,f`, `--port`, `--keep-sim`.
 
 ## The checks
 
-The first five on both:
+Both run these:
 
-- a: offline start on the seed (on iOS, `a_bars_safe_area` also measures the phone's bars and the app's note, put up for
-  it, against the safe area, must catch the spacing taken out, and fails if an offline start shows the note by itself);
-- b: pages and their timings (on Android then `a13_lines_offline`: a 13-line page with its signs, still offline);
-- c: online, "Readings are up to date." (on iOS the site is a local host with the packs the app was built with, and
+- a: offline start on the app's own copy (on iOS, `a_bars_safe_area` also measures the phone's bars and the app's note,
+  put up for it, against the safe area, must catch the spacing taken out, and fails if an offline start shows the note by
+  itself);
+- b: pages and their timings (on Android then `a13_lines_offline`: a 13-line page, its words and their signs read from
+  the app, still offline);
+- c: online, "Readings are up to date." (on iOS the site is a local host with the readings the app was built with, and
   `c_live_site_answers` asks the live site for its index only; on Android it is the live site, so the app must be built
-  with the packs that are deployed);
-- d1-d5: `CapacitorStorage` through the Filesystem plugin: sync of one changed bundle and catalogue into storage, reopen
-  offline reading it back, reopen online is current, a second update then cleanup of the old files, bad bytes give
-  "Update failed" with nothing stored for the bad file and no `state.json`;
-- e: the plugin's call shapes and error texts.
-- f1-f3, on Android only: corrected stops and signs (`web/src/side_store.ts`). One stop bundle changed and no pack: that file
-  alone is fetched, and after reopening offline the stop is the site's; a page changed with its stops and signs is whole offline.
+  with the readings that are deployed);
+- d: a local host (`scripts/lib/datahost.mjs`) serves the app's `data/v6/` with two files of one part changed: Warsh's
+  words on page 50 lose their madd letters, and the card of a word written the same at a stop says the host's words. The
+  host names the files and checks its tree with the web's own functions (`web/scripts/data_tree.ts`,
+  `web/src/readings.ts`).
+  - d1: a sync downloads the index and those two files and nothing else, stores the bytes the index names and says so;
+    the page open keeps what it had;
+  - d2: reopened with the host unreachable, page 50 has fewer ṭūl signs, read from storage (on Android the stop's card
+    says the host's words too);
+  - d3: reopened with the host reachable, the readings are current;
+  - d5, on Android only: a second update, the replaced files deleted at the next launch;
+  - d4: a file with one byte flipped gives "Update failed": it is asked again past the web view's HTTP cache, never
+    stored, and no `state.json` is written;
+  - d6: a host with no index (404): the app says it is too old, stores nothing and keeps reading.
+
+  On Android all of d runs in airplane mode, so the host, over `adb reverse`, is the one site the app can reach;
+- e: the Filesystem plugin's call shapes and error texts;
+- f: the stores of apps built before schema 6 (`packs/`, `stop/`, `madd/`, `shawahid/` under `LIBRARY_NO_CLOUD`), put
+  there before a start, are gone after it, and another folder is left.
 
 The Back button has its own, for a phone: `node scripts/back.mjs`. Back closes the open margin and the app stays, undoes a
 jump, and at last leaves the app in the background. It catches a build without `withBack`; it clears nothing and puts the
@@ -80,9 +95,10 @@ emulator or simulator has not been checked by eye.
 
 ## What has been run, and what has not
 
-Run: the Android emulator (AVD `almushaf`, Android 17, API 37, google_apis x86_64) and the iOS simulator (on GitHub's
-Mac). All checks passed there. On one Android phone (Android 14, arm64, a small black-and-white screen; over Wi-Fi, `adb
-pair`) the debug build of 2026-12-24 was installed by hand, opened and read, every sheet looked at (upright; on its side
+Run: the Android emulator (AVD `almushaf`, Android 17, API 37, google_apis x86_64), 2026-12-27: every check passed but c,
+which needs `data/v6/` on the live site and got a 404 there (not yet deployed). The iOS checks as they are now have not
+been run on a Mac: the probe's phases ab, d1, d2, d4, d6 and f were driven in the Android web view. On one Android
+phone (Android 14, arm64, a small black-and-white screen; over Wi-Fi, `adb pair`) the debug build of 2026-12-24 was installed by hand, opened and read, every sheet looked at (upright; on its side
 the page and its bars only), and the Back check run (it clears nothing). An update over it (`adb install -r`, same day)
 kept the reader's place and settings, and All stops drew and left out its stops there. The 13-line pages were opened
 there too, in both scripts, with the stops, the rukūʿ marks, Compare, the word card and the black-and-white page. The build of
@@ -92,10 +108,9 @@ Arabic interface were opened there, and the stops' data came from the app itself
 were not run on it: they turn airplane mode on, uninstall the app and clear its data, which is why `android.mjs` takes
 an emulator only. Not run: an iOS device, a release build, signing, store packaging.
 
-Rough Android emulator numbers: debug APK 186 MB (2026-12-26; web build about 1,020 MB unpacked, about a third of it for each page
-layout, and a third of the whole the stops),
-first page about 5 s from process start; a jump to another rāwī's page, its file read from the app, 0.2 to 0.8 s
-(2026-12-24, median 0.6 s). A page turn in the iOS simulator took about 0.2 s when it was last measured.
+Rough Android emulator numbers (2026-12-27): debug APK 15 MB (web build 54 MB unpacked), first page about 3 s from
+process start; a jump to another page, its files read from the app, 0.06 to 0.2 s. A page turn in the iOS simulator took
+about 0.2 s when it was last measured.
 
 Findings to keep in mind:
 
@@ -103,15 +118,18 @@ Findings to keep in mind:
   as `LIBRARY` and `DATA`); `readdir` returns `{name,type,size,mtime,ctime,uri}` with `type` `directory` or `file`;
   base64 without `encoding` round-trips; `recursive: true` makes parents. A missing file is `OS-PLUG-FILE-0008`, a missing
   parent without `recursive` is `OS-PLUG-FILE-0011`. Capacitor also logs each such rejection as a console error, so a
-  normal first launch shows a `state.json ... does not exist` error line.
+  normal first launch shows a `state.json ... does not exist` error line, and each launch one `rmdir` line for every old
+  store that is not there (`dropOld`).
 - `http://localhost:PORT` (via `adb reverse`) is reachable from the `https://localhost` page with the stock manifest: no
   cleartext or mixed-content block, so no test-only variant is needed.
 - Emulator quirk: with the default GPU flags surfaceflinger aborts (`!hasReadColorBufferDma`) and restarts the framework
   every 25 s or so, and `adb screencap` aborts it even then. The script boots with `-feature -GLDirectMem` and takes
   devtools screenshots.
+- Gradle's incremental packaging keeps the room of files taken out of the app: built over an older tree the debug APK
+  stayed 182 MB, and 15 MB after `./gradlew clean`.
 - Where Google's Maven answers 404 over IPv4, Gradle needs `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv6Addresses=true`; the
   script retries with it.
-- Pack files are served immutable, so a plain retry is answered from the web view's HTTP cache with the same bytes.
+- The readings' files are served immutable, so a plain retry is answered from the web view's HTTP cache with the same bytes.
   `store.ts` retries with `cache: "reload"` (`web/test/store.test.ts`).
 
 ## Not built

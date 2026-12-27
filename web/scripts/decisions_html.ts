@@ -1,7 +1,7 @@
 /**
  * The page /decisions/ (web/decisions.html): where the books or the printed muṣḥafs differ, and what is read. The build
  * fills the file's `{{…}}` from build/reconciled/reconciled.json (`python3 -m render.reconciled_data build`; `RECONCILED_JSON`
- * names another), the words drawn from the published packs (decisions_words.ts), so the page reads whole with JavaScript
+ * names another), the words drawn from the published readings (decisions_words.ts), so the page reads whole with JavaScript
  * off. The dev server fills it the same way, so what `npm run dev` shows is what ships.
  */
 import { readFileSync } from "node:fs";

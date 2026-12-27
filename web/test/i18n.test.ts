@@ -3,7 +3,7 @@
  *  is said by i18n.ts in the same words. Each check is a function, held to a broken input it catches. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import ts from "typescript";
 import { AR } from "../src/ar.ts";
 import { TERMS } from "../src/ar_terms.ts";
@@ -11,10 +11,13 @@ import { BOOKS } from "../src/books.ts";
 import { arDigits, iso, readLang, said, saidCites, saidFull, saidQari, SPOKEN, t, term, useLang } from "../src/i18n.ts";
 import { placeLine, type WordPlace } from "../src/card.ts";
 import { unknownRawiNotice } from "../src/link.ts";
-import { KEY_SIGNS, KEY_SQUARES, maddNotice } from "../src/madd_reader.ts";
+import { KEY_SIGNS, KEY_SQUARES } from "../src/madd_reader.ts";
 import { citeLine, placeOf } from "../src/options.ts";
 import { shahidLine, THREE, type Shahid } from "../src/shawahid.ts";
 import { syncLine, type SyncOutcome } from "../src/store.ts";
+import type { DataIndex, StopFile } from "../src/readings.ts";
+import type { SlimCatalogue } from "../src/publish.ts";
+import { publishedFile, publishedIndex } from "../scripts/node.ts";
 import { versionLine } from "../src/version.ts";
 import { buildRuwat } from "../src/ruwat.ts";
 
@@ -162,15 +165,15 @@ const PLACES: [WordPlace, string | undefined][] = [
   [{ surah: 2, ayah: 14, word: 9, hafs: "2:14" }, "al-Kūfī"], [{ surah: 2, ayah: 13, word: 9, hafs: "2:14" }, "al-Madanī al-akhīr"],
   [{ surah: 2, ayah: 13, word: null, hafs: "2:14" }, undefined], [{ surah: 2, ayah: null, word: null, hafs: "2:14" }, "x"],
 ];
-const OUTCOMES = [{ error: new Error("disk full") }, ...(["current", "beside", "offline", "retired", "failed"] as const).map((status) => ({ status, message: "HTTP 500" })),
-  { status: "ok", message: "updated: 3 files downloaded (20 rāwī, 90 files in all)" }, { status: "ok", message: "updated: 3 files downloaded (2 rāwī, 9 files in all); not on the site: susi" }] as (SyncOutcome | { error: unknown })[];
-const INDEXES = [{ schema: 5 }, { schema: 5, build: { commit: "abc", dirty: true, date: "2026-12-25" } }, { schema: 5, build: { commit: "abc", dirty: false, date: "2026-12-25" } }] as Parameters<typeof versionLine>[0][];
+const OUTCOMES = [{ error: new Error("disk full") }, ...(["current", "offline", "retired", "failed"] as const).map((status) => ({ status, message: "HTTP 500" })),
+  { status: "ok", message: "updated: 3 files downloaded (280 files in all)" }] as (SyncOutcome | { error: unknown })[];
+const INDEXES = [{ schema: 6 }, { schema: 6, build: { commit: "abc", dirty: true, date: "2026-12-25" } }, { schema: 6, build: { commit: "abc", dirty: false, date: "2026-12-25" } }] as Parameters<typeof versionLine>[0][];
 
 /** Every such sentence, as its module says it. */
 const theirs = (): string[] => [
-  ...VERSES.map(shahidLine), ...PLACES.map(([p, c]) => placeLine(p, c)), maddNotice("failed", "ورش")!, maddNotice("stale", "ورش")!,
+  ...VERSES.map(shahidLine), ...PLACES.map(([p, c]) => placeLine(p, c)),
   ...[...KEY_SIGNS, ...KEY_SQUARES].map((k) => k.how), ...OUTCOMES.map(syncLine), ...INDEXES.map(versionLine),
-  unknownRawiNotice("zz", () => false, "ورش")!, "the stored state is unreadable (bad JSON); the stored packs are not used",
+  unknownRawiNotice("zz", () => false, "ورش")!, "the stored state is unreadable (bad JSON); the stored readings are not used",
   placeOf({ slot: "2:14:1" }), placeOf({ slot: "2:14:1", verse: 13 }),
 ];
 const differ = (xs: readonly string[], again: (s: string) => string) => xs.filter((x) => again(x) !== x);
@@ -210,28 +213,25 @@ test("a rāwī's full name in Arabic is his name ʿan his qāriʾ, once", () => 
 // ---- the names the data has in English alone (src/ar_terms.ts) ----------------------------------------------------------
 
 /** What the published data names in English alone: options, a word's end at a stop, the counts. */
-function published(pub: URL): Set<string> {
-  const out = new Set<string>(), json = (dir: string, f: string) => JSON.parse(readFileSync(new URL(`${dir}/${f}`, pub), "utf8"));
-  for (const f of readdirSync(new URL("pack/v5/options", pub))) {
-    const cat = json("pack/v5/options", f);
-    for (const k of cat.keys) {
-      for (const s of [k.label, k.sublabel]) if (s) out.add(s);
-    }
+function published(index: DataIndex): Set<string> {
+  const out = new Set<string>();
+  // (the options of the default layout: al-Kisāʾī's two of hāʾ al-taʾnīth, on a page of the 16-line print alone, have no Arabic)
+  for (const { file } of Object.values(index.layouts.madinah15.options))
+    for (const k of publishedFile<SlimCatalogue>(file).keys) for (const s of [k.label, k.sublabel]) if (s) out.add(s);
+  // (the books' names are src/books.ts's, test/books.test.ts)
+  for (const { stop } of index.parts) {
+    const { ends, why } = publishedFile<StopFile>(stop.file).names;
+    for (const e of Object.values(ends ?? {})) out.add(e.en);
+    for (const w of Object.values(why ?? {})) out.add(w);
   }
-  // (a bundle in eight of each rāwī: every sentence is in many; the books' names are src/books.ts's, test/books.test.ts)
-  for (const rawi of readdirSync(new URL("stop/v1/madinah15", pub))) for (const f of readdirSync(new URL(`stop/v1/madinah15/${rawi}`, pub)).filter((_, i) => i % 8 === 0)) {
-    const b = json(`stop/v1/madinah15/${rawi}`, f);
-    for (const e of Object.values<{ en: string }>(b.ends ?? {})) out.add(e.en);
-    for (const w of Object.values<string>(b.why ?? {})) out.add(w);
-  }
-  for (const a of Object.values<{ name: string }>(json(".", "site.json").ayat)) out.add(a.name);
+  for (const a of Object.values<{ name: string }>(JSON.parse(readFileSync(new URL("../public/site.json", import.meta.url), "utf8")).ayat)) out.add(a.name);
   return out;
 }
 const unnamed = (names: Iterable<string>, terms: Readonly<Record<string, string>>) => [...names].filter((n) => !Object.hasOwn(terms, n));
-const PUB = new URL("../public/", import.meta.url);
+const index = publishedIndex();
 
-test("every name the published data has in English alone has its Arabic, and none is left over", { skip: !(existsSync(new URL("pack/v5/options", PUB)) && existsSync(new URL("stop/v1/madinah15", PUB))) && "nothing published (npm run assets)" }, () => {
-  const names = published(PUB);
+test("every name the published data has in English alone has its Arabic, and none is left over", { skip: !index && "nothing published (npm run assets)" }, () => {
+  const names = published(index!);
   assert.ok(names.size > 140, `${names.size} names`);
   assert.deepEqual(unnamed(names, TERMS), []);
   assert.deepEqual(Object.keys(TERMS).filter((k) => !names.has(k)), []);

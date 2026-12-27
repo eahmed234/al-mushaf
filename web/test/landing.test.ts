@@ -1,6 +1,6 @@
 /** The landing page (web/landing.html, scripts/landing.ts, scripts/landing_html.ts): what it says of the pictures and of
  *  the data is what they are, its figures are STATUS.md's, and the one book text on it is a verse of data/matn/. The
- *  pictures are drawn here from the published packs (web/public/, `npm run assets`); none need be on disk. */
+ *  pictures are drawn here from the published readings (web/public/, `npm run assets`); none need be on disk. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -86,13 +86,13 @@ function gridFaults(page: string, refused: readonly string[]): string[] {
   ];
 }
 
-test("the two pairs the page calls not read are refused by the data, and the four it shows are taken", () => {
-  const cat = catalogueOf("warsh");
+test("the two pairs the page calls not read are refused by the data, and the four it shows are taken", async () => {
+  const cat = await catalogueOf("warsh");
   assert.deepEqual(pairsOf(cat).refused.sort(), NOT_READ.map(pairId).sort());
   assert.deepEqual(pairFaults(cat), []);
   assert.deepEqual(gridFaults(html, pairsOf(cat).refused), []);
   // the page's own pack says the same
-  const pack = packOf("warsh", 3);
+  const pack = await packOf("warsh", 3);
   const read = ([badal, imala_ya]: readonly [string, string]) => () => resolve(pack, pageChoice(pack, { badal, imala_ya }).choice);
   for (const p of NOT_READ) assert.throws(read(p), Refused, pairId(p));
   for (const p of SHOWN) assert.doesNotThrow(read(p), pairId(p));

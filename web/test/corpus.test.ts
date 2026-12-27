@@ -296,7 +296,7 @@ test("checkView: it passes a real view, and fails each section on a view or a la
 test("checkLabels: a drawn text that is no label fails; a rule bar no label names is counted", () => {
   const v = loadView("warsh", 19);
   const c = publishedCatalogue("warsh");
-  if (!c) return;   // no published packs: labels.test.ts skips too
+  if (!c) return;   // nothing published: labels.test.ts skips too
   const ok = checkLabels(ctx, v, c);
   assert.ok(ok.bars > 0 && ok.unlabelled.length === 0, JSON.stringify(ok));
   const stray: ViewCtx["layout"] = (sh, vv, o) => {
@@ -375,7 +375,7 @@ test("what is kept of a pack for the global check refuses what the whole pack re
 
 test("labelsOf changes when a rule's label does, and not for a place that labels as its category", () => {
   const c = publishedCatalogue("warsh");
-  if (!c) return;   // no published packs: labels.test.ts skips too
+  if (!c) return;   // nothing published: labels.test.ts skips too
   const whole = c.keys.find((k) => !k.key.includes("@") && k.category === k.key && k.labels)!;
   const wajh = Object.keys(whole.labels!)[0], slot = "999:1:1";
   const ask = { cat: whole.key, wajh, slot };

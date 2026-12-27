@@ -109,7 +109,7 @@ jobs:
           npx tsc --noEmit
       - run: npm ci
         working-directory: mobile
-      - name: Build the test app and run checks a-e in the simulator
+      - name: Build the test app and run checks a-f in the simulator
         working-directory: mobile
         run: node scripts/ios.mjs
       - name: Job summary

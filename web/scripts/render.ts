@@ -57,7 +57,7 @@ const geometry = a.natural
 if (a.ruku) geometry.outer = +a.outer!;
 const ppu = geometry.fontSize / shaper.upem;
 const t2 = performance.now();
-// the bar labels are the published catalogue's (npm run assets writes public/pack/v5/options/); none without it
+// the bar labels are the published catalogue's (npm run assets); none without it
 const cat = publishedCatalogue(a.rawi!);
 const label = cat ? catalogueLabeller(cat) : undefined;
 const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry, marks: !a["no-marks"], label, ruku: a.ruku, ...(a.pause ? { pause: a.pause as "gap" | "word" } : {}), fitLine: a.natural ? fitNatural : a.dk ? fitDigitalKhatt : a.fit ? fitJustified(JSON.parse(a.fit)) : fitMadina });

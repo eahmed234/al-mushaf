@@ -1,14 +1,13 @@
-/** Test helper: the madd data as the site serves it, made from build/madd_data (`./mushaf build`) with the
- *  publish's own tree (scripts/madd_contract.ts), and a page read the way the reader reads it (src/madd_reader.ts). */
+/** Test helper: where the madd signs of a page sit, from build/madd_data (`./mushaf build`; the publish holds the reader's own to
+ *  it, scripts/shelve.ts), and a page read the way the reader reads it (src/madd_reader.ts). */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PACK_SCHEMA, bundleOf, pageChoice, resolve, type Pack } from "../src/pack.ts";
-import { MaddData, type FetchJson } from "../src/madd_data.ts";
-import { readMadd, type MaddShown } from "../src/madd_reader.ts";
+import { bundleOf, pageChoice, resolve, type Pack } from "../src/pack.ts";
+import type { MaddSide } from "../src/madd.ts";
+import { maddShown, type MaddShown } from "../src/madd_reader.ts";
 import type { PageView } from "../src/layout.ts";
 import { slimCatalogue, type SlimCatalogue } from "../src/publish.ts";
 import { wholeChoice } from "../src/options.ts";
-import { maddTree } from "../scripts/madd_contract.ts";
 import { REPO } from "../scripts/node.ts";
 import { loadPack, packRoot } from "./packs.ts";
 
@@ -22,19 +21,16 @@ export const BUILT_WHY = "no build/madd_data (./mushaf build) or no packs";
 export const builtFiles = (rawi: string, bundle: string, layout?: string): string[] =>
   [join(built(layout), rawi, `${bundle}.json`), join(packRoot(layout), rawi, `${bundle}.json`), options(rawi, layout)];
 
-/** What the site serves for the bundles holding `pages` of `rawi`: `get` is `MaddData`'s fetch, and `hits` the paths asked. */
-export function servedMadd(rawi: string, pages: number[], tweak: (key: string, text: string) => string = (_, t) => t, layout = "madinah15"): { get: FetchJson; hits: string[] } {
-  const texts: Record<string, string> = {};
-  for (const p of pages) { const name = bundleOf(p); texts[`${rawi}/${name}`] = tweak(`${rawi}/${name}`, readFileSync(join(built(layout), rawi, `${name}.json`), "utf8")); }
-  const t = maddTree(layout, PACK_SCHEMA, texts), hits: string[] = [];
-  const get: FetchJson = async (path) => {
-    hits.push(path);
-    if (path === "madd/v1/index.json") return structuredClone(t.index);
-    const f = t.files.get(path.replace("madd/v1/", ""));
-    if (f === undefined) throw new Error(`${path}: HTTP 404`);
-    return JSON.parse(f);
-  };
-  return { get, hits };
+const bundles = new Map<string, { alifs: MaddSide["alifs"]; pages: Record<string, Pick<MaddSide, "places">> }>();
+/** Where the signs of a page sit. */
+export function maddSide(rawi: string, page: number, layout?: string): MaddSide {
+  const f = join(built(layout), rawi, `${bundleOf(page)}.json`);
+  let b = bundles.get(f);
+  if (!b) {
+    if (bundles.size >= 100) bundles.delete(bundles.keys().next().value!);   // (as test/packs.ts `loadPack`)
+    bundles.set(f, (b = JSON.parse(readFileSync(f, "utf8")) as NonNullable<typeof b>));
+  }
+  return { alifs: b.alifs, places: b.pages[String(page)].places };
 }
 
 const catalogues = new Map<string, SlimCatalogue>();
@@ -45,11 +41,10 @@ function catalogueOf(rawi: string, layout?: string): SlimCatalogue {
   if (!c) catalogues.set(f, (c = slimCatalogue(JSON.parse(readFileSync(f, "utf8")))));
   return c;
 }
-/** A page as the reader reads it with `choice` (default: the page's own): the pack, the resolved view, and what the madd
- *  path made of it (`readMadd`, the one the reader calls). */
-export async function readerPage(data: MaddData, rawi: string, page: number, choice: Record<string, string> = {}, layout?: string, stops: (pack: Pack, view: PageView, choice: Record<string, string>) => PageView = (_, view) => view): Promise<{ pack: Pack; view: PageView; madd: MaddShown }> {
-  const cat = catalogueOf(rawi, layout);
-  const pack = loadPack(rawi, page, layout);
+/** A page as the reader reads it with `choice` (default: the page's own): the pack, the resolved view (`stops` may put stops in
+ *  it), and that view with its signs (`maddShown`, the one the reader calls). */
+export function readerPage(rawi: string, page: number, choice: Record<string, string> = {}, layout?: string, stops: (pack: Pack, view: PageView, choice: Record<string, string>) => PageView = (_, view) => view): { pack: Pack; view: PageView; madd: MaddShown } {
+  const cat = catalogueOf(rawi, layout), pack = loadPack(rawi, page, layout);
   const own = pageChoice(pack, wholeChoice(cat, choice)).choice, view = stops(pack, resolve(pack, own), own);
-  return { pack, view, madd: await readMadd(data, pack, view) };
+  return { pack, view, madd: maddShown(view, maddSide(rawi, page, layout)) };
 }

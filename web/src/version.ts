@@ -1,9 +1,9 @@
 /** Which data the reader is looking at: the build stamp the publish step (scripts/site_files.ts `buildStamp`) puts in
- *  the pack index. A bug report can quote this line. */
-import type { PackIndex } from "./pack.ts";
+ *  the index of the readings. A bug report can quote this line. */
+import type { DataIndex } from "./readings.ts";
 
-export const versionLine = (index: Pick<PackIndex, "schema" | "build">): string => {
+export const versionLine = (index: Pick<DataIndex, "schema" | "build">): string => {
   const b = index.build;
-  if (!b) return `Readings: pack v${index.schema}, no build id`;
-  return `Readings: pack v${index.schema} · ${b.commit}${b.dirty ? "+local edits" : ""} · built ${b.date}`;
+  if (!b) return `Readings: v${index.schema}, no build id`;
+  return `Readings: v${index.schema} · ${b.commit}${b.dirty ? "+local edits" : ""} · built ${b.date}`;
 };

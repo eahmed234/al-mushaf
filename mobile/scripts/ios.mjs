@@ -1,9 +1,9 @@
 // From a built web app to a result, unattended, on a Mac with Xcode (the GitHub-hosted runner in .github/workflows/ios.yml):
-// a web build with the test probe added, `cap add ios`, the simulator build, then checks a-e in the iOS simulator;
+// a web build with the test probe added, `cap add ios`, the simulator build, then checks a-f in the iOS simulator;
 // evidence goes to mobile/report/ios/. The test build's site is a local host (PORT below): nothing listens there (offline),
-// or it serves the packs the app was built with, or a copy of them with a change. So what the live site holds, or a deploy
+// or it serves the readings the app was built with, or a copy of them with a change (lib/datahost.mjs). So what the live site holds, or a deploy
 // while this runs, changes no result; of the live site only `c_live_site_answers` asks anything, and any build answers it.
-//   node scripts/ios.mjs [--no-web] [--no-build] [--only ab,c,d,e] [--port 8802] [--keep-sim]
+//   node scripts/ios.mjs [--no-web] [--no-build] [--only ab,c,d,e,f] [--port 8802] [--keep-sim]
 // Needs web/public/ (npm run assets, or node web/scripts/assets_from_site.mjs) and mobile/node_modules (npm ci).
 // Exit code 0 only if every check passed. The page is driven by mobile/ios-test/probe.js (TEST BUILDS ONLY), which talks
 // to this script through files in the app's Documents folder: this script writes phase.json, the probe writes
@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pickDevice, run, san, screenshot, sleep, xc } from "./lib/simctl.mjs";
-import { foundCurrent, makeHost, packRequests, serve } from "./lib/packhost.mjs";
+import { DATA, foundCurrent, makeHost, newFiles, pageWords, readIndex, requests, serve } from "./lib/datahost.mjs";
 import { addProbe } from "./lib/probe.mjs";
 import { applyIos } from "./lib/resources.mjs";
 
@@ -27,14 +27,17 @@ const build = join(mobile, "build", "ios");
 const args = process.argv.slice(2);
 const flag = (k) => args.includes(k);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const only = new Set(opt("--only", "ab,c,d,e").split(","));
+const only = new Set(opt("--only", "ab,c,d,e,f").split(","));
 const PORT = +opt("--port", 8802);
 const LOCAL = `http://localhost:${PORT}`;
 const LIVE = "https://al-mushaf.pages.dev";
 const ID = JSON.parse(readFileSync(join(mobile, "capacitor.config.json"), "utf8")).appId;
-const HOSTDIR = process.env.PACKHOST_DIR ?? join(tmpdir(), "al-mushaf-mobile", "packhost-ios");
-// the status line starts so, then names the cause in brackets (web/src/app.ts)
+const HOSTDIR = process.env.DATAHOST_DIR ?? join(tmpdir(), "al-mushaf-mobile", "datahost-ios");
+// web/src/store.ts `syncLine` (the offline line goes on to name the cause in brackets)
 const OFFLINE = "Offline or too slow: using the readings already in the app.";
+const RETIRED = "This version of the app is too old: update it. The built-in readings still work.";
+// the app's store (web/src/store.ts), by its path under Library/NoCloud: readings/v6/
+const STORE = DATA.replace(/^data\//, "readings/");
 // check b's pages (the rāwī keys are the index's)
 const PAGES = [["hafs", 3], ["warsh", 3], ["hafs", 300], ["warsh", 50], ["warsh", 600], ["khallad", 120], ["ibn_wardan", 400]];
 const T0 = Date.now();
@@ -56,7 +59,7 @@ async function webBuild() {
   if (r.code !== 0) throw new Error(`vite build failed:\n${r.tail}`);
   rmSync(www, { recursive: true, force: true });
   cpSync(join(web, "dist-app"), www, { recursive: true });
-  addProbe(www, { pages: PAGES, localOrigin: LOCAL, liveOrigin: LIVE });
+  addProbe(www, { pages: PAGES, localOrigin: LOCAL, liveOrigin: LIVE, data: DATA, store: STORE });
   result.build.webBytes = dirSize(join(web, "dist-app"));
 }
 function dirSize(d) { let n = 0; for (const e of readdirSync(d, { withFileTypes: true })) n += e.isDirectory() ? dirSize(join(d, e.name)) : statSync(join(d, e.name)).size; return n; }
@@ -141,13 +144,17 @@ async function phase(name, params = {}, { fresh = false, timeoutMs = 420_000 } =
 }
 const noteResult = (name, r) => { write(`phase_${name}.json`, r); return r; };
 
-/** Files below Library/NoCloud/packs/v5/ in the app's data folder, from the host's side (plain folder on the Mac). */
-function storedOnDisk(data) {
-  const root = join(data, "Library", "NoCloud", "packs", "v5");
+/** The app's store in its data folder, from the host's side (plain folders on the Mac). */
+const noCloud = (data) => join(data, "Library", "NoCloud");
+function filesUnder(root, dirs) {
   const files = [];
   const walk = (rel) => { if (!existsSync(join(root, rel))) return; for (const e of readdirSync(join(root, rel), { withFileTypes: true })) e.isDirectory() ? walk(`${rel}${e.name}/`) : files.push(rel + e.name); };
-  walk("");
-  return { root, files: files.filter((n) => n !== "state.next.json").sort(), bytes: (n) => readFileSync(join(root, n)) };
+  for (const d of dirs) walk(d);
+  return files.sort();
+}
+function storedOnDisk(data) {
+  const root = join(noCloud(data), STORE);
+  return { files: filesUnder(root, [""]).filter((n) => n !== "state.next.json"), bytes: (n) => readFileSync(join(root, n)) };
 }
 
 // ---- the checks ----------------------------------------------------------------------------------------------------
@@ -167,7 +174,7 @@ async function checkAB() {
     pages: r.pages.map((p) => ({ ...p, screenshot: `report/ios/b_${p.rawi}_p${p.page}.png` })), note: "iOS simulator numbers (Mac CPU, not a phone's)",
     timeToFirstPageFromLaunchCommandMs: r.firstDrawn.epochMs - launchedAt, timeToFirstPageNote: "Mac clock; from just before `simctl launch` to the probe's first poll (every 50 ms) that saw the page drawn: an upper bound, simctl's own start-up included",
     firstPageInPageClockMs: r.firstDrawn.perfMs, paintsInPageClockMs: r.firstDrawn.paint,
-    pageTurnMs: { median: median(turns), min: Math.min(...turns), max: Math.max(...turns) }, bundleReadsAtStart: r.bundleReadsAtStart });
+    pageTurnMs: { median: median(turns), min: Math.min(...turns), max: Math.max(...turns) }, fileReadsAtStart: r.fileReadsAtStart });
   result.run.userAgent = r.userAgent; result.run.pageOrigin = r.origin;
 }
 
@@ -179,35 +186,35 @@ async function checkC() {
     if (!r.ok) throw new Error(r.error);
     const onDisk = storedOnDisk(data).files.length;
     check("c", foundCurrent(r.status, srv.log) && r.filesInStorage === 0 && onDisk === 0 && r.drawnPaths > 20,
-      { status: r.status, requestsToHost: packRequests(srv.log), filesStoredOnDevice: r.filesInStorage, filesOnDiskFromHost: onDisk, drawnPaths: r.drawnPaths, screenshot: shots[0] });
+      { status: r.status, requestsToHost: requests(srv.log), filesStoredOnDevice: r.filesInStorage, filesOnDiskFromHost: onDisk, drawnPaths: r.drawnPaths, screenshot: shots[0] });
     // the real site over https from the app's own origin (CORS, App Transport Security), whichever build it holds
-    check("c_live_site_answers", r.liveIndexFromWebView === "HTTP 200", { status: r.liveIndexFromWebView, url: `${LIVE}/pack/v5/index.json` });
+    check("c_live_site_answers", r.liveIndexFromWebView === "HTTP 200", { status: r.liveIndexFromWebView, url: `${LIVE}/${DATA}index.json` });
   } finally { await srv.close().catch(() => {}); }
 }
 
 async function checkD() {
-  const SEED_PACK = join(www, "pack", "v5");
-  const host = makeHost(SEED_PACK, HOSTDIR, "warsh", 50);
-  const index = JSON.parse(readFileSync(join(HOSTDIR, "pack", "v5", "index.json"), "utf8"));
-  const seedIndex = JSON.parse(readFileSync(join(SEED_PACK, "index.json"), "utf8"));
-  const diff = [...Object.keys(index.bundles).filter((k) => index.bundles[k].sha256 !== seedIndex.bundles[k]?.sha256), ...Object.keys(index.options).filter((k) => index.options[k].sha256 !== seedIndex.options[k]?.sha256).map((k) => "options/" + k)];
-  const nb = index.bundles[host.bundleKey], nc = index.options.warsh;
-  const expect = [{ file: nb.file, sha256: nb.sha256, bytes: nb.bytes }, { file: nc.file, sha256: nc.sha256, bytes: nc.bytes }];
-  const want = ["state.json", nb.file, nc.file].sort();
+  // the host differs from the app's copy in two files, those of the part with page 50: Warsh's words there have lost their
+  // madd letters, and the card of a word written the same at a stop says the host's words (lib/datahost.mjs)
+  const host = makeHost(www, HOSTDIR, "warsh", 50);
+  const differ = newFiles(readIndex(www), readIndex(HOSTDIR)).map((e) => e.file);
+  const two = [host.text, host.stop];
+  const want = ["state.json", ...two.map((e) => e.file)].sort();
+  const sorted = (a) => JSON.stringify([...a].sort());
+  const asked = (files) => sorted([`${DATA}index.json`, ...files.map((e) => DATA + e.file)]);
   const changed = { rawi: "warsh", page: 50 };
   let srv = await serve(HOSTDIR, PORT);
   try {
     // d1: sync into storage. If the first try never reaches the host, App Transport Security may be the cause: record it,
     // add the narrowest exception (NSAllowsLocalNetworking) to the TEST app's Info.plist only, try again.
     let ats = null;
-    let p = await phase("d1", { expect }, { fresh: true });
+    let p = await phase("d1", { expect: two, changed }, { fresh: true });
     if (!/^updated:/.test(p.r.status ?? "") && srv.log.length === 0) {
       ats = { firstAttempt: { status: p.r.status, requestsReachingTheHost: 0, pageErrors: result.pageErrors.filter((e) => e.tag === "d1").map((e) => e.text).slice(0, 5) } };
       say("d1: the host saw no request; adding NSAllowsLocalNetworking to the test app's Info.plist and trying again");
       const plist = join(testApp, "Info.plist");
       for (const c of ["Add :NSAppTransportSecurity dict", "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true"]) await run("/usr/libexec/PlistBuddy", ["-c", c, plist]);
       installed = false;
-      p = await phase("d1", { expect }, { fresh: true });
+      p = await phase("d1", { expect: two, changed }, { fresh: true });
       ats.exceptionAdded = "NSAppTransportSecurity > NSAllowsLocalNetworking = true (test app only, added by scripts/ios.mjs to the built copy)";
     }
     const { r, shots, data } = p;
@@ -215,45 +222,61 @@ async function checkD() {
     if (!r.ok) throw new Error(r.error);
     const disk = storedOnDisk(data);
     const bytesOk = {};
-    for (const e of expect) { const b = disk.files.includes(e.file) ? disk.bytes(e.file) : null; bytesOk[e.file] = { bytes: b?.length ?? null, expected: e.bytes, sha256Ok: !!b && sha256(b) === e.sha256 }; }
+    for (const e of two) { const b = disk.files.includes(e.file) ? disk.bytes(e.file) : null; bytesOk[e.file] = { bytes: b?.length ?? null, expected: e.bytes, sha256Ok: !!b && sha256(b) === e.sha256 }; }
     let state = {}; try { state = JSON.parse(disk.files.includes("state.json") ? disk.bytes("state.json").toString("utf8") : "{}"); } catch { /* reported below */ }
-    const stateOk = state.schema === 5 && Array.isArray(state.ruwat) && state.ruwat.length === 20 && state.index?.bundles?.[host.bundleKey]?.file === nb.file && state.index?.options?.warsh?.file === nc.file && Array.isArray(state.drop) && state.drop.length === 0 && !!state.seed;
+    const lists = state.index?.parts?.[host.part];
+    const stateOk = state.schema === 6 && Object.keys(state.index?.ruwat ?? {}).length === 20 && !!state.index?.layouts?.madinah15 && lists?.text.file === host.text.file && lists?.stop.file === host.stop.file && Array.isArray(state.drop) && state.drop.length === 0 && !!state.seed;
     const back = r.readBackThroughPlugin;
-    const backOk = back[nb.file]?.sha256 === nb.sha256 && back[nc.file]?.sha256 === nc.sha256 && back[nb.file]?.bytes === nb.bytes && back[nc.file]?.bytes === nc.bytes;
-    const reqs = packRequests(srv.log);
-    check("d1_sync_to_storage", /^updated: 2 files downloaded /.test(r.status) && JSON.stringify(disk.files) === JSON.stringify(want) && JSON.stringify([...r.files].sort()) === JSON.stringify(want) && Object.values(bytesOk).every((x) => x.sha256Ok && x.bytes === x.expected) && stateOk && backOk && diff.length === 2
-      && !foundCurrent(r.status, srv.log),   // (the broken input of c and d3: a site whose packs are not the app's)
-      { status: r.status, hostDiffersFromSeedIn: diff, requestsToHost: reqs, filesInAppStorageFromPlugin: r.files, filesOnDiskFromHost: disk.files, folder: "Library/NoCloud/packs/v5/ in the app's data container", storedBytesVsIndex: bytesOk, stateJson: { schema: state.schema, ruwat: state.ruwat?.length, drop: state.drop, hasSeedId: !!state.seed }, readBackThroughPluginBase64: back, onlyTheTwoChangedFilesAndTheIndexesRequested: JSON.stringify([...reqs].sort()) === JSON.stringify(["index.json", "indopak13/index.json", nb.file, nc.file].sort()), appTransportSecurity: ats ?? "cleartext http://localhost needed no exception", screenshot: shots[0] });
+    const backOk = two.every((e) => back[e.file]?.sha256 === e.sha256 && back[e.file]?.bytes === e.bytes);
+    const reqs = requests(srv.log);
+    check("d1_sync_to_storage", /^updated: 2 files downloaded /.test(r.status) && differ.length === 2 && sorted(reqs) === asked(two) && JSON.stringify(disk.files) === JSON.stringify(want) && JSON.stringify([...r.files].sort()) === JSON.stringify(want) && Object.values(bytesOk).every((x) => x.sha256Ok && x.bytes === x.expected) && stateOk && backOk && r.page.tulSigns > 0
+      && !foundCurrent(r.status, srv.log),   // (the broken input of c and d3: a site whose readings are not the app's)
+      { status: r.status, hostDiffersFromTheAppIn: differ, requestsToHost: reqs, filesInAppStorageFromPlugin: r.files, filesOnDiskFromHost: disk.files, folder: `Library/NoCloud/${STORE} in the app's data container`, storedBytesVsIndex: bytesOk, stateJson: { schema: state.schema, ruwat: Object.keys(state.index?.ruwat ?? {}).length, drop: state.drop, hasSeedId: !!state.seed }, readBackThroughPluginBase64: back, theOpenPage: r.page, appTransportSecurity: ats ?? "cleartext http://localhost needed no exception", screenshot: shots[0] });
 
-    // d2: the host is down, relaunch (data kept): the changed bundle must be read back from storage
+    // d2: the host is down, relaunch (data kept): the change must be there, read back from storage
+    const tulWas = r.page.tulSigns;
     await srv.close();
     const p2 = await phase("d2", { changed, seedPage: 600 });
     noteResult("d2", p2.r);
     if (!p2.r.ok) throw new Error(p2.r.error);
     const r2 = p2.r;
-    const oldB = host.changed[0].old.file;
-    const readsOld = r2.resourceNamesAfterChangedPage.some((n) => n.endsWith(oldB)), readsNew = r2.resourceNamesAfterChangedPage.some((n) => n.endsWith(nb.file));
+    const read = (names, e) => names.some((n) => n.endsWith(e.file));
+    const readsOld = host.changed.filter((c) => read(r2.resourceNamesAfterChangedPage, c.old)).map((c) => c.old.file), readsNew = two.filter((e) => read(r2.resourceNamesAfterChangedPage, e)).map((e) => e.file);
+    const part600 = pageWords(www, 600);
+    const seedRead600 = read(r2.resourceNamesAtEnd, part600.index.parts[part600.part].text);
     const after = storedOnDisk(p2.data).files;
-    check("d2_reopen_offline", String(r2.status).startsWith(OFFLINE) && r2.changed.ok && r2.changed.glyphPaths > 20 && !readsOld && !readsNew && r2.seed.ok && r2.seed.glyphPaths > 20 && JSON.stringify(after) === JSON.stringify(want),
-      { statusAfterReopen: r2.status, page50: r2.changed, page600: r2.seed, seedCopyOfThePage50BundleNotRead: !readsOld, changedBundleNameNotRequestedFromAppAssets: !readsNew, resourceTimingEntriesForPackFiles: r2.resourceNamesAtEnd.length, storageStillHolds: after, screenshots: p2.shots,
-        proof: "offline, the host not reachable: the page-50 bundle exists only in device storage under its new name (the seed has the old name), so it drew by CapacitorStorage.get; page 600's bundle is unchanged, so it drew from the seed" });
+    check("d2_reopen_offline", String(r2.status).startsWith(OFFLINE) && r2.changed.ok && r2.changed.glyphPaths > 20 && r2.changed.tulSigns !== null && r2.changed.tulSigns < tulWas && !readsOld.length && !readsNew.length && r2.seed.ok && r2.seed.glyphPaths > 20 && seedRead600 && JSON.stringify(after) === JSON.stringify(want),
+      { statusAfterReopen: r2.status, tulSignsOnPage50Before: tulWas, page50: r2.changed, page600: r2.seed, oldFilesReadFromTheApp: readsOld, newFilesAskedOfTheApp: readsNew, page600PartReadFromTheApp: seedRead600, storageStillHolds: after, screenshots: p2.shots,
+        proof: "offline, the host not reachable: page 50 is drawn with fewer ṭūl signs than the app's own copy gives it, which only the file in device storage says, and the app's old copy of that file is not read" });
 
     // d3: the host is back, relaunch: the store sees nothing to do
     srv = await serve(HOSTDIR, PORT);
     const p3 = await phase("d3");
     noteResult("d3", p3.r);
     if (!p3.r.ok) throw new Error(p3.r.error);
-    check("d3_reopen_online_current", foundCurrent(p3.r.status, srv.log), { status: p3.r.status, requestsToHost: packRequests(srv.log) });
+    check("d3_reopen_online_current", foundCurrent(p3.r.status, srv.log), { status: p3.r.status, requestsToHost: requests(srv.log) });
 
-    // d4: the broken input: the host serves the changed bundle with one byte flipped (right length, sha256 not the index's)
+    // d4: the broken input: the host serves the changed words' file with one byte flipped (right length, sha256 not the index's)
     await srv.close();
-    srv = await serve(HOSTDIR, PORT, { corrupt: [nb.file] });
+    srv = await serve(HOSTDIR, PORT, { corrupt: [host.text.file] });
     const p4 = await phase("d4", { changed }, { fresh: true });
     noteResult("d4", p4.r);
     if (!p4.r.ok) throw new Error(p4.r.error);
     const disk4 = storedOnDisk(p4.data).files;
-    check("d4_bad_bytes", /^Update failed/.test(p4.r.status) && !disk4.includes(nb.file) && !disk4.includes("state.json") && !p4.r.files.includes(nb.file) && p4.r.page.ok && p4.r.page.glyphPaths > 20,
-      { status: p4.r.status, filesOnDiskFromHost: disk4, badFileStored: disk4.includes(nb.file), stateJsonWritten: disk4.includes("state.json"), page50AfterFailure: p4.r.page, requestsToHostForTheBadFile: srv.log.filter((x) => x.path.endsWith(nb.file)).length, note: "the catalogue, which downloaded correctly, may be stored (only a file equal to its index entry is ever stored); state.json is the switch and is not written", screenshot: p4.shots[0] });
+    const bad = srv.log.filter((x) => x.path.endsWith(host.text.file)).length;
+    // (the file is served as immutable: a second request at the host is one that went past the web view's HTTP cache)
+    check("d4_bad_bytes", /^Update failed/.test(p4.r.status) && bad >= 3 && !disk4.includes(host.text.file) && !disk4.includes("state.json") && !p4.r.files.includes(host.text.file) && p4.r.page.ok && p4.r.page.glyphPaths > 20,
+      { status: p4.r.status, filesOnDiskFromHost: disk4, badFileStored: disk4.includes(host.text.file), stateJsonWritten: disk4.includes("state.json"), page50AfterFailure: p4.r.page, requestsToHostForTheBadFile: bad, note: "the stops' file, which downloaded correctly, may be stored (only a file equal to its index entry is ever stored); state.json is the switch and is not written", screenshot: p4.shots[0] });
+
+    // d6: the host has no index for this app's schema: the app says it is too old, stores nothing and keeps reading
+    await srv.close();
+    srv = await serve(HOSTDIR, PORT, { gone: [`/${DATA}index.json`] });
+    const p6 = await phase("d6", { changed }, { fresh: true });
+    noteResult("d6", p6.r);
+    if (!p6.r.ok) throw new Error(p6.r.error);
+    const disk6 = storedOnDisk(p6.data).files, reqs6 = requests(srv.log);
+    check("d6_no_index_too_old", p6.r.status === RETIRED && p6.r.noteShown && sorted(reqs6) === asked([]) && !disk6.length && p6.r.page.ok && p6.r.page.glyphPaths > 20,
+      { status: p6.r.status, noteOverThePage: p6.r.noteShown, requestsToHost: reqs6, filesOnDiskFromHost: disk6, page50: p6.r.page, screenshot: p6.shots[0] });
   } finally { await srv.close().catch(() => {}); }
 }
 
@@ -270,6 +293,26 @@ async function checkE() {
   const shape = probe["readdir root"]?.value?.files?.[0];
   check("e_capacitor_storage_calls", must.every((k) => probe[k]?.ok) && eq?.equal === true && !!shape && typeof shape.name === "string",
     { callsThatFailed: names.filter((k) => !probe[k].ok && !/missing|without recursive/.test(k)), expectedFailures: Object.fromEntries(names.filter((k) => !probe[k].ok).map((k) => [k, `${probe[k].code} ${probe[k].message}`])), readdirEntryShape: shape ?? null, directoryNamesAccepted: names.filter((k) => k.startsWith("writeFile directory=")).map((k) => `${k}: ${probe[k].ok ? probe[k].value.uri : probe[k].message}`), evidence: "report/ios/e_plugin_probe.json" });
+}
+
+/** f: what apps built before schema 6 kept (a store for each kind of file, web/src/store.ts `dropOld`) is removed at the
+ *  start, and nothing else is. */
+async function checkF() {
+  // a first start makes the data folder; the old stores are put in it while the app is closed
+  const first = await phase("f", {}, { fresh: true });
+  if (!first.r.ok) throw new Error(first.r.error);
+  xc(["simctl", "terminate", dev.udid, ID], { check: false });
+  const root = noCloud(first.data);
+  const old = ["packs/v5/state.json", "packs/indopak13/v5/state.json", "stop/v1/state.json", "stop/indopak16/v1/state.json", "madd/v1/state.json", "shawahid/v1/state.json"];
+  const other = "kept-by-the-check/a.json";
+  for (const f of [...old, other]) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), "{}"); }
+  const look = () => filesUnder(root, ["packs/", "stop/", "madd/", "shawahid/", `${dirname(other)}/`]);
+  const before = look();
+  const p = await phase("f");
+  noteResult("f", p.r);
+  if (!p.r.ok) throw new Error(p.r.error);
+  const after = look();
+  check("f_old_stores_removed", before.length === old.length + 1 && JSON.stringify(after) === JSON.stringify([other]), { status: p.r.status, plantedBeforeTheStart: before, afterIt: after });
 }
 
 // ---- main ------------------------------------------------------------------------------------------------------------
@@ -293,6 +336,7 @@ try {
   if (only.has("c")) await guard("c", checkC);
   if (only.has("d")) await guard("d", checkD);
   if (only.has("e")) await guard("e", checkE);
+  if (only.has("f")) await guard("f", checkF);
   const dd = dataDir();
   if (dd) result.sizes.appDataFolderBytesAtEnd = dirSize(dd);
   result.pageErrorsCount = result.pageErrors.length;

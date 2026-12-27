@@ -26,6 +26,9 @@
     const t0 = Date.now();
     for (;;) { const v = await f(); if (v) return v; if (Date.now() - t0 > ms) throw new Error(`timed out (${ms} ms) waiting for ${what}`); await sleep(50); }
   }
+  // the folders of the readings on a site and in the app's storage (web/src/readings.ts), from /ios-test.json
+  let DATA = "", STORE = "";
+
   // Documents/ through the plugin. A missing file is found with readdir, not by a failed read: Capacitor logs each
   // failed call as a console error.
   const documents = async () => {
@@ -64,14 +67,25 @@
     const d = window.__last ?? {};
     return { ok, ms: performance.now() - t, rawi: document.querySelector("#rawi")?.value ?? "", paths: DRAWN(), header: document.querySelector("#pages .page h2")?.textContent ?? "", layoutMs: d.layout, paintMs: d.paint, error: document.getElementById("error")?.textContent ?? "" };
   }
-  const resources = () => performance.getEntriesByType("resource").map((e) => e.name.replace(location.origin, "")).filter((n) => n.includes("/pack/") && !n.endsWith("/index.json"));
+  // the files of the readings the page asked of the app's own copy, by their paths
+  const resources = () => performance.getEntriesByType("resource").map((e) => e.name.replace(location.origin, "")).filter((n) => n.startsWith(`/${DATA}`) && !n.endsWith("/index.json"));
+  /** The ṭūl signs drawn on the page: its paths that are the outline the key shows for that sign. Null: no key to read it from. */
+  const tulSigns = () => {
+    const d = document.querySelectorAll("#key-madd li")[2]?.querySelector("path")?.getAttribute("d");
+    return d ? [...document.querySelectorAll("#pages .page svg path")].filter((p) => p.getAttribute("d") === d).length : null;
+  };
+  /** Draw a page and say what was drawn on it. */
+  const drawn = async (rawi, page) => {
+    const t = await turn(rawi, page);
+    return { ok: t.ok, header: t.header, glyphPaths: t.paths, tulSigns: tulSigns() };
+  };
   const hex = async (u8) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", u8))].map((x) => x.toString(16).padStart(2, "0")).join("");
 
-  /** Every file below packs/v5/ in the app's storage (LIBRARY_NO_CLOUD), as the plugin lists it. */
+  /** Every file below readings/v6/ in the app's storage (LIBRARY_NO_CLOUD), as the plugin lists it. */
   async function stored() {
     const out = [];
     const walk = async (rel) => {
-      let r; try { r = await fs().readdir({ path: `packs/v5/${rel}`, directory: "LIBRARY_NO_CLOUD" }); } catch { return; }
+      let r; try { r = await fs().readdir({ path: `${STORE}${rel}`, directory: "LIBRARY_NO_CLOUD" }); } catch { return; }
       for (const e of r.files) { const n = typeof e === "string" ? e : e.name; if (typeof e !== "string" && e.type === "directory") await walk(`${rel}${n}/`); else out.push(rel + n); }
     };
     await walk("");
@@ -79,7 +93,7 @@
   }
   async function readBack(name) {
     try {
-      const r = await fs().readFile({ path: "packs/v5/" + name, directory: "LIBRARY_NO_CLOUD" });
+      const r = await fs().readFile({ path: STORE + name, directory: "LIBRARY_NO_CLOUD" });
       const u8 = Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0));
       return { bytes: u8.length, sha256: await hex(u8), dataType: typeof r.data };
     } catch (e) { return { error: `${e.code ?? ""} ${e.message ?? e}` }; }
@@ -129,6 +143,7 @@
     if (shoot) await shoot();
     note.hidden = was;
     document.getElementById("mclose").click();
+    await sleep(500);   // closing goes back one history entry: a link set before that is done would be undone by it
     return { insets: rest.good.insets, controlsSeen: [...rest.good.controlsSeen, ...open.good.controlsSeen],
       problems: [...rest.good.problems, ...open.good.problems], noteShownUnasked: unasked, brokenInputProblems: [...rest.bad, ...open.bad] };
   }
@@ -138,7 +153,7 @@
   const phases = {
     // a and b: the test build's site origin is unreachable (nothing listens), so the app starts on the readings in the bundle
     async ab(cfg) {
-      const siteFetch = await fetch(`${cfg.localOrigin}/pack/v5/index.json`, { cache: "no-store" }).then((r) => `HTTP ${r.status}`, (e) => `ERR ${e.name}: ${e.message}`);
+      const siteFetch = await fetch(`${cfg.localOrigin}/${DATA}index.json`, { cache: "no-store" }).then((r) => `HTTP ${r.status}`, (e) => `ERR ${e.name}: ${e.message}`);
       const a = await turn("qalun", 3);
       const st = await waitStatus(30_000);
       await shot("a_qalun_p3_offline");
@@ -149,13 +164,13 @@
         await shot(`b_${rawi}_p${page}`);
         pages.push({ rawi, page, selectedRawi: x.rawi, ok: x.ok, header: x.header, glyphPaths: x.paths, turnMs: Math.round(x.ms), layoutMs: x.layoutMs != null ? Math.round(x.layoutMs) : null, paintMs: x.paintMs != null ? Math.round(x.paintMs) : null, error: x.error || undefined });
       }
-      return { siteFetch, bars, a: { rawi: a.rawi, header: a.header, glyphPaths: a.paths, ok: a.ok, status: st }, pages, bundleReadsAtStart: resources().length };
+      return { siteFetch, bars, a: { rawi: a.rawi, header: a.header, glyphPaths: a.paths, ok: a.ok, status: st }, pages, fileReadsAtStart: resources().length };
     },
     async c(cfg) {
       let live = "";
       for (let i = 0; i < 4 && live !== "HTTP 200"; i++) {
         if (i) await sleep(5000);
-        live = await fetch(`${cfg.liveOrigin}/pack/v5/index.json`, { cache: "no-store" }).then((r) => `HTTP ${r.status}`, (e) => `ERR ${e.name}`);
+        live = await fetch(`${cfg.liveOrigin}/${DATA}index.json`, { cache: "no-store" }).then((r) => `HTTP ${r.status}`, (e) => `ERR ${e.name}`);
       }
       const st = await waitStatus(180_000);
       await shot("c_online_status");
@@ -164,37 +179,46 @@
     async d1(cfg, ph) {
       const st = await waitStatus(180_000);
       await sleep(500);
+      // the page open keeps the files it started with: its signs are the app's own still
+      const page = await drawn(ph.changed.rawi, ph.changed.page);
       await shot("d1_sync_status");
       const back = {};
       for (const f of ph.expect) back[f.file] = await readBack(f.file);
-      back["state.json"] = await readBack("state.json");
-      return { status: st, files: await stored(), readBackThroughPlugin: back };
+      return { status: st, page, files: await stored(), readBackThroughPlugin: back };
     },
-    // the host is down: the changed bundle (only in storage, under its new name) must draw; an unchanged one from the seed
+    // the host is down: the changed words (only in storage, under their new name) must be drawn; another part's from the app
     async d2(cfg, ph) {
       const st = await waitStatus(60_000);
-      const before = resources();
-      const t50 = await turn(ph.changed.rawi, ph.changed.page);
+      const changed = await drawn(ph.changed.rawi, ph.changed.page);
       await shot("d2_warsh_p50_from_storage_offline");
       const after50 = resources();
-      const t600 = await turn(ph.changed.rawi, ph.seedPage);
+      const seed = await drawn(ph.changed.rawi, ph.seedPage);
       await shot("d2_warsh_p600_from_seed_offline");
-      return { status: st, changed: { ok: t50.ok, header: t50.header, glyphPaths: t50.paths }, seed: { ok: t600.ok, header: t600.header, glyphPaths: t600.paths }, resourceNamesBeforeChangedPage: before, resourceNamesAfterChangedPage: after50, resourceNamesAtEnd: resources(), files: await stored() };
+      return { status: st, changed, seed, resourceNamesAfterChangedPage: after50, resourceNamesAtEnd: resources(), files: await stored() };
     },
     async d3() { return { status: await waitStatus(60_000), files: await stored() }; },
     async d4(cfg, ph) {
       const st = await waitStatus(180_000);
       await sleep(500);
-      const t = await turn(ph.changed.rawi, ph.changed.page);
+      const page = await drawn(ph.changed.rawi, ph.changed.page);
       await shot("d4_bad_bytes_update_failed");
-      return { status: st, files: await stored(), page: { ok: t.ok, header: t.header, glyphPaths: t.paths } };
+      return { status: st, files: await stored(), page };
     },
+    async d6(cfg, ph) {
+      const st = await waitStatus(60_000);
+      const noteShown = !document.getElementById("pack-note").hidden;
+      const page = await drawn(ph.changed.rawi, ph.changed.page);
+      await shot("d6_no_index");
+      return { status: st, noteShown, page };
+    },
+    // f: the start only; the host looks at the folders
+    async f() { return { status: await waitStatus(60_000) }; },
     // e: what the Filesystem calls CapacitorStorage uses do on iOS (the same list as the Android run, and Documents)
     async e() {
       await waitStatus(120_000);
       const f = fs(), out = {};
       const t = async (k, g) => { try { out[k] = { ok: true, value: await g() }; } catch (e) { out[k] = { ok: false, code: e.code ?? null, message: String(e.message ?? e) }; } };
-      const D = "LIBRARY_NO_CLOUD", P = "probe-e/v5/";
+      const D = "LIBRARY_NO_CLOUD", P = "probe-e/v6/";
       for (const d of ["LIBRARY_NO_CLOUD", "LIBRARY", "DATA", "DOCUMENTS", "CACHE"]) await t(`writeFile directory=${d} (base64, recursive)`, () => f.writeFile({ path: `probe-e-${d}/a/b.bin`, data: btoa("hello"), directory: d, recursive: true }));
       const big = new Uint8Array(190000).map((_, i) => (i * 31) & 255); let s = "";
       for (let i = 0; i < big.length; i += 0x8000) s += String.fromCharCode(...big.subarray(i, i + 0x8000));
@@ -224,6 +248,7 @@
       await waitFor(() => !document.body.dataset.tour && localStorage.getItem("al-mushaf:reader:v1") !== null, 30_000, "the introduction skipped");
     }
     const cfg = await fetch("/ios-test.json").then((r) => r.json());
+    ({ data: DATA, store: STORE } = cfg);
     await waitFor(async () => (await documents()).includes("phase.json"), 600_000, "Documents/phase.json");
     const ph = JSON.parse(await readDoc("phase.json"));
     let result;

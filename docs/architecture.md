@@ -24,6 +24,7 @@ One picture, then what each folder is and whether the web render depends on it.
                        │   build/page, build/pack, build/stop, build/madd_data  (gitignored)
                        ▼
  web/           scripts/assets.mjs → web/public/  (cites cut to book + page)
+                the three builds cut again, stored once: data/v6/                 docs/packs.md
                 browser: resolve the choice → shape (HarfBuzz) → lay out, justify → paint
 
  checks/, tests/   compare the engine with KFGQPC's eight riwāyāt, the page ledger and the books' own lists
@@ -41,7 +42,7 @@ Rust and Python run at build time only. The browser gets static JSON and the fon
 | `mushaf_core/` | The shared base of the Python tools: the spine, paths, ruwāt, YAML, text, verse counts, farsh features. It holds no rule | yes |
 | `render/` | The layout tools: `lines.py` / `lines13.py` / `lines16.py` / `numbering.py` / `marks.py` / `ruku*.py` / `pause_signs.py` (layout data), the verses of the rulings, `shapes.py` (the shape dump). [render.md](render.md) | yes |
 | `web/` | The TypeScript client and demo: `src/` is the renderer, `scripts/` are build and report tools, `test/` its tests. [render.md](render.md) | yes |
-| `mobile/` | The apps: a Capacitor shell around `web/`'s app build with the packs of all twenty ruwāt inside. [mobile/README.md](../mobile/README.md) | yes |
+| `mobile/` | The apps: a Capacitor shell around `web/`'s app build with the published readings of all twenty ruwāt inside. [mobile/README.md](../mobile/README.md) | yes |
 | `checks/` | The engine against other sources (KFGQPC, the page ledger, al-Budūr's lists). [checks.md](checks.md) | no (one helper, `checks.kfgqpc.skel`, is imported by `render/lines.py`) |
 | `tests/` | `unittest` modules for all of the above. [checks.md](checks.md) | no |
 | `tools/` | Fetching sources and books, building the spine, the test runner, the page reader `book.py`, the farsh editor `editor.py` (with `editor/`), the check of a data edit `check.py` | setup only |

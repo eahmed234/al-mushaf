@@ -229,10 +229,10 @@ function bindingPack(cat: SlimCatalogue, c: SlimConstraint, b: Binding): Pack {
 }
 
 /**
- * Every constraint of the rāwī the whole choice breaks, whatever page is shown. A catalogue with `relations` (pack/v6):
- * its rows on the whole reading (`readingConflicts`), and the rows on
- * the stop on their pages (`binds` with `at_stop`). A catalogue without (pack/v5): every
- * constraint by its `binds`, as before (`bindsConflicts`; equal to "some page refuses it", web/test/global.test.ts).
+ * Every constraint of the rāwī the whole choice breaks, whatever page is shown. A catalogue with `relations`, as every
+ * published one is: its rows on the whole reading (`readingConflicts`), and the rows on the stop on their pages (`binds` with
+ * `at_stop`). A catalogue without: every constraint by its `binds` (`bindsConflicts`; equal to "some page refuses it",
+ * web/test/global.test.ts).
  */
 export function globalConflicts(cat: SlimCatalogue, choice: Choice): GlobalConflict[] {
   if (cat.relations) return [...readingConflicts(cat, choice), ...bindsConflicts(cat, choice, true)];

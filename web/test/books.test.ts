@@ -1,12 +1,11 @@
 /** The names of the books cited (src/books.ts): every slug in the published catalogues and stop data has one. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { BOOKS } from "../src/books.ts";
 import { saidCites, useLang } from "../src/i18n.ts";
 import { citeLine } from "../src/options.ts";
-
-const PUB = new URL("../public/", import.meta.url);
+import type { StopFile } from "../src/readings.ts";
+import { publishedFile, publishedIndex } from "../scripts/node.ts";
 
 /** The book of each cite anywhere in a published file (a `cite` or `cites` field; a stop's ways and forms hold them in
  *  lists, found by their look). "as_hafs" is no book (options.ts `citeLine`). */
@@ -18,20 +17,14 @@ function slugs(x: unknown, out: Set<string>, within = false): Set<string> {
   else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) slugs(v, out, within || k === "cite" || k === "cites");
   return out;
 }
-function files(dir: URL): URL[] {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? files(new URL(`${e.name}/`, dir)) : e.name.endsWith(".json") ? [new URL(e.name, dir)] : []);
-}
 const unnamed = (got: Iterable<string>) => [...got].filter((s) => !Object.hasOwn(BOOKS, s)).sort();
 
-const catalogues = [new URL("pack/v5/options/", PUB), new URL("indopak13/pack/v5/options/", PUB), new URL("indopak16/pack/v5/options/", PUB)];
+const index = publishedIndex();
 
-test("every book the published catalogues and stop data cite has a name", { skip: !existsSync(catalogues[0]) && "nothing published (npm run assets)" }, () => {
+test("every book the published catalogues and stop data cite has a name", { skip: !index && "nothing published (npm run assets)" }, () => {
   const got = new Set<string>();
-  for (const dir of catalogues) for (const f of files(dir)) slugs(JSON.parse(readFileSync(f, "utf8")), got);
-  // (a bundle in eight of each rāwī's stops: every book is in many)
-  for (const f of files(new URL("stop/v1/madinah15/", PUB)).filter((_, i) => i % 8 === 0)) slugs(JSON.parse(readFileSync(f, "utf8")), got);
+  for (const l of Object.values(index!.layouts)) for (const f of Object.values(l.options)) slugs(publishedFile(f.file), got);
+  for (const p of index!.parts) slugs(publishedFile<StopFile>(p.stop.file), got);
   assert.ok(got.has("wafi") && got.has("idah") && got.has("budur"), [...got].join(", "));
   assert.deepEqual(unnamed(got), []);
   // broken input: a catalogue citing a book the table does not know

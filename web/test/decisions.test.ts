@@ -1,6 +1,6 @@
 /** The page /decisions/ (web/decisions.html, scripts/decisions_html.ts): it holds every entry and reads with JavaScript
  *  off, its words are the readings it is given, no page leads to it, no search engine is to list it, the app has it not,
- *  and finding a place works (src/decisions.ts). The words the tests give it are taken from the published packs. */
+ *  and finding a place works (src/decisions.ts). The words the tests give it are taken from the published readings. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -10,7 +10,7 @@ import { route, shellOf } from "../src/sw.ts";
 import { appLink, dataPath, fillDecisions, ordinal, printName, readData, readerNames, ruwat, type Data, type Entry } from "../scripts/decisions_html.ts";
 import { unlistedHeaders } from "../scripts/site_files.ts";
 import { contrast } from "../src/night.ts";
-import { PUBLISHED_PACKS, publishedIndex, REPO } from "../scripts/node.ts";
+import { publishedIndex, publishedReadings, REPO } from "../scripts/node.ts";
 
 const read = (f: string) => readFileSync(join(REPO, "web", f), "utf8");
 const template = read("decisions.html");
@@ -43,10 +43,9 @@ test("the service worker leaves it to the network: never another page in its pla
   assert.deepEqual(installed, ["/", "/read/"], "it is no part of what is installed");
 });
 
-/** A word of Ḥafṣ's first page, as the packs have it. */
-function fixture(): Data {
-  const file = publishedIndex()!.bundles["hafs/p001-008"].file;
-  const pack = JSON.parse(readFileSync(join(PUBLISHED_PACKS, file), "utf8")).pages["1"];
+/** A word of Ḥafṣ's first page, as published. */
+async function fixture(): Promise<Data> {
+  const pack = (await publishedReadings().pack("hafs", 1))!;
   const word = pack.view.lines.flatMap((l: any) => l.items ?? []).find((it: any) => it.t === "word" && it.slot === "1:1:2");
   const at = { slot: "1:1:2", surah: 1, ayah: 1, name: "Al-Fātiḥah" };
   const entry: Entry = {
@@ -75,7 +74,7 @@ function lacks(html: string, d: Data): string[] {
 }
 
 test("the page holds every entry and reads whole with JavaScript off", { skip: unbuilt }, async () => {
-  const d = fixture(), html = await fillDecisions(template, d);
+  const d = await fixture(), html = await fillDecisions(template, d);
   assert.deepEqual(lacks(html, d), []);
   const page = plain(html);
   assert.ok(page.includes("A &lt;title&gt; &amp; its words") && !page.includes("A <title>"), "the data's text is escaped");
@@ -90,7 +89,7 @@ test("the page holds every entry and reads whole with JavaScript off", { skip: u
 });
 
 test("a word that is not drawn as its reading fails the build", { skip: unbuilt }, async () => {
-  const d = fixture();
+  const d = await fixture();
   d.entries[0].words[0].ways = [{ text: d.entries[0].words[0].ways[0].text.slice(0, -2) }];
   await assert.rejects(fillDecisions(template, d), /the words are not the readings[\s\S]*hafs at 1:1:2/);
 });

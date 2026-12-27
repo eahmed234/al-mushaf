@@ -74,7 +74,7 @@ python3 -m render.reconciled_data check      # data/reconciled.yaml: its fields,
 
 It exits 1 on a word whose reading is not the pinned one (the entry is read again, then `pin`), a value said to be absent
 that is offered, an unknown book or slot, or a page past a book's end where the book is on disk (CI has none: its line
-says so). The page's build then fails on a word the packs do not draw as that reading ([data.md](data.md#reconciledyaml)).
+says so). The page's build then fails on a word the published readings do not draw as that reading ([data.md](data.md#reconciledyaml)).
 
 ### The madd data
 

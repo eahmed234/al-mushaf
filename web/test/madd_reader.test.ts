@@ -1,45 +1,40 @@
-/** The madd signs in the reader (src/madd_reader.ts, src/demo.ts): the path a page takes (the madd data → `maddView` →
- *  `layoutPage` with the ṭūl sign and the madd bars off), and that every other case draws the page as it was drawn before
- *  there were any signs. Needs build/pack and build/madd_data (`./mushaf build`). */
+/** The madd signs in the reader (src/madd_reader.ts, src/demo.ts): the path a page takes (where its signs sit → `maddView` →
+ *  `layoutPage` with the ṭūl sign and the madd bars off), beside the page drawn without it. Needs
+ *  build/pack and build/madd_data (`./mushaf build`). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { layoutPage, type DrawList } from "../src/layout.ts";
 import { madinaGeometry } from "../src/justify.ts";
-import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import { slimCatalogue } from "../src/publish.ts";
 import { changedSlots, defaultView } from "../src/pack.ts";
 import { decodeHash, encodeHash } from "../src/options.ts";
 import { MADD_CATS } from "../src/madd.ts";
-import { MaddData } from "../src/madd_data.ts";
-import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddNotice, maddShown, squareSlots, type MaddShown } from "../src/madd_reader.ts";
+import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, squareSlots, type MaddShown } from "../src/madd_reader.ts";
 import { loadShaper, REPO } from "../scripts/node.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BUILT_WHY, builtMadd, readerPage, servedMadd } from "./madd_built.ts";
+import { BUILT_WHY, builtMadd, readerPage } from "./madd_built.ts";
 
 const skip = !builtMadd() && BUILT_WHY;
 const PAGES = [3, 77, 497];
 const cat = (rawi: string) => slimCatalogue(JSON.parse(readFileSync(join(REPO, "build/pack/options", `${rawi}.json`), "utf8")));
 
-/** The page drawn as the reader draws it: `layoutPage` with the reader's options and, added, what the madd path says. */
-async function draw(rawi: string, shown: MaddShown, view = shown.view): Promise<DrawList> {
+/** The page drawn as the reader draws it: `layoutPage` with the reader's options and, added, what the madd path says; a view
+ *  given with no layout options of that path is drawn with none (the bars, no signs). */
+async function draw(rawi: string, shown: { view: MaddShown["view"]; layout?: Partial<MaddShown["layout"]> }, view = shown.view): Promise<DrawList> {
   const shaper = await loadShaper();
   return layoutPage(shaper, view, { style: SLICE_STYLE, geometry: madinaGeometry(1040, shaper.upem), marks: true, label: catalogueLabeller(cat(rawi)), ruku: false, legend: false, ...shown.layout });
 }
 const madBars = (dl: DrawList) => dl.decorations.filter((d) => d.kind === "bar" && MADD_CATS.has(d.label.split(":")[0]));
 const signs = (dl: DrawList) => dl.glyphs.filter((g) => g.maddB && g.path);
-/** A draw list as bytes: its JSON and its SVG. */
-const bytes = async (dl: DrawList) => JSON.stringify(dl) + (toSVG(dl, await loadShaper()));
 
 test("Warsh p3, p77, p497: the data, maddView and layoutPage give the signs and no madd bar; the page without them has the bars", { skip }, async () => {
-  const data = new MaddData(servedMadd("warsh", PAGES).get);
   for (const p of PAGES) {
-    const r = await readerPage(data, "warsh", p);
-    assert.equal(r.madd.state, "on", `page ${p}`);
+    const r = readerPage("warsh", p);
     const on = await draw("warsh", r.madd);
-    const off = await draw("warsh", maddShown(r.view, null), r.view);
+    const off = await draw("warsh", { view: r.view });
     assert.ok(signs(on).length > 0, `page ${p}: no ṭūl sign`);
     assert.equal(madBars(on).length, 0, `page ${p}: a madd bar is drawn with the signs on`);
     assert.ok(madBars(off).length > 0, `page ${p}: the page as it was has madd bars`);
@@ -51,39 +46,8 @@ test("Warsh p3, p77, p497: the data, maddView and layoutPage give the signs and 
   }
 });
 
-test("data made for another page build, no data for the page or the rāwī, a failed download: the page is as it was, byte for byte", { skip }, async () => {
-  const stale = servedMadd("warsh", [3], (_, t) => t.replace(/"base":"[0-9a-f]{16}"/g, '"base":"0000000000000000"'));
-  const down: ConstructorParameters<typeof MaddData>[0] = async () => { throw new Error("HTTP 503"); };
-  const cases: [string, MaddData, string, number, string][] = [
-    ["stale", new MaddData(stale.get), "warsh", 3, "stale"],
-    ["no data for the page", new MaddData(servedMadd("warsh", [3]).get), "warsh", 77, "none"],
-    ["no data for the rāwī", new MaddData(servedMadd("warsh", [3]).get), "hafs", 3, "none"],
-    ["download failed", new MaddData(down), "warsh", 3, "failed"],
-  ];
-  for (const [what, data, rawi, page, state] of cases) {
-    const r = await readerPage(data, rawi, page);
-    assert.equal(r.madd.state, state, what);
-    assert.equal(r.madd.view, r.view, `${what}: the view itself`);
-    assert.deepEqual(r.madd.layout, {}, what);
-    // the draw list of today's reader (no madd option at all) and the one through the madd path: the same bytes
-    const shaper = await loadShaper();
-    const before = layoutPage(shaper, r.view, { style: SLICE_STYLE, geometry: madinaGeometry(1040, shaper.upem), marks: true, label: catalogueLabeller(cat(rawi)), ruku: false, legend: false });
-    assert.equal(await bytes(await draw(rawi, r.madd)), await bytes(before), what);
-    assert.equal(signs(before).length, 0, what);
-  }
-  // broken input: the same page with the signs on is not those bytes (the comparison above can fail)
-  const r = await readerPage(new MaddData(servedMadd("warsh", [3]).get), "warsh", 3);
-  assert.notEqual(await bytes(await draw("warsh", r.madd)), await bytes(await draw("warsh", maddShown(r.view, null))));
-});
-
-test("a stale page says so, a page or rāwī with none says nothing, and a failure names the rāwī", () => {
-  assert.match(maddNotice("stale", "Warsh")!, /another version of this page of Warsh/);
-  assert.match(maddNotice("failed", "Warsh")!, /could not be loaded/);
-  for (const s of ["on", "none"] as const) assert.equal(maddNotice(s, "Warsh"), null);
-});
-
 test("the reader's consumers: the highlight of changed words reads the resolved view, not the drawn one; the words that had madd bars stay tappable", { skip }, async () => {
-  const r = await readerPage(new MaddData(servedMadd("warsh", [77]).get), "warsh", 77);
+  const r = readerPage("warsh", 77);
   const base = defaultView(r.pack);
   assert.equal(changedSlots(base, r.view).size, 0);
   // (the drawn view differs from the default's in each word whose maddah moved: using it would tint them all)
@@ -100,7 +64,7 @@ test("the reader's consumers: the highlight of changed words reads the resolved 
   assert.ok(sq.size > 0);
   assert.deepEqual([...sq].sort(), r.madd.view.lines.flatMap((l) => (l.type === "text" ? l.items : [])).flatMap((i) => (i.t === "word" && (i.thick || i.thin) ? [i.slot] : [])).sort());
   assert.ok([...sq].some((s) => !tap.has(s)), "the squares add no word of their own");
-  assert.equal(squareSlots(await draw("warsh", maddShown(r.view, null), r.view)).size, 0);
+  assert.equal(squareSlots(await draw("warsh", { view: r.view })).size, 0);
   // broken input: a view with no rules has no madd bars
   assert.equal(maddBarSlots({ ...r.view, rules: [] }).size, 0);
 });

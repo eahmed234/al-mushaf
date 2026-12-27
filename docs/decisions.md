@@ -836,10 +836,10 @@ Places:
   fatḥ first and the default, then imālah, then taqlīl (wafi 295: fatḥ preferred; budur 162: in that order). A choice
   saved as the bare text reads imālah, the first group with it.
 
-- **Published packs are versioned by git tags** (decided 2026-12-10): each published pack build is tagged on the
-  commit it was built from, and that is where a pack version is looked up. The `deploy` job sets the tag,
-  `pack-vN-DATE` (then `.2`, `.3` for the same UTC day), on a push to main when the built `pack/vN/index.json`, the Madinah
-  pages', differs from the live one (since 2026-12-17, [deploy.md](deploy.md)). No files are attached to a tag.
+- **The published readings are versioned by git tags** (decided 2026-12-10): each build of them that is published is tagged on
+  the commit it was built from, and that is where a version is looked up. The `deploy` job sets the tag,
+  `data-vN-DATE` (then `.2`, `.3` for the same UTC day; `pack-vN-DATE` up to schema 5), on a push to main when the built
+  `data/vN/index.json` differs from the live one (since 2026-12-17, [deploy.md](deploy.md)). No files are attached to a tag.
 
 - **Stack** (decided): HarfBuzz + DigitalKhatt New Madina (`hb-madina.otf`). Rust and Python are build-time only
   (`engine/src/page.rs` → a JSON page view); `web/` (TypeScript, harfbuzzjs) shapes, lays out
@@ -952,31 +952,39 @@ Places:
 
 - **Mobile apps wrap the web renderer** (decided 2026-12-07). The iOS and Android apps are shells around `web/` (one
   resolver, one shaper, one layout). No live API:
-  the static reading packs stay the contract between the data and the apps, and the apps take what has changed from the site
-  (by `index.json`'s hashes), so a change to the uṣūl or farsh tables reaches the apps by a pack rebuild
-  and deploy, with no app rebuild. The schema-versioned pack path and the sync rule are written down in
-  [packs.md](packs.md) (2026-12-07). Native shaping may come later for one platform without changing the packs.
+  the published readings stay the contract between the data and the apps, and the apps take what has changed from the site
+  (by `index.json`'s hashes), so a change to the uṣūl or farsh tables reaches the apps by a rebuild
+  and deploy, with no app rebuild. The path, which carries the schema's number, and the sync rule are written down in
+  [packs.md](packs.md). Native shaping may come later for one platform without changing the files.
 - **The shell is Capacitor** (decided 2026-12-07), without the Ionic UI framework for now (to be looked at again when
   the app's screens are designed). The app is a second entry point on the web reader (`web/src/app.ts`).
 - **The shell was accepted on the simulator** (2026-12-07), and has been run on an Android phone since (2026-12-24 to 26). What is
   still to run on a device is in [STATUS.md](../STATUS.md) and [mobile/README.md](../mobile/README.md).
 - **The app bundles the web build** (decided 2026-12-07), it does not load it from the site: the renderer (about 6
-  MB: two fonts, HarfBuzz, JS) ships inside the app, so it opens with no network; changed packs come from the
+  MB: two fonts, HarfBuzz, JS) ships inside the app, so it opens with no network; changed readings come from the
   site at runtime, so a data correction needs no app release, and a renderer fix does. The site stays as the web app
-  and the packs' host. Follows from it: an installed app keeps asking for the pack schema it was built for ("An old
-  pack schema stays published").
-- **The app ships with the packs of all twenty ruwāt inside, and syncs for updates** (decided 2026-12-07): the packs
-  as built when the app was are the starting copy, so every rāwī reads offline from the first launch; the same sync
+  and the readings' host. Follows from it: an installed app keeps asking for the schema it was built for ("An old
+  schema is removed", below).
+- **The app ships with the readings of all twenty ruwāt inside, and syncs for updates** (decided 2026-12-07): the readings
+  as built when the app was are the starting copy, so every rāwī reads offline from the first launch; a sync
   against the site's index then replaces whatever has changed since. Every page layout is inside (the maintainer asked for
-  the 13 lines in the app, 2026-12-24; the 16 lines follow the same rule), each with its own index and its own sync.
-  The stops, the signs and the verses of the rulings are corrected from the site too (2026-12-27; before that only the packs were,
-  and a ruling on a stop reached no installed app): how, in [render.md](render.md#the-app-entry). A page keeps the stops it was
-  opened with until the app is reopened. A change of the renderer still needs a new app.
-- **An old pack schema stays published, frozen** (decided 2026-12-07, if feasible): when the schema becomes 6, the last `pack/v5/` build is kept as it is and stays served, so
-  apps built for 5 keep working; they get no further corrections and are to be told to update. Feasible, but not built (an app is
-  told so today only where its index is gone, a 404):
-  `build/` is not kept and a deploy publishes only `web/public/`, so the last build of a schema needs a home (an
-  archive that `assets.mjs` copies in, or a second Pages project or bucket), to be made at the first bump.
+  the 13 lines in the app, 2026-12-24; the 16 lines follow the same rule). There is one index for all of it, the stops, the signs
+  and the verses of the rulings with it, and the app goes over to a new one whole or not at all: how, in
+  [render.md](render.md#the-app-entry). A page keeps what it was opened with until the app is reopened. A change of the renderer
+  still needs a new app.
+- **The text is published once, for all the ruwāt and all the page layouts** (2026-12-27; the maintainer asked for a smaller site
+  and app before the kubrā, and left the format open). Schema 6, `data/v6/` ([packs.md](packs.md)). Until then each of the three
+  layouts held each rāwī's whole text again, with its stops and its signs: 15,218 files and 1,041 MB on a site that may have
+  20,000 files, and the same in the app. Between two layouts 32 to 452 of a rāwī's 77,430 words differ, all by where a page
+  begins or ends or by the key a word goes under, and at one place the twenty ruwāt have between them fewer than two forms on average. So a file
+  holds a stretch of the text for all twenty, and a layout holds only its lines and what differs. The site is 366 files and
+  57 MB. Nothing is left out: the publish puts every page of every rāwī together again with the reader's own code and fails
+  where one is not the build's. The files are cut by the length of the text, so more ways of reading make them larger, not more.
+- **An old schema is removed when a new one is published, until the app is stable** (the maintainer, 2026-12-27; it was to stay
+  published, frozen, by a decision of 2026-12-07, which was meant for a stable app). An app built for the old one keeps reading what
+  it holds, offline too, gets no more corrections, and says that it needs updating. `pack/v5/` went so when `data/v6/` came. Once the
+  app is stable (the maintainer says when), the last build of a schema stays published for the apps that read it, and needs a
+  home then: `build/` is not kept, and a deploy publishes only `web/public/`.
 - **A page of the places where the books differ** (the maintainer asked for it, 2026-12-27, to have at hand for a teacher): `/decisions/`,
   not linked from anywhere and not indexed, but open to whoever has the address. Its entries are `data/reconciled.yaml`: what each
   source says with its page, what is read, and why. It says whose decisions they are, and gives no book's words. This file stays

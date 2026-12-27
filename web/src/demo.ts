@@ -1,7 +1,6 @@
 /** The options preview: pick a rāwī and a page (or a sūrah), see it drawn, and switch every option the uṣūl or the
- *  farsh offer for that rāwī. Pages come from the reading packs (pack/v{PACK_SCHEMA}/index.json, the files the apps
- *  read too: docs/packs.md; src/pack.ts resolves any choice by lookup); a page with no pack, where a rāwī has one
- *  exported, is a default view only. The page layout and the script are settings (src/edition.ts). State lives in the URL
+ *  farsh offer for that rāwī. Pages come from the published readings (data/v{DATA_SCHEMA}/index.json, the files the apps
+ *  read too: docs/packs.md; src/readings.ts puts a page together, src/pack.ts resolves any choice by lookup). The page layout and the script are settings (src/edition.ts). State lives in the URL
  *  hash. The page knows no qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the
  *  packs'. */
 import { INDOPAK, MADINA, Shaper, SIGN_GLYPH } from "./shape.ts";
@@ -18,8 +17,9 @@ import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 import { catalogueLabeller, farshKeySaid, farshSaid, FEATURE_CAT, FEATURE_LABELS, featureName, maddLength } from "./labels.ts";
 import { publicLabel } from "./publish.ts";
-import { changedSlots, defaultView, farshFeature, farshText, indices, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
-import { packSource, readVerses } from "./source.ts";
+import { changedSlots, defaultView, farshFeature, farshText, indices, pageChoice, resolve, Refused, type Choice, type Pack, type Refusal } from "./pack.ts";
+import { openSource } from "./source.ts";
+import { Readings } from "./readings.ts";
 import { during, fetchBytes, fetchJson, LoadError, startupMessage } from "./load.ts";
 import { versionLine } from "./version.ts";
 import { ayahPage, foldArabic, foldLatin, matchSurahs, splitQuery, type AyahIndex } from "./nav.ts";
@@ -35,10 +35,9 @@ import { makeScroller, READ_AT, type Made } from "./scroller.ts";
 import { arDigits, isArabic, iso, keepLang, named, num, said, saidCites, saidFull, saidQari, startLang, t, term, type Lang } from "./i18n.ts";
 import { announcement, esc, SURAH_WORD, textLayer, textLayerHtml } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
-import { MaddData, useMaddBase } from "./madd_data.ts";
 import { LIGHT_LAM_SLOT, lightLamAt } from "./madd.ts";
-import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddNotice, maddShown, readMadd, squareSlots, type MaddShown } from "./madd_reader.ts";
-import { chosenValue, composed, StopData, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, useStopBase, waysAt, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
+import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddShown, squareSlots, type MaddShown } from "./madd_reader.ts";
+import { chosenValue, composed, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, waysAt, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
 import { stopSet, stopsOf, stopWords, type StopChoice } from "./stopset.ts";
 import type { RawiEntry } from "./ruwat.ts";
 import { eachAlone, stopGroups, type GroupWay, type Name, type StopGroup, type StopSection } from "./stopgroups.ts";
@@ -94,7 +93,6 @@ const STOP_ICON = icon("M6 9l6 6 6-6"), MARK_ICON = icon("M7 4h10v16l-5-4-5 4z")
 const RUKU_MARGIN = 56;
 
 interface Site {
-  views: { file: string; ruwat: Record<string, number[]> };
   /** `en`: KFGQPC's Latin name (assets.mjs; absent when its data was not on disk). */
   surahs: { n: number; name: string | null; en?: string | null; page: number }[];
   /** The juzʾ each page begins in, page 1 first (assets.mjs, from KFGQPC's Ḥafṣ data; absent without it). */
@@ -107,10 +105,6 @@ interface Site {
   /** The page each juzʾ starts on, and where each quarter of the ḥizb does (src/hizb.ts; with KFGQPC's data). */
   juzStart?: number[];
   hizb?: Quarters;
-  /** The text to search (src/search.ts): the file's path. */
-  search?: string;
-  /** The verses that give the rulings (src/shawahid.ts): the file's path. */
-  shawahid?: string;
 }
 
 const t0 = performance.now();
@@ -155,22 +149,25 @@ function loadPrint(): Promise<PrintSigns> {
   return printTable;
 }
 const siteJson = (base: string) => fetchJson<Site>(`${base}/site.json`, { what: "the site's list of sūrahs and ruwāt (site.json)" });
-/** A layout's files: its site.json and its packs, under its base. */
+/** The readings, one index for every layout: asked for once (again after a failure). */
+let source: ReturnType<typeof openSource> | null = null;
+function theSource() {
+  if (!source) { source = openSource(); source.catch(() => { source = null; }); }
+  return source;
+}
+/** A layout's files: its site.json, and its pages out of the readings. */
 async function loadLayout(l: Layout) {
-  const [site, source] = await Promise.all([siteJson(l.base), packSource(l.base)]);
-  if (source.index.layout !== l.id) throw new Error(`${l.base}: the packs are of ${source.index.layout}, not ${l.id}`);
-  return { site, source };
+  const [site, { index, json }] = await Promise.all([siteJson(l.base), theSource()]);
+  return { site, index, json, readings: new Readings(index, l.id, json) };
 }
 // each load names itself: a failure here reaches the start-up error box (src/startup.ts) with the cause, not a blank page
 const [madina, opened, ip, ipPauses] = await Promise.all([
   loadMadina(),
   // the root's site.json lists the layouts; the one asked (by the link, else the setting), else the default
-  siteJson("").then(async (root) => {
+  Promise.all([siteJson(""), theSource()]).then(async ([root]) => {
     const layouts = offeredLayouts(root), hash = location.hash;
-    const got = await openLayout(linkLayout(hash, location.search) ?? settings.layout, layouts, async (l) =>
-      // the default: the site's own packs (the web demo) or the app's store (app.ts); src/source.ts
-      l.base ? loadLayout(l) : { site: root, source: await packSource() });
-    return { ...got, layouts, root, hash };
+    const got = await openLayout(linkLayout(hash, location.search) ?? settings.layout, layouts, loadLayout);
+    return { ...got, layouts, hash };
   }),
   // (with the script saved as IndoPak the first page waits for its font; without the font it is drawn in Madinah)
   settings.script === "indopak" ? loadIndopak().catch((e) => { console.error(e); return null; }) : null,
@@ -178,12 +175,7 @@ const [madina, opened, ip, ipPauses] = await Promise.all([
 ]);
 /** The layout read, and those the site offers (src/edition.ts): one for the life of the document. */
 const { layout, layouts } = opened;
-const { site, source } = opened.files;
-/** The verses of the rulings are the root's alone. */
-const shawahidFile = opened.root.shawahid;
-const searchFile = opened.root.search;
-useStopBase(layout.base);
-useMaddBase(layout.base);
+const { site, index, json, readings } = opened.files;
 /** The script drawn, and its shaper: everything on the page and every word drawn beside it. */
 let script: Script = ip ? "indopak" : "madinah";
 let shaper = ip ?? madina;
@@ -199,14 +191,7 @@ function needPrint(): Promise<void> | null {
   if (print || !usesPrint(layout.id, !!pauses, settings.free)) return null;
   return loadPrint().then((got) => { print = got; }, (e) => { console.error(e); sayEdition(printSignsNotice()); });
 }
-const packIndex = source.index;
-$("version").textContent = said(versionLine(packIndex));   // which data this is, for a bug report (the View sheet's last line)
-/** Per rāwī: [bundle, first page, last page, file]. */
-const bundles: Record<string, [bundle: string, first: number, last: number, file: string][]> = {};
-for (const [key, e] of Object.entries(packIndex.bundles)) {
-  const [rawi, bundle] = key.split("/");
-  (bundles[rawi] ??= []).push([bundle, e.pages[0], e.pages[1], e.file]);
-}
+$("version").textContent = said(versionLine(index));   // which data this is, for a bug report (the View sheet's last line)
 const coldStart = performance.now() - t0;
 /** The rāwī's names (site.json `ruwat`): `label` in running text and the page heading, `full` in the bar. In the Arabic
  *  interface they are the data's Arabic names: `en` the name alone, `label` with his qāriʾ where the English has it. */
@@ -217,43 +202,23 @@ const NAMES: Record<string, string> = Object.fromEntries(ruwatSaid.map((r) => [r
 
 // --- data, loaded lazily and cached -------------------------------------------------------------------
 
-const ruwat = Object.keys(bundles).sort((a, b) => (a === "hafs" ? -1 : b === "hafs" ? 1 : a.localeCompare(b)));
-// the select stays (scripts read its option text; hidden: the picker is the control); a rāwī with no pack is not offered
+const ruwat = readings.ruwat.sort((a, b) => (a === "hafs" ? -1 : b === "hafs" ? 1 : a.localeCompare(b)));
+// the select stays (scripts read its option text; hidden: the picker is the control); a rāwī with no pages is not offered
 for (const r of ruwat) rawiSel.add(new Option(NAMES[r] ?? r, r));
-const pagesOf = new Map<string, number[]>();
-for (const r of ruwat) {
-  const ps = new Set<number>();
-  for (const [, a, b] of bundles[r]) for (let p = a; p <= b; p++) ps.add(p);
-  for (const p of site.views.ruwat[r] ?? []) ps.add(p);
-  pagesOf.set(r, [...ps].filter((p) => p >= layout.first && p <= layout.last).sort((a, b) => a - b));
-}
-const bundleAt = (rawi: string, page: number) => bundles[rawi]?.find(([, a, b]) => page >= a && page <= b);
-const hasPack = (rawi: string, page: number) => bundleAt(rawi, page) !== undefined;
-const lastPackPage = (rawi: string) => Math.max(...bundles[rawi].map((b) => b[2]));
+/** The layout's pages, every rāwī's alike. */
+const allPages: number[] = [];
+for (let p = Math.max(readings.span[0], layout.first); p <= Math.min(readings.span[1], layout.last); p++) allPages.push(p);
 
-const cache = new Map<string, Promise<unknown>>();
 /** A file of the layout read, by its name in site.json. */
 const atBase = (file: string) => `${layout.base}/${file}`;
-/** A file by name: a page view from the site (`url`), else a pack file (relative to the index) from the pack source. */
-function get<T>(file: string, url = false): Promise<T> {
-  if (!cache.has(file)) {
-    const p = url ? fetchJson(atBase(file), { what: `the page view ${file}` }) : source.json(file);
-    p.catch(() => cache.delete(file));
-    cache.set(file, p);
-  }
-  return cache.get(file) as Promise<T>;
+async function loadPack(rawi: string, page: number): Promise<Pack> {
+  const pack = await readings.pack(rawi, page);
+  if (!pack) throw new Error(`the readings have no page ${page} of ${rawi}`);
+  return pack;
 }
-async function loadPack(rawi: string, page: number): Promise<Pack | null> {
-  const at = bundleAt(rawi, page);
-  if (!at) return null;
-  const b = await get<Bundle>(at[3]);
-  return b.pages[String(page)] ?? null;
-}
-const loadView = (rawi: string, page: number) =>
-  get<PageView>(site.views.file.replace("{rawi}", rawi).replace("{page3}", String(page).padStart(3, "0")), true);
 const catalogues = new Map<string, Catalogue>();
 async function loadCat(rawi: string): Promise<Catalogue> {
-  const c = await get<Catalogue>(packIndex.options[rawi].file);
+  const c = await readings.catalogue<Catalogue>(rawi);
   catalogues.set(rawi, c);
   return c;
 }
@@ -273,14 +238,13 @@ function ayahIndexOf(rawi: string): Promise<AyahIndex> | null {
 }
 /** The page of the layout read that holds a word (a change of layout keeps the reader at the same words). */
 async function pageOfSlot(rawi: string, slot: string): Promise<number> {
-  const ps = pagesOf.get(rawi)!;
   const [surah, ayah] = slot.split(":").map(Number);
-  let guess = ps[0];
+  let guess = allPages[0];
   try {
     // a slot is numbered as Ḥafṣ counts; the words of the pages settle what the index does not
     const ix = await (ayahIndexOf("hafs") ?? ayahIndexOf(rawi));
     guess = (ix && ayahPage(ix, surah, ayah)) || guess;
-    return await findPage(slot, guess, ps[0], ps[ps.length - 1], async (page) => wordSlots((await loadPack(rawi, page))?.view ?? await loadView(rawi, page)));
+    return await findPage(slot, guess, allPages[0], allPages[allPages.length - 1], async (page) => wordSlots((await loadPack(rawi, page)).view));
   } catch (e) {
     console.error(e);
     return guess;   // (the draw says what would not load)
@@ -327,13 +291,8 @@ let stop: Stop | null = null;
  *  otherwise. */
 let readOver: { rawi: string; page: number; slots: ReadonlySet<string> } | null = null;
 /** What the last "Stop here" on a word found when it drew nothing: shown in that word's card. */
-type StopNote = { rawi: string; page: number; slot: string; kind: "loading" | "failed" | "unbuilt" | "stale" | "blocked" | "refused"; keys?: string[]; of?: { bundle: StopBundle; row: StopRow } };
+type StopNote = { rawi: string; page: number; slot: string; kind: "loading" | "failed" | "blocked" | "refused"; keys?: string[]; of?: { bundle: StopBundle; row: StopRow } };
 let stopNote: StopNote | null = null;
-const stopData = new StopData();
-/** The madd data (src/madd_data.ts): fetched with the page; `maddRuwat` the ruwāt its index
- *  lists (null until the index is in, or while it cannot be had). */
-const maddData = new MaddData();
-let maddRuwat: Set<string> | null = null;
 /** The control the card focuses when it is drawn again (after Stop here, a form, Read on). */
 let cardFocus: string | null = null;
 const JUST_STOPPED = ".forms [aria-checked=true]";
@@ -405,25 +364,27 @@ let opening = true;
 async function applyHash(hash: string) {
   const q = new URLSearchParams(location.search);   // the earlier ?rawi=&page= links
   // nothing in the URL: where the reader left off (stored by saveState)
-  const resume = !/(?:^#|&)(?:r|p)=/.test(hash) && !q.has("rawi") && resumed && pagesOf.has(resumed.rawi) ? resumed : null;
+  const resume = !/(?:^#|&)(?:r|p)=/.test(hash) && !q.has("rawi") && resumed && ruwat.includes(resumed.rawi) ? resumed : null;
   // a link to a layout that is not here: its page number is another print's, so the reader's own place is taken
   const asks = linkLayout(hash, location.search), foreign = asks !== null && asks !== layout.id;
   const asked = requestedRawi(hash, location.search);
   const r0 = asked ?? resume?.rawi ?? "warsh";
-  const rawi = pagesOf.has(r0) ? r0 : "warsh";
+  const rawi = ruwat.includes(r0) ? r0 : "warsh";
   // F24: a link naming a rāwī that is not here opens Warsh and says so
-  const unknown = unknownRawiNotice(asked, (id) => pagesOf.has(id), esc(RAWI.get(rawi)?.full ?? rawi));
+  const unknown = unknownRawiNotice(asked, (id) => ruwat.includes(id), esc(RAWI.get(rawi)?.full ?? rawi));
   showLinkNote(unknown === null ? null : said(unknown));
+  // the page: the word a change of layout names, else the link's, else where the reader left off (by its word, where
+  // that was on another layout). It is asked for along with the options, and neither waits for the other
+  const place = (resume || foreign) && resumed ? placeIn(resumed, layout.id) : {};
+  const word = linkSlot(hash) ?? (foreign ? place.slot : undefined);
+  const given = foreign ? undefined : decodeHash(hash, () => undefined).page ?? q.get("page") ?? undefined;
+  const at = word ?? (given === undefined && place.page === undefined ? place.slot : undefined);
+  const opens = at ? pageOfSlot(rawi, at) : Promise.resolve(+(given ?? place.page ?? allPages[0]));
+  void opens.then((page) => readings.page(rawi, page)).catch(() => {});   // (the draw says what would not load)
   await loadCat(rawi);
   const s = decodeHash(hash, wujuhOf(rawi));
   rawiSel.value = rawi;
-  // the page: the word a change of layout names, else the link's, else where the reader left off (by its word, where
-  // that was on another layout)
-  const place = (resume || foreign) && resumed ? placeIn(resumed, layout.id) : {};
-  const word = linkSlot(hash) ?? (foreign ? place.slot : undefined);
-  const given = foreign ? undefined : s.page ?? q.get("page") ?? undefined;
-  const at = word ?? (given === undefined && place.page === undefined ? place.slot : undefined);
-  pageIn.value = String(at ? await pageOfSlot(rawi, at) : given ?? place.page ?? pagesOf.get(rawi)![0]);
+  pageIn.value = String(await opens);
   sought = word && marksAyah(hash) ? seekWord(+pageIn.value, word) : null;
   // (where the text is not the print's pages, the page read last is opened at the line it was left on)
   const left = opening && resumed && !word && resumed.rawi === rawi && resumed.layout === layout.id && resumed.page === +pageIn.value ? resumed : null;
@@ -433,7 +394,7 @@ async function applyHash(hash: string) {
   hlBox.checked = s.highlight ?? false;
   marks.checked = s.marks ?? true;
   fitSel.value = s.fit ?? "justified";
-  cmpRawi = s.cmp && s.cmp !== rawi && pagesOf.has(s.cmp) ? s.cmp : null;
+  cmpRawi = s.cmp && s.cmp !== rawi && ruwat.includes(s.cmp) ? s.cmp : null;
   if (!cmpRawi) showCmp = false;
   rukuBox.checked = s.ruku ?? false;
   stateHash = hash;
@@ -469,15 +430,8 @@ function storePlace(page: number) {
 
 // --- pages and sūrahs -----------------------------------------------------------------------------------
 
-function pages(): number[] {
-  const own = pagesOf.get(rawiSel.value) ?? [];
-  if (!cmpRawi) return own;
-  const other = new Set(pagesOf.get(cmpRawi));
-  return own.filter((p) => other.has(p));
-}
 function nearest(p: number): number {
-  const ps = pages();
-  return ps.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a), ps[0]);
+  return allPages.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a), allPages[0]);
 }
 const surahAt = (page: number) => [...site.surahs].reverse().find((s) => s.page <= page)?.n ?? 1;
 /** A page turn from the page itself (a swipe or an edge tap) hides the phone's bars; the bar's own buttons keep them. */
@@ -751,7 +705,7 @@ async function showStep(focus: boolean) {
   cmpRawi = now.at === "two" ? TOUR_FIRST : null;
   showCmp = now.other;
   rawiSel.value = rawi;
-  const page = own ? pagesOf.get(rawi)![0] : await pageOfSlot(rawi, TOUR_WORD);
+  const page = own ? allPages[0] : await pageOfSlot(rawi, TOUR_WORD);
   if (tour !== now) return;
   pageIn.value = String(page);
   showRawi();
@@ -849,7 +803,7 @@ async function finishTour() {
   const then = stateHash;
   await loadCat(chosen);
   if (stateHash !== then) return;   // (a link was followed meanwhile)
-  pageIn.value = String(was.replay ? was.page : pagesOf.get(chosen)![0]);
+  pageIn.value = String(was.replay ? was.page : allPages[0]);
   goTo = { page: +pageIn.value };
   showRawi();
   await draw();
@@ -958,7 +912,7 @@ function fillPicker(mode: "read" | "compare") {
 function readerTable(mode: "read" | "compare", own: string, mark: string): string {
   // a cell: the seal (filled where he is the one read) and the name, the seal on the right as the table runs
   const btn = (r: RawiEntry) => {
-    const off = mode === "compare" && r.id === own, has = pagesOf.has(r.id);
+    const off = mode === "compare" && r.id === own, has = ruwat.includes(r.id);
     const cur = mode === "read" ? r.id === own : r.id === cmpRawi;
     // (a name that cannot be chosen says so under it)
     const note = off || !has ? t("reading") : "";
@@ -1096,11 +1050,12 @@ function renderSurahList() {
 let searchIn: SearchText | null = null, searchLoad: Promise<void> | null = null, searchFailed = false;
 /** The āyāt that hold what is typed in Arabic, under the sūrahs of that name. */
 function hitsHtml(q: string): string {
-  if (!searchFile || !searchable(q)) return "";
+  const file = index.more.search?.file;
+  if (!file || !searchable(q)) return "";
   const head = (s: string) => `<li class="lh">${s}</li>`;
   if (!searchIn) {
     if (searchFailed) { searchFailed = false; return head(t("The text to search could not be loaded. Check the connection and type again.")); }
-    searchLoad ??= fetchJson<SearchText>(`/${searchFile}`, { what: "the text to search" }).then((x) => { searchIn = x; }, () => { searchFailed = true; })
+    searchLoad ??= json<SearchText>(file).then((x) => { searchIn = x; }, () => { searchFailed = true; })
       .then(() => { searchLoad = null; renderSurahList(); });
     return head(t("Looking in the text…"));
   }
@@ -1187,14 +1142,14 @@ $("marks-list").addEventListener("click", (e) => {
   if (!b || !m) return;
   if (b.dataset.bmX !== undefined) { marksUndo = bookmarks; setBookmarks(bookmarks.filter((x) => !sameMark(x, m))); return; }
   leaveGoto();
-  if (pagesOf.has(m.rawi)) void openPlace(m.rawi, m.slot, m.of === "ayah");
+  if (ruwat.includes(m.rawi)) void openPlace(m.rawi, m.slot, m.of === "ayah");
 });
 
 /** What of the Go to pane follows the page read and the rāwī, as it comes up and as they change under it (`turned`: the
  *  page or the rāwī did). A field in hand, a search and what it found, and where a list is scrolled to stay as they are. */
 function followGoto(turned: boolean) {
   const scrolled = [gotoEl, ...gotoEl.querySelectorAll<HTMLElement>("*")].filter((e) => e.scrollTop).map((e) => [e, e.scrollTop] as const);
-  const last = pages()[pages().length - 1];
+  const last = allPages[allPages.length - 1];
   countNote(rawiSel.value);
   if (!gq.value) renderSurahList();
   if (turned) quartersOf = quarterOn(site.hizb, rawiSel.value, +pageIn.value)?.juz ?? juzOf(+pageIn.value) ?? 1;
@@ -1368,8 +1323,8 @@ const citesOf = (k: CatKey, w?: string): string => citeLine(k.wujuh.filter((x) =
 let shawahid: Shawahid | null = null;
 let shawahidLoad: Promise<void> | null = null, shawahidFailed = false;
 function needShawahid() {
-  if (shawahid || shawahidLoad || !shawahidFile) return;
-  shawahidLoad = (readVerses(shawahidFile) as Promise<Shawahid>).then((d) => {
+  if (shawahid || shawahidLoad) return;
+  shawahidLoad = json<Shawahid>(index.more.shawahid.file).then((d) => {
     if (d.schema !== SHAWAHID_SCHEMA) throw new Error(`schema ${d.schema}`);
     shawahid = d;
   }).catch(() => { shawahidFailed = true; }).then(() => {
@@ -1380,7 +1335,7 @@ function needShawahid() {
   });
 }
 /** A ruling's pages, where they stand in for its verse: not while the verses are on their way. */
-const inPlace = (cites: string) => (shawahid || shawahidFailed || !shawahidFile ? cites : "");
+const inPlace = (cites: string) => (shawahid || shawahidFailed ? cites : "");
 const citesHtml = (cites: string) => (inPlace(cites) ? `<div class="cites">${esc(saidCites(cites))}</div>` : "");
 /** The verses as the poem is written, two halves each, right to left; numbered where there are several. `shown`: those the card has
  *  already, left out. */
@@ -1417,10 +1372,10 @@ const keyOf = (rawi: string, key: string) => catalogues.get(rawi)?.keys.find((k)
 interface Reading {
   rawi: string;
   page: number;
-  pack: Pack | null;
+  pack: Pack;
   view: PageView;
-  /** The page's default view (pack pages only). */
-  base: PageView | null;
+  /** The page's default view. */
+  base: PageView;
   /** What was set and what follows from it (src/settle.ts): the page is read with `settled.choice`. */
   settled: Settled;
   /** A page that still refuses the settled choice (it should not): it is drawn in its default reading. */
@@ -1432,12 +1387,12 @@ interface Reading {
   dl?: DrawList;
   /** The shaper `dl` was laid out with: its glyphs are that font's. */
   shaper?: Shaper;
-  /** What is drawn: `view` with the madd signs put in (src/madd_reader.ts), or `view` itself where there are none. */
+  /** What is drawn: `view` with the madd signs put in (src/madd_reader.ts). */
   madd: MaddShown;
   /** The words drawn with a mark (a coloured letter or a bar): a tap on one opens its card (a phone). */
   marked?: Set<string>;
-  /** The page's stops, read to sign the words a stop changes (src/stopmarks.ts); null where there are none to be had. */
-  rows?: Readonly<Record<string, StopRow>> | null;
+  /** The page's stops, read to sign the words a stop changes (src/stopmarks.ts). */
+  rows?: Readonly<Record<string, StopRow>>;
   /** Of those, the words to sign (`wordsToMark`). */
   toSign?: ReadonlySet<string>;
   /** The words the rāwī compared reads otherwise. */
@@ -1470,7 +1425,7 @@ interface Stopped {
   /** Of the setting's stops, those an option of the reader's changes, by word: they are not drawn. */
   left: ReadonlyMap<string, string[]>;
   /** The setting's stops could not be had: the page is read joined. */
-  none?: "failed" | "stale" | "unbuilt";
+  none?: true;
 }
 let current: Reading[] = [];
 /** The readings of pages that a drawn one is made of: itself, but for free text. */
@@ -1498,10 +1453,9 @@ const wordOf = (v: PageView, slot: string) => {
 };
 
 async function read(rawi: string, page: number): Promise<Reading> {
-  const pack = await loadPack(rawi, page);
-  const cat = catalogues.get(rawi) ?? await loadCat(rawi);
-  const st0 = settled(rawi, cat);
-  if (!pack) { const view = await loadView(rawi, page); return { rawi, page, pack: null, view, madd: maddShown(view, null), base: null, settled: st0, refusal: null, showing: "default", dropped: [], pageChoice: {}, keys: [] }; }
+  const got = await readings.page(rawi, page);
+  if (!got) throw new Error(`the readings have no page ${page} of ${rawi}`);
+  const { pack, side } = got, cat = catalogues.get(rawi) ?? await loadCat(rawi), st0 = settled(rawi, cat);
   // the settled choice, tied keys following their parent, is what the page reads; `dropped` speaks of the user's keys
   const pc = pageChoice(pack, wholeChoice(cat, st0.choice));
   const r: Reading = { rawi, page, pack, view: null as never, madd: null as never, base: defaultOf(pack), settled: st0, refusal: null, showing: "choice", dropped: pageChoice(pack, choices[rawi] ?? {}).dropped, pageChoice: pc.choice, keys: pageKeys(pack, cat) };
@@ -1512,24 +1466,24 @@ async function read(rawi: string, page: number): Promise<Reading> {
     if (!(e instanceof Refused)) throw e;
     console.error(e);
     r.refusal = e.refusal;
-    r.view = r.base!;
+    r.view = r.base;
     r.showing = "default";
   }
-  // the madd signs are fetched with the page, so that it is drawn once, with them or without (src/madd_reader.ts)
-  r.madd = await readMadd(maddData, pack, r.view);
+  r.madd = maddShown(r.view, side);
   return r;
 }
 
 /** The stops put in a reading: the setting's (View, "Stops"), and the one the reader asked for on it. Where the stop data
- *  cannot be had the page stays joined, and `none` says why. */
+ *  cannot be had the page stays joined, and `none` says so. */
 async function putStops(r: Reading, pack: Pack, choice: Choice) {
   const { rawi, page } = r, asked = stop && stop.rawi === rawi && stop.page === page ? stop : null;
   const set = stopSet(settings), signs = pageSigns();
   if (!asked && set === "joined") return;
-  let got: Awaited<ReturnType<StopData["page"]>> | { kind: "failed" };
-  try { got = await stopData.page(pack); } catch (e) { console.error(e); got = { kind: "failed" }; }
-  if (got.kind !== "ok") {
-    r.stops = { bundle: null, asked: null, on: new Map(), slots: new Set(), joined: new Map(), begun: false, left: new Map(), none: got.kind };
+  let got: Awaited<ReturnType<Readings["stops"]>>;
+  try { got = await readings.stops(pack); }
+  catch (e) {
+    console.error(e);
+    r.stops = { bundle: null, asked: null, on: new Map(), slots: new Set(), joined: new Map(), begun: false, left: new Map(), none: true };
     return;
   }
   const { bundle, page: rows } = got;
@@ -1578,7 +1532,7 @@ const surahSaid = (s: Site["surahs"][number]) => (isArabic() ? s.name ?? s.en : 
 
 /** The pager's position, at once on a turn (before the page is read). */
 function showPosition(page: number) {
-  const ps = pages(), last = ps[ps.length - 1];
+  const ps = allPages, last = ps[ps.length - 1];
   pageIn.max = String(last);
   prev.disabled = settings.free && !scrolling() ? !!spot && !spot.prev : page === ps[0];
   next.disabled = settings.free && !scrolling() ? !!spot && !spot.next : page === last;
@@ -1657,7 +1611,6 @@ async function draw() {
       await Promise.all(ruw.map((r) => catalogues.get(r) ?? loadCat(r)));   // (for the marks' names)
       spread = { rs, secs: null, pitch: 0 };
     }
-    if (!ahead) await knowMaddRuwat();   // (cached by the reads: which ruwāt have signs, for the notices)
     if (seq !== drawSeq) return;
     goTo = null;
     clearTimeout(wait);
@@ -1705,7 +1658,7 @@ function showBeside(turning: boolean) {
   // F22: a page turn or a change of rāwī is said once (not the first page, an option or a word)
   if (turning && announced) announce(rs);
   announced = true;
-  for (const r of rs) prefetchAround(packIndex, r.rawi, r.page, undefined, layout.base);
+  prefetchAround(readings, own.page);
   renderNotices(own, rs);
   renderPanel(own);
   renderKey();
@@ -1721,18 +1674,21 @@ function timed(tl: number, tp: number, ahead: boolean) {
     (lastToggleMs !== null ? ` · last switch → page ${lastToggleMs.toFixed(0)} ms` : "");
   (window as any).__last = { layout: tp - tl, paint: te - tp, coldStart, toggle: lastToggleMs, changed: [...changed(own)], refusal: own.refusal, warnings: current.flatMap((r) => r.dl!.warnings), ahead };
 }
-/** F23: a plain sentence and a way out; the stack goes to the console (and on the page under ?dev). */
+/** F23: a plain sentence and a way out; the stack goes to the console (and on the page under ?dev). A file of the readings that
+ *  is gone was named by an index older than the site: the site was updated since, and only a new start reads the new index. */
 function drawFailed(e: unknown, page: number) {
   console.error(e);
   const stack = e instanceof Error ? e.stack ?? e.message : String(e);
   if (scrolling()) { scroller.clear(); for (const x of main.querySelectorAll(".ghost, .placeholder")) x.remove(); } else main.replaceChildren();
   zoomed(1);
   shownKey = "";
-  const why = e instanceof LoadError ? t("Page {0} could not be opened: {1}. If you are offline, reconnect and try again.", page, english(esc(startupMessage(e))))
+  const updated = e instanceof LoadError && e.kind === "missing";
+  const why = updated ? t("The site was updated after you opened it. Reload it to read page {0}.", page)
+    : e instanceof LoadError ? t("Page {0} could not be opened: {1}. If you are offline, reconnect and try again.", page, english(esc(startupMessage(e))))
     : t("Page {0} could not be opened. If you are offline, reconnect and try again.", page);
   errorBox.innerHTML = `<p>${why}</p>` +
-    `<button data-retry>${t("Try again")}</button>` + (DEV ? `<pre>${esc(stack)}</pre>` : "");
-  errorBox.querySelector("[data-retry]")!.addEventListener("click", () => { errorBox.replaceChildren(); draw(); });
+    `<button data-retry>${updated ? t("Reload") : t("Try again")}</button>` + (DEV ? `<pre>${esc(stack)}</pre>` : "");
+  errorBox.querySelector("[data-retry]")!.addEventListener("click", () => { if (updated) { saveState(page); location.reload(); return; } errorBox.replaceChildren(); draw(); });
 }
 
 // --- pages drawn ahead, and the turn ----------------------------------------------------------------------------------
@@ -1766,7 +1722,7 @@ function areaKey(): string {
 }
 let laidArea = "";
 /** A reading to read again on the next turn: something of it did not load. */
-const lacking = (r: Reading): boolean => r.parts?.some(lacking) ?? (r.madd.state === "failed" || r.stops?.none === "failed");
+const lacking = (r: Reading): boolean => r.parts?.some(lacking) ?? (r.stops?.none ?? false);
 /** The key of the pages on screen, as they were drawn; "" where they are not one to keep (a stop asked for or read over, a failed load). */
 let drawnAs = "";
 function noteDrawn() {
@@ -1830,7 +1786,7 @@ function prepareAround() {
 function neighbour(d: Turn): Place | null {
   if (!d) return null;
   if (settings.free && !scrolling()) return spot && (d > 0 ? spot.next : spot.prev);
-  const ps = pages(), k = ps.indexOf(+pageIn.value), page = k < 0 ? undefined : ps[k + d];
+  const ps = allPages, k = ps.indexOf(+pageIn.value), page = k < 0 ? undefined : ps[k + d];
   return page === undefined ? null : { page, line: 0 };
 }
 
@@ -1910,8 +1866,8 @@ function pitchHere(pages: number): number {
 function dressed(r: Reading): PageView {
   const own = withSajdahs(r.madd.view, settings.sajdahs), signs = pageSigns(), v = signs ? signs.put(own) : own;
   if (script !== "indopak") return v;
-  const { before, after } = (r.pack ?? {}) as { before?: string; after?: string };
-  return indopakView(v, { before, after, beforeSigns: signs?.before(v), stops: r.stops?.joined, begun: r.stops?.begun, lengths: r.madd.state === "on" });
+  const { before, after } = r.pack;
+  return indopakView(v, { before, after, beforeSigns: signs?.before(v), stops: r.stops?.joined, begun: r.stops?.begun, lengths: true });
 }
 /** A reading's draw list, of `view` as `geometry` sets it, and the words of it that open their card on a tap. */
 function drawIn(r: Reading, view: PageView, geometry: Geometry, more: Partial<LayoutOptions>) {
@@ -1921,9 +1877,9 @@ function drawIn(r: Reading, view: PageView, geometry: Geometry, more: Partial<La
   const own = settings.free ? eased(view, r.dl) : null;
   if (own) r.dl = set(own);
   r.marked = markedSlots(r.dl);
-  // the madd bars are gone with the signs on: a word that had one is still marked (a tap opens its card), and so is one
+  // the madd bars are gone, the signs being drawn: a word that had one is still marked (a tap opens its card), and so is one
   // with a square
-  if (r.madd.state === "on" && marks.checked) for (const s of [...maddBarSlots(r.madd.view), ...squareSlots(r.dl)]) r.marked.add(s);
+  if (marks.checked) for (const s of [...maddBarSlots(r.madd.view), ...squareSlots(r.dl)]) r.marked.add(s);
   for (const s of r.differs ?? []) r.marked.add(s);
   signStops(r);
 }
@@ -1970,15 +1926,14 @@ const stopState = (page: number): string => {
   return JSON.stringify([stop && near(stop.page) ? [stop.rawi, stop.slot, stop.form, stop.start, stop.value] : 0, readOver && near(readOver.page) ? [readOver.rawi, ...readOver.slots] : 0]);
 };
 /** Where the page `d` after `page` is, or undefined. */
-const pageBeside = (page: number, d: number): number | undefined => { const ps = pages(), k = ps.indexOf(page); return k < 0 ? undefined : ps[k + d]; };
+const pageBeside = (page: number, d: number): number | undefined => { const ps = allPages, k = ps.indexOf(page); return k < 0 ? undefined : ps[k + d]; };
 /** A page as every rāwī's options leave it alone: for where its āyāt and its sūrahs begin and end. */
 async function plainView(rawi: string, page: number | undefined): Promise<PageView | null> {
   if (page === undefined) return null;
-  const pack = await loadPack(rawi, page);
-  return pack ? defaultOf(pack) : loadView(rawi, page);
+  return defaultOf(await loadPack(rawi, page));
 }
 function chunkOf(page: number): Promise<Chunk | null> {
-  if (!pages().includes(page)) return Promise.resolve(null);
+  if (!allPages.includes(page)) return Promise.resolve(null);
   const key = `${keyFor(page)}${stopState(page)}`, had = chunks.get(key);
   if (had) return had;
   const made = makeChunk(page);
@@ -2030,9 +1985,8 @@ function compose(cs: readonly Chunk[], parts: readonly Part[], geometry: Frame["
       at += p.to - p.from;
       return got;
     });
-    const signs = all.every((r) => r.madd.state === lead.madd.state) ? lead.madd.layout : { maddSign: true, squares: true };
     const r: Reading = {
-      ...lead, page: first, to: ends, px: geometry.px, view: written((x) => x.view), madd: { ...lead.madd, view: written((x) => x.madd.view), layout: signs }, parts: all, begins,
+      ...lead, page: first, to: ends, px: geometry.px, view: written((x) => x.view), madd: { ...lead.madd, view: written((x) => x.madd.view) }, parts: all, begins,
       keys: [...new Map(all.flatMap((x) => x.keys).reverse().map((k) => [k.cat.key, k])).values()].reverse(), pageChoice: Object.assign({}, ...all.map((x) => x.pageChoice)),
       stops: all.find((x) => x.stops?.asked)?.stops ?? lead.stops,
       dropped: [...new Map(all.flatMap((x) => x.dropped).map((d) => [d.key, d])).values()],
@@ -2080,12 +2034,12 @@ async function firstSought(): Promise<string | undefined> {
  *  the next page. */
 async function readRows(r: Reading): Promise<boolean> {
   if (r.parts) return (await Promise.all(r.parts.map(readRows))).some(Boolean);
-  if (!settings.stopMarks || !r.pack || r.rows !== undefined) return false;
+  if (!settings.stopMarks || r.rows !== undefined) return false;
   try {
-    const got = await stopData.page(r.pack);
-    r.rows = got.kind === "ok" ? got.page.stops : null;
-    if (got.kind === "ok") r.toSign = wordsToMark(got.page, got.bundle.items, r.pack.view);
-    return !!r.rows;
+    const { bundle, page } = await readings.stops(r.pack);
+    r.rows = page.stops;
+    r.toSign = wordsToMark(page, bundle.items, r.pack.view);
+    return true;
   } catch { return false; }
 }
 /** The words of a reading that are signed: those a stop changes and is not drawn on. */
@@ -2140,7 +2094,7 @@ function placeholder(page: number) {
 
 function changed(r: Reading): Set<string> {
   if (r.parts) return new Set(r.parts.flatMap((x) => [...changed(x)]));
-  if (!r.base || r.showing !== "choice") return new Set();
+  if (r.showing !== "choice") return new Set();
   const out = changedSlots(r.base, r.view);
   for (const s of r.stops?.slots ?? []) out.delete(s);   // (a stop is not a choice)
   return out;
@@ -2325,7 +2279,7 @@ const scroller = makeScroller<HTMLElement>({
     set scrollTop(y) { main.scrollTop = y <= 0 ? 0 : y + strip.offsetTop; },
     get clientHeight() { return main.clientHeight; },
   },
-  pages,
+  pages: () => allPages,
   guess: () => main.clientHeight,
   make: makeRow,
   put(el, top) {
@@ -2338,7 +2292,7 @@ const scroller = makeScroller<HTMLElement>({
   drop(page, el) { el.remove(); if (rows.get(page)?.el === el) rows.delete(page); },
   height(px) {
     // the last page can be brought to the top, like every other
-    const ps = pages(), last = rows.get(ps[ps.length - 1]);
+    const ps = allPages, last = rows.get(ps[ps.length - 1]);
     strip.style.height = `${px + (last ? Math.max(0, main.clientHeight - last.h) : 0)}px`;
   },
   moved: movedTo,
@@ -2485,7 +2439,6 @@ async function drawScroll(seq: number, page: number, to: Goal | null) {
   let at = to?.page ?? hold?.page ?? page, slot = to ? to.slot : hold?.slot, down = to ? (to.share ?? 0) * H : hold?.down ?? 0;
   try {
     await Promise.all([rawiSel.value, cmpRawi].map((r) => r && (catalogues.get(r) ?? loadCat(r))));
-    await knowMaddRuwat();
     const firstOf = to && sought ? await firstSought() : undefined;
     if (firstOf) { slot = firstOf; down = H * READ_AT; }
     mustLoad = at;
@@ -2567,7 +2520,7 @@ function restHere() {
   bench.replaceChildren();
   if (restedOn === current) return;
   restedOn = current;
-  for (const r of current) prefetchAround(packIndex, r.rawi, page, undefined, layout.base);
+  prefetchAround(readings, page);
   renderNotices(current[0], current);
   renderPanel(current[0]);
   renderKey();
@@ -2953,14 +2906,14 @@ function renderKey() {
     return `<li><span class="sws" aria-hidden="true">${sw}</span><span class="lab">${esc(lab)}<span class="how">${bar ? t("word bar") : t("letter")}</span></span></li>`;
   }).join("");
   $("key-letter").innerHTML = theme === "mono" ? `<span class="sw bar letter"></span>${t("line under a letter")}` : `<span class="sw"></span>${t("coloured letter")}`;
-  // the madd signs, when the page has them (src/madd_reader.ts): drawn from the same outlines as the page's
-  const on = shown().find((r) => r.madd.state === "on");
+  // the madd signs (src/madd_reader.ts): drawn from the same outlines as the page's
+  const on = shown()[0];
   const box = $("key-madd");
   box.hidden = !on;
   const list = box.querySelector("ul")!;
   list.innerHTML = "";
   if (on) {
-    const keys = catalogues.get(on.rawi)?.keys ?? [], names = lengthNames(keys, on.madd.alifs!);
+    const keys = catalogues.get(on.rawi)?.keys ?? [], names = lengthNames(keys, on.madd.alifs);
     // (madd_reader.ts names a length by its English label: the same label's Arabic)
     if (isArabic()) for (const [n, en] of names) {
       const ar = keys.flatMap((k) => Object.values(k.labels ?? {})).find((l) => l.ar && l.en && publicLabel(l.en) === en)?.ar;
@@ -3017,7 +2970,7 @@ keyEl.addEventListener("click", (e) => {
 /** Turn to the next page the two compared read differently. */
 let seeking = 0;
 async function nextDiffering() {
-  const seq = ++seeking, own = rawiSel.value, other = cmpRawi, ps = pages(), say = (s: string) => { for (const id of ["key-next-msg", "cmp-next-msg", "diff-next-msg"]) { const el = document.getElementById(id); if (el) el.textContent = s; } };
+  const seq = ++seeking, own = rawiSel.value, other = cmpRawi, ps = allPages, say = (s: string) => { for (const id of ["key-next-msg", "cmp-next-msg", "diff-next-msg"]) { const el = document.getElementById(id); if (el) el.textContent = s; } };
   if (!other) return;
   say(t("Looking…"));
   try {
@@ -3035,17 +2988,6 @@ async function nextDiffering() {
   } catch (e) { console.error(e); say(t("The next pages could not be loaded. Check the connection and try again.")); }
 }
 for (const id of ["key-next", "cmp-next"]) $(id).addEventListener("click", () => void nextDiffering());
-
-// --- the madd signs: the data's index --------------------------------------------------------
-
-/** The ruwāt the madd data lists, once its index is in; never rejects (a rāwī stays unknown while the index cannot be had). */
-async function knowMaddRuwat(): Promise<void> {
-  if (maddRuwat) return;
-  try {
-    const i = await maddData.index();
-    maddRuwat = new Set(Object.keys(i.bundles).map((k) => k.split("/")[0]));
-  } catch { /* the page is drawn without signs, and says so where the rāwī is known to have them */ }
-}
 
 // --- notices ----------------------------------------------------------------------------------------------
 
@@ -3074,9 +3016,7 @@ const setName = (rawi: string, key: string, wajh: string) => `${wajhName(keyOf(r
 let joinedKnown = false;
 function renderNotices(r: Reading, all: Reading[] = [r]) {
   const out: string[] = [], rs = all.flatMap(partsOf);
-  if (!r.pack) {
-    out.push(`<div class="notice info">${t("Page {0}: only the default reading of {1} is shown here. No reading pack covers it (the packs end at page {2}), so the options are unavailable on this page.", r.page, esc(NAMES[r.rawi]), lastPackPage(r.rawi))}</div>`);
-  } else if (r.showing === "default") {
+  if (r.showing === "default") {
     out.push(`<div class="notice info">${t("This page could not take your choices, so it is shown in the default reading.")}</div>`);
   } else {
     for (const d of r.dropped) {
@@ -3090,16 +3030,11 @@ function renderNotices(r: Reading, all: Reading[] = [r]) {
     out.push(`<div class="notice info leftout always"><span>${t("Left out, as it is not read with your other choices: {0}.", esc(inList(left.map(([k, w]) => setName(x.rawi, k, w)))))}</span>` +
       `<button class="x" data-leftout-x aria-label="${t("Dismiss this note")}">${CLOSE_ICON}</button></div>`);
   }
-  // the madd signs that could not be had, for a rāwī the data's index lists (nothing for one it does not, or while it is unknown)
-  for (const x of rs) {
-    const note = x.madd.state === "stale" || maddRuwat?.has(x.rawi) ? maddNotice(x.madd.state, NAMES[x.rawi] ?? x.rawi) : null;
-    if (note) out.push(`<div class="notice info" role="status">${esc(said(note))}</div>`);
-  }
   // the setting's stops that could not be had, or that an option of the reader's changes
   for (const x of rs) {
     // (shown without the bars too: the page has not what the reader asked of it, and nothing on it says so)
     if (x.stops?.none && settings.stops !== "joined" && !joinedKnown) {
-      out.push(`<div class="notice info always" role="status"><span>${x.stops.none === "failed" ? t("The stops could not be loaded, so the page is shown joined. If you are offline, reconnect and turn to it again.") : t("There are no stop forms for {0} on this page, so it is shown joined.", esc(NAMES[x.rawi] ?? x.rawi))}</span>` +
+      out.push(`<div class="notice info always" role="status"><span>${t("The stops could not be loaded, so the page is shown joined. If you are offline, reconnect and turn to it again.")}</span>` +
         `<button class="x" data-joined-x aria-label="${t("Dismiss this note")}">${CLOSE_ICON}</button></div>`);
       break;
     }
@@ -3155,7 +3090,7 @@ function rowState(k: CatKey, pk: PageKey | null, r: Reading): { sel: string; fol
   const own = choices[r.rawi] ?? {};
   let sel = r.settled.choice[k.key] ?? k.wujuh[0].wajh;
   const on = pk ? partsOf(r).find((x) => x.keys.includes(pk)) ?? r : r;   // (of free text, the page that has the key)
-  if (pk) sel = on.showing === "choice" ? pk.here[indices(on.pack!, on.pageChoice)[pk.index]] ?? pk.here[0] : pk.here[0];
+  if (pk) sel = on.showing === "choice" ? pk.here[indices(on.pack, on.pageChoice)[pk.index]] ?? pk.here[0] : pk.here[0];
   if (Object.hasOwn(own, k.key)) return { sel, follows: [] };
   let follows = r.settled.followed[k.key] ?? [];
   // a stop's form that was not chosen is the one the set options allow (src/pack.ts `stopForm`)
@@ -3343,20 +3278,15 @@ function renderPanel(r: Reading) {
   const head = `<div class="ph"><span class="count">${nSet ? t("{0} changed from {1}’s default", nSet, esc(name)) : t("{0}’s default reading", esc(name))}</span>` +
     `<button data-reset-all ${nSet ? "" : "disabled"}>${t("Reset all")}</button></div>` +
     (undo?.rawi === rawi ? `<div class="undone" role="status"><span>${esc(undo.said)}</span><button data-undo>${t("Undo")}</button></div>` : "");
-  let body: string;
   const rest = others(r).length;
-  const all = `<details class="all"${allOpen || !r.pack ? " open" : ""}><summary><span>${t("All of {0}’s choices", esc(name))}</span><span class="n">${t("{0} more", rest)}</span></summary>` +
+  const all = `<details class="all"${allOpen ? " open" : ""}><summary><span>${t("All of {0}’s choices", esc(name))}</span><span class="n">${t("{0} more", rest)}</span></summary>` +
     `<div class="filter"><input type="search" id="opt-filter" autocomplete="off" spellcheck="false" aria-label="${t("Filter the other options")}" ` +
     `placeholder="${t("Name, sūrah:āyah, or a word")}" value="${esc(optFilter)}"></div><div id="opt-groups">${rest ? groupsHtml(r) : ""}</div></details>`;
-  if (!r.pack) {
-    body = `<div class="psec"><h3 class="sr-only">${t("On this page")}</h3><div class="empty">${t("Options are unavailable here: no reading pack covers this page (the packs end at page {0}).", lastPackPage(rawi))}</div></div>`;
-  } else {
-    const rk = r.keys.filter((k) => k.cat.scope !== "place"), pl = r.keys.filter((k) => k.cat.scope === "place");
-    body = `<div class="psec"><h3 class="sr-only">${t("On this page")} (${num(r.keys.length)})</h3>` +
-      (r.keys.length ? "" : `<div class="empty">${t("No option of {0} on this page.", esc(name))}</div>`) +
-      (rk.length ? `<div class="sub sr-only">${t("Through the whole muṣḥaf")}</div>` : "") + rk.map((k) => optRow(k.cat, k, r)).join("") +
-      (pl.length ? `<div class="sub">${t("At one place only")}</div>` : "") + pl.map((k) => optRow(k.cat, k, r)).join("") + `</div>`;
-  }
+  const rk = r.keys.filter((k) => k.cat.scope !== "place"), pl = r.keys.filter((k) => k.cat.scope === "place");
+  const body = `<div class="psec"><h3 class="sr-only">${t("On this page")} (${num(r.keys.length)})</h3>` +
+    (r.keys.length ? "" : `<div class="empty">${t("No option of {0} on this page.", esc(name))}</div>`) +
+    (rk.length ? `<div class="sub sr-only">${t("Through the whole muṣḥaf")}</div>` : "") + rk.map((k) => optRow(k.cat, k, r)).join("") +
+    (pl.length ? `<div class="sub">${t("At one place only")}</div>` : "") + pl.map((k) => optRow(k.cat, k, r)).join("") + `</div>`;
   const focus = panelFocus();
   const field = document.activeElement, caret = field instanceof HTMLInputElement && panelBody.contains(field) ? field.selectionStart : null;
   const scroll = panel.scrollTop;
@@ -3368,11 +3298,11 @@ function renderPanel(r: Reading) {
     if (el instanceof HTMLInputElement && caret !== null) el.setSelectionRange(caret, caret);
   }
   // how many choices this page has: the foot line's button and the tab; comparing, the tab is the differences'
-  const n = r.pack ? r.keys.length : 0, differs = cmpRawi ? current[0]?.differs?.size ?? 0 : null;
+  const n = r.keys.length, differs = cmpRawi ? current[0]?.differs?.size ?? 0 : null;
   $("mtab-label").textContent = differs === null ? t("Choices") : t("Differences");
   $("mtab-n").textContent = differs !== null ? num(differs) : n ? num(n) : "";
-  optBtn.textContent = !r.pack || !n ? t("Choices") : n === 1 ? t("1 choice") : t("{0} choices", n);
-  optBtn.setAttribute("aria-label", `${t("Options: {0}", r.pack ? t("{0} on this page", r.keys.length) : t("none on this page"))}${nSet ? `${t(", ")}${t("{0} set", nSet)}` : ""}`);
+  optBtn.textContent = !n ? t("Choices") : n === 1 ? t("1 choice") : t("{0} choices", n);
+  optBtn.setAttribute("aria-label", `${t("Options: {0}", t("{0} on this page", n))}${nSet ? `${t(", ")}${t("{0} set", nSet)}` : ""}`);
   fitMargin();
 }
 /** Comparing: the words of this page the two read differently, each as the two write it (the other's first, muted), over
@@ -3545,7 +3475,7 @@ function openCard(slot: string) {
   needShawahid();
   const shown = new Set<string>();   // the verses this card has: one that gives two of its rulings is written once
   // (a word redrawn by the stop is not changed by a choice: the stop says so itself)
-  const ch = r.base && changedSlots(r.base, r.view).has(slot) && r.showing === "choice" && !r.stops?.slots.has(slot);
+  const ch = changedSlots(r.base, r.view).has(slot) && r.showing === "choice" && !r.stops?.slots.has(slot);
   const items = cardItems(r, slot, it, shown, true);
   const was = cardFocus && !card.hidden && card.dataset.slot === slot ? card.querySelector(cardFocus)?.getBoundingClientRect().top : undefined;
   // (drawn again for the same word, its body stays where it was scrolled to)
@@ -3680,24 +3610,22 @@ function cardActs(r: Reading, slot: string): string {
 const cardFoot = (...acts: string[]) => (acts.join("") ? `<div class="cfoot">${acts.join("")}</div>` : "");
 /** A rāwī's page read by the reader's options, joined. */
 async function joinedView(rawi: string, page: number): Promise<PageView> {
-  const pack = await loadPack(rawi, page);
-  if (!pack) return loadView(rawi, page);
-  const cat = catalogues.get(rawi) ?? await loadCat(rawi);
+  const pack = await loadPack(rawi, page), cat = catalogues.get(rawi) ?? await loadCat(rawi);
   try { return resolve(pack, pageChoice(pack, wholeChoice(cat, settled(rawi, cat).choice)).choice); }
   catch (e) { if (!(e instanceof Refused)) throw e; return defaultOf(pack); }
 }
 /** The whole āyah of a word, with what of it is on the pages beside. */
 async function wholeAyah(r: Reading, slot: string): Promise<PageAyah | null> {
-  const ps = pagesOf.get(r.rawi)!, parts = ayatOf(await joinedView(r.rawi, r.page)), i = parts.findIndex((a) => a.slots.includes(slot));
+  const parts = ayatOf(await joinedView(r.rawi, r.page)), i = parts.findIndex((a) => a.slots.includes(slot));
   if (i < 0) return null;
   let a = parts[i], first = r.page, last = r.page, open = i === 0 && !a.begins;
-  while (open && ps.includes(first - 1)) {
+  while (open && allPages.includes(first - 1)) {
     const on = ayatOf(await joinedView(r.rawi, --first)), z = on[on.length - 1];
     if (!z || z.end !== null || z.surah !== a.surah) break;
     a = { ...a, slots: [...z.slots, ...a.slots], words: [...z.words, ...a.words] };
     open = on.length === 1 && !z.begins;
   }
-  while (a.end === null && ps.includes(last + 1)) {
+  while (a.end === null && allPages.includes(last + 1)) {
     const z = ayatOf(await joinedView(r.rawi, ++last))[0];
     if (!z || z.surah !== a.surah) break;
     a = { ...a, slots: [...a.slots, ...z.slots], words: [...a.words, ...z.words], end: z.end, ayah: z.ayah };
@@ -3725,7 +3653,7 @@ function reportOf(r: Reading, slot: string): Report {
     word: (it && drawnText(it)) ?? "",
     choices: Object.entries(choices[r.rawi] ?? {}).map(([k, w]) => `${keyName(keyOf(r.rawi, k), true)}: ${wajhName(keyOf(r.rawi, k), w, true)}`),
     stop: on ? (label ? r.stops?.bundle?.labels[label]?.en ?? label : "its plain stop") : null,
-    shown: `${script} script, ${pauses ? "indopak" : print && usesPrint(layout.id, false, settings.free) ? "madinah (16-line print's)" : "madinah"} signs, sajdahs: ${settings.sajdahs}`, version: versionLine(packIndex),
+    shown: `${script} script, ${pauses ? "indopak" : print && usesPrint(layout.id, false, settings.free) ? "madinah (16-line print's)" : "madinah"} signs, sajdahs: ${settings.sajdahs}`, version: versionLine(index),
   };
 }
 async function actOn(r: Reading, slot: string, act: Act) {
@@ -3761,11 +3689,7 @@ async function actOn(r: Reading, slot: string, act: Act) {
  *  rulings); and what a press came to, if not a stop, said under the place line. */
 function stopControl(r: Reading, slot: string): { button: string; notes: string } {
   const none = { button: "", notes: "" };
-  if (!r.pack || r.stops?.on.has(slot)) return none;
-  // a rāwī or page the stop data does not have: no control (until the index is in, the control is offered)
-  const covered = stopData.covers(r.rawi, r.page);
-  if (covered === null) void stopData.index().then(() => { if (selected === slot && !card.hidden) openCard(slot); }, () => {});
-  if (covered === false) return none;
+  if (r.stops?.on.has(slot)) return none;
   const n = stopNote && stopNote.rawi === r.rawi && stopNote.page === r.page && stopNote.slot === slot ? stopNote : null;
   const busy = n?.kind === "loading", ways = waysOf(r.rows?.[slot]);
   return {
@@ -3785,7 +3709,6 @@ function endNotDrawn(n: StopNote, r: Reading): string {
 
 /** The card's part about a stop on its word: the stop drawn, with its forms and the way back. */
 function stopSection(r: Reading, slot: string, shown: Set<string>): string {
-  if (!r.pack) return `<div class="stopbox"><div class="note">${t("A stop can be drawn only on a page with a reading pack.")}</div></div>`;
   const on = r.stops?.on.get(slot), b = r.stops?.bundle;
   if (!on || !b) return "";
   const back = `<button class="readon" data-readon>${t("Read on")}</button><div class="note">` +
@@ -3850,7 +3773,7 @@ function stopSection(r: Reading, slot: string, shown: Set<string>): string {
       choose("value", t("Ways to read it at a stop"), values, on.value, eachAlone(values));
   }
   // the ways to start on the next word: one that an option of the reader's changes is not drawn, as the stop itself is not
-  const starts: Way[] = stopStarts(b, row).map((f) => ({ ...f, verse: verse(`start:${f.label}`, "", Object.keys(row.n![f.i][2]).find((x) => x !== slot)), refused: stopBlockers(r.pack!, r.pageChoice, b, row, f.i).length > 0 }));
+  const starts: Way[] = stopStarts(b, row).map((f) => ({ ...f, verse: verse(`start:${f.label}`, "", Object.keys(row.n![f.i][2]).find((x) => x !== slot)), refused: stopBlockers(r.pack, r.pageChoice, b, row, f.i).length > 0 }));
   if (starts.length > 1) {
     chooser += `<div class="note">${t("{0} ways to start on the next word:", starts.length)}</div>` + choose("start", t("Ways to start on the next word"), starts, on.start, eachAlone(starts));
   } else if (starts.length) chooser += `<div class="note">${t("The next word starts {0}", one(starts[0]))}</div>`;
@@ -3879,11 +3802,8 @@ function changing(r: Reading, keys: readonly string[]): string[] {
   return [...set].map((k) => keyText(catalogues.get(r.rawi)?.keys.find((x) => x.key === k)));
 }
 function stopNoteText(n: StopNote, r: Reading): string {
-  const who = esc(NAMES[r.rawi] ?? r.rawi);
   switch (n.kind) {
     case "failed": return t("The stop forms could not be loaded. Check the connection and press Stop here again. The page is unchanged.");
-    case "unbuilt": return t("Stop forms for {0} on this page are not available yet. The page is unchanged.", who);
-    case "stale": return t("The stop forms on the site were made for another version of this page, so they are not drawn. The page is unchanged.");
     case "refused": return t("This page is shown in the default reading, so no stop is drawn.");
     case "blocked": {
       const names = changing(r, n.keys ?? []);
@@ -3896,7 +3816,6 @@ function stopNoteText(n: StopNote, r: Reading): string {
 
 /** "Stop here": the stop data of the rāwī's page fetched (once), the stop drawn; or the card says why not, the page as it was. */
 async function stopHere(r: Reading, slot: string) {
-  if (!r.pack) return;
   const at = { rawi: r.rawi, page: r.page, slot };
   stopNote = { ...at, kind: "loading" };
   cardFocus = "[data-stop]";
@@ -3906,20 +3825,17 @@ async function stopHere(r: Reading, slot: string) {
   try {
     if (r.showing !== "choice") note = { ...at, kind: "refused" };
     else {
-      const got = await stopData.lookup(r.pack, slot);
-      if (got.kind !== "ok") note = { ...at, kind: got.kind };
-      else {
-        const block = got.row ? stopBlockers(r.pack, r.pageChoice, got.bundle, got.row, 0, slot) : [];
-        if (block.length) note = { ...at, kind: "blocked", keys: block, of: { bundle: got.bundle, row: got.row! } };
-        else if (still()) {
-          stop = { ...at, ...stopOf(r.rawi, slot, got.row), bundle: got.bundle };
-          if (readOver) readOver = { ...readOver, slots: new Set([...readOver.slots].filter((s) => s !== slot)) };
-          stopNote = null;
-          cardFocus = JUST_STOPPED;
-          live.textContent = t("Stopped on this word. Read on returns to the joined reading.");
-          draw();
-          return;
-        }
+      const { bundle, page } = await readings.stops(r.pack), row = page.stops[slot] ?? null;
+      const block = row ? stopBlockers(r.pack, r.pageChoice, bundle, row, 0, slot) : [];
+      if (block.length) note = { ...at, kind: "blocked", keys: block, of: { bundle, row: row! } };
+      else if (still()) {
+        stop = { ...at, ...stopOf(r.rawi, slot, row), bundle };
+        if (readOver) readOver = { ...readOver, slots: new Set([...readOver.slots].filter((s) => s !== slot)) };
+        stopNote = null;
+        cardFocus = JUST_STOPPED;
+        live.textContent = t("Stopped on this word. Read on returns to the joined reading.");
+        draw();
+        return;
       }
     }
   } catch (e) {
@@ -4111,7 +4027,7 @@ async function changeLayout(id: string) {
   const button = layoutButtons.find((b) => b.dataset.layout === id);
   dim(button, false);
   sayEdition(null);
-  try { if (to.base) await loadLayout(to); else await siteJson(""); }
+  try { await loadLayout(to); }
   catch (e) {
     console.error(e);
     dim(button, true);

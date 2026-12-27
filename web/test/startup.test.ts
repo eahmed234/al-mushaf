@@ -117,7 +117,7 @@ test("the site's page starts through the guard, says what to do without JavaScri
 });
 
 test("the version line names the commit and the day, and says so when there is no build id", () => {
-  assert.equal(versionLine({ schema: 5, build: { commit: "3b9d29f0aa", date: "2026-12-17" } }), "Readings: pack v5 · 3b9d29f0aa · built 2026-12-17");
+  assert.equal(versionLine({ schema: 5, build: { commit: "3b9d29f0aa", date: "2026-12-17" } }), "Readings: v5 · 3b9d29f0aa · built 2026-12-17");
   assert.match(versionLine({ schema: 5, build: { commit: "3b9d29f0aa", date: "2026-12-17", dirty: true } }), /3b9d29f0aa\+local edits/);
   assert.match(versionLine({ schema: 5 }), /no build id/);
 });
@@ -132,13 +132,10 @@ test("a response with no body stream cannot hang the loader: it ends as a timeou
 });
 
 test("app.ts shows the sync's line on a rejection too", () => {
-  // updateEach never rejects (store.test.ts); app.ts must sync through it and say what it answers
+  // `update` never rejects (store.test.ts), but what is awaited around it may: uncaught, "Checking…" would stay on the screen
   const app = readFileSync(here("src/app.ts"), "utf8");
-  const said = /let r = await updateEach\([\s\S]*?\n    \}\);\n([\s\S]*?)    box\.say\(syncLine\(r\), syncAsks\(r\)\);/.exec(app);
-  assert.ok(said);
-  // what is awaited between the two is caught: a rejection there would leave "Checking…" on the screen
-  const uncaught = (code: string) => code.split("\n").filter((l) => /\bawait\b/.test(l) && !/=> 0\) : 0;$/.test(l) && !/const inHand = async/.test(l));
-  assert.deepEqual(uncaught(said[1]), []);
-  assert.equal(uncaught("    const came = await bringInHand(await Promise.all([stopsOf(read)]), progress).catch(() => 0);").length, 1);
-  assert.equal(app.match(/store\.update\(/g), null, "no sync beside it (side_store.ts `updateLayout` has the packs')");
+  const awaited = /const r = await store\.update\(progress\)\.catch\(\(error: unknown\) => \(\{ error \}\)\);\n +box\.say\(syncLine\(r\), syncAsks\(r\)\);/;
+  assert.match(app, awaited);
+  assert.doesNotMatch(app.replace(".catch((error: unknown) => ({ error }))", ""), awaited);
+  assert.equal(app.match(/store\.update\(/g)?.length, 1, "no sync beside it");
 });

@@ -6,23 +6,23 @@
  *   mushaf-shell-{id}   the two pages (the landing page at /, the app at /read/) and everything they need to start (their
  *                       bundles, the WASM, the font, the manifest and icons), put in all together at install; one per
  *                       build, `{id}` a hash of all of them.
- *   mushaf-data-v1      the readings: files named by their content (cache first), and the files that say which those are
- *                       (site.json, the index.json files, ayat/, page/: network first). At most `DATA_MAX` content files,
- *                       the oldest dropped. Also the IndoPak script's font (`USED_FONT`), one version of it.
+ *   mushaf-data-v2      the readings (/data/v6/): files named by their content (cache first), and what changes under its name
+ *                       (their one index, site.json, ayat/: network first). At most `DATA_MAX` content files, the oldest
+ *                       dropped. Also the IndoPak script's font (`USED_FONT`), one version of it.
  *
- * The other page layouts' files are the same ones under /indopak13/ and /indopak16/ (scripts/site_files.ts `LAYOUTS`): they and its font
- * are cached when they are used, none of them is in the shell.
+ * The other page layouts' site.json and ayat/ are the same ones under /indopak13/ and /indopak16/ (scripts/site_files.ts
+ * `LAYOUTS`): they and its font are cached when they are used, none of them is in the shell.
  *
  * The page and the index it reads must match, with a deploy possible between any two visits:
  * - A cached page is only ever the one installed with its own bundles (all or nothing, and `strangers` refuses a page
  *   that names a bundle of another build), and it is answered from this worker's own shell cache, never from a
  *   newer worker's. Each address gets its own page (`PAGES`). A navigation answered by the network is not stored. So
  *   old bundles gone from the server do not matter, and a page and its code never mix.
- * - Code and data: a pack, stop or madd file of another format is under another path (`v{schema}`, docs/packs.md), so
- *   old code cannot read new formats. A page that came from the cache also reads the cached site.json and indexes (and
+ * - Code and data: a file of another format is under another path (`v{schema}`, docs/packs.md), so
+ *   old code cannot read new formats. A page that came from the cache also reads the cached site.json and index (and
  *   refreshes them for next time); a page that came from the network reads the network's.
- * - The cached index never points away from what was read: when an index changes, the new versions of the files held are
- *   fetched first, and only when all are in does it replace the cached one (`carryOver`).
+ * - The cached index never points away from what was read: when the index changes, the new versions of the files held are
+ *   fetched first, and only when all are in does it replace the cached one (`carryOver`). Then the files that neither names go.
  * - A new worker waits until every page of the old one is closed (no skipWaiting): nothing changes under a reader.
  * - The app was at / until 2026-12-27. A reader whose worker is from then gets the network's / when there is one (the
  *   landing page, which sends him on to /read/, web/landing.html) and the app he has at / when there is none.
@@ -33,9 +33,10 @@
  */
 
 export const SHELL_PREFIX = "mushaf-shell-";
-export const DATA_CACHE = "mushaf-data-v1";
-/** Content files kept (a rāwī read right through is about 230 of them with its stops and madd signs). */
-export const DATA_MAX = 400;
+export const DATA_CACHE = "mushaf-data-v2";
+/** Content files kept: the whole muṣḥaf of all the ruwāt in every layout is about 280 of them, and two builds of it are here
+ *  while a page still reads the one before. */
+export const DATA_MAX = 600;
 /** How long the network has to start answering before the cached copy is used. */
 export const NET_TIMEOUT_MS = 3000;
 
@@ -43,10 +44,10 @@ export const NET_TIMEOUT_MS = 3000;
  *  file that changes under its name: network first. `pass`: the browser's business. */
 export type Kind = "page" | "fixed" | "fresh" | "pass";
 
+const CONTENT = /^\/data\/v\d+\/.+\.([0-9a-f]{16})\.json$/;
+const INDEX = /^\/data\/v\d+\/index\.json$/;
 // (no imports here, so the layout's prefix is written out: web/test/sw.test.ts holds it to site_files.ts `LAYOUTS`)
-const CONTENT = /^(?:(?:\/indopak1[36])?\/(?:pack|stop|madd)|\/shawahid|\/search)\/v\d+\/.+\.([0-9a-f]{16})\.json$/;
-const INDEX = /^(?:\/indopak1[36])?\/(?:pack|stop|madd)\/v\d+\/index\.json$/;
-const FRESH = /^(?:(?:\/indopak1[36])?\/(?:site\.json|ayat\/[^/]+\.json|page\/.+\.json)|\/(?:manifest\.webmanifest|apple-touch-icon\.png|icons\/[^/]+))$/;
+const FRESH = /^(?:(?:\/indopak1[36])?\/(?:site\.json|ayat\/[^/]+\.json)|\/(?:manifest\.webmanifest|apple-touch-icon\.png|icons\/[^/]+))$/;
 /** The IndoPak script's font: not of the shell, so it is kept in the data cache, which a new build's worker leaves. */
 const USED_FONT = "/indopak.otf";
 /** The landing page's pictures (scripts/landing.ts), named by their content: kept as they are seen, none of the shell. */
@@ -98,17 +99,24 @@ export function beyondCap(urls: readonly string[], max = DATA_MAX): string[] {
   return content.slice(0, Math.max(0, content.length - max));
 }
 
-type AnyIndex = Partial<Record<"bundles" | "options", Record<string, { file: string }>>>;
-/** An index changed: the files of the new one that stand for files held from the old one (`held`: paths), which must be
- *  in the cache before the new index may replace the old. `base` is the index's folder, "/pack/v5/". */
-export function carryOver(was: AnyIndex, now: AnyIndex, base: string, held: ReadonlySet<string>): string[] {
-  const out: string[] = [];
-  for (const part of ["bundles", "options"] as const)
-    for (const [key, e] of Object.entries(was[part] ?? {})) {
-      const next = now[part]?.[key]?.file;
-      if (next && next !== e.file && held.has(base + e.file) && !held.has(base + next)) out.push(base + next);
-    }
+/** The paths of the files an index names, whatever its shape, by what they are: the name without the content's hash. `base`
+ *  is the index's folder, "/data/v6/". */
+export function namedIn(index: unknown, base: string): Map<string, string> {
+  const out = new Map<string, string>();
+  const walk = (x: unknown): void => {
+    if (typeof x !== "object" || x === null) return;
+    const file = (x as { file?: unknown }).file, hash = typeof file === "string" && CONTENT.exec(base + file)?.[1];
+    if (hash) out.set((base + file).slice(0, -`.${hash}.json`.length), base + file);
+    else Object.values(x).forEach(walk);
+  };
+  walk(index);
   return out;
+}
+/** The index changed: the files of the new one that stand for files held from the old one (`held`: paths), which must be
+ *  in the cache before the new index may replace the old. */
+export function carryOver(was: unknown, now: unknown, base: string, held: ReadonlySet<string>): string[] {
+  const next = namedIn(now, base);
+  return [...namedIn(was, base)].filter(([, file]) => held.has(file)).flatMap(([what]) => next.get(what) ?? []).filter((file) => !held.has(file));
 }
 
 /** The shell's files, from the built folder's paths ("assets/x.js"): "/" is index.html and "/read/" read/index.html. `font`: the `?v=` of the font's
@@ -142,7 +150,7 @@ export function worker(env: WorkerEnv) {
   const abs = (path: string) => new URL(path, env.origin).href;
   const match = { ignoreVary: true };
   /** The pages that were answered from the cache: they read the cached data too. (Lost if the browser stops the worker,
-   *  by which time the page has its indexes.) */
+   *  by which time the page has its index.) */
   const offlinePages = new Set<string>();
 
   const within = <T>(p: Promise<T>) => new Promise<T>((ok, no) => {
@@ -170,23 +178,28 @@ export function worker(env: WorkerEnv) {
     return true;
   };
 
-  /** A changing file into the data cache; an index only once the files it replaces are replaced. */
+  /** A changing file into the data cache; the index only once the files it replaces are replaced. */
   async function keepFresh(url: string, r: Response): Promise<void> {
     if (!cacheable("fresh", r)) return;
     const c = await env.caches.open(DATA_CACHE);
     const path = new URL(url).pathname;
     const old = INDEX.test(path) ? await c.match(url, match) : undefined;
+    const base = path.replace(/index\.json$/, ""), named = new Set<string>();
     if (old) {
       const held = new Set((await c.keys()).map((k) => new URL(k.url).pathname));
       let need: string[];
-      try { need = carryOver(await old.json(), await r.clone().json(), path.replace(/index\.json$/, ""), held); }
-      catch { return; }   // one of them is not JSON: keep what was there
+      try {
+        const was: unknown = await old.json(), now: unknown = await r.clone().json();
+        need = carryOver(was, now, base, held);
+        for (const i of [was, now]) for (const file of namedIn(i, base).values()) named.add(file);
+      } catch { return; }   // one of them is not JSON: keep what was there
       if (need.length && env.saveData?.()) return;
       for (const p of need) {
         try { if (!(await keepData(abs(p), await env.fetch(abs(p))))) return; } catch { return; }
       }
     }
     await c.put(url, r);
+    if (named.size) for (const k of await c.keys()) { const p = new URL(k.url).pathname; if (p.startsWith(base) && CONTENT.test(p) && !named.has(p)) await c.delete(k); }
   }
 
   async function page(req: WorkerRequest, resulting: string): Promise<Response> {

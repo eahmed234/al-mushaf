@@ -11,10 +11,9 @@ import type { Shaper } from "../src/shape.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
-import { MaddData } from "../src/madd_data.ts";
 import { drawnPolys, outlineDist, type Pt } from "../src/outline.ts";
 import { loadShaper } from "../scripts/node.ts";
-import { builtMadd, readerPage, servedMadd } from "./madd_built.ts";
+import { builtMadd, readerPage } from "./madd_built.ts";
 import { loadPack, loadStops } from "./packs.ts";
 
 const row = (labels: (string | null)[], own?: string[]): StopRow =>
@@ -108,11 +107,10 @@ test("where the next line reaches up under the word's end, the sign moves along 
 // (pages where the letters' boxes leave a sign no room: by eye and by `outlineDist`, 2026-12-25)
 const TIGHT = [4, 89, 132, 175], RAWI = "khalaf_an_hamzah";
 test("on the page as it is read no sign touches a letter or leaves the page", { skip: (!builtMadd(RAWI) || !loadStops(RAWI, 4)) && "no packs, madd data or stop data (./mushaf build)" }, async () => {
-  const shaper = await loadShaper(), data = new MaddData(servedMadd(RAWI, TIGHT).get);
+  const shaper = await loadShaper();
   let signs = 0, moved = 0;
   for (const page of TIGHT) {
-    const { madd } = await readerPage(data, RAWI, page);
-    assert.equal(madd.state, "on");
+    const { madd } = readerPage(RAWI, page);
     const dl = layoutSpaced(shaper, madd.view, { style: SLICE_STYLE, geometry: readerGeometry(shaper.upem, textWidthOf("madinah15"), LINE_PITCH, 15), legend: false, ...madd.layout });
     const stops = loadStops(RAWI, page)!;
     const slots = wordsToMark(stops.pages[String(page)], stops.items, loadPack(RAWI, page).view);

@@ -16,10 +16,10 @@ Three things live here:
 ## Where it stands
 
 Uṣūl (the general rules) cover the whole Qurʾān for all twenty ruwāt. Farsh (the word-by-word
-differences) is built for all 114 sūrahs. The reading packs cover every page of three page layouts (the 604-page Madinah
+differences) is built for all 114 sūrahs. The readings cover every page of three page layouts (the 604-page Madinah
 print, a 13-line Indo-Pak print and a 16-line one) with options for
-all twenty ruwāt; the web demo and the apps read them ([docs/packs.md](docs/packs.md)). The day-to-day state, open questions and next steps are in
-[STATUS.md](STATUS.md).
+all twenty ruwāt; the site publishes them as one set of files, which the web demo and the apps read
+([docs/packs.md](docs/packs.md)). The day-to-day state, open questions and next steps are in [STATUS.md](STATUS.md).
 
 ## Quick start
 

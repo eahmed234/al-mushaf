@@ -77,7 +77,7 @@ export interface SlimCatalogue {
   keys: SlimKey[];
   tied: Record<string, string[]>;
   constraints: { enforced: SlimConstraint[] };
-  /** The whole reading's rows (engine/src/catalogue.rs `reading`). A catalogue without it (pack/v5) is judged by `binds` alone. */
+  /** The whole reading's rows (engine/src/catalogue.rs `reading`). A catalogue without it is judged by `binds` alone. */
   relations?: SlimRelations;
 }
 /** A position of a row: its key, and the finer keys that stand for it (`also`). */

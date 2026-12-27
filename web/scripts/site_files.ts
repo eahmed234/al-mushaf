@@ -1,5 +1,5 @@
-/** The files of the site that are not packs: what Cloudflare Pages is told (`_headers`), what it serves for a path the
- *  site does not have (`404.html`), the build stamp in the pack index, and the page layouts site.json lists. `npm run
+/** The files of the site that are not readings: what Cloudflare Pages is told (`_headers`), what it serves for a path the
+ *  site does not have (`404.html`), the build stamp in the readings' index, and the page layouts site.json lists. `npm run
  *  assets` (assets.mjs) writes them into web/public/, which is not in git: this file is where they are kept. */
 import { spawnSync } from "node:child_process";
 import type { BuildStamp } from "../src/pack.ts";
@@ -11,11 +11,10 @@ const FOREVER = "  Cache-Control: public, max-age=31536000, immutable\n";
  *  - `/hb-madina.otf`: the font, 2.4 MB, requested as `hb-madina.otf?v={hash}` (vite.config.ts `__FONT_V__`), so a new
  *    font is a new URL;
  *  - `/indopak.otf`: the IndoPak script's font, likewise (`__FONT_IP_V__`);
- *  - `/shawahid/*` and `/search/*`: the verses that give the rulings and the text to search, named by their content;
- *  - `/landing/*.svg` and `.png`: the landing page's pictures (scripts/landing.ts), likewise; `pictures.json` beside them
+ *  - `/landing/*.svg` and `.png`: the landing page's pictures (scripts/landing.ts), named by their content; `pictures.json` beside them
  *    is not. (A rule takes one `*`.) */
 export function assetHeaders(): string {
-  return `/assets/*\n${FOREVER}/hb-madina.otf\n${FOREVER}/indopak.otf\n${FOREVER}/shawahid/*\n${FOREVER}/search/*\n${FOREVER}/landing/*.svg\n${FOREVER}/landing/*.png\n${FOREVER}`;
+  return `/assets/*\n${FOREVER}/hb-madina.otf\n${FOREVER}/indopak.otf\n${FOREVER}/landing/*.svg\n${FOREVER}/landing/*.png\n${FOREVER}`;
 }
 
 /** The page that no link leads to and no search engine is to list: where the books differ, /decisions/ (web/decisions.html). */
@@ -24,7 +23,7 @@ export function unlistedHeaders(): string {
 }
 
 /** The page layouts the site serves, the default first (engine/src/layout.rs `LAYOUTS`). The default's files are at the
- *  root (built into build/); another's are the same ones under /{id}/ (built into build/{id}/). The shawāhid, the icons,
+ *  root (built into build/); another's are the same ones under /{id}/ (built into build/{id}/). The readings (data/), the icons,
  *  the manifest and the 404 page are at the root once. */
 export const LAYOUTS = ["madinah15", "indopak13", "indopak16"] as const;
 export const baseOf = (id: string): string => (id === LAYOUTS[0] ? "" : `/${id}`);
@@ -45,7 +44,7 @@ export function siteLayout(id: string, bundles: Record<string, { pages: number[]
 }
 
 /** The credit a layout owes the data its line breaks were first drafted from (`source.first_draft` in its data file), published
- *  as {base}/CREDIT.txt beside the packs made of it; null for a layout with no such draft. Fails where a part of it is missing. */
+ *  as {base}/CREDIT.txt beside its site.json; null for a layout with no such draft. Fails where a part of it is missing. */
 export function layoutCredit(file: { layout: string; source?: { first_draft?: Record<string, string> } }): string | null {
   const d = file.source?.first_draft;
   if (!d) return null;
@@ -69,20 +68,18 @@ export function juzProblems(juz: readonly unknown[], first: number, last: number
 }
 
 /** What is wrong with the site.json files the app is built of (`sites`: by layout id, null where there is none): the app ships
- *  every layout, so each has its own file, which names it, lists them all and has no page view (the app has no page/). */
-export function appSiteProblems(sites: Readonly<Record<string, { layout?: string; layouts?: Partial<SiteLayout>[]; views?: { ruwat?: object } } | null>>): string[] {
+ *  every layout, so each has its own file, which names it and lists them all. */
+export function appSiteProblems(sites: Readonly<Record<string, { layout?: string; layouts?: Partial<SiteLayout>[] } | null>>): string[] {
   return LAYOUTS.flatMap((id) => {
     const s = sites[id], where = `${baseOf(id).slice(1) || "."}/site.json`;
     if (!s) return [`${where} is missing: the app ships ${LAYOUTS.join(" and ")}`];
     const listed = (s.layouts ?? []).map((l) => `${l.id}@${l.base}`).join(", "), all = LAYOUTS.map((l) => `${l}@${baseOf(l)}`).join(", ");
-    const views = Object.keys(s.views?.ruwat ?? {});
-    return [...(s.layout === id ? [] : [`${where} is of the layout ${s.layout}, not ${id}`]), ...(listed === all ? [] : [`${where} lists ${listed || "no layout"}, not ${all}`]),
-      ...(views.length ? [`${where} lists page views without a pack for ${views.join(", ")}: the app does not ship page/`] : [])];
+    return [...(s.layout === id ? [] : [`${where} is of the layout ${s.layout}, not ${id}`]), ...(listed === all ? [] : [`${where} lists ${listed || "no layout"}, not ${all}`])];
   });
 }
 
 /** What Pages serves, with status 404, for a path the site does not have. Without a top-level 404.html it answers 200
- *  with the app's own page, so a missing pack file reads as a JSON error and a retired schema as a bad file. No script:
+ *  with the app's own page, so a missing reading file reads as a JSON error and a retired schema as a bad file. No script:
  *  the page must stay what it is, a plain answer, when the app itself is what failed to load. */
 export function notFoundPage(): string {
   return `<!doctype html>

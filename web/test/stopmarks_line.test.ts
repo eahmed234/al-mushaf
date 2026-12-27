@@ -5,13 +5,12 @@ import assert from "node:assert/strict";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
-import { MaddData } from "../src/madd_data.ts";
 import { stopMarks, wordsToMark, STOP_MARK, type StopMark } from "../src/stopmarks.ts";
 import { drawnPolys, outlineDist, type Pt } from "../src/outline.ts";
 import type { Shaper } from "../src/shape.ts";
 import type { DrawGlyph, DrawList } from "../src/layout.ts";
 import { loadShaper } from "../scripts/node.ts";
-import { builtMadd, readerPage, servedMadd } from "./madd_built.ts";
+import { builtMadd, readerPage } from "./madd_built.ts";
 import { loadPack, loadStops } from "./packs.ts";
 
 const span = (m: StopMark) => { const xs = m.points.map((p) => p[0]), ys = m.points.map((p) => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
@@ -52,7 +51,7 @@ test("a mark of the next line that reaches up high is the next line's: the sign 
 
 const RAWI = "duri_kisai", PAGE = 93, SLOT = "4:92:14";
 test("on p. 93 as al-Dūrī ʿan al-Kisāʾī reads it no sign reads as the next line's; that of 4:92:14 did", { skip: (!builtMadd(RAWI) || !loadStops(RAWI, PAGE)) && "no packs, madd data or stop data (./mushaf build)" }, async () => {
-  const shaper = await loadShaper(), { madd } = await readerPage(new MaddData(servedMadd(RAWI, [PAGE]).get), RAWI, PAGE);
+  const shaper = await loadShaper(), { madd } = readerPage(RAWI, PAGE);
   const dl = layoutSpaced(shaper, madd.view, { style: SLICE_STYLE, geometry: readerGeometry(shaper.upem, textWidthOf("madinah15"), LINE_PITCH, 15), legend: false, ...madd.layout });
   const stops = loadStops(RAWI, PAGE)!, slots = wordsToMark(stops.pages[String(PAGE)], stops.items, loadPack(RAWI, PAGE).view);
   const marks = stopMarks(dl, shaper, slots, "#000");

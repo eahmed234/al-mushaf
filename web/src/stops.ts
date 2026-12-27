@@ -1,30 +1,16 @@
 /**
  * Stop data (engine/src/stops.rs writes it; docs/packs.md "Stop data" has the format): how a word is drawn when the
- * reader stops on it, and the next word as a fresh start. Loaded only when someone asks for a stop: the index
- * `stop/v{STOP_SCHEMA}/index.json`, then the bundle of the rāwī's page. Knows no qirāʾāt rule: the forms, their order,
- * labels and cites, and the word items are the engine's, put in place of the page pack's own items and resolved by
- * pack.ts as any page is.
+ * reader stops on it, and the next word as a fresh start. A page's stops are put together from the published files
+ * (src/readings.ts `Readings.stops`). Knows no qirāʾāt rule: the forms, their order, labels and cites, and the word
+ * items are the engine's, put in place of the page pack's own items and resolved by pack.ts as any page is.
  */
-import { canonicalJSON, indices, resolve, type Choice, type IndexFile, type Pack, type PackItem } from "./pack.ts";
+import { indices, resolve, type Choice, type Pack, type PackItem } from "./pack.ts";
 import type { PageView } from "./layout.ts";
-import type { SideStore } from "./side_store.ts";
 
 /** The option a stop only names, in the rule of the stopped word: the length of the madd before its last letter. A stop is
  *  drawn whatever its value is (engine/src/stops.rs `SAID`; its build reads the stops by each value). */
 const SAID = "madd_arid";
 
-/** The stop data's schema (engine/src/stops.rs `SCHEMA`): its own folder, `stop/v1/`, beside `pack/v5/`. */
-export const STOP_SCHEMA = 1;
-export const stopIndexPath = (schema: number = STOP_SCHEMA) => `stop/v${schema}/index.json`;
-
-/** `stop/v1/index.json`: per bundle (`"{rawi}/pAAA-BBB"`, 8 pages as the packs) the file named by its sha256. `pack`:
- *  the pack schema the stops were made against. */
-export interface StopIndex {
-  schema: number;
-  layout: string;
-  pack: number;
-  bundles: Record<string, IndexFile & { pages: [first: number, last: number] }>;
-}
 /** One stop: its forms in the engine's order (label, cites, {slot: item index}, or null where the engine refuses the
  *  form with the default choices), the default form's index, the choice keys the forms were read at the default of. */
 export interface StopRow {
@@ -98,12 +84,6 @@ export function merged(base: PackItem, delta: Record<string, unknown>): PackItem
   for (const [k, v] of Object.entries(base)) if (!Object.hasOwn(delta, k)) out[k] = v;
   for (const [k, v] of Object.entries(delta)) if (v !== null) out[k] = v;
   return out as PackItem;
-}
-
-/** The first 16 hex digits of the sha256 of the pack page's view, canonical (engine/src/stops.rs `base_hash`). */
-export async function baseHash(pack: Pack): Promise<string> {
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalJSON(pack.view)) as BufferSource);
-  return Array.from(new Uint8Array(h).slice(0, 8), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** A form of a stop as the card shows it. */
@@ -319,80 +299,4 @@ export function composed(pack: Pack, choice: Choice, b: StopBundle, page: StopPa
 export function stopSlots(row: StopRow, form: number, slot: string, start = 0): string[] {
   const s = Object.keys(stopItems(row, form, start) ?? {});
   return [slot, ...s.filter((x) => x !== slot)];
-}
-
-/** Where the stop data comes from: the site the packs come from, same origin. */
-let base = "", local: ((base: string) => Promise<SideStore>) | null = null;
-/** The folder of the layout read (src/edition.ts), "" for the default: its stop data is under it. */
-export const useStopBase = (b: string) => { base = b; };
-/** The app: each layout's stop data is in it, with what it fetched newer from its site (src/side_store.ts); all is read there. */
-export const useStopStore = (open: typeof local) => { local = open; };
-
-export type FetchJson = (path: string) => Promise<unknown>;
-const fetchJson: FetchJson = async (path) => {
-  const r = await fetch(`${base}/${path}`);
-  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
-  return r.json();
-};
-
-/** What a stop on a word is, as the card needs it. */
-export type StopLookup =
-  | { kind: "ok"; bundle: StopBundle; row: StopRow | null }
-  | { kind: "unbuilt" | "stale" };   // no stop data for this rāwī's page; made against another build of the pack page
-
-/** The stop data, fetched when first asked for and kept; a failed fetch is forgotten, so asking again tries again. */
-export class StopData {
-  private idx: Promise<StopIndex> | null = null;
-  private files = new Map<string, Promise<StopBundle>>();
-  private bases = new WeakMap<Pack, Promise<string>>();
-  private readonly get: FetchJson;
-  constructor(get: FetchJson = fetchJson) { this.get = get; }
-
-  async index(): Promise<StopIndex> {
-    if (local) return this.known = (await local(base)).index as StopIndex;
-    if (!this.idx) {
-      const p = this.get(stopIndexPath()).then((x) => {
-        const i = x as StopIndex;
-        if (i.schema !== STOP_SCHEMA) throw new Error(`stop data schema ${i.schema}, this reader reads ${STOP_SCHEMA}`);
-        this.known = i;
-        return i;
-      });
-      p.catch(() => { if (this.idx === p) this.idx = null; });
-      this.idx = p;
-    }
-    return this.idx;
-  }
-
-  /** Whether the stop data has the rāwī's page: null until the index is in (`index()`), and while it cannot be had (the
-   *  card then offers the stop, and a press says why it failed). */
-  covers(rawi: string, page: number): boolean | null {
-    if (!this.known) return null;
-    return Object.entries(this.known.bundles).some(([k, e]) => k.startsWith(`${rawi}/`) && page >= e.pages[0] && page <= e.pages[1]);
-  }
-  private known: StopIndex | null = null;
-
-  /** The stop on `slot` of the rāwī's page `pack`: its bundle and row (row null: the word is drawn the same at a stop). */
-  async lookup(pack: Pack, slot: string): Promise<StopLookup> {
-    const got = await this.page(pack);
-    return got.kind === "ok" ? { kind: "ok", bundle: got.bundle, row: got.page.stops[slot] ?? null } : got;
-  }
-  /** The stops of the rāwī's page `pack`. */
-  async page(pack: Pack): Promise<{ kind: "ok"; bundle: StopBundle; page: StopPage } | { kind: "unbuilt" | "stale" }> {
-    if (!this.bases.has(pack)) this.bases.set(pack, baseHash(pack));
-    if (local) return (await local(base)).page<StopBundle>(pack.rawi, pack.page, await this.bases.get(pack)!);
-    const idx = await this.index();
-    const at = Object.entries(idx.bundles).find(([k, e]) => k.startsWith(`${pack.rawi}/`) && pack.page >= e.pages[0] && pack.page <= e.pages[1]);
-    if (!at) return { kind: "unbuilt" };
-    const file = at[1].file;
-    if (!this.files.has(file)) {
-      const p = this.get(`stop/v${STOP_SCHEMA}/${file}`) as Promise<StopBundle>;
-      p.catch(() => this.files.delete(file));
-      this.files.set(file, p);
-    }
-    const b = await this.files.get(file)!;
-    const pg = b.pages[String(pack.page)];
-    if (!pg) return { kind: "unbuilt" };
-    if (await this.bases.get(pack) !== pg.base) return { kind: "stale" };
-    return { kind: "ok", bundle: b, page: pg };
-  }
 }

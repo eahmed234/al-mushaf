@@ -7,7 +7,6 @@ import { carryHash, compareSlots, findPage, layoutNotice, leadsAway, linkLayout,
 import { decodeHash, encodeHash } from "../src/options.ts";
 import { DEFAULT_FREE } from "../src/free.ts";
 import { textWidthOf } from "../src/justify.ts";
-import { webSource } from "../src/source.ts";
 
 const second: Layout = { id: "indopak13", base: "/indopak13", first: 2, last: 848, rows: 13 };
 const both = offeredLayouts({ layouts: [MADINAH15, second] });
@@ -140,16 +139,6 @@ test("the page that holds a word, from a good guess or a bad one", async () => {
 test("a page view's word slots are its words', in order", () => {
   const v = { lines: [{ type: "surah_header" }, { items: [{ t: "word", slot: "2:1:1" }, { t: "ayah", slot: "2:1:1" }, { t: "word", slot: "2:2:1" }] }] };
   assert.deepEqual(wordSlots(v), ["2:1:1", "2:2:1"]);
-});
-
-test("another layout's packs are read under its base", async () => {
-  const asked: string[] = [], real = globalThis.fetch;
-  globalThis.fetch = (async (url: string) => { asked.push(url); return new Response("{}", { headers: { "content-type": "application/json" } }); }) as typeof fetch;
-  try {
-    await (await webSource("/indopak13")).json("options/warsh.json");
-    await (await webSource()).json("options/warsh.json");
-  } finally { globalThis.fetch = real; }
-  assert.deepEqual(asked, ["/indopak13/pack/v5/index.json", "/indopak13/pack/v5/options/warsh.json", "/pack/v5/index.json", "/pack/v5/options/warsh.json"]);
 });
 
 test("index.html has a button for each choice", () => {

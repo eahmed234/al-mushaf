@@ -2,12 +2,11 @@
  *  with the Python side (tests/fixtures/shawahid_cases.json); that every rule on every word has its verse is `render.shawahid_data check`. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { baytsOf, farshShahid, formRules, runs, shahidLine, shahidOf, shawahidProblems, THREE, together, type Shawahid } from "../src/shawahid.ts";
 import { parseRuwatPy } from "../src/ruwat.ts";
-import { REPO } from "../scripts/node.ts";
+import { publishedFile, publishedIndex, REPO } from "../scripts/node.ts";
 
 const C = JSON.parse(readFileSync(join(REPO, "tests/fixtures/shawahid_cases.json"), "utf8"));
 const poem = (n: number) => Array.from({ length: n }, (_, i) => [`a${i + 1}`, `b${i + 1}`] as [string, string]);
@@ -70,11 +69,7 @@ test("a broken file is not published", () => {
   assert.ok(broken((d) => { d.farsh = {}; }));
 });
 
-const PUB = join(REPO, "web/public");
-test("the published file is the one site.json names, by its content", { skip: existsSync(join(PUB, "shawahid")) ? false : "web/public/ not built: npm run assets" }, () => {
-  const file: string = JSON.parse(readFileSync(join(PUB, "site.json"), "utf8")).shawahid;
-  const text = readFileSync(join(PUB, file), "utf8");
-  assert.equal(/\.([0-9a-f]{16})\.json$/.exec(file)![1], createHash("sha256").update(text).digest("hex").slice(0, 16));
-  assert.deepEqual(readdirSync(join(PUB, "shawahid/v1")).map((f) => `shawahid/v1/${f}`), [file], "no old file beside it");
-  assert.deepEqual(shawahidProblems(JSON.parse(text)), []);
+const published = publishedIndex();
+test("the published verses are what a published file may hold", { skip: !published && "web/public/ not built: npm run assets" }, () => {
+  assert.deepEqual(shawahidProblems(publishedFile(published!.more.shawahid.file)), []);
 });

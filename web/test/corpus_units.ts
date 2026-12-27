@@ -18,7 +18,7 @@ import { readerGeometry } from "../src/setting.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { TEXT } from "../scripts/indopak_text.ts";
-import { fontBytes, loadShaper, loadShapes, need, publishedCatalogue, publishedIndex, REPO, PUBLISHED_PACKS, SHAPES, VIEW_HOW, VIEWS } from "../scripts/node.ts";
+import { fontBytes, loadShaper, loadShapes, need, publishedCatalogue, publishedIndex, REPO, SHAPES, VIEW_HOW, VIEWS } from "../scripts/node.ts";
 import { checkDump, checkLabels, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
 import { checkScript, scriptCtx, type ScriptCtx } from "./indopak_checks.ts";
 import { checkPauses, withTable } from "./pause_checks.ts";
@@ -111,9 +111,8 @@ const catalogues = new Map<string, { cat: SlimCatalogue; hash: string }>();
 function publishedOf(rawi: string): { cat: SlimCatalogue; hash: string } | null {
   let c = catalogues.get(rawi);
   if (!c) {
-    const e = publishedIndex()?.options[rawi];
-    if (!e) return null;
-    const cat = publishedCatalogue(rawi)!;
+    const cat = publishedCatalogue(rawi);
+    if (!cat) return null;
     c = { cat, hash: sha256(labelsOf(cat)) };
     catalogues.set(rawi, c);
   }

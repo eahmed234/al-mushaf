@@ -17,7 +17,7 @@ Two rules hold on the whole path:
 ./mushaf build                                        the engine (engine/src/)
    │   reads the data and the committed layout:
    │     data/layout/madinah15.json       line breaks (spine word ids)
-   │     data/layout/indopak13.json       the 13-line layout's: the same outputs under build/indopak13/, published under /indopak13/
+   │     data/layout/indopak13.json       the 13-line layout's: the same outputs under build/indopak13/
    │     data/layout/indopak16.json       the 16-line layout's, the same way
    │     data/layout/numbering.yaml       āyah ends and numbers per rāwī (+ data/counts.yaml)
    │     data/layout/signs.json           ḥizb, sajdah, overline places per print
@@ -39,26 +39,26 @@ python -m render.shawahid_data build → build/shawahid/shawahid.json   the vers
         ▼
 web/scripts/assets.mjs  (npm run assets; run by predev, prebuild and prebuild:app)
    uses web/src/publish.ts: reduce cites, slim catalogues, assertNoBookText, assertPublic
-   and web/scripts/pack_contract.ts: files named by content, the index, the tree checked against it
+   and web/scripts/shelve.ts: the packs, stops and madd data of build/ cut again as one tree, every page proved
         │
         ▼
 web/public/  hb-madina.otf · site.json · ayat/ · _headers · 404.html
-             · pack/v5/index.json · pack/v5/madinah15/{rawi}/{bundle}.{sha16}.json · pack/v5/options/{rawi}.{sha16}.json
-             · stop/ · madd/ · shawahid/ · page/madinah15/{rawi}_pNNN.json (only pages with no pack)
+             · data/v6/index.json · text/ · stop/ · pages/{layout}/ · options/{layout}/ · more/
         │   vite dev (port 8795) or vite build → web/dist/ → wrangler pages deploy, run by CI (deploy.md)
         ▼
 browser: web/src/web.ts (the guard: a start-up failure shows the error box with its cause and a Retry) → web/src/demo.ts
-   fetch hb-madina.otf + site.json + pack/v5/index.json → shape.ts Shaper.load (harfbuzzjs WASM)
-   per page: pack bundle → settle.ts settle → options.ts wholeChoice → pack.ts resolve  (pages with a pack)
-             or the published default view                                       (pages without one)
+   fetch hb-madina.otf + site.json + data/v6/index.json → shape.ts Shaper.load (harfbuzzjs WASM)
+   per page: its page file and text files → readings.ts (the page's pack, as built) → settle.ts settle
+             → options.ts wholeChoice → pack.ts resolve
    → setting.ts layoutSpaced → layout.ts layoutPage  (fitLine: justify.ts fitMadina | fitDigitalKhatt |
                             layout.ts fitNatural; style.ts colours, labels.ts legend names)
    → paint.ts toSVG | toCanvas
 ```
 
 - The packs are not made from the exported views: the engine reads every page once per choice combination.
-- The browser draws from packs where they exist: every page of all three layouts for all twenty ruwāt. The exported views in
-  `build/page/` reach the site only for a page that has no pack, and show the default reading only, with no options.
+- What is served is not the build's files: `assets.mjs` cuts them again (`data/v6/`, [packs.md](packs.md)), and the
+  browser puts each page's pack together from them (`readings.ts`), the same pack the engine built. The exported views in
+  `build/page/` are not published: they are the reference of the web tests.
 - The shapes (`build/page/shapes.json`) are never published. They are the reference for the shaping parity test.
 
 ## 2. Commands
@@ -83,7 +83,7 @@ the repo root.
 | `build/` | the commands below | views, shapes, packs, catalogues, vectors, proofs, stop and madd data, reports, sheets |
 | `web/public/` | `npm run assets` | what the site fetches |
 | `web/dist/` | `npm run build` | the built site |
-| `web/dist-app/` | `npm run build:app` | the app entry's build: the same screens and the packs as the seed ([§7](#the-app-entry)) |
+| `web/dist-app/` | `npm run build:app` | the app entry's build: the same screens and the readings as the seed ([§7](#the-app-entry)) |
 
 ### From a clean checkout to the reader
 
@@ -101,7 +101,7 @@ npm ci
 npm run dev                         # predev runs scripts/assets.mjs; http://127.0.0.1:8795 the landing page, /read/ the app
 ```
 
-`assets.mjs` stops with a message if the font, the views, the packs or the verses are missing.
+`assets.mjs` stops with a message if a font, the packs, the stop or madd data or the verses are missing.
 
 ### Build and deploy
 
@@ -110,10 +110,10 @@ npm run dev                         # predev runs scripts/assets.mjs; http://127
 | `npm run assets` | refreshes `web/public/` from `build/` and `sources/` |
 | `npm run build` | `prebuild` (assets), `tsc --noEmit`, `vite build` → `web/dist/` |
 | `npm run bundle` | `vite build` alone, from the assets as they are: CI's, which has published and checked them |
-| `npm run build:app` | `prebuild:app` (assets), `tsc --noEmit`, `vite build --mode app` → `web/dist-app/` (about 1,020 MB with the seed; [The app entry](#the-app-entry)); never deployed |
+| `npm run build:app` | `prebuild:app` (assets), `tsc --noEmit`, `vite build --mode app` → `web/dist-app/` (about 54 MB with the seed; [The app entry](#the-app-entry)); never deployed |
 | `npm run build:app:site` | the same, with the data taken from the live site (`scripts/assets_from_site.mjs`; `--dir` takes a built site in a folder), for a machine with no `build/` or `sources/` |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | `node scripts/test.ts` (`WEB_NO_CACHE=1`: every page again; `-- --part 2/4`: one of four parts, which together are all of it); reads `build/page/` (with `shapes.json`), `build/pack/`, `web/public/pack/v5/` and `sources/`, so run `./mushaf build`, `render.shapes` and `npm run assets` first |
+| `npm test` | `node scripts/test.ts` (`WEB_NO_CACHE=1`: every page again; `-- --part 2/4`: one of four parts, which together are all of it); reads `build/page/` (with `shapes.json`), `build/pack/`, `web/public/data/v6/` and `sources/`, so run `./mushaf build`, `render.shapes` and `npm run assets` first |
 | `npm run render` | a page view to SVG (`--png` for PNG) with no browser; the options are in the header of `scripts/render.ts` |
 
 Nobody deploys by hand: CI's `deploy` job runs `wrangler pages deploy` on the artifact of its `site` job, on a push to
@@ -280,14 +280,16 @@ Warsh's āyah 5 ends after spine word 2:6:11 because the Madanī count does not 
 
 The formats are this section, [packs.md](packs.md) and `engine/src/pack.rs` (`SCHEMA = 5`: the views inside are page
 view schema 5). A pack lets a client with no engine compute the page view of any rāwī, page and choice by lookup and
-substitution. `web/src/pack.ts` is the TypeScript form of `Pack::resolve`.
+substitution. `web/src/pack.ts` is the TypeScript form of `Pack::resolve`. The files here are the engine's; the site
+publishes them cut again, and `web/src/readings.ts` gives a page's pack back as it is described here
+([packs.md](packs.md#a-page-from-the-files)).
 
 ### Files
 
 | File | Content |
 | --- | --- |
 | `madinah15/{rawi}/pAAA-BBB.json` | `{schema, rawi, layout, bundle, hash, pages: {"19": pack, …}}`, 8 pages a bundle (`BUNDLE`) |
-| `madinah15/index.json` | `{schema, bundles: {"rawi/pAAA-BBB": {pages, widen, bytes, files}}}`: the build's own record; the site and the apps read the published index instead (§7, [packs.md](packs.md)) |
+| `madinah15/index.json` | `{schema, bundles: {"rawi/pAAA-BBB": {pages, widen, bytes, files}}}`: the build's own record; the site and the apps read `data/v6/` instead (§7, [packs.md](packs.md)) |
 | `options/{rawi}.json` | the options catalogue |
 | `vectors/{rawi}.json` | 64 test cases per rāwī (default, single switches, farsh, multi-key, one disallowed, one unknown wajh), 10 with the whole expected view, the rest by sha256 |
 | `vectors/validity.json` | selections of the whole reading with their verdicts (below) |
@@ -386,7 +388,7 @@ Canonical JSON: the view without `choice`, keys sorted by code point, no spaces,
 **The proof** (`./mushaf build`, `engine/src/build.rs`). Every file is written again on each build. It then proves what
 it wrote: for every page, 4 random choices (each option switched with probability 0.6) read by the pack and by the
 engine, and the page's rows over every combination up to 4,096, else 2,000 random ones. The result is
-`build/pack/proof.json`, and any failure makes the build exit 1. The published index names each file by the sha256 of
+`build/pack/proof.json`, and any failure makes the build exit 1. The publish names each file it writes by the sha256 of
 its bytes (§7), so an app downloads only what changed.
 
 ### The options catalogue (`build/pack/options/{rawi}.json`)
@@ -460,15 +462,15 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 
 | File | Does |
 | --- | --- |
-| `demo.ts` | the reader: loads font, `site.json` and the pack index (from a pack source), reads packs or views; the page, the margin (reader, choices, Go to, key and view), page turns, word card, page colour, URL hash, resume ([§7](#the-readers-shell)) |
+| `demo.ts` | the reader: loads font, `site.json` and the index of the readings (from a data source), gets its pages from `readings.ts`; the page, the margin (reader, choices, Go to, key and view), page turns, word card, page colour, URL hash, resume ([§7](#the-readers-shell)) |
 | `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the Page tab's way back to the landing page) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with the cause and a Retry (`startupErrorHtml`), never a blank page. `index.html` has a `<noscript>` line |
-| `app.ts` | the app's entry: opens the pack store of the page layout asked for over its bundled seed (`usePackSource`), starts the background sync of every layout and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
-| `store.ts` | the pack store: `PackStore` (the sync of [packs.md](packs.md) for one schema over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests) |
-| `side_store.ts` | the app's stops and signs: `SideStore` (its own copy and the bundles fetched since, the one given that was made for the page shown), `updateLayout` and `bringInHand` (what is fetched beside the packs' sync), `VersesStore` ([The app entry](#the-app-entry)) |
-| `source.ts` | `PackSource`: where the reader gets the index and the pack files (`webSource`: the site's own `pack/v5/`; the app names its own with `usePackSource`, by the layout's folder) |
+| `app.ts` | the app's entry: opens the store of the readings over the build's own copy as the seed (`useSource`), removes what apps before schema 6 stored, starts the background sync and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
+| `store.ts` | the app's store: `ReadingsStore` (the sync of [packs.md](packs.md#syncing) over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests); `dropOld`, `syncLine`, `syncAsks` |
+| `readings.ts` | the published readings: their types, `Readings` (a page's pack, madd places and stops put together from the files) and the steps the publish shares ([packs.md](packs.md#a-page-from-the-files)) |
+| `source.ts` | `DataSource {index, json}`: where the reader gets the index and its files (`webSource`: the site's own `data/v6/`; the app names its own with `useSource`) |
 | `load.ts` | `fetchJson` / `fetchBytes`: a limit on the response beginning and a limit on silence in the body (a slow body that keeps moving is never cut off; a response with no body stream has a total limit of six times that), a retry for a stall or a lost connection, and a `LoadError` that says missing (404), web page where data was asked for (a 200 with the app's HTML), HTTP status, timeout, network or bad file; `during` names a start-up step; `startupMessage` is the cause as a sentence |
 | `edition.ts` | the settings of the edition: page layout, script, pause signs, sajdahs, stops and their sign, by pages or scrolling, free text ([§7](#the-readers-shell)): their stored values, the layouts a site.json offers, the layout a link names, and finding a word on another layout's pages |
-| `version.ts` | `versionLine`: the pack schema, commit and day of the published index's `build`, shown at the end of the view settings |
+| `version.ts` | `versionLine`: the data schema, commit and day of the index's `build`, shown at the end of the view settings |
 | `pack.ts` | the resolver, as `Pack::resolve`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, `canonicalJSON`, `bundleOf`, `wajhIndex` |
 | `options.ts` | hash encode/decode, `pageKeys`, `wholeChoice`, `globalConflicts` / `globalFixes`, `citeLine` (a book's pages together) |
 | `settle.ts` | the set choice against the taḥrīr (§4) |
@@ -487,10 +489,9 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `theme.ts` | the page colour: the setting, the theme it gives, `theme-color`, the colours of the boxes drawn over the page |
 | `labels.ts` | `catalogueLabeller`: legend text and bar names (tooltips) from the published catalogue's labels, never an id; `FEATURE_LABELS` |
 | `marks_check.ts` | `markOverlaps`: labels, bars, legend entries and glyph ink against each other |
-| `madd_data.ts` | the madd data of a page: `MaddData.side(pack)` (index and bundle fetched once, a failed fetch tried again) gives the `MaddSide` for `maddView`, or `unbuilt` (no data for the rāwī or the page), `failed` or `stale` (made against another build of the page); `useMaddStore`: in the app, read from its `SideStore` |
 | `madd.ts`, `madd_shapes.ts`, `madd_check.ts`, `outline.ts` | the madd signs and squares: `maddView` rewrites a resolved view's graded madd places by their length; `madd_shapes.ts` draws the ṭūl sign; `clearance` measures a sign against all other ink by outline ([Madd signs](#madd-signs-and-the-squares)) |
-| `madd_reader.ts` | the reader's path for the madd signs, shared with the tests: `readMadd` (the page's madd data, fetched with the page, put in its view), `maddShown` (`on`, `off`, `none`, `failed`, `stale`: the view drawn and the options added to `layoutPage`'s), `maddBarSlots` and `squareSlots` (the words that had a madd bar and those with a square, words that have a mark), `maddNotice`, the key's lines (`KEY_SIGNS`, `KEY_SQUARES`, `lengthNames`: the catalogue's own length names) |
-| `stops.ts` | the stop on a word: `StopData` (the stop index and bundles fetched once, a failed fetch tried again; `lookup` says ok, `unbuilt` or `stale`; `covers`: whether the index has the rāwī's page; `useStopStore`: in the app, read from its `SideStore`), `baseHash` (the hash of the pack page view the stop data was made against), `stopForms` (default first), `stopValues` and `chosenValue` (the word's own option at a stop), `stopItems`, `stopBlockers` (an option of the reader's that changes a redrawn word), `stoppedView` |
+| `madd_reader.ts` | the reader's path for the madd signs, shared with the tests: `maddShown` (the view drawn and the options added to `layoutPage`'s, from a page's `MaddSide`), `maddBarSlots` and `squareSlots` (the words that had a madd bar and those with a square, words that have a mark), the key's lines (`KEY_SIGNS`, `KEY_SQUARES`, `lengthNames`: the catalogue's own length names) |
+| `stops.ts` | the stop on a word: the types of a page's stops (`StopRow`, `StopBundle`, `StopPage`), `stopForms` (default first), `stopValues` and `chosenValue` (the word's own option at a stop), `stopItems`, `stopBlockers` (an option of the reader's that changes a redrawn word), `composed`, `stoppedView` |
 | `stopgroups.ts` | the ways to stop on a word in their groups for the card: `stopGroups` (by ruling, `RULE` and `RULING`), `eachAlone` |
 | `shawahid.ts` | the verse of a ruling: `shahidOf` (an uṣūl rule), `farshShahid` (a farsh word), `formRules` (the rules behind a stop's forms), `shahidLine`; the same lookup as `render/shawahid_data.py`, both held to `tests/fixtures/shawahid_cases.json` |
 | `ruwat.ts` | the reader tab's twenty ruwāt from `mushaf_core/ruwat.py` and `data/readers.yaml` (read as text), the Latin names, `ruwatProblems`; run by `assets.mjs` |
@@ -514,23 +515,23 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `letters.ts` | the letter and outline of each imam and rāwī (al-Shāṭibiyyah 45, al-Durrah 8) and the seal drawn from them |
 | `books.ts` | the name, in both languages, of each book a page is cited from, by the data's slug |
 | `backstack.ts`, `screen.ts`, `sheetdrag.ts`, `wake.ts` | Back closes the margin or the card; which screen is a phone, and the width a page opens at; the margin dragged down; the screen kept on |
-| `sw.ts`, `sw.register.ts`, `prefetch.ts` | the site offline (the service worker, [deploy.md](deploy.md)); the pages beside the one read, fetched when idle |
+| `sw.ts`, `sw.register.ts`, `prefetch.ts` | the site offline (the service worker, [deploy.md](deploy.md)); the words of the pages beside the one read, fetched when idle |
 
 ### `web/scripts/`
 
 | File | Does |
 | --- | --- |
-| `assets.mjs` | publishes `web/public/` (§7), and last draws `landing/` there |
+| `assets.mjs` | publishes `web/public/` (§7): `data/v6/` from `build/`, `site.json` and the āyah indexes, and last draws `landing/` there |
 | `landing.ts`, `og.ts`, `og_name.ts` | the landing page's pictures and the link-preview picture (`landing.ts`), its painter (`og.ts`) and the name's outlines for it (`og_name.ts`) |
 | `landing_html.ts` | fills `landing.html`'s open places at build |
-| `publish_rawi.ts`, `pool.ts` | one rāwī's packs, stops and madd data in one page layout: published, then read back and held to their indexes, on a worker thread; jobs on worker threads (`WEB_JOBS`, at most 7) |
-| `pack_contract.ts` | the published pack tree: `publishBundle`, files named by content (`named`), `packTree` (the index), `packTreeProblems` (the tree against its index), `cacheHeaders` ([packs.md](packs.md)) |
-| `stop_contract.ts` | the published stop tree: `publishStops` (cites reduced to book and page, no book text, no working note), `baseProblems` (each page's `base` against the pack bundle about to be published), `stopTree` / `stopTreeProblems`, `stopHeaders` |
-| `madd_contract.ts` | the published madd tree: `maddTree`, `maddBaseProblems`, `maddTreeProblems`, `maddHeaders` ([packs.md, "Madd data"](packs.md#madd-data)) |
-| `site_files.ts` | `_headers` and `404.html` of the published tree, the build stamp |
+| `shelve_all.ts`, `shelve.ts` | `data/v6/`'s words, stops and pages from the build: the parts, then each layout's page files, every page put together again as a reader gets it and held to the built one ([packs.md](packs.md#checking)) |
+| `pool.ts` | jobs on worker threads (`WEB_JOBS`, at most 7) |
+| `data_tree.ts` | files named by content (`named`, `put`), the folder held to its index (`dataTreeProblems`), its `_headers` lines (`dataHeaders`) |
+| `built.ts` | what the publish takes from the build: `cleanBundle` and `cleanStops` (cites reduced to book and page, no book text, no working note), `baseProblems` and `maddBaseProblems` (each page's stops and madd places made against that pack page) |
+| `site_files.ts` | `404.html`, the `_headers` lines of the assets and the unlisted page, the build stamp, the layouts |
 | `assets_from_site.mjs` | takes the data for the app build from a built site: a folder (`--dir`, the iOS run) or the live one (`npm run build:app:site`) |
 | `test.ts` | `npm test`: the corpus checks, then the test files; `--part k/n` |
-| `node.ts` | Node helpers: font, views and shapes from `sources/` and `build/` |
+| `node.ts` | Node helpers: font, views and shapes from `sources/` and `build/`, the published readings from `web/public/` |
 | `render.ts` | `npm run render`: a view to SVG or PNG with no browser |
 | `indopak_text.ts` | DigitalKhatt's IndoPak text word by word against Ḥafṣ's slots, for the test; run by itself it writes `build/indopak_letters.md`, the words whose letters that text writes in another way |
 | `pause_shapes.ts` | writes `src/pause_shapes.ts`, the outlines of the Indo-Pak pause signs, from the IndoPak script's font |
@@ -542,7 +543,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 ### `web/test/` (`npm test`)
 
 The corpus checks (`corpus.ts`, `corpus_units.ts`, `view_checks.ts`, `pack_checks.ts`, `sections.ts`,
-`corpus_worker.ts`) run over every page view, shape and rāwī and the madd signs of the published pages, once, on up to 7 workers,
+`corpus_worker.ts`) run over every page view, shape and rāwī and the madd signs of the built pages, once, on up to 7 workers,
 before the test files, which read the totals. A unit names the test files that read it and what it costs, and `parts.ts` makes of
 them the parts CI runs at the same time: a new test file needs no entry, a new unit does. An item whose bytes are those it passed under is not checked again (`build/cache/web/`; a failure is never kept). A change to
 a module the checks import, directly or through others (`importsOf` in `corpus.ts`), to a font or to HarfBuzz checks all; one to
@@ -562,13 +563,13 @@ every item on each push. Every check has a broken input it must catch.
 | `pause_gap.test.ts`, `marks_layout.test.ts` | pause signs in the gap, clear of other ink; bars, labels and legend cells without overlap. On a sample of pages, not all |
 | `pack.test.ts` (+ `packs.ts`) | `resolve` against every rāwī's vectors |
 | `global.test.ts`, `settle.test.ts`, `reading.test.ts` | the whole-muṣḥaf choice, the settled choice and the whole-reading relations (§4) |
-| `pack_contract.test.ts`, `store.test.ts`, `startup.test.ts`, `site_files.test.ts`, `sw.test.ts`, `prefetch.test.ts` | the published tree against its index; the app's pack store against an in-memory storage, a fake site and a fake seed (wrong bytes, cut-off and stalled downloads, no network, a changed index, a new seed); load errors and the error box; `404.html`, `_headers`, the build stamp; the service worker and prefetch |
+| `data_tree.test.ts`, `shelve.test.ts`, `source.test.ts`, `store.test.ts`, `assets_from_site.test.ts`, `startup.test.ts`, `site_files.test.ts`, `sw.test.ts`, `prefetch.test.ts` | the published folder against its index, names by content, `_headers`; the publish's proof with faults put in; a page put together from the files, a failed fetch tried again; the app's store against an in-memory storage, a fake site and a fake seed (wrong bytes, cut-off and stalled downloads, no network, a changed index, a new seed); the app build's data taken from a site; load errors and the error box; `404.html`, the build stamp; the service worker and prefetch |
 | `round_zero.test.ts`, `eased_ya.test.ts`, `waw_dot.test.ts`, `seat.test.ts`, `seat_small.test.ts`, `stop_signs.test.ts`, `sign_forms.test.ts`, `sign_values.test.ts` | the zeros, the tas-hīl dot on each kind of seat, the small letters on a kept seat, imālah, taqlīl and diamond signs ([How each sign is placed](#how-each-sign-is-placed)) |
 | `sajdahs.test.ts` | whose sajdahs are marked: the data against the prints and the schools' numbers, every rāwī on every layout under each count, the signs drawn in both scripts, and the empty sign |
 | `stopset.test.ts` | the stops drawn unasked: which signs allow one, many stops put together on a page, the pages they change most through the checks of the joined ones |
 | `over_signs.test.ts` | the sīn of a sakt, the empty diamond of ishmām and ikhtilās, the small ḍammah on a tanwīn: on every page once and clear, on the right letter, gone at a stop with the hamzah or the tanwīn |
 | `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `hamzah_join.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; a hamzah on a join; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
-| `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the published data (skipped where not built): forms and shapes, the publish contract, the reader's path, and the pages clear |
+| `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the built data (skipped where not built): forms and shapes, what the publish refuses, the reader's path, and the pages clear |
 | `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the white page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script, text contrast and the page's marks against `tokens.css` |
 | `tokens.test.ts` | `index.html` names no colour of its own and no old variable; each face of `tokens.css` is in `src/fonts/` and has its licence |
 | `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `stopgroups.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); every stop's ways each in one group, named as the data names it; the screen reader's text layer; the font's licence; the icons |
@@ -749,7 +750,7 @@ the empty one's `hole` 52; the ring the dot's radius, its hole 0.56 of it, so ta
   comes from the word's own rules where they give one (a rule marks only the letters its value reads unlike Ḥafṣ's, so
   Ḥafṣ's imālah at 11:41:6 is unmarked). A sign the letters write themselves takes its value from the farsh feature
   `imala` / `taqlil` (12:19:8, [data.md](data.md), `farsh_text`).
-- No exported text, view field, pack or contract changes. `web/test/sign_values.test.ts` holds every sign of every pack
+- No exported text, view field or pack changes. `web/test/sign_values.test.ts` holds every sign of every pack
   to having a value; `web/test/sign_forms.test.ts` checks each kind. The Key names the three signs.
 
 #### Signs over a letter
@@ -916,24 +917,21 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `hb-madina.otf.LICENSE.txt` | the font's name table and `sources/digitalkhatt/digitalkhatt-js-be4e771/fonts-madina/LICENSE` | `fontlicence.ts`; the publish fails if the font does not name the OFL 1.1 |
 | `indopak.otf`, `indopak.otf.LICENSE.txt` | `sources/digitalkhatt/digitalkhatt-js-d562f16/indopak.otf` | the IndoPak script's font; the licence is the one its own name table holds |
 | `{font}.woff2.LICENSE.txt` | `web/licenses/{font}-OFL.txt` | the app's own faces, written by the build (`vite.config.ts` `fontLicences`), not by `assets.mjs` |
-| `indopak13/`, `indopak16/` | `build/indopak13/`, `build/indopak16/` | the other two layouts: `site.json`, `ayat/`, `pack/v5/`, `stop/v1/` and `madd/v1/` as below, each in its own folder; `indopak16/CREDIT.txt` too ([packs.md](packs.md#the-other-page-layouts)) |
-| `pack/v5/madinah15/{rawi}/{bundle}.{sha16}.json` | `build/pack/madinah15/` | the build's input `hash` dropped, constraint cites reduced, compact JSON (`publishBundle`); named by the first 16 hex digits of its sha256 |
-| `pack/v5/options/{rawi}.{sha16}.json` | `build/pack/options/` | `slimCatalogue`; named the same way |
-| `pack/v5/index.json` | generated | `{schema, layout, build: {commit, date, dirty?}, bundles: {"rawi/pAAA-BBB": {file, pages: [first, last], sha256, bytes}}, options: {rawi: {file, sha256, bytes}}}` (`PackIndex` in `pack.ts`); the folder is `v{PACK_SCHEMA}`; the publish fails if a bundle's schema is not `PACK_SCHEMA` or the tree is not its index (`packTreeProblems`). The contract for the apps: [packs.md](packs.md) |
-| `stop/v1/…/{bundle}.{sha16}.json`, `stop/v1/index.json` | `build/stop/madinah15/` | only when built; each page's `base` checked against the pack bundle published beside it (a mismatch fails the publish); cites reduced ([packs.md, "Stop data"](packs.md#stop-data)) |
-| `madd/v1/…/{bundle}.{sha16}.json`, `madd/v1/index.json` | `build/madd_data/madinah15/` | only when built; each page's `base` checked the same way, and a page for every page of the bundle ([packs.md, "Madd data"](packs.md#madd-data)) |
-| `shawahid/v1/shawahid.{sha16}.json` | `build/shawahid/shawahid.json` | the verses of the rulings, one file, named in `site.json`; the publish fails without it or on a verse the poem does not have ([packs.md](packs.md#the-shawāhid-file)) |
-| `search/v1/search.{sha16}.json` | `aya_text_emlaey` of `sources/kfgqpc/mirror/hafs/hafsData_v18.json` | every āyah in plain spelling, for the search in Go to (`src/search.ts`); one file, named in `site.json` `search` |
+| `indopak13/`, `indopak16/` | `build/indopak13/`, `build/indopak16/` | the other two layouts' `site.json` and `ayat/`; `indopak16/CREDIT.txt` too ([packs.md](packs.md#the-other-page-layouts)) |
+| `data/v6/text/`, `stop/`, `pages/{layout}/` | every layout's `pack/`, `stop/` and `madd_data/` under `build/` | the words, stops and pages cut again (`shelve_all.ts`), compact JSON, each file named by the first 16 hex digits of its sha256; the publish fails unless every page of every rāwī, put together from them, is the built one ([packs.md](packs.md#what-is-published)) |
+| `data/v6/options/{layout}/{rawi}.{sha16}.json` | every layout's `build/…/pack/options/` | `slimCatalogue`; named the same way |
+| `data/v6/more/shawahid.{sha16}.json` | `build/shawahid/shawahid.json` | the verses of the rulings, one file; the publish fails without it or on a verse the poem does not have ([packs.md](packs.md#the-shawāhid-file)) |
+| `data/v6/more/search.{sha16}.json` | `aya_text_emlaey` of `sources/kfgqpc/mirror/hafs/hafsData_v18.json` | every āyah in plain spelling, for the search in Go to (`src/search.ts`); left out where that file is not on disk |
+| `data/v6/index.json` | generated | every file above with its sha256 and length, what all page views share, and `build: {commit, date, dirty?}` (`DataIndex` in `readings.ts`); the folder is `v{DATA_SCHEMA}`; the publish fails if the folder is not its index (`dataTreeProblems`). The contract for the apps: [packs.md](packs.md) |
 | `manifest.webmanifest`, `apple-touch-icon.png`, `icons/` | `web/icons/` (tracked) | for adding the site to a home screen |
-| `_headers` | `site_files.ts`, `pack_contract.ts` | Cloudflare Pages: the content-named files are `immutable` for a year (packs, stop data, Vite's `/assets/*`, and the font, requested as `hb-madina.otf?v={hash}`: `__FONT_V__` in `vite.config.ts`); the indexes, `site.json` and the page are revalidated |
-| `404.html` | `notFoundPage` | what Pages serves, with status 404, for a path the site does not have. Without it Pages answers 200 with the app's page, so a missing pack reads as a JSON error and a retired schema is never seen. A plain page with no script |
-| `page/madinah15/{rawi}_pNNN.json` | `build/page/madinah15/` | only pages no pack covers |
+| `_headers` | `site_files.ts`, `data_tree.ts`, `sw.ts` | Cloudflare Pages: the content-named files are `immutable` for a year (the readings under `data/v6/`, Vite's `/assets/*`, the landing pictures, and the fonts, requested as `hb-madina.otf?v={hash}`: `__FONT_V__` in `vite.config.ts`); the index, `site.json` and the page are revalidated; `sw.js` is `no-cache` and `/decisions/` `noindex` |
+| `404.html` | `notFoundPage` | what Pages serves, with status 404, for a path the site does not have. Without it Pages answers 200 with the app's page, so a missing file of the readings reads as a JSON error and a retired schema is never seen. A plain page with no script |
 | `site.json` | generated | below |
-| `ayat/{count}.json` | generated | `{schema: 1, count, surahs: [[page per āyah] per sūrah]}`: the page each āyah starts on in that numbering (`ayahStarts` over the packs' default views: a word belongs to the verse after its sūrah's last āyah end); one file per distinct index. The publish fails if an āyah end skips a number, an āyah has no page, or Ḥafṣ's index differs from KFGQPC's `page` at any āyah. `build:app` ships them; the app does not sync them |
+| `ayat/{count}.json` | generated | `{schema: 1, count, surahs: [[page per āyah] per sūrah]}`: the page each āyah starts on in that numbering (`ayahStarts` over the built pages' default views: a word belongs to the verse after its sūrah's last āyah end); one file per distinct index. The publish fails if an āyah end skips a number, an āyah has no page, or Ḥafṣ's index differs from KFGQPC's `page` at any āyah. `build:app` ships them; the app does not sync them |
 
-`site.json`: `{schema: 2, views: {file, ruwat: {rawi: [pages]}}, surahs: [{n, name, en, page}], juz: [juz per page],
-ruwat: [{id, en, ar, full, label, qari, qariEn, group}], ayat: {rawi: {file, count, name, ruling?}}, juzStart: [page per
-juzʾ], hizb: {slots, pages, ruwat}, shawahid: file, search: file}`.
+`site.json`: `{schema: 3, surahs: [{n, name, en, page}], juz: [juz per page], ruwat: [{id, en, ar, full, label, qari,
+qariEn, group}], ayat: {rawi: {file, count, name, ruling?}}, juzStart: [page per juzʾ], hizb: {slots, pages, ruwat},
+layouts: [{id, base, first, last, rows}], layout}`.
 
 - Sūrahs come from Ḥafṣ's `surah_header` lines. `en` (the Latin name, KFGQPC's quote marks written ʿ ʾ: `latinMarks`;
   the publish fails on any other quote mark) and `juz` (the juzʾ each page begins in) come from
@@ -947,78 +945,54 @@ juzʾ], hizb: {slots, pages, ruwat}, shawahid: file, search: file}`.
 - `ayat`: per rāwī his numbering's index file, the count, its name (`NAMES` in `mushaf_core/counts.py`), `ruling: false`
   for the twelve kept on the Kūfī count with no ruling.
 
-The rāwī list is the ruwāt with packs in the index. A rāwī's pages are his pack pages plus his published views. A
-bundle's sha256 is that of its published bytes, which hold no build hash: a rebuild that leaves a bundle's content the
-same leaves its name and sha256 the same.
+The rāwī list is the ruwāt of the index, and each has every page of the layout. A file of the readings is named by its
+published bytes, which hold no build hash: a rebuild that leaves a file's content the same leaves its name the same.
 
 ### The app entry
 
-The mobile apps are a Capacitor shell that bundles a web build, carries the packs of all twenty ruwāt inside, and syncs
-updates from the site ([decisions.md](decisions.md), Rendering, 2026-12-07); the app has no design of its own: it shows
-these screens. The build for the shell is the same `index.html` and `demo.ts`, entered through `src/app.ts`:
+The mobile apps are a Capacitor shell that bundles a web build, carries the published readings (all twenty ruwāt, every
+page layout) inside, and takes newer ones from the site ([decisions.md](decisions.md), Rendering, 2026-12-07); the app has
+no design of its own: it shows these screens. The build for the shell is the same `index.html` and `demo.ts`, entered
+through `src/app.ts`:
 
 ```
 cd web && npm run build:app    # → web/dist-app/: index.html, assets/ (renderer, harfbuzz wasm), hb-madina.otf and its
-                               #   licence, indopak.otf and its licence, site.json, ayat/, shawahid/, search/, pack/v5/ (the
-                               #   seed), stop/v1/, madd/v1/; no page/; and indopak13/ and indopak16/, each with its own
-                               #   site.json, ayat/, pack/v5/, stop/v1/, madd/v1/ (indopak16/ its CREDIT.txt too)
+                               #   licence, indopak.otf and its licence, site.json, ayat/, data/v6/ (the seed); and
+                               #   indopak13/ and indopak16/, each with its own site.json and ayat/ (indopak16/ its
+                               #   CREDIT.txt too)
 ```
 
 `vite build --mode app` (`vite.config.ts`) swaps the script of `index.html` for `/src/app.ts`, writes to `dist-app/`
-with no public folder, and copies in the files above from `web/public/`. `dist-app/index.html` is the app's one page: the landing page and `/read/` are the site's alone. It fails (`appSiteProblems`) if a layout's
-`site.json` is missing, does not list them all, or lists a page view without a pack (`page/` is not shipped).
+with no public folder, and copies in the files above from `web/public/`. `dist-app/index.html` is the app's one page: the
+landing page and `/read/` are the site's alone. It fails (`appSiteProblems`) if a layout's `site.json` is missing or does
+not list them all.
 
-**The stops and the signs.** Each layout's `stop/v1/` and `madd/v1/` are in the build too, so both are there offline from
-the first start. `StopData` and `MaddData` read them through a `SideStore` (`side_store.ts`; `useStopStore`, `useMaddStore`),
-one for each of the two and each layout: the app's own copy, and over it the bundles fetched since. They are not synced whole:
-one rule changed in the engine changes nearly every stop bundle (2026-12-27: 5,020 files, 357 MB on the device, about 47 MB on
-the wire). So a bundle is fetched alone, where the site's index names another file for it than the app has:
+**The readings in the app.** The seed is the build's own `data/v6/`, read same-origin, so the pages of every layout, the
+stops, the signs, the verses and the search are all there offline from the first start. `ReadingsStore` (`store.ts`) is
+what the reader reads from (`useSource`), one for all layouts and rāwīs. Its current index starts as the seed's; a file
+is read from the seed where the seed has that name, else from the store. The seed is never copied into storage.
 
-- with the packs' sync, those of the pages it changes, of every rāwī: they come before the switch to the new packs, so a
-  corrected page is whole when it is first shown (`updateLayout`, `bring`; a lost connection leaves the packs as they were);
-- after it, all those of the rāwī the app was opened on (`bringInHand`: at most 76 stop bundles, about 1 MB on the wire);
-- any other when a page of it is opened.
+**Syncing**, in the background at launch (`ReadingsStore.update`; reading never waits on it), is that of
+[packs.md](packs.md#syncing): the live index is fetched; where it differs, the files that neither the seed nor the store
+holds are downloaded, each checked against sha256 and length (a wrong file is retried and never stored; a cut-off
+download resumes without fetching again); and only when all are in is `state.json` written (the switch; a copy,
+`state.next.json`, stands beside it while it is written, so that the app may be closed at any moment). The page keeps
+reading the files it started with, so the ones no longer listed are removed at the next launch and what changed applies
+then. A state made over an older seed is dropped when an app update ships another. The site is what counts: an app built
+from data not yet published goes back to the site's while online. The āyah indexes and `site.json` are the build's until
+the app is.
 
-A page never waits for this. `SideStore.page` gives it at once the newest bundle on the device made for the page as it is
-shown (`base`), and the network is waited for, 8 s at most, only where there is none. A page keeps the bundle it was given
-until the app is closed (a stop is never drawn from two), so a correction is on the pages opened after it came, and on all of
-them after reopening. A file is held to the hash in its name when it is fetched and each time it is read. Files the site no
-longer names go at a launch that finds the packs current; what was fetched over an older app's copy goes when the app is
-updated. As with the packs, the site is what counts: an app built from data not yet published goes back to the site's while online.
-
-**The verses** of the rulings (`shawahid/`) are one file, named in `site.json`; the site's, where it is another, is fetched
-after the sync (about 90 KB) and read from the next launch on (`VersesStore`). The text to search, the āyah indexes and
-`site.json` itself are the build's until the app is.
-
-**Reading.** The seed is the build's own `pack/v5/`, read same-origin. `PackStore` (`store.ts`) is the app's pack
-source. Its current index starts as the seed's; a file is read from the store if the store holds it, else from the seed.
-The seed is never copied into storage. Each page layout has a store of its own, over its own seed, opened when the layout is first
-asked for: another's is the same under its id (`indopak13/`), in the app, on the site and in the device's storage.
-
-**Syncing**, in the background at launch (`PackStore.update`, `keepOld`; reading never waits on it), of the layout read and then of
-the others, so that a corrected reading reaches them all:
-
-1. The live index is fetched (`no-cache`).
-2. If it differs from the current one, every file that is neither in the seed (by name: names carry the hash) nor
-   already stored and correct is downloaded, each checked against sha256 and length (a wrong file is retried and never
-   stored; a cut-off download resumes without refetching).
-3. Only when all of them are in is `state.json` written (the switch, for the whole index, all twenty ruwāt together; a
-   copy, `state.next.json`, stands beside it while it is written, so that the app may be closed at any moment) and the
-   files no longer listed removed. The page keeps reading the files it started with, so the removal waits for the next
-   launch and what changed applies then. A state made over an older seed is dropped when an app update ships another.
-
-One plain status line for all (`#pack-status`, the foot of the view settings; of their outcomes the one that asks most of
-the reader, `weightiest`; a sync that throws counts as a failure and does not stop the other layouts', `updateEach`)
-says: up to date, stops and signs updated, updated (reopen the app), offline using what the app has, this version of the app is too old (the
-index answers 404: schema retired), or the failure. What asks something of the reader (`syncAsks`: updated, too old, a
-failure) is also a note over the page (`#pack-note`, `packnote.ts`), with a ✕ that puts it away until the next launch.
-Up to date, offline and the stops' line are never over the page.
+One plain status line (`#pack-status`, the foot of the view settings) says how the download stands, then how it ended: up
+to date, updated (close and reopen the app), offline using what the app has, this version of the app is too old (the index
+answers 404: schema retired), or the failure. What asks something of the reader (`syncAsks`: updated, too old, a failure)
+is also a note over the page (`#pack-note`, `packnote.ts`), with a ✕ that puts it away until the next launch. Up to date
+and offline are never over the page.
 
 **Storage:** `IndexedDbStorage` in a browser; in the shell, the Filesystem plugin found at
-`window.Capacitor.Plugins.Filesystem` (`CapacitorStorage`, directory `LIBRARY_NO_CLOUD`, `packs/v5/…` and
-`packs/indopak13/v5/…`, base64; `stop/v1/…`, `madd/v1/…` and `shawahid/v1/` beside them). It has run on the Android emulator, the iOS simulator and one Android phone
-([mobile/README.md](../mobile/README.md)). The site the updates come from is `https://al-mushaf.pages.dev`, or
-`VITE_SITE_ORIGIN` at build time, or `?site=` for a pack host on localhost only.
+`window.Capacitor.Plugins.Filesystem` (`CapacitorStorage`, directory `LIBRARY_NO_CLOUD`, `readings/v6/`, base64). It has
+run on the Android emulator, not yet on iOS. What apps before schema 6 stored there is removed at launch (`dropOld`). The
+site the updates come from is `https://al-mushaf.pages.dev`, or `VITE_SITE_ORIGIN` at build time, or `?site=` for a host
+on localhost only.
 
 **Trying it** with no shell: `npm run build:app`, serve `dist-app/` with any static server and open it with
 `#r=warsh&p=3`; to try an update, serve another build's `web/public/` on another port and open the app with
@@ -1304,9 +1278,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 Example: `#r=warsh&p=19&c=badal.tul,madd_arid.ishba,farsh:10:50:2.1&hl=1`. A field the reader does not know is passed
 over: `madd=0` in links from before 2026-12-24 turned the madd signs off, which are now always drawn.
 
-**Madd signs, when there is no data.** They have no setting. Where the data is `unbuilt` for the rāwī or the page, the page is
-drawn as it was (the text's own maddahs, the madd bars), the same draw list. Where it `failed` or was made for another build of the page (`stale`) a notice says so and the page is
-drawn without signs. The data is fetched with the page, so a page is drawn once. The highlight and the card read the
+**Madd signs** have no setting. Their places come with the page (`Readings.page`), so a page is drawn once, with its
+signs; a page whose files cannot be had is not drawn (the error box, with Try again). The highlight and the card read the
 view the options resolved to, not the drawn one.
 
 **The word card** is shown in the margin in place of the tabs, with its own close button. At its head the word as the
@@ -1339,10 +1312,10 @@ card is the same, a way chosen there makes it the reader's own stop, and Read on
   the link; Reset all clears it).
 - A word with one form says how its end is read, with the pages; under it the ways of the last letter (sukūn, ishmām,
   rawm, each with its lengths), a list with nothing to press: they are said and not drawn.
-- Read on, a page turn, another rāwī or an option ends it. The stop data is fetched with the page where the
-  signs of the stop are on, else on the first press ([packs.md, "Stop data"](packs.md#stop-data)); there is no control where the stop index has no data for the rāwī's page. Where the
-  download failed, the data was made for another page version, or an option of the reader's changes a redrawn word, the
-  card says so and the page is not touched.
+- Read on, a page turn, another rāwī or an option ends it. The stop files are fetched with the page where the
+  signs of the stop are on, else on the first press ([packs.md, "Stop data"](packs.md#stop-data)). Where they cannot be
+  fetched, the page is shown in the default reading, or an option of the reader's changes a redrawn word, the card says
+  so and the page is not touched.
 - The stopped word lists no munfaṣil and no ṣilah of a hāʾ, and draws no bar or colour of theirs: the muṣḥaf writes the
   waṣl form there, so the engine keeps the writing, but both rest on the next word, which a stop does not read. Where
   the stop form changes a hamzah, the word lists no rule that speaks of that hamzah as read in waṣl (its ibdāl or
@@ -1355,7 +1328,7 @@ card is the same, a way chosen there makes it the reader's own stop, and Read on
 
 | Item | State |
 | --- | --- |
-| Pack coverage | Every page of the three layouts, all twenty ruwāt, published under each layout's `pack/v5/` for the site and the apps ([packs.md](packs.md)); an older schema is to stay published, frozen, and the place for its last build is not made yet |
+| Pack coverage | Every page of the three layouts, all twenty ruwāt, published in `data/v6/` for the site and the apps ([packs.md](packs.md)); an older schema is removed until the app is stable ([decisions.md](decisions.md), "An old schema is removed") |
 | Basmalah between sūrahs | the line is drawn for everyone, whatever the way chosen (`bayn_suratayn` in Options, on a page with a sūrah's end or start; the default is no connection). Waṣl redraws the last word and the first; the basmalah joined, the last word of al-Sūsī's two (13:43, 14:52); the other ways nothing |
 | Margin | ḥizb and juzʾ names are not drawn in the margin; only the rukūʿ margin exists. The quarters are not shown for Warsh, Qālūn, al-Dūrī ʿan Abī ʿAmr and al-Sūsī, whose prints divide the ḥizb in eighths. The juzʾ each page begins in is in the running head (from KFGQPC's Ḥafṣ data, the same for every rāwī; on p121 and p502 a juzʾ starts mid-page and the head names the earlier one) |
 | Free text and scrolling | tried in a headless browser at phone and desktop sizes, and on one Android phone (Android 14, 2026-12-26) with touches sent through its devtools: the pinch both ways, a long scroll with no blank between pages, a screen on and back, the place kept over a reload, each printed layout scrolled; not by hand, nor on an iPhone. With the processor slowed four times, a printed page coming in while scrolling holds the page's own work up for 0.2 to 0.5 s (the scrolling itself goes on), and on a desktop scrolled at three screens a second the next page came up to 1 s late, the place blank until then; laying pages out on a worker would take that away |
@@ -1366,7 +1339,7 @@ card is the same, a way chosen there makes it the reader's own stop, and Read on
 | Stops on a page | only a sūrah's last word is read at its stop (§3), so the pack's `waqf` key and stop rows exist only on those pages |
 | Justification | some lines are still narrowed; the font's shrink features do not run; the ṣilah small wāw sits close to the next word ([Justification](#justification)) |
 | Labels | `farsh_feature` (ishmām, ikhtilās, imālah, taqlīl) is no catalogue key (no choice; the catalogue's labels come from `data/labels.yaml`): its labels are `FEATURE_LABELS` in `web/src/labels.ts`, the feature's name transliterated ("farsh · ishmām"). A farsh choice's wajh is its group key (`text +name@at` where the group has a feature): the option shows the word and the feature's name, never the key (`featureLabel` in `demo.ts`); a bare text saved before a split reads the first group with it (`wajhIndex` in `pack.ts`, `wajh_index` in `engine/src/pack.rs`, `pick` in `engine/src/span.rs`) |
-| Madd signs | A stopped word and the word after it are drawn from the stop data's items, whose text may differ from the page's and then has no row in the madd data: such a word keeps its own maddahs, with no sign and no bar. The ʿāriḍ is not shown. Where the data's index cannot be had the page is drawn without signs and nothing is said unless the rāwī is known to have them |
+| Madd signs | A stopped word and the word after it are drawn from the stop data's items, whose text may differ from the page's and then has no row in the madd data: such a word keeps its own maddahs, with no sign and no bar. The ʿāriḍ is not shown. |
 | Bar colours | several madd bars are close blues (badal, munfaṣil, muttaṣil, ʿāriḍ): with no text under the word, telling them apart rests on the legend and the word card. The colour table is provisional (`SLICE_STYLE`); the prints colour a whole differing word red with the differing letter blue, the render colours only the letters |
 | Taḥrīr | constraints with a `cond` are published as `exception: true`. A catalogue with `relations` holds the condition by keys and places (`not_keys`, `cond_places`), so the page's refusal and the whole-reading check leave the excepted places out; a catalogue without `relations` leaves them unevaluated. `khallad_sakt_al_waqf` binds through the stop's form; the stop on شيء stays outside it |
 | Two differing rules on one letter | the letter takes the last mark's colour, so one colour shows; the word card names both (al-Dūrī's and al-Sūsī's munfaṣil under the isqāṭ of the first hamzah, Warsh's naql under the hamzatayn; `layout.test.ts` names the words). How to show both is open |
@@ -1380,8 +1353,8 @@ which is published in the shawāhid file and nowhere else ([decisions.md](decisi
 
 - `reduceCite` (`publish.ts`) cuts a cite such as `"010#26 wafi 257: <quotation>"` to `"wafi 257"`, and throws if the
   head still holds an Arabic character.
-- `assets.mjs` reduces every pack constraint cite and runs `assertNoBookText` on every pack bundle and catalogue: any
-  `cite` / `cites` field with an Arabic character fails the publish.
+- The publish reduces every constraint cite and every stop's cites and runs `assertNoBookText` on every pack bundle and
+  catalogue (`built.ts`, `assets.mjs`): any `cite` / `cites` field with an Arabic character fails it, in the stops too.
 - `assertPublic` fails if a published catalogue keeps a prose field (`what`, `case`, `description`, `note(s)`, `cond`,
   `rule`, `whole`, `why`, `sources`, `labels_from`, `tables_seen`, `not_evaluated`, …) or any string with a maintainer's
   name or a date.

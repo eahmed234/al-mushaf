@@ -230,6 +230,38 @@ class DeployGate(unittest.TestCase):
         # broken input: a step that asks nothing about the files
         self.assertEqual(goes("bbb", moved("web/src/demo.ts"), step["run"].replace("test($documents)", "true")), "go=true")
 
+    def test_the_readings_changed_where_any_file_of_the_index_did(self):
+        """The step itself, with a `curl` that gives the live index."""
+        step = next(s for s in self.ci["jobs"]["deploy"]["steps"] if s.get("id") == "data")
+        index = {"schema": 6, "build": {"commit": "a"}, "parts": [{"text": {"file": "t1"}, "stop": {"file": "s1"}}],
+                 "layouts": {"indopak16": {"pages": [{"file": "p1"}]}}}
+
+        def said(live: str | None, commit: str = "aaa", run: str = step["run"]) -> str:
+            with tempfile.TemporaryDirectory() as d:
+                here = Path(d)
+                (here / "site/data/v6").mkdir(parents=True)
+                (here / "site/build.json").write_text(json.dumps({"commit": commit}))
+                (here / "site/data/v6/index.json").write_text(json.dumps(index))
+                (here / "answer").write_text(live or "")
+                (here / "curl").write_text("#!/bin/sh\n" + ("exit 22" if live is None else 'cat "$ANSWER" > live.json') + "\n")
+                (here / "curl").chmod(0o755)
+                env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "ANSWER": str(here / "answer"), "GITHUB_SHA": "aaa",
+                       "GITHUB_OUTPUT": str(here / "out"), "SITE_URL": "x"}
+                r = subprocess.run(["bash", "-e", "-c", run], cwd=d, env=env, capture_output=True)
+                return (here / "out").read_text().split()[-1] if r.returncode == 0 else "failed"
+
+        def but(edit) -> str:
+            x = copy.deepcopy(index)
+            edit(x)
+            return json.dumps(x)
+        self.assertEqual(said(json.dumps(index)), "changed=false")
+        self.assertEqual(said(but(lambda x: x["build"].update(commit="b"))), "changed=false")
+        for what, live in {"a stop": but(lambda x: x["parts"][0]["stop"].update(file="s0")), "a page of another layout": but(lambda x: x["layouts"]["indopak16"]["pages"][0].update(file="p0")),
+                           "no index there": None, "a web page there": "<!doctype html>"}.items():
+            with self.subTest(what):
+                self.assertEqual(said(live), "changed=true")
+        self.assertEqual(said(json.dumps(index), commit="bbb"), "failed")
+
 
 if __name__ == "__main__":
     unittest.main()

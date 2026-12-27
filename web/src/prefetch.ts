@@ -1,15 +1,21 @@
-/** So that turning pages does not wait: when the browser is idle, the pack bundles beside the one being read (the one
- *  before and the one after, the same rāwī) are fetched, unless the reader asked to save data. The service worker (or the
- *  browser's own cache: these files are served immutable) keeps them; nothing is parsed here. */
-import { PACK_SCHEMA, type PackIndex } from "./pack.ts";
+/** So that turning pages does not wait: when the browser is idle, the words after and before those of the page being read are
+ *  fetched, unless the reader asked to save data. The service worker (or the browser's own cache: these files are served
+ *  immutable) keeps them; nothing is parsed here. One file has the words of all the ruwāt, so another rāwī's page needs no other. */
+import { dataPath, type Readings } from "./readings.ts";
 
-/** The files to fetch for a reader on `rawi`'s `page`, the next one first: none if the rāwī has no pack for the page. */
-export function prefetchFiles(index: Pick<PackIndex, "bundles">, rawi: string, page: number): string[] {
-  const mine = Object.entries(index.bundles).filter(([k]) => k.split("/")[0] === rawi).map(([, e]) => e)
-    .sort((a, b) => a.pages[0] - b.pages[0]);
-  const at = mine.findIndex((e) => page >= e.pages[0] && page <= e.pages[1]);
-  if (at < 0) return [];
-  return [mine[at + 1], mine[at - 1]].filter((e) => e !== undefined).map((e) => e.file);
+/** How many pages on the next words are looked for: more than the words of one file fill, in any layout. */
+const AHEAD = 16;
+
+/** The files to fetch for a reader on `page`: the first with words this page has not, on the pages after it and on those
+ *  before it. */
+export async function prefetchFiles(readings: Pick<Readings, "filesOf">, page: number): Promise<string[]> {
+  const here = new Set(await readings.filesOf(page)), out: string[] = [];
+  for (const step of [1, -1]) for (let d = 1; d <= AHEAD; d++) {
+    const on = await readings.filesOf(page + d * step), other = (step > 0 ? on : on.reverse()).find((f) => !here.has(f));
+    if (other !== undefined) out.push(other);
+    if (other !== undefined || !on.length) break;
+  }
+  return out;
 }
 
 export interface PrefetchEnv {
@@ -19,7 +25,7 @@ export interface PrefetchEnv {
 }
 const browser: PrefetchEnv = {
   fetch: (url, init) => fetch(url, init),
-  // the app's packs are on the device already (the shell defines `Capacitor`): nothing to fetch ahead there
+  // the app's readings are on the device already (the shell defines `Capacitor`): nothing to fetch ahead there
   saveData: () => "Capacitor" in globalThis || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true,
   idle: (f) => {
     const ric = (globalThis as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
@@ -28,19 +34,19 @@ const browser: PrefetchEnv = {
 };
 
 const asked = new Set<string>();
-/** Call after a page is drawn. Each file is asked for once a visit (again after a failure); nothing waits, nothing is
- *  said. `base`: the folder of the layout read (src/edition.ts), "" for the default. */
-export function prefetchAround(index: Pick<PackIndex, "bundles">, rawi: string, page: number, env: PrefetchEnv = browser, base = ""): void {
+/** Call after a page is drawn. Each file is asked for once a visit (again after a failure); nothing waits, nothing is said. */
+export function prefetchAround(readings: Pick<Readings, "filesOf">, page: number, env: PrefetchEnv = browser): void {
   env.idle(() => {
     if (env.saveData()) return;
-    for (const file of prefetchFiles(index, rawi, page)) {
-      const url = `${base}/pack/v${PACK_SCHEMA}/${file}`;
-      if (asked.has(url)) continue;
-      asked.add(url);
-      // the body is read to the end, so that the download is not cut off and the cache gets it
-      env.fetch(url, { priority: "low" } as RequestInit)
-        .then(async (r) => { if (!r.ok) throw new Error(); await r.arrayBuffer(); })
-        .catch(() => asked.delete(url));
-    }
+    void prefetchFiles(readings, page).then((files) => {
+      for (const file of files) {
+        if (asked.has(file)) continue;
+        asked.add(file);
+        // the body is read to the end, so that the download is not cut off and the cache gets it
+        env.fetch(`/${dataPath()}${file}`, { priority: "low" } as RequestInit)
+          .then(async (r) => { if (!r.ok) throw new Error(); await r.arrayBuffer(); })
+          .catch(() => asked.delete(file));
+      }
+    }, () => {});   // (the pages' own file did not load: the next page asks again)
   });
 }

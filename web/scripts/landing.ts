@@ -1,5 +1,5 @@
 /**
- * The pictures of the landing page (web/landing.html), drawn from the published packs (web/public/, `npm run assets`) by
+ * The pictures of the landing page (web/landing.html), drawn from the published readings (web/public/, `npm run assets`) by
  * the renderer the reader uses, into web/public/landing/ (not in git), with pictures.json saying which picture is which:
  *
  *   node scripts/landing.ts
@@ -23,17 +23,18 @@ import { textWidth } from "../src/edition.ts";
 import { fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import type { DrawGlyph, DrawList, Item, PageView } from "../src/layout.ts";
-import { MaddData } from "../src/madd_data.ts";
 import { maddShown } from "../src/madd_reader.ts";
-import { pageChoice, resolve, bundleOf, PACK_SCHEMA, type Pack, type PackIndex } from "../src/pack.ts";
+import { pageChoice, resolve, type Pack } from "../src/pack.ts";
 import { table as print16 } from "../src/pause_print16.ts";
 import { signsShown } from "../src/pausesigns.ts";
 import { toSVG } from "../src/paint.ts";
 import { wholeChoice } from "../src/options.ts";
+import { publishedReadings } from "./node.ts";
 import { OG_SIZE, ogPicture } from "./og.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { withSajdahs } from "../src/sajdahs.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
+import type { PageData } from "../src/readings.ts";
 import { settle } from "../src/settle.ts";
 import { MADINA, Shaper } from "../src/shape.ts";
 import { SLICE_STYLE, type Style } from "../src/style.ts";
@@ -82,36 +83,27 @@ const need = (path: string): string => {
 const json = <T>(path: string): T => JSON.parse(readFileSync(need(path), "utf8")) as T;
 export const site = (): Site => json<Site>("site.json");
 
-const under = (layout: string, path: string): string => {
-  const l = site().layouts.find((x) => x.id === layout);
-  if (!l) throw new Error(`site.json has no layout ${layout}`);
-  return `${l.base.replace(/^\//, "")}${l.base ? "/" : ""}${path}`;
-};
-const packs = (layout: string) => under(layout, `pack/v${PACK_SCHEMA}/`);
-export const catalogueOf = (rawi: string, layout = "madinah15"): SlimCatalogue =>
-  json<SlimCatalogue>(packs(layout) + json<PackIndex>(`${packs(layout)}index.json`).options[rawi].file);
-export function packOf(rawi: string, page: number, layout = "madinah15"): Pack {
-  const b = json<PackIndex>(`${packs(layout)}index.json`).bundles[`${rawi}/${bundleOf(page)}`];
-  if (!b) throw new Error(`no published pack of ${rawi}'s page ${page} (${layout})`);
-  return json<{ pages: Record<string, Pack> }>(packs(layout) + b.file).pages[String(page)];
+export const catalogueOf = (rawi: string, layout = "madinah15"): Promise<SlimCatalogue> => publishedReadings(layout).catalogue<SlimCatalogue>(rawi);
+async function pageOf(rawi: string, page: number, layout: string): Promise<PageData> {
+  const p = await publishedReadings(layout).page(rawi, page);
+  if (!p) throw new Error(`no published page ${page} of ${rawi} (${layout})`);
+  return p;
 }
+export const packOf = async (rawi: string, page: number, layout = "madinah15"): Promise<Pack> => (await pageOf(rawi, page, layout)).pack;
 
 const shaper = await Shaper.load(readFileSync(need("hb-madina.otf")), MADINA);
 
 /** A page as the reader reads and dresses it with `choice` (madd signs, sajdahs, the 16-line print's pause signs), and
  *  its draw list. */
 async function page(rawi: string, n: number, layout: string, choice: Record<string, string> = {}, style: Style = STYLE, marks = true) {
-  const pack = packOf(rawi, n, layout), cat = catalogueOf(rawi, layout);
+  const pack = await packOf(rawi, n, layout), cat = await catalogueOf(rawi, layout);
   const view = resolve(pack, pageChoice(pack, wholeChoice(cat, choice)).choice);
   return { ...await drawn(rawi, pack, view, layout, style, marks), view };
 }
 
 /** The draw list of `view`, a resolved view of `pack`'s page (or that page with a stop drawn), as the reader dresses it. */
 export async function drawn(rawi: string, pack: Pack, view: PageView, layout = "madinah15", style: Style = STYLE, marks = true) {
-  const cat = catalogueOf(rawi, layout);
-  const data = new MaddData(async (p) => json(under(layout, p)));
-  const madd = maddShown(view, await data.side(pack));
-  if (madd.state !== "on") throw new Error(`${rawi}, page ${pack.page} (${layout}): the madd data is ${madd.state} ${madd.error ?? ""}`);
+  const cat = await catalogueOf(rawi, layout), madd = maddShown(view, (await pageOf(rawi, pack.page, layout)).side);
   const own = withSajdahs(madd.view, "print"), signs = signsShown(layout, null, print16, false);
   const l = site().layouts.find((x) => x.id === layout)!;
   const geometry = readerGeometry(shaper.upem, textWidth(layout), LINE_PITCH, l.rows);
@@ -211,7 +203,7 @@ export async function pictures(): Promise<Drawn> {
   const srcs = Object.fromEntries(ruwat.map((r) => [r.id, fatihah[r.id].src]));
   for (const r of ruwat) fatihah[r.id].same = sameAs(r.id, srcs, ruwat);
 
-  const cat = catalogueOf("warsh"), wrong = pairFaults(cat);
+  const cat = await catalogueOf("warsh"), wrong = pairFaults(cat);
   if (wrong.length) throw new Error(wrong.join("; "));
   const drawn: { id: string; lines: Record<"a" | "b", DrawList> }[] = [];
   for (const pair of SHOWN) {

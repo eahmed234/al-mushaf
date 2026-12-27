@@ -36,7 +36,7 @@ export class LoadError extends StartupError {
 }
 
 export interface LoadOptions {
-  /** What is being loaded, in words for a person ("the font", "the pack index"). */
+  /** What is being loaded, in words for a person ("the font", "the index of the readings"). */
   what: string;
   fetch?: typeof fetch;
   /** The most a try waits for the response to begin (the headers). */

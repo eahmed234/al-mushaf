@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { ADB, adb, airplane, ensureEmulator, onlyEmulator, pidOf, run, san, sh } from "./lib/adb.mjs";
 import { connect, sleep } from "./lib/cdp.mjs";
 import { applyAndroid } from "./lib/resources.mjs";
-import { foundCurrent, makeHost, packRequests, serve, STOP_PROBE, stopHost } from "./lib/packhost.mjs";
+import { DATA, foundCurrent, makeHost, newFiles, pageWords, readIndex, requests, serve, STOP_PROBE } from "./lib/datahost.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const mobile = join(here, "..");
@@ -26,9 +26,12 @@ const only = new Set((opt("--only", "a,b,c,d,e,f")).split(","));
 const PORT = +opt("--port", 8802);
 const DEBUG_PORT = 9333;
 const PKG = JSON.parse(readFileSync(join(mobile, "capacitor.config.json"), "utf8")).appId;
-const SEED_PACK = join(web, "dist-app", "pack", "v5");
-const HOSTDIR = process.env.PACKHOST_DIR ?? join(tmpdir(), "al-mushaf-mobile", "packhost");
+const APP = join(web, "dist-app");
+const HOSTDIR = process.env.DATAHOST_DIR ?? join(tmpdir(), "al-mushaf-mobile", "datahost");
 const LIVE = "https://al-mushaf.pages.dev";
+// web/src/store.ts `syncLine`
+const OFFLINE = "Offline or too slow: using the readings already in the app.";
+const RETIRED = "This version of the app is too old: update it. The built-in readings still work.";
 const DRAWN = "document.querySelectorAll('#pages .page svg path').length";
 const T0 = Date.now();
 const say = (s) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0).padStart(4)}s] ${s}`);
@@ -120,7 +123,12 @@ async function launchOnce(tag, { url } = {}) {
   adb(["forward", `tcp:${DEBUG_PORT}`, `localabstract:webview_devtools_remote_${pid}`]);
   cdp = await connect(`http://localhost:${DEBUG_PORT}`);
   cdp.events.length = 0;
-  if (url) await cdp.send("Page.navigate", { url });
+  if (url) {
+    // (a link with another query is another page: what follows must not be read off the page before it)
+    await cdp.ev("window.__before = true").catch(() => {});
+    await cdp.send("Page.navigate", { url });
+    if (new URL(url).search) await cdp.waitFor("!window.__before", "the page of the link", 30_000);
+  }
   return { pid, amMs, procStartEpoch, launchedAt: t };
 }
 const status = () => cdp.ev("document.getElementById('pack-status')?.textContent ?? ''");
@@ -139,7 +147,8 @@ async function turn(rawi, page) {
   })()`);
   return r;
 }
-const resources = () => cdp.ev("performance.getEntriesByType('resource').map((e) => e.name.replace(location.origin, '')).filter((n) => n.includes('/pack/')).filter((n) => !n.endsWith('/index.json'))");
+// the files of the readings the page asked of the app's own copy, by their paths
+const resources = () => cdp.ev("performance.getEntriesByType('resource').map((e) => e.name.replace(location.origin, '')).filter((n) => n.startsWith('/data/')).filter((n) => !n.endsWith('/index.json'))");
 const offline = async (on) => {
   airplane(on);
   for (let i = 0; i < 30; i++) {
@@ -148,11 +157,18 @@ const offline = async (on) => {
   }
   await sleep(2500);
 };
-async function liveReachable() { return cdp.ev(`fetch('${LIVE}/pack/v5/index.json', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((r) => r.status).catch((e) => 'ERR ' + e.name)`); }
+async function liveReachable() { return cdp.ev(`fetch('${LIVE}/${DATA}index.json', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((r) => r.status).catch((e) => 'ERR ' + e.name)`); }
 const freshData = () => { sh(`am force-stop ${PKG}`); sh(`pm clear ${PKG}`); };
+// The app's store (web/src/store.ts): readings/v6/ under LIBRARY_NO_CLOUD, which is the app's files/ folder here.
+const STORE = DATA.replace(/^data\//, "readings/");
+/** The files below folders of the app's files/, by their paths there. */
+const filesOnDevice = (...dirs) => sh(`run-as ${PKG} find ${dirs.map((d) => `files/${d}`).join(" ")} -type f`, { check: false }).split("\n").filter((n) => n.startsWith("files/")).map((n) => n.slice("files/".length)).sort();
 // (state.next.json is the state's copy while it is written: there or not by the moment, so it is not counted)
-const stored = () => sh(`run-as ${PKG} find files/packs -type f`, { check: false }).split("\n").filter(Boolean).map((p) => p.replace(/^files\/packs\/v5\//, "")).filter((n) => n !== "state.next.json").sort();
-const storedBytes = (name) => adb(["exec-out", "run-as", PKG, "cat", `files/packs/v5/${name}`], { binary: true });
+const stored = () => filesOnDevice("readings").map((n) => n.replace(STORE, "")).filter((n) => n !== "state.next.json").sort();
+const storedBytes = (name) => adb(["exec-out", "run-as", PKG, "cat", `files/${STORE}${name}`], { binary: true });
+const storedState = () => { const raw = storedBytes("state.json").toString("utf8"); try { return { ...JSON.parse(raw), bytes: raw.length }; } catch { return { bytes: raw.length }; } };
+/** The ṭūl signs drawn on the page: its paths that are the outline the key shows for that sign. Null: no key to read it from. */
+const tulSigns = () => cdp.ev(`(() => { const d = document.querySelectorAll('#key-madd li')[2]?.querySelector('path')?.getAttribute('d'); return d ? [...document.querySelectorAll('#pages .page svg path')].filter((p) => p.getAttribute('d') === d).length : null; })()`);
 
 /** A fresh install opens on the introduction (web/src/tour.ts), over the first page: skipped, and waited out. */
 async function skipIntro() {
@@ -184,9 +200,8 @@ async function checkAB() {
   const st = await waitStatus(30_000);
   const res = await resources();
   const img = await shot("a_qalun_p3_offline.png");
-  const qalunFetches = res.filter((n) => n.includes("/madinah15/qalun/"));
-  check("a", l.pid && t.ok && t.paths > 20 && String(st).startsWith("Offline or too slow: using the readings already in the app.") && String(offlineLive).startsWith("ERR"),
-    { pageUrl: await cdp.ev("location.origin + location.pathname"), header: t.header, glyphPaths: t.paths, status: st, liveSiteFromWebView: offlineLive, bundleReadFromSeed: qalunFetches, airplaneMode: sh("settings get global airplane_mode_on"), screenshot: img });
+    check("a", l.pid && t.ok && t.paths > 20 && String(st).startsWith(OFFLINE) && String(offlineLive).startsWith("ERR"),
+    { pageUrl: await cdp.ev("location.origin + location.pathname"), header: t.header, glyphPaths: t.paths, status: st, liveSiteFromWebView: offlineLive, filesReadFromTheApp: res, airplaneMode: sh("settings get global airplane_mode_on"), screenshot: img });
   drainErrors("a");
   // b: more pages and ruwāt; timings (emulator numbers)
   const plan = [["hafs", 300], ["warsh", 50], ["warsh", 600], ["khallad", 120], ["ibn_wardan", 400], ["hafs", 1]];
@@ -199,20 +214,20 @@ async function checkAB() {
   check("b", pages.every((p) => p.ok && p.glyphPaths > 20 && !p.error), {
     pages, note: "emulator numbers (software GPU, x86_64 emulation under KVM)",
     timeToFirstPageFromProcessStartMs: startToFirst, timeToFirstPageNote: "device clock; upper bound: first poll that saw the page drawn (every ~50 ms, after the devtools connection was up)", firstContentfulPaintFromProcessStartMs: sincePs(paints?.["first-contentful-paint"]), largestContentfulPaintFromProcessStartMs: sincePs(paints?.["largest-contentful-paint"]), amStartTotalTimeMs: l.amMs, inPageColdStartMs: inPageCold != null ? Math.round(inPageCold) : null,
-    pageTurnMs: { median: turns[turns.length >> 1], min: turns[0], max: turns[turns.length - 1] }, startupBundleReads: startupRes.length });
+    pageTurnMs: { median: turns[turns.length >> 1], min: turns[0], max: turns[turns.length - 1] }, startupFileReads: startupRes.length });
   drainErrors("b");
-  // a13: still offline, the 13-line layout from the app's own copy, its madd signs too; a page of the 15-line one is not taken
+  // a13: still offline, the 13-line layout from the app's own copy, with the words and their madd signs; a page of the 15-line one is not taken
   // for it (the page before, whose answer must be no)
   const thirteen = () => cdp.ev(`(() => ({ on: document.querySelector('[data-layout="indopak13"]').getAttribute('aria-pressed') === 'true', offered: !document.getElementById('layout-row').hidden,
     paths: document.querySelectorAll('#pages .page svg path').length, notices: document.getElementById('notices').textContent.trim(), said: document.getElementById('editionnote').hidden ? '' : document.getElementById('editionnote').textContent.trim(),
-    read: performance.getEntriesByType('resource').map((e) => e.name.replace(location.origin, '')).filter((n) => n.startsWith('/indopak13/') && !n.endsWith('index.json')) }))()`);
+    read: performance.getEntriesByType('resource').map((e) => e.name.replace(location.origin, '')).filter((n) => n.startsWith('/data/') && !n.endsWith('index.json')) }))()`);
   const was = await thirteen();
   await launch("a13", { url: "https://localhost/#r=warsh&p=848&l=indopak13" });
   // (the app is open when the link comes, so the 15-line page may be drawn first; what is there after 30 s is judged)
   await cdp.waitFor(`${DRAWN} > 20 && document.querySelector('[data-layout="indopak13"]')?.getAttribute('aria-pressed') === 'true'`, "a 13-line page drawn", 30_000).catch(() => {});
   await sleep(1500);
   const is = await thirteen();
-  const good = (x) => x.on && x.offered && x.paths > 20 && !x.notices && !x.said && x.read.some((n) => n.startsWith("/indopak13/pack/")) && x.read.some((n) => n.startsWith("/indopak13/madd/"));
+  const good = (x) => x.on && x.offered && x.paths > 20 && !x.notices && !x.said && x.read.some((n) => n.startsWith(`/${DATA}pages/indopak13/`)) && x.read.some((n) => n.startsWith(`/${DATA}text/`));
   check("a13_lines_offline", good(is) && !good(was), { page: is, theFifteenLinePageBefore: { on: was.on, read: was.read.length }, screenshot: await shot("a13_warsh_p848_offline.png") });
   drainErrors("a13");
 }
@@ -221,7 +236,7 @@ async function checkC() {
   await offline(false);
   await sleep(3000);
   const l = await launch("c");
-  const reach = await cdp.waitFor(`fetch('${LIVE}/pack/v5/index.json', { cache: 'no-store' }).then((r) => r.status).catch(() => 0)`, "the live site", 60_000).catch(() => "unreachable");
+  const reach = await cdp.waitFor(`fetch('${LIVE}/${DATA}index.json', { cache: 'no-store' }).then((r) => r.status).catch(() => 0)`, "the live site", 60_000).catch(() => "unreachable");
   const st = await waitStatus(180_000);
   const img = await shot("c_online_status.png");
   const files = stored();
@@ -230,126 +245,141 @@ async function checkC() {
 }
 
 async function checkD() {
-  // the host differs from the seed in one bundle (Warsh, the one holding page 50) and Warsh's catalogue
-  const host = makeHost(SEED_PACK, HOSTDIR, "warsh", 50);
-  const index = JSON.parse(readFileSync(join(HOSTDIR, "pack", "v5", "index.json"), "utf8"));
-  const seedIndex = JSON.parse(readFileSync(join(SEED_PACK, "index.json"), "utf8"));
-  const diff = [...Object.keys(index.bundles).filter((k) => index.bundles[k].sha256 !== seedIndex.bundles[k]?.sha256), ...Object.keys(index.options).filter((k) => index.options[k].sha256 !== seedIndex.options[k]?.sha256).map((k) => "options/" + k)];
-  const newBundle = index.bundles[host.bundleKey], newCat = index.options.warsh;
+  // the host differs from the app's copy in two files, those of the part with page 50: Warsh's words there have lost their
+  // madd letters, and the card of a word written the same at a stop says the host's words (lib/datahost.mjs)
+  const host = makeHost(APP, HOSTDIR, "warsh", 50);
+  const differ = newFiles(readIndex(APP), readIndex(HOSTDIR)).map((e) => e.file);
+  const { text, stop, slot } = host, two = [text, stop];
+  const want = ["state.json", ...two.map((e) => e.file)].sort();
   const origin = `http://localhost:${PORT}`;
-  const srv = await serve(HOSTDIR, PORT);
+  const link = (hash) => ({ url: `https://localhost/?dev&site=${encodeURIComponent(origin)}#${hash}` });
+  const opened = async (tag, o) => {   // (Android's system may restart under it: lib/adb.mjs `ensureEmulator`)
+    await launch(tag, o);
+    try { await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 20_000); }
+    catch (e) { say(`${tag}: ${san(e.message)}; opened again`); await launch(tag, o); await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 60_000); }
+  };
+  const sorted = (a) => JSON.stringify([...a].sort());
+  const asked = (files) => sorted([`${DATA}index.json`, ...files.map((e) => DATA + e.file)]);
+  let srv = await serve(HOSTDIR, PORT);
   adb(["reverse", `tcp:${PORT}`, `tcp:${PORT}`]);
   try {
-    // d1: sync into storage
+    // d1: sync into storage. Airplane mode all through d: the one site the app can reach is the host, over adb.
+    await offline(true);
     freshData();
-    await offline(false);
-    const l = await launch("d1", { url: `https://localhost/?site=${encodeURIComponent(origin)}#r=warsh&p=3` });
-    await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 60_000);
+    await opened("d1", link("r=warsh&p=50"));
+    await skipIntro();
+    await turn("warsh", 50);
     const st = await waitStatus(180_000);
     await sleep(500);
     const files = stored();
-    const expect = ["state.json", newBundle.file, newCat.file].sort();
     const bytesOk = {};
-    for (const [name, e] of [[newBundle.file, newBundle], [newCat.file, newCat]]) { const b = storedBytes(name); bytesOk[name] = { bytes: b.length, expected: e.bytes, sha256Ok: sha256(b) === e.sha256 }; }
-    const stateRaw = storedBytes("state.json").toString("utf8");
-    let state = {}; try { state = JSON.parse(stateRaw); } catch { /* reported below */ }
-    const stateOk = state.schema === 5 && Array.isArray(state.ruwat) && state.ruwat.length === 20 && state.index?.bundles?.[host.bundleKey]?.file === newBundle.file && state.index?.options?.warsh?.file === newCat.file && Array.isArray(state.drop) && state.drop.length === 0 && state.seed;
+    for (const e of two) { const b = storedBytes(e.file); bytesOk[e.file] = { bytes: b.length, expected: e.bytes, sha256Ok: sha256(b) === e.sha256 }; }
+    const state = storedState();
+    const lists = state.index?.parts?.[host.part];
+    const stateOk = state.schema === 6 && Object.keys(state.index?.ruwat ?? {}).length === 20 && !!state.index?.layouts?.madinah15 && lists?.text.file === text.file && lists?.stop.file === stop.file && Array.isArray(state.drop) && state.drop.length === 0 && !!state.seed;
     // read back through the plugin (base64, as CapacitorStorage.get does) and check against the index
     const back = await cdp.ev(`(async () => {
       const fs = Capacitor.Plugins.Filesystem, out = {};
       const hex = async (u8) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', u8))].map((x) => x.toString(16).padStart(2, '0')).join('');
-      for (const n of ${JSON.stringify([newBundle.file, newCat.file, "state.json"])}) {
-        try { const r = await fs.readFile({ path: 'packs/v5/' + n, directory: 'LIBRARY_NO_CLOUD' }); const u8 = Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0)); out[n] = { bytes: u8.length, sha256: await hex(u8), type: typeof r.data }; }
+      for (const n of ${JSON.stringify(two.map((e) => e.file))}) {
+        try { const r = await fs.readFile({ path: '${STORE}' + n, directory: 'LIBRARY_NO_CLOUD' }); const u8 = Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0)); out[n] = { bytes: u8.length, sha256: await hex(u8), type: typeof r.data }; }
         catch (e) { out[n] = { error: (e.code ?? '') + ' ' + (e.message ?? e) }; }
       }
       return out; })()`);
-    const backOk = back[newBundle.file]?.sha256 === newBundle.sha256 && back[newCat.file]?.sha256 === newCat.sha256 && back[newBundle.file]?.bytes === newBundle.bytes && back[newCat.file]?.bytes === newCat.bytes;
-    const reqs = packRequests(srv.log);
+    const backOk = two.every((e) => back[e.file]?.sha256 === e.sha256 && back[e.file]?.bytes === e.bytes);
+    const reqs = requests(srv.log);
     const img = await shot("d1_sync_status.png");
-    check("d1_sync_to_storage", /^updated: 2 files downloaded /.test(st) && JSON.stringify(files) === JSON.stringify(expect) && Object.values(bytesOk).every((x) => x.sha256Ok && x.bytes === x.expected) && stateOk && backOk && diff.length === 2,
-      { status: st, hostDiffersFromSeedIn: diff, requestsToHost: reqs, filesInDeviceStorage: files, storedBytesVsIndex: bytesOk, stateJson: { bytes: stateRaw.length, schema: state.schema, ruwat: state.ruwat?.length, drop: state.drop, hasSeedId: !!state.seed, listsNewBundle: state.index?.bundles?.[host.bundleKey]?.file === newBundle.file, listsNewCatalogue: state.index?.options?.warsh?.file === newCat.file }, readBackThroughPluginBase64: back, onlyTheTwoChangedFilesAndTheIndexesRequested: JSON.stringify([...reqs].sort()) === JSON.stringify(["index.json", "indopak13/index.json", newBundle.file, newCat.file].sort()), screenshot: img });
+    // the page open keeps the files it started with: its signs and its stop are the app's own still
+    const tulWas = await tulSigns(), cardWas = await stopOn(slot);
+    check("d1_sync_to_storage", /^updated: 2 files downloaded /.test(st) && differ.length === 2 && sorted(reqs) === asked(two) && JSON.stringify(files) === JSON.stringify(want) && Object.values(bytesOk).every((x) => x.sha256Ok && x.bytes === x.expected) && stateOk && backOk && tulWas > 0 && !cardWas.includes(STOP_PROBE),
+      { status: st, hostDiffersFromTheAppIn: differ, requestsToHost: reqs, filesInDeviceStorage: files, storedBytesVsIndex: bytesOk, stateJson: { bytes: state.bytes, schema: state.schema, ruwat: Object.keys(state.index?.ruwat ?? {}).length, drop: state.drop, hasSeedId: !!state.seed, listsNewText: lists?.text.file === text.file, listsNewStops: lists?.stop.file === stop.file }, readBackThroughPluginBase64: back, theOpenPage: { tulSigns: tulWas, stopCardIsTheAppsOwn: !cardWas.includes(STOP_PROBE) }, screenshot: img });
     drainErrors("d1");
 
-    // d2: close, network off, reopen on the default site (unreachable): the changed bundle must come from storage
+    // d2: close, the host unreachable, reopen on the default site: both changes must be there, from storage
     adb(["reverse", "--remove", `tcp:${PORT}`]);
-    await offline(true);
-    const l2 = await launch("d2");
-    await cdp.waitFor(`${DRAWN} > 20`, "the first page", 60_000);
+    const since = sh("date +'%m-%d %H:%M:%S.000'");
+    await opened("d2", { url: "https://localhost/?dev#r=warsh&p=50" });
     const st2 = await waitStatus(30_000);
-    const before = await resources();
-    const oldB = host.changed[0].old.file, newB = newBundle.file;
     const t50 = await turn("warsh", 50);
-    const after50 = await resources();
+    const tulNow = await tulSigns();
     const img50 = await shot("d2_warsh_p50_from_storage_offline.png");
+    const card = await stopOn(slot);
+    const imgStop = await shot("d2_stop_from_storage_offline.png");
+    const after50 = await resources();
     const t600 = await turn("warsh", 600);
     const after600 = await resources();
     const img600 = await shot("d2_warsh_p600_from_seed_offline.png");
-    
-    const readsOld50 = after50.some((n) => n.endsWith(oldB)), readsNew50 = after50.some((n) => n.endsWith(newB));
-    const seedRead600 = after600.filter((n) => n.includes("p577-584") || /p5[7-9]\d-\d+/.test(n)).length > 0;
+    const read = (names, e) => names.some((n) => n.endsWith(e.file));
+    const readsOld = host.changed.filter((c) => read(after50, c.old)).map((c) => c.old.file), readsNew = two.filter((e) => read(after50, e)).map((e) => e.file);
+    const part600 = pageWords(APP, 600);
+    const seedRead600 = read(after600, part600.index.parts[part600.part].text);
+    const log = adb(["logcat", "-d", "-v", "time", "-T", since, `--uid=${uid()}`], { check: false }).split("\n");
+    const pluginReads = Object.fromEntries(two.map((e) => [e.file, log.filter((x) => /methodName: readFile/.test(x) && x.includes(e.file.replace(/\//g, "\\/"))).length]));
     const storedAfter = stored();
-    const pluginReads = adb(["logcat", "-d", "-v", "time", `--uid=${uid()}`], { check: false }).split("\n").filter((x) => /methodName: readFile/.test(x) && x.includes(newB.replace(/\//g, "\\/"))).length;
-    check("d2_reopen_offline", String(st2).startsWith("Offline or too slow: using the readings already in the app.") && t50.ok && t50.paths > 20 && !readsOld50 && !readsNew50 && pluginReads >= 1 && t600.ok && t600.paths > 20 && seedRead600 && JSON.stringify(storedAfter) === JSON.stringify(expect),
-      { statusAfterReopen: st2, page50: { header: t50.header, glyphPaths: t50.paths, changedBundleNameNotRequestedFromAppAssets: !readsNew50, seedCopyOfThatBundleNotRead: !readsOld50 }, page600: { header: t600.header, glyphPaths: t600.paths, seedBundleRead: after600.filter((n) => !after50.includes(n)) }, seedBundleReadsBeforePage50: before.length, filesystemReadFileCallsForTheChangedBundle: pluginReads, storageStillHolds: storedAfter, screenshots: [img50, img600], proof: "offline, the host not reachable, the page-50 bundle (only in device storage under its new name) drew with no read of the seed's copy of it, so it was read through CapacitorStorage.get" });
+    check("d2_reopen_offline", String(st2).startsWith(OFFLINE) && t50.ok && t50.paths > 20 && tulNow !== null && tulNow < tulWas && card.includes(STOP_PROBE) && !readsOld.length && !readsNew.length && Object.values(pluginReads).every((n) => n >= 1) && t600.ok && t600.paths > 20 && seedRead600 && JSON.stringify(storedAfter) === JSON.stringify(want),
+      { statusAfterReopen: st2, page50: { header: t50.header, glyphPaths: t50.paths, tulSignsBefore: tulWas, tulSignsNow: tulNow }, stopCardSaysTheHostsWords: card.includes(STOP_PROBE), card: card.slice(0, 300), oldFilesReadFromTheApp: readsOld, newFilesAskedOfTheApp: readsNew, filesystemReadFileCalls: pluginReads, page600: { header: t600.header, glyphPaths: t600.paths, itsPartReadFromTheApp: seedRead600 }, storageStillHolds: storedAfter, screenshots: [img50, imgStop, img600] });
     drainErrors("d2");
 
     // d3: reopen with the host reachable: the store sees nothing to do
     adb(["reverse", `tcp:${PORT}`, `tcp:${PORT}`]);
-    await offline(false);
     srv.log.length = 0;
-    await launch("d3", { url: `https://localhost/?site=${encodeURIComponent(origin)}#r=warsh&p=50` });
-    await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 60_000);
+    await opened("d3", link("r=warsh&p=50"));
     const st3 = await waitStatus(60_000);
-    check("d3_reopen_online_current", foundCurrent(st3, srv.log), { status: st3, requestsToHost: packRequests(srv.log) });
+    check("d3_reopen_online_current", foundCurrent(st3, srv.log), { status: st3, requestsToHost: requests(srv.log) });
     drainErrors("d3");
 
     // d5: the host changes the same two files again: the old stored files are kept until the next launch, then deleted
     await srv.close();
-    const host2 = makeHost(SEED_PACK, HOSTDIR + "-2", "warsh", 50, 2);
-    const idx2 = JSON.parse(readFileSync(join(HOSTDIR + "-2", "pack", "v5", "index.json"), "utf8"));
-    const nb2 = idx2.bundles[host2.bundleKey], nc2 = idx2.options.warsh;
-    const srv2 = await serve(HOSTDIR + "-2", PORT);
-    try {
-      await launch("d5", { url: `https://localhost/?site=${encodeURIComponent(origin)}#r=warsh&p=50` });
-      await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 60_000);
-      const st5 = await waitStatus(120_000);
-      await sleep(500);
-      const files5 = stored();
-      const state5 = JSON.parse(storedBytes("state.json").toString("utf8"));
-      await launch("d5b", { url: `https://localhost/?site=${encodeURIComponent(origin)}#r=warsh&p=50` });
-      await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 60_000);
-      const st5b = await waitStatus(60_000);
-      const files5b = stored();
-      const want5b = ["state.json", nb2.file, nc2.file].sort();
-      const state5b = JSON.parse(storedBytes("state.json").toString("utf8"));
-      check("d5_second_update_then_cleanup", /^updated: 2 files downloaded /.test(st5) && files5.length === 5 && state5.drop.length === 2 && state5.drop.every((n) => files5.includes(n)) && st5b === "Readings are up to date." && JSON.stringify(files5b) === JSON.stringify(want5b) && state5b.drop.length === 0,
-        { statusAfterSecondUpdate: st5, filesRightAfter: files5.length, dropListedInState: state5.drop, statusAfterReopen: st5b, filesAfterReopen: files5b, newFilesOnly: JSON.stringify(files5b) === JSON.stringify(want5b), note: "exercises CapacitorStorage.list (walk), delete and the state.json rewrite in open()" });
-      drainErrors("d5");
-    } finally { await srv2.close(); }
-    const srvB = await serve(HOSTDIR, PORT);   // back to the first host for d4
-    // d4: the broken input: the host serves the changed bundle with one byte flipped (length right, sha256 not the index's)
-    await srvB.close();
-    const bad = await serve(HOSTDIR, PORT, { corrupt: [newBundle.file] });
-    try {
-      freshData();
-      await launch("d4", { url: `https://localhost/?site=${encodeURIComponent(origin)}#r=warsh&p=50` });
-      await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 60_000);
-      const st4 = await waitStatus(180_000);
-      await sleep(500);
-      const files4 = stored();
-      const t = await turn("warsh", 50);
-      const img4 = await shot("d4_bad_bytes_update_failed.png");
-      // why was the bad file asked for only once? the web view's HTTP cache answers the retries (the site's files are `immutable`)
-      const before = bad.log.filter((x) => x.path.endsWith(newBundle.file)).length;
-      await cdp.ev(`fetch('${origin}/pack/v5/${newBundle.file}').then((r) => r.arrayBuffer())`);
-      const afterPlain = bad.log.filter((x) => x.path.endsWith(newBundle.file)).length;
-      await cdp.ev(`fetch('${origin}/pack/v5/${newBundle.file}', { cache: 'reload' }).then((r) => r.arrayBuffer())`);
-      const afterReload = bad.log.filter((x) => x.path.endsWith(newBundle.file)).length;
-      check("d4_bad_bytes", /^Update failed/.test(st4) && !files4.includes(newBundle.file) && !files4.includes("state.json") && t.ok && t.paths > 20,
-        { status: st4, filesInDeviceStorage: files4, badFileStored: files4.includes(newBundle.file), stateJsonWritten: files4.includes("state.json"), page50AfterFailure: { header: t.header, glyphPaths: t.paths }, requestsToHostForTheBadFileDuringTheSync: before, retryCacheExperiment: { afterPlainFetchOfTheSameUrl: afterPlain, afterFetchWithCacheReload: afterReload, meaning: "a plain fetch is answered from the web view cache (no new request), cache:reload asks the host again" }, note: "the catalogue, which downloaded correctly, may be stored (only a file equal to its index entry is ever stored); state.json is the switch and is not written", screenshot: img4 });
-      drainErrors("d4");
-    } finally { await bad.close(); }
-  } finally { await srv.close().catch(() => {}); adb(["reverse", "--remove", `tcp:${PORT}`], { check: false }); }
+    const host2 = makeHost(APP, HOSTDIR + "-2", "warsh", 50, 2), two2 = [host2.text, host2.stop];
+    srv = await serve(HOSTDIR + "-2", PORT);
+    await opened("d5", link("r=warsh&p=50"));
+    const st5 = await waitStatus(120_000);
+    await sleep(500);
+    const files5 = stored(), state5 = storedState(), reqs5 = requests(srv.log);
+    await opened("d5b", link("r=warsh&p=50"));
+    const st5b = await waitStatus(60_000);
+    const files5b = stored(), state5b = storedState();
+    const want5b = ["state.json", ...two2.map((e) => e.file)].sort();
+    check("d5_second_update_then_cleanup", /^updated: 2 files downloaded /.test(st5) && sorted(reqs5) === asked(two2) && files5.length === 5 && sorted(state5.drop ?? []) === sorted(two.map((e) => e.file)) && state5.drop.every((n) => files5.includes(n)) && st5b === "Readings are up to date." && JSON.stringify(files5b) === JSON.stringify(want5b) && state5b.drop?.length === 0,
+      { statusAfterSecondUpdate: st5, requestsToHost: reqs5, filesRightAfter: files5.length, dropListedInState: state5.drop, statusAfterReopen: st5b, filesAfterReopen: files5b, note: "exercises CapacitorStorage.list (walk), delete and the state.json rewrite in open()" });
+    drainErrors("d5");
+
+    // d4: the broken input: the host serves the changed words' file with one byte flipped (length right, sha256 not the index's)
+    await srv.close();
+    srv = await serve(HOSTDIR, PORT, { corrupt: [text.file] });
+    freshData();
+    await opened("d4", link("r=warsh&p=50"));
+    await skipIntro();
+    const st4 = await waitStatus(180_000);
+    await sleep(500);
+    const files4 = stored();
+    const t = await turn("warsh", 50);
+    const img4 = await shot("d4_bad_bytes_update_failed.png");
+    // the file is served as immutable, so a plain fetch is answered from the web view's HTTP cache: a second request at the
+    // host is one that went past it
+    const bad = () => srv.log.filter((x) => x.path.endsWith(text.file)).length;
+    const during = bad();
+    await cdp.ev(`fetch('${origin}/${DATA}${text.file}').then((r) => r.arrayBuffer())`);
+    const afterPlain = bad();
+    await cdp.ev(`fetch('${origin}/${DATA}${text.file}', { cache: 'reload' }).then((r) => r.arrayBuffer())`);
+    const afterReload = bad();
+    check("d4_bad_bytes", /^Update failed/.test(st4) && during >= 3 && !files4.includes(text.file) && !files4.includes("state.json") && t.ok && t.paths > 20,
+      { status: st4, filesInDeviceStorage: files4, badFileStored: files4.includes(text.file), stateJsonWritten: files4.includes("state.json"), page50AfterFailure: { header: t.header, glyphPaths: t.paths }, requestsToHostForTheBadFileDuringTheSync: during, retryCacheExperiment: { afterPlainFetchOfTheSameUrl: afterPlain, afterFetchWithCacheReload: afterReload }, note: "the stops' file, which downloaded correctly, may be stored (only a file equal to its index entry is ever stored); state.json is the switch and is not written", screenshot: img4 });
+    drainErrors("d4");
+
+    // d6: the host has no index for this app's schema: the app says it is too old, stores nothing and keeps reading
+    await srv.close();
+    srv = await serve(HOSTDIR, PORT, { gone: [`/${DATA}index.json`] });
+    freshData();
+    await opened("d6", link("r=warsh&p=50"));
+    await skipIntro();
+    const st6 = await waitStatus(60_000);
+    const t6 = await turn("warsh", 50);
+    const files6 = stored(), noteShown = await cdp.ev("!document.getElementById('pack-note').hidden"), reqs6 = requests(srv.log);
+    check("d6_no_index_too_old", st6 === RETIRED && noteShown && sorted(reqs6) === asked([]) && !files6.length && t6.ok && t6.paths > 20,
+      { status: st6, noteOverThePage: noteShown, requestsToHost: reqs6, filesInDeviceStorage: files6, page50: { header: t6.header, glyphPaths: t6.paths }, screenshot: await shot("d6_no_index.png") });
+    drainErrors("d6");
+  } finally { await srv.close().catch(() => {}); adb(["reverse", "--remove", `tcp:${PORT}`], { check: false }); await offline(false); }
 }
 
 /** e: what CapacitorStorage's calls do on Android: exact plugin results and error texts. */
@@ -362,7 +392,7 @@ async function checkE() {
   const probe = await cdp.ev(`(async () => {
     const fs = Capacitor.Plugins.Filesystem, out = {};
     const t = async (k, f) => { try { const v = await f(); out[k] = { ok: true, value: v }; } catch (e) { out[k] = { ok: false, code: e.code ?? null, message: String(e.message ?? e) }; } };
-    const D = 'LIBRARY_NO_CLOUD', P = 'probe-e/v5/';
+    const D = 'LIBRARY_NO_CLOUD', P = 'probe-e/v6/';
     for (const d of ['LIBRARY_NO_CLOUD', 'LIBRARY', 'DATA', 'CACHE']) await t('writeFile directory=' + d + ' (base64, recursive)', () => fs.writeFile({ path: 'probe-e-' + d + '/a/b.bin', data: btoa('hello'), directory: d, recursive: true }));
     const big = new Uint8Array(190000).map((_, i) => (i * 31) & 255); let s = ''; for (let i = 0; i < big.length; i += 0x8000) s += String.fromCharCode(...big.subarray(i, i + 0x8000));
     await t('writeFile 190000 bytes base64, recursive', () => fs.writeFile({ path: P + 'madinah15/x/big.bin', data: btoa(s), directory: D, recursive: true }));
@@ -402,56 +432,26 @@ async function stopOn(slot) {
   await cdp.waitFor("document.querySelector('#card [data-readon], #card .note.warn')", "the stop, or why not", 30_000);
   return cdp.ev("document.getElementById('card').innerText.replace(/\\s+/g, ' ')");
 }
-const beside = () => sh(`run-as ${PKG} find files/stop files/madd -type f`, { check: false }).split("\n").filter(Boolean).map((p) => p.replace(/^files\//, "")).filter((n) => !/state(\.next)?\.json$/.test(n)).sort();
-
-/** f: corrected stops and signs reach the installed app from the site (web/src/side_store.ts), and stay offline. */
+/** f: what apps built before schema 6 kept (a store for each kind of file, web/src/store.ts `dropOld`) is removed at the start,
+ *  and nothing else is. */
 async function checkF() {
-  const app = join(web, "dist-app"), origin = `http://localhost:${PORT}`, at = (hash) => ({ url: `https://localhost/?dev&site=${encodeURIComponent(origin)}#${hash}` });
-  const opened = async (tag, o) => {   // (Android's system may restart under it: lib/adb.mjs `ensureEmulator`)
-    await launch(tag, o);
-    try { await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 20_000); }
-    catch (e) { say(`${tag}: ${san(e.message)}; opened again`); await launch(tag, o); await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 60_000); }
-  };
-  // f1: one stop bundle changed, no pack. The page opened first keeps the app's own words, the next page has the site's
-  const one = await stopHost(app, "hafs", 3);
-  let srv = await serve(app, PORT, { instead: one.files });
-  adb(["reverse", `tcp:${PORT}`, `tcp:${PORT}`]);
-  try {
-    freshData();
-    await offline(false);
-    await opened("f1", at("r=hafs&p=3"));
-    await skipIntro();
-    const st = await waitStatus(120_000), first = await stopOn("2:14:5"), files = beside();
-    const asked = srv.log.filter((x) => /\/(pack|stop|madd)\/.*\/p\d/.test(x.path)).map((x) => x.path.slice(1));
-    check("f1_stops_alone", st.startsWith("Stops and signs updated.") && !first.includes(STOP_PROBE) && JSON.stringify(asked) === JSON.stringify(one.changed) && JSON.stringify(files) === JSON.stringify(one.changed),
-      { status: st, fetched: asked, kept: files, theOpenPageKeepsWhatItHad: !first.includes(STOP_PROBE), screenshot: await shot("f1_stop_before_reopening.png") });
-    drainErrors("f1");
-    // f2: reopened with no network: the site's words, from the device
-    await srv.close();
-    await offline(true);
-    await opened("f2", { url: "https://localhost/?dev#r=hafs&p=3" });
-    const st2 = await waitStatus(60_000), then = await stopOn("2:14:5");
-    check("f2_stops_offline", st2.startsWith("Offline or too slow") && then.includes(STOP_PROBE), { status: st2, card: then.slice(0, 400), screenshot: await shot("f2_stop_offline.png") });
-    drainErrors("f2");
-    // f3: a page changed with its stops and signs: they come with its pack, and the page is whole offline
-    const two = await stopHost(app, "hafs", 3, { rawi: "warsh", page: 50 });
-    srv = await serve(app, PORT, { instead: two.files });
-    await offline(false);
-    await opened("f3", at("r=hafs&p=3"));
-    const st3 = await waitStatus(120_000), files3 = beside();
-    await srv.close();
-    await offline(true);
-    await opened("f3b", { url: "https://localhost/?dev#r=warsh&p=50" });
-    await waitStatus(60_000);
-    const slot = await cdp.ev("(() => { for (let a = 1; a < 200; a++) for (let w = 1; w < 6; w++) { const s = `3:${a}:${w}`; if (wordRect(s)) return s; } return null; })()");
-    const card = await stopOn(slot), notices = await cdp.ev("document.getElementById('notices').textContent.trim()"), stopped = await cdp.ev("!!document.querySelector('#card [data-readon]')");
-    check("f3_page_with_its_stops", /^updated: 1 files downloaded /.test(st3) && two.changed.filter((f) => !f.startsWith("pack/")).every((f) => files3.includes(f)) && stopped && !notices,
-      { status: st3, kept: files3, offlineThen: { slot, stopped, notices, card: card.slice(0, 200) }, screenshot: await shot("f3_warsh_p50_stop_offline.png") });
-    drainErrors("f3");
-  } finally { await srv.close().catch(() => {}); adb(["reverse", "--remove", `tcp:${PORT}`], { check: false }); await offline(false); }
+  await offline(true);
+  freshData();
+  const old = ["packs/v5/state.json", "packs/indopak13/v5/state.json", "stop/v1/state.json", "stop/indopak16/v1/state.json", "madd/v1/state.json", "shawahid/v1/state.json"];
+  const other = "kept-by-the-check/a.json";
+  for (const f of [...old, other]) sh(`run-as ${PKG} sh -c 'mkdir -p files/${dirname(f)} && echo {} > files/${f}'`);
+  const look = () => filesOnDevice("packs", "stop", "madd", "shawahid", dirname(other));
+  const before = look();
+  await launch("f");
+  await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 60_000);
+  const st = await waitStatus(60_000);   // (the sync starts when the removal is done: web/src/app.ts)
+  const after = look();
+  check("f_old_stores_removed", before.length === old.length + 1 && JSON.stringify(after) === JSON.stringify([other]), { status: st, plantedBeforeTheStart: before, afterIt: after });
+  drainErrors("f");
+  await offline(false);
 }
 
-/** The app's own lines, without the verbose plugin traffic and console echoes (those carry whole pack files, base64):
+/** The app's own lines, without the verbose plugin traffic and console echoes (those carry whole files of the readings, base64):
  *  errors and warnings, the Capacitor lifecycle lines, lines cut at 240 characters. */
 function appLog(raw) {
   return raw.split("\n").filter((l) => /^\d\d-\d\d \S+ [DIWEF]\//.test(l) && !/\/Capacitor\/(Console|Plugin)|"data"|methodData|Handling local request/.test(l) && /[WEF]\/|Capacitor|chromium|AndroidRuntime|ev\.almushaf\.app/.test(l)).map((l) => l.slice(0, 240)).join("\n") + "\n";
@@ -482,7 +482,7 @@ try {
   if (only.has("f")) await guard("f", checkF);
   const dataKb = sh(`run-as ${PKG} du -sk .`, { check: false }).split(/\s+/)[0];
   result.sizes.appDataDirBytesAtEnd = dataKb ? +dataKb * 1024 : null;
-  result.sizes.sizesNote = "apkBytes is the file; the JSON packs compress inside it (apkUncompressedBytes is the same archive unpacked)";
+  result.sizes.sizesNote = "apkBytes is the file; the JSON files compress inside it (apkUncompressedBytes is the same archive unpacked)";
   const u = uid();
   if (u) write("app-logcat.txt", appLog(adb(["logcat", "-d", "-v", "time", `--uid=${u}`], { check: false })));
   result.pageErrorsCount = result.pageErrors.length;

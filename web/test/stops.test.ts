@@ -1,20 +1,19 @@
 /** The stop on a word (src/stops.ts, engine/src/stops.rs): the built stop data put on the page pack it was made against.
- *  Each test feeds an input that must not get through (a form refused, an option that changes the word, a failed or
- *  missing download, data made against another pack page) and checks what is drawn or said. Needs build/pack and
+ *  Each test feeds an input that must not get through (a form refused, an option that changes the word, data made
+ *  against another pack page) and checks what is drawn or said. Needs build/pack and
  *  build/stop (`./mushaf build`); the stop data of a rāwī not built is skipped. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { tmpdir } from "node:os";
-import { bundleOf, changedSlots, defaultView, resolve, type Pack } from "../src/pack.ts";
-import { useStopBase, useStopStore, baseHash, chosenValue, composed, merged, StopData, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, waysAt, STOP_SCHEMA, type StopBundle, type StopIndex, type StopRow } from "../src/stops.ts";
-import { baseProblems, publishStops, stopHeaders, stopTree, stopTreeProblems } from "../scripts/stop_contract.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { bundleOf, changedSlots, resolve, type Pack } from "../src/pack.ts";
+import { chosenValue, composed, merged, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, waysAt, type StopBundle, type StopRow } from "../src/stops.ts";
+import { baseProblems, cleanStops } from "../scripts/built.ts";
 import { REPO } from "../scripts/node.ts";
-import { MemoryStorage } from "../src/store.ts";
-import { SideStore, type SideSeed } from "../src/side_store.ts";
 import { loadPack } from "./packs.ts";
 
+/** A bundle as it is made fit to publish. */
+const publishStops = (b: StopBundle, where: string) => JSON.stringify(cleanStops(b, where));
 const STOP_ROOT = join(process.env.STOP_DIR ?? join(REPO, "build/stop"), "madinah15");
 function loadStops(rawi: string, page: number): StopBundle | null {
   const f = join(STOP_ROOT, rawi, `${bundleOf(page)}.json`);
@@ -62,7 +61,7 @@ test("a word with one form says how its end is read, from the bundle's own words
 
 /** A bundle of one word with two forms, the second alone with ways (no built data needed). */
 const wayBundle = (): StopBundle => ({
-  schema: STOP_SCHEMA, rawi: "hafs", layout: "madinah15", bundle: "p001-008", pack: 5, labels: {}, items: [], keys: [],
+  schema: 1, rawi: "hafs", layout: "madinah15", bundle: "p001-008", pack: 5, labels: {}, items: [], keys: [],
   ways: [[[["sukun", "qasr"], ["sukun", "ishba"]], [["ishmam", "qasr"], ["rawm", "qasr"]], "ha", ["wafi 178: قال", "budur 15"]]],
   way_labels: { ends: { sukun: { ar: "الإسكان", en: "bare sukūn" }, ishmam: { en: "ishmām" } }, lengths: { qasr: { en: "qaṣr" }, ishba: { en: "ṭūl" } } },
   why: { ha: "It ends in a pronoun's hāʾ." },
@@ -180,11 +179,11 @@ test("the length of the madd before a stop is the reader's own in the rule, with
   assert.ok(n > 20, `${n} stops with the length`);
 });
 
-test("Python's base hash is the pack page view's (canonical JSON in both)", { skip: !built(K.rawi, K.page) && "no stop data" }, async () => {
+test("the stops were built against the pack page's own view", { skip: !built(K.rawi, K.page) && "no stop data" }, () => {
   for (const [rawi, page] of [[K.rawi, K.page], ["hisham", 300], ["khallad", 120], ["khalaf_an_hamzah", 604]] as const) {
     const b = built(rawi, page);
     if (!b) continue;
-    assert.equal(await baseHash(loadPack(rawi, page)), b.pages[String(page)].base, `${rawi} p${page}`);
+    assert.deepEqual(baseProblems(b, JSON.parse(readFileSync(join(REPO, "build/pack/madinah15", rawi, `${b.bundle}.json`), "utf8")), rawi), []);
   }
 });
 
@@ -192,67 +191,6 @@ test("merged puts a delta on the page's item: fields replaced, a null field take
   const base = { t: "word", slot: "1:1:1", text: "a", marks: [{ rule: "1:1:1#0", cp: [[0, 1]] }] };
   assert.deepEqual(merged(base, { text: "b", marks: null }), { t: "word", slot: "1:1:1", text: "b" });
   assert.deepEqual(merged(base, {}), base);
-});
-
-/** A fake site for StopData: the index and bundles of Khalaf p1-8 as published. */
-function site(b: StopBundle) {
-  const text = publishStops(b, "test");
-  const tree = stopTree("madinah15", 5, { [`${b.rawi}/${b.bundle}`]: text });
-  const files: Record<string, unknown> = { [`stop/v${STOP_SCHEMA}/index.json`]: tree.index };
-  for (const [f, t] of tree.files) files[`stop/v${STOP_SCHEMA}/${f}`] = JSON.parse(t);
-  return { index: tree.index as StopIndex, files };
-}
-
-test("a stop bundle of another layout is neither published into a tree nor passed in one", () => {
-  const text = JSON.stringify({ schema: STOP_SCHEMA, pack: 5, layout: "madinah15", rawi: "hafs", bundle: "p001-008", pages: { "1": {} } });
-  const bundles = { "hafs/p001-008": text };
-  assert.throws(() => stopTree("indopak13", 5, bundles), /of madinah15, publishing indopak13/);
-  assert.match(stopHeaders("indopak13", "/indopak13"), /^\/indopak13\/stop\/v1\/indopak13\/\*\n/);
-  const root = mkdtempSync(join(tmpdir(), "stops-"));
-  try {
-    const dir = join(root, `v${STOP_SCHEMA}`), t = stopTree("madinah15", 5, bundles);
-    for (const [f, x] of t.files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), x); }
-    writeFileSync(join(dir, "index.json"), JSON.stringify(t.index));
-    assert.deepEqual(stopTreeProblems(dir), []);
-    writeFileSync(join(dir, "index.json"), JSON.stringify({ ...t.index, layout: "indopak13" }));
-    assert.deepEqual(stopTreeProblems(dir), ["hafs/p001-008: the file is of madinah15, the index of indopak13"]);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test("StopData: a failed download says so and is tried again; a missing rāwī or page is 'unbuilt'; another build 'stale'", { skip: !built(K.rawi, K.page) && "no stop data" }, async () => {
-  const b = built(K.rawi, K.page)!, pack = loadPack(K.rawi, K.page);
-  const { files } = site(b);
-  let down = true, asked = 0;
-  const data = new StopData(async (path) => {
-    asked++;
-    if (down) throw new Error("offline");
-    if (!Object.hasOwn(files, path)) throw new Error(`${path}: HTTP 404`);
-    return structuredClone(files[path]);
-  });
-  assert.equal(data.covers(K.rawi, K.page), null, "nothing known before the index is in");
-  await assert.rejects(data.lookup(pack, "2:6:4"), /offline/);
-  assert.equal(data.covers(K.rawi, K.page), null, "a failed index: the control stays, a press says it failed");
-  down = false;
-  const got = await data.lookup(pack, "2:6:4");
-  assert.equal(got.kind, "ok");
-  assert.ok(asked >= 3, "the index fetched again after the failure");
-  if (got.kind === "ok") assert.equal(got.row!.f.length, 5);
-  // a word drawn the same at a stop: ok with no row
-  const same = Object.keys(defaultView(pack).lines.flatMap((l) => (l.type === "text" ? l.items : [])).reduce((o, it) => (it.t === "word" ? { ...o, [it.slot]: 1 } : o), {} as Record<string, number>))
-    .find((s) => !b.pages[String(K.page)].stops[s]);
-  if (same) { const g = await data.lookup(pack, same); assert.equal(g.kind, "ok"); if (g.kind === "ok") assert.equal(g.row, null); }
-  assert.equal((await data.lookup(loadPack("warsh", 3), "2:6:4")).kind, "unbuilt");
-  // the card offers no stop where the index has no data for the rāwī's page
-  assert.equal(data.covers(K.rawi, K.page), true);
-  assert.equal(data.covers("warsh", 3), false);
-  assert.equal(data.covers(K.rawi, 9), false);
-  const other: Pack = { ...pack, view: { ...pack.view, lines: pack.view.lines.slice(1) } };
-  assert.equal((await data.lookup(other, "2:6:4")).kind, "stale");
-  // a bundle file that went missing (a deploy between the index and the file): the lookup fails, the next one tries again
-  const fresh = new StopData(async (path) => { if (path.endsWith(".json") && !path.endsWith("index.json")) throw new Error(`${path}: HTTP 404`); return structuredClone(files[path]); });
-  await assert.rejects(fresh.lookup(pack, "2:6:4"), /HTTP 404/);
 });
 
 test("the publish refuses stops made against another pack page, and book text in a cite", { skip: !built(K.rawi, K.page) && "no stop data" }, () => {
@@ -385,39 +323,4 @@ test("a word whose two readings are both read at a stop is stopped on by the one
   // broken input: a row that says it is read joined only, and the stop would leave the reading he chose
   assert.notEqual(text(first), text(second));
   assert.equal(word(at({ ...row, j: true }, second).view, slot)!.text, text(first));
-});
-
-test("another layout's stop data is fetched under its base", async () => {
-  const asked: string[] = [], real = globalThis.fetch;
-  globalThis.fetch = (async (url: string) => { asked.push(url); return new Response("", { status: 404 }); }) as typeof fetch;
-  try {
-    for (const b of ["", "/indopak13"]) {
-      useStopBase(b);
-      await assert.rejects(new StopData().index(), /404/);
-    }
-  } finally { globalThis.fetch = real; useStopBase(""); }
-  assert.deepEqual(asked, ["/stop/v1/index.json", "/indopak13/stop/v1/index.json"]);
-});
-
-test("in the app the stops are read from its store of the layout, by the page as it is shown", { skip: !built(K.rawi, K.page) && "no stop data" }, async () => {
-  const b = built(K.rawi, K.page)!, pack = loadPack(K.rawi, K.page), { files } = site(b);
-  const index = files["stop/v1/index.json"] as StopIndex, bases: string[] = [];
-  const seed: SideSeed = { index, read: async (f) => new TextEncoder().encode(JSON.stringify(files[`stop/v1/${f}`])) };
-  const side = new SideStore(new MemoryStorage(), { kind: "stop", schema: STOP_SCHEMA, origin: "https://site.test", seed, fetch: async () => { throw new TypeError("offline"); }, tries: 1 });
-  await side.open();
-  const data = new StopData(async () => { throw new Error("the site's own way is not taken in the app"); });
-  assert.equal(data.covers(K.rawi, K.page), null);
-  await assert.rejects(data.lookup(pack, "2:6:4"), /own way/, "not the app");
-  useStopStore(async (base) => { bases.push(base); return side; });
-  useStopBase("/indopak13");
-  try {
-    const got = await data.lookup(pack, "2:6:4");
-    assert.ok(got.kind === "ok" && got.row);
-    assert.ok((await data.index()).bundles[`${K.rawi}/${bundleOf(K.page)}`]);
-    assert.equal(data.covers(K.rawi, K.page), true);
-    // broken input: a page a sync changed, whose stops are not here: they are not drawn from the other build's
-    const newer: Pack = { ...pack, view: { ...pack.view, lines: pack.view.lines.slice(1) } };
-    await assert.rejects(data.lookup(newer, "2:6:4"), /no connection/);
-    assert.deepEqual([...new Set(bases)], ["/indopak13"]);
-  } finally { useStopStore(null); useStopBase(""); }
 });

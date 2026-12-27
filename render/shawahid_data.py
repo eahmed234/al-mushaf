@@ -6,7 +6,7 @@
 Both hold the rules to what the site shows, so they come after `./mushaf build`.
 
 Read from data/matn (the two poems) and data/shawahid (`farsh.yaml` by word, `usul.yaml` by rule; schemas in docs/data.md), both
-edited by hand. Published by web/scripts/assets.mjs as `shawahid/v1/…`, read by web/src/shawahid.ts, which says how a reader's verse
+edited by hand. Published by web/scripts/assets.mjs in `data/v6/`, read by web/src/shawahid.ts, which says how a reader's verse
 is found: al-Shāṭibiyyah's for the seven; for Abū Jaʿfar, Yaʿqūb and Khalaf the Durrah's, and where it is silent of him his aṣl's.
 
 **Output**:

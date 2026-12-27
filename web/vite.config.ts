@@ -104,11 +104,11 @@ export function fontLicences(): Plugin {
   };
 }
 
-/** `vite build --mode app` (npm run build:app): the same index.html and screens, entered through src/app.ts instead
- *  of src/web.ts (which starts src/demo.ts), into dist-app/ with the renderer, the fonts, site.json and pack/v{schema}/ (the packs of every
- *  rāwī, the app's seed: src/store.ts reads them from inside the app and syncs newer files from the site), madd/v{schema}/ and
- *  stop/v{schema}/ (the signs' and the stops' data of the same pages: src/side_store.ts), for the default page layout at the root and for the other under
- *  its folder, but no page/. Needs web/public/ from `npm run assets`. */
+/** `vite build --mode app` (npm run build:app): the same index.html and screens, entered through src/app.ts instead of
+ *  src/web.ts (which starts src/demo.ts), into dist-app/ with the renderer, the fonts, data/v{schema}/ (the readings of every rāwī in
+ *  every page layout, the app's seed: src/store.ts reads them from inside the app and syncs newer files from the site), and
+ *  site.json with its āyah indexes for the default page layout at the root and for each other under its folder. Needs
+ *  web/public/ from `npm run assets`. */
 function appBuild(): Plugin {
   return {
     name: "al-mushaf-app",
@@ -135,22 +135,11 @@ function appBuild(): Plugin {
         const credit = layoutCredit(JSON.parse(readFileSync(fileURLToPath(new URL(`../data/layout/${id}.json`, import.meta.url)), "utf8")));
         if (credit) this.emitFile({ type: "asset", fileName: `${folder(id)}CREDIT.txt`, source: credit });
       }
-      // the verses that give the rulings (src/shawahid.ts), as the root's site.json names them
-      const site = sites[LAYOUTS[0]];
-      if (site.shawahid) this.emitFile({ type: "asset", fileName: site.shawahid, source: need(site.shawahid) });
-      // and the text to search (src/search.ts)
-      if (site.search) this.emitFile({ type: "asset", fileName: site.search, source: need(site.search) });
     },
     closeBundle() {
-      const out = fileURLToPath(new URL("./dist-app/", import.meta.url));
-      for (const id of LAYOUTS) {
-        const from = join(pub, baseOf(id)), to = join(out, baseOf(id));
-        for (const d of ["pack", "madd", "stop"]) {
-          if (!existsSync(join(from, d))) throw new Error(`web/public${baseOf(id)}/${d}/ is missing: run npm run assets first`);
-          cpSync(join(from, d), join(to, d), { recursive: true });
-        }
-        if (readdirSync(to).includes("page")) throw new Error(`dist-app${baseOf(id)}/ must hold no page/`);
-      }
+      const from = join(pub, "data"), out = fileURLToPath(new URL("./dist-app/", import.meta.url));
+      if (!existsSync(from)) throw new Error("web/public/data/ is missing: run npm run assets first");
+      cpSync(from, join(out, "data"), { recursive: true });
     },
   };
 }
