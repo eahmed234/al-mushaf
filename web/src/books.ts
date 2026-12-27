@@ -3,7 +3,7 @@
  *  `data/counts.yaml` is no book: the catalogues cite it where a way depends on where an āyah ends.
  *
  *  Arabic: data/tahrir/dabba.yaml names البدور الزاهرة and غيث النفع, data/counts.yaml ʿadd al-āy; the other titles are
- *  those of the books' files (tools/books.tsv). test/books.test.ts holds every slug the published files cite to a name. */
+ *  those of the books' title pages (dabba 3, muradi 1), shortened. test/books.test.ts holds every slug the published files cite to a name. */
 export const BOOKS: Readonly<Record<string, { en: string; ar: string }>> = {
   wafi: { en: "al-Wāfī", ar: "الوافي" },
   idah: { en: "al-Īḍāḥ", ar: "الإيضاح" },

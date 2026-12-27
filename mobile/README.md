@@ -59,14 +59,14 @@ The same five on both:
   "Update failed" with nothing stored for the bad file and no `state.json`;
 - e: the plugin's call shapes and error texts.
 
-The Back button has its own, for a phone: `node scripts/back.mjs`. Back closes an open sheet and the app stays, undoes a
+The Back button has its own, for a phone: `node scripts/back.mjs`. Back closes the open margin and the app stays, undoes a
 jump, and at last leaves the app in the background. It catches a build without `withBack`; it clears nothing and puts the
 reader's place back. The emulator cannot run it: there any app that goes to the background, Android's own Settings too,
 brings the whole system down (`TaskSnapshotPersister`, the `hasReadColorBufferDma` assertion below).
 
 ## Icon, splash, bar colours and Back
 
-The ornament of the font's āyah-end sign, cream on green; the splash is the ornament on the ground colour.
+The app's mark, the wāw, white on madder ([docs/design.md](../docs/design.md)); the splash is the mark on the ground colour.
 `web/scripts/icons.ts` draws the PNGs into `resources/` (tracked, so no build needs the font for them), and
 `scripts/lib/resources.mjs` puts them, with the XML beside them, into the generated `android/` or `ios/`. `android.mjs`
 and `ios.mjs` call it; after a `cap add` by hand, run `node scripts/lib/resources.mjs android|ios`. On Android it also
