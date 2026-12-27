@@ -2,11 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* The app moved from / to /read/, and what was made for it still comes here: a link with a place in it, a reader with a
+   stored place, an installed app. Each is sent on to /read/ with its query and hash before anything is painted, by
+   replace, so that Back does not come through here again. /?home is this page, always; so are this page's own anchors
+   and a Back to it, but for a link with a place. (web/test/routes.test.ts) */
+function appAddress(address, reader, installed, wentBack) {
+  var query = new URLSearchParams(address.search);
+  if (query.has("home")) return null;
+  // every hash the app reads is name=value (src/options.ts, src/edition.ts); this page's own anchors have no "="
+  var place = address.hash.indexOf("=") >= 0 || ["rawi", "page", "dev", "sw"].some(function (k) { return query.has(k); });
+  if (!place && (wentBack || address.hash.length > 1 || !(reader || installed))) return null;
+  return "/read/" + address.search + address.hash;
+}
+(function () {
+  var reader = false, installed = false, wentBack = false;
+  try { reader = localStorage.getItem("al-mushaf:reader:v1") !== null; } catch (e) {}
+  try { installed = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; } catch (e) {}
+  try { wentBack = performance.getEntriesByType("navigation")[0].type === "back_forward"; } catch (e) {}
+  var to = appAddress(location, reader, installed, wentBack);
+  if (to) { document.documentElement.hidden = true; location.replace(to); }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{name}} ({{name_ar}}): one muṣḥaf, twenty riwāyāt</title>
 <meta name="description" content="Choose a reader and the muṣḥaf is set again in that reading, on the lines you memorised from.">
+<link rel="canonical" href="{{origin}}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:title" content="{{name}} ({{name_ar}}): one muṣḥaf, twenty riwāyāt">
+<meta property="og:description" content="Choose a reader and the muṣḥaf is set again in that reading, on the lines you memorised from.">
+<meta property="og:url" content="{{origin}}/">
+<meta property="og:image" content="{{origin}}{{og.src}}">
+<meta property="og:image:width" content="{{og.w}}">
+<meta property="og:image:height" content="{{og.h}}">
+<meta property="og:image:alt" content="{{name}}, with the letters of the twenty readers">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#7d1128">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/src/tokens.css">
 <link rel="stylesheet" href="/src/landing.css">
 <script type="module" src="/src/landing.ts"></script>

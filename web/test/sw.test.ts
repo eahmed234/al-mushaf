@@ -3,7 +3,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { beyondCap, cacheable, carryOver, DATA_CACHE, rightBytes, route, selfRemove, shellOf, strangers, SW_HEADERS, worker } from "../src/sw.ts";
 import { shouldRegister } from "../src/sw.register.ts";
@@ -19,6 +21,11 @@ test("which requests are whose", () => {
   const of = (p: string) => route(get(p), O);
   assert.equal(route(nav("/"), O), "page");
   assert.equal(route(nav("/?sw=1#r=warsh"), O), "page");
+  for (const p of ["/index.html", "/read/", "/read/?dev", "/read/index.html", "/?home"]) assert.equal(route(nav(p), O), "page", p);
+  for (const p of ["/read", "/reader/", "/read/other.html", "/landing/og.0123456789abcdef.png"]) assert.equal(route(nav(p), O), "pass", p);
+  // the landing page's pictures, by their content; the list of them beside them is not one
+  for (const p of ["/landing/og.0123456789abcdef.png", "/landing/fatihah.0123456789abcdef.svg"]) assert.equal(of(p), "fixed", p);
+  for (const p of ["/landing/pictures.json", "/landing/og.png", "/landing/og.0123.png"]) assert.equal(of(p), "pass", p);
   for (const p of ["/assets/demo-abc.js", "/hb-madina.otf?v=123", "/pack/v5/madinah15/hafs/p001-008.0123456789abcdef.json", "/pack/v5/options/hafs.0123456789abcdef.json", "/stop/v1/madinah15/hafs/p001-008.0123456789abcdef.json", "/madd/v1/madinah15/warsh/p001-008.0123456789abcdef.json", "/shawahid/v1/shawahid.0123456789abcdef.json", "/search/v1/search.0123456789abcdef.json"])
     assert.equal(of(p), "fixed", p);
   for (const p of ["/site.json", "/pack/v5/index.json", "/stop/v1/index.json", "/madd/v1/index.json", "/ayat/kufi.json", "/page/madinah15/hafs_p001.json", "/manifest.webmanifest"])
@@ -104,7 +111,8 @@ test("a content-named file's bytes are checked against its name", async () => {
 
 test("the shell, another build's page, the cap and the carry-over", () => {
   assert.deepEqual(shellOf(["sw.js", "index.html", "assets/b.js", "assets/a.js", "assets/a.js.map", "hb-madina.otf", "site.json", "icons/i.png", "manifest.webmanifest", "pack/v5/index.json"], "abc"),
-    ["/", "/assets/a.js", "/assets/b.js", "/hb-madina.otf?v=abc", "/icons/i.png", "/manifest.webmanifest"]);
+    ["/", "/read/", "/assets/a.js", "/assets/b.js", "/hb-madina.otf?v=abc", "/icons/i.png", "/manifest.webmanifest"]);
+  assert.ok(!shellOf(["index.html", "read/index.html", "landing/og.0123456789abcdef.png", "landing/pictures.json"], null).some((p) => p.includes("landing")), "the pictures are not of the shell");
   const html = '<script type="module" src="/assets/a.js"></script><link rel="modulepreload" href="/assets/b.js">';
   assert.deepEqual(strangers(html, ["/", "/assets/a.js", "/assets/b.js"]), []);
   assert.deepEqual(strangers(html, ["/", "/assets/a.js"]), ["/assets/b.js"]);
@@ -152,7 +160,7 @@ function rig(files: Record<string, () => Response>, opts: { id?: string; shell?:
   const caches = opts.caches ?? fakeCaches();
   const net = { down: false, hang: false, asked: [] as string[] };
   const w = worker({
-    origin: O, id: opts.id ?? "one", shell: opts.shell ?? ["/", "/assets/app-1.js"], caches: caches.storage, timeoutMs: 20,
+    origin: O, id: opts.id ?? "one", shell: opts.shell ?? ["/", "/read/", "/assets/app-1.js"], caches: caches.storage, timeoutMs: 20,
     fetch: async (input: any) => {
       const u = new URL(typeof input === "string" ? input : input.url, O);
       net.asked.push(u.pathname);
@@ -171,12 +179,17 @@ function rig(files: Record<string, () => Response>, opts: { id?: string; shell?:
   return { w, caches, net, ask, settle };
 }
 const SHELL_HTML = '<script src="/assets/app-1.js"></script>one';
-const site = () => ({ "/": () => htm(SHELL_HTML), "/assets/app-1.js": () => new Response("code", { headers: { "content-type": "text/javascript" } }) });
+const APP_HTML = '<script src="/assets/app-1.js"></script>the app';
+const site = () => ({ "/": () => htm(SHELL_HTML), "/read/": () => htm(APP_HTML), "/assets/app-1.js": () => new Response("code", { headers: { "content-type": "text/javascript" } }) });
 
 test("install takes the whole shell or nothing", async () => {
   const good = rig(site());
   await good.w.install();
-  assert.equal(good.caches.all.get(good.w.shellName)!.size, 2);
+  assert.equal(good.caches.all.get(good.w.shellName)!.size, 3);
+  const noApp: Record<string, () => Response> = site();
+  delete noApp["/read/"];
+  await assert.rejects(rig(noApp).w.install(), /\/read\//);
+  await assert.rejects(rig({ ...site(), "/read/": () => htm('<script src="/assets/app-2.js"></script>') }).w.install(), /read\/index\.html is another build's/);
   const missing: Record<string, () => Response> = site();
   delete missing["/assets/app-1.js"];
   await assert.rejects(rig(missing).w.install(), /app-1\.js/);
@@ -198,6 +211,77 @@ test("the page: the network's when it answers, else this worker's own shell and 
   assert.equal((await r.ask(nav("/"))).text, SHELL_HTML, "no answer in time");
   const broken = rig({ "/": () => new Response("oops", { status: 503 }) }, { caches: r.caches });
   assert.equal((await broken.ask(nav("/"))).text, SHELL_HTML, "a server error");
+});
+
+test("each of the two pages is answered by its own, by every address it is asked for", async () => {
+  const r = rig(site());
+  await r.w.install();
+  r.net.down = true;
+  for (const p of ["/", "/index.html", "/?home"]) assert.equal((await r.ask(nav(p))).text, SHELL_HTML, p);
+  for (const p of ["/read/", "/read/index.html", "/read/?dev"]) assert.equal((await r.ask(nav(p))).text, APP_HTML, p);
+});
+
+test("a reader whose worker is from when the app was at / comes through", async () => {
+  const OLD = '<script src="/assets/old.js"></script>the app at /';
+  const code = () => new Response("code", { headers: { "content-type": "text/javascript" } });
+  const caches = fakeCaches();
+  // the worker he has: the shell of one page, the app, at / (what it does with / is what this one does)
+  const before = { id: "before", shell: ["/", "/assets/old.js"], caches };
+  await rig({ "/": () => htm(OLD), "/assets/old.js": code }, before).w.install();
+  // online after the deploy: the network's / (the landing page, which sends him on), and /read/ from the network
+  const old = rig(site(), before);
+  assert.equal((await old.ask(nav("/"))).text, SHELL_HTML);
+  assert.equal((await old.ask(nav("/read/"))).text, APP_HTML);
+  // offline: the app he has, at /
+  old.net.down = true;
+  assert.equal((await old.ask(nav("/"))).text, OLD);
+  // the new worker, installed beside it and in charge at the next launch: both pages offline, the old shell gone
+  const next = rig(site(), { id: "after", caches });
+  await next.w.install();
+  await next.w.activate();
+  assert.deepEqual([...caches.all.keys()], ["mushaf-shell-after"]);
+  next.net.down = true;
+  assert.equal((await next.ask(nav("/read/"))).text, APP_HTML);
+  assert.equal((await next.ask(nav("/"))).text, SHELL_HTML);
+  // a deploy that fails half way through installing leaves him the app he has
+  const half = fakeCaches(), was = { ...before, caches: half };
+  await rig({ "/": () => htm(OLD), "/assets/old.js": code }, was).w.install();
+  await assert.rejects(rig({ "/": () => htm(SHELL_HTML), "/assets/app-1.js": code }, { id: "after", caches: half }).w.install(), /read/);
+  const still = rig({}, was);
+  still.net.down = true;
+  assert.equal((await still.ask(nav("/"))).text, OLD);
+});
+
+test("a landing page's picture is kept when it is seen, and is there offline", async () => {
+  const path = "/landing/fatihah.0123456789abcdef.svg";
+  const r = rig({ ...site(), [path]: () => new Response("<svg/>", { headers: { "content-type": "image/svg+xml" } }) });
+  await r.w.install();
+  assert.ok(![...r.caches.all.get(r.w.shellName)!.keys()].some((k) => k.includes("/landing/")), "not at install");
+  await r.ask(get(path)); await r.settle();
+  r.net.down = true;
+  assert.equal((await r.ask(get(path))).text, "<svg/>");
+  await assert.rejects(r.ask(get("/landing/fatihah.fedcba9876543210.svg")), /Failed to fetch/, "one never seen is not there");
+});
+
+test("the worker of a build is another where either page is another", async () => {
+  const plugin = (viteConfig as any)({ command: "build", mode: "production" }).plugins.find((p: { name: string }) => p.name === "al-mushaf-sw");
+  const built = async (landing: string, app: string) => {
+    const dir = mkdtempSync(join(tmpdir(), "al-mushaf-sw-"));
+    try {
+      mkdirSync(join(dir, "read"));
+      writeFileSync(join(dir, "index.html"), landing);
+      writeFileSync(join(dir, "read/index.html"), app);
+      plugin.configResolved({ root: dir, build: { outDir: "." } });
+      await plugin.closeBundle();
+      return readFileSync(join(dir, "sw.js"), "utf8");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  };
+  const id = (code: string) => code.match(/"([0-9a-f]{12})"/)![1];
+  const one = await built("landing", "app");
+  assert.match(one, /"\/",\s*"\/read\/"/, "the shell holds both");
+  assert.equal(id(await built("landing", "app")), id(one));
+  assert.notEqual(id(await built("landing 2", "app")), id(one));
+  assert.notEqual(id(await built("landing", "app 2")), id(one));
 });
 
 test("a page from the cache reads the cached index; a page from the network reads the network's", async () => {

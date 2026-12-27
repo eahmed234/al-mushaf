@@ -321,7 +321,8 @@ Their shapes are those above, each index naming its `layout`; a path an index gi
 as for the first layout. A page view's `surah_header` line has `text`, the basmalah, where the print has it in the header (80 of
 the 16 lines'; it then has no `basmalah` line). Bundles are still cut at every eighth page number, so the first holds pages 2 to 8. The options
 catalogues and the index are its own: a bundle of one layout is never used with the catalogue or the index of another.
-`shawahid/`, the icons, the manifest and `404.html` are at the root, once.
+`shawahid/`, the icons, the manifest and `404.html` are at the root, once, as are the site's pages: the landing page at
+`/` and the app at `/read/` ([deploy.md](deploy.md#the-two-pages)).
 
 Every `site.json` lists the layouts (`layouts`) and names its own (`layout`):
 

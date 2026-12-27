@@ -26,7 +26,7 @@ import { ayahPage, foldArabic, foldLatin, matchSurahs, splitQuery, type AyahInde
 import { ayahAt, ayatOf, runsOf, wordsOfAyah, type PageAyah } from "./ayat.ts";
 import { BOOKMARK_STORE, listed, readBookmarks, sameMark, toggled, type Bookmark } from "./bookmarks.ts";
 import { NAME_MAX, readSets, sameChosen, SET_STORE, suggestedName, withoutSet, withSet, type Chosen } from "./sets.ts";
-import { ayahLink, linkSite, marksAyah, reportBody, reportUrl, shareText, type Report } from "./share.ts";
+import { ayahLink, placeLink, marksAyah, reportBody, reportUrl, shareText, type Report } from "./share.ts";
 import { quarter, quarterAr, quarterOn, type Quarters } from "./hizb.ts";
 import { search, searchable, snippet, type SearchText } from "./search.ts";
 import { stopMarks, waysOf, wordsToMark } from "./stopmarks.ts";
@@ -568,7 +568,7 @@ addEventListener("hashchange", onNavigate);
 addEventListener("popstate", (e) => { if (back.pop(e.state) === "navigate") void onNavigate(); });
 copyBtn.addEventListener("click", async () => {
   // (the app's own address opens nowhere else: the site's)
-  const link = `${linkSite(location.origin)}${linkSite("") ? "/" : location.pathname}${location.hash}`;
+  const link = placeLink(location.origin, location.pathname, location.hash);
   copyBtn.textContent = await copyText(link) ? t("Copied") : t("It could not be copied.");
   setTimeout(() => (copyBtn.textContent = t("Copy link")), 1500);
 });

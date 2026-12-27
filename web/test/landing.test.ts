@@ -6,6 +6,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { decodePng, encodePng } from "../scripts/icons.ts";
+import { keysOf, OG_SIZE, ogPixels, polygons } from "../scripts/og.ts";
+import { CUT_FOR } from "../scripts/og_name.ts";
+import { DEFAULT_ORIGIN } from "../src/store.ts";
 import { catalogueOf, NOT_READ, packOf, pairFaults, pairId, pairsOf, pictures, SHOWN, site, type Manifest } from "../scripts/landing.ts";
 import { fillLanding, values, verse } from "../scripts/landing_html.ts";
 import { REPO } from "../scripts/node.ts";
@@ -26,7 +30,7 @@ const broken = (from: string | RegExp, to: string, of = html) => {
   return out;
 };
 
-function fileFaults(m: Manifest, have: ReadonlyMap<string, string>): string[] {
+function fileFaults(m: Manifest, have: ReadonlyMap<string, string | Buffer>): string[] {
   const out: string[] = [];
   for (const r of ruwat) {
     const p = m.fatihah[r.id];
@@ -133,7 +137,7 @@ const arabic = (source: string) => source.match(/\p{Script=Arabic}+/gu) ?? [];
 test("the one book text is al-Shāṭibiyyah 445, read from data/matn/ when the page is built", () => {
   const v = verse("shatibiyyah", 445);
   assert.ok(html.includes(v.a) && html.includes(v.b));
-  for (const f of ["landing.html", "src/landing.ts", "src/landing.css", "scripts/landing.ts", "scripts/landing_html.ts"]) {
+  for (const f of ["landing.html", "src/landing.ts", "src/landing.css", "scripts/landing.ts", "scripts/landing_html.ts", "scripts/og.ts", "scripts/og_name.ts"]) {
     assert.deepEqual(arabic(readFileSync(join(REPO, "web", f), "utf8")), [], f);
   }
   assert.deepEqual(arabic(broken("{{verse.a}}", "وجوه", template)), ["وجوه"]);
@@ -155,6 +159,61 @@ test("every link and picture leads somewhere, and the name is the one of src/nam
   assert.deepEqual(deadEnds(broken(/data-b="[^"]*"/, 'data-b="/landing/none.svg"')), ["/landing/none.svg"]);
   assert.ok(html.includes(NAME) && !template.includes(NAME));
   assert.throws(() => fillLanding("{{nothing}}", values(manifest)), /nothing for/);
+});
+
+/** What is wrong with the picture a link is shown with: its size, and a colour that is not the red, the white or an edge
+ *  between the two. */
+function pictureFaults(png: Uint8Array): string[] {
+  const p = decodePng(png), red = [0x7d, 0x11, 0x28];
+  if (p.width !== OG_SIZE.w || p.height !== OG_SIZE.h) return [`${p.width}x${p.height}`];
+  let white = 0, other = 0;
+  for (let i = 0; i < p.data.length; i += p.channels) {
+    const part = (p.data[i] - red[0]) / (255 - red[0]);
+    if (red.some((v, c) => Math.abs(p.data[i + c] - (v + (255 - v) * part)) > 2)) other++;
+    else if (part > 0.99) white++;
+  }
+  const share = white / (p.width * p.height);
+  return [...(other ? [`${other} pixels of another colour`] : []), ...(share > 0.05 && share < 0.3 ? [] : [`${Math.round(share * 100)}% white`])];
+}
+
+test("a link to the site is shown with the name and the twenty letters, 1200 x 630", () => {
+  const png = files.get(manifest.og.src.slice("/landing/".length)) as Buffer;
+  assert.deepEqual([manifest.og.w, manifest.og.h], [1200, 630]);
+  assert.deepEqual(pictureFaults(png), []);
+  const blank = (w: number, h: number, c: number[]) => encodePng({ width: w, height: h, channels: 3, data: Uint8Array.from({ length: w * h * 3 }, (_, i) => c[i % 3]) });
+  assert.deepEqual(pictureFaults(blank(1200, 600, [0x7d, 0x11, 0x28])), ["1200x600"]);
+  assert.deepEqual(pictureFaults(blank(1200, 630, [0x7d, 0x11, 0x28])), ["0% white"]);
+  assert.equal(pictureFaults(blank(1200, 630, [0, 128, 0])).length, 2);
+  // every reader's letter is the page's own, and each is painted
+  const keys = keysOf(template);
+  assert.deepEqual(keys.map((k) => k.rawi).sort(), ruwat.map((r) => r.id).sort());
+  assert.deepEqual([keys.filter((k) => !k.round).length, keys.filter((k) => k.round).length], [14, 6]);
+  assert.throws(() => keysOf(broken('data-rawi="susi"', 'data-rawy="susi"', template)), /19 readers/);
+  assert.throws(() => keysOf(broken('<symbol id="l-ta" ', '<symbol id="l-none" ', template)), /#l-ta is not a symbol/);
+  const changed = broken(/(<symbol id="l-ta" [^>]*><path fill="currentColor" d=")[^"]*"/, '$1M0 0H1V1Z"', template);
+  assert.ok(Buffer.compare(ogPixels(template).data, ogPixels(changed).data) !== 0, "a letter's outline is in the picture");
+  assert.throws(() => polygons("M0 0S1 1 2 2"), /not painted here/);
+  assert.equal(CUT_FOR, NAME, "the name's outlines are of the name (scripts/og_name.ts)");
+});
+
+/** What is wrong with the tags a link's preview is made from. */
+function previewFaults(page: string): string[] {
+  const tag = (name: string) => page.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
+  const image = tag("og:image") ?? "";
+  return [
+    ...(image === `${DEFAULT_ORIGIN}${manifest.og.src}` && files.has(manifest.og.src.slice("/landing/".length)) ? [] : [`og:image is ${image}`]),
+    ...(tag("og:image:width") === "1200" && tag("og:image:height") === "630" ? [] : ["the picture's size is not said"]),
+    ...(tag("og:url") === `${DEFAULT_ORIGIN}/` && page.includes(`<link rel="canonical" href="${DEFAULT_ORIGIN}/">`) ? [] : ["the address is not said"]),
+    ...["og:title", "og:description", "twitter:card"].filter((n) => !tag(n)).map((n) => `no ${n}`),
+    ...(/<title>[^<]+<\/title>/.test(page) && tag("description") ? [] : ["no title or description"]),
+  ];
+}
+
+test("the page has a title, a description, its address and the picture for a link's preview", () => {
+  assert.deepEqual(previewFaults(html), []);
+  assert.equal(previewFaults(broken(/(property="og:image" content="[^"]*)\.png/, "$1.svg")).length, 1);
+  assert.deepEqual(previewFaults(broken('property="og:title"', 'property="title"')), ["no og:title"]);
+  assert.deepEqual(previewFaults(broken('<link rel="canonical"', '<link rel="alternate"')), ["the address is not said"]);
 });
 
 test("the arrow keys move the choice, the other way round in a row that runs right to left", () => {

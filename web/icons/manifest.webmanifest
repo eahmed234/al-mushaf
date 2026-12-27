@@ -4,7 +4,7 @@
   "lang": "en",
   "dir": "ltr",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/read/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",

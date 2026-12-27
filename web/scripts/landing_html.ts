@@ -3,6 +3,7 @@
  * reads whole with JavaScript off:
  *
  * - the name (src/name.ts) and the mark (src/mark.ts);
+ * - the site's address (src/store.ts), which a link's preview needs whole;
  * - the verse of al-Shāṭibiyyah it quotes, read from data/matn/ (the one place the poems' text is kept);
  * - the pictures' names, sizes and what is computed of them (`{{fatihah.warsh.same}}`, `{{distinct_words}}`), from
  *   web/public/landing/pictures.json (scripts/landing.ts draws them: run it first).
@@ -14,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { MARK, MARK_BOX } from "../src/mark.ts";
 import { NAME, NAME_AR } from "../src/name.ts";
+import { DEFAULT_ORIGIN } from "../src/store.ts";
 import type { Manifest } from "./landing.ts";
 
 const MANIFEST = fileURLToPath(new URL("../public/landing/pictures.json", import.meta.url));
@@ -34,6 +36,7 @@ export function values(manifest: Manifest) {
   const [x0, y0, x1, y1] = MARK_BOX;
   return {
     ...manifest,
+    origin: DEFAULT_ORIGIN,
     name: NAME,
     name_ar: NAME_AR,
     mark: { d: MARK, box: `${x0 - 1} ${y0 - 1} ${x1 - x0 + 2} ${y1 - y0 + 2}` },

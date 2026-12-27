@@ -16,6 +16,7 @@ test("the 404 page is a plain page with no script, so a missing path cannot star
   assert.match(html, /<h1>Not found<\/h1>/);
   assert.ok(!/<script/i.test(html), "no script");
   assert.ok(!html.includes("/src/") && !html.includes("/assets/"), "it does not load the app");
+  assert.deepEqual([...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]), ["/read/"], "it leads to the app");
 });
 
 test("the headers keep what is named by its content for good: Vite's assets and the font", () => {
@@ -26,6 +27,9 @@ test("the headers keep what is named by its content for good: Vite's assets and 
   // a page, the index and site.json are in none of the rules: they stay revalidated
   for (const never of ["/index.html", "index.json", "site.json", "404.html"]) assert.ok(!h.includes(never), never);
   assert.ok(!/^\/\*$/m.test(h), "no rule for everything");
+  // the landing page's pictures, by their two kinds: a rule over the folder would keep pictures.json for good too
+  for (const kind of ["svg", "png"]) assert.match(h, new RegExp(`^/landing/\\*\\.${kind}\n {2}Cache-Control: public, max-age=31536000, immutable`, "m"));
+  assert.ok(!/^\/landing\/\*$/m.test(h));
   assert.ok(cacheHeaders(5, "madinah15").includes("/pack/v5/madinah15/*"), "the pack rules are still its own");
 });
 
@@ -99,6 +103,8 @@ test("the build stamp: the commit, the day, and a flag for uncommitted inputs", 
   buildStamp("/r", (a) => { asked = a; return { status: 0, stdout: "" }; }, day);
   assert.deepEqual(asked.slice(asked.indexOf("--") + 1), STAMP_INPUTS);
   assert.ok(!STAMP_INPUTS.includes("docs") && STAMP_INPUTS.includes("data"));
+  // both pages of the site
+  assert.ok(STAMP_INPUTS.includes("web/index.html") && STAMP_INPUTS.includes("web/landing.html"));
 });
 
 test("published (npm run assets): the index carries its build, and the site has a 404.html and the asset headers", { skip: built }, () => {

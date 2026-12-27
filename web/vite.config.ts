@@ -2,8 +2,9 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
-import { defineConfig, transformWithEsbuild, type Plugin } from "vite";
-import { shellOf } from "./src/sw.ts";
+import { defineConfig, transformWithEsbuild, type Connect, type Plugin } from "vite";
+import { fileOf, shellOf } from "./src/sw.ts";
+import { landingPlugin } from "./scripts/landing_html.ts";
 import { appSiteProblems, baseOf, layoutCredit, LAYOUTS } from "./scripts/site_files.ts";
 
 const pub = fileURLToPath(new URL("./public/", import.meta.url));
@@ -18,6 +19,45 @@ const fontIpV = versionOf("indopak.otf");
  *  worker and its caches; the page registers none. */
 export const SW_OFF = false;
 
+/** The site's two pages (docs/design.md): the landing page (landing.html) at /, the app (index.html) at /read/. The
+ *  sources keep their names; the build writes the app to read/index.html and the landing page to index.html. The app
+ *  build (--mode app) has index.html alone and none of this. */
+const SITE_PAGES = { index: fileURLToPath(new URL("./index.html", import.meta.url)), landing: fileURLToPath(new URL("./landing.html", import.meta.url)) };
+
+/** What an address of `vite dev` (the sources, `dev`) or `vite preview` (the built site) stands for: /read is sent on to
+ *  /read/; under dev / is landing.html and /read/ index.html. Null: as it is. */
+export function siteAddress(url: string, dev: boolean): { to: string } | { as: string } | null {
+  const q = url.indexOf("?"), path = q < 0 ? url : url.slice(0, q), query = q < 0 ? "" : url.slice(q);
+  if (path === "/read") return { to: `/read/${query}` };
+  // (`?html-proxy`: Vite's own requests for what a page holds inline)
+  if (!dev || /[?&]html-proxy\b/.test(query)) return null;
+  const as = path === "/" || path === "/index.html" ? "/landing.html" : path === "/read/" || path === "/read/index.html" ? "/index.html" : null;
+  return as ? { as: as + query } : null;
+}
+
+function sitePages(): Plugin {
+  const serve = (dev: boolean): Connect.NextHandleFunction => (req, res, next) => {
+    const at = siteAddress(req.url ?? "/", dev);
+    if (at && "to" in at) { res.writeHead(301, { Location: at.to }); res.end(); return; }
+    if (at) req.url = at.as;
+    next();
+  };
+  return {
+    name: "al-mushaf-pages",
+    configureServer(s) { s.middlewares.use(serve(true)); },
+    configurePreviewServer(s) { s.middlewares.use(serve(false)); },
+    generateBundle: {
+      order: "post",   // (after Vite has made the two pages of the sources)
+      handler(_, bundle) {
+        const app = bundle["index.html"], landing = bundle["landing.html"];
+        if (!app || !landing) this.error("the site build has not both pages, index.html and landing.html");
+        app.fileName = "read/index.html";
+        landing.fileName = "index.html";
+      },
+    },
+  };
+}
+
 /** The web build's `sw.js` (src/sw.ts, types stripped, no imports), with the files of this build's shell and their hash
  *  written into it, so that any change of the page, a bundle, the font or an icon is a new worker. */
 function serviceWorker(): Plugin {
@@ -31,8 +71,8 @@ function serviceWorker(): Plugin {
       const files = readdirSync(out, { recursive: true, encoding: "utf8" }).map((f) => f.split("\\").join("/"));
       const shell = shellOf(files, fontV === "none" ? null : fontV);
       const h = createHash("sha256");
-      // assets and the font carry their hash in their URL; the rest is hashed by its bytes
-      for (const url of shell) h.update(url).update(url.startsWith("/assets/") || url.includes("?v=") ? "" : readFileSync(join(out, url === "/" ? "index.html" : url)));
+      // assets and the font carry their hash in their URL; the rest (both pages among it) is hashed by its bytes
+      for (const url of shell) h.update(url).update(url.startsWith("/assets/") || url.includes("?v=") ? "" : readFileSync(join(out, fileOf(url))));
       const src = fileURLToPath(new URL("./src/sw.ts", import.meta.url));
       const { code } = await transformWithEsbuild(readFileSync(src, "utf8"), src, {
         format: "iife", target: "es2022", sourcemap: false,
@@ -114,8 +154,8 @@ function appBuild(): Plugin {
 export default defineConfig(({ command, mode }) => ({
   define: { __FONT_V__: JSON.stringify(fontV), __FONT_IP_V__: JSON.stringify(fontIpV), __SW__: JSON.stringify(command === "build" && mode !== "app" && !SW_OFF) },
   optimizeDeps: { exclude: ["harfbuzzjs"] },
-  build: { target: "es2022", ...(mode === "app" ? { outDir: "dist-app" } : {}) },
-  ...(mode === "app" ? { publicDir: false, plugins: [appBuild(), fontLicences()] } : { plugins: [serviceWorker(), fontLicences()] }),
+  build: { target: "es2022", ...(mode === "app" ? { outDir: "dist-app" } : { rollupOptions: { input: SITE_PAGES } }) },
+  ...(mode === "app" ? { publicDir: false, plugins: [appBuild(), fontLicences()] } : { plugins: [landingPlugin(), sitePages(), serviceWorker(), fontLicences()] }),
   // (besides web/ itself: the pause signs' tables, src/pause_table.ts and src/pause_print16.ts)
   server: { fs: { strict: true, allow: [".", "../data/layout"] } },
 }));

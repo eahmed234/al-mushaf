@@ -6,9 +6,12 @@ let site = "";
 export const useLinkSite = (origin: string) => { site = origin.replace(/\/$/, ""); };
 export const linkSite = (own: string) => site || own;
 
+/** The link "Copy link" gives for the place shown: this page's own; in the app, the app's address on the site. */
+export const placeLink = (origin: string, path: string, hash: string): string => `${linkSite(origin)}${site ? "/read/" : path}${hash}`;
+
 /** A link to an āyah in a rāwī's muṣḥaf, by its first word: it opens on the reader's own page layout with the āyah marked. It
  *  carries no choice of the sender's, so that it changes none of the reader's. */
-export const ayahLink = (origin: string, rawi: string, slot: string): string => `${linkSite(origin)}/#r=${encodeURIComponent(rawi)}&at=${slot}&ay=1`;
+export const ayahLink = (origin: string, rawi: string, slot: string): string => `${linkSite(origin)}/read/#r=${encodeURIComponent(rawi)}&at=${slot}&ay=1`;
 /** Whether a link marks the āyah of the word it names (`linkSlot`, src/edition.ts). */
 export const marksAyah = (hash: string): boolean => /(?:^#|&)ay=1(?:&|$)/.test(hash);
 
