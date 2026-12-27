@@ -1,11 +1,8 @@
 {
-  "appId": "dev.almushaf.app",
+  "appId": "io.github.eahmed234.wujuh",
   "appName": "Wujūh",
   "webDir": "../web/dist-app",
   "backgroundColor": "#FFFFFF",
-  "android": {
-    "webContentsDebuggingEnabled": true
-  },
   "ios": {
     "contentInset": "never",
     "webContentsDebuggingEnabled": true

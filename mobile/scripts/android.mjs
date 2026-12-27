@@ -11,13 +11,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ADB, adb, airplane, ensureEmulator, onlyEmulator, pidOf, run, san, sh } from "./lib/adb.mjs";
 import { connect, sleep } from "./lib/cdp.mjs";
-import { applyAndroid } from "./lib/resources.mjs";
+import { androidDir, gradle, prepareAndroid, toolDefaults } from "./lib/project.mjs";
 import { DATA, foundCurrent, makeHost, newFiles, pageWords, readIndex, requests, serve, STOP_PROBE } from "./lib/datahost.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const mobile = join(here, "..");
 const web = join(mobile, "..", "web");
-const androidDir = join(mobile, "android");
 const out = join(mobile, "report", "android");
 const args = process.argv.slice(2);
 const flag = (k) => args.includes(k);
@@ -37,8 +36,7 @@ const T0 = Date.now();
 const say = (s) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0).padStart(4)}s] ${s}`);
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 
-process.env.JAVA_HOME ??= "/usr/lib/jvm/java-21-openjdk";
-process.env.ANDROID_HOME ??= join(process.env.HOME, "Android", "Sdk");
+toolDefaults();
 mkdirSync(out, { recursive: true });
 const result = { run: { started: new Date().toISOString(), note: "emulator only; numbers are emulator numbers" }, build: {}, sizes: {}, checks: {}, pageErrors: [] };
 const write = (name, data) => writeFileSync(join(out, name), typeof data === "string" || Buffer.isBuffer(data) ? (typeof data === "string" ? san(data) : data) : san(JSON.stringify(data, null, 2)) + "\n");
@@ -47,32 +45,14 @@ const guard = async (id, f) => { try { await f(); } catch (e) { check(id, false,
 
 // ---- build ---------------------------------------------------------------------------------------------------------
 async function build() {
-  if (!flag("--no-web")) {
-    say("npm run build:app (web/)");
-    const r = await run("npm", ["run", "build:app"], { cwd: web });
-    if (r.code !== 0) throw new Error(`build:app failed:\n${r.tail}`);
-    result.build.webBytes = dirSize(join(web, "dist-app"));
-  }
-  if (!existsSync(join(mobile, "node_modules"))) { say("npm ci"); const r = await run("npm", ["ci"], { cwd: mobile }); if (r.code) throw new Error(`npm ci failed:\n${r.tail}`); }
-  if (!existsSync(androidDir)) { say("npx cap add android"); const r = await run("npx", ["cap", "add", "android"], { cwd: mobile }); if (r.code) throw new Error(`cap add failed:\n${r.tail}`); }
-  say("npx cap sync android");
-  const s = await run("npx", ["cap", "sync", "android"], { cwd: mobile });
-  if (s.code) throw new Error(`cap sync failed:\n${s.tail}`);
-  applyAndroid(androidDir);   // the icon, the splash and the bar colours (mobile/resources/)
+  await prepareAndroid({ say, buildWeb: !flag("--no-web") });
+  if (!flag("--no-web")) result.build.webBytes = dirSize(join(web, "dist-app"));
   if (flag("--no-gradle")) return;
-  say("gradlew assembleDebug");
-  let g = await run("./gradlew", ["assembleDebug"], { cwd: androidDir });
-  result.build.ipv6Retry = false;
-  if (g.code !== 0 && /Could not (find|resolve|GET)|404/.test(g.tail)) {
-    // this machine: Google's Maven answers 404 over IPv4 and 200 over IPv6
-    say("gradle could not fetch a dependency; retrying with -Djava.net.preferIPv6Addresses=true");
-    result.build.ipv6Retry = true;
-    g = await run("./gradlew", ["assembleDebug"], { cwd: androidDir, env: { JAVA_TOOL_OPTIONS: "-Djava.net.preferIPv6Addresses=true" } });
-  }
-  const line = g.tail.split("\n").find((l) => /BUILD (SUCCESSFUL|FAILED)/.test(l)) ?? "no BUILD line";
-  result.build.gradle = line.trim();
+  const g = await gradle(["assembleDebug"], { say });
+  result.build.ipv6Retry = g.ipv6Retry;
+  result.build.gradle = g.line;
   write("gradle-tail.txt", g.tail.split("\n").slice(-40).join("\n"));
-  if (g.code !== 0) throw new Error(`gradle failed: ${line}`);
+  if (g.code !== 0) throw new Error(`gradle failed: ${g.line}`);
   await run("./gradlew", ["--stop"], { cwd: androidDir });
 }
 function dirSize(d) { let n = 0; for (const e of readdirSync(d, { withFileTypes: true })) n += e.isDirectory() ? dirSize(join(d, e.name)) : statSync(join(d, e.name)).size; return n; }
@@ -414,7 +394,7 @@ async function checkE() {
   const eq = probe["readFile without encoding"]?.value;
   const shape = probe["readdir root"]?.value?.files?.[0];
   check("e_capacitor_storage_calls", must.every((k) => probe[k]?.ok) && eq?.equal === true && !!shape && typeof shape.name === "string" && shape.type === "directory",
-    { callsThatFailed: names.filter((k) => !probe[k].ok && !/missing|without recursive/.test(k)), expectedFailures: Object.fromEntries(names.filter((k) => !probe[k].ok).map((k) => [k, `${probe[k].code} ${probe[k].message.replace(/'[^']*dev\.almushaf\.app[^']*'/g, "'<app files>'")}`])), readdirEntryShape: shape ? Object.keys(shape) : null, directoryNamesAccepted: names.filter((k) => k.startsWith("writeFile directory=")).map((k) => `${k}: ${probe[k].ok ? probe[k].value.uri.replace(/^file:\/\/\/data\/user\/0\/[^/]+/, "…") : probe[k].message}`), evidence: "report/android/e_plugin_probe.json" });
+    { callsThatFailed: names.filter((k) => !probe[k].ok && !/missing|without recursive/.test(k)), expectedFailures: Object.fromEntries(names.filter((k) => !probe[k].ok).map((k) => [k, `${probe[k].code} ${probe[k].message.replace(new RegExp(`'[^']*${PKG.replaceAll(".", "\\.")}[^']*'`, "g"), "'<app files>'")}`])), readdirEntryShape: shape ? Object.keys(shape) : null, directoryNamesAccepted: names.filter((k) => k.startsWith("writeFile directory=")).map((k) => `${k}: ${probe[k].ok ? probe[k].value.uri.replace(/^file:\/\/\/data\/user\/0\/[^/]+/, "…") : probe[k].message}`), evidence: "report/android/e_plugin_probe.json" });
   drainErrors("e");
 }
 
@@ -454,7 +434,7 @@ async function checkF() {
 /** The app's own lines, without the verbose plugin traffic and console echoes (those carry whole files of the readings, base64):
  *  errors and warnings, the Capacitor lifecycle lines, lines cut at 240 characters. */
 function appLog(raw) {
-  return raw.split("\n").filter((l) => /^\d\d-\d\d \S+ [DIWEF]\//.test(l) && !/\/Capacitor\/(Console|Plugin)|"data"|methodData|Handling local request/.test(l) && /[WEF]\/|Capacitor|chromium|AndroidRuntime|ev\.almushaf\.app/.test(l)).map((l) => l.slice(0, 240)).join("\n") + "\n";
+  return raw.split("\n").filter((l) => /^\d\d-\d\d \S+ [DIWEF]\//.test(l) && !/\/Capacitor\/(Console|Plugin)|"data"|methodData|Handling local request/.test(l) && (/[WEF]\/|Capacitor|chromium|AndroidRuntime/.test(l) || l.includes(PKG))).map((l) => l.slice(0, 240)).join("\n") + "\n";
 }
 
 // ---- main --------------------------------------------------------------------------------------------------------------

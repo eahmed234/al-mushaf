@@ -4,9 +4,10 @@ The iOS and Android apps are a [Capacitor](https://capacitorjs.com) shell around
 (`npm run build:app` in `web/`: the renderer plus `data/v6/` as the seed, every reading of the twenty ruwāt in every page
 layout with the stops, the madd signs' places, the verses of the rulings and the words to search) that takes corrected
 readings, stops, signs and verses from the site into device storage ([docs/render.md](../docs/render.md#the-app-entry),
-[docs/packs.md](../docs/packs.md)). The app has no design of its own and does not use Ionic. `appId`
-`dev.almushaf.app` (in `capacitor.config.json`) is a placeholder: the real id is the maintainer's to choose, and it
-changes the data folder and the installed app's identity.
+[docs/packs.md](../docs/packs.md)). The app has no design of its own and does not use Ionic. Its id is
+`io.github.eahmed234.wujuh` (`appId` in `capacitor.config.json`); it is the installed app's identity and does not change.
+A generated `android/` or `ios/` keeps the id it was made with, so the scripts refuse one of another id and say how to
+move it out of the way.
 
 ## Android
 
@@ -21,7 +22,9 @@ node scripts/android.mjs        # build web, cap add/sync android, assembleDebug
 ```
 
 Flags: `--no-web`, `--no-gradle`, `--only a,b,c,d,e,f`, `--keep-emulator`, `--port`. The exit code is 0 only if every check
-passed. It runs on an emulator only: with a phone connected too, every command goes to the emulator (`onlyEmulator`).
+passed. The version is `version` in `package.json`; the scripts write it into the Android project, with the `versionCode`
+made from it (`scripts/lib/project.mjs`). The tests of the scripts' own rules are `npm test`. The checks run on an
+emulator only: with a phone connected too, every command goes to the emulator (`onlyEmulator`).
 `DATAHOST_DIR` (default in the OS temp folder, outside the repo) is where check d's local host is built.
 
 Evidence goes to `report/android/`: `result.json`, screenshots, `e_plugin_probe.json`, `app-logcat.txt` (warnings,
@@ -30,7 +33,44 @@ committed.
 
 State is read from the web view over its devtools socket (debug build; `adb forward` to
 `webview_devtools_remote_<pid>`, Chrome DevTools protocol, `scripts/lib/cdp.mjs`). Screenshots are the web view's own
-(`Page.captureScreenshot`).
+(`Page.captureScreenshot`). `capacitor.config.json` leaves `android.webContentsDebuggingEnabled` unset, so Capacitor
+opens that socket in a debug build and not in a release one.
+
+## A release build
+
+Once, the maintainer makes the signing key, outside the repo. `keytool` asks for a password:
+
+```
+keytool -genkeypair -v -keystore ~/wujuh-release.jks -alias wujuh -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Wujuh"
+```
+
+**Back the file and its password up in two places.** Android takes an update only from the same key, so without it nobody
+who has the app can update it.
+
+Four variables say where the key is; nothing writes their values down. In bash (in fish, `read -s -x NAME` for the
+passwords), typed so that the password stays out of the shell's history:
+
+```
+export WUJUH_KEYSTORE=$HOME/wujuh-release.jks WUJUH_KEY_ALIAS=wujuh
+read -rsp 'Password: ' WUJUH_KEYSTORE_PASSWORD && export WUJUH_KEYSTORE_PASSWORD
+export WUJUH_KEY_PASSWORD="$WUJUH_KEYSTORE_PASSWORD"   # keytool's one password is both
+```
+
+Then raise `version` in `package.json` if this version has been given to anyone, and:
+
+```
+cd mobile && node scripts/release.mjs
+```
+
+It builds the web app, syncs, runs `clean assembleRelease bundleRelease`, and signs with `apksigner` and `jarsigner`. It
+starts no emulator and runs no checks. The results are `build/release/wujuh-<version>.apk` (to install by hand) and
+`wujuh-<version>.aab` (for a store). The release build is minified (Capacitor's template) and the checks above run the
+debug build, so open the APK on a phone before giving it out.
+
+A debug build installed under the old id `dev.almushaf.app` is another app: the new one installs beside it, and its
+bookmarks and saved choices do not come over by themselves. Use "Save a copy" in the old one's Page tab and "Bring in a
+copy" in the new one (a build made before those buttons has neither). A debug build under the new id is signed with
+another key than the release, so it has to be uninstalled first: save a copy there too.
 
 ## iOS
 

@@ -6,3 +6,6 @@ node_modules/
 # a run's results (logs, screenshots, JSON)
 report/
 /build/
+# a signing key never goes into the repo
+*.jks
+*.keystore

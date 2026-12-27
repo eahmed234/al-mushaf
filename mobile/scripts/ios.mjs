@@ -17,6 +17,7 @@ import { pickDevice, run, san, screenshot, sleep, xc } from "./lib/simctl.mjs";
 import { DATA, foundCurrent, makeHost, newFiles, pageWords, readIndex, requests, serve } from "./lib/datahost.mjs";
 import { addProbe } from "./lib/probe.mjs";
 import { applyIos } from "./lib/resources.mjs";
+import { checkGenerated } from "./lib/project.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const mobile = join(here, "..");
@@ -67,6 +68,7 @@ function dirSize(d) { let n = 0; for (const e of readdirSync(d, { withFileTypes:
 const appPath = join(build, "dd", "Build", "Products", "Debug-iphonesimulator", "App.app");
 const testApp = join(build, "App-test.app");
 async function nativeBuild() {
+  checkGenerated("ios");
   if (!existsSync(iosDir)) { say("npx cap add ios"); const r = await run("npx", ["cap", "add", "ios"], { cwd: mobile }); if (r.code) throw new Error(`cap add failed:\n${r.tail}`); }
   applyIos(iosDir);   // the icon and the launch screen (mobile/resources/)
   // the test app's web content is the build with the probe (cap add copied the plain dist-app there)
