@@ -1,13 +1,12 @@
 /**
- * The app's icon and splash: the font's own āyah-end ornament (U+06DD of hb-madina.otf, SIL OFL 1.1), cream on deep
- * green, drawn by the repo's shaper. No text, no number.
+ * The app's icon and splash: its mark (src/mark.ts), white on the readers' red; on the splash, red on white.
  *
  *   node scripts/icons.ts [--sheet FILE.png]
  *
- * writes, all tracked in git (so no build has to make them again, and CI needs no sources/ for them):
+ * writes, all tracked in git (so no build has to make them again):
  *   web/icons/                  icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
  *                               (manifest.webmanifest beside them is written by hand; assets.mjs copies all into public/)
- *   mobile/resources/android/   res/: the launcher icons and the splash's ornament (mobile/scripts/lib/resources.mjs puts
+ *   mobile/resources/android/   res/: the launcher icons and the splash's mark (mobile/scripts/lib/resources.mjs puts
  *                               them, and the XML tracked beside them, into the generated project)
  *   mobile/resources/ios/       AppIcon-1024.png, splash-2732.png
  * `--sheet` also writes a contact sheet (the icons at 48, 96 and 192 px, the maskable one under its circle) to look at.
@@ -20,25 +19,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { crc32, deflateSync, inflateSync } from "node:zlib";
-import { loadShaper, REPO } from "./node.ts";
+import { MARK, MARK_BOX } from "../src/mark.ts";
+import { REPO } from "./node.ts";
 
-export const PALETTE = { ground: "#F7F1E1", paper: "#FBF7EC", green: "#1F5B45", ink: "#2A2118", gold: "#B08D3C" } as const;
-export const ORNAMENT = 0x06dd;
-/** Font units added around the ornament's strokes, so that they hold at 48 px. */
-const BOLD = 24;
-
-/** The ornament's outline (font units, y up) and its box. */
-export interface Ornament { d: string; box: readonly [number, number, number, number] }
-export async function ornament(): Promise<Ornament> {
-  const s = await loadShaper();
-  const g = s.glyphOf(ORNAMENT);
-  if (g === undefined) throw new Error("the font has no U+06DD");
-  return { d: s.glyphPath(g), box: s.inkBounds(g) };
-}
+export const PALETTE = { ground: "#FFFFFF", red: "#7D1128" } as const;
 
 export interface Art {
   size: number;
-  /** The ornament's height as a part of the canvas. */
+  /** The mark's height as a part of the canvas. */
   height: number;
   fill: string;
   /** The background colour, or null for none; `radius` rounds its corners (a part of the canvas). */
@@ -48,25 +36,25 @@ export interface Art {
   round?: boolean;
 }
 
-export function svg(o: Ornament, a: Art): string {
-  const [x0, y0, x1, y1] = o.box, S = a.size;
+export function svg(a: Art): string {
+  const [x0, y0, x1, y1] = MARK_BOX, S = a.size;
   const k = (a.height * S) / (y1 - y0);
-  const tx = S / 2 - (k * (x0 + x1)) / 2, ty = S / 2 + (k * (y0 + y1)) / 2;
+  const tx = S / 2 - (k * (x0 + x1)) / 2, ty = S / 2 - (k * (y0 + y1)) / 2;
   const n = (v: number) => +v.toFixed(4);
   const back = !a.back ? "" : a.round ? `<circle cx="${S / 2}" cy="${S / 2}" r="${S / 2}" fill="${a.back}"/>`
     : `<rect width="${S}" height="${S}" rx="${n(S * (a.radius ?? 0))}" fill="${a.back}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${back}` +
-    `<path transform="matrix(${n(k)} 0 0 ${n(-k)} ${n(tx)} ${n(ty)})" d="${o.d}" fill="${a.fill}" stroke="${a.fill}" stroke-width="${BOLD}" stroke-linejoin="round"/></svg>\n`;
+    `<path transform="matrix(${n(k)} 0 0 ${n(k)} ${n(tx)} ${n(ty)})" d="${MARK}" fill="${a.fill}" fill-rule="evenodd"/></svg>\n`;
 }
 
-const onGreen = { fill: PALETTE.ground, back: PALETTE.green };
+const onRed = { fill: PALETTE.ground, back: PALETTE.red };
 /** The web icons. `opaque`: written without an alpha channel. */
 export const WEB_ICONS = {
-  "icon-192.png": { size: 192, height: 0.8, radius: 0.2, ...onGreen },
-  "icon-512.png": { size: 512, height: 0.8, radius: 0.2, ...onGreen },
+  "icon-192.png": { size: 192, height: 0.6, radius: 0.23, ...onRed },
+  "icon-512.png": { size: 512, height: 0.6, radius: 0.23, ...onRed },
   // maskable: the platform cuts to its own shape; everything stays within a circle of 40% of the side
-  "icon-maskable-512.png": { size: 512, height: 0.7, ...onGreen, opaque: true },
-  "apple-touch-icon.png": { size: 180, height: 0.76, ...onGreen, opaque: true },
+  "icon-maskable-512.png": { size: 512, height: 0.54, ...onRed, opaque: true },
+  "apple-touch-icon.png": { size: 180, height: 0.6, ...onRed, opaque: true },
 } satisfies Record<string, Art & { opaque?: boolean }>;
 /** Android's densities: dp → px. */
 export const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 } as const;
@@ -75,16 +63,16 @@ export function mobileIcons(): Record<string, Art & { opaque?: boolean }> {
   const out: Record<string, Art & { opaque?: boolean }> = {};
   for (const [d, k] of Object.entries(DENSITIES)) {
     const m = `android/res/mipmap-${d}`;
-    out[`${m}/ic_launcher.png`] = { size: 48 * k, height: 0.76, radius: 0.12, ...onGreen };
-    out[`${m}/ic_launcher_round.png`] = { size: 48 * k, height: 0.72, round: true, ...onGreen };
+    out[`${m}/ic_launcher.png`] = { size: 48 * k, height: 0.6, radius: 0.12, ...onRed };
+    out[`${m}/ic_launcher_round.png`] = { size: 48 * k, height: 0.54, round: true, ...onRed };
     // the adaptive icon's layer: 108 dp, of which a circle of 66 dp is safe; the colour behind it is a resource
-    out[`${m}/ic_launcher_foreground.png`] = { size: 108 * k, height: 0.56, fill: PALETTE.ground, back: null };
+    out[`${m}/ic_launcher_foreground.png`] = { size: 108 * k, height: 0.42, fill: PALETTE.ground, back: null };
   }
-  // Android 12's splash icon: a 288 dp canvas, of which a circle of 192 dp shows; green on the splash's ground
-  out["android/res/drawable-nodpi/splash_icon.png"] = { size: 960, height: 0.58, fill: PALETTE.green, back: null };
-  out["ios/AppIcon-1024.png"] = { size: 1024, height: 0.76, ...onGreen, opaque: true };
-  // the launch screen scales this square to fill the screen: the ornament is about 110 pt wide on a phone
-  out["ios/splash-2732.png"] = { size: 2732, height: 0.18, fill: PALETTE.green, back: PALETTE.ground, opaque: true };
+  // Android 12's splash icon: a 288 dp canvas, of which a circle of 192 dp shows; red on the splash's ground
+  out["android/res/drawable-nodpi/splash_icon.png"] = { size: 960, height: 0.44, fill: PALETTE.red, back: null };
+  out["ios/AppIcon-1024.png"] = { size: 1024, height: 0.6, ...onRed, opaque: true };
+  // the launch screen scales this square to fill the screen: the mark is about 100 pt wide on a phone
+  out["ios/splash-2732.png"] = { size: 2732, height: 0.18, fill: PALETTE.red, back: PALETTE.ground, opaque: true };
   return out;
 }
 
@@ -190,21 +178,21 @@ function rasterise(svgText: string, png: string): void {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
-function write(o: Ornament, root: string, art: Record<string, Art & { opaque?: boolean }>): string[] {
+function write(root: string, art: Record<string, Art & { opaque?: boolean }>): string[] {
   return Object.entries(art).map(([name, a]) => {
     const file = join(root, name);
     mkdirSync(dirname(file), { recursive: true });
-    rasterise(svg(o, a), file);
+    rasterise(svg(a), file);
     if (a.opaque) writeFileSync(file, encodePng(opaque(decodePng(readFileSync(file)))));
     return file;
   });
 }
 
 /** A sheet to judge by eye: each icon at the sizes a phone shows it, on the ground colour. */
-function sheet(o: Ornament, out: string): void {
+function sheet(out: string): void {
   const sizes = [48, 96, 192];
   const rows: [string, Art][] = [["any", WEB_ICONS["icon-512.png"]], ["apple", WEB_ICONS["apple-touch-icon.png"]], ["maskable", WEB_ICONS["icon-maskable-512.png"]], ["circle", { ...WEB_ICONS["icon-maskable-512.png"], round: true }]];
-  const inner = (a: Art, size: number) => svg(o, { ...a, size }).replace(/^<svg [^>]*>/, "").replace(/<\/svg>\n$/, "");
+  const inner = (a: Art, size: number) => svg({ ...a, size }).replace(/^<svg [^>]*>/, "").replace(/<\/svg>\n$/, "");
   let y = 20, body = "";
   for (const [name, a] of rows) {
     let x = 20;
@@ -220,10 +208,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const { values } = parseArgs({ options: { sheet: { type: "string" } } });
   const web = fileURLToPath(new URL("../icons/", import.meta.url));
   const mobile = fileURLToPath(new URL("../../mobile/resources/", import.meta.url));
-  const o = await ornament();
   mkdirSync(web, { recursive: true });
-  writeFileSync(join(web, "icon.svg"), svg(o, WEB_ICONS["icon-512.png"]));
-  const made = [...write(o, web, WEB_ICONS), ...write(o, mobile, mobileIcons())];
-  if (values.sheet) sheet(o, values.sheet);
+  writeFileSync(join(web, "icon.svg"), svg(WEB_ICONS["icon-512.png"]));
+  const made = [...write(web, WEB_ICONS), ...write(mobile, mobileIcons())];
+  if (values.sheet) sheet(values.sheet);
   console.log(`icons: icon.svg + ${made.length} PNGs → web/icons/, mobile/resources/${values.sheet ? `; sheet ${values.sheet}` : ""}`);
 }

@@ -905,7 +905,7 @@ Places:
 - **The marks' colours** (2026-12-23): those that were faint on the cream page are darker, each in its own hue: idghām, ṣilah,
   hamzah, badal, idghām kabīr, taqlīl. Every mark has 3:1 or more; the imālah green stays. Ikhtilās is a darker brick, to stay
   apart from hamzah's orange.
-- **The sūrah header** (2026-12-23): a gold double rule, a cartouche for the name and a star at each side. The look of
+- **The sūrah header** (2026-12-23; in ink since 2026-12-27): a double rule, a cartouche for the name and a star at each side. The look of
   the page (header, spacing, sizes) is open to change; a reading is not.
 - **Rukūʿ margin** (2026-12-05): its top and bottom numbers are made smaller; the numbers at digitScale 1.3 are accepted.
 - **Stops, the details** (ruled 2026-12-05):
@@ -953,8 +953,11 @@ Places:
   told so today only where its index is gone, a 404):
   `build/` is not kept and a deploy publishes only `web/public/`, so the last build of a schema needs a home (an
   archive that `assets.mjs` copies in, or a second Pages project or bucket), to be made at the first bump.
-- **No visual design for the app yet** (decided 2026-12-07): the web app is worked on first and the app's interface is
-  unified with it; the app's entry point reuses the web app's screens as they are.
+- **One design for the site and the apps** (accepted by the maintainer, 2026-12-27): ink on white with one red, the readers
+  shown by the letters the two poems give them, and every control in one margin that never covers the page. It is
+  written down in [design.md](design.md). The apps show the web app's screens as they are.
+- **The name is Wujūh**, وجوه, and the mark a wāw (the maintainer, 2026-12-27). It is what is shown; the repository, the
+  site's address, the storage keys and the app's id keep `al-mushaf`, so nobody's place, bookmarks or installed app is lost.
 
 - **The two madhhabs of hāʾ al-taʾnīth** (the maintainer, 2026-12-23): the page keeps to the joined reading and
   draws no imālah of a stop, though al-Kisāʾī's print rings each such word; the triangle says a stop changes

@@ -1,4 +1,4 @@
-# al-Mushaf mobile shell (Capacitor)
+# Wujūh mobile shell (Capacitor)
 
 The iOS and Android apps are a [Capacitor](https://capacitorjs.com) shell around the web build `web/dist-app/`
 (`npm run build:app` in `web/`: the renderer plus `pack/v5/` of all twenty ruwāt in every page layout as the seed, the madd signs' and the stops' data and the text to search) that syncs changed pack

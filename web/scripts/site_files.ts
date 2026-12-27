@@ -84,15 +84,16 @@ export function notFoundPage(): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Not found · al-Mushaf</title>
-<style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#F7F1E1;color:#2A2118;font:16px/1.5 system-ui,sans-serif}
-main{max-width:30em;padding:24px}a{color:#1F5B45}</style>
+<title>Not found · Wujūh</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#fff;color:#141211;font:16px/1.5 system-ui,sans-serif}
+main{max-width:30em;padding:24px}a{color:inherit}
+@media (prefers-color-scheme:dark){body{background:#171614;color:#e9e6df}}</style>
 </head>
 <body>
 <main>
 <h1>Not found</h1>
 <p>There is nothing at this address.</p>
-<p><a href="/">Open al-Mushaf</a></p>
+<p><a href="/">Open Wujūh</a></p>
 </main>
 </body>
 </html>

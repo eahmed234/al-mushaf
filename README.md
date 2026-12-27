@@ -1,6 +1,6 @@
-# al-Mushaf
+# Wujūh
 
-A muṣḥaf for the twenty riwāyāt of the ten qurrāʾ (al-Shāṭibiyyah and al-Durrah). Pick a rāwī and
+Wujūh ("ways of reading"; this repository is `al-mushaf`) is a muṣḥaf for the twenty riwāyāt of the ten qurrāʾ (al-Shāṭibiyyah and al-Durrah). Pick a rāwī and
 the options you want, and get one valid reading of any passage, drawn as a muṣḥaf page in the
 browser. Built by Eisa and Yusuf, with Claude.
 

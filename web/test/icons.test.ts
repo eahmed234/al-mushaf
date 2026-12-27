@@ -29,7 +29,7 @@ function iconProblems(m: typeof manifest): string[] {
 }
 
 test("the manifest opens like an app at /, in the reader's colours, with icons that are what it says", () => {
-  assert.deepEqual([manifest.name, manifest.short_name, manifest.display, manifest.start_url, manifest.scope, manifest.lang, manifest.dir], ["al-Mushaf", "al-Mushaf", "standalone", "/", "/", "en", "ltr"]);
+  assert.deepEqual([manifest.name, manifest.short_name, manifest.display, manifest.start_url, manifest.scope, manifest.lang, manifest.dir], ["Wujūh", "Wujūh", "standalone", "/", "/", "en", "ltr"]);
   assert.deepEqual([manifest.background_color, manifest.theme_color], [PALETTE.ground, PALETTE.ground]);
   assert.deepEqual(iconProblems(manifest), []);
   const broken = structuredClone(manifest);
@@ -42,11 +42,11 @@ test("the manifest opens like an app at /, in the reader's colours, with icons t
 
 test("maskable: nothing but the ground colour outside the safe circle (40% of the side)", () => {
   const p = png(join(ICONS, "icon-maskable-512.png"));
-  assert.equal(outsideCircle(p, 0.4, PALETTE.green), 0);
-  assert.ok(outsideCircle(p, 0.2, PALETTE.green) > 100, "the ornament is seen where it does reach");
+  assert.equal(outsideCircle(p, 0.4, PALETTE.red), 0);
+  assert.ok(outsideCircle(p, 0.2, PALETTE.red) > 100, "the mark is seen where it does reach");
   const spoilt: Pixels = { ...p, data: p.data.slice() };
   spoilt.data.fill(255, (20 * p.width + 256) * p.channels, (20 * p.width + 256) * p.channels + 3);
-  assert.equal(outsideCircle(spoilt, 0.4, PALETTE.green), 1, "one pixel near the edge");
+  assert.equal(outsideCircle(spoilt, 0.4, PALETTE.red), 1, "one pixel near the edge");
 });
 
 test("PNG read and written back; an icon with a hole in it is not made opaque", () => {
@@ -124,7 +124,7 @@ test("the generated projects get the icon, the splash and the colours; one of an
     applyAndroid(a); applyAndroid(a);
     assert.ok(!existsSync(join(a, RES, "drawable/splash.png")) && !existsSync(join(a, RES, "drawable-port-hdpi/splash.png")), "the template's splash is gone");
     assert.ok(existsSync(join(a, RES, "drawable/splash.xml")));
-    assert.match(readFileSync(join(a, RES, "values/ic_launcher_background.xml"), "utf8"), new RegExp(PALETTE.green));
+    assert.match(readFileSync(join(a, RES, "values/ic_launcher_background.xml"), "utf8"), new RegExp(PALETTE.red));
     assert.match(readFileSync(join(a, RES, "values/mushaf_colors.xml"), "utf8"), new RegExp(PALETTE.ground));
     assert.equal(png(join(a, RES, "mipmap-xxxhdpi/ic_launcher.png")).width, 192);
     const { [`${RES}/values/styles.xml`]: _, ...noStyles } = androidFiles;

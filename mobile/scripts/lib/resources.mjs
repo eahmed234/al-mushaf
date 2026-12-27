@@ -50,8 +50,8 @@ export function withBack(src) {
   return src.replace(end, () => end + BACK);
 }
 
-/** The launch screen's ground, in the storyboard's own notation (#F7F1E1). */
-const IOS_GROUND = '<color key="backgroundColor" red="0.96862745" green="0.94509804" blue="0.88235294" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>';
+/** The launch screen's ground, in the storyboard's own notation (#FFFFFF). */
+const IOS_GROUND = '<color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>';
 
 export function applyIos(iosDir) {
   const app = join(iosDir, "App", "App");
