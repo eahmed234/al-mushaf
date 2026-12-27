@@ -77,6 +77,10 @@ class Layout(unittest.TestCase):
         self.assertEqual(sorted(n for p, n in w if p == 1), list(range(2, 9)))
         self.assertEqual(len(w), 31)
         self.assertEqual(w[(604, 15)], 0.5)
+        # page 2's circle is the print's, not DigitalKhatt's even steps (its line 4 at 0.855)
+        self.assertEqual({n: x for (p, n), x in w.items() if p == 2 and n > 2}, {n: round(0.95 * x, 4) for n, x in L.CIRCLE.items()})
+        self.assertGreater(w[(2, 4)], 0.93)
+        self.assertEqual(w[(1, 4)], 0.855)
 
     def test_no_text_of_digitalkhatt(self):
         """The committed file holds ids, types and numbers only: no Arabic character in it."""

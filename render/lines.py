@@ -21,7 +21,8 @@ The source is an array of 604 pages, each an array of line strings (15 lines; 8 
 
 Per-line flag from the source: `"width": r` (r < 1) on a line DigitalKhatt justifies to r × the full line width and
 centres (pages 1-2, by a loop in qurantext.service.ts, and 16 short lines listed in its `newMadinaLineWidths` map: the
-last lines of pages 600-604 and a few others). No other flag is in the source.
+last lines of pages 600-604 and a few others). No other flag is in the source. The text of page 2 has the print's widths
+instead (`CIRCLE`).
 
 Tokenisation: DigitalKhatt's words are the spine's words one to one except for three spine words it splits in two
 (`TOKEN_RULES`: 15:7:1 لَّوۡمَا, 27:20:4 مَالِيَ, 36:22:1 وَمَالِيَ), which the walk joins back; no other join or
@@ -55,6 +56,10 @@ BASMALAH_SKEL = ["بسم", "لله", "لرحمن", "لرحم"]
 # Spine words DigitalKhatt writes as two space-separated tokens (لَّوۡمَا، مَالِيَ، وَمَالِيَ): the tokens are joined
 # back into the slot. Each rule must be used exactly once, and the joined tokens' skeleton must equal the spine word's.
 TOKEN_RULES: dict[str, int] = {"15:7:1": 2, "27:20:4": 2, "36:22:1": 2}
+# Page 2 is set in a circle: how wide each of its text lines is in the print, of the widest (measured at 300 dpi on two PDFs of
+# the printed muṣḥaf, Ḥafṣ's and Warsh's, which agree within 0.01). DigitalKhatt's even steps (0.7, 0.9, 1, 0.9, 0.7, 0.4) left the
+# page's fourth line no room between its words. Page 1 keeps those steps: its words are few, and the print's widths pull them apart.
+CIRCLE: dict[int, float] = {3: 0.82, 4: 0.99, 5: 1.0, 6: 0.96, 7: 0.68, 8: 0.335}
 
 
 # --- parsing the sources (as text) --------------------------------------------------------------
@@ -121,7 +126,7 @@ def parse_widths(src: str) -> dict[tuple[int, int], float]:
             raise ValueError(f"qurantext.service.ts: the pages 1-2 loop changed ({e!r} not found)")
     for page in (1, 2):
         for ln, f in ((2, 0.5 if page == 1 else 0.45), (3, 0.7), (4, 0.9), (5, 1.0), (6, 0.9), (7, 0.7), (8, 0.4)):
-            out[(page, ln)] = 0.95 * f
+            out[(page, ln)] = 0.95 * (CIRCLE.get(ln, f) if page == 2 else f)
     return {k: round(v, 4) for k, v in out.items()}
 
 
