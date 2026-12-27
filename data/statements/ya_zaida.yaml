@@ -40,7 +40,7 @@
   kind: listed
   case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
   values:
-    susi: [dropped, kept_both]
+    susi: [dropped]
     ibn_wardan: [dropped]
     ibn_jammaz: [dropped]
     ruways: [kept_waqf]
@@ -137,12 +137,19 @@
   values:
     duri_abuamr: [kept_wasl]
     susi: [kept_wasl]
-    hisham: [kept_both, dropped]
+    hisham: [kept_both]
     ibn_wardan: [kept_wasl]
     ibn_jammaz: [kept_wasl]
     ruways: [kept_both]
     rawh: [kept_both]
-  cite: [wafi 195, idah 178, idah 181]
+  cite:
+    hisham: [wafi 195, budur 127]
+    duri_abuamr: &kiduni [wafi 195, idah 178, idah 181]
+    susi: *kiduni
+    ibn_wardan: *kiduni
+    ibn_jammaz: *kiduni
+    ruways: *kiduni
+    rawh: *kiduni
   where:
     place: ['7:195:24']
 - id: '{key}@{place}'

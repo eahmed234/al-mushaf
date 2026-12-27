@@ -566,8 +566,8 @@
   kind: listed
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
   values:
-    bazzi: [sukun, opened]
-    qunbul: [opened, sukun]
+    bazzi: [sukun]
+    qunbul: [opened]
   cite: [wafi 187, budur 243]
   where:
     place: ['28:78:6']

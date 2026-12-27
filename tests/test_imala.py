@@ -544,6 +544,15 @@ class ListedImala(unittest.TestCase):
             self.assertEqual(sorted(rule(word_of("ibn_dhakwan", s), "imala_listed").wujuh), ["fath", "imala"], s)
         self.assertEqual(word_of("ibn_dhakwan", "3:39:7").text, "ٱلۡمِحۡرٜابِ")
 
+    def test_ibn_dhakwan_ten_words(self):
+        """The ten words of wafi 154-155 are read both ways; which way is first is the ruling of 2026-12-26: imālah at four,
+        fatḥ at six (rawd 341, 366, 486-487)."""
+        first = {**dict.fromkeys(("2:259:45", "3:37:14", "38:21:7", "62:5:9"), "imala"),
+                 **dict.fromkeys(("3:33:9", "3:35:4", "24:33:46", "55:27:6", "55:78:6", "66:12:3"), "fath")}
+        for s, way in first.items():
+            got = [r for r in word_of("ibn_dhakwan", s).rules if r.table == "imala" or r.cat == "imala_listed"]
+            self.assertEqual([(sorted(r.wujuh), r.chosen) for r in got], [(["fath", "imala"], way)], s)
+
     def test_duri_kisai_ansari_and_its_context(self):
         # wafi 154: al-Dūrī ʿan al-Kisāʾī's أنصاري in Āl ʿImrān; the phrase's إلى is context (no imālah rule there)
         self.assertEqual(word_of("duri_kisai", "3:52:8").text, "أَنصٜارِيٓ")

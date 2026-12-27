@@ -246,7 +246,7 @@ class BadalMissing(unittest.TestCase):
     """Warsh: the badal after a hamzah on a kashida (saʾāwī, al-maʾāb), after the eased second hamzah (āmantum, wafi 76), and
     before a dagger alif (sawʾāt, wafi 76, 83): his three. sawʾāt's wāw is tied to it (wafi 83: qaṣr of the wāw with the
     three, or tawassuṭ of both; data/relations warsh_sawaat_*)."""
-    PLACES = ("11:43:2", "3:14:24", "78:22:2", "7:123:3", "20:71:2", "26:49:2", "7:20:10", "7:22:8", "20:121:5")
+    PLACES = ("11:43:2", "3:14:24", "78:22:2", "7:123:3", "43:58:2", "20:71:2", "26:49:2", "7:20:10", "7:22:8", "20:121:5")
 
     def test_three_wujuh(self):
         for s in self.PLACES:

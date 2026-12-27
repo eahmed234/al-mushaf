@@ -1040,7 +1040,7 @@ pub fn signed(x: &Render, v: &View<At>) -> HashSet<Slot> {
     for i in v.lines.iter().filter_map(|l| l.items.as_ref()).flatten() {
         match i {
             Item::Word(w) => {
-                if w.pause.is_some() || x.l.indopak_pauses.contains(&w.slot.spine()) {
+                if w.pause.is_some() || x.l.other_pauses.contains(&w.slot.spine()) {
                     out.insert(w.slot);
                 }
                 last = Some(w.slot);

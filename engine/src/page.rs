@@ -193,9 +193,9 @@ const NO_BAR: [&str; 2] = ["tarqiq_ra", "taghliz_lam"];
 /// The letter before hāʾ al-taʾnīth at a stop, which al-Kisāʾī alone may tilt.
 const HA_TANITH: [&str; 2] = ["imala_ha_tanith", "imala_ha_tanith_all"];
 /// Rules the card says and the page never signs (decisions.md, Rendering, "Stops"): the ways of al-Sūsī's merged letter,
-/// whose merge has its own mark.
-const SAID_ONLY: [&str; 7] =
-    ["kabir_damm", "kabir_kasr", "kabir_sakin", "kabir_sakin_damm", "kabir_madd", "kabir_madd_kasr", "kabir_madd_damm"];
+/// whose merge has its own mark, and Abū Jaʿfar's ikhfāʾ before غ and خ, which the text writes (idah 138).
+const SAID_ONLY: [&str; 8] =
+    ["dabt", "kabir_damm", "kabir_kasr", "kabir_sakin", "kabir_sakin_damm", "kabir_madd", "kabir_madd_kasr", "kabir_madd_damm"];
 
 /// A text without its pause sign, and the sign. A word has at most one.
 pub fn split_pause(t: &str) -> Res<(Cow<'_, str>, Option<Pause>)> {
@@ -530,7 +530,9 @@ impl Render {
             if let (true, Some(t)) = (signs.sajdah.contains(&w.slot), drawn) {
                 it.sajdah = Some(at.unwrap_or(t.chars().count()));
             }
-            if w.source != "hafs" || w.farsh.iter().any(|o| !o.o.base) {
+            // (or Ḥafṣ's own reading there is not the muṣḥaf's base word: 52:37:7, his ṣād against Qunbul's and Hishām's sīn)
+            let his_own = his.get(&w.slot).is_some_and(|h| h.source != "hafs");
+            if w.source != "hafs" || w.farsh.iter().any(|o| !o.o.base) || his_own {
                 let differs = |id: u32| rules[id as usize - 1].differs;
                 mark_farsh(&mut it, e.groups(r, w.slot).len() > 1, differs);
             }

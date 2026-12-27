@@ -813,10 +813,10 @@
     bazzi: [fath]
     qunbul: [fath]
     duri_abuamr: [fath]
-    susi: [fath, imala_rah, imala_both]
+    susi: [fath]
     hisham: [fath]
     ibn_dhakwan: [fath]
-    shuba: [imala_rah, imala_both]
+    shuba: [imala_rah]
     hafs: [fath]
     khalaf_an_hamzah: [imala_rah]
     khallad: [imala_rah]
@@ -835,10 +835,10 @@
     bazzi: [wafi 260, wafi 261]
     qunbul: [wafi 260, wafi 261]
     duri_abuamr: [wafi 260, wafi 261]
-    susi: [wafi 260, wafi 261]
+    susi: [wafi 260, wafi 261, budur 107, budur 182]
     hisham: [wafi 260, wafi 261]
     ibn_dhakwan: [wafi 260, wafi 261]
-    shuba: [wafi 260, wafi 261]
+    shuba: [wafi 260, wafi 261, budur 107, budur 182]
     hafs: [wafi 260, wafi 261]
     khalaf_an_hamzah: [wafi 260, wafi 261]
     khallad: [wafi 260, wafi 261]
@@ -1347,7 +1347,7 @@
   rule: table:imala
   kind: listed
   values:
-    ibn_dhakwan: [imala, fath]
+    ibn_dhakwan: [fath, imala]
   cite: [wafi 154, wafi 155]
   where:
     place: ['3:33:9', '3:35:4', '24:33:46', '55:27:6', '55:78:6', '66:12:3']

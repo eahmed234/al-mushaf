@@ -108,8 +108,8 @@ decoded once, by the same decoder as the spine, and un-applied the same way, so 
 variant can be lexical: where two groups of a place differ only in a mark a rule owns (6:90:6 with and without the ṣilah,
 9:36:6 with and without the madd), the variant is itself the choice and the rule is blocked there.
 
-A text that cannot be loaded without a guess is listed in the engine's `problems` (today 39:56:4, whose typing is
-ruled and not applied, and 43:58:2, not ruled: decisions.md) and is read bare. A text is checked by the decoder as it
+A text that cannot be loaded without a guess is listed in the engine's `problems` (today 39:56:4 alone, whose
+typing is ruled and not applied: decisions.md) and is read bare. A text is checked by the decoder as it
 is loaded, never read for signs.
 
 ### 5.3 Rules
@@ -132,7 +132,7 @@ Rules are code. A rule language in YAML would be a second engine to maintain.
 |---|---|---|
 | a | word shape: the three madd keys that change no text (`madd_arid`, `lin_hamz`, `madd_lazim_haraka`), yāʾ al-iḍāfah, the ṣilah of the hāʾ and the mīm, the plural pronoun's hāʾ and mīm, the yāʾāt al-zawāʾid | `rules/madd.rs`, `rules/pronouns.rs` |
 | b, b2 | hamz inside a word (ibdāl of a sākin hamzah, two hamzahs, the article's naql, the single hamzah's changes, sakt of the openings), then across words (naql into the word before, two hamzahs of two words) | `rules/hamz.rs` |
-| c | idghām: the agreed idghām of two like letters where the reading's word before ends otherwise than Ḥafṣ's (wafi 134-135: the doubling of Ḥafṣ's text, tag `merged_before`, goes after a vowelled letter; a sākin letter merges into its like, or into the second of a near pair wafi 134 names, `saghir_letters.yaml` `agreed`), the ḍabṭ of a final nūn or tanwīn (and of a nūn sākinah before غ or خ inside a word: Abū Jaʿfar's ikhfāʾ there, `dabt` = `ikhfa_ghayn_kha`, idah 138), iltiqāʾ al-sākinayn, al-Sūsī's idghām kabīr, idghām ṣaghīr inside one word and across two words (`saghir_letters.yaml`; its `openings`: the ṣād of 19:1:1 into 19:2:1), Khalaf's idghām without ghunnah | `rules/idgham.rs` |
+| c | idghām: the agreed idghām of two like letters where the reading's word before ends otherwise than Ḥafṣ's (wafi 134-135: the doubling of Ḥafṣ's text, tag `merged_before`, goes after a vowelled letter; a sākin letter merges into its like, or into the second of a near pair wafi 134 names, `saghir_letters.yaml` `agreed`), the ḍabṭ of a final nūn or tanwīn (and of a nūn sākinah before غ or خ inside a word: Abū Jaʿfar's ikhfāʾ there, `dabt` = `ikhfa_ghayn_kha`, idah 138; the word's record names it where the two are read joined, and places it on no letter: `marks: false` in keys.yaml), iltiqāʾ al-sākinayn, al-Sūsī's idghām kabīr, idghām ṣaghīr inside one word and across two words (`saghir_letters.yaml`; its `openings`: the ṣād of 19:1:1 into 19:2:1), Khalaf's idghām without ghunnah | `rules/idgham.rs` |
 | d | imālah: one rule for every imālah category (fatḥ, taqlīl, imālah), al-Kisāʾī's letter before hāʾ al-taʾnīth at a stop among them | `rules/imala.rs` |
 | e | madd, computed last from what is left: muttaṣil, munfaṣil (a ṣilah letter included), lāzim (its līn letter, the ʿayn of 19:1 and 42:2 and Ibn Kathīr's 28:27, 41:29, by a key of its own with two lengths: `madd_lazim_lin`, wafi 81), badal (its sites are found; nothing is drawn); then the rāʾ and the lām | `rules/madd.rs`, `rules/ra_lam.rs` |
 | f | the waqf of Ḥamzah and Hishām (§6) and the stops the books state for a word, on the stopped word only | `rules/waqf.rs`, `rules/rasm.rs` |
@@ -271,7 +271,7 @@ What may be read together, over statement values. Three kinds of row (`data/rela
    writes them. **Not built**: `sources.yaml` is the empty scaffold (the ṣughrā has one source per rāwī).
 2. **Implications** (`implications.yaml`): "this tuple of values may be read together", each row with its page. Warsh,
    al-Sūsī, Khallād, Qālūn and al-Dūrī ʿan Abī ʿAmr have enforced rows (Khallād's: his sakt_al against the stop form of the
-   hamzah after lām al-taʿrīf);
+   hamzah after lām al-taʿrīf, and against the ṣād of 1:6:2, dabba 162);
    Khalaf's is not enforced. With sources entered they would become checks on the computed result.
 3. **Equalities** (`equalities.yaml`): choices that move together. `tied` (a finer case follows the
    category it refines where the span offers both the same values), al-Budūr 65 (the stop form's tas-hīl derivations
@@ -330,8 +330,8 @@ after an alif before the alif of a fatḥ tanwīn (دعاءً) is medial and lef
    Reading rulings): after a zāʾid letter (the table's, ها, يا), in يومئذ and حينئذ, and after hamzat al-waṣl, the
    takhfīf first and the taḥqīq after it; after a zāʾid wāw or yāʾ the idghām first, then the naql; the wāw of رؤيا
    merged into the yāʾ a second form (`idgham`) after the ibdāl, and رئيا's and تؤوي's like letters the same (wafi 117). After the article the taḥqīq stays first (the
-   rulings do not name it); after the hamzah of istifhām the takhfīf is first, then the taḥqīq (wafi 123). A vowelled hamzah after a zāʾid letter (ruling 3, هؤلاء
-   included) is ordered per rāwī by the statement `waqf_zaid_order` (`data/statements/fixed.yaml`, read by the rule
+   rulings do not name it); a vowelled hamzah after a zāʾid letter (ruling 3, هؤلاء
+   included, and the hamzah of istifhām: 2026-12-26, wafi 123; budur 20) is ordered per rāwī by the statement `waqf_zaid_order` (`data/statements/fixed.yaml`, read by the rule
    `waqf_order` and passed on as the stop's `order`): taḥqīq first for Khalaf, takhfīf first for Khallād and Hishām, as the
    Ḥamzah print's key has it (p. 615; decisions.md 2026-12-16). يومئذ and hamzat al-waṣl keep the takhfīf first (the
    print gives them one sign: pp. 4, 49, 72).

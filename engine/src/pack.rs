@@ -11,7 +11,7 @@ use crate::layout::{Row, RowKind};
 use crate::page::{Item, Own, Read, Render, Rule, SAJDAH, View, WordItem, words_of};
 use crate::rawi::Rawi;
 use crate::records::{FARSH_FEATURE, Word};
-use crate::relations::{Implication, Offered, Scope, Selection};
+use crate::relations::{FarshRead, Implication, Offered, Scope, Selection, farsh_key};
 use crate::rules::waqf::Combo;
 use crate::slot::Slot;
 use crate::span::Chosen;
@@ -399,7 +399,7 @@ pub(crate) fn avail(c: &Choices, page: &HashSet<Slot>) -> Avail {
 fn on_page(x: &Render, r: Rawi, a: &Avail) -> HashSet<ChoiceKey> {
     let as_base = x.m.e.relations.as_base(r);
     let is = |k: &ChoiceKey, n: &ChoiceKey| k == n || as_base.get(k) == Some(n);
-    let bind = |row: &&Implication| row.keys().next().is_some() && row.keys().all(|n| a.keys.keys().any(|k| is(k, &n)));
+    let bind = |row: &&Implication| row.farsh().next().is_none() && row.keys().next().is_some() && row.keys().all(|n| a.keys.keys().any(|k| is(k, &n)));
     let rows: Vec<Vec<ChoiceKey>> = x.m.e.relations.rows(r).filter(bind).map(|row| row.keys().collect()).collect();
     let mut keep: HashSet<ChoiceKey> = a.keys.keys().filter(|k| a.on.contains(k)).copied().collect();
     loop {
@@ -612,7 +612,8 @@ pub fn product(sizes: &[usize]) -> impl Iterator<Item = Vec<usize>> {
 }
 
 /// The page's options that stand for a category, and the rows that bind on it: over its options; and a row with a position
-/// on the stop form, written out on its options and the stop's labels.
+/// on the stop form, written out on its options and the stop's labels. A row over a farsh word is the whole reading's alone
+/// (`reading` in `catalogue.rs`): no page has the word and the row's other options, and one that had would be refused here.
 fn rows_of(x: &Render, r: Rawi, keys: &[PageKey], c: &Choices) -> Res<(IndexMap<String, String>, Vec<Constraint>)> {
     let rel = &x.m.e.relations;
     let bases = rel.as_base(r);
@@ -622,6 +623,12 @@ fn rows_of(x: &Render, r: Rawi, keys: &[PageKey], c: &Choices) -> Res<(IndexMap<
     let cite = |row: &Implication| Some(row.cite.join("; ")).filter(|c| !c.is_empty());
     let mut out = vec![];
     for row in rel.rows(r).filter(|row| !row.on_stop() && row.keys().all(|k| has(&k))) {
+        if row.farsh().next().is_some() {
+            if row.farsh().all(|s| keys.iter().any(|k| k.0 == farsh_key(s))) {
+                return Err(format!("{}: {} binds on a page, where no row over a farsh word is judged", r.name(), row.id));
+            }
+            continue;
+        }
         let cats = row.keys().map(|k| k.to_string()).collect();
         out.push(Constraint { id: row.id.clone(), cats, allowed: row.allowed.clone(), cite: cite(row) });
     }
@@ -639,7 +646,7 @@ fn rows_of(x: &Render, r: Rawi, keys: &[PageKey], c: &Choices) -> Res<(IndexMap<
             let values: Vec<&String> = own.iter().zip(&ix).map(|(k, i)| &usul[k][*i]).collect();
             let sel: Selection = own.iter().zip(&values).filter_map(|(k, v)| Some((*k, Val::parse(v)?))).collect();
             for l in &labels {
-                if row.refuses(&sel, Scope::Span, &span, form(l)).is_none() {
+                if row.refuses(&sel, &FarshRead::default(), Scope::Span, &span, form(l)).is_none() {
                     allowed.push(values.iter().chain([l]).map(|v| v.to_string()).collect());
                 }
             }
@@ -654,12 +661,14 @@ fn rows_of(x: &Render, r: Rawi, keys: &[PageKey], c: &Choices) -> Res<(IndexMap<
 /// two at a time (one against the default, else against another, until each is joined to the default), from the default
 /// reading and from every single switch of another option: a word may change with one only where the other is switched
 /// (Qālūn's munfaṣil on a ṣilah before a hamzah). Each comparison is of the first readings of the constraints' other
-/// options under which both are allowed.
+/// options under which both are allowed. A value that no such comparison joins to the default is read only where another
+/// option changes with it (Warsh's naql of 69:20:1 and the idghām of 69:28:4: `together`), from every start.
 fn dependencies(r: &Reader, judge: &Judge) -> Res<(IndexMap<usize, BTreeSet<usize>>, Vec<Unread>)> {
     let mut deps: IndexMap<usize, BTreeSet<usize>> = IndexMap::new();
     let mut unread = vec![];
     let sw = r.switchable();
     let partners = r.partners();
+    let mut apart: Vec<(usize, usize)> = vec![];
     let mut starts: Vec<Option<(usize, usize)>> = vec![None];
     starts.extend(sw.iter().flat_map(|k| r.switches(*k).into_iter().map(|j| Some((*k, j)))));
     for start in starts {
@@ -683,13 +692,8 @@ fn dependencies(r: &Reader, judge: &Judge) -> Res<(IndexMap<usize, BTreeSet<usiz
                             ix[i] = v;
                             ix
                         };
-                        let allowed = |ix: &[usize]| {
-                            let mut ix = ix.to_vec();
-                            r.tie(&mut ix);
-                            judge.allows(&ix)
-                        };
                         let (x, y) = (at(*j0), at(*j));
-                        if allowed(&x) && allowed(&y) {
+                        if allows(r, judge, &x) && allows(r, judge, &y) {
                             let (x, y) = (r.items(&x)?, r.items(&y)?);
                             if let (Some(x), Some(y)) = (x, y) {
                                 found = Some((x, y));
@@ -706,12 +710,61 @@ fn dependencies(r: &Reader, judge: &Judge) -> Res<(IndexMap<usize, BTreeSet<usiz
                 }
             }
             if start.is_none() {
-                let k = &r.keys[i];
-                unread.extend((1..n).filter(|j| of[*j] != of[0]).map(|j| Unread { key: k.0.clone(), wajh: k.1[j].clone() }));
+                apart.extend((1..n).filter(|j| of[*j] != of[0]).map(|j| (i, j)));
+            }
+            for j in apart.iter().filter(|a| a.0 == i).map(|a| a.1) {
+                if let Some((with, words)) = together(r, judge, start, i, j, &free)? {
+                    for w in words {
+                        deps.entry(w).or_default().extend(with.iter().copied());
+                    }
+                } else if start.is_none() {
+                    let k = &r.keys[i];
+                    unread.push(Unread { key: k.0.clone(), wajh: k.1[j].clone() });
+                }
             }
         }
     }
     Ok((deps, unread))
+}
+
+/// The constraints allow the values, the tied options following theirs.
+fn allows(r: &Reader, judge: &Judge, ix: &[usize]) -> bool {
+    let mut ix = ix.to_vec();
+    r.tie(&mut ix);
+    judge.allows(&ix)
+}
+
+/// The value `j` of an option against its default where no reading of the others allows both: the first reading with the
+/// default, and of those with `j` the one that differs from it in the fewest options. The options that change, `i` among
+/// them, and the words that do: nothing tells which of the options a word follows, so it is on them all.
+fn together(
+    r: &Reader,
+    judge: &Judge,
+    start: Option<(usize, usize)>,
+    i: usize,
+    j: usize,
+    free: &[usize],
+) -> Res<Option<(Vec<usize>, Vec<usize>)>> {
+    let read = |v: usize| {
+        bases(r, free).map(move |mut ix| {
+            start.iter().for_each(|s| ix[s.0] = s.1);
+            ix[i] = v;
+            ix
+        }).filter(|ix| allows(r, judge, ix))
+    };
+    let changed = |x: &[usize], y: &[usize]| (0..x.len()).filter(|k| x[*k] != y[*k]).collect::<Vec<_>>();
+    for x in read(0) {
+        let Some(a) = r.items(&x)? else { continue };
+        let mut near: Vec<_> = read(j).map(|y| (changed(&x, &y), y)).collect();
+        near.sort_by_key(|y| y.0.len());
+        for (with, y) in near {
+            if let Some(b) = r.items(&y)? {
+                return Ok(Some((with, (0..a.len()).filter(|w| a[*w] != b[*w]).collect())));
+            }
+        }
+        return Ok(None);
+    }
+    Ok(None)
 }
 
 /// The values of the constraints' options `free`, the default first.

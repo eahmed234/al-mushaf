@@ -72,6 +72,14 @@ fn has_lengths(text: &str) -> Option<bool> {
     Some(before.contains(DAGGER) || (weak && still) || after_hamzah)
 }
 
+/// A stop form by its name; with it Khallād's sakt, which every form after the article goes with (wafi 106; no other word
+/// has the key).
+fn form_of(r: Rawi, form: &str) -> Chosen {
+    let sakt = (r.name() == "khallad").then(|| ("sakt_al".to_owned(), "sakt".to_owned()));
+    let form = (!form.is_empty()).then(|| ("waqf".to_owned(), form.to_owned()));
+    form.into_iter().chain(sakt).collect()
+}
+
 /// The alif a naql leaves of the hamzah's seat is written as a madd letter is (`SEAT` in the engine).
 const SEATS: [&str; 1] = ["4:23:9"];
 
@@ -96,7 +104,7 @@ fn the_lengths_of_a_stop_are_of_the_letter_written_before_its_last() {
             let c = M.e.choices(r, Ref::words(*first, *s), Some(true), &Chosen::new(), false).unwrap();
             let forms: Vec<String> = c.list().get("waqf").map_or(vec![String::new()], |f| f.keys().cloned().collect());
             let one = |f: String| {
-                let chosen = if f.is_empty() { Chosen::new() } else { Chosen::from_iter([("waqf".to_owned(), f.clone())]) };
+                let chosen = form_of(r, &f);
                 let text = c.read(&chosen, false).unwrap().pop()?.text?;
                 let ways = c.ways(&c.resolve(&chosen, false).unwrap()).unwrap();
                 let has = ways.as_ref().is_some_and(|w| w.ways.iter().any(|x| x.1.is_some()));
@@ -126,8 +134,9 @@ fn the_signs_tell_a_madd_or_lin_letter() {
     let of = |r: &str, s: &str, form: &str| {
         let s = Slot::parse(s).unwrap();
         let first = Slot::new(s.surah(), s.ayah(), 1);
-        let chosen = if form.is_empty() { Chosen::new() } else { Chosen::from_iter([("waqf".to_owned(), form.to_owned())]) };
-        let words = M.read(Rawi::parse(r).unwrap(), Ref::words(first, s), Some(true), &chosen, false).unwrap();
+        let r = Rawi::parse(r).unwrap();
+        let chosen = form_of(r, form);
+        let words = M.read(r, Ref::words(first, s), Some(true), &chosen, false).unwrap();
         has_lengths(words.last().unwrap().text.as_deref().unwrap())
     };
     for (r, s, form) in [

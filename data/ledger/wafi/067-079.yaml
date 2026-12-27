@@ -248,14 +248,13 @@ rulings:
   - "qalun 20:75:2 → يَأۡتِهِ (silah_ha_listed, none); choices [none, silah]"
 - page: 70
   n: 6
-  state: "differs"
-  reason: "the engine's text moved at 1 of 1 places since the row agreed with the page, first hisham 20:75:2"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Hishām in yaʾtih, by the poem: two wujūh, qaṣr and ishbāʿ."
   places: ["20:75:2"]
   engine_checked:
-  - "hisham 20:75:2 → يَأۡتِهِ (silah_ha_listed, none); choices [none, silah]"
+  - "hisham 20:75:2 → يَأۡتِهِۦ (silah_ha_listed, silah); no other choice offered (page 70 n 8)"
 - page: 70
   n: 7
   state: "holds"
@@ -304,7 +303,7 @@ rulings:
   places: ["39:7:13"]
   engine_checked:
   - "hisham 39:7:13 → يَرۡضَهُ"
-  - "hisham 39:7:13 offers silah_ha_listed → none | sukun"
+  - "hisham 39:7:13 offers silah_ha_listed → none"
 - page: 70
   n: 12
   state: "holds"

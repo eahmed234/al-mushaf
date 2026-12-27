@@ -138,7 +138,7 @@ rulings:
   ruling: "A zāʾidah named for Hishām he has with khulf: he may keep it in both states or drop it in both."
   places: ["7:195:24"]
   engine_checked:
-  - "hisham 7:195:24 → كِيدُونِۦ (kept_both); choice dropped → كِيدُونِ (dropped)"
+  - "hisham 7:195:24 → كِيدُونِۦ (kept_both); no other choice offered"
 - page: 193
   n: 3
   state: "holds"
@@ -312,7 +312,7 @@ rulings:
   ruling: "Hishām in kīdūni (al-Aʿrāf): by the poem, khulf in both states (keeping in both or dropping in both); but the people of adāʾ generally hold that from the Ḥirz ṭarīq Hishām has only keeping, in waṣl and at a stop."
   places: ["7:195:24"]
   engine_checked:
-  - "hisham 7:195:24 → كِيدُونِۦ (kept_both); choice dropped → كِيدُونِ (dropped)"
+  - "hisham 7:195:24 → كِيدُونِۦ (kept_both); no other choice offered"
 - page: 195
   n: 6
   state: "not_testable"
@@ -433,7 +433,7 @@ rulings:
   ruling: "Fa-bashshir ʿibādi (al-Zumar): by the poem al-Sūsī keeps the yāʾ, opened in waṣl and sākinah at a stop; but al-Sayyid Hāshim says this is not from the Ḥirz ṭarīq, whose way is dropping in both states (as al-Nashr says plainly), so one reading for al-Sūsī by the Ḥirz should restrict him to dropping in both states."
   places: ["39:17:12"]
   engine_checked:
-  - "susi 39:17:12 (āyah-final, stop form) → عِبَادِ (dropped); choice kept_both → عِبَادِۦ (kept_both)"
+  - "susi 39:17:12 (āyah-final, stop form) → عِبَادِ (dropped); no other choice offered"
 - page: 197
   n: 3
   state: "holds"

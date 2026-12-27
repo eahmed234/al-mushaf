@@ -356,6 +356,12 @@ idgham_ghunna:
   - id: bila_ghunna
     ar: إدغام بلا غنة
     en: idghām without ghunnah
+dabt:
+  what: ikhfāʾ of nūn sākinah/tanwīn before ghayn and khāʾ (Abū Jaʿfar)
+  wujuh:
+  - id: ikhfa_ghayn_kha
+    ar: إخفاء النون الساكنة والتنوين عند الغين والخاء
+    en: ikhfāʾ of the nūn sākinah and the tanwīn before ghayn and khāʾ
 idgham_kabir:
   what: 'idghām kabīr (al-Sūsī, Yaʿqūb''s places): what merges, rawm/ishmām, the madd before it'
   wujuh:

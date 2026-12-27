@@ -449,17 +449,16 @@ rulings:
   - "ibn_dhakwan 38:21:7 → ٱلۡمِحۡرٜابَ (imala_listed, imala); choices [imala, fath]"
 - page: 155
   n: 1
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 4 places"
-  data: "differs"
+  state: "holds"
+  data: "agrees"
   engine: "agrees"
   ruling: "Ibn Dhakwān's khulf (fatḥ and imālah) continues in ikrāhihinna (al-Nūr), al-ikrām (two places in al-Raḥmān) and ʿImrān (Āl ʿImrān twice, al-Taḥrīm)."
   places: ["24:33:46", "55:27:6", "55:78:6", "3:33:9", "3:35:4", "66:12:3"]
   engine_checked:
-  - "ibn_dhakwan 24:33:46 → إِكۡرٰٜهِهِنَّ (imala_listed, imala); choices [imala, fath]"
-  - "ibn_dhakwan 55:78:6 → وَٱلۡإِكۡرٜامِ (imala_listed, imala); choices [imala, fath]"
-  - "ibn_dhakwan 3:33:9 → عِمۡرٰٜنَ (imala_listed, imala); choices [imala, fath]"
-  - "ibn_dhakwan 66:12:3 → عِمۡرٰٜنَ (imala_listed, imala); choices [imala, fath]"
+  - "ibn_dhakwan 24:33:46 → إِكۡرَٰهِهِنَّ (imala_listed, fath); choices [fath, imala]"
+  - "ibn_dhakwan 55:78:6 → وَٱلۡإِكۡرَامِ (imala_listed, fath); choices [fath, imala]"
+  - "ibn_dhakwan 3:33:9 → عِمۡرَٰنَ (imala_listed, fath); choices [fath, imala]"
+  - "ibn_dhakwan 66:12:3 → عِمۡرَٰنَ (imala_listed, fath); choices [fath, imala]"
 - page: 155
   n: 2
   state: "holds"

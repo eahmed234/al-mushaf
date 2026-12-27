@@ -62,9 +62,6 @@ RASM = {
         ("9:114:20", 205), ("14:35:3", 260), ("16:120:2", 281), ("16:123:7", 281), ("19:41:4", 308),
         ("19:46:6", 308), ("19:58:17", 309), ("29:31:4", 400), ("42:13:15", 484), ("51:24:5", 521),
         ("53:37:1", 527), ("57:26:4", 541), ("60:4:7", 549))},
-    # Abū ʿAmr's خطاياكم, one tooth (Abū ʿAmr's print p171 L9; KFGQPC's Dūrī and Sūsī write two). His
-    # خطاياهم 71:25:2 has the two teeth of the muṣḥafs (al-Muqniʿ 24, al-Tabyīn 1232), Ḥafṣ's letters, so it is not listed.
-    "7:161:18": "Abū ʿAmr's خطاياكم with one tooth (wafi 276; Abū ʿAmr's print p. 171; two teeth in every muṣḥaf, al-Muqniʿ 24; al-Tabyīn 579, 580, and in KFGQPC's two: the one tooth is still to be ruled on)",
     "61:14:5": "أنصارا with the tanwīn's alif (wafi 370, idah 375; KFGQPC Qālūn, Warsh, Bazzī, Qunbul, Dūrī, Sūsī; no difference named in the rasm books read)",
     "61:14:6": "لله without the alif (wafi 370, idah 375; KFGQPC Qālūn, Warsh, Bazzī, Qunbul, Dūrī, Sūsī; no difference named in the rasm books read)",
     "81:24:5": "بظنين: KFGQPC writes ضظ, the prints a ḍād with a small ẓāʾ (wafi 378; Abū ʿAmr's print p. 586; one ḍād in every muṣḥaf, al-Muqniʿ 95, 96; al-Tabyīn 1274: the ẓāʾ is a mark of the prints, no letter of the rasm)",

@@ -469,6 +469,18 @@ fn the_farsh_marks_of_real_pages() {
     assert_eq!(item(&v, "2:28:13").diff, [[0, 2], [4, 6]]);
 }
 
+/// Ḥafṣ's first reading of 52:37:7 is the ṣād (2026-12-26), so the sīn of Qunbul and Hishām differs from it though it is the base
+/// word's text (wafi 364), and is marked; the word before it, which all read alike, is not.
+#[test]
+fn a_base_word_is_marked_where_hafs_reads_another() {
+    for r in ["qunbul", "hisham", "shuba"] {
+        let v = page(r, 525);
+        assert!(item(&v, "52:37:7").farsh && !item(&v, "52:37:7").diff.is_empty(), "{r}");
+        assert!(!item(&v, "52:37:6").farsh, "{r}");
+    }
+    assert!(item(&page("hafs", 525), "52:37:7").diff.is_empty());
+}
+
 /// How each page is read, the same for every rāwī whatever his count: from the āyah before its first, in the same
 /// sūrah, and on into the next page's first word unless it ends its sūrah (ruled 2026-12-12).
 #[test]
@@ -497,8 +509,8 @@ fn the_span_of_every_page() {
         (a.ayah(), a.word()) == (1, 1)
     });
     assert_eq!(opens.count(), 49);
-    // the pages whose last word ends no verse of his: none in the Kūfī, 4 each for Warsh, Qālūn, al-Bazzī and Qunbul, 5
-    // for al-Dūrī and al-Sūsī
+    // the pages whose last word ends no verse of his: none in the Kūfī and the Dimashqī, 4 each for Warsh, Qālūn, al-Bazzī and
+    // Qunbul, 5 in the first Madanī (al-Dūrī, al-Sūsī, Abū Jaʿfar's two), 3 in the Baṣrī (Yaʿqūb's two)
     let over = |r: Rawi| {
         let goes_on = |n: &u32| {
             let b = *words_of(rows(*n)).flatten().last().unwrap();
@@ -510,7 +522,8 @@ fn the_span_of_every_page() {
     for r in Rawi::all() {
         let want = match r.name() {
             "warsh" | "qalun" | "bazzi" | "qunbul" => 4,
-            "duri_abuamr" | "susi" => 5,
+            "duri_abuamr" | "susi" | "ibn_wardan" | "ibn_jammaz" => 5,
+            "ruways" | "rawh" => 3,
             _ => 0,
         };
         assert_eq!(over(r), want, "{}", r.name());

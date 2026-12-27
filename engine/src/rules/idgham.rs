@@ -202,6 +202,11 @@ fn act_dabt(ctx: &mut Ctx, site: Site, v: Val) -> Option<Touched> {
     Some(touched)
 }
 
+/// The next word opens with غ or خ and this one is read joined to it.
+pub fn before_ghayn_kha(ctx: &Ctx) -> bool {
+    ctx.joined() && next_class(ctx.nxt(), true) != next_class(ctx.nxt(), false)
+}
+
 /// A nūn with its sukūn before غ or خ inside the word: iẓhār as Ḥafṣ writes it, ikhfāʾ for Abū Jaʿfar's value.
 fn find_dabt_word(ctx: &Ctx) -> Vec<Site> {
     let at = |p: &[Seg]| is(&p[0], 'ن') && p[0].sukun && p[0].small.is_none() && among(&p[1], "غخ");

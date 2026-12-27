@@ -34,6 +34,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`layout/hizb_quarters.yaml`](#layouthizb_quartersyaml) | the 41 quarters of the ḥizb that begin with a sūrah | by hand | `web/src/hizb.ts` |
 | [`layout/ruku_indopak13.json`](#layoutruku_indopak13json) | rukūʿ places of a 13-line Indo-Pak print | by hand | `engine/src/layout.rs`, `render/ruku.py` |
 | [`layout/pause_indopak13.json`](#layoutpause_indopak13json) | the pause signs of the same print, by name | by hand | `web/src/pause_table.ts`, `render/pause_signs.py` |
+| [`layout/pause_darussalam16.json`](#layoutpause_darussalam16json) | where Darussalam's 16-line print has another pause sign than the text | by hand | `web/src/pause_print16.ts`, `engine/src/layout.rs`, `render/pause_signs.py` |
 
 ### Which files make a reading
 
@@ -179,7 +180,9 @@ python3 tools/check.py                 # what the edit changes in every rāwī's
 
 The editor shows each place of a sūrah: Ḥafṣ's word in its āyah, the statements, the texts, KFGQPC's word and the cited
 book page. It takes three corrections (a text, the statements with their texts, or no farsh here), checks each as it is
-typed and writes only the lines of that place. A file has no comment but its first line.
+typed and writes only the lines of that place. A reader whom a statement names and the texts do not give its way (one
+outside the ṭarīq: 30:19), or whose word they write apart (52:37), is said under the statement and kept so. A file has no
+comment but its first line.
 
 ## `ledger/`
 
@@ -353,7 +356,7 @@ sajdah's, a named stop's or a part of a juzʾ, so the check is that no rukūʿ e
 ### `layout/numbering.yaml`
 
 Each rāwī's āyah numbering on the page. By the rule of 2026-12-03 it follows the count KFGQPC's print of that
-riwāyah uses. Edited by hand; `python3 -m render.numbering check` derives the counts from the prints and compares
+riwāyah uses; where there is none, the count of his qāriʾ's city. Edited by hand; `python3 -m render.numbering check` derives the counts from the prints and compares
 (`derive` prints the overrides the file should hold). Read by `render/numbering.py`. Display only: the count the
 engine uses for imālah is the `count` statement's (`statements/`).
 
@@ -361,8 +364,8 @@ engine uses for imālah is the `count` statement's (`statements/`).
 |---|---|---|
 | `ruwat.<rawi>.count` | count id | a count of `counts.yaml` (its default side at a khulf place) |
 | `.source` | `{file, derived}` | the KFGQPC print (path under `sources/`) and how the count was derived (eight ruwāt) |
-| `.ruling` | `none` | no print, no ruling yet: the Kūfī numbering (twelve ruwāt) |
-| `.overrides[]` | `{slot, word, end, kind, reason}` | khulf places where the print takes the other side; `end: true` = a verse ends after the slot |
+| `.pages` | string | no print: the pages that give his qāriʾ this count (twelve ruwāt, ruled 2026-12-26) |
+| `.overrides[]` | `{slot, word, end, kind, reason}` | khulf places where the print, or for the twelve his qāriʾ by the books, takes the other side; `end: true` = a verse ends after the slot |
 
 ```yaml
   bazzi:
@@ -377,8 +380,8 @@ engine uses for imālah is the `count` statement's (`statements/`).
 Built by `python3 -m render.marks build` (proof in `build/signs_proof.json`); read by `render/marks.py`. Top level:
 `about`; `prints` (print file → `{hizb, sajdah, overline}`: slot lists of the word the ḥizb sign stands before, the word
 the sajdah sign follows, the words under the line); `ruwat` (rāwī → `{print, own}`: whose places he takes; `own:
-false` means he has no print and takes Ḥafṣ's). A sign a print has that waits for a ruling is left out (`HELD` in
-`render/marks.py`: two sajdahs of Warsh's, one of Qālūn's).
+false` means he has no print and takes Ḥafṣ's). Every sign a print has is kept: the build fails where the counts placed
+are not the file's.
 
 ```json
 {"print": "kfgqpc/official/hafs-3.0.zip", "own": false}
@@ -430,21 +433,41 @@ no code reads.
 ### `layout/pause_indopak13.json`
 
 The pause signs of the same print: the reader's second set (the first is in the page packs). The file is the source, edited by hand.
-It was made from DigitalKhatt's text of a 15-line Indo-Pak print and held to the scan sign by sign on every line. `python3 -m
+It was made from DigitalKhatt's text of a 15-line Indo-Pak print and held to the scan sign by sign on every line; where the two differ
+the scan is followed, but where it has no sign the other's is taken ([decisions.md](decisions.md), "Both sets of pause signs"). `python3 -m
 render.pause_signs check` checks it with the committed data alone: the places are spine words, `ends` are Ḥafṣ's āyah ends,
-the three dots come in pairs, and a `five` stands where another count of `counts.yaml` ends an āyah. Read by `web/src/pause_table.ts`.
+the three dots come in pairs, a `five` stands where another count of `counts.yaml` ends an āyah, and each place of `differs`
+has what it says. Read by `web/src/pause_table.ts`.
 No Arabic text is in it.
 
 | Key | Type | Meaning |
 |---|---|---|
 | `about`, `read`, `source` | str, str, mapping | what the file is, how it was read, the scan |
-| `words` | `{slot: signs}` | the signs between a word and the next: names, the lowest first (5,230 words) |
-| `ends` | `{slot: signs}` | the signs over the circle of the āyah a word ends (2,211) |
+| `words` | `{slot: signs}` | the signs between a word and the next: names, the lowest first (5,244 words) |
+| `ends` | `{slot: signs}` | the signs over the circle of the āyah a word ends (2,212) |
 | `hafs_only` | list | the signs only Ḥafṣ's pages show: `sakta` |
-| `differs[]` | `{word, page, here, text}` | the 37 places where the two prints differ: the scan's signs (`here`, as in the file) and the text's |
+| `differs[]` | `{word, page, here, text, taken}` | the 37 places where the two prints differ: the scan's signs (`here`) and the text's. The file has `here`; where `here` is empty (15 places) it has `text`, and the entry has `taken: true` |
 
 The names: `mim` م, `ta` ط, `jim` ج, `zay` ز, `sad` ص, `la` لا, `sala` صلے, `qaf` ق, `qif` قف, `waqfa` وقفة, `sakta` سكتة, `three` the three
 dots, `five` ٥ (an āyah end of another count).
+
+### `layout/pause_darussalam16.json`
+
+Where Darussalam's 16-line muṣḥaf has another pause sign than the Ḥafṣ spine (U+06D6-U+06DB): on its pages the reader's Madinah set
+follows the print ([decisions.md](decisions.md), "The 16-line pages"). The file is the source, edited by hand; `about`
+says how it was read off the page images and what is left out (saktah and the small sīn at 69:28, which are readings). `python3 -m
+render.pause_signs check` checks it with the committed data alone: the names are the signs they say, the places are spine words, `ends`
+are the Kūfī āyah ends and `words` are not, no entry is what the spine has already, and each place's page is that of
+`indopak16.json`. Read by `web/src/pause_print16.ts`, and by the engine, which keeps the forms of a stop at these words on the
+16-line pages. No text or image of the print is in it.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `about`, `source` | str, mapping | what the file is and how it was read; the images |
+| `signs` | `{name: code point}` | the signs used, as `U+06D6` |
+| `words` | `{slot: name}` | the sign after a word; `""` where the spine has one and the print none (215 words) |
+| `ends` | `{slot: name}` | the sign over the circle of the āyah a word ends: a mīm (14) |
+| `pages` | `{slot: page}` | the print's page of each of the 229 places |
 
 ```json
 "words": {"2:2:4": "jim sala three", "2:2:5": "jim three"}
@@ -494,7 +517,7 @@ lemma > tag > empty, then the key's own over its table's, then a `when` that hol
 
 | File | Holds |
 |---|---|
-| `keys.yaml` | key → `table` and `case` (the case statement it reads; `cases.yaml` names it), `listed` (the table whose listed statements apply; null: none), `values` (the values the rule takes; null: any), `cat` (the category its rule is named by, where the key is a choice of its own inside one: `muttasil_tashil`); `only_where`: `differs` (the rāʾ and the lām): a site is a choice key's and a record only where the rāwī has two wujūh or his one is not Ḥafṣ's; `hidden`: the conditions under which a multi-valued key is not shown in the packs (`munfasil`: `[stop, hamzatayn_kal]`; `hidden` in `engine/src/choices.rs` applies them); for a choice key, `order`: [group, rank], the place the key is listed in (group 0 detected, 1 added at the stop, 2 listed; the rank its detector's; `class`: the group and rank of the site's letter's `imala:<class>`, a detector's class before `imala_listed`; keys of one word with one rank go by letter), `order_at`: [[condition, [group, rank]], …] for a key ranked by its site, the first condition that holds (`{seg: n}`: the site's segment; `{listed_only: t}`: the rule finds no site of the key on the word once the listed tag `t` is taken off, so the site is the listed place's alone; `{stop_tag: prefix}`: a tag of the site's letter at the stop), `waqf_form: true` for a key of the stop's hamzah, none for a rāwī whose stop forms are his choice there (`engine/src/choices.rs`); `record`: what a word's rule record names (`engine/src/records.rs`): `table` and `case` (the table and the number of its case in `cases.yaml`), `cases` (a site's own case by name: idgham_kabir's mutaqāribayn), `drawn: false` for a key the text cannot show; `absent`: the value that says the rāwī has none of the key's ways, which gives neither a choice nor a record (`kabir_ends.yaml`) |
+| `keys.yaml` | key → `table` and `case` (the case statement it reads; `cases.yaml` names it), `listed` (the table whose listed statements apply; null: none), `values` (the values the rule takes; null: any), `cat` (the category its rule is named by, where the key is a choice of its own inside one: `muttasil_tashil`); `only_where`: `differs` (the rāʾ, the lām and `dabt`): a site is a choice key's and a record only where the rāwī has two wujūh or his one is not Ḥafṣ's; `hidden`: the conditions under which a multi-valued key is not shown in the packs (`munfasil`: `[stop, hamzatayn_kal]`; `hidden` in `engine/src/choices.rs` applies them); for a choice key, `order`: [group, rank], the place the key is listed in (group 0 detected, 1 added at the stop, 2 listed; the rank its detector's; `class`: the group and rank of the site's letter's `imala:<class>`, a detector's class before `imala_listed`; keys of one word with one rank go by letter), `order_at`: [[condition, [group, rank]], …] for a key ranked by its site, the first condition that holds (`{seg: n}`: the site's segment; `{listed_only: t}`: the rule finds no site of the key on the word once the listed tag `t` is taken off, so the site is the listed place's alone; `{stop_tag: prefix}`: a tag of the site's letter at the stop), `waqf_form: true` for a key of the stop's hamzah, none for a rāwī whose stop forms are his choice there (`engine/src/choices.rs`); `record`: what a word's rule record names (`engine/src/records.rs`): `table` and `case` (the table and the number of its case in `cases.yaml`), `cases` (a site's own case by name: idgham_kabir's mutaqāribayn), `drawn: false` for a key the text cannot show, `marks: false` for one whose rule is named on the word and placed on no letter (`dabt`); `absent`: the value that says the rāwī has none of the key's ways, which gives neither a choice nor a record (`kabir_ends.yaml`) |
 | `cases.yaml` | META (no statements): table → case number → the case's name, the record's `case` that `records.rs` and the catalogue show, and a farsh entry's `usul` may name. Names carry bracketed Arabic examples |
 | `kabir_letters.yaml` | META: al-Sūsī's idghām kabīr letter tables read by `engine/src/rules/idgham/table.rs`: `mutaqaribayn` (each first letter, the letters it merges into, `scope` all or places, `needs`, `except`; `in_word` the same inside one word, `at: first` for the word's first two letters, merged only when read on from the word before; `stops` the conditions that stop it), `mithlayn` (the stops and rules of two like letters) and `silah` (a merged hāʾ's ṣilah rule) |
 | `saghir_letters.yaml` | META: the idghām ṣaghīr across two words read by `engine/src/rules/idgham/table.rs` for `find_saghir` (`rules/idgham.rs`): `classes` (each class's last sākin letter, the words it ends, `after`, and the key each letter it meets asks: إذ، قد، the feminine tāʾ، هل وبل، the rāʾ before lām) and `named` (the near pairs the chapter names, and the hāʾ before hāʾ of ماليه هلك, merged only where both words carry the tag `saghir_pair`; at ماليه the idghām also drops the sakt); `agreed` (the near pairs every reader merges, wafi 134: no key and no choice, read by `find_mithlayn`; Ḥafṣ's text writes his own) and `openings` (the opening letter whose name ends in a letter that merges into the next word's first, where its `idgham_saghir_word` statement says idghām: ص before ذ, 19:1:1) |
@@ -540,7 +563,7 @@ read together. Edited by hand, citing the page; checked by `python3 -m mushaf_mo
 |---|---|---|---|
 | `id` | str | the row's id | yes |
 | `ruwat` | list | the ruwāt it names | yes |
-| `over` | list | the positions: `{key, also}` (a choice key; `also`: finer cases that stand for it where the span has not the key itself), or `{waqf: {Hamzah fields}, field}` (the stop form's derivation of the hamzah whose fields match, `engine/src/rules/waqf.rs`: its `field`) | yes |
+| `over` | list | the positions: `{key, also}` (a choice key; `also`: finer cases that stand for it where the span has not the key itself), or `{farsh: slot}` (the farsh word's reading: a value is a group's key, its text as `choices` gives it; `khallad_sakt_al_sirat`), or `{waqf: {Hamzah fields}, field}` (the stop form's derivation of the hamzah whose fields match, `engine/src/rules/waqf.rs`: its `field`) | yes |
 | `allowed` | list of lists | the tuples allowed, in `over` order; a stop position's value is the derivation field's (`waqf_al` "naql" → `naql`; the hamzah kept → `tahqiq`) | yes |
 | `cite` | list | book and page | yes |
 | `enforced`, `status` | bool, str | the row's flags | yes |

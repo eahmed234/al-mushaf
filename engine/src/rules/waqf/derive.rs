@@ -791,14 +791,13 @@ impl Stop<'_> {
         if !hz.zaid {
             return Ok(out);
         }
-        if hz.istifham {
-            out.push(tahqiq("wafi 122-123; muradi 232"));
-        } else if hz.before == Before::Sakin {
+        if hz.before == Before::Sakin {
             out.insert(0, tahqiq("wafi 122-123; muradi 72")); // after the lām of the article: the taḥqīq first
         } else {
-            // by the reader's order (wafi 122-123 with n. 1; muradi 143-156, 159-160; budur 24, 72 give the takhfīf alone)
+            // by the reader's order, the hamzah of istifhām one of the letters (wafi 122-123 with n. 1; muradi 143-156, 159-160;
+            // budur 20, 24, 72)
             let first = self.order == ZaidOrder::TahqiqFirst && hz.vowel.is_some() && !idh(&cls, hz.cl);
-            out.insert(if first { 0 } else { out.len() }, tahqiq("wafi 122-123; muradi 143-145, 159"));
+            out.insert(if first { 0 } else { out.len() }, tahqiq(if hz.istifham { "wafi 122-123; muradi 232" } else { "wafi 122-123; muradi 143-145, 159" }));
         }
         Ok(out)
     }

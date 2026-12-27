@@ -287,7 +287,8 @@ class ListedAtAStop(unittest.TestCase):
     def test_kept_at_a_stop(self):
         for slot, ruwat in self.LOST.items():
             for rawi in ruwat:
-                choice = {f"imala_listed@{slot}": "taqlil"} if rawi == "warsh" else {}
+                way = {"warsh": "taqlil", "ibn_dhakwan": "imala"}.get(rawi)   # (not his first at every one of them)
+                choice = {f"imala_listed@{slot}": way} if way else {}
                 a, b = word(rawi, slot, stop=False, **choice), word(rawi, slot, stop=True, **choice)
                 self.assertTrue(tilted(a.text), (rawi, slot))
                 self.assertFalse(self.lost(a.text, b.text), (rawi, slot))

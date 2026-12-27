@@ -371,11 +371,11 @@ class AliyhimHamzah(unittest.TestCase):
 
 
 class HishamYardahu(unittest.TestCase):
-    """Hishām's two wujūh in 39:7:13, the ḍammah without ṣilah and the sukūn (wafi 70-71), the first preferred (budur 274);
-    al-Dūrī's sukūn and ṣilah."""
+    """Hishām in 39:7:13: the ḍammah without ṣilah alone (2026-12-27; budur 274, over the two of wafi 70-71); al-Dūrī's sukūn
+    and ṣilah."""
 
-    def test_two_wujuh(self):
-        self.assertEqual(sorted_wujuh("hisham", "39:7:13", "silah_ha_listed"), ["none", "sukun"])
+    def test_the_wujuh(self):
+        self.assertEqual(sorted_wujuh("hisham", "39:7:13", "silah_ha_listed"), ["none"])
         self.assertEqual(sorted_wujuh("duri_abuamr", "39:7:13", "silah_ha_listed"), ["silah", "sukun"])
         self.assertEqual(rule(word_of("hisham", "39:7:13"), "silah_ha_listed").chosen, "none")
         self.assertEqual(rule(word_of("duri_abuamr", "39:7:13"), "silah_ha_listed").chosen, "sukun")

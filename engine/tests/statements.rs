@@ -3,7 +3,7 @@
 //! `MUSHAF_SOURCES`.
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::rawi::Rawi;
-use mushaf_engine::relations::{Offered, Relations, Scope, Selection};
+use mushaf_engine::relations::{FarshRead, Offered, Relations, Scope, Selection};
 use mushaf_engine::seg::{Tags, tag};
 use mushaf_engine::slot::Slot;
 use mushaf_engine::statements::{ChoiceKey, Edition, NOWHERE, Statements};
@@ -124,7 +124,7 @@ fn relations() -> &'static Relations {
     &M.e.relations
 }
 fn refused(r: &str, sel: &[(&str, &str)], scope: Scope, at: &Offered) -> Vec<(String, &'static str)> {
-    relations().check(rawi(r), &selection(sel), scope, at, None).into_iter().map(|x| (x.row, x.kind)).collect()
+    relations().check(rawi(r), &selection(sel), &FarshRead::default(), scope, at, None).into_iter().map(|x| (x.row, x.kind)).collect()
 }
 const BOTH: &[&str] = &["fath", "taqlil"];
 

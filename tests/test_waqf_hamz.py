@@ -100,16 +100,19 @@ class StopForms(unittest.TestCase):
 
     def test_3_vowelled_after_zaid(self):
         """بإذن, هؤلاء's first: Khallād the takhfīf first, the taḥqīq after (muradi 143-156; wafi 122-123; budur 45, 48); Khalaf
-        the taḥqīq first (the Ḥamzah print, p. 615: decisions.md 2026-12-16). Not named by the ruling: after the lām of the
-        article the taḥqīq is first, after the hamzah of istifhām the takhfīf, the taḥqīq offered after it (wafi 123)."""
+        the taḥqīq first (the Ḥamzah print, p. 615: decisions.md 2026-12-16). So after the hamzah of istifhām
+        (2026-12-26; wafi 123; budur 20). Not named by either ruling: after the lām of the article the taḥqīq is first."""
         for ref in ("2:97:10", joined("2:97:10")):
             self.assertEqual(forms(KHALLAD, ref), ["tashil", "tahqiq"], ref)
             self.assertEqual(forms(KHALAF, ref), ["tahqiq", "tashil"], ref)
         self.assertTrue(forms(KHALLAD, "2:31:12")[0].startswith("tashil_madd+"))
         self.assertTrue(forms(KHALAF, "2:31:12")[0].startswith("tahqiq+"))
         self.assertEqual(forms(KHALAF, "2:4:10")[0], "tahqiq")
-        labels = forms(KHALAF, "3:15:2")
-        self.assertTrue(labels[0].startswith("tashil+") and labels[-1].startswith("tahqiq+"), labels)
+        for ref in ("2:6:6", "11:72:3", "56:59:1", "79:27:1"):
+            self.assertEqual((forms(KHALAF, ref), forms(KHALLAD, ref)), (["tahqiq", "tashil"], ["tashil", "tahqiq"]), ref)
+        for rawi, first, last in ((KHALAF, "tahqiq+", "tashil+"), (KHALLAD, "tashil+", "tahqiq+")):
+            labels = forms(rawi, "3:15:2")
+            self.assertTrue(labels[0].startswith(first) and labels[-1].startswith(last), (rawi, labels))
 
     def test_3_the_stop_with_nothing_chosen(self):
         """The stop read is the first of the forms offered: Khalaf's taḥqīq and Khallād's takhfīf (the Ḥamzah print, p. 615), at a

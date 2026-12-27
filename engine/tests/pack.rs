@@ -10,7 +10,7 @@ use mushaf_engine::page::{Render, words_of};
 use mushaf_engine::prove::{self, Case, REFUSED};
 use mushaf_engine::pyrandom::Random;
 use mushaf_engine::rawi::Rawi;
-use mushaf_engine::relations::{Offered, Scope, Selection};
+use mushaf_engine::relations::{FarshRead, Offered, Scope, Selection};
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::Chosen;
 use mushaf_engine::statements::{ByKey, ChoiceKey};
@@ -107,16 +107,41 @@ fn a_choice_is_what_the_engine_reads() {
     same(sample("qalun", 213), &[("munfasil", "tawassut"), ("silah_mim_hamza", "silah")]);
 }
 
-/// A stop form the word does not have is refused by the engine; the client reads the first.
+/// Two options that may only change together (`warsh_maliyah`, wafi 110, budur 327: the naql of 69:20:1 and the idghām of
+/// 69:28:4): both refuse the one alone, and with both the pack has the engine's words, whatever else is switched. The
+/// proof finds a pack that does not have them.
+#[test]
+fn two_options_that_change_together() {
+    let mut p = build("warsh", 567).0;
+    let (naql, idgham) = (("naql_word@69:20:1", "naql"), ("idgham_saghir@69:28:4", "idgham"));
+    for one in [naql, idgham] {
+        assert_eq!(refused(&p, &[one]), ["warsh_maliyah"]);
+    }
+    same(&p, &[]);
+    same(&p, &[naql, idgham]);
+    same(&p, &[naql, idgham, ("badal", "tul"), ("imala_ya", "taqlil")]);
+    let both = choice(&[naql, idgham]);
+    let words = |c: &Chosen| X.page(p.rawi, p.page, c).unwrap().words().map(|w| w.text.clone()).collect::<Vec<_>>();
+    assert_ne!(words(&both), words(&Chosen::new()));
+    let is = |p: &Pack| matches!(prove::case(&X, p, &p.judge(), &both).unwrap(), Case::Same);
+    assert!(is(&p));
+    // the broken input: the words as if no comparison had reached the two
+    let on: Vec<usize> = [naql, idgham].iter().map(|k| p.keys.iter().position(|x| x.0 == k.0).unwrap()).collect();
+    let n = p.var.len();
+    p.var.retain(|_, v| !on.iter().any(|i| v.0.contains(i)));
+    assert!(p.var.len() < n && !is(&p));
+}
+
+/// A stop form the word does not have is refused by the engine; the client reads the default, the first his choices allow.
 #[test]
 fn the_stop_forms() {
     let p = sample("khallad", 261);
     let k = p.keys.iter().find(|k| k.2 == Kind::Waqf).unwrap();
     assert_eq!(k.1, ["tahqiq", "naql"]);
-    k.1.iter().for_each(|w| same(p, &[("waqf", w)]));
+    k.1.iter().for_each(|w| same(p, &[("sakt_al", "sakt"), ("waqf", w)]));
     let none = choice(&[("waqf", "no_such_form")]);
     assert!(X.page(p.rawi, p.page, &none).is_err());
-    let first = X.page(p.rawi, p.page, &choice(&[("waqf", "tahqiq")])).unwrap();
+    let first = X.page(p.rawi, p.page, &choice(&[("waqf", "naql")])).unwrap(); // (no sakt on al- first: 2026-12-26)
     assert_eq!(prove::canonical(&p.resolve(&none).unwrap()), prove::canonical(&first));
 }
 
@@ -129,7 +154,8 @@ fn khallads_sakt_binds_at_the_stop() {
     assert_eq!(refused(p, &[("sakt_al", "none"), ("waqf", "tahqiq")]), ["khallad_sakt_al_waqf"]);
     let w = p.keys.iter().position(|k| k.2 == Kind::Waqf).unwrap();
     let form = |c: &[(&str, &str)]| p.keys[w].1[p.indices(&choice(c), &p.judge()).unwrap()[w]].clone();
-    assert_eq!((form(&[]), form(&[("sakt_al", "none")])), ("tahqiq".into(), "naql".into()));
+    assert_eq!((form(&[]), form(&[("sakt_al", "sakt")])), ("naql".into(), "tahqiq".into())); // (no sakt first: 2026-12-26)
+    same(p, &[("sakt_al", "sakt")]);
     same(p, &[("sakt_al", "none")]);
     same(p, &[("sakt_al", "none"), ("waqf", "naql")]);
 }
@@ -237,15 +263,15 @@ fn the_rows_of_a_page() {
 }
 
 /// The rows of the whole reading: Warsh's over options, 17 of them the badal's with a rāʾ (dabba 257), one its with
-/// the stop on 26:61:2 (budur 232), whose key no page has. The row on the stop form stays with its pages. An option they
+/// the stop on 26:61:2 (budur 232), whose key no page has; Khallād's over the farsh word 1:6:2 (dabba 162). The row on the stop form stays with its pages. An option they
 /// name has one list of values on every page, or there is no default to judge by.
 #[test]
 fn the_rows_of_the_whole_reading() {
-    for (r, n) in [("warsh", 34), ("hafs", 0), ("khallad", 0)] {
+    for (r, n) in [("warsh", 35), ("hafs", 0), ("khallad", 1)] {
         let c = cat_of(r, &of_rawi(r)).unwrap();
         assert_eq!((c.relations.scope, c.relations.rows.len()), ("reading", n), "{r}");
         let ra = |k: &str| k.starts_with("tarqiq_ra@");
-        assert_eq!(c.relations.rows.iter().filter(|x| x.over.iter().any(|o| ra(&o.key))).count(), if n > 0 { 17 } else { 0 });
+        assert_eq!(c.relations.rows.iter().filter(|x| x.over.iter().any(|o| ra(&o.key))).count(), if r == "warsh" { 17 } else { 0 });
     }
     let mut packs = of_rawi("warsh");
     let k = packs[1].0.keys.iter_mut().find(|k| k.0 == "badal").unwrap();
@@ -261,7 +287,7 @@ fn a_row_of_the_whole_reading_binds_on_no_page() {
         let key = |k: &str| ChoiceKey::parse(k).unwrap();
         let sel: Selection = c.iter().map(|(k, v)| (key(k), Val::parse(v).unwrap())).collect();
         let at = Offered(on.iter().map(|k| (key(k), (Vals::NONE, vec![]))).collect());
-        let rows = X.m.e.relations.rows(rawi("warsh")).filter(|r| r.refuses(&sel, scope, &at, None).is_some());
+        let rows = X.m.e.relations.rows(rawi("warsh")).filter(|r| r.refuses(&sel, &FarshRead::default(), scope, &at, None).is_some());
         rows.map(|r| r.id.clone()).collect::<Vec<_>>()
     };
     let mut c = vec![

@@ -362,7 +362,7 @@
     warsh:
     - '72:16:1'
 - id: kfgqpc_spelling
-  reason: 'KFGQPC spellings of the same reading: Nāfiʿ''s كَلِمَةُ 7:137 with tāʾ marbūṭah; Abū ʿAmr''s خَطَٰيَىٰكُمۡ 7:161 with ى; the agreed ṭāʾ-tāʾ idghām of بسطت 5:28 with
+  reason: 'KFGQPC spellings of the same reading: Nāfiʿ''s كَلِمَةُ 7:137 with tāʾ marbūṭah; the agreed ṭāʾ-tāʾ idghām of بسطت 5:28 with
     a shaddah in Warsh''s and Qālūn''s texts; Nāfiʿ''s تِلۡقَآءِ 10:15 and إِيتَآءِ 16:90 written hamzah + small yāʾ (ءِےْ) where the spine seats the hamzah on a yāʾ (يِٕ), the
     same reading. Nāfiʿ''s إِيلَٰفِهِمۡ 106:2 with a full yāʾ (no farsh for them; idah 393 names only the Durrah); Nāfiʿ''s ءَانَآءِ 20:130 and وَرَآءِ 42:51 hamzah + small
     yāʾ (as 10:15, 16:90); the agreed ṭāʾ-tāʾ idghām of أَحَطتُ 27:22 and فَرَّطتُ 39:56 with a shaddah (as 5:28); Nāfiʿ''s جَزَٰٓؤُاْ 39:34 and اَ۬للُّؤْلُؤُاْ 55:22 in the Madinan
@@ -370,11 +370,9 @@
     بِأَيۡيْدٖ 51:47 written with a fatḥah on the first yāʾ where Qālūn''s and Warsh''s prints (p522, as Ḥafṣ''s and al-Baṣrī''s) mark it sākin and the second unread,
     as the spine (no farsh; finish 2026-12-07); the second nūn of فَنُـۨجِي 12:110 and نُـۨجِي 21:88 written full in Warsh''s and Qālūn''s v3.0 (small in
     Warsh''s v2.1, Qālūn''s text of 2021 and the spine), the two nūns of their reading either way (wafi 297, 323)'
-  cite: KFGQPC's own print at 7:137 and 7:161, wafi 276, wafi 297, wafi 323, idah 393, Qālūn and Warsh prints p522
-  words: 38
+  cite: KFGQPC's own print at 7:137, wafi 297, wafi 323, idah 393, Qālūn and Warsh prints p522
+  words: 36
   ruwat:
-    duri_abuamr:
-    - 7:161:18
     qalun:
     - '12:110:11'
     - '21:88:7'
@@ -394,8 +392,6 @@
     - '55:22:3'
     - '55:54:7'
     - '51:47:3'
-    susi:
-    - 7:161:18
     warsh:
     - '5:28:2'
     - 7:137:13

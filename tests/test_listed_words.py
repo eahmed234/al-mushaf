@@ -36,7 +36,6 @@ class FarshOrder(unittest.TestCase):
     # (slot, rāwī): (the default's mark, the pages)
     FIRST = {("2:220:22", "bazzi"): "لَا۬عۡنَتَكُمۡۚ",      # budur 49, wafi 219
              ("3:169:2", "hisham"): "يَحۡسَبَنَّ",          # wafi 240
-             ("6:90:6", "ibn_dhakwan"): "ٱقۡتَدِهِۦۗ",      # wafi 262, budur 106
              ("7:165:15", "shuba"): "بَـِٔيسِۭ",            # wafi 276
              ("14:37:17", "hisham"): "أَفۡـِٔـۧدَةٗ",        # wafi 303
              ("43:35:5", "hisham"): "لَمَّا",               # wafi 293
@@ -44,8 +43,7 @@ class FarshOrder(unittest.TestCase):
              ("12:80:2", "bazzi"): "ٱسۡتَٰيَسُواْ",         # wafi 296-297, the five places
              ("12:87:8", "bazzi"): "تَايَسُواْ",
              ("12:110:3", "bazzi"): "ٱسۡتَٰيَسَ",
-             ("13:31:20", "bazzi"): "يَايَسِ",
-             ("12:23:11", "hisham"): "هِئۡتَ"}             # budur 161, wafi 295
+             ("13:31:20", "bazzi"): "يَايَسِ"}
 
     def test_the_first_wajh_is_read_and_the_other_offered(self):
         for (s, r), want in self.FIRST.items():

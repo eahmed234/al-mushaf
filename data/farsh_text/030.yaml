@@ -97,17 +97,18 @@
     - 'idah 205: بالتشديد'
 '30:19:14':
   hafs: تُخۡرَجُونَ
+  note: >-
+    Ibn Dhakwān's fatḥ of the tāʾ and ḍamm of the rāʾ alone: al-Budūr gives it as the way of al-Akhfash, the way of
+    the poem, by al-Nashr (budur 248); al-Wāfī gives both (wafi 270). The other is not offered.
   groups:
   - text: تَخۡرُجُونَ
     readers: [ibn_dhakwan, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
-    khulf: [ibn_dhakwan]
     from:
     - 'wafi 270: بفتح التاء وضم الراء'
     - 'idah 257: بالبناء للفاعل (فتح التاء وضم الراء)'
   - text: تُخۡرَجُونَ
-    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
-      ibn_jammaz, ruways, rawh]
-    khulf: [ibn_dhakwan]
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, shuba, hafs, ibn_wardan, ibn_jammaz, ruways,
+      rawh]
     base: true
     from:
     - 'wafi 270: بضم التاء وفتح الراء'

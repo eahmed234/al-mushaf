@@ -246,8 +246,8 @@
 '12:23:11':
   hafs: هَيۡتَ
   note: >-
-    Hishām's fatḥ of the tāʾ first: al-Budūr says the ḍamm is outside the ways of the poem and al-Taysīr (budur 161);
-    al-Wāfī's summary names the fatḥ first (wafi 295). The ḍamm stays, second.
+    Hishām's fatḥ of the tāʾ alone: al-Budūr says the ḍamm is outside the ways of the poem and al-Taysīr (budur 161);
+    al-Wāfī gives both, the fatḥ first in its summary (wafi 295). The ḍamm is not offered.
   groups:
   - text: هَيۡتَ
     readers: [duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq,
@@ -269,17 +269,8 @@
     - 'wafi 295: بفتح الهاء'
     - 'wafi 295: بياء ساكنة بعد الهاء'
     - 'wafi 295: بضم التاء'
-  - text: هِئۡتُ
-    readers: [hisham]
-    khulf: [hisham]
-    from:
-    - 'wafi 295: بكسر الهاء'
-    - 'wafi 295: بهمزة ساكنة بعد الهاء'
-    - 'wafi 295: بضم التاء'
   - text: هِئۡتَ
     readers: [hisham]
-    khulf: [hisham]
-    first: [hisham]
     from:
     - 'wafi 295: بكسر الهاء'
     - 'wafi 295: بهمزة ساكنة بعد الهاء'

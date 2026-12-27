@@ -6,7 +6,7 @@ use crate::pack::{Judge, Kind, Pack, Refused, SCHEMA, avail, product};
 use crate::pyjson;
 use crate::pyrandom::Random;
 use crate::rawi::Rawi;
-use crate::relations::{Offered, Scope, Selection};
+use crate::relations::{FarshRead, Offered, Scope, Selection};
 use crate::rules::waqf::Combo;
 use crate::span::Chosen;
 use crate::statements::ChoiceKey;
@@ -200,7 +200,7 @@ pub fn rows(x: &Render, p: &Pack, limit: usize, samples: usize, rng: &mut Random
         tied.iter().for_each(|(k, q)| ix[*k] = ix[*q]);
         let sel: Selection = usul.iter().map(|(i, k, vs)| (*k, vs[ix[*i]])).collect();
         let stop = waqf.and_then(|w| forms[ix[w]]);
-        let relations = rows.iter().all(|r| r.refuses(&sel, Scope::Span, &span, stop).is_none());
+        let relations = rows.iter().all(|r| r.refuses(&sel, &FarshRead::default(), Scope::Span, &span, stop).is_none());
         out.cases += 1;
         if relations != judge.allows(&ix) {
             let choice = p.keys.iter().zip(&ix).filter(|(k, _)| k.2 != Kind::Farsh).map(|(k, j)| (k.0.clone(), k.1[*j].clone()));

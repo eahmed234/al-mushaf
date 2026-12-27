@@ -103,6 +103,16 @@ class Validate(unittest.TestCase):
         imp[0]["over"][1] = {"key": "k9"}
         self.assertFinds(run(implications=imp), "relations r1: unknown key 'k9'")
 
+    def test_a_farsh_word_in_a_relation(self):
+        """A position on a farsh word: the word has one, and each value is a group's key that every rāwī of the row reads."""
+        plain, ishmam = hafs_text("1:6:2"), hafs_text("1:6:2") + " +ishmam@2"
+        imp = [{"id": "r2", "ruwat": ["khallad"], "over": [{"key": "k1"}, {"farsh": "1:6:2"}],
+                "allowed": [["a", plain], ["b", ishmam]], "cite": ["wafi 3"]}]
+        self.assertEqual(run(implications=imp), [])
+        self.assertFinds(run(implications=[{**imp[0], "allowed": [["a", "x"]]}]), "relations r2: 'x' is no reading of theirs at 1:6:2")
+        self.assertFinds(run(implications=[{**imp[0], "ruwat": ["warsh"]}]), "is no reading of theirs at 1:6:2")
+        self.assertFinds(run(implications=[{**imp[0], "over": [{"key": "k1"}, {"farsh": "1:1:1"}]}]), "1:1:1 is no farsh word")
+
     def test_no_cite(self):
         self.assertFinds(run(planted(0, cite=[])), "k1 case: no cite")
         self.assertEqual(run(planted(0, cite=[], source=["wafi 1"])), [])   # its pages in `source`

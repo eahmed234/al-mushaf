@@ -162,7 +162,7 @@ silah_ha_listed:
   - {verses: [162], readers: [hafs], words: ['24:52:7']}
   - {verses: [162], readers: [susi], words: ['20:75:2']}
   - {verses: [163], readers: [qalun, hisham], words: ['3:145:15', '3:145:21', '3:75:16', '3:75:8', '42:20:15', '4:115:14', '4:115:17', '27:28:4', '24:52:7', '20:75:2']}
-  - {verses: [164], readers: [nafi, abu_amr, hisham, asim, hamzah], words: ['39:7:13']}
+  - {verses: [164], readers: [nafi, abu_amr, asim, hamzah], words: ['39:7:13']}
   - {verses: [165], readers: [nafi, hisham], wujuh: [none], words: ['39:7:13']}
   - {verses: [165], readers: [hisham], words: ['99:7:6', '99:8:6']}
   - {verses: [166, 167], words: ['26:36:2', '7:111:2']}
@@ -719,6 +719,9 @@ form:ibdal_waw:
   - {verses: [245, 246], words: ['2:108:7', '33:14:7', '81:8:3']}
 form:hamz:
   none: "459 gives Qalun the ya in both states; the hamz at a stop is from the scholars after him (wafi 204)"
+dabt:
+  durrah:
+  - {verses: [42], readers: [abu_jafar]}
 idgham_ghunna:
   shatibiyyah:
   - {verses: [287]}
@@ -1376,7 +1379,6 @@ ya_zaida_listed:
   - {verses: [439], words: ['43:61:7']}
   - {verses: [432], readers: [hisham], words: ['7:195:24']}
   - {verses: [439], readers: [nafi, ibn_kathir, duri_abuamr, ibn_amir, asim, hamzah, kisai], words: ['39:17:12']}
-  - {verses: [439], readers: [susi], wujuh: [kept_both], words: ['39:17:12'], note: "the verse gives him the yāʾ only; his dropping it is the taḥrīr of wafi 197, in no verse"}
   durrah:
   - {verses: [56], readers: [yaqub], words: ['2:40:13', '2:41:18', '2:152:6', '2:186:9', '2:186:11', '2:197:27', '3:20:8', '3:50:19', '3:175:8', '5:44:27', '6:80:8', '7:195:24', '7:195:26', '10:71:33', '11:46:12', '11:55:7', '11:78:20', '11:105:2', '12:45:11', '12:60:10', '12:66:6', '12:90:16', '12:94:12', '13:9:5', '13:30:28', '13:32:13', '13:36:25', '14:14:10', '14:22:37', '14:40:9', '15:68:6', '15:69:4', '16:2:18', '16:51:12', '17:62:8', '17:97:5', '18:17:27', '18:24:12', '18:39:14', '18:40:4', '18:64:5', '18:66:8', '20:93:2', '21:25:15', '21:37:8', '21:92:8', '22:25:16', '22:44:11', '23:26:5', '23:39:5', '23:52:8', '23:98:5', '23:99:8', '23:108:5', '26:12:6', '26:14:6', '26:62:6', '26:78:4', '26:79:4', '26:80:4', '26:81:4', '26:108:3', '26:110:3', '26:117:5', '26:126:3', '26:131:3', '26:144:3', '26:150:3', '26:163:3', '26:179:3', '27:32:12', '27:36:5', '28:33:9', '28:34:14', '29:56:8', '34:13:9', '34:45:14', '35:26:7', '36:23:15', '36:25:4', '37:56:5', '37:99:6', '38:8:15', '38:14:7', '39:16:16', '39:17:12', '40:5:21', '40:15:16', '40:32:6', '40:38:5', '42:32:3', '43:27:5', '43:61:7', '43:63:17', '44:20:6', '44:21:5', '50:14:9', '50:41:4', '50:45:13', '51:56:6', '51:57:9', '51:59:9', '54:6:5', '54:8:3', '54:16:4', '54:18:6', '54:21:4', '54:30:4', '54:37:9', '54:39:3', '67:17:12', '67:18:8', '71:3:5', '77:39:5', '89:4:3', '89:9:5', '89:15:11', '89:16:10', '109:6:4']}
   - {verses: [50], readers: [yaqub], words: ['4:146:14', '5:3:39', '6:57:18', '10:103:9', '20:12:7', '22:54:16', '27:18:5', '28:30:6', '30:53:3', '36:23:6', '37:163:4', '50:41:3', '55:24:2', '79:16:4', '81:16:1']}
@@ -1391,7 +1393,7 @@ ya_zaida_listed:
   - {verses: [60], readers: [khalaf_ashir], words: ['14:40:9', '27:36:5']}
   silent: [abu_jafar, yaqub, khalaf_ashir]
   none:
-  - {readers: [susi], wujuh: [dropped], words: ['39:17:12'], why: "wafi 197"}
+  - {readers: [susi], wujuh: [dropped], words: ['39:17:12'], why: "verse 439 gives him the yāʾ; his dropping it is the taḥrīr of wafi 197, in no verse"}
   - {readers: [khalaf_ashir], words: ['30:53:3'], why: "idah 156, in its note; the Durrah speaks here of the word, not of the stop"}
 form:tahqiq:
   shatibiyyah:
@@ -1426,3 +1428,7 @@ rel:warsh_alan_lin:
   none: "which way goes with which is the taḥrīr of the books (dabba 201-202), in neither poem"
 rel:warsh_dhikran:
   none: "which way goes with which is the taḥrīr of the books (dabba 257), in neither poem"
+rel:khallad_sakt_al_sirat:
+  none: "which way goes with which is the taḥrīr of the books (dabba 162), in neither poem"
+rel:warsh_maliyah:
+  none: "which way goes with which is the taḥrīr of the books (wafi 110, budur 327), in neither poem"

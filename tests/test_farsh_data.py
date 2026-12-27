@@ -293,7 +293,9 @@ class Judged(unittest.TestCase):
         for s in farsh_rasm.RASM:
             d = TEXTS[s]
             self.assertTrue(any(farsh_rasm.skeleton(g["text"]) != farsh_rasm.skeleton(d["hafs"]) for g in d["groups"]), s)
-        self.assertIn("7:161:18", farsh_rasm.RASM)
+        for s in ("7:161:18", "71:25:2"):   # Abū ʿAmr's خطايا has the two teeth of every muṣḥaf (2026-12-26; al-Tabyīn 579-580, 1232)
+            self.assertNotIn(s, farsh_rasm.RASM)
+            self.assertEqual(farsh_rasm.skeleton(group(s, "susi")["text"]), farsh_rasm.skeleton(TEXTS[s]["hafs"]), s)
 
 
 if __name__ == "__main__":

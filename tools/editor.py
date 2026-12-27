@@ -139,7 +139,9 @@ def suras() -> list[dict]:
 def draft(s: str, books: list, texts: dict) -> dict:
     """The place as the starting point of an edit: {split, options}. `split`: each rāwī is in one statement, or in several
     with khulf, so each statement has a text of its own to give; elsewhere the statements speak of two things (a vowel, and
-    how a letter is said) and the texts are the groups'."""
+    how a letter is said) and the texts are the groups'. `apart`, on a statement: [{readers, text}],
+    those of its readers whose word another group writes (52:37, Ḥafṣ's ṣād), and with no text those of its khulf who are not
+    given its way (one outside the ṭarīq: docs/decisions.md); the statement still says what its page says."""
     opts, d = farsh.options(s, books), texts.get(s)
     count = Counter(r for o in opts for r in o["readers"])
     split = all(count[r] == 1 or r in o["khulf"] for o in opts for r in o["readers"])
@@ -148,6 +150,8 @@ def draft(s: str, books: list, texts: dict) -> dict:
         x = {k: deepcopy(o[k]) for k in ("readers", "khulf", "reading", "cite")} | {"base": bool(o.get("base")), "text": ""}
         mine = [g for g in d["groups"] if set(o["readers"]) <= set(g["readers"])] if split and d else []
         g = next((g for g in mine if farsh.ref(o) in g["from"]), mine[0] if len(mine) == 1 else None)
+        if split and d and not mine:
+            g, x["apart"] = _parts(o, d["groups"])
         if g:
             x["text"] = "" if o.get("base") and g.get("base") else g["text"]
             x |= {k: g[k] for k in ("feature", "wanted") if k in g}
@@ -155,6 +159,21 @@ def draft(s: str, books: list, texts: dict) -> dict:
                 x["first"] = first
         out.append(x)
     return {"split": split, "options": out}
+
+
+def _parts(o: dict, groups: list[dict]) -> tuple[dict | None, list[dict]]:
+    """A statement no one group holds: the group most of its readers are in, and the others (`draft`, `apart`)."""
+    left, parts = list(o["readers"]), []
+    for g in groups:
+        if farsh.ref(o) in g["from"] and (his := [r for r in left if r in g["readers"]]):
+            parts.append((g, his))
+            left = [r for r in left if r not in his]
+    if any(r not in o["khulf"] or not any(r in g["readers"] for g in groups) for r in left):
+        return None, []
+    most = max(parts, key=lambda p: len(p[1]), default=(None, []))
+    apart = [{"readers": his, "text": g["text"]} | ({"first": f} if (f := [r for r in his if r in g.get("first", [])]) else {})
+             for g, his in parts if g is not most[0]]
+    return most[0], apart + ([{"readers": left, "text": ""}] if left else [])
 
 
 def _row(s: str, books: list, texts: dict, changes: set[str]) -> dict:
@@ -206,8 +225,8 @@ def names() -> dict:
 # An edit, as the page sends it: `at` (a slot or several of one entry), `note` (the place's note; empty: none), `stops` (the
 # place's own stops, where they change) and one of
 #   text     [{readers, text}]: the word as a group reads it, named by exactly the group's readers
-#   options  [{readers, khulf, reading, cite, text, base, first, feature, wanted}]: every statement at the place, with its text
-#            (none where it is Ḥafṣ's word: he is among the readers, or `base` is true)
+#   options  [{readers, khulf, reading, cite, text, base, first, feature, wanted, apart}]: every statement at the place, with its
+#            text (none where it is Ḥafṣ's word: he is among the readers, or `base` is true; none where no reader is given it: `draft`, `apart`)
 #   first    [{readers, text}]: whose first reading the text is (`text +ishmam`: the group with that feature)
 #   remove   true: no farsh here
 
@@ -229,10 +248,19 @@ def mark_base(opts: list[dict]) -> None:
         o["base"] = True
 
 
+def _taken(o: dict) -> list[str]:
+    """The statement's readers who are given its way in its own text (`draft`)."""
+    return [r for r in o["readers"] if not any(r in a["readers"] for a in o.get("apart", []))]
+
+
 def _groups(hafs: str, opts: list[dict]) -> list[dict]:
     """The groups the options' texts make: one for each text and feature, in the options' order."""
     out: list[dict] = []
-    for o in opts:
+    each = [{**o, "readers": _taken(o)} for o in opts]
+    each += [{**{k: o[k] for k in ("reading", "cite")}, **a} for o in opts for a in o.get("apart", []) if a["text"]]
+    for o in each:
+        if not o["readers"]:
+            continue
         g = next((g for g in out if g["text"] == o["text"] and g.get("feature") == o.get("feature")), None)
         if g is None:
             g = {"text": o["text"], "readers": [], "from": []}
@@ -332,6 +360,12 @@ def _words(slots: list[str]) -> str:
     return " ".join(words()[s] for s in slots[:6])
 
 
+def _apart(a: dict, readers: list[str], bad) -> dict:
+    out = {"readers": [r for r in farsh.names(a.get("readers"), bad) if r in readers], "text": farsh_written.fix_signs(str(a.get("text", "")).strip())}
+    first = [r for r in farsh.names(a.get("first"), bad) if r in out["readers"]]
+    return out | ({"first": first} if first else {})
+
+
 def _clean(edit: dict, kind: str, bad) -> list[dict]:
     """The rows of an edit: readers as rāwī ids in order, texts as the spine draws them."""
     out = []
@@ -342,6 +376,7 @@ def _clean(edit: dict, kind: str, bad) -> list[dict]:
         x["text"] = farsh_written.fix_signs(text) + plus + name
         if kind == "options":
             x["khulf"] = farsh.names(x.get("khulf"), bad)
+            x["apart"] = [a for y in x.get("apart", []) if (a := _apart(y, x["readers"], bad))["readers"]]
             x["reading"], x["cite"] = str(x.get("reading", "")).strip(), str(x.get("cite", "")).strip()
         out.append(x)
     return out
@@ -382,7 +417,7 @@ def apply(edit: dict, books: list[dict], texts: dict[str, dict]) -> tuple[list[d
         before = {s: farsh.options(s, books) for s in slots}
         for s in slots:
             full = [{**x, "text": x["text"] or (words()[s] if "hafs" in x["readers"] or x.get("base") else "")} for x in rows]
-            asks = [j for j, x in enumerate(full, 1) if not x["text"]]
+            asks = [j for j, x in enumerate(full, 1) if not x["text"] and _taken(x)]
             if s in texts and not draft(s, books, texts)["split"] and not any(x["text"] for x in rows):
                 if before[s] != opts:
                     _refer(texts[s]["groups"], before[s], opts)

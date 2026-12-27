@@ -6,12 +6,12 @@
 use crate::data::Res;
 use crate::engine::Engine;
 use crate::rawi::Rawi;
-use crate::relations::{Offered, Refusal, Scope, Selection};
+use crate::relations::{FarshRead, Offered, Refusal, Scope, Selection};
 use crate::rules::waqf::Combo;
 use crate::rules::{Ctx, Hit, Join, Passage, Reader, Rule, Site, Stratum, Touched, idgham, rasm, run_stratum, waqf};
 use crate::seg::*;
 use crate::slot::Slot;
-use crate::span::{Chosen, Ref, Span};
+use crate::span::{Chosen, Farsh, Ref, Span};
 use crate::statements::{Answer, ByKey, Choice, ChoiceKey, Hidden, KeyInfo, OnlyWhere, OrderIf, Pages, Rank};
 use crate::vocab::{Key, Val, Vals};
 use crate::write;
@@ -44,7 +44,7 @@ pub struct Asked {
     /// The tags of listed places without which the rule would not ask it.
     pub alone: Tags,
     pub touched: Touched,
-    /// An idghām of two near letters.
+    /// An idghām of two near letters; a nūn sākinah or tanwīn before غ or خ, read joined.
     pub near: bool,
     /// The letters whose reading the value decides: (word, the letter's id; none: past the word's end).
     pub marks: Vec<(usize, Option<Id>)>,
@@ -90,7 +90,12 @@ impl Reader for Asking<'_> {
                 }
             }
         }
-        let near = rule.name == "idgham_kabir" && idgham::kabir_near(ctx);
+        let near = match rule.name {
+            "idgham_kabir" => idgham::kabir_near(ctx),
+            "dabt" => idgham::before_ghayn_kha(ctx),
+            "dabt_word" => true,
+            _ => false,
+        };
         let w = ctx.word();
         self.found.extend(sites.iter().zip(alone).map(|(s, a)| (w.get(s.seg).map_or(Tags::NONE, |x| x.tags), a, near)));
     }
@@ -393,6 +398,10 @@ impl<'e> Choices<'e> {
         if after && (k.waqf_form || self.order(a, k).0 == 1) {
             return false; // (the rules read the passage's last word as stopped on: these are no choice of its)
         }
+        // (every nūn sākinah and tanwīn asks for its ḍabṭ: the rule named is the ikhfāʾ before غ and خ, idah 138)
+        if a.key == Key::Dabt && !a.near {
+            return false;
+        }
         // (the ṣilah of the plural mīm before a hamzah has a key of its own, `silah_mim_hamza`; the madd of every other letter
         // the rāwī reads where Ḥafṣ does not is named: wafi 74, idah 83)
         let mim = a.seg_tags.has(tag::SILAH) && a.tags.has(tag::MIM_JAM);
@@ -522,8 +531,9 @@ impl<'e> Choices<'e> {
         };
 
         let forms = self.stop_forms(&ran)?;
+        let farsh = self.farsh_read();
         let check = |f: Option<&Stop>| {
-            self.e.relations.check(r, &sel, Scope::Span, &self.offered, f.and_then(|f| f.combo()))
+            self.e.relations.check(r, &sel, &farsh, Scope::Span, &self.offered, f.and_then(|f| f.combo()))
         };
         let mut waqf = None;
         if !forms.is_empty() {
@@ -542,6 +552,16 @@ impl<'e> Choices<'e> {
             return Err(refused(r, &sel, &bad));
         }
         Ok(Resolved { selection: sel, ran, waqf })
+    }
+
+    /// The farsh the passage reads at the words the rāwī's rows name.
+    fn farsh_read(&self) -> FarshRead {
+        let named = self.e.relations.rows(self.rawi).flat_map(|x| x.farsh());
+        let read = |s: Slot| match self.span.farsh.get(self.span.slots().iter().position(|x| *x == s)?)? {
+            Farsh::Text(g) => Some((s, g.key())),
+            _ => None,
+        };
+        named.filter_map(read).collect()
     }
 
     /// Whether the start of the reading sets the value of this question.

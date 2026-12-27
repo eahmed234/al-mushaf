@@ -95,7 +95,7 @@ pub struct Word<'e> {
     pub wanted: Option<&'e serde_json::Value>,
 }
 
-/// A rule's act on a site, and the letters whose reading its value decides.
+/// A rule's act on a site, and the letters whose reading its value decides (none for a key whose record has no marks).
 pub(crate) fn act(
     ctx: &mut Ctx,
     rule: &RuleFn,
@@ -106,7 +106,7 @@ pub(crate) fn act(
     ids: &mut u32,
 ) -> (Option<Touched>, Vec<(usize, Option<Id>)>) {
     let e = ctx.e;
-    if e.st.info(site.key).is_none_or(|k| k.record.is_none()) {
+    if !e.st.info(site.key).and_then(|k| k.record.as_ref()).is_some_and(|r| r.marks) {
         return ((rule.act)(ctx, site, v), vec![]);
     }
     let i = ctx.i + site.ask;

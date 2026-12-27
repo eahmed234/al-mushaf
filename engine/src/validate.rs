@@ -119,6 +119,8 @@ pub struct Words {
     added: HashSet<String>,
     /// The written readings of each farsh place.
     farsh: Res<Vec<(Slot, Vec<String>)>>,
+    /// The keys of each farsh place's groups, with their readers.
+    groups: HashMap<String, Vec<(String, Vec<Rawi>)>>,
 }
 
 /// Forms of `zaid_letters.yaml`.
@@ -136,8 +138,11 @@ impl Words {
         let slots = spine.iter().map(|w| w.slot.to_string()).collect();
         let added = data::slots(root)?.added.iter().map(|a| a.id.to_string()).collect();
         let written = |f: data::Farsh| f.groups.into_iter().map(|g| g.text).filter(|t| !t.is_empty()).collect();
-        let farsh = data::farsh(root).map(|all| all.into_iter().map(|(s, f)| (s, written(f))).collect());
-        Ok(Words { spine, slots, added, farsh })
+        let farsh = data::farsh(root);
+        let of = |f: &data::Farsh| f.groups.iter().map(|g| (g.key(), g.readers.clone())).collect();
+        let groups = farsh.iter().flatten().map(|(s, f)| (s.to_string(), of(f))).collect();
+        let farsh = farsh.map(|all| all.into_iter().map(|(s, f)| (s, written(f))).collect());
+        Ok(Words { spine, slots, added, farsh, groups })
     }
 
     /// The forms of every word the engine reads. (A text it does not decode is a fault of the farsh, not of this table.)
@@ -407,7 +412,7 @@ fn statement(s: &Value, keys: &Value, lemmas: &Value, tags: &Value, w: &Words, o
     }
 }
 
-fn relation(r: &Value, keys: &Value, tags: &Value, out: &mut Vec<String>) {
+fn relation(r: &Value, keys: &Value, tags: &Value, w: &Words, out: &mut Vec<String>) {
     let mut say = |m: String| out.push(format!("relations {}: {m}", show(&r["id"])));
     // (a key may name its place)
     let base = |k: &Value| show(k).split('@').next().unwrap_or_default().to_owned();
@@ -418,6 +423,15 @@ fn relation(r: &Value, keys: &Value, tags: &Value, out: &mut Vec<String>) {
     items(&r["ruwat"]).iter().filter(|x| !is_rawi(&show(x))).for_each(|x| say(format!("unknown rāwī {}", quoted(x))));
     let over = items(&r["over"]);
     over.iter().for_each(|p| known(of(p), &mut say));
+    // (a farsh word's values are the keys of its groups that every rāwī of the row reads)
+    let ruwat: Vec<String> = texts(&r["ruwat"]);
+    let reads = |p: &Value, v: &str| {
+        let group = w.groups.get(&show(&p["farsh"])).and_then(|gs| gs.iter().find(|g| g.0 == v));
+        group.is_some_and(|g| ruwat.iter().all(|r| g.1.iter().any(|x| x.name() == r)))
+    };
+    for p in over.iter().filter(|p| has(p, "farsh") && !w.groups.contains_key(&show(&p["farsh"]))) {
+        say(format!("{} is no farsh word", show(&p["farsh"])));
+    }
     for (i, row) in items(&r["allowed"]).iter().enumerate() {
         let row = items(row);
         if row.len() != over.len() {
@@ -429,6 +443,9 @@ fn relation(r: &Value, keys: &Value, tags: &Value, out: &mut Vec<String>) {
             if !takes.is_empty() && !takes.contains(v) {
                 say(format!("{} is not a value of {}", quoted(v), show(&p["key"])));
             }
+        }
+        for (v, p) in row.iter().zip(&over).filter(|(v, p)| has(p, "farsh") && !reads(p, &show(v))) {
+            say(format!("{} is no reading of theirs at {}", quoted(v), show(&p["farsh"])));
         }
     }
     known([items(&r["keys"]), items(&r["not_keys"])].concat(), &mut say);
@@ -768,7 +785,7 @@ fn check(w: &Words, root: &Path, dirs: &Dirs) -> Res<Vec<String>> {
     let relations = dirs.relations.clone().unwrap_or_else(|| root.join("data/relations"));
     for n in ["implications", "equalities"] {
         let rs = yaml_loose(&relations.join(n).with_extension("yaml"))?;
-        items(&rs).iter().for_each(|r| relation(r, keys, tags, &mut out));
+        items(&rs).iter().for_each(|r| relation(r, keys, tags, w, &mut out));
     }
     if !dirs.no_conflicts {
         let (s, ruwat) = (Written::new(&statements, keys, lemmas), NAMES.map(String::from));

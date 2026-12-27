@@ -28,7 +28,8 @@ from .farsh_rasm import problems as rasm_problems
 
 @lru_cache(maxsize=1)
 def chars() -> set[str]:
-    return {c for w in words().values() for c in w}
+    """The spine's characters, and the small sīn below a ṣād that is read (52:37:7: KFGQPC's Ḥafṣ v3.0; the spine is of 2021)."""
+    return {c for w in words().values() for c in w} | {"\u06e3"}
 
 
 # Two signs the spine never draws. A nūn sākinah inside a word is bare before each of these fifteen letters (1,970 words of the

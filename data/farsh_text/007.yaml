@@ -1195,6 +1195,10 @@
     - 'idah 262: كعاصم (بالنون وكسر الفاء)'
 '7:161:18':
   hafs: خَطِيٓـَٰٔتِكُمۡۚ
+  note: >-
+    Every muṣḥaf has two letters between the ṭāʾ and the kāf (Mukhtaṣar al-Tabyīn, ed. Sharshāl pp. 579-580;
+    al-Muqniʿ, ed. Qamḥāwī p. 24), and the rasm decides over a print; Abū ʿAmr's (p. 171) has one. Written as 71:25:2,
+    and as KFGQPC's al-Dūrī and al-Sūsī.
   groups:
   - text: خَطِيٓـَٔتُكُمۡۚ
     readers: [hisham, ibn_dhakwan]
@@ -1206,7 +1210,7 @@
     - 'wafi 275: بالجمع ورفع التاء'
     - 'idah 262: خطيئاتكم بالجمع مع رفع التاء كورش'
     - 'idah 262: خطيئاتكم بالجمع مع رفع التاء (من الوفاق)'
-  - text: خَطَٰيَٰكُمۡۚ
+  - text: خَطَٰيَىٰكُمۡۚ
     readers: [duri_abuamr, susi]
     from:
     - 'wafi 276: خطاياكم'

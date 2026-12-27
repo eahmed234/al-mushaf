@@ -147,7 +147,7 @@ rulings:
   places: ["69:28:4"]
   engine_checked:
   - "qalun 69:28 stop=False → مَالِيَه (idgham_saghir, idgham); choices idgham_saghir@69:28:4 [idgham, izhar]; with izhar → مَالِيَهۡۜ"
-  - "warsh 69:28 stop=False → مَالِيَه (idgham); choices [idgham, izhar]"
+  - "warsh 69:28 stop=False → مَالِيَهۡۜ (izhar); choices [izhar, idgham]"
   - "hafs 69:28 stop=False → مَالِيَهۡۜ (idgham_saghir, izhar); choices [izhar, idgham]"
   - "khalaf_an_hamzah, khallad 69:28 stop=False → مَالِيَه۠ۜ (hāʾ marked dropped in waṣl), no record, no idghām choice"
 - page: 135

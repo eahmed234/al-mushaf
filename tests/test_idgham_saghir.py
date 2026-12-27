@@ -246,16 +246,16 @@ class Named(unittest.TestCase):
 @sources
 class Maliyah(unittest.TestCase):
     """ماليه هلك 69:28-29: sakt with iẓhār, or idghām (wafi 135; budur 326; idah 152); the default as KFGQPC prints it
-    for its eight, sakt for the others (ruled 2026-12-12). Ḥamzah's and Yaʿqūb's hāʾ is not read in waṣl: no site."""
+    for its eight, sakt for the others (ruled 2026-12-12); Warsh sakt first (2026-12-26). Ḥamzah's and Yaʿqūb's hāʾ is not read in waṣl: no site."""
 
     SAKT = "\u06dc"
 
     def test_the_default_per_rawi(self):
-        for r in ("qalun", "warsh", "duri_abuamr", "susi"):
+        for r in ("qalun", "duri_abuamr", "susi"):
             with self.subTest(rawi=r):
                 self.assertTrue(merged(r, "69:28:4"))
                 self.assertNotIn(self.SAKT, pair(r, "69:28:4")[0])
-        for r in ("hafs", "shuba", "bazzi", "qunbul", "hisham", "ibn_dhakwan", "abul_harith", "duri_kisai",
+        for r in ("warsh", "hafs", "shuba", "bazzi", "qunbul", "hisham", "ibn_dhakwan", "abul_harith", "duri_kisai",
                   "ibn_wardan", "ibn_jammaz", "ishaq", "idris"):
             with self.subTest(rawi=r):
                 self.assertFalse(merged(r, "69:28:4"))
@@ -268,7 +268,7 @@ class Maliyah(unittest.TestCase):
 
     def test_the_second_wajh(self):
         self.assertEqual(cats("hafs", "69:28:4")["idgham_saghir"], ["izhar", "idgham"])
-        self.assertEqual(cats("warsh", "69:28:4")["idgham_saghir"], ["idgham", "izhar"])
+        self.assertEqual(cats("warsh", "69:28:4")["idgham_saghir"], ["izhar", "idgham"])
         a, b = pair("hafs", "69:28:4", choice={"idgham_saghir@69:28:4": "idgham"})
         self.assertTrue(merged("hafs", "69:28:4", choice={"idgham_saghir@69:28:4": "idgham"}))
         self.assertNotIn(self.SAKT, a)
@@ -278,8 +278,8 @@ class Maliyah(unittest.TestCase):
 
     def test_a_pair_taken_out_of_the_table_is_seen(self):
         with without_pair("ه", "ه") as m:
-            self.assertNotIn("idgham_saghir", cats("warsh", "69:28:4", m))
-            self.assertFalse(merged("warsh", "69:28:4", m=m))
+            self.assertNotIn("idgham_saghir", cats("qalun", "69:28:4", m))
+            self.assertFalse(merged("qalun", "69:28:4", m=m))
         with without_pair("ب", "م") as m:
             self.assertNotIn("idgham_saghir", cats("qalun", "11:42:14", m))
             self.assertIn("idgham_saghir", cats("qalun", "7:176:20", m))   # (the thāʾ's pair stands)
@@ -593,6 +593,27 @@ class IkhfaGhaynKha(unittest.TestCase):
             self.assertEqual(st.resolve(r, "dabt", "2:105:13").values, [want], r)
             for s in self.EXCEPT:
                 self.assertEqual(st.resolve(r, "dabt", s).values, ["hafs"], (r, s))
+
+    def test_the_rule_is_named(self):
+        """The word's rules name the ikhfāʾ where it is read joined (ruled 2026-12-26; idah 138), on no letter: the text writes it."""
+        def named(r, s, stop=False, m=None):
+            ref = f"{s.rpartition(':')[0]}:1-{s}" if stop else s.rpartition(":")[0]   # (the āyah joined to the next, or stopped on the word)
+            w = next(w for w in (m or mushaf()).read(r, ref, stop=stop) if w.slot == s)
+            return [(x.chosen, dict(x.wujuh), x.at) for x in w.rules if x.cat == "dabt"]
+        for r in ABU_JAFAR:
+            for s in ("2:105:13", "56:2:3"):
+                self.assertEqual(named(r, s), [("ikhfa_ghayn_kha", {"ikhfa_ghayn_kha": ["idah 138"]}, [])], (r, s))
+            for s in self.EXCEPT + ("2:105:10",):     # iẓhār at the three; a nūn before another letter
+                self.assertEqual(named(r, s), [], (r, s))
+            self.assertEqual(named(r, "2:105:13", stop=True), [], r)
+        for r in YAQUB + ("hafs",):
+            self.assertEqual(named(r, "2:105:13"), [], r)
+
+        # broken input: without the rāwī's value no rule is named
+        def as_hafs(rows):
+            next(x for x in rows if x["rule"] == "dabt" and x["kind"] == "fixed")["values"].pop("ibn_wardan")
+        with planted({"statements/fixed.yaml": as_hafs}) as m:
+            self.assertEqual(named("ibn_wardan", "2:105:13", m=m), [])
 
     def test_in_word(self):
         """A nūn with its sukūn before غ or خ inside a word: the spine has only the two excepted words."""

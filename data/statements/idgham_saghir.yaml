@@ -930,7 +930,7 @@
   kind: listed
   values:
     qalun: [idgham, izhar]
-    warsh: [idgham, izhar]
+    warsh: [izhar, idgham]
     bazzi: [izhar, idgham]
     qunbul: [izhar, idgham]
     duri_abuamr: [idgham, izhar]

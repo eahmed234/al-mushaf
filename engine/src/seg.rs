@@ -63,8 +63,10 @@ pub mod alt {
     pub const IQLAB_LOW: u8 = 2;
     /// The tas-hīl dot of a kasr hamzah on an alif seat, drawn below (stop forms only).
     pub const DOT_BELOW: u8 = 4;
-    pub const NAMES: [(u8, &str); 3] =
-        [(DOT_BELOW, "dot_below"), (IMALA_LOZENGE, "imala_lozenge"), (IQLAB_LOW, "iqlab_low")];
+    /// The small sīn below its ṣād: the ṣād is read, and the sīn is his other way.
+    pub const SIN_LOW: u8 = 8;
+    pub const NAMES: [(u8, &str); 4] =
+        [(DOT_BELOW, "dot_below"), (IMALA_LOZENGE, "imala_lozenge"), (IQLAB_LOW, "iqlab_low"), (SIN_LOW, "sin_low")];
 }
 
 macro_rules! tags {

@@ -1242,13 +1242,12 @@ rulings:
   - "warsh 21:36:2 «رٜءٜاكَ» taqlil_both"
 - page: 260
   n: 3
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 4 places"
-  data: "differs"
+  state: "holds"
+  data: "agrees"
   engine: "agrees"
   sura: 6
   word: "رأى before a sākin, in waṣl (رأى القمر)"
-  ruling: "The page (260-261) gives the poem's wujūh and then says the muḥaqqiqūn reject them, \"not to be taken otherwise\": Sūsī none, Shuʿbah the rāʾ only; summary on 261: here only Shuʿbah and Hamzah tilt the rāʾ and nobody the hamzah. The data keeps the poem's wujūh: shuba [imala_rah, imala_both], susi [fath, imala_rah, imala_both]; the first wajh of each is the page's ruling. So the data offers wujūh the page says are not taken. Contrast imala_raa (p260 n1), where the data dropped Sūsī's poem khulf in the rāʾ. The places are listed on p261 (six)."
+  ruling: "The page (260-261) gives the poem's wujūh and then says the muḥaqqiqūn reject them, \"not to be taken otherwise\": Sūsī none, Shuʿbah the rāʾ only; summary on 261: here only Shuʿbah and Hamzah tilt the rāʾ and nobody the hamzah. The data gives each the page's ruling alone. The places are listed on p261 (six)."
   places: ["6:77:2", "6:78:2", "16:85:2", "16:86:2", "18:53:1", "33:22:2"]
   readings:
   - ruwat: ["khalaf_an_hamzah", "khallad"]
@@ -1265,15 +1264,15 @@ rulings:
     khulf: false
   engine_checked:
   - "khalaf_an_hamzah 6:77:2 «رٜءَا» imala_rah"
-  - "shuba 18:53:1 «وَرٜءَا» choices [imala_rah, imala_both]"
-  - "susi 6:77:2 «رَءَا» choices [fath, imala_rah, imala_both]"
+  - "shuba 18:53:1 «وَرٜءَا» imala_rah, no other choice offered"
+  - "susi 6:77:2 «رَءَا» fath, no other choice offered"
   - "abul_harith 33:22:2 «رَءَا» fath"
   - "ibn_dhakwan 6:77:2 fath"
 - page: 261
   n: 1
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine agrees); no place of it can be asked here"
-  data: "differs"
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
   engine: "agrees"
   same_as: "p260 n3"
   ruling: "The muḥaqqiqūn: before a sākin only Shuʿbah and Hamzah tilt the rāʾ, nobody tilts the hamzah, Sūsī has nothing; the verb occurs before a sākin in six places (6:77, 6:78, 16:85, 16:86, 18:53, 33:22)."
@@ -1377,13 +1376,12 @@ rulings:
   - "hafs «وَٱلۡيَسَعَ»"
 - page: 262
   n: 3
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 3 places"
-  data: "differs"
+  state: "holds"
+  data: "agrees"
   engine: "agrees"
   sura: 6
   word: "اقتده (in waṣl)"
-  ruling: "Order of Ibn Dhakwan's wujūh: the page gives ishbāʿ as his reading (بخلف), calls kasr without ishbāʿ \"the second wajh\", and says the poem's ṭarīq has only ishbāʿ. The data puts [hisham, ibn_dhakwan] qaṣr first and [ibn_dhakwan] ishbāʿ second, so his default in the engine is qaṣr. Both wujūh are offered."
+  ruling: "Order of Ibn Dhakwan's wujūh: the page gives ishbāʿ as his reading (بخلف), calls kasr without ishbāʿ \"the second wajh\", and says the poem's ṭarīq has only ishbāʿ. The data gives him the ishbāʿ alone."
   places: ["6:90:6"]
   readings:
   - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
@@ -1404,7 +1402,7 @@ rulings:
   engine_checked:
   - "khallad «ٱقۡتَدِه۠ۗ»"
   - "hisham «ٱقۡتَدِهِۗ»"
-  - "ibn_dhakwan wujūh «ٱقۡتَدِهِۗ» | «ٱقۡتَدِهِۦۗ» (qaṣr first)"
+  - "ibn_dhakwan «ٱقۡتَدِهِۦۗ»"
   - "hafs «ٱقۡتَدِهۡۗ»"
 - page: 262
   n: 4

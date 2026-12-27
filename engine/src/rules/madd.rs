@@ -290,12 +290,18 @@ fn alif_at(w: &[Seg], j: usize) -> usize {
 }
 
 /// The second of two hamzahs in a word eased and drawn as a mark after the alif of the madd that follows it (ءَاٰ۬مَنتُم,
-/// ءَاٰ۬لِهَتُنَا; wafi 76 names both). Not before a sākin or a doubled letter (the lāzim's).
+/// ءَاٰ۬لِهَتُنَا; wafi 76 names both), or, in a farsh text (43:58:2), on the alif as its seat with the small alif after it. Not
+/// before a sākin or a doubled letter (the lāzim's).
 fn eased_before_alif(w: &[Seg], j: usize) -> bool {
     let s = &w[j];
-    s.hamzah.is_some()
-        && s.tashil
-        && s.small == Some(Small::Alif)
+    if s.hamzah.is_none() || !s.tashil {
+        return false;
+    }
+    let on_seat = j >= 1 && s.rasm == Some('ا') && s.vowel.is_none() && w[j - 1].hamzah.is_some();
+    if on_seat && w.get(j + 1).is_some_and(|a| a.attached() && a.small == Some(Small::Alif)) {
+        return !before_sakin(w, j + 1);
+    }
+    s.small == Some(Small::Alif)
         && j >= 2
         && is(&w[j - 1], 'ا')
         && w[j - 1].vowel.is_none()

@@ -34,6 +34,8 @@ pub fn pause_glyph(p: Pause) -> char {
     ['\u{6d6}', '\u{6d7}', '\u{6d8}', '\u{6da}', '\u{6db}'][p as usize]
 }
 pub const SMALL_SIN: char = '\u{6dc}';
+/// The small sīn below a ṣād that is read as a ṣād.
+pub const SMALL_SIN_LOW: char = '\u{6e3}';
 pub const SAJDAH_LINE: char = '\u{6e4}';
 pub const SAJDAH: char = '\u{6e9}';
 
@@ -66,7 +68,7 @@ fn tail(s: &Seg, out: &mut Cl) {
         out.push(T::TASHIL);
     }
     if s.sakt || s.sin {
-        out.push(SMALL_SIN);
+        out.push(if s.alt & alt::SIN_LOW != 0 { SMALL_SIN_LOW } else { SMALL_SIN });
     }
 }
 

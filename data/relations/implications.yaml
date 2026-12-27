@@ -54,6 +54,17 @@
   cite: [wafi 106, budur 41, budur 25]
   enforced: true
   status: candidate
+- id: khallad_sakt_al_sirat
+  ruwat: [khallad]
+  over:
+  - {key: sakt_al}
+  - {farsh: '1:6:2'}
+  allowed:
+  - [sakt, ٱلصِّرَٰطَ]
+  - [none, ٱلصِّرَٰطَ +ishmam@2]
+  cite: [dabba 162]
+  enforced: true
+  status: candidate
 - id: khalaf_sakt_mafsul_waqf
   ruwat: [khalaf_an_hamzah]
   over:
@@ -520,6 +531,17 @@
   - [tul, tafkhim]
   - [tul, tarqiq]
   cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_maliyah
+  ruwat: [warsh]
+  over:
+  - {key: 'naql_word@69:20:1'}
+  - {key: 'idgham_saghir@69:28:4'}
+  allowed:
+  - [none, izhar]
+  - [naql, idgham]
+  cite: [wafi 110, budur 327]
   enforced: true
   status: candidate
 - id: susi_name_2_55_9

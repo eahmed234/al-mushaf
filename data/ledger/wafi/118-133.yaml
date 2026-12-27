@@ -199,7 +199,8 @@ rulings:
   - "khalaf_an_hamzah 20:71:26 --stop → وَّأَبۡقٜىٰ (tahqiq) by default; choice waqf: [tahqiq, tashil]"
   - "khallad 20:71:26 --stop → وَا۬بۡقٜىٰ; choice waqf: [tashil, tahqiq]"
   - "khalaf_an_hamzah 12:45:11 --stop → فَأَرۡسِلُونِ (tahqiq) by default; choice waqf: [tahqiq, tashil]"
-  - "khalaf_an_hamzah, khallad 2:166:12 --stop → ٱلۡأَسۡبَابُ (tahqiq); choice waqf: [tahqiq, naql]"
+  - "khalaf_an_hamzah 2:166:12 --stop → ٱلۡأَسۡبَابُ (tahqiq); choice waqf: [tahqiq, naql]"
+  - "khallad 2:166:12 --stop → ٱلَاسۡبَابُ (naql) by default; choice waqf: [tahqiq, naql]"
 - page: 122
   n: 2
   state: "holds"

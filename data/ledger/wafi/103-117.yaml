@@ -167,8 +167,8 @@ rulings:
   ruling: "On Ibn Ghalbūn's way both Khalaf and Khallād make the sakt on lām al-taʿrīf and on shayʾ / shayʾan only (shayʾ joined to what follows), never on the separate word (min āmana)."
   places: ["2:36:15", "2:20:24", "2:104:11"]
   engine_checked:
-  - "khallad 2:36:15 → ٱلۡأَرۡضِ (sakt_al, sakt); choice sakt_al [sakt, none]"
-  - "khallad 2:20:24 → شَيۡءٖ (sakt_al, sakt)"
+  - "khallad 2:36:15 → ٱلۡأَرۡضِ (sakt_al, none); choice sakt_al [none, sakt]"
+  - "khallad 2:20:24 → شَيۡءٖ (sakt_al, none); choice sakt_al [none, sakt]"
   - "khallad 2:104:11 → عَذَابٌ (sakt_mafsul, none)"
 - page: 106
   n: 2
@@ -230,7 +230,7 @@ rulings:
   ruling: "Khallād stopping on an article word: by derivation three (naql, sakt, neither), but the muḥaqqiqūn forbid the third, leaving the naql and the sakt; read with the sakt on the article: naql or sakt; read without it: the naql only."
   places: ["93:4:5"]
   engine_checked:
-  - "khallad 93:4:5 --stop: sakt_al [sakt, none]; waqf [tahqiq, naql]"
+  - "khallad 93:4:5 --stop: sakt_al [none, sakt]; waqf [tahqiq, naql]"
   - "khallad 93:4 sakt_al=none, waqf=tahqiq → refused (taḥrīr: not an allowed combination)"
   - "khallad 93:4 sakt_al=none (default stop form) → ٱلُاولٜىٰ (naql)"
 - page: 107
@@ -261,7 +261,7 @@ rulings:
   places: ["53:50:3", "53:50:4"]
   engine_checked:
   - "hafs 53:50:4 → ٱلۡأُولَىٰ (naql, none)"
-  - "khallad 53:50:4 → ٱلۡأُولٜىٰ (naql, none; sakt_al, sakt)"
+  - "khallad 53:50:4 → ٱلۡأُولٜىٰ (naql, none; sakt_al, none)"
 - page: 107
   n: 4
   state: "holds"
@@ -428,16 +428,15 @@ rulings:
   - "khalaf_an_hamzah, khallad 69:28:4 stopped on → مَالِيَه۠ۜ"
 - page: 110
   n: 2
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine differs); the engine's text is unchanged at its 3 places"
-  data: "differs"
-  engine: "differs"
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
   ruling: "Warsh: the izhār of māliyah goes with the iskān of kitābiyah (no naql), the idghām with the naql onto kitābiyah."
   places: ["69:19:9", "69:28:4"]
   engine_checked:
-  - "warsh 69:19-28 allows → naql_word@69:20:1=naql, idgham_saghir@69:28:4=izhar"
-  - "warsh 69:19-28 allows → naql_word@69:20:1=none, idgham_saghir@69:28:4=idgham"
-  - "warsh 69:28:4 offers idgham_saghir → idgham | izhar"
+  - "warsh 69:19-28 refuses → naql_word@69:20:1=naql, idgham_saghir@69:28:4=izhar"
+  - "warsh 69:19-28 refuses → naql_word@69:20:1=none, idgham_saghir@69:28:4=idgham"
+  - "warsh 69:28:4 offers idgham_saghir → izhar | idgham"
 - page: 110
   n: 3
   state: "holds"

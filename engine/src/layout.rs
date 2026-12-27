@@ -96,8 +96,9 @@ pub struct Layout {
     prints: HashMap<String, Signs>,
     sources: Vec<Source>,
     pub ruku: HashMap<Slot, Ruku>,
-    /// The words of the spine with a pause sign in the Indo-Pak print, which a reader may show in place of the page's own.
-    pub indopak_pauses: HashSet<Slot>,
+    /// The words of the spine with a pause sign that a reader may see in place of the page's own: those of the 13-line Indo-Pak
+    /// print, and on the 16-line pages those where Darussalam's own signs differ from the text's.
+    pub other_pauses: HashSet<Slot>,
     pub counts: Vec<Count>,
 }
 
@@ -117,6 +118,10 @@ impl Layout {
         let u = |c: char| format!("U+{:04X}", c as u32);
         let (prints, by_rawi) = signs(json(&dir.join("signs.json"))?)?;
         let (first, pages) = pages(&dir.join(format!("{name}.json")), name, e)?;
+        let mut other_pauses = pauses(&dir.join("pause_indopak13.json"))?;
+        if name == "indopak16" {
+            other_pauses.extend(pauses(&dir.join("pause_darussalam16.json"))?);
+        }
         Ok(Layout {
             name,
             first,
@@ -131,7 +136,7 @@ impl Layout {
             prints,
             sources: by_rawi,
             ruku: ruku(&dir.join("ruku_indopak13.json"))?,
-            indopak_pauses: pauses(&dir.join("pause_indopak13.json"))?,
+            other_pauses,
             counts: counts(root, e)?,
         })
     }

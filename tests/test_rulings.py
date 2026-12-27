@@ -12,6 +12,7 @@ from mushaf_model.api import Mushaf
 
 from . import needs
 from .needs import sources
+from .shared import planted
 
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
@@ -223,9 +224,10 @@ class Places(unittest.TestCase):
         self.assertEqual(options("qalun", "3:3", "imala_tawrah@3:3:10"), ["fath", "taqlil"])
 
     def test_fabashshir_ibadi_susi(self):
-        """فبشر عباد 39:17 for al-Sūsī (2026-12-02; wafi 197): ḥadhf in both states first, the open yāʾ in waṣl the
-        option (ya_zaida.yaml, al-Sūsī: dropped, kept_both)."""
-        self.assertEqual(options("susi", "39:17", "ya_zaida_listed@39:17:12"), ["dropped", "kept_both"])
+        """فبشر عباد 39:17 for al-Sūsī (2026-12-26, before it 2026-12-02; wafi 197): ḥadhf in both states alone. The open yāʾ is
+        not of the ṭarīq of the Shāṭibiyyah, and is not offered."""
+        self.assertNotIn("ya_zaida_listed@39:17:12", mushaf().choices("susi", "39:17"))
+        self.assertEqual(rule(word("susi", "39:17:12"), "ya_zaida_listed").chosen, "dropped")
 
     def test_atika_and_diafan(self):
         """آتيك 27:39-40 and ضعافا 4:9 (2026-12-02; wafi 153-154, budur 76, 237, idah 140; order of 2026-12-05): Khalaf ʿan
@@ -335,6 +337,28 @@ class Rulings20261205(unittest.TestCase):
         auto = m.read("khallad", "2:166", {"sakt_al": "none"}, stop=True)[-1]
         naql = m.read("khallad", "2:166", {"sakt_al": "none", "waqf": "naql"}, stop=True)[-1]
         self.assertEqual((auto.waqf, auto.text), ("naql", naql.text))
+
+    def test_khallad_sakt_with_the_plain_sad(self):
+        """Khallād's sakt on al- and shayʾ goes with the plain ṣād of 1:6:2, and no sakt with its ishmām (2026-12-26; dabba 162
+        n. 1), in one passage and in the whole reading. The planted twin: without the row nothing is refused."""
+        def refused(m) -> set:
+            return {(sakt, way) for sakt in ("sakt", "none") for way, key in ways.items()
+                    if m.ask("refused_by", rawi="khallad", choice={"sakt_al": sakt, "farsh:1:6:2": key})}
+
+        def fails(m, choice) -> bool:
+            try:
+                m.read("khallad", "1:1-2:20", choice)
+            except ValueError:
+                return True
+            return False
+        m = mushaf()
+        ishmam, plain = m.choices("khallad", "1:6")["farsh:1:6:2"]
+        ways = {"ishmam": ishmam, "plain": plain}
+        self.assertEqual(refused(m), {("sakt", "ishmam"), ("none", "plain")})
+        self.assertEqual([fails(m, c) for c in ({}, {"sakt_al": "sakt"}, {"farsh:1:6:2": plain},
+                                                {"sakt_al": "sakt", "farsh:1:6:2": plain})], [False, True, True, False])
+        with planted({"relations/implications.yaml": lambda rows: [r for r in rows if r["id"] != "khallad_sakt_al_sirat"]}) as p:
+            self.assertEqual(refused(p), set())
 
     def test_hafs_four_sakt_places_are_farsh(self):
         """Ḥafṣ's four sakt places are farsh (2026-12-05; wafi 310, budur 190): farsh rows for the other nineteen, no uṣūl
@@ -463,17 +487,90 @@ class LaterRulings(unittest.TestCase):
     def test_idgham_saghir_two_defaults(self):
         """Idghām ṣaghīr across two words: two defaults (the maintainer, 2026-12-12). Qālūn at 7:176:20 and 11:42:14 idghām first,
         then iẓhār (wafi 137; budur 127, 156). 69:28-29 both wujūh, the default as KFGQPC prints for the eight (sakt:
-        Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul; idghām: Warsh, Qālūn, al-Dūrī, al-Sūsī), sakt first for the others that keep the
-        hāʾ in waṣl (the sakt is the iẓhār: wafi 135)."""
+        Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul; idghām: Qālūn, al-Dūrī, al-Sūsī), sakt first for the others that keep the
+        hāʾ in waṣl (the sakt is the iẓhār: wafi 135), and for Warsh (2026-12-26: wafi 110; budur 327)."""
         for slot in ("7:176:20", "11:42:14"):
             self.assertEqual(options("qalun", ayah(slot), f"idgham_saghir@{slot}", stop=False), ["idgham", "izhar"], slot)
-        idgham = {"warsh", "qalun", "duri_abuamr", "susi"}
+        idgham = {"qalun", "duri_abuamr", "susi"}
         dropped = {"khalaf_an_hamzah", "khallad", "ruways", "rawh"}   # no hāʾ in waṣl: farsh 69:28:4 (wafi 372)
         for r in RUWAT:
             if r in dropped:
                 continue
             want = ["idgham", "izhar"] if r in idgham else ["izhar", "idgham"]
             self.assertEqual(options(r, "69:28-29", "idgham_saghir@69:28:4"), want, r)
+
+    def test_warsh_maliyah_with_kitabiyah(self):
+        """Warsh: the iẓhār of 69:28 with no naql at 69:19-20, its idghām with the naql (2026-12-26; wafi 110; budur 327). The planted
+        twin: without the row nothing is refused."""
+        def refused(m) -> set:
+            return {(naql, way) for naql in ("none", "naql") for way in ("izhar", "idgham") if m.ask(
+                "refused_by", rawi="warsh", choice={"naql_word@69:20:1": naql, "idgham_saghir@69:28:4": way})}
+        self.assertEqual(refused(mushaf()), {("none", "idgham"), ("naql", "izhar")})
+        with self.assertRaises(ValueError):
+            mushaf().read("warsh", "69:19-29", {"naql_word@69:20:1": "naql"})
+        with planted({"relations/implications.yaml": lambda rows: [r for r in rows if r["id"] != "warsh_maliyah"]}) as p:
+            self.assertEqual(refused(p), set())
+
+
+@needs.sources
+class OutsideTheTariq(unittest.TestCase):
+    """The ways the pages put outside the ṭarīq of the Shāṭibiyyah are not offered (the maintainer, 2026-12-27): ten rāwī-and-place
+    pairs, eleven ways taken off. raʾā before a sākin is one pair for each rāwī, at the six places of wafi 261, joined."""
+    RAA = ("6:77:2", "6:78:2", "16:85:2", "16:86:2", "18:53:1", "33:22:2")
+    ONE = {("hisham", "20:75:2"): ("silah_ha_listed", "silah"),              # not qaṣr: wafi 70, budur 205
+           ("hisham", "39:7:13"): ("silah_ha_listed", "none"),               # not sukūn: budur 274
+           ("hisham", "7:195:24"): ("ya_zaida_listed", "kept_both"),         # not dropped: wafi 195, budur 127
+           ("hisham", "12:23:11"): ("farsh", "هِئۡتَ"),                        # not the ḍamm of the tāʾ: budur 161
+           ("ibn_dhakwan", "6:90:6"): ("farsh", "ٱقۡتَدِهِۦۗ"),                  # not without ishbāʿ: wafi 262, budur 106
+           ("ibn_dhakwan", "30:19:14"): ("farsh", "تَخۡرُجُونَ"),               # not ḍamm then fatḥ: budur 248
+           ("bazzi", "28:78:6"): ("ya_idafa_fath", "sukun"),                 # wafi 187, budur 243
+           ("qunbul", "28:78:6"): ("ya_idafa_fath", "opened"),
+           **{("shuba", s): ("imala_raa_sakin", "imala_rah") for s in RAA},  # not the hamzah: wafi 261, budur 107, 182
+           **{("susi", s): ("imala_raa_sakin", "fath") for s in RAA}}        # neither letter
+
+    def faults(self, m) -> set:
+        """The pairs with another way than the one, or with a choice of it."""
+        out = set()
+        for (r, s), (cat, want) in self.ONE.items():
+            w = m.read(r, s, stop=False)[0]
+            got = w.text if cat == "farsh" else rule(w, cat).chosen
+            offered = [k for k, v in m.choices(r, ayah(s), stop=False).items()
+                       if k in (cat, f"{cat}@{s}", f"farsh:{s}") and len(v) > 1]
+            if bare(got) != bare(want) or offered:
+                out.add((r, s))
+        return out
+
+    def test_one_way_each(self):
+        self.assertEqual(self.faults(mushaf()), set())
+
+    def test_a_way_put_back_is_seen(self):
+        """The broken inputs: the second way back in its row, for each statement and each farsh place."""
+        def back(value_of, *places):
+            def edit(rows):
+                for r in rows:
+                    if r["id"] in places or set(places) & set((r.get("where") or {}).get("place") or ()):
+                        for k, v in value_of.items():
+                            if k in r["values"]:
+                                r["values"][k] = r["values"][k] + v
+            return edit
+
+        def second(place, rawi, other):
+            """The rāwī put beside another in his group too, a khulf."""
+            def edit(rows):
+                for g in rows[place]["groups"]:
+                    if other in g["readers"]:
+                        g["readers"].append(rawi)
+                    if rawi in g["readers"]:
+                        g.setdefault("khulf", []).append(rawi)
+            return edit
+        with planted({"statements/silah_ha.yaml": back({"hisham": ["sukun"]}, "39:7:13", "20:75:2"),
+                      "statements/ya_zaida.yaml": back({"hisham": ["dropped"]}, "7:195:24"),
+                      "statements/ya_idafa.yaml": back({"bazzi": ["opened"], "qunbul": ["sukun"]}, "28:78:6"),
+                      "statements/imala.yaml": back({"shuba": ["imala_both"], "susi": ["imala_rah"]}, "imala_raa_sakin"),
+                      "farsh_text/006.yaml": second("6:90:6", "ibn_dhakwan", "hisham"),
+                      "farsh_text/012.yaml": second("12:23:11", "hisham", "bazzi"),
+                      "farsh_text/030.yaml": second("30:19:14", "ibn_dhakwan", "hisham")}) as m:
+            self.assertEqual(self.faults(m), set(self.ONE))
 
 
 @needs.sources

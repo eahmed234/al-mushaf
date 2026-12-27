@@ -81,6 +81,7 @@ class ShayWithPrefix(unittest.TestCase):
             self.assertEqual(rule(word("khalaf_an_hamzah", slot), "sakt_al").chosen, "sakt", slot)
             self.assertEqual(sorted(values(word("khallad", slot), "sakt_al")), ["none", "sakt"], slot)
             self.assertEqual(rule(word("hafs", slot), "sakt_al").chosen, "none", slot)
+            self.assertEqual(rule(word("khallad", slot), "sakt_al").chosen, "none", slot)   # his first (2026-12-26)
 
     def test_same_shape_left_alone(self):
         # a prefix before a shīn with no sākin yāʾ and hamzah after it

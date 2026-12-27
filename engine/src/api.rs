@@ -9,7 +9,7 @@ use crate::ends::Ways;
 use crate::engine::Engine;
 use crate::rawi::Rawi;
 use crate::records::Word;
-use crate::relations::{Implication, Offered, Scope, Selection};
+use crate::relations::{FarshRead, Implication, Offered, Scope, Selection};
 use crate::seg::Tags;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
@@ -80,11 +80,17 @@ impl Mushaf {
 
     /// The rows that refuse these values together, over a whole reading.
     pub fn refused_by(&self, r: Rawi, choice: &Chosen) -> Res<Vec<String>> {
+        let (farsh, usul): (Vec<_>, Vec<_>) = choice.iter().partition(|(k, _)| k.starts_with("farsh:"));
+        let group = |(k, v): (&String, &String)| {
+            let s = k.strip_prefix("farsh:").and_then(Slot::parse).ok_or_else(|| format!("no word {k}"))?;
+            Ok((s, self.e.pick(r, s, v).ok_or_else(|| format!("no value {v}"))?.key()))
+        };
+        let farsh: FarshRead = farsh.into_iter().map(group).collect::<Res<_>>()?;
         let one = |(k, v): (&String, &String)| {
             Ok((ChoiceKey::parse(k).ok_or_else(|| format!("no key {k}"))?, Val::parse(v).ok_or_else(|| format!("no value {v}"))?))
         };
-        let sel: Selection = choice.iter().map(one).collect::<Res<_>>()?;
-        let refuses = |row: &&Implication| row.refuses(&sel, Scope::Reading, &Offered::default(), None).is_some();
+        let sel: Selection = usul.into_iter().map(one).collect::<Res<_>>()?;
+        let refuses = |row: &&Implication| row.refuses(&sel, &farsh, Scope::Reading, &Offered::default(), None).is_some();
         Ok(self.e.relations.rows(r).filter(refuses).map(|row| row.id.clone()).collect())
     }
 

@@ -976,8 +976,8 @@
 '6:90:6':
   hafs: ٱقۡتَدِهۡۗ
   note: >-
-    Ibn Dhakwān's hāʾ with its ṣilah first: al-Wāfī says the way of the poem has only this for him, though the short
-    one is sound (wafi 262); al-Budūr gives only this (budur 106).
+    Ibn Dhakwān's hāʾ with its ṣilah alone: al-Wāfī says the way of the poem has only this for him, though the short
+    one is sound (wafi 262); al-Budūr gives only this (budur 106). The short one is not offered.
   groups:
   - text: ٱقۡتَدِه۠ۗ
     readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
@@ -985,14 +985,11 @@
     - 'wafi 262: بحذف الهاء وصلا'
     - 'idah 153: بحذف الهاء وصلا'
   - text: ٱقۡتَدِهِۗ
-    readers: [hisham, ibn_dhakwan]
-    khulf: [ibn_dhakwan]
+    readers: [hisham]
     from:
     - 'wafi 262: بكسر الهاء من غير إشباع'
   - text: ٱقۡتَدِهِۦۗ
     readers: [ibn_dhakwan]
-    khulf: [ibn_dhakwan]
-    first: [ibn_dhakwan]
     from:
     - 'wafi 262: بكسر الهاء مع إشباعها حتى تتولد ياء'
   - text: ٱقۡتَدِهۡۗ

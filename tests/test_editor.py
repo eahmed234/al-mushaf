@@ -168,6 +168,20 @@ class Draft(unittest.TestCase):
                     self.assertEqual(strip(got[1][s]), strip(texts[s]), s)
         self.assertEqual(differ, ["17:23:19", "17:69:13", "21:45:7", "21:67:1", "46:17:4"])
 
+    def test_a_statement_not_all_its_readers_are_given_or_write_alike(self):
+        """30:19 for Ibn Dhakwān (a way outside the ṭarīq, not offered) and 52:37 for Ḥafṣ (his ṣād has the small sīn below it):
+        the statement keeps its readers, and the texts are the same after a save. Without `apart` they are not."""
+        for s, r in (("30:19:14", "ibn_dhakwan"), ("52:37:7", "hafs")):
+            n = int(s.split(":")[0])
+            books, texts = farsh.books(n), farsh.texts(n)
+            opts = E.draft(s, books, texts)["options"]
+            apart = [a for o in opts for a in o.get("apart", [])]
+            his = [g for g in texts[s]["groups"] if g["readers"] == [r]]
+            self.assertEqual(apart, [{"readers": [r], "text": his[0]["text"], "first": [r]}] if his else [{"readers": [r], "text": ""}], s)
+            save = lambda o: E.apply({"at": s, "options": copy.deepcopy(o)}, books, texts)  # noqa: B023, E731
+            self.assertEqual(save(opts), (books, texts, []), s)
+            self.assertNotEqual(save([{k: v for k, v in o.items() if k != "apart"} for o in opts])[1], texts, s)
+
     def test_first(self):
         s = "3:169:2"   # Hishām's two (wafi 240)
         books, texts = farsh.books(3), farsh.texts(3)

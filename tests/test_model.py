@@ -47,16 +47,16 @@ class Reading(unittest.TestCase):
         chosen, the stop takes naql by itself (ruled 2026-12-05). Not on شيء (no al-)."""
         default = self.m.read("khallad", "2:166", stop=True)[-1]
         naql = self.m.read("khallad", "2:166", {"sakt_al": "none", "waqf": "naql"}, stop=True)[-1]
-        self.assertEqual(naql.waqf, "naql")
-        self.assertNotEqual(naql.text, default.text)
-        self.m.read("khallad", "2:166", {"sakt_al": "sakt", "waqf": "tahqiq"}, stop=True)
+        self.assertEqual((naql.waqf, default.waqf, default.text), ("naql", "naql", naql.text))   # no sakt first: 2026-12-26
+        sakt = self.m.read("khallad", "2:166", {"sakt_al": "sakt", "waqf": "tahqiq"}, stop=True)[-1]
+        self.assertNotEqual(naql.text, sakt.text)
         with self.assertRaisesRegex(ValueError, "taḥrīr"):
             self.m.read("khallad", "2:166", {"sakt_al": "none", "waqf": "tahqiq"}, stop=True)
         with self.assertRaisesRegex(ValueError, "taḥrīr"):
             self.m.switches("khallad", "2:166", stop=True)({"sakt_al": "none", "waqf": "tahqiq"})
         auto = self.m.read("khallad", "2:166", {"sakt_al": "none"}, stop=True)[-1]
         self.assertEqual((auto.waqf, auto.text), ("naql", naql.text))
-        self.assertEqual(self.m.switches("khallad", "2:166", stop=True)({"sakt_al": "none"}), {naql.slot: naql.text})
+        self.assertEqual(self.m.switches("khallad", "2:166", stop=True)({"sakt_al": "sakt"}), {sakt.slot: sakt.text})
 
     def test_refs(self):
         both = api.span("hafs", "1:1-2:20")

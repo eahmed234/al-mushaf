@@ -146,7 +146,16 @@
     - 'wafi 202: كحفص (غير مذكورين)'
 '52:37:7':
   hafs: ٱلۡمُصَۜيۡطِرُونَ
+  note: >-
+    Ḥafṣ's ṣād is first (the maintainer, 2026-12-26; the pages give both: wafi 364, budur 306), with the small sīn
+    below it as KFGQPC's v3.0 has it; his sīn has the small sīn above. The other readers of the ṣād have no sīn.
   groups:
+  - text: ٱلۡمُصَۣيۡطِرُونَ
+    readers: [hafs]
+    khulf: [hafs]
+    first: [hafs]
+    from:
+    - 'wafi 364: بالصاد الخالصة'
   - text: ٱلۡمُصَۜيۡطِرُونَ
     readers: [qunbul, hisham, hafs]
     khulf: [hafs]
@@ -160,9 +169,9 @@
     from:
     - 'wafi 364: بإشمام الصاد زاياً'
   - text: ٱلۡمُصَيۡطِرُونَ
-    readers: [qalun, warsh, bazzi, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai,
+    readers: [qalun, warsh, bazzi, duri_abuamr, susi, ibn_dhakwan, shuba, khallad, abul_harith, duri_kisai,
       ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
-    khulf: [hafs, khallad]
+    khulf: [khallad]
     from:
     - 'wafi 364: بالصاد الخالصة'
     - 'idah 367: بالصاد الخالصة'

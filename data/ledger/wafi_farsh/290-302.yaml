@@ -768,8 +768,7 @@ rulings:
   - "susi the same"
 - page: 295
   n: 2
-  state: "differs"
-  reason: "the engine's text moved at 1 of 4 places since the row agreed with the page, first hisham 12:23:11"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 12
@@ -784,7 +783,7 @@ rulings:
     khulf: false
   engine_checked:
   - "qalun «هِيتَ»"
-  - "hisham «هِئۡتُ»"
+  - "hisham «هِئۡتَ»"
   - "bazzi «هَيۡتُ»"
   - "hafs «هَيۡتَ»"
 - page: 295
@@ -803,12 +802,11 @@ rulings:
     reading: "ya sakinah after the ha"
     khulf: false
   engine_checked:
-  - "hisham «هِئۡتُ» / «هِئۡتَ»"
+  - "hisham «هِئۡتَ»"
   - "ibn_dhakwan «هِيتَ»"
 - page: 295
   n: 4
-  state: "differs"
-  reason: "the engine's text moved at 1 of 3 places since the row agreed with the page, first hisham 12:23:11"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 12
@@ -823,7 +821,7 @@ rulings:
     khulf: false
   engine_checked:
   - "bazzi «هَيۡتُ»"
-  - "hisham default «هِئۡتُ»; choice «هِئۡتُ» | «هِئۡتَ»"
+  - "hisham «هِئۡتَ», no other choice offered"
   - "qalun «هِيتَ»"
 - page: 295
   n: 5

@@ -269,7 +269,9 @@ fn the_lengths_of_a_stop_are_of_a_letter_that_is_read() {
                 let at = Ref::words(slot(&s), slot(&s));
                 let names: Vec<String> = M.choices(rawi(r), at, Some(true)).unwrap().get("waqf")?.keys().cloned().collect();
                 let has = |f: &String| {
-                    let choice = Chosen::from_iter([("waqf".to_owned(), f.clone())]);
+                    // (every form after the article goes with Khallād's sakt: wafi 106)
+                    let choice = [("waqf", f.as_str()), ("sakt_al", "sakt")].map(|(k, v)| (k.to_owned(), v.to_owned()));
+                    let choice = Chosen::from_iter(choice);
                     M.stop_ways(rawi(r), at, &choice).unwrap().is_some_and(|w| w.ways.iter().any(|x| x.1.is_some()))
                 };
                 let forms = names.iter().map(|f| (f.clone(), has(f))).collect::<Vec<_>>();

@@ -73,9 +73,11 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   - **Qālūn's ḥizb signs:** 437 for 440, and 121 of them at other words, nearly always the start of a verse near by. They are drawn as v3.0 has them.
   - **Spelling:** the second nūn of 12:110 and 21:88 written full for Warsh and Qālūn (wafi 297, 323), Warsh's 2:72 typed without a fatḥah
     and the small alif, مَا لِي in two words at 27:20 and 36:22 in some and one in others.
-  - **Sajdahs held:** Warsh's has 84:21 and 96:19 and Qālūn's 53:62, **not drawn as each muṣḥaf has them until they are ruled on**, since KFGQPC's releases differ
-    on them (the texts of 2021 have none in the Mufaṣṣal; Warsh's v2.1 has all three, Qālūn's 53:62; `HELD` in `render/marks.py`).
-  - **52:37 for Ḥafṣ:** the small sīn is below the ṣād; it waits for a ruling (STATUS, "Needs a ruling").
+  - **Sajdahs of the Mufaṣṣal:** Warsh's has 84:21 and 96:19 and Qālūn's 53:62, and they are drawn (the maintainer, 2026-12-26): 13 for Warsh, 12 for Qālūn, 15
+    for the others. KFGQPC's releases differ on them: the texts of 2021 have none, Warsh's v2.1 has all three, Qālūn's 53:62.
+  - **52:37 for Ḥafṣ: the ṣād first, the small sīn below it** (the maintainer, 2026-12-26); the sīn second, with the small sīn above the ṣād. wafi
+    364 and budur 306 give both, the sīn named first, and prefer neither; v3.0, the printed Madinah muṣḥaf (p. 525; its note, Aljam3 16593 p. 609:
+    the ṣād is the better known) and ʿĀṣim's coloured print (p. 525) have the ṣād.
   - The text of 2021 of Ḥafṣ (`hafsData_v18.json`) is still used for what v3.0 does not have: the pages and lines, the names of the
     sūrahs, the juzʾ and the plain text for the search.
 - **Each book names ruwāt its own way**: read its terms page before reading it (wafi 23, idah 40-43, budur 11,
@@ -154,8 +156,12 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   Shuʿbah Kūfī, Warsh and Qālūn Madanī akhīr, al-Bazzī and Qunbul Makkī, al-Dūrī and al-Sūsī Madanī awwal. At the
   khulf places the page follows the print (ruled 2026-12-03): Makkī an end after 73:15:11 and 78:40:4, none
   after 91:14:2; Madanī awwal an end after 3:92:7, none after 3:97:5, and for al-Sūsī alone an end after 67:9:5 (his v3.0,
-  2026-12-26). The other twelve have the Kūfī numbering until it is ruled (STATUS.md, "Needs a ruling"). `render/numbering.py`,
-  `data/layout/numbering.yaml`.
+  2026-12-26). **The other twelve take their own city's count** (the maintainer, 2026-12-26): Ibn ʿĀmir's two the Dimashqī, 6,226 (faraid
+  26, murshid 28, bayan 69-70); Yaʿqūb's two the Baṣrī (bayan 69), with 38:84:4 a verse end, since faraid 55 and murshid 146 say he
+  counts it, so 6,205; Abū Jaʿfar's two the first Madanī (Nāfiʿ has it from him, bayan 67; his print names it for his reading, p. 615), with his own
+  side at the six places he and Shaybah differ on (faraid 33 fn. 1, murshid 64 fn. 1), so 6,214; Ḥamzah's, al-Kisāʾī's and Khalaf's the Kūfī (faraid
+  26-27, bayan 69, 71, 80). The last Madanī is handed down from Abū Jaʿfar too (bayan 67-68, 79) and was not taken. Their coloured
+  prints number by the Kūfī and mark the other count. Only the numbers move, no reading. `render/numbering.py`, `data/layout/numbering.yaml`.
 - **No joining rule crosses two sūrahs** (2026-12-02): idghām kabīr, naql and two hamzahs across words stop at a
   sūrah's end (wafi 45, 47); a ṣilah before it stays. `Ctx::sura_end` in the engine. A reader can choose otherwise
   ("Between two sūrahs, as an option").
@@ -215,11 +221,8 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
 - **Conventions of the data** (2026-11-25): general rules and words elsewhere are rows; references and "leaving a
   rule" take the rule's category (mafṣūl khāṣ = `sakt_al`, mafṣūl ʿām = `sakt_mafsul`); at a stop on fatḥ tanwīn the
   stop is on the alif.
-- **Stop forms are named from their parts** (the maintainer, 2026-12-12; not built, and whether to drop it is asked in
-  STATUS.md). Every derivation of the stop on a
-  hamzah gets a name composed of what the hamzah becomes, the stop mode and the length, so none can be derived without
-  a name; the hand-written labels are renamed to the same scheme and `Derivation.old` goes. Packs, label texts and the
-  record change once.
+- **Stop forms keep their hand-written names** (the maintainer, 2026-12-26): the packs, saved choices and the record hold them, and a way left
+  unnamed has its reason beside it. A name made of the form's parts (planned 2026-12-12) is not built.
 - **Zāʾid letters come from a table, not from a guess** (the maintainer, 2026-12-12): `data/statements/zaid_letters.yaml` lists
   every word form with a candidate letter before a hamzah and how many of its letters are zāʾid (wafi 115), each correction with
   its page; the validator fails on one that is not listed (`zaid_count` in `rules/waqf.rs`, `validate.zaid_problems`). Stripping
@@ -238,8 +241,8 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   set in quotation marks as a book's words. Allowed: Qurʾānic words and lists of them, book titles
   (`tools/books.tsv`), readers' names (`data/readers.yaml`), the terms of `data/labels.yaml`, and a farsh option's
   `reading` in `data/farsh_books` and `data/farsh_text` (the `from` lines and notes of the last): the standard terms
-  for the reading, at most 14 words (`docs/data.md`). Whether those phrases stay is an open question (STATUS.md, Needs
-  a ruling). Everything else says "page N" and, where the sentence needs it, a short English paraphrase. `python3 -m
+  for the reading, at most 14 words (`docs/data.md`). Those phrases stay
+  (the maintainer, 2026-12-26). Everything else says "page N" and, where the sentence needs it, a short English paraphrase. `python3 -m
   checks.book_quotes` keeps it so (`docs/checks.md` §2); its allowlist (`checks/book_quotes_allow.yaml`) gives a
   reason per entry.
 - **The two poems** (decided 2026-12-23): the text of al-Shāṭibiyyah (1,173 verses) and the Durrah (241) is the one
@@ -304,8 +307,18 @@ Places:
   at the first two (p6, p354); the default stays al-Wāfī's first.
 - **التوراة for Qālūn** (2026-12-02): fatḥ first, taqlīl the option (wafi 230's order; budur 60 has the other).
   `data/statements/imala.yaml` (Qālūn: fatḥ, taqlīl).
-- **فبشر عباد 39:17 for al-Sūsī** (2026-12-02): ḥadhf in both states first; the open yāʾ in waṣl the option
-  (wafi 197). `data/statements/ya_zaida.yaml` (al-Sūsī: dropped, kept_both).
+- **فبشر عباد 39:17 for al-Sūsī**: ḥadhf in both states, alone (the maintainer, 2026-12-26): the open yāʾ in waṣl is outside al-Shāṭibī's ṭarīq
+  (wafi 197; budur 275).
+- **A way outside al-Shāṭibī's ṭarīq is not offered** (the maintainer, 2026-12-26), at these places: Qālūn's yāʾ at 40:15:16 and 40:32:6 (wafi 196; budur
+  278-279), Qunbul's at 12:12:4 (wafi 197; budur 161), al-Sūsī's at 39:17:12 (above) and his imālah of the rāʾ of raʾā (wafi 260), al-Dūrī ʿan
+  al-Kisāʾī's imālah at 5:31 (wafi 154), Ibn Kathīr's idghām at 2:284 (wafi 137; budur 60). And, on 2026-12-27: Hishām's qaṣr at 20:75:2 (wafi 70; budur
+  205), iskān at 39:7:13 (budur 274), dropped yāʾ at 7:195:24 (wafi 195; budur 127) and ḍamm of the tāʾ at 12:23:11 (budur 161, though wafi 295 gives
+  both); Ibn Dhakwān's kasr without ishbāʿ at 6:90:6 (wafi 262; budur 106) and his ḍamm of the tāʾ at 30:19:14 (budur 248); in raʾā before a sākin the
+  imālah of the hamzah for Shuʿbah and every imālah for al-Sūsī (wafi 261; budur 107, 182); at 28:78:6 al-Bazzī's fatḥ and Qunbul's iskān (budur
+  243). Ibn ʿĀmir's coloured print still has three of these: the iskān of 39:7, first (p. 459), the ḍamm of 12:23 (p. 238) and that of 30:19 (p. 406),
+  second. They may come back with the kubrā. Two more such ways, and two
+  combinations, wait for a ruling (STATUS.md, "Needs a ruling"). **Ruways keeps his waṣl at 10:71:20** ("The open readings" (c)):
+  it is the Durrah's own verse.
 - **آتيك 27:39-40 and ضعافا 4:9** (2026-12-02): al-Budūr is right, and al-Wāfī agrees when read with care (wafi
   153-154, budur 76, 237). Khalaf ʿan Ḥamzah imālah; Khallād fatḥ and imālah, fatḥ first (a judgement call: no page
   orders them); Khalaf al-ʿĀshir imālah at آتيك, fatḥ at ضعافا (idah 140).
@@ -348,14 +361,14 @@ Places:
     hamzah is not drawn, except Warsh's at tawassuṭ or ṭūl.
 - **10:89:7, Ibn Dhakwān** (ruled 2026-12-07): with the light nūn (wafi 288) the alif is madd aṣlī, qaṣr, no madd
   sign; with the shaddah it is madd lāzim kalimī muthaqqal, ṭūl. His text lost its madd sign there.
-- **Provisional rulings made on precedents (2026-12-07), to be reviewed:**
+- **Rulings made on precedents** (2026-12-07; kept by the maintainer, 2026-12-26):
   - The verse's code over the prose where al-Budūr confirms it: Ibn Kathīr with the yāʾ at 22:47:14 (wafi 325's verse,
     budur 216, his print p. 338; the prose names two readers only); Abū ʿAmr with the khafḍ at 51:46:1 (wafi 363's
     verse, budur 304).
   - Khalaf al-ʿĀshir reads as al-Īḍāḥ names him at 19:7 (idah 224), 19:69 and 19:72 (305), 20:10 (77) and 20:13 (309), and where
     the Durrah does not name him as his aṣl, Ḥamzah (idah 40): 19:60 and 40:40 (235-236), 20:80 (195). al-Budūr agrees.
-  - Where Ḥafṣ has a khulf across two options, only his first wajh in the book's order is the base text (30:54; 52:37 is open
-    again, STATUS.md); a later wajh is base only if all its readers read the first too (12:11).
+  - Where Ḥafṣ has a khulf across two options, only his first wajh in the book's order is the base text (30:54; 52:37 is ruled
+    on apart, above); a later wajh is base only if all its readers read the first too (12:11).
 - **The idkhāl of Qālūn and Abū ʿAmr in أأعجمي 41:44** (approved 2026-12-07; wafi 89, budur 284): settled under the
   precedent «al-Budūr confirms the books».
 - **The rasm letter of a medial hamzah after an alif is an option, off by default** (ruled 2026-12-08): in the waqf of
@@ -391,10 +404,9 @@ Places:
   the yāʾ with a fatḥah in the line; Ibn Wardān's other wajh, sukūn with the madd, in the margin; idah 353). Not yet
   applied: `data/farsh_text/039.yaml` still types both wujūh with U+06E7, which the engine cannot read and reads bare. It
   changes page 464 for Ibn Wardān and Ibn Jammāz.
-- **43:58:2 is not ruled on its typing yet** (2026-12-10). The drawing is as the print's now, whichever way it is typed: a full
-  alif, the sign of tas-hīl above it and the small alif after it (Qālūn, page 493; render.md). What is open is the order in which
-  the two marks are typed, since the engine does not read the tas-hīl in the present one (`TashilAfterAlif`,
-  `engine/src/variants.rs`).
+- **43:58:2 is typed with the dot on the alif**, the hamzah's seat, and the small alif after it (the maintainer, 2026-12-26), so that the engine reads its
+  tas-hīl (wafi 358), and Warsh's three badal lengths there (wafi 76). The drawing is unchanged, and as the print's (Qālūn, page 493;
+  render.md).
 - **A sūrah's last word read on into the next sūrah is read unjoined in the model** (provisional, 2026-12-10; to be
   reviewed). Where a passage runs over a sūrah's end (`stop=False`, as `checks.api` reads a sūrah), the imālah stratum
   does not drop the alif before the next sūrah's hamzat al-waṣl (20:135:11 keeps the ruʾūs' imālah of al-Dūrī, al-Sūsī
@@ -416,8 +428,8 @@ Places:
      (muradi 143-156; wafi 122-123; budur 45, 48, 72, 73). The order is the statement `waqf_zaid_order`
      (`data/statements/fixed.yaml`), not a rāwī in the rule; within each half the equal pairs of ruling 7 stay before
      the unequal ones. This holds for the letters of the table, ها and يا; after the article
-     the taḥqīq stays first. After the hamzah of istifhām this ruling had the taḥqīq first too, and the engine has the takhfīf first
-     since 2026-12-22 ("stop forms of Ḥamzah and Hishām", provisional): to be ruled on (STATUS.md). Rulings 1 and 2 keep the takhfīf first: the print gives one sign there (فأتوا
+     the taḥqīq stays first. The hamzah after that of istifhām (2:6:6 and its like) goes by this ruling too: the taḥqīq first for Khalaf, the tas-hīl first for
+     Khallād, as the key of his print has it (p. 615; wafi 122-123 names both ways; the maintainer, 2026-12-26). Rulings 1 and 2 keep the takhfīf first: the print gives one sign there (فأتوا
      2:23:9 a single ibdāl circle, p. 4; 2:283:16, p. 49; يومئذ the tas-hīl circle alone, p. 72).
   4. A hamzah after a zāʾid yāʾ or wāw (النسيء, بريء, قروء): idghām first, then naql (wafi 115; budur 101, 105, 145
      idghām only; muradi 100 reports the naql as weak).
@@ -462,7 +474,14 @@ Places:
   28:82:7 and 28:82:23 on the kāf (wafi 182). Qālūn's hamzah at 33:50:33 and 33:53:7, read at the stop alone (budur 257), is stopped
   on as any final hamzah is. Taken away for Ḥamzah: lengths with the naql at 4:23:9 and with the yāʾ at 12:59:6, where no madd letter is.
   Held by `engine/tests/stops.rs` (what the derivation gives and is not offered is a list, with its pages),
-  `engine/tests/stop_ends.rs` (the lengths against the written word, every form of the twenty) and `tests/test_stop_ways.py`. What the books differ in is in STATUS.md, "Needs a ruling".
+  `engine/tests/stop_ends.rs` (the lengths against the written word, every form of the twenty) and `tests/test_stop_ways.py`. **Where the books
+  differ, no way was added or taken away** (the maintainer, 2026-12-26): what al-Budūr counts, or the ruling before it, stands. Not offered: (a) madd of the
+  madd letter with the naql, 67 words (muradi 198-199; budur 224, 281 count six ways); (b) the ḥadhf of the hamzah of ruʾyā (muradi 185-186);
+  (c) the rasm's yāʾ at 18:58:19 (muradi 195-196); (d) twelve ways at 18:88:7, 20:76:10, 39:34:7, whose hamzah some muṣḥafs write on a wāw
+  (budur 196, 205, 276); (e) qaṣr at 28:27:8 and 41:29:6 (budur 240, 283-284); (f) qaṣr with taqlīl at 3:14:24 (budur 59, against 22);
+  (g) tarqīq of the rāʾ of 9:122:10 with al-Kisāʾī's imālah of the hāʾ, beside the tafkhīm (budur 141, by analogy); (h) rawm on the yāʾ of
+  3:146:1 and its like (wafi 181; idah 43; budur 297 name the letter alone). And the app stops where the reader taps, on the first part of
+  37:130:3 and at 42:1:1 too, though no one stops there by choice (budur 270, 285).
   Not ruled, the pages settle them: a hamzah after the word's own first root letter has no taḥqīq (muradi 74, 144;
   wafi 122-123; the table); the counting stays al-Murādī's regular way with the mixed product an option (muradi
   225-226).
@@ -488,8 +507,9 @@ Places:
 - **Idghām ṣaghīr across two words: two defaults** (the maintainer, 2026-12-12). Qālūn at 7:176:20 and 11:42:14:
   idghām first, then iẓhār (wafi 137; budur 127, 156 give both without order; his KFGQPC print merges). 69:28-29: both
   wujūh for all who read the hāʾ in waṣl (wafi 135; not Ḥamzah and Yaʿqūb, budur 326), the default as KFGQPC prints for the eight it prints (sakt: Ḥafṣ, Shuʿbah, al-Bazzī,
-  Qunbul; idghām: Warsh, Qālūn, al-Dūrī, al-Sūsī), sakt first for the other eight. Warsh's default is asked again in STATUS.md: the
-  pages tie it to his naql at 69:19-20.
+  Qunbul; idghām: Qālūn, al-Dūrī, al-Sūsī), sakt first for the other eight. **Warsh has the iẓhār with the sakt first** (the maintainer, 2026-12-26), against
+  KFGQPC's: the pages tie it to his reading with no naql at 69:19-20, which is his first, and the idghām to the naql (wafi 109-110; budur
+  326-327; ghayth-1 291; his print, p. 567), and so the app ties them.
 
 - **تراءا 26:61:2 for Warsh and al-Kisāʾī** (the maintainer, 2026-12-17): Warsh reads fatḥ alone in waṣl, and at a
   stop fatḥ or taqlīl of the hamzah; al-Kisāʾī reads fatḥ in waṣl and imālah of the hamzah at a stop (budur 232; wafi
@@ -498,14 +518,13 @@ Places:
   hamzah is tied to his badal as in dhawāt al-yāʾ (its own row, `warsh_badal_dhawat_ya_26_61_2`, since 2026-12-23;
   budur 232: qaṣr with fatḥ, tawassuṭ with taqlīl, ṭūl with both; wafi 148). `tests/test_imala_waqf.py`.
 
-- **Provisional, al-Kisāʾī against the print** (2026-12-20; to be reviewed): (1) Khalaf al-ʿĀshir at 6:80:8, 19:30:5,
-  27:36:8 reads fatḥ, following his aṣl, because idah 139-142 does not list the words, while wafi 144-145 gives them
-  to al-Kisāʾī alone (Ḥamzah's two read fatḥ); at 12:43:23, 17:60:10, 37:105:3, 48:27:5 he keeps his imālah (idah
-  142). (2) The five words never tilted (wafi 142-143) stay untilted with a lām before (22:67:15, 34:24:12, 68:4:2;
-  3:158:5, 37:68:4), though no page names them with the lām. In `imala.yaml` and `patterns.rs`;
+- **al-Kisāʾī against the print** (2026-12-20; read again for the maintainer, 2026-12-26): (1) Khalaf al-ʿĀshir at 6:80:8, 19:30:5,
+  27:36:8 reads fatḥ: al-Nashr (2:37) names the three among the words al-Kisāʾī tilts without Ḥamzah and Khalaf, and idah 142-143 has him
+  as Ḥamzah in every word it does not list (wafi 144-145; budur 107, 200, 237). His print (pp. 137, 307, 380) has no imālah there. At
+  12:43:23, 17:60:10, 37:105:3, 48:27:5 he keeps his imālah (idah 142). (2) The five words never tilted (wafi 142-143) stay untilted with
+  a lām before (22:67:15, 34:24:12, 68:4:2; 3:158:5, 37:68:4), though no page names them with the lām. In `imala.yaml` and `patterns.rs`;
   `tests/test_imala.py`.
-
-- **Provisional, al-Kisāʾī's imālah of hāʾ al-taʾnīth at a stop** (2026-12-20; to be reviewed): the books give two
+- **al-Kisāʾī's imālah of hāʾ al-taʾnīth at a stop** (2026-12-20; kept by the maintainer, 2026-12-26): the books give two
   madhhabs (wafi 158-160; budur 25-26) and both prefer the first (wafi 160; budur 25), so it is the default: the
   fifteen letters tilted, ء ك ه ر tilted after a kasrah or a sākin yāʾ (a sākin between is no barrier), the ten not.
   The second, every letter but the alif, is an option: the key `imala_ha_tanith_all`, fatḥ first, one choice for the
@@ -516,22 +535,22 @@ Places:
   volume 1 follows the second madhhab, volume 2 the first (their p615). `tests/test_imala_waqf.py`. How it is shown was
   ruled on 2026-12-23 (Rendering, "The two madhhabs of hāʾ al-taʾnīth").
 
-- **Provisional, the al-Īḍāḥ ledger** (2026-12-21; to be reviewed): (a) 53:50 for Abū Jaʿfar and Yaʿqūb follows their
+- **The al-Īḍāḥ ledger** (2026-12-21; kept by the maintainer, 2026-12-26): (a) 53:50 for Abū Jaʿfar and Yaʿqūb follows their
   aṣl in waṣl, on idah 117 footnote 2 and the Durrah's method (idah 40-43); the start on the second word is under
   "Starts". (b) At 36:23 the data follows idah 183, the sharḥ on
   the verse (Abū Jaʿfar keeps the yāʾ, open in waṣl, sākin at a stop; budur 265 the same), over idah 156 footnote 2, the editor's general
   note (Abū Jaʿfar and Khalaf drop it in both states in all seventeen). (c) Abū Jaʿfar's ikhfāʾ before ghayn and khāʾ
   (idah 137-138) is written across an āyah's end and at a stop as in waṣl, as every ḍabṭ is (usul-model §5), and as
-  his print draws 56:2 (print p534). (d) The ikhfāʾ is held by the parameter key `dabt`, not a key of its own, so the
-  word card names no rule there; a key of its own waits for the maintainer. `tests/test_hamz.py`, `test_yaat.py`, `test_idgham_saghir.py`.
+  his print draws 56:2 (print p534). (d) The word card names the ikhfāʾ, and the page draws no sign for it, in either script (the maintainer, 2026-12-26); the
+  parameter key `dabt` holds it. `tests/test_hamz.py`, `test_yaat.py`, `test_idgham_saghir.py`.
 
-- **Provisional, the al-Wāfī ledger** (2026-12-21; to be reviewed): (a) at 18:70:5 the six ruwāt of the three are
+- **The al-Wāfī ledger** (2026-12-21; kept by the maintainer, 2026-12-26): (a) at 18:70:5 the six ruwāt of the three are
   given the kept yāʾ: no al-Īḍāḥ page names the word, and budur 194 has all ten agree on it but Ibn Dhakwān (the seven's
   values are wafi 197); their text is unchanged. (b) Isḥāq and Idrīs have imālah at 36:13:7 (idah 141; wafi 150-151), with Khalaf,
   Khallād and Ibn Dhakwān. (c) Warsh's badal is found by the rule of wafi 76, 83, at more words than those pages name;
   his print colours 2:39:4, 11:43:2, 3:14:24, 17:83:6 green, and none at 2:185:6, 4:82:3. (d) The ibdāl wajh before a
   sākin at 2:31 is read with ishbāʿ (wafi 93). `tests/test_badal.py`, `test_hamz.py`, `test_imala.py`, `test_yaat.py`.
-- **Provisional, the farsh ledger** (2026-12-22; to be reviewed): (a) 45:35:12 for the six ruwāt of the three is
+- **The farsh ledger** (2026-12-22; kept by the maintainer, 2026-12-26): (a) 45:35:12 for the six ruwāt of the three is
   written with Ḥafṣ's yāʾ: Abū Jaʿfar and Yaʿqūb passive, Khalaf active (budur 294 gives all ten the yāʾ and names each). idah 257 rules passive or active for three
   places in one sentence and words the letter as the other two have it; the prints of all three have the yāʾ (Khalaf's
   p502 colours only the vowels; the other two leave the word plain) and wafi 270 gives the seven the yāʾ. (b) A
@@ -554,7 +573,7 @@ Places:
   changed hamzah. The prints draw the rasm with a circled sign over it (Yaʿqūb's, p492). (e) al-Kisāʾī's yāʾ at a stop
   at 27:18:5 is a `ya_zaida` statement, as Yaʿqūb's there: wafi 183 (the verse; the prose passes over it), budur 234.
   `tests/test_stops.py`.
-- **Provisional, the stop on the rasm** (2026-12-22; to be reviewed): (a) the forms are labels of the `waqf` key, no new key.
+- **The stop on the rasm** (2026-12-22; kept by the maintainer, 2026-12-26): (a) the forms are labels of the `waqf` key, no new key.
   (b) Yaʿqūb's hāʾ on an open tāʾ, yāʾ of kaʾayyin and alif of ayyuhā rest on idah 41, 43 (a reader the Durrah is
   silent about reads as his aṣl, here Abū ʿAmr: wafi 180-182); al-Budūr names him (48, 223, 290, 297). (c) An open tāʾ
   takes the hāʾ where the rāwī reads the singular, so 12:7:6 is Ibn Kathīr's (budur 160). (d) The words of the hāʾ al-sakt
@@ -562,36 +581,38 @@ Places:
   Yaʿqūb's speaker's yāʾ leaves out yā bunayya, which he reads with kasr, and 15:41:4, where his word is another.
   (e) mā li, as ruled on 2026-12-05: first the part wafi 181 and idah 157 give him. (f) ayyan mā
   needs no form: it is two words, and each can be stopped on. (g) al-lāt at 53:19:2 with hāʾ (al-Kisāʾī, wafi 180) is
-  drawn like the divine Name but for the small alif: to be judged by eye.
-- **Provisional, stop forms of Ḥamzah and Hishām** (2026-12-22; to be reviewed): (a) three forms the pages state can
+  drawn like the divine Name but for the small alif, with the empty square of tarqīq under its middle lām, for its lām is light (the maintainer,
+  2026-12-26).
+- **Provisional, stop forms of Ḥamzah and Hishām** (2026-12-22; to be reviewed): (a) two kinds of form the pages state can
   be chosen, each second: the wāw at the two words whose hamzah stands on a wāw after a sākin (wafi 204-205 names the
   wāw first, budur 34, 349 the naql first: the naql stays the default); the merge of like letters after the ibdāl at
   19:74:9, 33:51:5, 70:13:3 (wafi 117 the ibdāl first, budur 327 too; budur 201 the merge first); the taḥqīq after the
-  hamzah of istifhām (wafi 123; budur 20 names the takhfīf first). This last goes against ruling 3 of 2026-12-12, which had the
-  taḥqīq first there: to be ruled on (STATUS.md). (b) Hishām changes no hamzah before the alif
+  hamzah of istifhām is no more of these: it goes by ruling 3 of 2026-12-12 since 2026-12-26. (b) Hishām changes no hamzah before the alif
   of a fatḥ tanwīn, whatever letter is before it: al-Budūr says so of both kinds (24), and names Ḥamzah alone at each
   such word (32, 39, 50, 76, 334).
-- **Provisional, a verse end with tanwīn at a stop** (2026-12-22; to be reviewed): in the eleven sūrahs its alif is a verse
+- **A verse end with tanwīn at a stop** (2026-12-22; kept by the maintainer, 2026-12-26): in the eleven sūrahs its alif is a verse
   end's like the others, so Warsh and Abū ʿAmr have the taqlīl alone (wafi 148-149, 155-157), at 20:10:18, 20:58:14,
   20:59:8, 20:129:9, 75:36:5. al-Budūr lists each word among the verse ends (203, 206, 209, 333).
-- **Provisional, the order of a rāwī's wujūh** (2026-12-22; to be reviewed): (a) the first wajh is the one the book
+- **The order of a rāwī's wujūh** (2026-12-22; kept by the maintainer, 2026-12-26): (a) the first wajh is the one the book
   prefers, in performance or by ṭarīq; if it only lists them, the order of mention. al-Wāfī decides for the fourteen,
   al-Īḍāḥ for the six (the ruling of 2026-12-17 stands); a preference in al-Budūr or al-Ghayth settles a place where
-  al-Wāfī gives only an order. (b) A wajh the commentator rejects stays offered, last. (c) Applied at the named words,
+  al-Wāfī gives only an order. (b) A wajh the commentator puts outside the
+  ṭarīq is not offered (the maintainer, 2026-12-26 and 27, in place of "offered, last"; the places are above, "A way outside al-Shāṭibī's ṭarīq"). (c) Applied at the named words,
   each by its page: 2:220:22, 3:169:2, 6:90:6, 7:165:15, 12:23:11, 14:37:17, 43:19:8, 43:35:5 and the five places of
-  al-Bazzī of 12:80-13:31 (wafi 219, 240, 262, 276, 293, 295-297, 303, 357; the preference at 2:220:22 is budur 49's, the ḍamm of
-  12:23:11 is rejected by budur 161, and at 7:165:15 budur 125 has the other order); 1:6:2 for Khallād, the ishmām first (wafi
+  al-Bazzī of 12:80-13:31 (wafi 219, 240, 262, 276, 293, 295-297, 303, 357; the preference at 2:220:22 is budur 49's, and at 7:165:15 budur 125 has the other order); 1:6:2 for Khallād, the ishmām first (wafi
   50-51; `first` names a reading by its feature where two have the same letters); 20:75:2 Hishām (wafi 70), 89:15:11,
   89:16:10 Abū ʿAmr's two (wafi 194-195), 28:78:6 al-Bazzī (wafi 187); 53:5:3 and 93:1:1 Warsh with the taqlīl alone
   (wafi 149). 33:4:12, 58:2:12, 65:4:1, 65:4:12: Warsh's
   qaṣr after the madd is offered, the ishbāʿ stays first (wafi 342-343; budur 253). (d) Not applied where it would
   change a rāwī's whole muṣḥaf on an order of mention alone: the default of the madd ʿāriḍ (ruled the same day, next
-  entry), Warsh's līn (wafi 82), Khallād's sakt (wafi 106-107), the naql before the taḥqīq of Ḥamzah (wafi 106-107,
-  123; ruling 3 of 2026-12-12 keeps the taḥqīq), 69:28-29 for the rāwīs other than Warsh: put to the maintainer
-  (STATUS.md). (e) The dated rulings stand: 11:42:14, 7:176:20 (2026-12-12) and Ḥamzah's stop rulings. (f) Ibn
-  Dhakwān's ten words of wafi 154-155 have the imālah first, against this rule (the page names the fatḥ first and prefers
-  neither): 2:259:45, 3:33:9, 3:35:4, 3:37:14, 24:33:46, 38:21:7, 55:27:6, 55:78:6, 62:5:9, 66:12:3. His print has the imālah
-  first at four of them and the fatḥ at six; the order waits for a ruling (STATUS.md). (g) A farsh group takes `first`, the rāwīs whose default it is; a farsh
+  entry), Warsh's līn (wafi 82), the naql before the taḥqīq of Ḥamzah (wafi 106-107,
+  123; ruling 3 of 2026-12-12 keeps the taḥqīq). **Khallād reads without the sakt on al- and shayʾ first**, the sakt second (the maintainer,
+  2026-12-26; wafi 105-107, against budur 24's order), so that his stop after the article has the naql first; and the sakt goes with the
+  plain ṣād at 1:6:2, its absence with the ishmām, for al-Mutawallī has the one from Abū al-Ḥasan and the other from Abū al-Fatḥ (dabba 162
+  n. 1): the other two pairs are dimmed. (e) The dated rulings stand: 11:42:14, 7:176:20 (2026-12-12) and Ḥamzah's stop rulings. (f) Ibn
+  Dhakwān's ten words of wafi 154-155, of which the page names the fatḥ first and prefers neither, go by his print (the maintainer, 2026-12-26):
+  the imālah first at 2:259:45, 3:37:14, 38:21:7 and 62:5:9, the fatḥ first at 3:33:9, 3:35:4, 24:33:46, 55:27:6, 55:78:6 and 66:12:3
+  (pp. 43, 54, 354, 454, 532, 534, 553, 561; rawd 341, 366 and 486-487 divide them so). (g) A farsh group takes `first`, the rāwīs whose default it is; a farsh
   option may cite al-Budūr.
 - **Madd ʿāriḍ: ishbāʿ first, for all twenty** (ruled 2026-12-22), then tawassuṭ, then qaṣr: the order of wafi 79-80
   (two wujūh well known, the qaṣr the third) and of budur 15, for every reader; idah 85 gives the three no order of
@@ -601,34 +622,36 @@ Places:
   or says what they leave open (the ruling of 2026-12-17: the rasm decides over a print). (b) 7:141:2 for Hishām and
   Ibn Dhakwān has the alif of the Shāmī muṣḥafs (al-Muqniʿ 108, 115); 71:25:2 for Abū ʿAmr's two has two teeth, as
   every muṣḥaf and KFGQPC have it (al-Muqniʿ 24; al-Tabyīn 1232). (c) 10:22:3, 21:4:1, 81:24:5 and 3:184:11 keep their
-  letters, with what the books say (the Madinan muṣḥaf has other letters for Ibn Wardān and Ibn Jammāz at 10:22:3;
-  Shuʿbah's muṣḥaf has the alif at 21:4:1; the ẓāʾ of 81:24:5 is no letter of the rasm; the Shāmī muṣḥafs are reported
-  both ways at 3:184:11). (d) 7:161:18 for Abū ʿAmr's two keeps its one tooth: two teeth are in every muṣḥaf
-  (al-Tabyīn 579-580; al-Muqniʿ 24 reports the same) but the ruling of 2026-12-05 holds his print's one; put to the maintainer. (e)
+  letters. At 10:22:3 and 21:4:1 the reading cannot be written on the letters of the reader's own city, so it has those of the muṣḥafs that
+  hold it: the Shāmī nūn and shīn for Abū Jaʿfar's two (al-Muqniʿ 108, 115; his print, p. 211), and no alif for Shuʿbah, whom al-Tabyīn 857-858
+  counts with the muṣḥafs that leave it out, as KFGQPC writes him. That a reading may go against its city's letters is said by al-Muqniʿ 117-118.
+  At 3:184:11 both of Ibn ʿĀmir's ruwāt have a Shāmī report behind them (al-Muqniʿ 106; al-Tabyīn 385-386; al-Nashr 2:245-246). The ẓāʾ of
+  81:24:5 is no letter of the rasm (al-Muqniʿ 95-96; al-Tabyīn 1274). (d) 7:161:18 for Abū ʿAmr's two has two teeth, as every muṣḥaf
+  (al-Tabyīn 579-580; al-Muqniʿ 24), against his print's one (p. 171): the maintainer, 2026-12-26, in place of the ruling of 2026-12-05. (e)
   61:14:5 and 61:14:6: the books name no difference; the letters are the same and only the word division moves.
-- **Provisional, 46:17:6 for Hishām** (2026-12-22; to be reviewed): one nūn with shaddah and kasrah after a long madd
+- **46:17:6 for Hishām** (2026-12-22; kept by the maintainer, 2026-12-26): one nūn with shaddah and kasrah after a long madd
   (wafi 361, budur 295); his print (p. 504) writes one nūn and the maddah. The rasm books (al-Muqniʿ 106-116,
   al-Tabyīn 1119) report no difference of the muṣḥafs here, so `RASM` names the place.
-- **Provisional, 23:101:6 for Ruways** (2026-12-22; to be reviewed): the idghām with a madd mushbaʿ on the alif before it (idah
+- **23:101:6 for Ruways** (2026-12-22; kept by the maintainer, 2026-12-26): the idghām with a madd mushbaʿ on the alif before it (idah
   63; budur 221; his print p. 348 draws the sign), a new value of `idgham_kabir`, `idgham_ishba`, at that statement alone.
-- **Provisional, 12:11:6 and 18:76:12** (2026-12-22; to be reviewed): at 12:11:6 the seven read the idghām with ishmām and the
+- **12:11:6 and 18:76:12** (2026-12-22; kept by the maintainer, 2026-12-26): at 12:11:6 the seven read the idghām with ishmām and the
   ikhfāʾ (wafi 294 calls the first the better known; budur 161 names it first); Yaʿqūb and Khalaf have the same two, the ikhfāʾ
   first, in the order of the verse al-Īḍāḥ quotes (idah 66; budur 161 names the idghām with ishmām first for them too); Abū Jaʿfar's pure idghām is alone (idah 65). The two are drawn
   alike, so a choice is added and no text moves. At 18:76:12 Shuʿbah's sākin dāl with ishmām is first, the ikhtilās of its
   ḍammah second (wafi 313; budur 195).
-- **Provisional, the nūn before the ṭāʾ with kasr for Abū Jaʿfar** (2026-12-22; to be reviewed): the first sākin of the two
+- **The nūn before the ṭāʾ with kasr for Abū Jaʿfar** (2026-12-22; kept by the maintainer, 2026-12-26): the first sākin of the two
   takes a ḍammah at 2:173:13, 5:3:51, 6:145:30 and 16:115:13, with the kasrah of the ṭāʾ after it: the ḍammah
   is his aṣl's, which the poem leaves unsaid because it is known (idah 206 fn 3; budur 44, 183).
-- **Provisional, 7:98:1 for Warsh** (2026-12-22; to be reviewed): the naql alone, with no līn madd: the wāw and the
+- **7:98:1 for Warsh** (2026-12-22; kept by the maintainer, 2026-12-26): the naql alone, with no līn madd: the wāw and the
   hamzah belong to two words (wafi 82, 273; budur 120). wafi 273 does not say "two words" of this place, but both
   books write it as two words, and wafi 82 limits the līn's madd to one word. `patterns.lin_hamz` passes over the wāw
   of the joined word; `data/farsh_text/007.yaml` keeps one token. No text moves.
-- **Provisional, the shaddah of an agreed merge** (2026-12-22; to be reviewed): where a rāwī's own word ends sākin on
+- **The shaddah of an agreed merge** (2026-12-22; kept by the maintainer, 2026-12-26): where a rāwī's own word ends sākin on
   a letter that wafi 134 merges for every reader into the next word's first, that letter takes the shaddah, as Ḥafṣ's
   text has it at 17:24:8: 21:4:2, 21:112:2, 83:14:3, 4:81:8 (wafi 247, for Abū ʿAmr and Ḥamzah); and 19:2:1 for those who merge the dāl of the ṣād's name
   (wafi 137, idah 131). al-Īḍāḥ does not name the agreed merges; the six follow their aṣl (idah 41). An opening's nūn
   before the wāw (36:2:1, 68:1:2) stays without a shaddah, as at 2:8:4.
-- **The rāʾ and the lām.** Decided 2026-12-22, provisional. Built from wafi 161-173, with idah 146-147 for the three. A
+- **The rāʾ and the lām.** Decided 2026-12-22; kept by the maintainer, 2026-12-26. Built from wafi 161-173, with idah 146-147 for the three. A
   record and a choice stand only where the reader has two wujūh or his one is not Ḥafṣ's; the ruling of every other rāʾ and lām
   is asked (`letters` in `engine/src/letters.rs`). They change no letter and draw no bar: the word card says them. Defaults, each
   the wajh the page prefers or, where it prefers none, names first: tafkhīm in dhikran and its five sisters (wafi 164) and
@@ -636,17 +659,17 @@ Places:
   the words of a yāʾ (wafi 172: with taqlīl, tarqīq); tafkhīm at a stop on miṣr, tarqīq on al-qiṭr (wafi 169); tafkhīm in
   firq (wafi 166). al-Sūsī's lām of the Name after a rāʾ he tilts: taghlīẓ first, tarqīq second (wafi 156, 173).
 - **Dhikran with the badal**: tawassuṭ with tafkhīm only (dabba 257), a relation at the seventeen places.
-- **The end of a stopped word** (decided 2026-12-22, provisional): iskān, ishmām and rawm for all twenty (wafi 174, 176;
+- **The end of a stopped word** (decided 2026-12-22; kept by the maintainer, 2026-12-26): iskān, ishmām and rawm for all twenty (wafi 174, 176;
   idah 145), none but iskān where wafi 177 says so, the pronoun's hāʾ by the two madhhabs (wafi 178-179, the first the
   default); said on the word card at a stop, never drawn, and no choice key (`engine/src/ends.rs`). The lengths before
   it: the madd's three as `madd_arid` orders them, a līn's ṭūl, tawassuṭ, qaṣr (wafi 82-83), rawm with qaṣr (budur 15); a
   madd before a hamzah its waṣl length, three beside two, rawm at the waṣl length (budur 19).
-- **al-Sūsī's merged letter** (decided 2026-12-22, provisional): the pure idghām stays the default; ishmām, rawm and the
+- **al-Sūsī's merged letter** (decided 2026-12-22; kept by the maintainer, 2026-12-26): the pure idghām stays the default; ishmām, rawm and the
   three lengths before the letter are his options (wafi 65-67, 80; budur 31), with no sign on the page. By al-Shāṭibī the
   four meetings of bāʾ and mīm have neither ishmām nor rawm. After a sākin ṣaḥīḥ the second way is ikhfāʾ (wafi 67).
-- **Ḥamzah's merged tāʾ** (decided 2026-12-22, provisional): a full madd and no rawm (wafi 79, 350); its sign is drawn since
+- **Ḥamzah's merged tāʾ** (decided 2026-12-22; kept by the maintainer, 2026-12-26): a full madd and no rawm (wafi 79, 350); its sign is drawn since
   2026-12-23 ("The open readings").
-- **Between two sūrahs, as an option.** Decided 2026-12-22, provisional. Two keys of the whole passage: `bayn_suratayn`, and
+- **Between two sūrahs, as an option.** Decided 2026-12-22; kept by the maintainer, 2026-12-26. Two keys of the whole passage: `bayn_suratayn`, and
   `bayn_anfal_tawbah` after al-Anfāl. The default of all twenty stays no connection (2026-12-10), so no page's default moves.
   The ways, in the pages' order: the three allowed of the basmalah for Qālūn, Ibn Kathīr, ʿĀṣim, al-Kisāʾī (wafi 45, 49-50)
   and Abū Jaʿfar (idah 50, 52); those, then the sakt, then waṣl for Warsh, Abū ʿAmr, Ibn ʿĀmir (wafi 46-47, 50; budur
@@ -654,35 +677,35 @@ Places:
   14 and idah 52 list it and as wafi 47 prefers it; wafi 50 lists waṣl first. The fourth way of the basmalah is barred and not
   offered. al-Anfāl to Barāʾah: waqf, sakt, waṣl for all (wafi 50, idah 51-52, budur 14-15).
 - **The four sūrahs (75, 83, 90, 104)** have no key of their own: the pages' verdict is that they are as the others (wafi
-  48, idah 51, budur 14). The other view would change no letter of the page. Provisional.
-- **Starts.** Decided 2026-12-22, provisional. The start on a word is his reading of it with no word before it, but at the
+  48, idah 51, budur 14). The other view would change no letter of the page. Kept by the maintainer, 2026-12-26.
+- **Starts.** Decided 2026-12-22; kept by the maintainer, 2026-12-26. The start on a word is his reading of it with no word before it, but at the
   words of `data/statements/starts.yaml`, each with its page. al-Ūlā (53:50:4): the original form is the default for
   Qālūn, Abū ʿAmr, Abū Jaʿfar, Yaʿqūb, as wafi 107-108 prefers it for the first two and idah 117 puts the other two on
   their aṣl; wafi 109 and budur 308 list it third. A start from the lām is written with the alif kept under the round zero:
   the pages give the sound, not a sign.
-- **Where a reading starts again after a stop.** Provisional. After ayyan or mā (17:110), at ayyan (wafi 183, idah 155); after māl at its four places, at
+- **Where a reading starts again after a stop** (kept by the maintainer, 2026-12-26). After ayyan or mā (17:110), at ayyan (wafi 183, idah 155); after māl at its four places, at
   the word itself (wafi 181-182, idah 157); after al-Kisāʾī's stop on the yāʾ of wayka'anna, from the kāf, and Abū
   ʿAmr's on the kāf, from the hamzah (wafi 182).
-- **The madd before a changed hamzah** (decided 2026-12-22, provisional): madd and qaṣr, the madd first where the
+- **The madd before a changed hamzah** (decided 2026-12-22; kept by the maintainer, 2026-12-26): madd and qaṣr, the madd first where the
   hamzah is eased, the qaṣr first where it is dropped (wafi 92, 94-95; Abū Jaʿfar's إسرائيل, كائن, اللائي idah
   112-113). Two keys and not one, because the page orders the two by the cause and no default moves: `muttasil_tashil`
   and `muttasil_isqat`. The first keeps the category `muttasil` in the record of a word (`cat` in `keys.yaml`), its
   choice apart from the ordinary muttaṣil's. With a tawassuṭ of the munfaṣil the tawassuṭ alone (wafi 95): a relation
   for the first (Qālūn, al-Dūrī); for the second the value `as_munfasil`, so the munfaṣil's own choice is never
   refused.
-- **The stop on اللائي** (decided 2026-12-22, provisional): three ways, the yāʾ sākin with the full madd, the tashīl with
+- **The stop on اللائي** (decided 2026-12-22; kept by the maintainer, 2026-12-26): three ways, the yāʾ sākin with the full madd, the tashīl with
   rawm with the madd and with the qaṣr (wafi 342-343, idah 113), for Warsh, al-Bazzī, Abū ʿAmr's two and Abū Jaʿfar's
   two; the yāʾ first for all of them since 2026-12-23 ("The open readings"); no madd ʿāriḍ on the word.
-- **The ʿayn of 19:1 and 42:2, and Ibn Kathīr's 28:27:8 and 41:29:6** (decided 2026-12-22, provisional): the full madd, then the
+- **The ʿayn of 19:1 and 42:2, and Ibn Kathīr's 28:27:8 and 41:29:6** (decided 2026-12-22; kept by the maintainer, 2026-12-26): the full madd, then the
   tawassuṭ (wafi 81; for the six idah 85 with it). One key, `madd_lazim_lin`. The sign follows the length since
   2026-12-23.
-- **Single words** (decided 2026-12-22, provisional): Warsh's 8:43:8 with two ways (order: "The open readings"); Ḥamzah's stop on
+- **Single words** (decided 2026-12-22; kept by the maintainer, 2026-12-26): Warsh's 8:43:8 with two ways (order: "The open readings"); Ḥamzah's stop on
   2:33:3, 15:51:1, 54:28:1 with ḍammah of the hāʾ, then kasrah (wafi 118 names both sound, the kasrah first; ghayth-1 38 and
   muradi 119 hold the ḍammah nearer his madhhab); 77:20:2 the full idghām, then the idghām that keeps
   the qāf's istiʿlāʾ (wafi 61), for nineteen ruwāt: budur 335 leaves al-Sūsī the full idghām alone. Warsh's stop on the
   ibdāl of أرأيت has the tawassuṭ of the yāʾ: wafi 85 reports that scholars barred that stop, and that al-Dānī allowed it at this
   word alone; أفرأيت is taken as the same word.
-- **Warsh's badal, further words** (2026-12-22, provisional): a hamzah on a wāw before an alif, fuʾād and suʾāl (budur 159, 239,
+- **Warsh's badal, further words** (2026-12-22; kept by the maintainer, 2026-12-26): a hamzah on a wāw before an alif, fuʾād and suʾāl (budur 159, 239,
   272); al-ʾān at 2:187, 4:18, 8:66 (budur 46, 77, 132); the yāʾ zāʾidah of 14:40 in waṣl (budur 174, which settles
   what wafi 75-77 leave open). Each page names his three lengths; no text moves. The same day, the alif written as a
   yāʾ: raʾā at 53:18, and at a stop raʾā at 53:11 (wafi 75, green in his print, p526) and al-sūʾā at 30:10 (budur
@@ -704,11 +727,12 @@ Places:
     196, budur 46). Both are offered.
 - **The open readings** (2026-12-23, provisional, by the rule of the order of the wujūh of 2026-12-22). A default moves at
   (a)-(f); at (a) and (c) the prints have the other order.
-  - (a) 39:7:13 Hishām: the ḍammah without ṣilah, then the sukūn. wafi 70 has both; budur 274, after al-Nashr, puts the sukūn
+  - (a) 39:7:13 Hishām: the ḍammah without ṣilah, alone (the maintainer, 2026-12-27). wafi 70 has both; budur 274, after al-Nashr, puts the sukūn
     outside the ways of al-Taysīr and al-Shāṭibiyyah and would keep to the ḍammah.
   - (b) 8:43:8 Warsh: fatḥ, then taqlīl, as his other alifs of the yāʾ (wafi 148-149; budur 132).
   - (c) 10:71:20 Ruways: the hamzat al-qaṭʿ as the rest, then the waṣl of the Durrah's verse. idah 277 calls the first the sound way
-    from him; budur 149 names the waṣl alone.
+    from him, and names several who accept the other; budur 149 names the waṣl alone; his print has the waṣl first, the qaṭʿ second (p. 217). Both are kept, the qaṭʿ
+    first (the maintainer, 2026-12-27).
   - (d) The stop on اللائي (33:4:12, 58:2:12, 65:4:1, 65:4:12): the yāʾ sākin first for Warsh and Abū Jaʿfar's two as for the
     rest (wafi 342-343, idah 113; budur 253 names the tashīl with rawm first).
   - (e) 6:39:9, 42:24:8 at a stop: Abū Jaʿfar's two change the hamzah to an alif, its sukūn being its own (idah 103; budur 286).
@@ -718,10 +742,10 @@ Places:
     100:3:1, as before any lāzim sākin (wafi 79, 350); al-Sūsī's three lengths there have no sign.
   - (h) Second ways added: kiltā 18:33:1 at a stop, fatḥ, then imālah for Ḥamzah, al-Kisāʾī and Khalaf al-ʿĀshir, taqlīl for Abū
     ʿAmr's two and Warsh (wafi 150, budur 193). Yā asafā 12:84:4 for al-Dūrī ʿan Abī ʿAmr, taqlīl, then fatḥ: wafi 149 has the
-    taqlīl alone, and ghayth-1 153, quoted in budur 167, calls the fatḥ the sounder; the order is asked in STATUS.md.
+    taqlīl alone, and ghayth-1 153, quoted in budur 167, calls the fatḥ the sounder; the taqlīl stays first (the maintainer, 2026-12-26).
   - (i) Warsh's ṭūl of the līn beside the qaṣr of āl-āna's lām is allowed (`warsh_alan_lin_10_51_7`, `_10_91_1` in
     `data/relations/implications.yaml`). No page names the pair: budur 147 and dabba 177-183 let that lām be short beside a long
-    badal, while the general rule of dabba 202 gives the līn tawassuṭ with a short badal. Asked in STATUS.md.
+    badal, while the general rule of dabba 202 gives the līn tawassuṭ with a short badal. It stays allowed (the maintainer, 2026-12-26).
   - (j) The madd of a ṣilah or a yāʾ the rāwī reads and Ḥafṣ does not is named munfaṣil on the card (wafi 74, idah 83).
   - (k) The word after a passage is the rāwī's own: the tanwīn of 9:106:12 for the six who read 9:107 without the wāw (wafi 283;
     budur 139), the madd of 20:30:2 for Ibn ʿĀmir's two (wafi 319).
@@ -732,7 +756,7 @@ Places:
   - Two hamzahs, ḍammah then kasrah: the tashīl first, for the seven's six and for Ruways (wafi 96, idah 98 and budur 41 all
     name it first; none prefers the ibdāl for being the majority's).
   - A slip of one sentence of a page against the other pages: 25:17:2 (idah 323's text, corrected by its note 2; wafi 330, budur 226);
-    22:47:14 and 51:46:1 ("Provisional rulings made on precedents"); 45:35:12 ("the farsh ledger").
+    22:47:14 and 51:46:1 ("Rulings made on precedents"); 45:35:12 ("the farsh ledger").
   - 7:58:10 for Ibn Wardān, the ḍammah first (idah 259, budur 118; idah 259 n. 4 calls it one transmitter's way and the other the
     better known, idah 260 reads both).
   - al-Sūsī after a sākin ṣaḥīḥ, the full idghām first (ghayth-1 53-54, budur 31; wafi 67 has al-Shāṭibī follow the later
@@ -751,7 +775,8 @@ Places:
   signed, nor is a rāʾ with a kasrah, which all read thin (wafi 164). Drawn with the madd signs, from the same data,
   under the letter, in the text's own ink, and always drawn, as those are. The sign follows the
   reading chosen (2:233:36 with tarqīq has none, wafi 172; 2:200:10 with tarqīq has one, wafi 164). Drawing only: the
-  text, the record and the packs are unchanged. A word stopped on shows none yet, as with the madd signs (render.md).
+  text, the record and the packs are unchanged. A word stopped on shows none yet, as with the madd signs (render.md), but for
+  the lām of al-lāt stopped on with hāʾ (above, "The stop on the rasm").
 - **Signs that need no colour, and a black-and-white page** (the maintainer, 2026-12-24): what the letters cannot show has a
   sign over its letter, the same in every page colour. The eased hamzah (tas-hīl) is a **full diamond**; **ishmām and
   ikhtilās an empty one** (until then a colour alone, but at 12:11:6, whose letters write the sign; KFGQPC's texts of Qālūn
@@ -802,22 +827,34 @@ Places:
   all twenty ruwāt. The layout is the 13-line Indo-Pak print's (`data/layout/indopak13.json`, pages 2 to 848, read off the
   scan). The script writes the marks of the Indo-Pak muṣḥafs **by rule** and **keeps each rāwī's rasm**: where those muṣḥafs
   have another letter (an alif that the Madinah rasm writes small, as in الإنسان: 1,794 words of Ḥafṣ, 710 pairs), the app's
-  word keeps its own, and the list waits for the maintainer (`node web/scripts/indopak_text.ts` writes it). Imālah, tas-hīl,
+  word keeps its own, for all twenty (the maintainer again, 2026-12-26; `node web/scripts/indopak_text.ts` lists the words). Imālah, tas-hīl,
   ishmām and sakt have the same signs as in the Madinah script, since those muṣḥafs have none. The rules were tested on Ḥafṣ against DigitalKhatt's
   IndoPak text: 75,566 of the 75,636 words with the same letters are the same, and the other 70 are each named with a reason
   (`web/test/indopak.test.ts`). Drawing only: the text, the record and the first layout's readings are unchanged. How it is
   done: [render.md](render.md), "The IndoPak script".
+- **Why the Indo-Pak muṣḥafs have other letters** (looked into for the maintainer, 2026-12-26). 564 of the 710 pairs (1,546 of 1,794
+  places) are one thing: a small alif in the Madinah muṣḥaf, a full one there. The Madinah muṣḥaf follows al-Dānī and Abū Dāwūd and
+  prefers the second where they differ (its own closing note, Aljam3 16593, p. 605); Abū Dāwūd drops many alifs of which al-Dānī reports no
+  drop, or which he writes by pattern (al-Muqniʿ 50-51; al-Tabyīn 400 and its notes). The Indo-Pak muṣḥafs go with al-Dānī, with al-Shāṭibī's
+  ʿAqīlah and al-Arkātī's Nathr al-marjān, as one publisher in Pakistan states. In 65 of those words (641 places), the 40 commonest and 25 at
+  random, al-Dānī reports the drop in none, and Abū Dāwūd has it in each of the 61 whose page was found. Another 90 pairs are the reverse, most
+  of them duals, whose alif al-Dānī drops and Abū Dāwūd writes. Not all is explained: some words go against al-Dānī, some 40 pairs of
+  the hamzah's seat were not traced, and the prints of the region differ among themselves. So it is a rasm with books behind it, not an error, and not
+  Ḥafṣ's alone; but it is reported word by word, so that giving it to all twenty needs a ruling at each doubtful word. The app keeps its rasm.
 - **The 16-line pages** (asked for by the maintainer, 2026-12-26; how it was built waits for the maintainer's eye): a third page layout,
   for all twenty ruwāt in either script. The print is Darussalam's 16-line muṣḥaf, pages 2 to 549, whose pages are the Taj
   Company's (`data/layout/indopak16.json`). QUL has the lines of Taj's; where they differ from the images of Darussalam's (97
   breaks inside a sūrah on 57 pages, 15 of them on page 334) **the images are followed**. A scan of Taj's print, first seen on 2026-12-26,
   shows that 88 of the 97, on 48 pages, are Taj's own setting and 9 are slips in QUL's file. Five other scans of 16-line prints, looked at
   on page 334 or 335, have Taj's lines there, so Taj's is the common setting; but it often ends a line in a lone wāw whose word goes on
-  in the next (some 300 lines, estimated from a sample), which our page cannot show, while Darussalam's breaks no word. Which of the
-  two to follow is the maintainer's (STATUS, "Needs a ruling"). In 80 sūrahs the print has the basmalah in the header, on one
+  in the next (some 300 lines, estimated from a sample), which our page cannot show, while Darussalam's breaks no word.
+  Darussalam's are kept (the maintainer, 2026-12-26). In 80 sūrahs the print has the basmalah in the header, on one
   row, and so has the page: the name at the right, the basmalah in the middle; the print's own counts of āyāt and rukūʿāt there are
-  left out, since the āyāt are Ḥafṣ's. The rukūʿ marks and the Indo-Pak pause signs stay those of the 13-line print; every rukūʿ
-  of it past the ornate pages 2 and 3 ends on a row where this print has a tab in the margin, but its pause signs were not compared.
+  left out, since the āyāt are Ḥafṣ's. The rukūʿ marks stay those of the 13-line print; every rukūʿ
+  of it past the ornate pages 2 and 3 ends on a row where this print has a tab in the margin. **Its pause signs are the Madinah
+  muṣḥaf's**, the jīm, ṣalā, qalā, mīm and three dots, with none of the Indo-Pak ṭāʾ, lā or zāy found; they differ from those of the app's text at
+  229 places (`data/layout/pause_darussalam16.json`), at ten of which the print has no sign and the text has one; there too the print is followed. So on these pages the reader's Madinah set follows this print, and the Indo-Pak set stays the 13-line print's (the
+  maintainer, 2026-12-26).
 - **Free text and scrolling** (the maintainer, 2026-12-26): beside the printed layouts, a free one with letters of any size, so that
   the words in a line follow from the size. By pages, every screen is filled and the next starts where it ended; the printed page's
   number is still shown. Pages or scrolling is a setting of its own, for every layout: the 13, 15 and 16-line pages stand one under another with
@@ -830,7 +867,8 @@ Places:
   and the script, and the Madinah set is the default. The second set is that print's as it stands on the scan, at the same words
   for all twenty ruwāt, though it is a print of Ḥafṣ (as with the rukūʿ marks): `data/layout/pause_indopak13.json`, taken from
   DigitalKhatt's text of a 15-line Indo-Pak print and held to the scan on every line. The two prints differ at 37 places, listed
-  in the file with the page of each; there the scan is followed. Where a rāwī's count has no āyah end at one of the print's, its
+  in the file with the page of each; there the scan is followed, but at the 15 where it has no sign the other's is taken (the maintainer,
+  2026-12-26). Where a rāwī's count has no āyah end at one of the print's, its
   signs stand after the word; where his count has one and the print has its small ٥ (an āyah end of another count), his circle
   takes the ٥'s place. The print's word saktah at 18:1, 36:52, 75:27 and 83:14 is left out: it is Ḥafṣ's reading, drawn from the
   readings' data; at its four other places (7:23, 7:184, 12:29, 28:23) it is shown for Ḥafṣ alone (the maintainer, 2026-12-23).
@@ -857,8 +895,8 @@ Places:
   **Ṣād has a sign of its own under the Shāfiʿī and Ḥanbalī counts** (the maintainer, 2026-12-26), at the end of 38:24: for them it is a
   sajdah of thanks, not one of the fourteen (al-Muhadhdhab 1:162; Kashshāf 1:447; al-Mustawʿib 1:212). No sign made for this was
   found: KFGQPC's prints sign it as the others, and U+08DB, the word السجدة, is the sign of all fifteen in DigitalKhatt's text of a
-  15-line Indo-Pak print. So it is the app's own, the usual sign left empty, as the empty dot and diamond are beside the full ones; its look
-  waits for the maintainer's eye. **Al-Naml's is at 27:26 for every rāwī** (the maintainer, 2026-12-26), though for al-Kisāʾī's
+  15-line Indo-Pak print. So it is the app's own, the usual sign left empty, as the empty dot and diamond are beside the full ones
+  (its look approved, 2026-12-26). **Al-Naml's is at 27:26 for every rāwī** (the maintainer, 2026-12-26), though for al-Kisāʾī's
   reading al-Shurunbulālī (184) and Ibn ʿĀbidīn (2:575) give 27:25: al-Ṭaḥṭāwī's relied-on view is the end of the āyah there too
   (Ḥāshiyah on Marāqī, 482). Drawing only. How it is done: [render.md](render.md), "The reader's shell", Sajdahs.
 - **An option that cannot stand is dimmed, not refused** (2026-12-22): what the reader set stays, what is not set
@@ -887,7 +925,8 @@ Places:
 - **Stops** (decided 2026-12-05; the sign 2026-12-25): tap a word to stop on it: the word is redrawn in its stop form and the
   next word as a fresh start. Where the rāwī has a choice at the stop, the choice is on the card and only the chosen form
   is drawn. **One sign for every stop that changes a word:** a small filled triangle under a word that has more than one way to
-  stop or a form of its own there (al-Kisāʾī's imālah of a hāʾ with one way has none yet: STATUS.md), on by default, with a setting of its own; it takes the place of the prints' circled signs.
+  stop, a form of its own there, or an imālah or taqlīl that the word has not when read on (al-Kisāʾī's of a hāʾ with one way, that of
+  20:4:6: the maintainer, 2026-12-26), on by default, with a setting of its own; it takes the place of the prints' circled signs.
   An ordinary stop (sukūn, rawm, ishmām, the ʿāriḍ's length) and a yāʾ zāʾidah dropped at the stop (above) have none and show on the tap.
 
 - **Mobile apps wrap the web renderer** (decided 2026-12-07). The iOS and Android apps are shells around `web/` (one
@@ -918,7 +957,7 @@ Places:
   unified with it; the app's entry point reuses the web app's screens as they are.
 
 - **The two madhhabs of hāʾ al-taʾnīth** (the maintainer, 2026-12-23): the page keeps to the joined reading and
-  draws no imālah of a stop, though al-Kisāʾī's print rings each such word; where there are two ways the triangle says a stop changes
+  draws no imālah of a stop, though al-Kisāʾī's print rings each such word; the triangle says a stop changes
   it. The stop draws it: "Stop here"
   puts the imālah sign on the letter before the hāʾ, and where the two madhhabs differ (wafi 158-160; budur 25-26) the
   card has a choice between them, the first by default. The one chosen is kept for the rāwī's other stops.

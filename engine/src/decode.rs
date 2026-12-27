@@ -20,7 +20,7 @@ fn is_base(c: char) -> bool {
 }
 
 fn is_known_mark(c: char) -> bool {
-    matches!(c, '\u{64b}'..='\u{657}' | '\u{65c}' | '\u{65e}' | '\u{670}' | '\u{6dc}' | '\u{6e0}'..='\u{6e2}'
+    matches!(c, '\u{64b}'..='\u{657}' | '\u{65c}' | '\u{65e}' | '\u{670}' | '\u{6dc}' | '\u{6e0}'..='\u{6e3}'
         | '\u{6e7}' | '\u{6e8}' | '\u{6ea}' | '\u{6ec}' | '\u{6ed}' | '\u{8f3}')
 }
 
@@ -131,6 +131,10 @@ fn mark(s: &mut Seg, m: char) -> Result<(), Undecodable> {
             } else {
                 once(&mut s.sakt, "a sakt")?
             }
+        }
+        W::SMALL_SIN_LOW if s.rasm == Some('ص') => {
+            once(&mut s.sin, "a small sīn")?;
+            s.alt |= alt::SIN_LOW;
         }
         _ => return Err(format!("U+{:04X} is no mark of a letter", m as u32)),
     }

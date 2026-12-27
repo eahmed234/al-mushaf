@@ -387,7 +387,16 @@ fn every_farsh_text_is_a_word_or_a_problem() {
         assert!(!p.readers.is_empty() && !p.detail.is_empty(), "{}", p.slot);
         assert!(M.e.variants[&p.slot].iter().all(|v| v.text != p.text), "{}", p.slot);
     }
-    assert!(M.e.problems.iter().any(|p| p.slot == slot("43:58:2") && p.kind == Kind::TashilAfterAlif));
+    // 43:58:2 is typed with the dot on the alif, the hamzah's seat (wafi 358; 2026-12-26), and its tas-hīl is read; the marks
+    // in the other order are the ones the loader will not guess at
+    let s = slot("43:58:2");
+    assert!(!M.e.problems.iter().any(|p| p.slot == s));
+    let eased = M.e.variants[&s].iter().find(|v| !v.base).unwrap();
+    assert!(eased.word.iter().any(|x| x.tashil && x.hamzah.is_some() && x.rasm == Some('ا')), "{}", eased.text);
+    let (dot, alif) = ("\u{6ec}", "\u{670}");
+    let other = eased.text.replace(&format!("{dot}{alif}"), &format!("{alif}{dot}"));
+    assert_ne!(other, eased.text);
+    assert!(placed(s, &[&other]).1.iter().any(|p| p.kind == Kind::TashilAfterAlif));
 }
 
 /// A place with these texts alone, loaded.

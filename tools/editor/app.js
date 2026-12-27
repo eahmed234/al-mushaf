@@ -375,6 +375,8 @@ function renderForm() {
         missing.length ? h("button", { type: "button", class: "btn quiet small", onclick: () => { o.readers = S.names.ruwat.filter((x) => o.readers.includes(x) || missing.includes(x)); rerenderForm(); } }, `+ everyone else (${missing.length})`) : null,
         f.options.length > 1 ? h("button", { type: "button", class: "btn danger small", onclick: () => { f.options.splice(i, 1); rerenderForm(); } }, "Remove") : null),
       readerGrid(o),
+      ...(o.apart || []).map((a) => ({ ...a, readers: a.readers.filter((r) => o.readers.includes(r)) })).filter((a) => a.readers.length)
+        .map((a) => h("div", { class: "note" }, readerChips(a.readers), a.text ? [" written by a text of their own: ", h("span", { class: "ar" }, a.text)] : " not offered this way: the page gives it, the texts leave it out")),
       h("div", { class: "field" }, h("label", {}, "The book's words for the reading (short)"),
         (() => { const x = h("input", { type: "text", class: "readingin", value: o.reading, dir: "rtl" }); x.addEventListener("input", () => { o.reading = x.value; validate(); }); return x; })()),
       h("div", { class: "field" }, h("label", {}, "Page"), citeInput(o.cite, (v) => { o.cite = v; validate(); })),

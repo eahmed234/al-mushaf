@@ -436,13 +436,13 @@ class AlanBesideTheLin(unittest.TestCase):
 
 class PlacesOfThePage(unittest.TestCase):
     """Uṣūl places whose one wajh, or whose first, is the page's."""
-    FIRST = {("hisham", "20:75:2", "silah_ha"): ["silah", "none"],          # wafi 70: his by the poem's way the ishbāʿ alone
+    FIRST = {("hisham", "20:75:2", "silah_ha"): ["silah"],                  # wafi 70, budur 205: the ishbāʿ alone
              ("qalun", "20:75:2", "silah_ha"): ["none", "silah"],           # wafi 70: both, no preference
              ("duri_abuamr", "89:15:11", "ya_zaida"): ["dropped", "kept_wasl"],   # wafi 194-195
              ("susi", "89:16:10", "ya_zaida"): ["dropped", "kept_wasl"],
              ("qalun", "89:15:11", "ya_zaida"): ["kept_wasl"],
-             ("bazzi", "28:78:6", "ya_idafa"): ["sukun", "opened"],         # wafi 187, budur 243
-             ("qunbul", "28:78:6", "ya_idafa"): ["opened", "sukun"],
+             ("bazzi", "28:78:6", "ya_idafa"): ["sukun"],                   # wafi 187, budur 243
+             ("qunbul", "28:78:6", "ya_idafa"): ["opened"],
              ("warsh", "53:5:3", "imala"): ["taqlil"],                      # wafi 149
              ("warsh", "93:1:1", "imala"): ["taqlil"],
              ("warsh", "91:1:2", "imala"): ["fath", "taqlil"],              # (with the hāʾ his khulf stays: wafi 149)

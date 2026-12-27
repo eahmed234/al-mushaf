@@ -33,12 +33,12 @@ fn unplaced(v: &View<u32>, bar: bool) -> BTreeSet<String> {
     rules.map(|r| r.cat.to_string()).collect()
 }
 
-/// The ways of al-Sūsī's merged letter are said on the word's card and drawn with no sign, not even a bar (decisions.md,
-/// Rendering, "Stops"); the web app's list is the engine's.
+/// The ways of al-Sūsī's merged letter, and Abū Jaʿfar's ikhfāʾ before غ and خ (p. 17: 2:110:8), are said on the word's card and
+/// drawn with no sign, not even a bar (decisions.md, Rendering, "Stops"; idah 138); the web app's list is the engine's.
 #[test]
 fn the_rules_that_are_only_said_have_no_bar() {
     let (mut said, mut barred) = (BTreeSet::new(), BTreeSet::new());
-    for (r, page) in [("susi", 3), ("susi", 6), ("susi", 8), ("susi", 9), ("susi", 14), ("susi", 19), ("susi", 42), ("warsh", 19)] {
+    for (r, page) in [("susi", 3), ("susi", 6), ("susi", 8), ("susi", 9), ("susi", 14), ("susi", 19), ("susi", 42), ("warsh", 19), ("ibn_wardan", 17)] {
         let v = RENDER.page(Rawi::parse(r).unwrap(), page, &Chosen::new()).unwrap();
         said.extend(unplaced(&v, false));
         barred.extend(unplaced(&v, true));

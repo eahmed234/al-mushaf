@@ -94,6 +94,9 @@ pub struct Record {
     /// The text shows it.
     #[serde(default = "yes")]
     pub drawn: bool,
+    /// The letters it changes are marked as its own; without, the record names the rule and places it on no letter.
+    #[serde(default = "yes")]
+    pub marks: bool,
 }
 fn yes() -> bool {
     true

@@ -2,18 +2,22 @@
 //!
 //! An implication names two keys or more and the tuples of their values that are read; an equality, a key that takes the
 //! value of another wherever a site has both. A position of either may be the stop form instead of a key: a field of the
-//! derivation of the hamzah that the row describes.
+//! derivation of the hamzah that the row describes. A position of an implication may be a farsh word: the group read there.
 use crate::data::{Res, yaml};
 use crate::rawi::{Rawi, Ruwat};
 use crate::rules::waqf::{Combo, Derivation, Hamzah};
 use crate::seg::Tags;
+use crate::slot::Slot;
 use crate::statements::{ByKey, ChoiceKey};
 use crate::vocab::{Val, Vals};
+use foldhash::HashMap;
 use serde::Deserialize;
 use std::path::Path;
 
 /// The values a reader chose, by key, in the order the passage lists the keys.
 pub type Selection = ByKey<Val>;
+/// The farsh read at the words a row names: the key of each one's group.
+pub type FarshRead = HashMap<Slot, String>;
 
 /// What binds a row.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -81,6 +85,8 @@ pub struct Position {
     /// Finer cases of the key, read where the passage does not have the key itself.
     #[serde(default)]
     pub also: Vec<ChoiceKey>,
+    /// A farsh word in place of a key; its values are the keys of its groups.
+    pub farsh: Option<Slot>,
     waqf: Option<Fields>,
     field: Option<Field>,
 }
@@ -100,9 +106,16 @@ pub struct Implication {
     pub not_keys: Option<Vec<String>>,
     pub cond_places: Option<Vec<String>>,
 }
+/// The name of the choice at a farsh word.
+pub fn farsh_key(s: Slot) -> String {
+    format!("farsh:{s}")
+}
 impl Position {
-    /// What it reads: a key, or `waqf.` and a field of the stop form.
+    /// What it reads: a key, a farsh word, or `waqf.` and a field of the stop form.
     pub fn label(&self) -> String {
+        if let Some(s) = self.farsh {
+            return farsh_key(s);
+        }
         self.key.map_or_else(|| self.field.map_or_else(String::new, Field::label), |k| k.to_string())
     }
     /// The position is on the stop form, and that form has the hamzah it describes.
@@ -118,16 +131,25 @@ impl Implication {
     pub fn keys(&self) -> impl Iterator<Item = ChoiceKey> {
         self.over.iter().filter_map(|p| p.key)
     }
+    /// The farsh words it names.
+    pub fn farsh(&self) -> impl Iterator<Item = Slot> {
+        self.over.iter().filter_map(|p| p.farsh)
+    }
     /// The same with the finer keys that stand for each.
     pub fn reads(&self) -> impl Iterator<Item = ChoiceKey> {
         self.over.iter().flat_map(|p| p.key.into_iter().chain(p.also.iter().copied()))
     }
 
+    /// It reads this choice, by its name.
+    pub fn names(&self, choice: &str) -> bool {
+        self.reads().any(|k| k.to_string() == choice) || self.farsh().any(|s| farsh_key(s) == choice)
+    }
+
     /// What of the selection the row does not allow.
-    pub fn refuses(&self, sel: &Selection, scope: Scope, at: &Offered, waqf: Option<&Combo>) -> Option<Refusal> {
+    pub fn refuses(&self, sel: &Selection, farsh: &FarshRead, scope: Scope, at: &Offered, waqf: Option<&Combo>) -> Option<Refusal> {
         let mut per = Vec::with_capacity(self.over.len());
         for p in &self.over {
-            per.push(Some(position(p, sel, scope, at, waqf)).filter(|x| !x.is_empty())?);
+            per.push(Some(position(p, sel, farsh, scope, at, waqf)).filter(|x| !x.is_empty())?);
         }
         // each key of a position in turn, the last position's fastest
         let mut ix = vec![0; per.len()];
@@ -217,8 +239,9 @@ impl Relations {
         let eqs = yaml::<Option<Vec<Equality>>>(&dir.join("equalities.yaml"))?.unwrap_or_default();
         let imps = imps.into_iter().map(|row| {
             for p in &row.over {
-                if p.key.is_some() == p.waqf.is_some() || p.waqf.is_some() != p.field.is_some() {
-                    return Err(format!("{}: a position is a key, or `waqf` and a field", row.id));
+                let kinds = [p.key.is_some(), p.farsh.is_some(), p.waqf.is_some()];
+                if kinds.iter().filter(|k| **k).count() != 1 || p.waqf.is_some() != p.field.is_some() {
+                    return Err(format!("{}: a position is a key, a farsh word, or `waqf` and a field", row.id));
                 }
             }
             Ok(Imp { ruwat: row.ruwat.iter().copied().collect(), row })
@@ -274,9 +297,17 @@ impl Relations {
     }
 
     /// Every row the selection breaks; none when it may be read. `waqf`: the stop form.
-    pub fn check(&self, r: Rawi, sel: &Selection, scope: Scope, at: &Offered, waqf: Option<&Combo>) -> Vec<Refusal> {
+    pub fn check(
+        &self,
+        r: Rawi,
+        sel: &Selection,
+        farsh: &FarshRead,
+        scope: Scope,
+        at: &Offered,
+        waqf: Option<&Combo>,
+    ) -> Vec<Refusal> {
         let mut out = vec![];
-        out.extend(self.rows(r).filter_map(|x| x.refuses(sel, scope, at, waqf)));
+        out.extend(self.rows(r).filter_map(|x| x.refuses(sel, farsh, scope, at, waqf)));
         for x in self.eqs(r) {
             let refusal = |keys, values| Refusal { row: x.row.id.clone(), kind: "equality", keys, values };
             if let Some((a, b)) = Relations::binds(x, at) {
@@ -298,7 +329,7 @@ impl Relations {
     /// The enforced equalities over the stop form alone allow it.
     pub fn stop_form(&self, r: Rawi, c: &Combo) -> bool {
         self.eqs(r).filter(|x| x.row.waqf.is_some()).count() == 0
-            || self.check(r, &Selection::default(), Scope::Span, &Offered::default(), Some(c)).iter().all(|x| x.kind != "equality")
+            || self.check(r, &Selection::default(), &FarshRead::default(), Scope::Span, &Offered::default(), Some(c)).iter().all(|x| x.kind != "equality")
     }
 }
 
@@ -306,19 +337,31 @@ impl Relations {
 #[derive(Clone, Copy)]
 enum Of {
     Key(ChoiceKey),
+    Farsh(Slot),
     Stop(Field),
 }
 impl Of {
     fn label(self) -> String {
         match self {
             Of::Key(k) => k.to_string(),
+            Of::Farsh(s) => farsh_key(s),
             Of::Stop(f) => f.label(),
         }
     }
 }
 
 /// The keys a position reads and their values: one at most in the passage, every one of them in the whole reading.
-fn position(p: &Position, sel: &Selection, scope: Scope, at: &Offered, waqf: Option<&Combo>) -> Vec<(Of, &'static str)> {
+fn position<'a>(
+    p: &Position,
+    sel: &Selection,
+    farsh: &'a FarshRead,
+    scope: Scope,
+    at: &Offered,
+    waqf: Option<&Combo>,
+) -> Vec<(Of, &'a str)> {
+    if let Some(s) = p.farsh {
+        return farsh.get(&s).map(|v| (Of::Farsh(s), v.as_str())).into_iter().collect();
+    }
     if let (Some(w), Some(f)) = (&p.waqf, p.field) {
         let hit = waqf.and_then(|c| c.iter().find(|(h, _)| w.hamzah(h)));
         return hit.and_then(|(_, d)| Some((Of::Stop(f), f.of(d)?))).into_iter().collect();

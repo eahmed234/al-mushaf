@@ -230,9 +230,8 @@ fn build(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
 
 /// The keys that no row of the whole record has as a rule, so that a change of what reads them is not caught by it. Each is
 /// held by a test of its own, or has no reading to hold.
-const NOT_RECORDED: [&str; 8] = [
+const NOT_RECORDED: [&str; 7] = [
     "count",             // no values: the verse count is read, not drawn as a rule
-    "dabt",              // the site of the idghām rule, not a rule
     "waqf_hamz",         // what the stop forms read, not a rule
     "waqf_ha_tanith",    // whether a hāʾ al-taʾnīth is read at a stop, not a rule
     "madd_lazim",        // a case of the madd table, not a choice

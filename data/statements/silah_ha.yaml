@@ -236,7 +236,7 @@
     warsh: [none]
     susi: [sukun]
     duri_abuamr: [sukun, silah]
-    hisham: [none, sukun]
+    hisham: [none]
     shuba: [none]
     hafs: [none]
     khalaf_an_hamzah: [none]
@@ -270,7 +270,7 @@
   kind: listed
   values:
     qalun: [none, silah]
-    hisham: [silah, none]
+    hisham: [silah]
     susi: [sukun]
     ibn_wardan: [silah]
     ibn_jammaz: [silah]
@@ -278,7 +278,16 @@
     rawh: [silah]
     ishaq: [silah]
     idris: [silah]
-  cite: [wafi 69, wafi 70, idah 74, idah 78]
+  cite:
+    hisham: [wafi 69, wafi 70, budur 205]
+    qalun: &yatihi [wafi 69, wafi 70, idah 74, idah 78]
+    susi: *yatihi
+    ibn_wardan: *yatihi
+    ibn_jammaz: *yatihi
+    ruways: *yatihi
+    rawh: *yatihi
+    ishaq: *yatihi
+    idris: *yatihi
   where:
     place: ['20:75:1', '20:75:2', '20:75:3']
 - id: '{key}@{place}'

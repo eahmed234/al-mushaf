@@ -10,7 +10,8 @@ use crate::pack::product;
 use crate::page::Render;
 use crate::pyrandom::Random;
 use crate::rawi::Rawi;
-use crate::relations::{Implication, Offered, Scope, Selection};
+use crate::slot::Slot;
+use crate::relations::{FarshRead, Implication, Offered, Scope, Selection, farsh_key};
 use crate::span::Chosen;
 use crate::statements::ChoiceKey;
 use crate::vocab::Val;
@@ -54,6 +55,8 @@ pub struct Validity {
 struct Judge<'a> {
     rows: Vec<&'a Implication>,
     defaults: Vec<(ChoiceKey, String, Val)>,
+    /// The farsh words rows name, each with its first reading.
+    farsh: Vec<(Slot, String)>,
     tied: Vec<(ChoiceKey, String, Vec<String>)>,
     /// The rāwī's stops with more than one form.
     stops: Vec<Arc<Choices<'static>>>,
@@ -76,8 +79,10 @@ impl Judge<'_> {
     /// form the one chosen where it has it, else the first the rows allow, else the first.
     fn refusing(&self, choice: &Chosen) -> Vec<String> {
         let all = self.whole(choice);
+        let farsh: FarshRead =
+            self.farsh.iter().map(|(s, d)| (*s, choice.get(&farsh_key(*s)).unwrap_or(d).clone())).collect();
         let (stop, plain): (Vec<_>, Vec<_>) = self.rows.iter().partition(|r| r.on_stop());
-        let refuses = |r: &&&Implication, c| r.refuses(&all, Scope::Reading, &Offered::default(), c).is_some();
+        let refuses = |r: &&&Implication, c| r.refuses(&all, &farsh, Scope::Reading, &Offered::default(), c).is_some();
         let mut out: IndexSet<&str> = plain.iter().filter(|r| refuses(r, None)).map(|r| r.id.as_str()).collect();
         for c in &self.stops {
             let bad = |i: usize| stop.iter().filter(move |r| refuses(r, c.forms[i].1.combo())).map(|r| r.id.as_str());
@@ -101,7 +106,9 @@ pub fn vectors(x: &Render, r: Rawi, cat: &Catalogue) -> Res<Option<Validity>> {
     let values = |e: &Entry| e.wujuh.iter().map(|w| w.wajh.clone()).collect::<Vec<_>>();
     let usul = || cat.keys.iter().filter(|e| e.kind == Sort::Usul && named(&e.key).is_some());
     let offered = |e: &&Entry| e.tied_to.is_empty() && (e.switchable || e.wujuh_vary.iter().any(|v| v.wujuh.len() > 1));
-    let mut keys: Vec<Named> = usul().filter(offered).map(|e| (e.key.clone(), values(e))).collect();
+    let words: IndexSet<Slot> = rows.iter().flat_map(|r| r.farsh()).collect();
+    let farsh = || cat.keys.iter().filter(|e| e.kind == Sort::Farsh && e.slot.is_some_and(|s| words.contains(&s)));
+    let mut keys: Vec<Named> = usul().chain(farsh()).filter(offered).map(|e| (e.key.clone(), values(e))).collect();
     keys.sort();
 
     let waqf = cat.keys.iter().find(|e| e.kind == Sort::Waqf).filter(|_| rows.iter().any(|r| r.on_stop()));
@@ -117,12 +124,13 @@ pub fn vectors(x: &Render, r: Rawi, cat: &Catalogue) -> Res<Option<Validity>> {
     let judge = Judge {
         stops: stops.collect::<Res<_>>()?,
         defaults: usul().filter_map(default).collect(),
+        farsh: farsh().filter_map(|e| Some((e.slot?, e.wujuh.first()?.wajh.clone()))).collect(),
         tied: cat.tied.iter().filter_map(|(k, p)| Some((named(k)?, k.clone(), p.iter().cloned().collect()))).collect(),
         rows,
     };
 
     // the options the fewest rows name are left out first, of these the last by name
-    let names = |k: &str| ChoiceKey::parse(k).map_or(0, |k| judge.rows.iter().filter(|r| r.reads().any(|x| x == k)).count());
+    let names = |k: &str| judge.rows.iter().filter(|r| r.names(k)).count();
     let (mut full, mut left) = (keys.clone(), vec![]);
     while full.iter().map(|k| k.1.len() as f64).product::<f64>() > FULL as f64 {
         let i = (0..full.len()).max_by_key(|i| (std::cmp::Reverse(names(&full[*i].0)), full[*i].0.clone())).ok_or("no option")?;
@@ -179,7 +187,7 @@ pub fn vectors(x: &Render, r: Rawi, cat: &Catalogue) -> Res<Option<Validity>> {
 fn left_choices(left: &[Named], keys: &[Named], rows: &[&Implication], accepted: &[Chosen]) -> Vec<Chosen> {
     let mut out = vec![];
     for row in rows {
-        let names: IndexSet<String> = row.reads().map(|k| k.to_string()).collect();
+        let names: IndexSet<String> = row.reads().map(|k| k.to_string()).chain(row.farsh().map(farsh_key)).collect();
         let own: Vec<&Named> = names.iter().filter_map(|n| keys.iter().find(|k| k.0 == *n)).collect();
         if !own.iter().any(|k| left.contains(k)) {
             continue;

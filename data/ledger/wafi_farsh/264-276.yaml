@@ -678,7 +678,7 @@ rulings:
   engine_checked:
   - "khallad «تَخۡرُجُونَ»"
   - "hafs «تُخۡرَجُونَ»"
-  - "ibn_dhakwan wujūh offered: «تَخۡرُجُونَ» | «تُخۡرَجُونَ» (page order)"
+  - "ibn_dhakwan «تَخۡرُجُونَ», no other choice offered"
 - page: 270
   n: 3
   state: "not_testable"
@@ -1413,7 +1413,7 @@ rulings:
   engine_checked:
   - "hisham «خَطِيٓـَٔتُكُمۡۚ»"
   - "qalun «خَطِيٓـَٰٔتُكُمۡۚ»"
-  - "susi «خَطَٰيَٰكُمۡۚ»"
+  - "susi «خَطَٰيَىٰكُمۡۚ»"
   - "hafs «خَطِيٓـَٰٔتِكُمۡۚ»"
 - page: 276
   n: 1
