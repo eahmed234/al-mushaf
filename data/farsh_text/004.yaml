@@ -608,7 +608,6 @@
     readers: [duri_abuamr, susi, khalaf_an_hamzah, khallad]
     from:
     - 'wafi 247: بإدغام التاء في الطاء'
-    wanted: 'the idghām''s shaddah on the next word, طَّآئِفَةٞ (4:81:8), as KFGQPC prints it: a group holds one word'
   - text: بَيَّتَ
     readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai, ibn_wardan,
       ibn_jammaz, ruways, rawh, ishaq, idris]

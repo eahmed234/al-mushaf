@@ -132,21 +132,20 @@ class RasmOverPrint(unittest.TestCase):
 
 
 class FarshWanted(unittest.TestCase):
-    """4:81:7's `wanted` says what the text lacks, for those who read it so (idah 69)."""
+    """18:96:1's `wanted` says what the text lacks, for the one who reads it so (wafi 315)."""
 
     def test_who_has_it(self):
-        for r in ("duri_abuamr", "susi", "khalaf_an_hamzah", "khallad"):
-            self.assertIn("4:81:8", word_of(r, "4:81:7").wanted or "", r)
-        for r in YAQUB + KHALAF + ABU_JAFAR:
-            self.assertIsNone(word_of(r, "4:81:7").wanted, r)
+        self.assertIn("wafi 315", word_of("shuba", "18:96:1").wanted or "")
+        for r in YAQUB + KHALAF + ABU_JAFAR + ("hafs",):
+            self.assertIsNone(word_of(r, "18:96:1").wanted, r)
 
     def test_an_empty_one_is_refused(self):
         from mushaf_core import farsh
-        d = farsh.texts(4)["4:81:7"]
-        opts = farsh.options("4:81:7", farsh.books(4))
-        self.assertEqual(farsh.place_problems("4:81:7", d, opts), [])
+        d = farsh.texts(18)["18:96:1"]
+        opts = farsh.options("18:96:1", farsh.books(18))
+        self.assertEqual(farsh.place_problems("18:96:1", d, opts), [])
         next(g for g in d["groups"] if "wanted" in g)["wanted"] = ""
-        self.assertIn("`wanted` must say", " ".join(farsh.place_problems("4:81:7", d, opts)))
+        self.assertIn("`wanted` must say", " ".join(farsh.place_problems("18:96:1", d, opts)))
 
 
 class FarshOfTheThree(unittest.TestCase):

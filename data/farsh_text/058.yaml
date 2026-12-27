@@ -46,7 +46,6 @@
     from:
     - 'wafi 342: بحذف الياء بعد الهمزة مع تسهيل الهمزة بين بين'
     - 'wafi 342: بإبدال الهمزة ياء ساكنة عند الوقف'
-    wanted: 'option 4: at waqf the hamzah becomes a sākin yāʾ (warsh, bazzi, abuamr, susi); no waṣl text'
   - text: ٱلَّٰٓـِٔيْ
     readers: [qalun, qunbul]
     from:

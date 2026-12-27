@@ -25,7 +25,6 @@
     - 'wafi 372: بإثبات هاء السكت في الوقف'
     - 'idah 152: بحذف هاء السكت'
     - 'idah 152: بإثبات هاء السكت في الوقف'
-    wanted: 'in waqf they read the hāʾ (options 2, 5): a position the text cannot hold'
   - text: هِيَهۡ
     readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith,
       duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]

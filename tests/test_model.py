@@ -144,10 +144,14 @@ class Reading(unittest.TestCase):
         self.assertFalse(any(r.cat == api.FARSH_FEATURE for r in w.rules))
 
     def test_wanted_is_returned(self):
-        """A group whose text still lacks part of the reading (the idghām's shaddah on the next word) says so."""
+        """A group whose text still lacks part of the reading (Shuʿbah's kasrah on the tanwīn before 18:96:1) says so."""
+        w = next(w for w in self.m.read("shuba", "18:96") if w.slot == "18:96:1")
+        self.assertIn("wafi 315", w.wanted)
+
+    def test_a_merged_ta_loses_its_vowel(self):
         w = next(w for w in self.m.read("susi", "4:81") if w.slot == "4:81:7")
         self.assertEqual(w.text, "\u0628\u064e\u064a\u0651\u064e\u062a")  # بَيَّت (KFGQPC al-Dūrī, al-Sūsī)
-        self.assertIn("4:81:8", w.wanted)
+        self.assertIsNone(w.wanted)   # (the shaddah on 4:81:8 is written there)
 
 
 @built

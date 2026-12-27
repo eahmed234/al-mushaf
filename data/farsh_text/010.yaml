@@ -408,7 +408,6 @@
     readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
     from:
     - 'wafi 288: بتخفيف النون (إسكانها وقفا وكسرها وصلا)'
-    wanted: 'the next word ٱلنَّاسَ takes ḍammah on its sīn (ٱلنَّاسُ): the quote says رفع سين الناس'
   - text: وَلَٰكِنَّ
     readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
       ibn_jammaz, ruways, rawh]

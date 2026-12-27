@@ -135,14 +135,12 @@
     - 'wafi 279: بتخفيف الهاء وسكون الواو'
     - 'wafi 279: بإثبات التنوين'
     - 'idah 265: بتخفيف الهاء مع التنوين ونصب دال كيد'
-    wanted: 'for ruways and rawh (option 5): the next word كَيۡدِ takes fatḥah on the dāl (كَيۡدَ); the quotes for the others state tanwīn only'
   - text: مُوَهِّنٌ
     readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_wardan, ibn_jammaz]
     from:
     - 'wafi 279: بتشديد الهاء وفتح الواو'
     - 'wafi 279: بإثبات التنوين'
     - 'idah 265: بفتح الواو وتشديد الهاء مع التنوين ونصب دال كيد (من الوفاق)'
-    wanted: 'for ibn_wardan and ibn_jammaz (option 6): the next word كَيۡدِ takes fatḥah on the dāl (كَيۡدَ); the quotes for the others state tanwīn only'
   - text: مُوهِنُ
     readers: [hafs]
     base: true

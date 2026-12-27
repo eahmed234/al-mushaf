@@ -804,7 +804,6 @@
     from:
     - 'wafi 225: بتشديد التاء وصلا'
     - 'wafi 274: بتشديد القاف وفتح اللام'
-    wanted: the tā doubling is read only when joined to the word before (هِيَ تَّلَقَّفُ)
   - text: تَلَقَّفُ
     readers: [qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad,
       abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]

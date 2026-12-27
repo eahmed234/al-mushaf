@@ -12,7 +12,6 @@
       ruways, rawh]
     from:
     - 'wafi 322: قل بضم القاف وسكون اللام'
-    wanted: the next word رَبِّي takes the shaddah of the lām's idghām (رَّبِّي, as KFGQPC prints and Ḥafṣ's text writes after قُل)
 '21:4:8':
   hafs: وَهُوَ
   groups:

@@ -6,7 +6,6 @@
     readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
     from:
     - 'wafi 337: بالياء المفتوحة وفتح الراء وألف بعدها'
-    wanted: the next words فرعون وهامان وجنودهما take rafʿ (the base option says the others nasb the three names); not spelled in this option's quote
   - text: وَنُرِيَ
     readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
       ibn_jammaz, ruways, rawh]

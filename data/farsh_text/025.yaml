@@ -41,7 +41,6 @@
     readers: [bazzi, qunbul, hisham, ibn_dhakwan, shuba]
     from:
     - 'wafi 330: برفع اللام'
-    wanted: 'the next word لَّكَ loses the shaddah of Ḥafṣ''s idghām (لَكَ: the lām is mutaḥarrik), as KFGQPC prints'
 '25:13:5':
   hafs: ضَيِّقٗا
   groups:

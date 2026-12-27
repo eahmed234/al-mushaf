@@ -400,7 +400,6 @@
     from:
     - 'wafi 336: تهدي بفتح التاء وسكون الهاء'
     - 'wafi 337: الوقف بالياء'
-    wanted: 'the stop with the yāʾ (option 3, wafi 337) is waqf only: the waṣl text cannot show it; the next word takes naṣb (its own case)'
   - text: بِهَٰدِ
     readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith,
       duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]

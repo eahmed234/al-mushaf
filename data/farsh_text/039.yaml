@@ -249,7 +249,6 @@
     - 'wafi 301: بإثبات الياء وقفا'
     - 'wafi 301: بحذف الياء وصلا'
     - 'wafi 301: بحذف الياء وصلا ووقفا'
-    wanted: Bazzi and Qunbul add a yā' after the last letter in waqf only (هَادِي); the text here is the waṣl form, the letters cannot show a waqf-only letter
   stops:
   - readers: [bazzi, qunbul]
     reading: وقف بالياء
