@@ -18,7 +18,7 @@ const SYSTEM_BACK = "for i in $(seq 100); do pm path android >/dev/null 2>&1 && 
 export function adb(args, { binary = false, input, check = true } = {}) {
   const go = () => spawnSync(ADB, args, { input, maxBuffer: 1 << 30, encoding: binary ? "buffer" : "utf8" });
   let r = go();
-  if (check && r.status !== 0 && /Can't find service/.test(String(r.stderr) + r.stdout)) { spawnSync(ADB, ["shell", SYSTEM_BACK]); r = go(); }
+  if (check && r.status !== 0 && /Can't find service|Failure calling service [\w.]+: Broken pipe/.test(String(r.stderr) + r.stdout)) { spawnSync(ADB, ["shell", SYSTEM_BACK]); r = go(); }
   if (check && r.status !== 0) throw new Error(`adb ${args.join(" ")} failed (${r.status}): ${san(r.stderr || r.stdout)}`);
   return binary ? r.stdout : (r.stdout ?? "").replace(/\r/g, "");
 }
@@ -47,7 +47,7 @@ export function run(cmd, args, { cwd, env, onLine } = {}) {
  *  ("!hasReadColorBufferDma") a few seconds after boot and restarts the whole framework every ~25 s, so no app can be
  *  launched; with GLDirectMem off it does not. The same abort can still come once in a while when the app is stopped
  *  and Android saves its picture for the recent apps (TaskSnapshotPersister, in the log of 2026-12-24): then "Can't
- *  find service: …" is answered, and `adb` waits for the system and asks once more; a check it was in the middle of still
+ *  find service: …" (or, where it dies under the command, "Failure calling service …: Broken pipe") is answered, and `adb` waits for the system and asks once more; a check it was in the middle of still
  *  fails. That is no fault of the app; run it again (`--only`). (adb
  *  screencap still aborts surfaceflinger: the screenshots here come from the web view through devtools instead.) */
 export async function ensureEmulator(avd = "almushaf", log = console.log) {
