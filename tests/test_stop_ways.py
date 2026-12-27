@@ -70,7 +70,16 @@ class CountedByThePages(unittest.TestCase):
 
     def test_the_hamzah_of_rauf_is_not_dropped(self):   # budur 42, 62: he reads no wāw after it
         for r in HAMZAH:
-            self.assertNotIn("hadhf", offered(r, "2:143:42"))
+            for slot in ("2:143:44", "9:128:13"):
+                self.assertEqual(offered(r, slot), {"tashil"}, (r, slot))
+
+    def test_the_hamzah_of_rauf_with_a_waw_after_it_is_seen(self):   # Ḥafṣ's word given to Khallād: there it would be dropped
+        def edit(farsh):
+            short, full = farsh["2:143:44"]["groups"]
+            short["readers"].remove("khallad")
+            full["readers"].append("khallad")
+        with planted({"farsh_text/002.yaml": edit}) as m:
+            self.assertIn("hadhf", offered("khallad", "2:143:44", m))
 
     def test_the_second_hamzah_is_not_kept_after_a_naql(self):   # budur 41, 61, 282
         for r in HAMZAH:

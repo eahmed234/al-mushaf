@@ -2,8 +2,8 @@
 test each, asserting on the engine what the ruling says. Each docstring names the ruling's date and pages as decisions.md
 gives them. Words come from the spine by slot; the only Arabic typed here is what the ruling itself writes.
 
-Left out here: rulings marked provisional, not ruled, not built (the eight stop rulings of 2026-12-12 and 39:56:4 are
-"not built yet" in STATUS.md), and those whose words give no value to assert."""
+Left out here: rulings marked provisional, not ruled, not built (39:56:4: STATUS.md, "Ruled, not yet
+applied"), and those whose words give no value to assert."""
 import unittest
 
 from mushaf_core.paths import SPINE

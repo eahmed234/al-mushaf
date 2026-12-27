@@ -283,8 +283,8 @@ positions in a row (the waqf seam of §6). Ordered values ("at least", "no longe
 needs them yet.
 
 **Scope.** `Relations::check` judges a selection. The default is `Scope::Reading` (`scope="reading"`): validity is
-a property of the whole selection, with the rāwī's other keys at their defaults, so the app refuses a combination even
-on a page where only one side of it occurs (decided 2026-12-08). `Scope::Span` is the narrower rule (a row binds
+a property of the whole selection, with the rāwī's other keys at their defaults, even on a page where only one side
+of it occurs (decided 2026-12-08). `Scope::Span` is the narrower rule (a row binds
 only where the span holds every key it names). One read is judged in span scope, because the packs read their
 tables through it. The whole-reading verdict is carried in each rāwī's catalogue (the `relations` field) and judged by
 the web (`readingConflicts` in `web/src/options.ts`); see [packs.md](packs.md) and [render.md](render.md).
