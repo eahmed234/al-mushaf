@@ -401,9 +401,8 @@ Places:
 - **39:56:4, Abū Jaʿfar's added yāʾ is typed on the rasm** (ruled 2026-12-10): the word's last letter is already the
   yāʾ's shape, so the yāʾ is that letter with its vowel after the dagger alif, as the non-Kūfīs' 12:19:8 is typed in
   `data/farsh_text`, and not a small high yāʾ (U+06E7) added beside it. The print of Abū Jaʿfar draws it so (page 464:
-  the yāʾ with a fatḥah in the line; Ibn Wardān's other wajh, sukūn with the madd, in the margin; idah 353). Not yet
-  applied: `data/farsh_text/039.yaml` still types both wujūh with U+06E7, which the engine cannot read and reads bare. It
-  changes page 464 for Ibn Wardān and Ibn Jammāz.
+  the yāʾ with a fatḥah in the line; Ibn Wardān's other wajh, sukūn with the madd, in the margin; idah 353). Applied
+  2026-12-27, both wujūh; it changed page 464 for Ibn Wardān and Ibn Jammāz.
 - **43:58:2 is typed with the dot on the alif**, the hamzah's seat, and the small alif after it (the maintainer, 2026-12-26), so that the engine reads its
   tas-hīl (wafi 358), and Warsh's three badal lengths there (wafi 76). The drawing is unchanged, and as the print's (Qālūn, page 493;
   render.md).
@@ -618,6 +617,17 @@ Places:
   (two wujūh well known, the qaṣr the third) and of budur 15, for every reader; idah 85 gives the three no order of
   their own. No text moves; the length shows on the tap (2026-12-04). Warsh's tawassuṭ or ṭūl in the badal, refused
   beside a shorter ʿāriḍ, is now read at a verse end without a second choice.
+- **No madd ʿāriḍ where the stop makes no vowelled letter sākin** (the maintainer, 2026-12-27). The ʿāriḍ is of a letter vowelled in the
+  reading that the stop makes sākin right after a madd letter (wafi 79-80), so its three lengths are not offered:
+  - before a letter that is always sākin, where the madd is lāzim, the full length alone, joined and stopped on: 6:162:5 with the sākin
+    yāʾ (wafi 79, budur 113, ghayth-2 16), 39:56:4 for Ibn Wardān's sukūn (idah 353), 2:233:23 and 2:282:112 for Abū Jaʿfar's two (idah
+    215, budur 50, 57);
+  - where the word stopped on ends in the madd letter itself: a yāʾ zāʾidah kept at the stop (105 words: Yaʿqūb's at
+    2:40:13 and its like, Ibn Kathīr's at 13:9:5), and the kept yāʾ of 43:68:1. The pages give the definition and do not name these words;
+  - at 3:144:10 and 21:34:7, whose last letter is a nūn always sākin and whose written yāʾ is not read.
+
+  Whoever has a fatḥah on the yāʾ, or drops it, keeps the three. The ruling names these words; a plural wāw before its silent alif
+  (2:14:5), which the engine still gives the three, is open (STATUS.md, "Needs a ruling").
 - **Provisional, the rasm letters** (2026-12-22; to be reviewed): (a) each `RASM` entry cites al-Muqniʿ and al-Tabyīn
   or says what they leave open (the ruling of 2026-12-17: the rasm decides over a print). (b) 7:141:2 for Hishām and
   Ibn Dhakwān has the alif of the Shāmī muṣḥafs (al-Muqniʿ 108, 115); 71:25:2 for Abū ʿAmr's two has two teeth, as

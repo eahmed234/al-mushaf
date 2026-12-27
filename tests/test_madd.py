@@ -175,6 +175,86 @@ class MaddKeySites(unittest.TestCase):
         self.assertNotIn("madd_arid", _keys("warsh", "1", stop=False))   # (a passage read on has no stop)
         self.assertNotIn("madd_arid", _keys("hafs", "1:2-3", stop=False))
 
+    ARID = ["ishba", "tawassut", "qasr"]
+    YA, WAD = "ya_idafa_other@6:162:5", "ya_zaida_listed@89:9:5"
+
+    def arid(self, rawi, slot, nth=None, m=None, **ch):
+        """The word stopped on has the rule of the ʿāriḍ. `nth`: the rāwī's farsh reading there, the default first."""
+        m = m or mushaf()
+        if nth is not None:
+            ch[f"farsh:{slot}"] = list(m.farsh_texts(rawi, slot))[nth]
+        return "madd_arid" in chosen(words(rawi, slot, True, m, **ch)[slot])
+
+    def test_no_arid_before_a_letter_always_sakin(self):
+        """A last letter sākin joined too: the madd is lāzim, the full length alone (wafi 79, budur 113, ghayth-2 16, on 6:162:5;
+        idah 353 on 39:56:4). With a fatḥah that only the stop takes off, the three lengths."""
+        for r in ("qalun", "ibn_wardan", "ibn_jammaz"):
+            self.assertNotIn("madd_arid", _keys(r, "6:162:5", True), r)
+        for r in ("hafs", "bazzi", "ishaq", "rawh"):
+            self.assertEqual(_keys(r, "6:162:5", True)["madd_arid"], self.ARID, r)
+        self.assertEqual(_keys("ibn_jammaz", "39:56:4", True)["madd_arid"], self.ARID)
+        # one word with both ways: the way read says
+        self.assertEqual([self.arid("warsh", "6:162:5", **{self.YA: v}) for v in ("sukun", "opened")], [False, True])
+        self.assertEqual([self.arid("ibn_wardan", "39:56:4", n) for n in (0, 1)], [True, False])
+
+    def test_no_arid_where_no_madd_letter_is_before_a_vowelled_last(self):
+        """The same condition elsewhere: Abū Jaʿfar's rāʾ sākin and light, its madd lāzim (idah 215, budur 50, 57); the nūn of
+        3:144:10 and 21:34:7, sākin for all twenty; the yāʾ kept sākin at 43:68:1, itself the madd letter the word ends in. The
+        ʿāriḍ is of a vowelled letter the stop makes sākin (wafi 79)."""
+        for r, slot in (("ibn_wardan", "2:233:23"), ("ibn_jammaz", "2:282:112"), ("hafs", "3:144:10"), ("warsh", "21:34:7"),
+                        ("qalun", "43:68:1"), ("ruways", "43:68:1")):
+            self.assertNotIn("madd_arid", _keys(r, slot, True), (r, slot))
+        for r in ("hafs", "bazzi"):     # (the yāʾ dropped: the dāl has a kasrah)
+            self.assertEqual(_keys(r, "43:68:1", True)["madd_arid"], self.ARID, r)
+
+    def test_planted_the_ya_with_a_fathah(self):
+        """The planted fault: Qālūn's yāʾ opened, and Ibn Wardān's second yāʾ typed with a fatḥah, are stops with three."""
+        def opened(rows):
+            row, = (x for x in rows if x["where"].get("place") == ["6:162:5"] and "qalun" in x["values"])
+            row["values"]["qalun"] = ["opened"]
+
+        def fathah(t):
+            g = t["39:56:4"]["groups"][1]
+            g["text"] = g["text"][:-1] + "\u064e"
+        with planted({"statements/ya_idafa.yaml": opened, "farsh_text/039.yaml": fathah}) as m:
+            self.assertEqual(_keys("qalun", "6:162:5", True, m)["madd_arid"], self.ARID)
+            self.assertTrue(self.arid("ibn_wardan", "39:56:4", 1, m))
+
+    ZAIDA = [("bazzi", "13:9:5"), ("rawh", "13:9:5"), ("ruways", "2:40:13"), ("rawh", "13:30:28"), ("qunbul", "12:66:6"),
+             ("hisham", "7:195:24"), ("duri_kisai", "27:18:5"), ("abul_harith", "30:53:3")]
+
+    def test_no_arid_where_the_ya_zaidah_is_kept(self):
+        """The yāʾ kept at the stop is the word's last letter, a madd letter: the stop makes no letter sākin (wafi 79-80). Ḥafṣ drops
+        it: his last letter is the one before, with a kasrah, and he has the three lengths."""
+        for r, slot in self.ZAIDA:
+            self.assertNotIn("madd_arid", _keys(r, slot, True), (r, slot))
+            self.assertEqual(_keys("hafs", slot, True)["madd_arid"], self.ARID, slot)
+
+    def test_each_stop_of_the_ya_zaidah_has_its_own(self):
+        """Qunbul's two stops at 89:9:5: kept, no ʿāriḍ; dropped, the three, and the ways of the stop name them."""
+        def ways(v):
+            w = mushaf().stop_ways("qunbul", "89:9:5", {self.WAD: v})
+            return w and [length for end, length in w.ways if end == "sukun"]
+        self.assertEqual([self.arid("qunbul", "89:9:5", **{self.WAD: v}) for v in ("kept_both", "kept_wasl")], [False, True])
+        self.assertEqual([ways(v) for v in ("kept_both", "kept_wasl")], [None, self.ARID])
+        for v in self.ARID:
+            w = words("qunbul", "89:9:5", True, **{self.WAD: "kept_wasl", "madd_arid": v})["89:9:5"]
+            self.assertEqual(chosen(w)["madd_arid"], v)
+
+    def test_a_word_that_ends_in_an_alif_not_read_is_as_it_was(self):
+        """An alif written for a tanwīn has no ʿāriḍ before it."""
+        for r in ("hafs", "warsh", "khallad"):
+            self.assertNotIn("madd_arid", _keys(r, "4:1:28", True), r)
+
+    def test_planted_the_ya_zaidah_dropped(self):
+        """The planted fault: al-Bazzī's yāʾ dropped at 13:9:5 is a stop with three."""
+        def dropped(rows):
+            for x in rows:
+                if "13:9:5" in x["where"].get("place", []) and "bazzi" in x["values"]:
+                    x["values"]["bazzi"] = ["dropped"]
+        with planted({"statements/ya_zaida.yaml": dropped}) as m:
+            self.assertEqual(_keys("bazzi", "13:9:5", True, m)["madd_arid"], self.ARID)
+
     def test_a_listed_place(self):
         """Warsh's listed līn is a key of its own with two values, by its row of the data (wafi 83)."""
         self.assertEqual(_keys("warsh", "7:20")["lin_hamz@7:20:10"], ["qasr", "tawassut"])
@@ -331,11 +411,12 @@ class TheStopOnAllai(unittest.TestCase):
 
     def test_planted_a_form_that_leaves_its_length_open(self):
         """The planted fault: the yāʾ's form without `lengths: false` is a madd before a sākin of the stop, with
-        three."""
+        three. (Warsh's: al-Bazzī's yāʾ is sākin joined too, and has no ʿāriḍ by that alone.)"""
         def unset(t):
             del t["write"]["ya_sakinah_madd"]["lengths"]
         with planted({"statements/waqf_rasm.yaml": unset}) as m:
-            self.assertIn("madd_arid", stop_forms("bazzi", "33:4:12", m)[0])
+            self.assertIn("madd_arid", stop_forms("warsh", "33:4:12", m)[0])
+            self.assertNotIn("madd_arid", stop_forms("bazzi", "33:4:12", m)[0])
 
     def test_planted_the_sign_not_taken_off(self):
         """The planted fault: a form that leaves the sign as it finds it (`madd` unset) keeps the maddah under the

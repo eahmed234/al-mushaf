@@ -205,6 +205,30 @@ fn the_ra_and_the_lam_have_no_bar() {
     assert!(!differs("18:70:12") && differs("18:68:2"));
 }
 
+/// The fatḥ of a word is Ḥafṣ's whatever class of imālah it is looked up by: at 39:56:4 his word ends in its alif and that of
+/// Abū Jaʿfar's two in an added yāʾ (idah 353), the difference the farsh marks. Warsh's taqlīl there does differ.
+#[test]
+fn a_fath_of_another_class_is_no_difference() {
+    let on = lines("39:56:1", "39:56:9");
+    let at = |v: &View<u32>| -> Vec<(String, String, bool)> {
+        let of = |x: &&Rule<u32>| x.slot == slot("39:56:4") && x.cat.starts_with("imala_");
+        rules(v).iter().filter(of).map(|x| (x.cat.to_string(), x.wajh.to_string(), x.differs)).collect()
+    };
+    let is = |cat: &str, wajh: &str, differs| vec![(cat.to_string(), wajh.to_string(), differs)];
+    assert_eq!(at(&view("hafs", &on)), is("imala_ya", "fath", false));
+    for r in ["ibn_wardan", "ibn_jammaz"] {
+        let v = view(r, &on);
+        assert_eq!(at(&v), is("imala_listed", "fath", false), "{r}");
+        let w = item(&v, "39:56:4");
+        assert!(w.bars.is_empty() && w.farsh && !w.diff.is_empty(), "{r}");
+    }
+    let c = choice(&[("imala_ya", "taqlil")]);
+    let read = X.read_of(rawi("warsh"), &on, &c).unwrap();
+    let ws = X.m.read(rawi("warsh"), read.at, read.stop, &c, true).unwrap();
+    let v = X.view(rawi("warsh"), None, &on, &c, &ws, &X.hafs(read).unwrap()).unwrap();
+    assert_eq!(at(&v), is("imala_ya", "taqlil", true));
+}
+
 #[test]
 fn the_fields_and_the_font() {
     let v = view("warsh", &lines(MID.0, MID.1));

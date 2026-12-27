@@ -76,7 +76,7 @@ export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): 
     ctx.seen.add(key);
     out.signs++;
     ctx.fresh.push(it);
-    const met = NARROW.has(it.slot) ? null : meeting(ctx.shaper, it);
+    const met = meeting(ctx.shaper, it);
     assert.equal(met, null, `${at(it)}: ${met}`);
   }));
   S.run("drawn", () => ctx.fresh.splice(0).forEach((it) => { const not = undrawn(ctx.shaper, it); assert.equal(not, null, `${at(it)}: ${not}`); }));
@@ -84,8 +84,6 @@ export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): 
   return out;
 }
 
-/** Abū Jaʿfar's: the small yāʾ of يَٰحَسۡرَتَىَٰۧ touches the dots of the tāʾ: there is no room beside them. */
-const NARROW = new Set(["39:56:4"]);
 /** The signs drawn in, not the font's: `SIGN_GLYPH` (the tas-hīl diamond, the rings) and past them the stand-ins (src/shape.ts). */
 const DRAWN_IN = 0x10000;
 /** A word's glyphs as the page places them, alone on a line. */

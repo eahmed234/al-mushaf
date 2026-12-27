@@ -167,15 +167,19 @@ class LilNabiyy(Case):
 
 
 class YaHasrata(Case):
-    """39:56:4 (idah 353): the full madd on the alif before Ibn Wardān's sākin yāʾ, as 6:162:5 draws it."""
+    """39:56:4 (idah 353): the full madd on the alif before Ibn Wardān's sākin yāʾ, as 6:162:5 draws it. The yāʾ is typed on
+    the rasm (decisions.md)."""
     WANT = {}
     OLD = {}
+    SIGN = "\u0670\u0653\u064a\u06e1"      # the small alif, its madd sign, the yāʾ and its sukūn
 
     def test_madd_sign_on_the_sukun_wajh(self):
         texts = wujuh("ibn_wardan", "39:56:4")
         self.assertEqual(len(texts), 2)
-        self.assertIn("\u0670\u0653\u06e7", texts[1])
-        self.assertNotIn("\u0670\u0653\u06e7", "يَٰحَسۡرَتَىٰۧۡ")   # the old text
+        self.assertTrue(texts[1].endswith(self.SIGN), texts[1])
+        self.assertTrue(texts[0].endswith("\u0670\u064a\u064e"), texts[0])      # (the fatḥah: no madd)
+        for old in ("\u0670\u064a\u06e1", "\u0649\u0670\u0653\u06e7\u06e1"):     # no sign on the alif; the small high yāʾ
+            self.assertFalse(old.endswith(self.SIGN))
 
 
 def sign(text: str) -> str | None:

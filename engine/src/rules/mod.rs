@@ -6,7 +6,7 @@
 //! word to the next reads [`Ctx::joined`].
 //!
 //! The strata, in order: `A` the madd keys that change no text (on the word as given), the yāʾ al-iḍāfah, the ṣilah, the
-//! plural pronoun, the yāʾ zāʾidah; `B` the hamzah inside a word, `B2` across two; `C` idghām, once the hamzah has settled
+//! plural pronoun, the yāʾ zāʾidah, the madd ʿāriḍ; `B` the hamzah inside a word, `B2` across two; `C` idghām, once the hamzah has settled
 //! both letters; `D` imālah; `E` madd, from the letters the others left, then the rāʾ and the lām; `F` the stop of Ḥamzah
 //! and Hishām. Where a rule depends on another's choice, it reads the letters the earlier stratum left.
 pub mod hamz;
@@ -195,6 +195,7 @@ impl Stratum {
 pub static RULES: &[&[Rule]] = &[
     madd::KEYS,
     pronouns::RULES,
+    madd::ARID, // (after the yāʾ al-iḍāfah's vowel, and the yāʾ zāʾidah kept or dropped)
     hamz::RULES,
     idgham::RULES,
     imala::RULES,

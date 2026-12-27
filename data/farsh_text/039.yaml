@@ -424,16 +424,16 @@
   hafs: يَٰحَسۡرَتَىٰ
   note: >-
     idah 353 gives Ibn Wardan the added ya with fath or iskan (khulf); with the iskan the alif before it takes a full
-    madd. Drawn with the madd sign on the alif, as 6:162:5 draws the same wajh (the alif before a sakin ya). Ruways's
-    hāʾ of sakt is at a stop only.
+    madd, and the madd sign is on the alif, as 6:162:5 has the same wajh. The added ya is the word's last letter, on
+    the rasm, after the small alif, as 12:19:8 is typed (docs/decisions.md). Ruways's hāʾ of sakt is at a stop only.
   groups:
-  - text: يَٰحَسۡرَتَىَٰۧ
+  - text: يَٰحَسۡرَتَٰيَ
     readers: [ibn_wardan, ibn_jammaz]
     khulf: [ibn_wardan]
     from:
     - 'idah 353: بزيادة ياء بعد الألف'
     - 'idah 353: بفتح الياء الزائدة'
-  - text: يَٰحَسۡرَتَىٰٓۧۡ
+  - text: يَٰحَسۡرَتَٰٓيۡ
     readers: [ibn_wardan]
     khulf: [ibn_wardan]
     from:

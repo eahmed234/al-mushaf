@@ -313,12 +313,13 @@ class MaddPlaceText(unittest.TestCase):
             self.assertEqual(bad, {}, ref)
 
     def test_a_madd_before_a_doubled_letter_of_the_next_word(self):
-        """Ṭūl: wafi 226, which names 80:10; idah 348 (37:25), budur 135 (9:36), idah 353 (39:56, Ibn Wardān's sākin yāʾ)."""
+        """Ṭūl: wafi 226, which names 80:10; idah 348 (37:25), budur 135 (9:36), idah 353 (39:56, before Ibn
+        Wardān's sākin yāʾ)."""
         for rawi, ref, slot in (("bazzi", "80:10", "80:10:2"), ("bazzi", "3:103", "3:103:5"), ("bazzi", "37:25", "37:25:3"),
                                 ("ibn_wardan", "37:25", "37:25:3"), ("ibn_jammaz", "9:36", "9:36:6")):
             self.assertEqual([f for _, f in signs(rawi, ref, munfasil=None)[slot]], ["B"], (rawi, ref))
         self.assertNotIn("37:25:3", signs("hafs", "37:25", munfasil=None))
-        hasrata = "\u064a\u064e\u0670\u062d\u064e\u0633\u06e1\u0631\u064e\u062a\u064e\u0649\u0670\u0653\u06e7\u06e1"
+        hasrata = "\u064a\u064e\u0670\u062d\u064e\u0633\u06e1\u0631\u064e\u062a\u064e\u0670\u0653\u064a\u06e1"
         self.assertEqual({k: len(v) for k, v in M.text_places(hasrata, "\u0639\u064e\u0644\u064e\u0649\u0670", set()).items()}, {"madd_lazim": 1, "munfasil": 0})
         # broken input: a maddah at the end of a word before a letter that is neither is given no length, and is named
         lam = "\u0648\u064e\u0644\u064e\u0622"
