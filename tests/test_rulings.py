@@ -2,8 +2,7 @@
 test each, asserting on the engine what the ruling says. Each docstring names the ruling's date and pages as decisions.md
 gives them. Words come from the spine by slot; the only Arabic typed here is what the ruling itself writes.
 
-Left out here: rulings marked provisional, not ruled, not built (39:56:4: STATUS.md, "Ruled, not yet
-applied"), and those whose words give no value to assert."""
+Left out here: rulings marked provisional, not ruled, not built, and those whose words give no value to assert."""
 import unittest
 
 from mushaf_core.paths import SPINE
@@ -466,6 +465,16 @@ class LaterRulings(unittest.TestCase):
         self.assertEqual(set(mushaf().farsh_texts("warsh", "58:2:12")), base)
         for slot in ("65:4:1", "65:4:12"):
             self.assertEqual(set(mushaf().farsh_texts("warsh", slot)), {hafs(slot)[:2] + t for t in base}, slot)
+
+    def test_ya_hasrata_ya_on_the_rasm(self):
+        """39:56:4 (2026-12-10; idah 353; the print of Abū Jaʿfar p464): the added yāʾ is the word's last letter, on the rasm
+        after the small alif, with its fatḥah for both, or its sukūn and the madd sign for Ibn Wardān; no small high yāʾ."""
+        fath, sukun = "\u0670\u064a\u064e", "\u0670\u0653\u064a\u06e1"
+        for r, ends in (("ibn_wardan", [fath, sukun]), ("ibn_jammaz", [fath])):
+            texts = list(mushaf().farsh_texts(r, "39:56:4"))
+            self.assertEqual(len(texts), len(ends), r)
+            for t, end in zip(texts, ends):
+                self.assertTrue(t.endswith(end) and "\u06e7" not in t, (r, t))
 
     def test_lanunjiyannahu_bare_nun(self):
         """29:32:10 (2026-12-12; wafi 304, idah 248; the prints p400): the nūn before the light jīm written bare, as the

@@ -197,6 +197,14 @@ const HA_TANITH: [&str; 2] = ["imala_ha_tanith", "imala_ha_tanith_all"];
 const SAID_ONLY: [&str; 8] =
     ["dabt", "kabir_damm", "kabir_kasr", "kabir_sakin", "kabir_sakin_damm", "kabir_madd", "kabir_madd_kasr", "kabir_madd_damm"];
 
+/// Two rules of one word, each with its value, are one reading of it. The fatḥ is one sound whatever class of imālah a word
+/// is looked up by: 39:56:4 ends in its alif for Ḥafṣ (`imala_ya`) and in an added yāʾ for Abū Jaʿfar's two, where the
+/// listed entry of the word is what is left (`imala_listed`), and all of them read the fatḥ.
+fn same_sound(a: (&str, &str), b: (&str, &str)) -> bool {
+    let fath = |(cat, wajh): (&str, &str)| cat.starts_with("imala_") && wajh == "fath";
+    a == b || (fath(a) && fath(b))
+}
+
 /// A text without its pause sign, and the sign. A word has at most one.
 pub fn split_pause(t: &str) -> Res<(Cow<'_, str>, Option<Pause>)> {
     let mut at = t.chars().enumerate().filter(|(_, c)| ('\u{6d6}'..='\u{6db}').contains(c));
@@ -443,7 +451,7 @@ impl Render {
                         placed = true;
                     }
                 }
-                let his = h.is_some_and(|h| h.rules.iter().any(|y| y.cat == x.cat && y.chosen == x.chosen));
+                let his = h.is_some_and(|h| h.rules.iter().any(|y| same_sound((y.cat, y.chosen), (x.cat, x.chosen))));
                 rules.push(Rule {
                     id,
                     cat: x.cat.into(),

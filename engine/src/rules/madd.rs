@@ -1,5 +1,5 @@
-//! Madd. The keys that change no text (`KEYS`: the madd ʿāriḍ, the līn letter before a hamzah, the opening mīm that takes a
-//! ḥarakah) are found on the word as given, before any rule. The others (stratum `E`) are found on the letters the earlier
+//! Madd. The keys that change no text (`KEYS`: the līn letter before a hamzah, the opening mīm that takes a ḥarakah) are
+//! found on the word as given, before any rule; the madd ʿāriḍ (`ARID`), one too, once the word's last letter is settled. The others (stratum `E`) are found on the letters the earlier
 //! rules left: a madd letter before a hamzah in its word (muttaṣil), at its word's end before a hamzah (munfaṣil, the ṣilah
 //! letter included), before a sākin or a doubled letter (lāzim), and after a hamzah (badal). A sign is drawn for the
 //! muttaṣil and the lāzim always, for the munfaṣil unless its value is qaṣr; the badal's lengths are not drawn.
@@ -7,10 +7,12 @@ use super::*;
 use crate::sound::{among, is, last_sounding, madd_letter};
 
 pub static KEYS: &[Rule] = &[
-    Rule { name: "madd_arid", stratum: Stratum::A, find: find_arid, act: act_none },
     Rule { name: "lin_hamz", stratum: Stratum::A, find: find_lin_hamz, act: act_none },
     Rule { name: "lazim_haraka", stratum: Stratum::A, find: find_lazim_haraka, act: act_none },
 ];
+
+/// Run after the yāʾ al-iḍāfah's rule, of the same stratum: whether the last letter has a vowel is that rule's to say.
+pub static ARID: &[Rule] = &[Rule { name: "madd_arid", stratum: Stratum::A, find: find_arid, act: act_none }];
 
 pub static RULES: &[Rule] = &[
     Rule { name: "muttasil", stratum: Stratum::E, find: find_muttasil, act: act_sign },
@@ -25,14 +27,26 @@ fn first(w: &[Seg], key: Key, t: Tags) -> Vec<Site> {
     w.iter().position(|s| s.has(t)).map(|j| Site::new(key, j)).into_iter().collect()
 }
 
-/// At a stop: the madd letter before the last letter (the tag `arid`; wafi 79-80, idah 85). Not where none of the word's
-/// stops on the rasm leaves a madd letter before the letter stopped on.
+/// At a stop: the madd letter before the last letter (the tag `arid`), whose ʿāriḍ is of a vowelled letter the stop makes
+/// sākin (wafi 79-80, idah 85). It gives nothing where:
+///
+/// - the last letter is sākin in the reading itself, joined too: the madd is lāzim, the full length alone, joined and stopped
+///   on (محياي with the sākin yāʾ: wafi 79, budur 113, ghayth-2 16; 39:56:4: idah 353; Abū Jaʿfar's 2:233:23, 2:282:112:
+///   idah 215);
+/// - the last letter is itself a madd letter: a yāʾ zāʾidah kept at the stop (13:9:5 for Ibn Kathīr); dropped, it leaves the
+///   letter before it last;
+/// - none of the word's stops on the rasm leaves a madd letter before the letter stopped on.
 fn find_arid(ctx: &Ctx) -> Vec<Site> {
     let (w, forms) = (ctx.word(), &ctx.p.rasm);
-    if !ctx.stop() || (!forms.is_empty() && !forms.iter().any(|f| f.arid(w))) {
+    if !ctx.stop() || ends_still(w) || (!forms.is_empty() && !forms.iter().any(|f| f.arid(w))) {
         return vec![];
     }
     first(w, Key::MaddArid, tag::ARID)
+}
+
+/// The word's last letter is one a stop makes no sākin of: sākin of itself, or a madd letter.
+fn ends_still(w: &[Seg]) -> bool {
+    w.last().is_some_and(|s| sakin(s) || madd_letter(w, w.len() - 1))
 }
 
 /// The līn letter before a hamzah in its word (the tag `lin`; wafi 82-83, idah 84).

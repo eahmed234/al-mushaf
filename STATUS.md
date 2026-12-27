@@ -10,10 +10,10 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 |---|---|---|
 | Uṣūl | the whole Qurʾān, all twenty ruwāt: `data/statements`, `data/relations`. A change is shown by the record (2,280 rows: every rāwī, every sūrah) | `./mushaf check`; `./mushaf record check` |
 | Farsh | all 114 sūrahs: `data/farsh_books` (what the books say), `data/farsh_text` (the word as each group reads it) | `python3 -m checks.farsh_written` |
-| Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,517 hold, 198 differ with a reason, 7 not built, 598 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
+| Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,525 hold, 189 differ with a reason, 7 not built, 599 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,810 of 619,400 agree, the 590 others explained (`data/kfgqpc_explained.yaml`), none open; six against v3.0, Qunbul and al-Dūrī, which have none, against the 2021-22 texts | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 159; Python 1,322 in 59 modules, 3 of them expected failures; web 568; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 162; Python 1,348 in 59 modules, 3 of them expected failures; web 583; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -51,8 +51,7 @@ the farsh: `.venv/bin/python tools/editor.py`.
   2026-12-25). Yaʿqūb: the ishmām dot on قيل, 7:28, 67:16-17, 72:20 by eye. al-Kisāʾī: the ishmām the print draws (10
   places); the page boundary at 533, 583, 593. Two hamzahs with kasrah across words: Warsh's print adds a small yāʾ to the
   ibdāl. The boxed notes of a stop are not read one by one ([docs/checks.md](docs/checks.md)).
-- **Ruled, not yet applied:** 39:56:4 for Abū Jaʿfar's two (2026-12-10; idah 353): the added yāʾ is still typed as a
-  small high one, which the engine reads bare; it changes page 464, and its words are to be shown before it is applied. **Not ruled:** Shuʿbah's ishmām at 18:2, and 57:24:10
+- **Not ruled:** Shuʿbah's ishmām at 18:2, and 57:24:10
   (decisions.md, "Five places of 18-114 against the prints").
 - **Data:** four case statements leave a rāwī to `default:` (an expected failure of the tests); 34 `tied:` rows have no
   cite (no page speaks of them); the idghām ṣaghīr entries 37:2, 51:1, 100:3; 20 statements with `unread` values
@@ -76,9 +75,9 @@ What the pages settled is in decisions.md. These are the maintainer's; each with
    ghayth-1 70 lists all eight, and KFGQPC prints the default at 3:93. Tied, the taqlīl is the default there. (d) Warsh at 2:233: budur 50 bars
    the taghlīẓ of the lām with the qaṣr of the badal, the default; wafi 172 has both ways of the lām and does not name the badal. Tied, the tarqīq
    is the default. The search went by the words of refusal (wafi, budur, idah): one worded otherwise can be missed.
-4. **The stop on a yāʾ that is always sākin:** 6:162:5 for Qālūn, Abū Jaʿfar's two and Warsh's sukūn. The engine offers the three lengths of
-   a madd ʿāriḍ, the full one first; wafi 79, budur 113 and ghayth-2 16 have the madd lāzim there, the full length alone, joined and stopped on.
-   Take the tawassuṭ and the qaṣr off? 39:56:4 for Ibn Wardān's sukūn is the same once its ruling is applied (idah 353).
+4. **The three lengths at a stop on a wāw before a silent alif:** taken off the plural wāw by the maintainer (قالوا 2:14:5 and its like, every rāwī;
+   2026-12-27), not yet applied: the engine still looks at the silent alif as the last letter. Open, with the same fault: a verb's own wāw
+   (يرجوا 18:110:14, about 40 places) and الربوا (2:275:3 and six more), where the last letter read is a madd letter too (wafi 79-80).
 
 ### Provisional readings
 

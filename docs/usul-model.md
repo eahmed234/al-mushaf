@@ -108,8 +108,7 @@ decoded once, by the same decoder as the spine, and un-applied the same way, so 
 variant can be lexical: where two groups of a place differ only in a mark a rule owns (6:90:6 with and without the ṣilah,
 9:36:6 with and without the madd), the variant is itself the choice and the rule is blocked there.
 
-A text that cannot be loaded without a guess is listed in the engine's `problems` (today 39:56:4 alone, whose
-typing is ruled and not applied: decisions.md) and is read bare. A text is checked by the decoder as it
+A text that cannot be loaded without a guess is listed in the engine's `problems` (none today) and is read bare. A text is checked by the decoder as it
 is loaded, never read for signs.
 
 ### 5.3 Rules
@@ -130,7 +129,7 @@ Rules are code. A rule language in YAML would be a second engine to maintain.
 
 | Stratum | Rules | Module |
 |---|---|---|
-| a | word shape: the three madd keys that change no text (`madd_arid`, `lin_hamz`, `madd_lazim_haraka`), yāʾ al-iḍāfah, the ṣilah of the hāʾ and the mīm, the plural pronoun's hāʾ and mīm, the yāʾāt al-zawāʾid | `rules/madd.rs`, `rules/pronouns.rs` |
+| a | word shape: the three madd keys that change no text (`lin_hamz` and `madd_lazim_haraka` first; `madd_arid` last, once the last letter is settled: none where that letter is sākin in the reading itself or is a madd letter, a yāʾ zāʾidah kept at the stop among them (a silent alif after a plural wāw still counts as the last letter: STATUS.md), nor where no stop on the rasm leaves a madd letter before it), yāʾ al-iḍāfah, the ṣilah of the hāʾ and the mīm, the plural pronoun's hāʾ and mīm, the yāʾāt al-zawāʾid | `rules/madd.rs`, `rules/pronouns.rs` |
 | b, b2 | hamz inside a word (ibdāl of a sākin hamzah, two hamzahs, the article's naql, the single hamzah's changes, sakt of the openings), then across words (naql into the word before, two hamzahs of two words) | `rules/hamz.rs` |
 | c | idghām: the agreed idghām of two like letters where the reading's word before ends otherwise than Ḥafṣ's (wafi 134-135: the doubling of Ḥafṣ's text, tag `merged_before`, goes after a vowelled letter; a sākin letter merges into its like, or into the second of a near pair wafi 134 names, `saghir_letters.yaml` `agreed`), the ḍabṭ of a final nūn or tanwīn (and of a nūn sākinah before غ or خ inside a word: Abū Jaʿfar's ikhfāʾ there, `dabt` = `ikhfa_ghayn_kha`, idah 138; the word's record names it where the two are read joined, and places it on no letter: `marks: false` in keys.yaml), iltiqāʾ al-sākinayn, al-Sūsī's idghām kabīr, idghām ṣaghīr inside one word and across two words (`saghir_letters.yaml`; its `openings`: the ṣād of 19:1:1 into 19:2:1), Khalaf's idghām without ghunnah | `rules/idgham.rs` |
 | d | imālah: one rule for every imālah category (fatḥ, taqlīl, imālah), al-Kisāʾī's letter before hāʾ al-taʾnīth at a stop among them | `rules/imala.rs` |

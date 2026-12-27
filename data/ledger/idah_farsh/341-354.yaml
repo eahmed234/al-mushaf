@@ -674,13 +674,12 @@ rulings:
   - "ruways «عَبۡدَهُۥۖ»"
 - page: 353
   n: 3
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 3 places"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   sura: 39
   word: "يا حسرتى"
-  ruling: "ibn_wardan 39:56:4, sukūn wajh: the engine writes «يَٰحَسۡرَتَىٰۧۡ» with no madd sign on the alif, and read shows no madd record; the page says the full madd is required on that wajh. Compare 6:162:5 where qalun/AJ's sākin yāʾ wajh is written «وَمَحۡيَآي» with the maddah. Data and the order of wujūh agree."
+  ruling: "ibn_wardan 39:56:4, sukūn wajh: the page says the full madd is required on the alif before the sākin yāʾ; the text has the madd sign there, as at 6:162:5 for the same wajh. The order of the wujūh is the page's."
   places: ["39:56:4"]
   readings:
   - ruwat: ["ibn_wardan", "ibn_jammaz"]
@@ -696,8 +695,8 @@ rulings:
     reading: "tāʾ with fatḥ and alif after it, no yāʾ, on their aṣl (footnote 4)"
     khulf: false
   engine_checked:
-  - "ibn_wardan wujūh «يَٰحَسۡرَتَىَٰۧ» | «يَٰحَسۡرَتَىٰۧۡ»"
-  - "ibn_jammaz «يَٰحَسۡرَتَىَٰۧ»"
+  - "ibn_wardan wujūh «يَٰحَسۡرَتَٰيَ» | «يَٰحَسۡرَتَٰٓيۡ»"
+  - "ibn_jammaz «يَٰحَسۡرَتَٰيَ»"
   - "ruways «يَٰحَسۡرَتَىٰ»"
   - "ishaq «يَٰحَسۡرَتٜىٰ» (imālah sign is uṣūl)"
 - page: 353

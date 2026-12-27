@@ -53,7 +53,7 @@
 //!   93-94), and there also before a letter vowelled for a cause that is not its own (آلآن with ishbāʿ, 24:33:33, 33:32:7,
 //!   33:50:34, 15:61:3, 54:41:3). And a maddah that ends its word before a letter that is no hamzah: the next word begins with a
 //!   doubled or a sākin letter, al-Bazzī's tāʾ (وَلَآ تَّيَمَّمُواْ, wafi 226), Abū Jaʿfar's at 37:25 (idah 348) and his ʿayn at 9:36
-//!   (budur 135); or the word ends in his sākin yāʾ (39:56).
+//!   (budur 135).
 //! - **munfaṣil**, the rāwī's own length of it that has a maddah ([`munfasil_of`]): the ṣilah of the plural mīm (budur 20), whose
 //!   value `silah` names no length, and a ṣilah or a yāʾ ending its word before a hamzah where the reading carries no munfaṣil
 //!   rule (27:28:4, 17:62:8). Where he may read it with qaṣr too (Qālūn), the text then has no maddah there, and no row is made.
@@ -397,9 +397,8 @@ impl Rule {
                 // (an alif: a hamzah eased or moved)
                 None if opens(nxt, "أإءآا") => munfasil.push(k),
                 None => {
-                    // (or his own sākin yāʾ, written small on the letter)
                     let sakin = |c: &Cl| c.has(SHADDA) || SUKUNS.iter().any(|s| c.has(*s));
-                    if sakin(c) || nxt.and_then(|n| text::clusters(n).first().copied()).is_some_and(|n| sakin(&n)) {
+                    if nxt.and_then(|n| text::clusters(n).first().copied()).is_some_and(|n| sakin(&n)) {
                         lazim.push(k);
                     }
                 }
