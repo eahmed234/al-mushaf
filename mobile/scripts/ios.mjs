@@ -291,7 +291,7 @@ async function checkE() {
   const { r } = await phase("e", {}, { fresh: true });
   if (!r.ok) throw new Error(r.error);
   noteResult("e", r);
-  const probe = Object.fromEntries(Object.entries(r).filter(([k]) => !["ok", "phase", "firstDrawn", "userAgent", "origin", "pageErrors"].includes(k)));
+  const probe = Object.fromEntries(Object.entries(r).filter(([k]) => !["ok", "phase", "firstDrawn", "opening", "userAgent", "origin", "pageErrors"].includes(k)));
   write("e_plugin_probe.json", probe);
   const names = Object.keys(probe);
   const must = ["writeFile 190000 bytes base64, recursive", "readFile without encoding", "readdir root", "readdir subdirectory"];
