@@ -33,7 +33,7 @@ const take = (to: string) => spawnSync(process.execPath, ["scripts/assets_from_s
 test("everything the app build copies into the app is taken from the site", () => {
   const index = whole(), r = take("public");
   assert.equal(r.status, 0, r.stderr);
-  assert.match(readFileSync(join(web, "vite.config.ts"), "utf8"), /const from = join\(pub, "data"\)/, "vite.config.ts appBuild copies data/");
+  assert.match(readFileSync(join(web, "vite.config.ts"), "utf8"), /copySeed\(pub, /, "vite.config.ts appBuild copies the readings (site_files.ts `copySeed`)");
   for (const b of BASES) for (const f of ["site.json", "ayat/a.json"]) assert.ok(existsSync(join(work, "public", b, f)), b + f);
   for (const f of ["index.json", ...indexFiles(index).map((x) => x.file)]) assert.deepEqual(readFileSync(join(work, "public", DATA, f)), readFileSync(join(site, DATA, f)), f);
 });

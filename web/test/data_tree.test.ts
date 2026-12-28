@@ -7,10 +7,11 @@ import { mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PACK_SCHEMA, type Pack } from "../src/pack.ts";
-import { DATA_SCHEMA, dataPath, indexFiles, type DataIndex } from "../src/readings.ts";
+import { DATA_SCHEMA, dataPath, indexFiles, waysPath, type DataIndex } from "../src/readings.ts";
 import { baseProblems, cleanBundle, cleanStops, maddBaseProblems } from "../scripts/built.ts";
 import { dataHeaders, dataTreeProblems, filesOf, named, sha256 } from "../scripts/data_tree.ts";
 import { BUILT, schemaProblems } from "../scripts/shelve.ts";
+import { BESIDE } from "../scripts/beside.ts";
 import { PUBLISHED, publishedIndex, REPO } from "../scripts/node.ts";
 import { LAYOUTS } from "../scripts/site_files.ts";
 import { loadPack, loadStops } from "./packs.ts";
@@ -64,6 +65,22 @@ test("a folder that is not its index is refused", () => {
   assert.match(dataTreeProblems(other).join(), /schema 6 in v5/);
 });
 
+test("the tree of the readings beside the twenty: its index names them, and the twenty's holds none", () => {
+  const ways = smallTree(root, true);
+  assert.deepEqual(dataTreeProblems(ways.dir), []);
+  const spoilt = (beside: boolean, spoil: (index: any) => void) => {
+    const { dir, index } = smallTree(root, beside);
+    spoil(index);
+    writeFileSync(join(dir, "index.json"), JSON.stringify(index));
+    return dataTreeProblems(dir).join("; ");
+  };
+  assert.match(spoilt(true, (i) => { delete i.readings; }), /`readings` names "", the ruwāt are "hafs-tayyibah"/);
+  assert.match(spoilt(true, (i) => { i.readings[0].id = "hafs-other"; }), /`readings` names "hafs-other"/);
+  assert.match(spoilt(false, (i) => { i.readings = []; }), /`readings` in the twenty's tree/);
+  // a reading beside them put among the twenty
+  assert.match(spoilt(false, (i) => { i.ruwat["hafs-tayyibah"] = i.ruwat.r0; }), /hafs-tayyibah is a reading beside the twenty, in their tree/);
+});
+
 /** The paths of `paths` a `_headers` text keeps for good. */
 const kept = (headers: string, paths: string[]) => {
   const rules = [...headers.matchAll(/^(\/\S+)\n {2}Cache-Control: public, max-age=31536000, immutable$/gm)].map((m) => new RegExp(`^${m[1].split("*").map((x) => x.replace(/[.]/g, "\\.")).join(".*")}$`));
@@ -72,6 +89,8 @@ const kept = (headers: string, paths: string[]) => {
 test("cache headers: every file the index names is kept for good, the index not", () => {
   const { index } = smallTree(root), files = indexFiles(index).map((f) => `/${dataPath()}${f.file}`), at = `/${dataPath()}index.json`;
   assert.deepEqual(kept(dataHeaders(), [...files, at]), files);
+  const beside = indexFiles(smallTree(root, true).index).map((f) => `/${waysPath()}${f.file}`);
+  assert.deepEqual(kept(dataHeaders(), [...beside, `/${waysPath()}index.json`]), beside);
   // broken input: one rule over the folder
   assert.ok(kept(`/${dataPath()}*\n  Cache-Control: public, max-age=31536000, immutable\n`, [at]).length);
 });
@@ -105,5 +124,8 @@ test("the published folder is its index, and holds every page layout and every r
   assert.deepEqual(Object.keys(published!.layouts), [...LAYOUTS]);
   assert.equal(Object.keys(published!.ruwat).length, 20);
   assert.deepEqual(Object.values(published!.layouts).map((l) => [l.pages[0].pages[0], l.pages.at(-1)!.pages[1]]), [[1, 604], [2, 848], [2, 549]]);
-  assert.deepEqual(readdirSync(join(PUBLISHED, "..")), [`v${DATA_SCHEMA}`], "no other schema beside it");
+  assert.deepEqual(readdirSync(join(PUBLISHED, "..")), [`v${DATA_SCHEMA}`, `v${DATA_SCHEMA}-ways`], "no other schema beside them");
+  const ways = join(PUBLISHED, "..", `v${DATA_SCHEMA}-ways`), index = JSON.parse(readFileSync(join(ways, "index.json"), "utf8")) as DataIndex;
+  assert.deepEqual(dataTreeProblems(ways), []);
+  assert.deepEqual([Object.keys(index.ruwat), index.readings, Object.keys(index.layouts)], [["hafs-tayyibah"], [...BESIDE], [...LAYOUTS]]);
 });

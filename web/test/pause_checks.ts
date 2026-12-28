@@ -14,6 +14,7 @@ import { layoutSpaced } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { sections, SectionsFailed } from "./sections.ts";
 import type { ViewCtx } from "./view_checks.ts";
+import { rawiOf } from "../src/ruwat.ts";
 
 export const withTable = (v: PageView): PageView => withPauseSigns(v, table);
 
@@ -27,7 +28,7 @@ export function wanted(v: PageView, t: PauseTable): { slot: string; g: number }[
   row.forEach((slot, k) => {
     if (slot === null || row[k + 1] === slot) return;
     const circle = k + 1 < row.length && row[k + 1] === null;
-    const names = ((t.words[slot] ?? "") + " " + (t.ends[slot] ?? "")).trim().split(" ").filter((n) => n && !(circle && n === "five") && !(v.rawi !== "hafs" && t.hafs_only.includes(n)));
+    const names = ((t.words[slot] ?? "") + " " + (t.ends[slot] ?? "")).trim().split(" ").filter((n) => n && !(circle && n === "five") && !(rawiOf(v.rawi) !== "hafs" && t.hafs_only.includes(n)));
     if (names.length) out.push({ slot, g: pauseGroupGlyph(names.map((n) => String.fromCodePoint(PAUSE_SIGN_NAMES[n as PauseSignName])).join(""), circle ? "row" : "column") });
   });
   return out;

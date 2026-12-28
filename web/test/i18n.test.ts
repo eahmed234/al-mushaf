@@ -1,11 +1,14 @@
 /** The interface's sentences and their Arabic (src/i18n.ts, src/ar.ts): every `t()` of the sources and every text of
  *  index.html has its Arabic, no entry is left over, both have the same places, and what a module says in English alone
- *  is said by i18n.ts in the same words. Each check is a function, held to a broken input it catches. */
+ *  is said by i18n.ts in the same words. Each check is a function, held to a broken input it catches. New Arabic is not put
+ *  in the app before the maintainer has read it: it waits here (`AWAITING_ARABIC`), and the app shows the English. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import ts from "typescript";
 import { AR } from "../src/ar.ts";
+import { chainSaid, waySaid } from "../src/i18n.ts";
+import type { Ways } from "../src/ways.ts";
 import { TERMS } from "../src/ar_terms.ts";
 import { BOOKS } from "../src/books.ts";
 import { arDigits, iso, readLang, said, saidCites, saidFull, saidQari, SPOKEN, t, term, useLang } from "../src/i18n.ts";
@@ -16,7 +19,7 @@ import { citeLine, placeOf } from "../src/options.ts";
 import { shahidLine, THREE, type Shahid } from "../src/shawahid.ts";
 import { syncLine, type SyncOutcome } from "../src/store.ts";
 import type { DataIndex, StopFile } from "../src/readings.ts";
-import type { SlimCatalogue } from "../src/publish.ts";
+import { slimCatalogue, type SlimCatalogue } from "../src/publish.ts";
 import { publishedFile, publishedIndex } from "../scripts/node.ts";
 import { versionLine } from "../src/version.ts";
 import { buildRuwat } from "../src/ruwat.ts";
@@ -99,6 +102,93 @@ const places = (s: string) => [...new Set(s.match(/\{\d\}/g) ?? [])].sort().join
 const wrong = (table: Readonly<Record<string, string>>) => Object.entries(table)
   .filter(([k, v]) => places(k) !== places(v) || !/[\u0600-\u06ff]/.test(v)).map(([k]) => k);
 
+/** New sentences, and new names of the data that the interface shows, each with the Arabic proposed for it. The maintainer
+ *  reads it; then a sentence or a name of a way moves to src/ar.ts, and an option's name to src/ar_terms.ts. */
+const AWAITING_ARABIC: Readonly<Record<string, string>> = {
+  // Settings, "Experimental" (index.html, demo.ts)
+  "Experimental": "تجريبي",
+  "Other ways of Ḥafṣ (al-Ṭayyibah)": "طرق أخرى لحفص (الطيبة)",
+  "Unfinished, and not checked by a teacher. Some ways and rulings are missing, and some may be wrong. Do not learn or recite from it. Needs a connection.":
+    "غير مكتمل، ولم يراجعه معلّم. بعض الطرق والأحكام ناقص، وقد يكون بعضها خطأ. لا تتعلّم منه ولا تقرأ به. يحتاج إلى اتصال.",
+  "Loading…": "جارٍ التحميل…",
+  "It did not load. Check the connection and try again.": "لم يتم التحميل. تحقّق من الاتصال وحاول مرة أخرى.",
+  // the choices (src/beside.ts, src/ways.ts)
+  "Ṭarīq": "الطريق",
+  "Experimental and unfinished: do not learn or recite from it.": "تجريبي وغير مكتمل: لا تتعلّم منه ولا تقرأ به.",
+  "Read so in {0} ({1} of {2} ways)": "هكذا في {0} ({1} من {2} طريقًا)",
+  "Read so in {0} and {1} more ({2} of {3} ways)": "هكذا في {0} و{1} غيرها ({2} من {3} طريقًا)",
+  "No one way has this with {0}.": "لا تجتمع مع {0} في طريق واحد.",
+  "It is in {0}.": "وهو في {0}.",
+  "It is in {0} and {1} more.": "وهو في {0} و{1} غيرها.",
+  // a link to such a reading (src/i18n.ts `said`)
+  "The link is to an experimental reading, which Settings turns on. Showing {0} instead.": "الرابط لقراءة تجريبية تُفعَّل من الإعدادات. المعروض: {0}.",
+  "The link is to an experimental reading, which did not load. Showing {0} instead.": "الرابط لقراءة تجريبية لم يتم تحميلها. المعروض: {0}.",
+  // the options only Ḥafṣ by al-Ṭayyibah has (the catalogue's labels)
+  "sakt on the mawṣūl": "السكت على الموصول",
+  "sakt on a sākin before a hamzah in the same word, no madd letter": "السكت على ساكن تليه همزة في الكلمة نفسها، وليس حرف مد",
+  "ghunnah of nūn/tanwīn before lām and rāʾ": "غنة النون الساكنة والتنوين عند اللام والراء",
+  "nūn sākinah or tanwīn before the lām or rāʾ of the next word, read joined": "النون الساكنة أو التنوين قبل لام أو راء في الكلمة التالية، وصلًا",
+  // its books (the catalogue's `relations.ways`; the titles as al-Rawḍ al-Naḍīr 155-158 writes them)
+  "Ghāyat al-Ikhtiṣār (Abū al-ʿAlāʾ)": "غاية الاختصار (أبو العلاء)",
+  "Rawḍat al-Muʿaddil": "روضة المعدل",
+  "Talkhīṣ al-ʿIbārāt (Ibn Ballīmah)": "تلخيص العبارات (ابن بليمة)",
+  "al-Dānī on Abū al-Fatḥ (Jāmiʿ al-Bayān)": "الداني عن أبي الفتح (جامع البيان)",
+  "al-Irshād (Abū al-ʿIzz)": "الإرشاد (أبو العز)",
+  "al-Jāmiʿ (Ibn Fāris al-Khayyāṭ)": "الجامع (ابن فارس الخياط)",
+  "al-Kifāyah al-Kubrā (Abū al-ʿIzz)": "الكفاية الكبرى (أبو العز)",
+  "al-Kifāyah fī al-Sitt (Sibṭ al-Khayyāṭ)": "الكفاية في الست (سبط الخياط)",
+  "al-Kāmil (al-Hudhalī)": "الكامل (الهذلي)",
+  "al-Miṣbāḥ (Abū al-Karam)": "المصباح (أبو الكرم)",
+  "al-Mubhij (Sibṭ al-Khayyāṭ)": "المبهج (سبط الخياط)",
+  "al-Mustanīr (Ibn Siwār)": "المستنير (ابن سوار)",
+  "al-Rawḍah (Abū ʿAlī al-Mālikī)": "الروضة (أبو علي المالكي)",
+  "al-Tadhkirah (Ṭāhir b. Ghalbūn)": "التذكرة (طاهر بن غلبون)",
+  "al-Tajrīd (Ibn al-Faḥḥām)": "التجريد (ابن الفحام)",
+  "al-Taysīr (al-Dānī)": "التيسير (الداني)",
+  "al-Tidhkār (Ibn Shīṭā)": "التذكار (ابن شيطا)",
+  "al-Wajīz (al-Ahwāzī)": "الوجيز (الأهوازي)",
+  // the names in its chains
+  "Abū Ṭāhir": "أبو طاهر",
+  "Bakr": "بكر",
+  "Ibn al-Khalīl": "ابن الخليل",
+  "Ibn al-ʿAllāf": "ابن العلاف",
+  "Zarʿān": "زرعان",
+  "al-Fārisī": "الفارسي",
+  "al-Fīl": "الفيل",
+  "al-Hāshimī": "الهاشمي",
+  "al-Khabbāzī": "الخبازي",
+  "al-Khayyāṭ": "الخياط",
+  "al-Kārizīnī": "الكارزيني",
+  "al-Maṣāḥifī": "المصاحفي",
+  "al-Milanjī": "الملنجي",
+  "al-Nahrawānī": "النهرواني",
+  "al-Sūsanjirdī": "السوسنجردي",
+  "al-Ushnānī": "الأشناني",
+  "al-Walī": "الولي",
+  "al-ʿAṭṭār": "العطار",
+  "al-Ḥammāmī": "الحمامي",
+  "al-Ṭabarī": "الطبري",
+  "ʿAbd al-Bāqī al-Khurāsānī": "عبد الباقي الخراساني",
+  "ʿAbd al-Salām": "عبد السلام",
+  "ʿAmr": "عمرو",
+  "ʿUbayd": "عبيد",
+  "Ṭāhir b. Ghalbūn": "طاهر بن غلبون",
+};
+/** Every sentence's and name's Arabic, the app's and the proposed. */
+const PROPOSED = { ...AR, ...AWAITING_ARABIC };
+
+/** The names the interface shows of the data of the readings beside the twenty: its books and the names in their chains,
+ *  and its options' own. */
+const besideData = slimCatalogue(JSON.parse(readFileSync(new URL("../../build/pack/options/hafs-tayyibah.json", import.meta.url), "utf8")));
+const WAYS = (besideData.relations as { ways?: Ways }).ways!.ways;
+const WAY_NAMES = [...new Set(WAYS.flatMap((w) => [w.name, ...w.via.split(/ < |, | and /)]))];
+const OPTION_NAMES = [...new Set(besideData.keys.flatMap((k) => [k.label, k.sublabel].filter((x): x is string => !!x)))].filter((x) => !Object.hasOwn(TERMS, x));
+/** Proposals that stand for nothing: unused, or in the app already. */
+const stale = (awaiting: Readonly<Record<string, string>>, used: readonly string[]) => {
+  const at = new Set(used);
+  return Object.keys(awaiting).filter((k) => !at.has(k) || Object.hasOwn(AR, k) || Object.hasOwn(TERMS, k));
+};
+
 const scans = readdirSync(SRC).filter((f) => f.endsWith(".ts") && f !== "ar.ts").map((f) => scan(f, readFileSync(new URL(f, SRC), "utf8")));
 const sourceKeys = scans.flatMap((s) => s.keys);
 const allKeys = [...sourceKeys, ...markupKeys(INDEX)];
@@ -118,8 +208,8 @@ test("every t() is of a literal, none is hidden by another `t`, none runs before
 });
 
 test("every sentence of the sources and of index.html has its Arabic", () => {
-  assert.deepEqual(missing(allKeys, AR), []);
-  assert.deepEqual(missing([...allKeys, "A sentence with no Arabic"], AR), ["A sentence with no Arabic"]);
+  assert.deepEqual(missing(allKeys, PROPOSED), []);
+  assert.deepEqual(missing([...allKeys, "A sentence with no Arabic"], PROPOSED), ["A sentence with no Arabic"]);
   assert.deepEqual(cssWords(INDEX), []);
   assert.deepEqual(cssWords(`<style>.a::after { content: " · reading"; } .b::before { content: "✓ "; }</style>`), [" · reading"]);
   const html = `<title>al-X</title><noscript><p>no script</p></noscript><div aria-label="Which one"><span class="dev-only">dev <b>too</b></span>
@@ -128,12 +218,33 @@ test("every sentence of the sources and of index.html has its Arabic", () => {
 });
 
 test("no entry is left over", () => {
-  assert.deepEqual(unused(AR, allKeys), []);
-  assert.deepEqual(unused({ ...AR, "Nothing says this": "لا شيء" }, allKeys), ["Nothing says this"]);
+  const used = [...allKeys, ...WAY_NAMES];
+  assert.deepEqual(unused(AR, used), []);
+  assert.deepEqual(unused({ ...AR, "Nothing says this": "لا شيء" }, used), ["Nothing says this"]);
+  assert.deepEqual(stale(AWAITING_ARABIC, [...used, ...OPTION_NAMES]), []);
+  // broken inputs: a proposal no sentence has, and one the app has already
+  assert.deepEqual(stale({ "Nothing says this": "لا شيء", "Go to": "انتقال" }, ["Go to"]), ["Nothing says this", "Go to"]);
+});
+
+test("every name of the readings beside the twenty has its Arabic, or one proposed, and is said by it", () => {
+  assert.ok(WAY_NAMES.length > 30 && OPTION_NAMES.length > 0, `${WAY_NAMES.length} names, ${OPTION_NAMES.length} options`);
+  assert.deepEqual(missing(WAY_NAMES, PROPOSED), []);
+  assert.deepEqual(missing(OPTION_NAMES, AWAITING_ARABIC), []);
+  assert.deepEqual(missing([...WAY_NAMES, "al-Kitāb (nobody)"], PROPOSED), ["al-Kitāb (nobody)"]);
+  const chain = "ʿAmr < Zarʿān < al-Sūsanjirdī and Bakr";
+  assert.deepEqual([chainSaid(chain), waySaid("al-Shāṭibiyyah")], [chain, "al-Shāṭibiyyah"]);
+  useLang("ar");
+  try {
+    // (in Arabic the app has a name once it is in src/ar.ts; until then it is kept apart, in its own direction)
+    assert.equal(waySaid("al-Shāṭibiyyah"), AR["al-Shāṭibiyyah"]);
+    assert.equal(waySaid("al-Kitāb"), iso("al-Kitāb"));
+    assert.equal(chainSaid("a < b and c"), `${iso("a")} < ${iso("b")} و${iso("c")}`);
+  } finally { useLang("en"); }
 });
 
 test("each entry is Arabic and has its key's places", () => {
   assert.deepEqual(wrong(AR), []);
+  assert.deepEqual(wrong(AWAITING_ARABIC), []);
   assert.deepEqual(wrong({ "{0} of {1}": "{0} من {1}", "{0} ways": "طرق", "Go": "Go", "Page {0}": "صفحة {1}", "{0}, {1}": "{1}، {0}" }), ["{0} ways", "Go", "Page {0}"]);
 });
 
@@ -183,11 +294,14 @@ const OUTCOMES = [{ error: new Error("disk full") }, ...(["current", "offline", 
   { status: "ok", message: "updated: 3 files downloaded (280 files in all)" }] as (SyncOutcome | { error: unknown })[];
 const INDEXES = [{ schema: 6 }, { schema: 6, build: { commit: "abc", dirty: true, date: "2026-12-25" } }, { schema: 6, build: { commit: "abc", dirty: false, date: "2026-12-25" } }] as Parameters<typeof versionLine>[0][];
 
+/** The notices of a link to a reading beside the twenty, each with its sentence: among the others once that is in src/ar.ts. */
+const TRIAL_NOTICES: [notice: string, key: string][] = (["off", "failed"] as const).map((why) => [unknownRawiNotice("hafs-tayyibah", (id) => id === "hafs", "حفص", why)!,
+  why === "off" ? "The link is to an experimental reading, which Settings turns on. Showing {0} instead." : "The link is to an experimental reading, which did not load. Showing {0} instead."]);
 /** Every such sentence, as its module says it. */
 const theirs = (): string[] => [
   ...VERSES.map(shahidLine), ...PLACES.map(([p, c]) => placeLine(p, c)),
   ...[...KEY_SIGNS, ...KEY_SQUARES].map((k) => k.how), ...OUTCOMES.map(syncLine), ...INDEXES.map(versionLine),
-  unknownRawiNotice("zz", () => false, "ورش")!, "the stored state is unreadable (bad JSON); the stored readings are not used",
+  unknownRawiNotice("zz", () => false, "ورش")!, ...TRIAL_NOTICES.filter(([, key]) => Object.hasOwn(AR, key)).map(([notice]) => notice), "the stored state is unreadable (bad JSON); the stored readings are not used",
   placeOf({ slot: "2:14:1" }), placeOf({ slot: "2:14:1", verse: 13 }),
 ];
 const differ = (xs: readonly string[], again: (s: string) => string) => xs.filter((x) => again(x) !== x);
@@ -195,7 +309,8 @@ const differ = (xs: readonly string[], again: (s: string) => string) => xs.filte
 const latin = (xs: readonly string[]) => xs.filter((x) => /\p{Script=Latin}|\d/u.test(x.replace(/\u2068[^\u2069]*\u2069|<[^>]*>|&\w+;/g, "").replace(/\bv(?=[٠-٩])/g, "")));
 
 test("in English, `said` changes no word of what the modules say", () => {
-  assert.deepEqual(differ(theirs(), said), []);
+  assert.deepEqual(differ([...theirs(), ...TRIAL_NOTICES.map(([notice]) => notice)], said), []);
+  assert.deepEqual(TRIAL_NOTICES.map(([notice]) => notice.includes("an experimental reading")), [true, true]);
   assert.equal(differ(["a sentence"], (s) => `${s}, changed`).length, 1);
   assert.equal(said("A sentence no module says."), "A sentence no module says.");
   assert.equal(saidCites(citeLine(["wafi 75", "budur 30", "as_hafs"])), "al-Wāfī 75 · al-Budūr al-Zāhirah 30 · as Ḥafṣ");

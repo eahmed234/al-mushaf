@@ -1,6 +1,7 @@
 /** The rāwī a link names (F24): `#r=` or the older `?rawi=`, and the sentence shown when the app has no such rāwī and
  *  opens another reading instead. Pure, so the page and the tests share them. */
 import { esc } from "./a11y.ts";
+import { BESIDE, rawiOf } from "./ruwat.ts";
 
 /** The rāwī id a link asks for: the hash's `r=` first, else the query's `rawi=`; null when it names none. */
 export function requestedRawi(hash: string, search: string): string | null {
@@ -13,9 +14,13 @@ export function requestedRawi(hash: string, search: string): string | null {
 const SHOWN_MAX = 24;
 const shortId = (id: string) => (Array.from(id).length > SHOWN_MAX ? Array.from(id).slice(0, SHOWN_MAX).join("") + "…" : id);
 
-/** The notice's HTML (the id escaped) when the link names a rāwī the app does not have, else null. `shown` is the name
- *  of the reading opened instead. */
-export function unknownRawiNotice(asked: string | null, has: (id: string) => boolean, shown: string): string | null {
+/** The notice's HTML (the id escaped) when the link names a reading the app does not open, else null. `shown` is the name
+ *  of the reading opened instead. `ways`: why a reading beside the twenty is not open (they are off, or did not load). */
+export function unknownRawiNotice(asked: string | null, has: (id: string) => boolean, shown: string, ways: "off" | "failed" | null = null): string | null {
   if (asked === null || has(asked)) return null;
+  if (ways && BESIDE.some((b) => b.id === asked) && has(rawiOf(asked))) {
+    return ways === "off" ? `The link is to an experimental reading, which Settings turns on. Showing ${esc(shown)} instead.`
+      : `The link is to an experimental reading, which did not load. Showing ${esc(shown)} instead.`;
+  }
   return `The link names “${esc(shortId(asked))}”, which is not a rāwī here. Showing ${esc(shown)} instead.`;
 }

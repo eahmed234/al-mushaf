@@ -2,7 +2,7 @@
  *  web demo (demo.ts). The build carries all the readings (its own `data/v6/`, the seed); one store on the device holds what a
  *  sync from the site found newer (store.ts, docs/packs.md). Reading never waits on the sync. */
 import { dataPath, type DataIndex } from "./readings.ts";
-import { useSource } from "./source.ts";
+import { useSource, useWaysOrigin } from "./source.ts";
 import { DEFAULT_ORIGIN, defaultStorage, dropOld, ReadingsStore, syncAsks, syncLine, type Progress } from "./store.ts";
 import { packNote } from "./packnote.ts";
 import { useLinkSite } from "./share.ts";
@@ -61,6 +61,7 @@ await guarded(async () => {
     return { index: store.index, json: (file) => store.json(file) };
   });
   useLinkSite(site);
+  useWaysOrigin(site);
 
   await import("./demo.ts");
 });

@@ -20,7 +20,7 @@ import { FEATURE_CAT, FEATURE_LABELS, maddLength } from "./labels.ts";
 import { farshKeySaid, farshSaid, featureName, saidLabeller } from "./labels_said.ts";
 import { publicLabel } from "./publish.ts";
 import { changedSlots, defaultView, farshFeature, farshText, indices, pageChoice, resolve, Refused, type Choice, type Pack, type Refusal } from "./pack.ts";
-import { openSource } from "./source.ts";
+import { openSource, waysSource } from "./source.ts";
 import { dataPath, Readings } from "./readings.ts";
 import { offlineFiles } from "./offline.ts";
 import { makeDevice } from "./device.ts";
@@ -45,10 +45,12 @@ import { LIGHT_LAM_SLOT, lightLamAt } from "./madd.ts";
 import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddShown, squareSlots, type MaddShown } from "./madd_reader.ts";
 import { chosenValue, composed, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, waysAt, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
 import { stopSet, stopsOf, stopWords, type StopChoice } from "./stopset.ts";
-import { type RawiEntry, rawiOf, readingFor } from "./ruwat.ts";
+import { BESIDE, type RawiEntry, rawiOf, readingFor } from "./ruwat.ts";
+import { apartLine, besideEntry, makeBeside, ownEntry, readSoHtml, tariqHtml, verseReader } from "./beside.ts";
+import { standing } from "./ways.ts";
 import { eachAlone, stopGroups, type GroupWay, type Name, type StopGroup, type StopSection } from "./stopgroups.ts";
 import { SHAWAHID_SCHEMA, baytsOf, farshShahid, formRules, shahidLine, shahidOf, together, type Shahid, type Shawahid } from "./shawahid.ts";
-import { ayahOf, citeLine, decodeHash, encodeHash, linkWujuh, offered, pageKeys, placeOf, rowWujuh, wholeChoice, type Catalogue, type CatKey, type PageKey } from "./options.ts";
+import { ayahOf, citeLine, decodeHash, encodeHash, linkWujuh, offered, pageKeys, placeOf, readingChoice, rowWujuh, wholeChoice, type Catalogue, type CatKey, type PageKey } from "./options.ts";
 import { admit, offer, open, press, settle, type Settled } from "./settle.ts";
 import { pageAt, speed, type Turn } from "./turn.ts";
 import { makeTurner } from "./turner.ts";
@@ -209,8 +211,17 @@ const NAMES: Record<string, string> = Object.fromEntries(ruwatSaid.map((r) => [r
 // --- data, loaded lazily and cached -------------------------------------------------------------------
 
 const ruwat = readings.ruwat.sort((a, b) => (a === "hafs" ? -1 : b === "hafs" ? 1 : a.localeCompare(b)));
+/** The readings beside the twenty (src/beside.ts): nothing of them is asked for while Settings has them off. */
+const beside = makeBeside(waysSource, layout.id);
+/** Their tree while they are on and it is open; null: the twenty alone. */
+const ways = () => (settings.ways ? beside.tree : null);
+const isBeside = (id: string) => !!ways()?.besides.some((b) => b.id === id);
+/** The readings a rāwī's or a beside reading's pages are in. */
+const readingsOf = (id: string): Readings => (beside.tree?.besides.some((b) => b.id === id) ? beside.tree.readings : readings);
 /** The reading opened for an id a link, a bookmark or the store has (src/ruwat.ts); null: no such rāwī. */
-const here = (id: string) => readingFor(id, (r) => ruwat.includes(r));
+const here = (id: string) => readingFor(id, (r) => ruwat.includes(r) || isBeside(r));
+/** The rāwī's āyah numbering (site.json `ayat`): a reading beside the twenty is numbered as his. */
+const numberingOf = (id: string) => site.ayat?.[rawiOf(id)];
 // the select stays (scripts read its option text; hidden: the picker is the control); a rāwī with no pages is not offered
 for (const r of ruwat) rawiSel.add(new Option(NAMES[r] ?? r, r));
 /** The layout's pages, every rāwī's alike. */
@@ -220,13 +231,13 @@ for (let p = Math.max(readings.span[0], layout.first); p <= Math.min(readings.sp
 /** A file of the layout read, by its name in site.json. */
 const atBase = (file: string) => `${layout.base}/${file}`;
 async function loadPack(rawi: string, page: number): Promise<Pack> {
-  const pack = await readings.pack(rawi, page);
+  const pack = await readingsOf(rawi).pack(rawi, page);
   if (!pack) throw new Error(`the readings have no page ${page} of ${rawi}`);
   return pack;
 }
 const catalogues = new Map<string, Catalogue>();
 async function loadCat(rawi: string): Promise<Catalogue> {
-  const c = await readings.catalogue<Catalogue>(rawi);
+  const c = await readingsOf(rawi).catalogue<Catalogue>(rawi);
   catalogues.set(rawi, c);
   return c;
 }
@@ -237,7 +248,7 @@ const ayahIx = new Map<string, Promise<AyahIndex>>();
 /** Of the indexes that have arrived: Ḥafṣ's numbers for the sūrahs that numbering divides otherwise (src/nav.ts). */
 const hafsNow = new Map<string, HafsAyat>();
 function ayahIndexOf(rawi: string): Promise<AyahIndex> | null {
-  const a = site.ayat?.[rawi];
+  const a = numberingOf(rawi);
   if (!a) return null;
   if (!ayahIx.has(a.file)) {
     const p = fetchJson<{ surahs: AyahIndex; hafs?: HafsAyat }>(atBase(a.file), { what: `the āyah index ${a.file}` })
@@ -371,6 +382,39 @@ back.start();
 
 const wujuhOf = (rawi: string) => (key: string) => catalogues.get(rawi)?.keys.filter((k) => k.key === key).map(linkWujuh)[0];
 
+/** The place left at in a reading beside the twenty while they are off: kept as it was while his own is read in its place, so
+ *  that it is there again when they are on. */
+let parked: string | null = !settings.ways && resumed && BESIDE.some((b) => b.id === resumed!.rawi) ? resumed.rawi : null;
+/** The link to a reading beside the twenty that was opened while they were off. */
+let linked: string | null = null;
+/** Their names, and a place in the list of readings, once the tree is open. */
+function adopt() {
+  for (const b of beside.tree?.besides ?? []) {
+    const of = RAWI.get(b.of);
+    if (!of) continue;
+    RAWI.set(b.id, besideEntry(of, b));
+    NAMES[b.id] = RAWI.get(b.id)!.label;
+    if (![...rawiSel.options].some((o) => o.value === b.id)) rawiSel.add(new Option(NAMES[b.id], b.id));
+  }
+}
+/** The setting's row (Settings, "Experimental"): checked while on or on the way, and what it is doing. */
+function showWays() {
+  const box = $<HTMLInputElement>("ways"), line = $("ways-state");
+  box.checked = settings.ways;
+  box.disabled = beside.loading;
+  line.hidden = !beside.loading && !beside.failed;
+  line.textContent = beside.loading ? t("Loading…") : beside.failed ? t("It did not load. Check the connection and try again.") : "";
+}
+/** Where they are on, their tree; true once it is open. */
+async function besideReady(): Promise<boolean> {
+  if (!settings.ways) return false;
+  const got = beside.load();
+  showWays();
+  const tree = await got;
+  adopt();
+  showWays();
+  return !!tree;
+}
 /** The reader is being opened: until the first link is applied. */
 let opening = true;
 async function applyHash(hash: string) {
@@ -381,9 +425,14 @@ async function applyHash(hash: string) {
   const asks = linkLayout(hash, location.search), foreign = asks !== null && asks !== layout.id;
   const asked = requestedRawi(hash, location.search);
   const r0 = asked ?? resume?.rawi ?? "warsh";
+  // (the tree of the readings beside the twenty is waited for only where the link or the place needs it)
+  if (settings.ways && (rawiOf(r0) !== r0 || /(?:^#|&)cmp=[^&]*-/.test(hash))) await besideReady();
   const rawi = here(r0) ?? "warsh";
-  // F24: a link naming a rāwī that is not here opens Warsh and says so; one naming ways that are not here, their rāwī's own reading
-  const unknown = unknownRawiNotice(asked, (id) => ruwat.includes(id), esc(RAWI.get(rawi)?.full ?? rawi));
+  // F24: a link naming a rāwī that is not here opens Warsh and says so; one naming ways that are not open, their rāwī's own reading
+  const unknown = unknownRawiNotice(asked, (id) => ruwat.includes(id) || isBeside(id), esc(RAWI.get(rawi)?.full ?? rawi),
+    !settings.ways ? "off" : beside.failed ? "failed" : null);
+  // (turned on while this note stands, the link's reading is opened: `turnOn`)
+  linked = !settings.ways && asked !== null && BESIDE.some((b) => b.id === asked) ? hash : null;
   showLinkNote(unknown === null ? null : said(unknown));
   // the page: the word a change of layout names, else the link's, else where the reader left off (by its word, where
   // that was on another layout). It is asked for along with the options, and neither waits for the other
@@ -392,14 +441,14 @@ async function applyHash(hash: string) {
   const given = foreign ? undefined : decodeHash(hash, () => undefined).page ?? q.get("page") ?? undefined;
   const at = word ?? (given === undefined && place.page === undefined ? place.slot : undefined);
   const opens = at ? pageOfSlot(rawi, at) : Promise.resolve(+(given ?? place.page ?? allPages[0]));
-  void opens.then((page) => readings.page(rawi, page)).catch(() => {});   // (the draw says what would not load)
+  void opens.then((page) => readingsOf(rawi).page(rawi, page)).catch(() => {});   // (the draw says what would not load)
   await loadCat(rawi);
   const s = decodeHash(hash, wujuhOf(rawi));
   rawiSel.value = rawi;
   pageIn.value = String(await opens);
   sought = word && marksAyah(hash) ? seekWord(+pageIn.value, word) : null;
   // (where the text is not the print's pages, the page read last is opened at the line it was left on)
-  const left = opening && resumed && !word && resumed.rawi === rawi && resumed.layout === layout.id && resumed.page === +pageIn.value ? resumed : null;
+  const left = opening && resumed && !word && here(resumed.rawi) === rawi && resumed.layout === layout.id && resumed.page === +pageIn.value ? resumed : null;
   goTo = { page: +pageIn.value, slot: word ?? at ?? left?.slot, share: left?.down };
   if (/(?:^#|&)c=/.test(hash) && r0 === rawi) { choices[rawi] = s.choice; leftOut.delete(rawi); }
   why = null;
@@ -437,7 +486,7 @@ function storePlace(page: number) {
   const slot = !own || own.rawi !== rawi || own.page !== page ? undefined : line?.slot ?? wordSlots(own.view)[0];
   try {
     localStorage.setItem(STORE, JSON.stringify({ choices, atStop }));
-    localStorage.setItem(READER, JSON.stringify({ rawi, page, layout: layout.id, ...(slot ? { slot } : {}), ...(slot && line ? { down: Math.round(line.down / main.clientHeight * 1e5) / 1e5 } : {}), ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), ...(colour !== "paper" ? { colour } : {}) }));
+    localStorage.setItem(READER, JSON.stringify({ rawi: parked && !settings.ways && rawiOf(parked) === rawi ? parked : rawi, page, layout: layout.id, ...(slot ? { slot } : {}), ...(slot && line ? { down: Math.round(line.down / main.clientHeight * 1e5) / 1e5 } : {}), ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), ...(colour !== "paper" ? { colour } : {}) }));
   } catch { /* private mode: the URL still holds it */ }
 }
 
@@ -519,6 +568,7 @@ async function takeRawi(id: string) {
   turner.cancel();
   rawiSel.value = id;
   if (cmpRawi === id) cmpRawi = was;
+  if (parked && rawiOf(parked) !== rawiOf(id)) parked = null;
   await loadCat(id);
   endStop();
   why = null; selected = null; sought = null; undo = null; naming = null; showLinkNote(null);
@@ -878,10 +928,16 @@ const across = (key: string) => (!isArabic() ? key : key === "ArrowLeft" ? "Arro
 let pickMode: "read" | "compare" = "read";
 /** Who is read, in the foot line, the column's head and the Reader tab; comparing, the switch between the two. */
 function showRawi() {
-  const id = rawiSel.value, r = RAWI.get(id), c = cmpRawi ? RAWI.get(cmpRawi) : null;
+  const id = rawiSel.value;
+  let r = RAWI.get(id), c = cmpRawi ? RAWI.get(cmpRawi) : null;
+  // two readings of one rāwī side by side: his own is named by what it is read by, too, and the switch between them by
+  // that alone (their seals are the rāwī's)
+  const twin = r && c && rawiOf(r.id) === rawiOf(c.id) ? beside.tree?.besides.find((x) => x.id === r!.id || x.id === c!.id) : undefined;
+  if (twin && r && c) { if (r.id === twin.of) r = ownEntry(r, twin); else c = ownEntry(c, twin); }
   const own = r?.label ?? id, full = r?.full ?? own;
   $("foot-seal").innerHTML = $("mtab-seal").innerHTML = seal(id, true);
-  $("foot-name").textContent = $("mtab-name").textContent = own;
+  $("foot-name").textContent = own;
+  $("mtab-name").textContent = RAWI.get(rawiOf(id))?.label ?? own;   // (the tabs are narrow, and the switch in the choices says the rest)
   rawiBtn.setAttribute("aria-label", t("Rāwī: {0}. Change", full));
   $("who-seals").innerHTML = seal(id, true) + (c ? seal(c.id, false) : "");
   $("who-name").textContent = c ? t("{0} and {1}", own, c.label) : full;
@@ -894,7 +950,7 @@ function showRawi() {
   // screen reader
   const short = !!r && !!c && r.en !== c.en;
   for (const [b, x, on] of [[cmpA, r, !showCmp], [cmpB, c, showCmp]] as const) {
-    b.innerHTML = x ? `${seal(x.id, on)}<span class="nm">${esc(short ? x.en : x.label)}</span>` : "";
+    b.innerHTML = x ? `${seal(x.id, on)}<span class="nm">${esc(twin ? named(x.id === twin.of ? twin.base : twin.name) : short ? x.en : x.label)}</span>` : "";
     b.setAttribute("aria-label", x?.full ?? "");
     b.setAttribute("aria-pressed", String(on));
   }
@@ -903,7 +959,7 @@ function showRawi() {
   if (c) k.textContent = t("Comparing {0} with {1}: the words the two read differently are shaded. The other marks show where each differs from Ḥafṣ.", r?.label ?? "", c.label);
 }
 /** The other rāwī of the same qāriʾ. */
-const sibling = (id: string) => site.ruwat.find((x) => x.qari === RAWI.get(id)?.qari && x.id !== id)?.id ?? null;
+const sibling = (id: string) => site.ruwat.find((x) => x.qari === RAWI.get(id)?.qari && x.id !== rawiOf(id))?.id ?? null;
 
 /** The Reader pane's names, to read by one or to compare with one. */
 function fillPicker(mode: "read" | "compare") {
@@ -911,16 +967,19 @@ function fillPicker(mode: "read" | "compare") {
   $("pane-reader").dataset.mode = mode;
   cmpBtn.hidden = mode === "compare";
   $("cmp-cancel").hidden = mode !== "compare";
-  const own = rawiSel.value;
+  const own = rawiSel.value, of = rawiOf(own);
   // compare: the current comparison, else the other rāwī of the same qāriʾ, is where the focus starts
   const mark = mode === "read" ? own : cmpRawi ?? sibling(own);
   $("rawi-h").textContent = mode === "read" ? t("Rāwī") : t("Compare with");
   $("rawi-sub").textContent = mode === "read" ? "" : t("A second reading of this page, beside yours");
   const hafs = RAWI.get("hafs");
-  // Ḥafṣ first, as a shortcut, when comparing anyone else
-  const shortcut = mode === "compare" && own !== "hafs" && cmpRawi !== "hafs" && hafs
-    ? `<div class="shortcut"><button data-rawi="hafs">${t("Compare with {0}", esc(hafs.full))}</button></div>` : "";
-  $("rawi-body").innerHTML = shortcut + readerTable(mode, own, mark!);
+  // first, as shortcuts: the rāwī's other reading where his has one, and Ḥafṣ when comparing anyone else
+  const others = (ways()?.besides ?? []).filter((b) => b.of === of).map((b) => ({ id: own === of ? b.id : of, b }));
+  const twins = others.map(({ id, b }) => ({ id, full: (id === of ? ownEntry(RAWI.get(of)!, b) : RAWI.get(id)!).full }));
+  const first = [...twins, ...(of !== "hafs" && hafs ? [{ id: "hafs", full: hafs.full }] : [])].filter((x) => x.id !== own && x.id !== cmpRawi);
+  const shortcut = mode === "compare"
+    ? first.map((x) => `<div class="shortcut"><button data-rawi="${x.id}">${t("Compare with {0}", esc(x.full))}</button></div>`).join("") : "";
+  $("rawi-body").innerHTML = shortcut + readerTable(mode, own, rawiOf(mark!));
 }
 /** The twenty under their qāriʾ, for the Reader tab and the first opening: `own` the one read, `mark` the one the focus
  *  starts on. */
@@ -928,12 +987,13 @@ function readerTable(mode: "read" | "compare", own: string, mark: string): strin
   // a cell: the seal (filled where he is the one read) and the name, the seal on the right as the table runs
   const btn = (r: RawiEntry) => {
     const off = mode === "compare" && r.id === own, has = ruwat.includes(r.id);
-    const cur = mode === "read" ? r.id === own : r.id === cmpRawi;
+    // (one button a rāwī: it is the pressed one for each of his readings)
+    const cur = mode === "read" ? r.id === rawiOf(own) : r.id === cmpRawi;
     // (a name that cannot be chosen says so under it)
     const note = off || !has ? t("reading") : "";
     return `<button class="rw" data-rawi="${r.id}" tabindex="${r.id === mark ? 0 : -1}" aria-label="${esc(r.full)}${off ? t(", the reading shown") : ""}"` +
       `${cur ? ` aria-current="true"` : ""}${off || !has ? ` aria-disabled="true"` : ""}>` +
-      `${seal(r.id, r.id === own)}<span class="nm" dir="auto">${esc(r.en)}${note ? `<small>${note}</small>` : ""}</span></button>`;
+      `${seal(r.id, r.id === rawiOf(own))}<span class="nm" dir="auto">${esc(r.en)}${note ? `<small>${note}</small>` : ""}</span></button>`;
   };
   const group = (g: RawiEntry["group"], title: string, poem: string) => {
     const rs = ruwatSaid.filter((r) => r.group === g);
@@ -965,7 +1025,7 @@ $("rawi-body").addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>("button[data-rawi]");
   if (!b || b.getAttribute("aria-disabled") === "true") return;
   const id = b.dataset.rawi!;
-  if (pickMode === "read") { shut(); void setRawi(id).then(() => { if (inMargin() === "reader") fillPicker("read"); }); return; }
+  if (pickMode === "read") { shut(); void setRawi(id === rawiOf(rawiSel.value) ? rawiSel.value : id).then(() => { if (inMargin() === "reader") fillPicker("read"); }); return; }
   shut();
   fillPicker("read");
   cmpRawi = id;
@@ -1026,14 +1086,14 @@ $("goto").querySelector(".tabs")!.addEventListener("keydown", (e) => {
 });
 
 function countNote(rawi: string) {
-  const a = site.ayat?.[rawi], name = NAMES[rawi] ?? rawi;
+  const a = numberingOf(rawi), name = NAMES[rawi] ?? rawi;
   $("goto-count").textContent = !a ? "" : a.ruling === false
     ? t("Āyah numbers follow {0}, Ḥafṣ's count: {1}'s own count has no ruling yet.", term(a.name), name)
     : t("Āyah numbers follow {0}'s count, {1}.", name, term(a.name));
 }
 /** The page an āyah starts on in the rāwī's own numbering, once his index is in. */
 const pageOfAyah = (n: number, a: number): number | null => {
-  const ix = ayahNow.get(site.ayat?.[rawiSel.value]?.file ?? "");
+  const ix = ayahNow.get(numberingOf(rawiSel.value)?.file ?? "");
   return ix ? ayahPage(ix, n, a) : null;
 };
 /** The page a word is on, near enough for a list: its āyah's, by Ḥafṣ's index (a slot is numbered as he counts). */
@@ -1044,18 +1104,18 @@ const pageNear = (slot: string): number | null => {
 /** The indexes the lists take their pages from. */
 async function needIndexes() {
   for (const rawi of new Set([rawiSel.value, "hafs"])) {
-    const file = site.ayat?.[rawi]?.file;
+    const file = numberingOf(rawi)?.file;
     if (file && !ayahNow.has(file)) await ayahIndexOf(rawi)?.then((got) => ayahNow.set(file, got), () => {});
   }
 }
 /** Ḥafṣ's numbers beside the rāwī's own, once his index is in; empty where he counts as Ḥafṣ does. */
-const hafsHere = (): HafsAyat => hafsNow.get(site.ayat?.[rawiSel.value]?.file ?? "") ?? {};
+const hafsHere = (): HafsAyat => hafsNow.get(numberingOf(rawiSel.value)?.file ?? "") ?? {};
 /** "Ḥafṣ 255", or "Ḥafṣ 1–2" for an āyah that is more than one of his. */
 const hafsSaid = ([a, b]: readonly [number, number]) => t("Ḥafṣ {0}", a === b ? num(a) : `${num(a)}–${num(b)}`);
 /** An āyah found by Ḥafṣ's number, in a list: its number in the rāwī's own count, and Ḥafṣ's beside it where that is another. */
 function ayahSaid(surah: number, hafs: number): string {
-  if (site.ayat?.[rawiSel.value]?.count === site.ayat?.hafs?.count) return num(hafs);
-  const own = hafsNow.has(site.ayat?.[rawiSel.value]?.file ?? "") ? ownOf(hafsHere(), surah, hafs) : null;
+  if (numberingOf(rawiSel.value)?.count === site.ayat?.hafs?.count) return num(hafs);
+  const own = hafsNow.has(numberingOf(rawiSel.value)?.file ?? "") ? ownOf(hafsHere(), surah, hafs) : null;
   return own === null ? hafsSaid([hafs, hafs]) : own === hafs ? num(hafs) : `${num(own)} · ${hafsSaid([hafs, hafs])}`;
 }
 /** A number asked for that Ḥafṣ gives to another āyah than the rāwī does: his is offered under the rāwī's own. */
@@ -1070,7 +1130,7 @@ function hafsRow(s: Site["surahs"][number], ayah: number): string {
 function renderSurahList() {
   const here = surahAt(+pageIn.value), { ayah } = splitQuery(gq.value);
   const ss = matchSurahs(site.surahs, gq.value), hits = hitsHtml(gq.value);
-  const near = (s: Site["surahs"][number]) => (ayah !== null && ss.length <= HAFS_ROWS ? hafsRow(s, ayah) : ""), ix = ayahNow.get(site.ayat?.[rawiSel.value]?.file ?? "");
+  const near = (s: Site["surahs"][number]) => (ayah !== null && ss.length <= HAFS_ROWS ? hafsRow(s, ayah) : ""), ix = ayahNow.get(numberingOf(rawiSel.value)?.file ?? "");
   gList.innerHTML = ss.map((s) => {
     // (his count has no āyah of that number, and Ḥafṣ's has: that one alone)
     const other = near(s);
@@ -1116,7 +1176,7 @@ function renderJuz() {
   $("goto-juz").innerHTML = starts.map((p, i) =>
     `<button data-page="${p}"${i + 1 === here ? ` aria-current="true"` : ""} aria-label="${t("Juzʾ {0}, page {1}", i + 1, p)}${i + 1 === here ? `, ${t("you are here")}` : ""}">${num(i + 1)}</button>`).join("");
   // the quarters of the ḥizb, for a rāwī whose print divides it so
-  const box = $("goto-hizb"), q = site.hizb?.ruwat.includes(rawiSel.value) ? site.hizb : null, at = quarterOn(site.hizb, rawiSel.value, +pageIn.value);
+  const box = $("goto-hizb"), q = site.hizb?.ruwat.includes(rawiOf(rawiSel.value)) ? site.hizb : null, at = quarterOn(site.hizb, rawiSel.value, +pageIn.value);
   box.hidden = !q;
   if (!q) return;
   const names = ["", t("quarter"), t("half"), t("three quarters")];
@@ -1389,10 +1449,19 @@ const shahidHtml = (s: Shahid | null, cites: string, shown?: Set<string>, after 
 };
 /** The verse of an option, all its ways together. */
 const keyShahid = (k: CatKey, rawi: string): Shahid | null => {
-  if (!shawahid) return null;
-  if (k.kind === "farsh") return k.slot ? farshShahid(shawahid, k.slot, rawi) : null;
+  if (k.kind === "farsh") return k.slot ? farshVerse(k.slot, rawi) : null;
   const [rule, slot] = k.key.split("@");
-  return shahidOf(shawahid, rule, rawi, undefined, slot);
+  return ruleVerse(rule, rawi, undefined, slot);
+};
+/** The verse of a ruling, and of a farsh word, for the reading shown: none where it is one of the options of its ways
+ *  (src/beside.ts `verseReader`). */
+const ruleVerse = (rule: string, rawi: string, wajh?: string, slot?: string | null): Shahid | null => {
+  const of = verseReader(rawi, catalogues.get(rawi)?.relations?.ways, rule, slot);
+  return shawahid && of ? shahidOf(shawahid, rule, of, wajh, slot) : null;
+};
+const farshVerse = (slot: string, rawi: string): Shahid | null => {
+  const of = verseReader(rawi, catalogues.get(rawi)?.relations?.ways, "farsh", slot);
+  return shawahid && of ? farshShahid(shawahid, slot, of) : null;
 };
 /** The options whose verses are unfolded, kept across redraws. */
 const openVerses = new Set<string>();
@@ -1490,7 +1559,7 @@ const wordOf = (v: PageView, slot: string) => {
 };
 
 async function read(rawi: string, page: number): Promise<Reading> {
-  const got = await readings.page(rawi, page);
+  const got = await readingsOf(rawi).page(rawi, page);
   if (!got) throw new Error(`the readings have no page ${page} of ${rawi}`);
   const { pack, side } = got, cat = catalogues.get(rawi) ?? await loadCat(rawi), st0 = settled(rawi, cat);
   // the settled choice, tied keys following their parent, is what the page reads; `dropped` speaks of the user's keys
@@ -1517,7 +1586,7 @@ async function putStops(r: Reading, pack: Pack, choice: Choice) {
   const set = stopSet(settings), signs = pageSigns();
   if (!asked && set === "joined") return;
   let got: Awaited<ReturnType<Readings["stops"]>>;
-  try { got = await readings.stops(pack); }
+  try { got = await readingsOf(pack.rawi).stops(pack); }
   catch (e) {
     console.error(e);
     r.stops = { bundle: null, asked: null, on: new Map(), slots: new Set(), joined: new Map(), begun: false, left: new Map(), none: true };
@@ -2073,7 +2142,7 @@ async function readRows(r: Reading): Promise<boolean> {
   if (r.parts) return (await Promise.all(r.parts.map(readRows))).some(Boolean);
   if (!settings.stopMarks || r.rows !== undefined) return false;
   try {
-    const { bundle, page } = await readings.stops(r.pack);
+    const { bundle, page } = await readingsOf(r.pack.rawi).stops(r.pack);
     r.rows = page.stops;
     r.toSign = wordsToMark(page, bundle.items, r.pack.view);
     return true;
@@ -3144,8 +3213,10 @@ function whyOf(k: CatKey, pk: PageKey | null, rawi: string, w: string): { text: 
   const own = choices[rawi] ?? {};
   const o = offer(catalogues.get(rawi)!, own, k.key, w);
   if (o.open) return null;
-  const text = o.blockers?.length ? t("Not read with {0}.", joined(o.blockers.map((e) => setName(rawi, e, own[e])))) : t("Not read by this rāwī.");
-  return { text, cites: citeLine(o.cites), blockers: o.blockers };
+  // of a reading's ways: no one way has this with what is set. The books are named, their pages are under "Read so in"
+  const text = o.apart ? apartLine(joined(o.apart.with.map((e) => setName(rawi, e, own[e] ?? ""))), o.apart.ways, joined)
+    : o.blockers?.length ? t("Not read with {0}.", joined(o.blockers.map((e) => setName(rawi, e, own[e])))) : t("Not read by this rāwī.");
+  return { text, cites: o.apart ? "" : citeLine(o.cites), blockers: o.blockers };
 }
 
 const cap = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
@@ -3285,6 +3356,8 @@ $("credits-list").addEventListener("click", async (e) => {
 
 /** What the reader has open and typed, kept across redraws. */
 let allOpen = false;
+/** "Read so in …" opened. */
+let readSoOpen = false;
 const openGroups = new Set<string>();
 let optFilter = "";
 /** A filter with no more matches than this opens its groups by itself. */
@@ -3338,11 +3411,26 @@ function panelFocus(): string | null {
   if (a.dataset.switch !== undefined) return `[data-key="${q(a.dataset.switch)}"][data-w="${a.dataset.to}"]`;
   if (a.dataset.reset !== undefined) return `[data-key="${q(a.dataset.reset)}"][aria-checked="true"]`;
   if (a.dataset.set !== undefined) return `[data-set="${a.dataset.set}"]`;
+  if (a.dataset.tariq !== undefined) return `[data-tariq="${q(a.dataset.tariq)}"]`;
+  if (a.tagName === "SUMMARY" && a.parentElement!.classList.contains("readso")) return "details.readso > summary";
   const g = a.closest<HTMLElement>("details.grp")?.dataset.g;
   if (a.tagName === "SUMMARY") return g ? `details[data-g="${g}"] > summary` : "details.all > summary";
   return a.dataset.resetAll !== undefined ? "[data-reset-all]" : null;
 }
 
+/** For a rāwī with other ways, at the head of the choices: the switch, and while such a reading is shown its warning and
+ *  the ways that give it (src/beside.ts). */
+function tariqOf(r: Reading): string {
+  const tree = ways();
+  if (!tree) return "";
+  const cat = catalogues.get(r.rawi)!, w = cat.relations?.ways;
+  let readSo = "";
+  if (w && !r.refusal) {
+    const whole = readingChoice(cat, r.settled.choice);
+    readSo = readSoHtml(standing(w, (k) => whole[k]), w.ways.length, readSoOpen, joined);
+  }
+  return tariqHtml(r.rawi, tree.besides) + readSo;
+}
 function renderPanel(r: Reading) {
   const rawi = r.rawi, name = NAMES[rawi] ?? rawi;
   const nSet = Object.keys(choices[rawi] ?? {}).length + Object.keys(atStop[rawi] ?? {}).length;
@@ -3361,7 +3449,7 @@ function renderPanel(r: Reading) {
   const focus = panelFocus();
   const field = document.activeElement, caret = field instanceof HTMLInputElement && panelBody.contains(field) ? field.selectionStart : null;
   const scroll = panel.scrollTop;
-  panelBody.innerHTML = diffsHtml() + head + body + setsHtml(rawi) + (rest ? all : "");
+  panelBody.innerHTML = diffsHtml() + tariqOf(r) + head + body + setsHtml(rawi) + (rest ? all : "");
   panel.scrollTop = scroll;
   if (focus) {
     const el = panelBody.querySelector<HTMLElement>(focus);
@@ -3415,6 +3503,7 @@ panelBody.addEventListener("click", (e) => {
     closeWhy();
     const d = sum.parentElement as HTMLDetailsElement, g = d.dataset.g, v = d.dataset.v;
     if (v !== undefined) { if (d.open) openVerses.delete(v); else openVerses.add(v); return; }
+    if (d.classList.contains("readso")) { readSoOpen = !d.open; return; }
     if (!g) { allOpen = !d.open; return; }
     if (d.open) { openGroups.delete(g); return; }
     openGroups.add(g);
@@ -3427,6 +3516,7 @@ panelBody.addEventListener("click", (e) => {
   if (!b) { if (!at.closest(".why")) closeWhy(); return; }
   if (b.dataset.diff !== undefined) showWord({ slot: b.dataset.diff, r: current[0] });
   else if (b.dataset.nextDiff !== undefined) void nextDiffering();
+  else if (b.dataset.tariq !== undefined) void setRawi(b.dataset.tariq);   // (the page stays)
   else if (b.dataset.key !== undefined) {
     const { k, pk, w } = rowOf(b.dataset.key, +b.dataset.w!);
     if (b.getAttribute("aria-disabled") === "true") {
@@ -3516,7 +3606,7 @@ const ayahNow = new Map<string, AyahIndex>();
 /** Where the word is, in the rāwī's own numbering, as one line (src/card.ts). The word's number in an āyah that no end
  *  on the page begins needs the āyah index; the card is drawn again when it comes. */
 function placeNote(r: Reading, slot: string): string {
-  const num = site.ayat?.[r.rawi];
+  const num = numberingOf(r.rawi);
   let p = wordPlace(r.view, slot);
   if (p.word === null && p.ayah !== null && num) {
     const ix = ayahNow.get(num.file);
@@ -3611,7 +3701,7 @@ function cardItems(r: Reading, slot: string, it: Extract<Item, { t: "word" }>, s
   const items = rules.filter((x) => !(ofOwn(x) && own1![1].length > 1)).map((x) => {
     const k = keyOf(r.rawi, `${x.cat}@${x.slot}`) ?? keyOf(r.rawi, x.cat);
     const cites = k ? citesOf(k, x.wajh) : ofOwn(x) ? citeLine(own1![1][0][1]) : "";
-    const verse = shawahid && (x.cat === FEATURE_CAT ? farshShahid(shawahid, x.slot, r.rawi) : shahidOf(shawahid, x.cat, r.rawi, x.wajh, x.slot));
+    const verse = x.cat === FEATURE_CAT ? farshVerse(x.slot, r.rawi) : ruleVerse(x.cat, r.rawi, x.wajh, x.slot);
     // a farsh feature (ishmām, ikhtilās) has no catalogue key: its name from labels.ts FEATURE_LABELS
     const feat = x.cat === FEATURE_CAT && Object.hasOwn(FEATURE_LABELS, x.wajh) ? featureName(x.wajh)! : null;
     // a rule of a stop that he reads one way has no key: its name from the stop data (src/stops.ts `rule_names`)
@@ -3637,10 +3727,10 @@ function cardItems(r: Reading, slot: string, it: Extract<Item, { t: "word" }>, s
     items.push(`<li>${t("Farsh, {0} wujūh:", fk.wujuh.length)}${fk.wujuh.map((w) => ` ${wordSVG(farshText(w.wajh))}`).join("")}` +
       `${shahidHtml(keyShahid(fk, r.rawi), citesOf(fk), shown, change(fk))}</li>`);
   } else if (it.farsh) {
-    items.push(`<li>${t("A farsh word of {0} here (no choice).", esc(NAMES[r.rawi]))}${shahidHtml(shawahid && farshShahid(shawahid, slot, r.rawi), "", shown)}</li>`);
+    items.push(`<li>${t("A farsh word of {0} here (no choice).", esc(NAMES[r.rawi]))}${shahidHtml(farshVerse(slot, r.rawi), "", shown)}</li>`);
   } else {
     // a word the readers differ on and he reads as Ḥafṣ does: its verse, unless a rule above has given it
-    const s = shawahid && farshShahid(shawahid, slot, r.rawi);
+    const s = farshVerse(slot, r.rawi);
     if (s && !s.verses.every((n) => shown.has(`${s.poem} ${n}`))) items.push(`<li>${t("The readers differ on this word.")}${shahidHtml(s, "", shown)}</li>`);
   }
   return items;
@@ -3717,14 +3807,19 @@ async function copyText(text: string): Promise<boolean> {
     return ok;
   }
 }
+/** A reading's full name as a report writes it, in English. */
+function inEnglish(id: string): string {
+  const of = site.ruwat.find((x) => x.id === rawiOf(id))?.full ?? id, b = beside.tree?.besides.find((x) => x.id === id);
+  return b ? `${of} · ${b.name.en}` : of;
+}
 function reportOf(r: Reading, slot: string): Report {
   const it = wordOf(r.view, slot), on = r.stops?.on.get(slot), label = on?.row?.f[on.form]?.[0];
   return {
-    rawi: site.ruwat.find((x) => x.id === r.rawi)?.full ?? r.rawi, page: `page ${r.page}, ${layout.rows} lines`, place: `${placeLine(wordPlace(r.view, slot), site.ayat?.[r.rawi]?.name)} [${slot}]`,
+    rawi: inEnglish(r.rawi), page: `page ${r.page}, ${layout.rows} lines`, place: `${placeLine(wordPlace(r.view, slot), numberingOf(r.rawi)?.name)} [${slot}]`,
     word: (it && drawnText(it)) ?? "",
     choices: Object.entries(choices[r.rawi] ?? {}).map(([k, w]) => `${keyName(keyOf(r.rawi, k), true)}: ${wajhName(keyOf(r.rawi, k), w, true)}`),
     stop: on ? (label ? r.stops?.bundle?.labels[label]?.en ?? label : "its plain stop") : null,
-    shown: `${script} script, ${pauses ? "indopak" : print && usesPrint(layout.id, false, settings.free) ? "madinah (16-line print's)" : "madinah"} signs, sajdahs: ${settings.sajdahs}`, version: versionLine(index),
+    shown: `${script} script, ${pauses ? "indopak" : print && usesPrint(layout.id, false, settings.free) ? "madinah (16-line print's)" : "madinah"} signs, sajdahs: ${settings.sajdahs}`, version: versionLine(readingsOf(r.rawi).index),
   };
 }
 async function actOn(r: Reading, slot: string, act: Act) {
@@ -3793,7 +3888,7 @@ function stopSection(r: Reading, slot: string, shown: Set<string>): string {
   const its = stopItems(row, on.form, on.start, on.value) ?? {};
   const text = (s: string) => Object.hasOwn(b.items[its[s]] ?? {}, "text");
   const lines: string[] = [];
-  const verse = (rule: string, wajh = "", at = slot) => shawahid && shahidOf(shawahid, rule, r.rawi, wajh, at);
+  const verse = (rule: string, wajh = "", at = slot) => ruleVerse(rule, r.rawi, wajh, at);
   // the word: its stop form where its letters change; else how its end is read (engine/src/stops.rs `End`, with pages)
   const end = row.e ? b.ends?.[row.e] : undefined;
   if (text(slot)) lines.push(t("Drawn in its stop form."));
@@ -3867,7 +3962,7 @@ function waysSection(r: Reading, b: StopBundle, slot: string, row: StopRow, form
       `${lengths ? `: ${lengths}` : ""}${x.second ? ` ${t("(some allow it)")}` : ""}</li>`;
   };
   return `<div class="note ways">${t("How its end is read (not drawn on the page):")}<ul>${w.ways.map(item).join("")}</ul>` +
-    `${w.why ? `${esc(term(w.why))} ` : ""}${shahidHtml(shawahid && shahidOf(shawahid, `ways:${b.ways![waysAt(row, form, choice)!][2] ?? "plain"}`, r.rawi, "", slot), citeLine(w.cites), shown)}</div>`;
+    `${w.why ? `${esc(term(w.why))} ` : ""}${shahidHtml(ruleVerse(`ways:${b.ways![waysAt(row, form, choice)!][2] ?? "plain"}`, r.rawi, "", slot), citeLine(w.cites), shown)}</div>`;
 }
 
 /** The names of the reader's options that change a stop. A key that only follows another is changed by that one. */
@@ -3899,7 +3994,7 @@ async function stopHere(r: Reading, slot: string) {
   try {
     if (r.showing !== "choice") note = { ...at, kind: "refused" };
     else {
-      const { bundle, page } = await readings.stops(r.pack), row = page.stops[slot] ?? null;
+      const { bundle, page } = await readingsOf(r.pack.rawi).stops(r.pack), row = page.stops[slot] ?? null;
       const block = row ? stopBlockers(r.pack, r.pageChoice, bundle, row, 0, slot) : [];
       if (block.length) note = { ...at, kind: "blocked", keys: block, of: { bundle, row: row! } };
       else if (still()) {
@@ -4213,6 +4308,51 @@ for (const b of scriptButtons) b.addEventListener("click", () => void setScript(
 for (const b of sajdahButtons) b.addEventListener("click", () => void setSajdahs(b.dataset.sajdahs as SajdahCount));
 for (const b of pauseButtons) b.addEventListener("click", () => void setPauses(b.dataset.pauses as PauseSet));
 
+// --- other ways of a rāwī (Settings, "Experimental"; src/beside.ts) ----------------------------------------------------
+
+/** On: their tree is opened first, and only then kept as on; where it does not load, the row says so and the setting stays
+ *  as it was. */
+async function turnOn() {
+  const got = beside.load();
+  showWays();
+  if (!await got) { showWays(); return; }
+  settings.ways = true;
+  keepSettings();
+  adopt();
+  showWays();
+  // the link that was opened while they were off: its reading, on the page in view
+  const asked = linked && requestedRawi(linked, ""), id = rawiSel.value;
+  if (asked && isBeside(asked) && rawiOf(asked) === id) {
+    await loadCat(asked);
+    if (/(?:^#|&)c=/.test(linked!)) choices[asked] = decodeHash(linked!, wujuhOf(asked)).choice;
+    await setRawi(asked);
+    return;
+  }
+  showRawi();
+  if (current[0]) renderPanel(current[0]);
+}
+/** Off: where a reading beside the twenty is shown, the rāwī's own on the same page; nothing the reader chose is lost. */
+async function turnOff() {
+  const id = rawiSel.value;
+  settings.ways = false;
+  keepSettings();
+  if (cmpRawi && (rawiOf(cmpRawi) !== cmpRawi || cmpRawi === rawiOf(id))) { cmpRawi = null; showCmp = false; }
+  if (rawiOf(id) !== id) {
+    parked = id;
+    if (margin.card) closeCard();
+    await takeRawi(rawiOf(id));
+  }
+  for (const o of [...rawiSel.options]) if (rawiOf(o.value) !== o.value) o.remove();
+  showWays();
+  showRawi();
+  await draw();
+}
+$<HTMLInputElement>("ways").addEventListener("change", () => {
+  const box = $<HTMLInputElement>("ways");
+  box.blur();
+  void (box.checked ? turnOn() : turnOff());
+});
+
 // --- the interface's language (Settings, and the introduction's first step; src/i18n.ts) ---------------------------------
 
 /** The introduction as it was when its first step changed the language: it opens again in the other. */
@@ -4250,6 +4390,9 @@ else if (settings.pauses === "indopak" && !pauses) { dim(pauseButtons.find((b) =
 
 showRawi();
 setMargin(margin);
+showWays();
+// (on, and the start did not wait for the tree: the names and the switch come when it is in)
+if (settings.ways && !beside.tree) void besideReady().then((ok) => { if (ok && current[0]) { showRawi(); renderPanel(current[0]); } });
 let again: { replay: boolean; rawi: string } | null = null;
 try { again = JSON.parse(sessionStorage.getItem(TOUR_AGAIN) ?? "null"); sessionStorage.removeItem(TOUR_AGAIN); } catch { /* none */ }
 if (firstRun || again) {

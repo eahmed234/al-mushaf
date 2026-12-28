@@ -3,6 +3,7 @@
  *  reads. Read from every pack (build/pack: the engine's words for the twenty ruwāt, each page's default reading and
  *  every option's words), none typed here. The signs whose value the data does not yet give are listed in PENDING;
  *  any other is a failure, and so is a listed one that has gained its value (take it off the list). */
+import { BESIDE } from "../src/ruwat.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -76,8 +77,8 @@ function* allPacks(): Generator<Pack> {
 const PACK_DIR = PACK_ROOT;
 const packs = [...allPacks()];
 
-test("every imālah sign in the packs has its value (twenty ruwāt, default and options) but the listed ones", () => {
-  if (!process.env.PACK_DIR) assert.equal(new Set(packs.map((p) => p.rawi)).size, 20);
+test("every imālah sign in the packs has its value (twenty ruwāt and the readings beside them, default and options) but the listed ones", () => {
+  if (!process.env.PACK_DIR) assert.equal(new Set(packs.map((p) => p.rawi)).size, 20 + BESIDE.length);   // (and those beside them)
   const got = scan(packs);
   assert.deepEqual([...got.keys()].sort(), Object.keys(PENDING).sort(), JSON.stringify(Object.fromEntries(got), null, 1));
 });

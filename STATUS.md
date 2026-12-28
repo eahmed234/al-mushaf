@@ -25,6 +25,7 @@ Licences since 2026-12-27: the code MIT, the data and the published readings CC 
 | Page, script and pause signs | 15, 13 or 16 lines, Madinah or IndoPak script, the Madinah or the 13-line Indo-Pak print's pause signs, each a setting of the reader (Settings). The script writes the marks by rule and keeps the rasm; Ḥafṣ against an Indo-Pak text: 75,566 words the same, 70 others each with a reason, 1,794 with other letters ([docs/render.md](docs/render.md), "The IndoPak script"). The apps carry all three layouts |
 | Site | al-mushaf.pages.dev: the landing page at `/`, the app at `/read/`, about it at `/about/`, those two in Arabic under `/ar/`, old links sent on, and unlisted at `/decisions/` where the books differ and what is read (`data/reconciled.yaml`, 86 entries) ([docs/deploy.md](docs/deploy.md), "The pages"); published by CI from `main` once its jobs pass ([docs/deploy.md](docs/deploy.md)); `build.json` on the site names the commit. 378 files, 57 MB (Cloudflare takes 20,000 files a site) |
 | Web app | named Wujūh since 2026-12-27, drawn by [docs/design.md](docs/design.md); the reader's shell in [docs/render.md](docs/render.md): page turn; one margin with every control (a foot line that opens under the page on a phone, a column on a computer): the readers by their letters, the choices of the page or of the rāwī with saved sets, Go to (sūrah, āyah by the rāwī's number and by Ḥafṣ's, words of the text, juzʾ and quarters, bookmarks), the page's settings, everything kept offline, a copy of the bookmarks and saved sets to save and bring in, the credits; a tap on any word opens its card (rulings, stops, share, report a mistake with or without a GitHub account); Compare with the words that differ boxed and listed; stops (one on a tap; or all the āyah ends, or every sign that allows one, by a setting) with a sign under the words a stop changes; by pages or scrolling, free text with letters of any size (pinch) beside the printed layouts, English or Arabic, night and black-and-white pages, offline; an introduction at the first opening. The new controls were tried in a headless browser only: no phone, no screen reader yet. The notice wording is the maintainer's, not started |
+| Beside the twenty | Ḥafṣ by al-Ṭayyibah, `hafs-tayyibah`, experimental: 46 ways, 23 options (`data/relations/sources.yaml`), a choice judged by the ways; a tree of its own, `data/v6-ways/` (9 MB), read from the site and never kept; not in the record, not checked by a teacher |
 | Signs | madd, lām and rāʾ for all twenty ruwāt, always drawn; the sīn of a sakt, the full diamond (tas-hīl) and the empty one (ishmām, ikhtilās) in every page colour ([docs/decisions.md](docs/decisions.md), "Marks, not bars", "Signs that need no colour"). Not done: a word stopped on keeps its text's ordinary maddah |
 | Shawāhid | each ruling shows its verse of al-Shāṭibiyyah or the Durrah: 2,600 farsh words and 183 uṣūl rules; a rule no verse gives keeps its pages. The card lists the ways to stop by ruling, the verse under the one chosen |
 | Apps | Capacitor shells in `mobile/`; corrected readings, stops, signs and verses come from the site with no new install (an app that asks for `pack/v5/`, every one built before the site went over to `data/v6/`, needs one new build); the debug build is 15 MB (the last one released, `app-2026-12-27.2`, has the old id); version 1.0.0 under the id `io.github.eahmed234.wujuh` checked in the emulator, the share sheet and a copy of the bookmarks saved and brought in with it (2026-12-27); on one Android phone installed, read and audited, the Back check run there, and free text and scrolling tried by touch, all under the old id. Not run yet: the signed release build (`npm run release`) ([mobile/README.md](mobile/README.md)) |
@@ -62,7 +63,7 @@ the farsh: `.venv/bin/python tools/editor.py`.
 
 ## Needs a ruling
 
-Four readings, each read today as said here (the pages: `/decisions/`):
+Four readings of the twenty, each read today as said here (the pages: `/decisions/`):
 
 1. The naql after a zāʾid yāʾ or wāw (9:37 النسيء, بريء, قروء) for Ḥamzah and Hishām, second today: only muradi 100 reports it, as weak;
    wafi 115, 125 and budur 50, 101, 105, 145 have the idghām alone.
@@ -70,6 +71,14 @@ Four readings, each read today as said here (the pages: `/decisions/`):
    the ibdāl alone; the editor of dabba 232 calls the taḥqīq shādhdh.
 3. 16:96:8, Ibn Dhakwān: the nūn first today (budur 182, his print), the yāʾ first in wafi 306.
 4. 9:19, Ibn Wardān: his own way first today (idah 269, budur 134), the common one first in his print (p. 189).
+
+And Ḥafṣ by al-Ṭayyibah, each read for now as said in the head of `data/relations/sources.yaml`, with its pages:
+
+5. The qaṣr of al-Kāmil by al-Ḥammāmī and al-Fīl, the sakt of al-Tidhkār, the takbīr of al-Miṣbāḥ by Zarʿān: al-Rawḍ is followed, and has none of
+   the three (rawd 190, 205, 455), against ahsan, ithaf and other pages of its own.
+6. The qaṣr of three ways of Zarʿān; the idghām of 11:42 by ʿAmr's; the sīn or ṣād of 2:245 and 7:69 in two ways of Zarʿān; 12:11 in the
+   Taysīr; 68:1 with 36:1.
+7. How the ghunnah before lām and rāʾ is written: no shaddah on the letter, as before wāw and yāʾ. No print of it was seen.
 
 And the two under "Not ruled" above. By eye, left for the design pass: the page's setting of 2026-12-22 (text width, pitch, spaces); the
 gold sūrah header and the darker mark colours of 2026-12-23.
@@ -84,7 +93,9 @@ ledgers as a net ("Public repo", "the page ledgers as a net").
 3. **Rendering and apps:** the render against the printed muṣḥafs; imālah that holds only at a stop is not shown (wafi
    156); the five checks on a real device; the iPhone app: each run on GitHub's Mac tries it in the simulator and keeps an unsigned build for a real iPhone
    ([mobile/README.md](mobile/README.md), "On an iPhone"); not on a phone yet, and how it is signed is the maintainer's to choose; the signing key (the maintainer's, [mobile/README.md](mobile/README.md), "A release build"). For the landing page: links to the stores, a guide; a search for the name Wujūh among trademarks.
-4. **The kubrā**, in this app as readings beside the twenty (decisions.md, Scope), comes after the maintainer's class on the taḥrīrāt.
+4. **The kubrā**, in this app as readings beside the twenty (decisions.md, Scope): Ḥafṣ by al-Ṭayyibah is there as an experiment, off until
+   Settings turns it on. Next for him: the takbīr, the madd of taʿẓīm, 77:20, the stops of 27:36 and 76:4, a sign for the lengths of 3 and
+   5. Then Warsh, whose second way needs a book and a check first ([docs/usul-model.md](docs/usul-model.md) §9, "The readings to come").
 
 ## Keeping this file
 

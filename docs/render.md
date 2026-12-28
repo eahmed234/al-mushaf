@@ -467,7 +467,8 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `app.ts` | the app's entry: opens the store of the readings over the build's own copy as the seed (`useSource`), removes what apps before schema 6 stored, starts the background sync and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
 | `store.ts` | the app's store: `ReadingsStore` (the sync of [packs.md](packs.md#syncing) over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests); `dropOld`, `syncLine`, `syncAsks` |
 | `readings.ts` | the published readings: their types, `Readings` (a page's pack, madd places and stops put together from the files) and the steps the publish shares ([packs.md](packs.md#a-page-from-the-files)) |
-| `source.ts` | `DataSource {index, json}`: where the reader gets the index and its files (`webSource`: the site's own `data/v6/`; the app names its own with `useSource`) |
+| `source.ts` | `DataSource {index, json}`: where the reader gets the index and its files (`webSource`: the site's own `data/v6/`; the app names its own with `useSource`; `waysSource`: `data/v6-ways/` on the site) |
+| `ways.ts`, `beside.ts` | the ways of a reading that has them: what a choice can stand with and which ways give it; the tree beside the twenty, opened when it is turned on, its names, the Ṭarīq switch and "Read so in" |
 | `load.ts` | `fetchJson` / `fetchBytes`: a limit on the response beginning and a limit on silence in the body (a slow body that keeps moving is never cut off; a response with no body stream has a total limit of six times that), a retry for a stall or a lost connection, and a `LoadError` that says missing (404), web page where data was asked for (a 200 with the app's HTML), HTTP status, timeout, network or bad file; `during` names a start-up step; `startupMessage` is the cause as a sentence |
 | `edition.ts` | the settings of the edition: page layout, script, pause signs, sajdahs, stops and their sign, by pages or scrolling, free text ([§7](#the-readers-shell)): their stored values, the layouts a site.json offers, the layout a link names, and finding a word on another layout's pages |
 | `notices.ts` | what the reader is told where a layout, a script or its signs could not be had |
@@ -526,7 +527,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 
 | File | Does |
 | --- | --- |
-| `assets.mjs` | publishes `web/public/` (§7): `data/v6/` from `build/`, `site.json` and the āyah indexes, and last draws `landing/` there |
+| `assets.mjs` | publishes `web/public/` (§7): `data/v6/` and `data/v6-ways/` from `build/`, `site.json` and the āyah indexes, and last draws `landing/` there |
 | `landing.ts`, `og.ts`, `og_name.ts` | the landing page's pictures and the link-preview picture (`landing.ts`), its painter (`og.ts`) and the name's outlines for it (`og_name.ts`) |
 | `landing_html.ts`, `landing_ar.ts` | fills the open places of `landing.html` and `about.html` at build, and makes each in Arabic (`arabicPage`); its sentences, by their English |
 | `shelve_all.ts`, `shelve.ts` | `data/v6/`'s words, stops and pages from the build: the parts, then each layout's page files, every page put together again as a reader gets it and held to the built one ([packs.md](packs.md#checking)) |
@@ -764,12 +765,12 @@ the empty one's `hole` 52; the ring the dot's radius, its hole 0.56 of it, so ta
 `overSigns`, `saktLetter`, `placeOver`, `placeDamma` (`layout.ts`): what a rule says and the text does not write, as a sign over the
 letter. The text, the view and the packs are as they were; the sign is a glyph of the page (`mark: "over"`, with its rule).
 
-- **Which.** The small sīn for `sakt_al` and `sakt_mafsul` read `sakt`; the empty diamond for the farsh features `ishmam` and
+- **Which.** The small sīn for `sakt_al`, `sakt_mafsul` and `sakt_mawsul` (a reading beside the twenty's, inside a word) read `sakt`; the empty diamond for the farsh features `ishmam` and
   `ikhtilas`. A word that writes its sign (12:11:6) has no second. The small ḍammah for a tanwīn before a sākin read with
   ḍammah (`iltiqa_sakinayn_tanwin`, `damm`), in a word written with its tanwīn: none at a stop on it, nor at 14:26:5 in the IndoPak
   script, whose next word opens with the nūn and its ḍammah.
 - **Letter.** The diamond on the letter its rule marks. The sīn on the sākin right before the hamzah inside a word (`sakt_al`:
-  the article's lām, the yāʾ of shayʾ), and where the hamzah is the next word's on the word's last read letter: the letter of the
+  the article's lām, the yāʾ of shayʾ; `sakt_mawsul`), and where the hamzah is the next word's on the word's last read letter: the letter of the
   sukūn or the tanwīn, not the alif or ى written after it (2:14:8, 2:126:7). A form of a stop with no such hamzah, or with
   no rule of the sakt, has none.
 - **Place.** After the line's ink is laid: centred over the letter's highest mark, `gap` 40 above it; from there the least way up or
@@ -933,8 +934,9 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `data/v6/more/shawahid.{sha16}.json` | `build/shawahid/shawahid.json` | the verses of the rulings, one file; the publish fails without it or on a verse the poem does not have ([packs.md](packs.md#the-shawāhid-file)) |
 | `data/v6/more/search.{sha16}.json` | `aya_text_emlaey` of `sources/kfgqpc/mirror/hafs/hafsData_v18.json` | every āyah in plain spelling, for the search in Go to (`src/search.ts`); left out where that file is not on disk |
 | `data/v6/index.json` | generated | every file above with its sha256 and length, what all page views share, and `build: {commit, date, dirty?}` (`DataIndex` in `readings.ts`); the folder is `v{DATA_SCHEMA}`; the publish fails if the folder is not its index (`dataTreeProblems`). The contract for the apps: [packs.md](packs.md) |
+| `data/v6-ways/` | the builds of the readings beside the twenty | a tree of the same form, with its own index ([packs.md](packs.md#the-readings-beside-the-twenty)); no app build carries it (`site_files.ts` `copySeed`) |
 | `manifest.webmanifest`, `apple-touch-icon.png`, `favicon.ico`, `icons/` | `web/icons/` (tracked) | for adding the site to a home screen, and the icon of a browser's tab |
-| `_headers` | `site_files.ts`, `data_tree.ts`, `sw.ts` | Cloudflare Pages: the content-named files are `immutable` for a year (the readings under `data/v6/`, Vite's `/assets/*`, the landing pictures, and the fonts, requested as `hb-madina.otf?v={hash}`: `__FONT_V__` in `vite.config.ts`); the index, `site.json` and the page are revalidated; `sw.js` is `no-cache` and `/decisions/` `noindex` |
+| `_headers` | `site_files.ts`, `data_tree.ts`, `sw.ts` | Cloudflare Pages: the content-named files are `immutable` for a year (the readings under `data/v6/` and `data/v6-ways/`, Vite's `/assets/*`, the landing pictures, and the fonts, requested as `hb-madina.otf?v={hash}`: `__FONT_V__` in `vite.config.ts`); the index, `site.json` and the page are revalidated; `sw.js` is `no-cache` and `/decisions/` `noindex` |
 | `404.html` | `notFoundPage` | what Pages serves, with status 404, for a path the site does not have. Without it Pages answers 200 with the app's page, so a missing file of the readings reads as a JSON error and a retired schema is never seen. A plain page with no script |
 | `site.json` | generated | below |
 | `ayat/{count}.json` | generated | `{schema: 1, count, surahs: [[page per āyah] per sūrah], hafs}`: the page each āyah starts on in that numbering (`ayahStarts` over the built pages' default views: a word belongs to the verse after its sūrah's last āyah end); one file per distinct index. `hafs`: for each sūrah the count divides otherwise than Ḥafṣ's, his first and last āyah in each of its āyāt (`hafsAyat`). The publish fails if an āyah end skips a number, an āyah has no page, or Ḥafṣ's index differs from KFGQPC's `page` at any āyah. `build:app` ships them; the app does not sync them |
@@ -963,7 +965,8 @@ published bytes, which hold no build hash: a rebuild that leaves a file's conten
 The mobile apps are a Capacitor shell that bundles a web build, carries the published readings (all twenty ruwāt, every
 page layout) inside, and takes newer ones from the site ([decisions.md](decisions.md), Rendering, 2026-12-07); the app has
 no design of its own: it shows these screens. The build for the shell is the same `index.html` and `demo.ts`, entered
-through `src/app.ts`:
+through `src/app.ts`. The readings beside the twenty are not in the shell: it reads them from the site (`useWaysOrigin`,
+`source.ts`); for a test, `?site=http://localhost:PORT` or `127.0.0.1` names another host, which must allow other origins.
 
 ```
 cd web && npm run build:app    # → web/dist-app/: index.html, assets/ (renderer, harfbuzz wasm), hb-madina.otf and its
@@ -1255,6 +1258,12 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   and a filter with at most 40 matches opens its groups itself. What is open and typed is kept across redraws.
 - A link or stored choice that cannot stand is admitted in part, with one dismissible line naming what was left out. A
   page that still refused the settled choice would be drawn in its default reading with a neutral line.
+- **A rāwī with other ways** (with the experimental setting on; `beside.ts`): at the head, the switch Ṭarīq between his own
+  reading and the other, the page staying. While the other is shown: its warning, which cannot be dismissed, and "Read so
+  in …", the books whose ways give all that is read (`ways.ts` `standing`), by their chains with their pages. A wajh that no
+  one way gives with what is set is dimmed; its line names what it cannot stand with and the books that have it (their pages
+  are under "Read so in"). A ruling that is one of those ways' options shows its pages and no verse of al-Shāṭibiyyah (`verseReader`); what
+  is inherited keeps its verse.
 
 ### Settings
 
@@ -1274,6 +1283,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Sign the words a stop changes (Settings) | the triangle under them, on by default | not in the hash: `al-mushaf:edition:v1` `stopMarks` |
 | Bookmarks (Go to, the word card) | | not in the hash: `al-mushaf:bookmarks:v1` |
 | Saved sets (Choices) | | not in the hash: `al-mushaf:sets:v1` |
+| Other ways of Ḥafṣ (Settings, "Experimental") | off unless turned on, with a warning that it is unfinished. On: `data/v6-ways/` is read (nothing of it before), the Ṭarīq switch appears, and Compare can set the two readings side by side. A link, place, bookmark or set of such a reading opens the rāwī's own while off, with a line for a link, and is kept | `r=hafs-tayyibah`, `cmp=hafs-tayyibah`; the setting: `al-mushaf:edition:v1` `ways` |
 | Keep everything offline (Settings tab; the site alone) | every file of `data/v6/`, the three layouts' `site.json` and `ayat/`, the IndoPak font, eight at a time; Stop, and it goes on where it was | not kept: what the worker's cache holds is asked each time |
 | Save a copy, Bring in a copy (Settings tab) | the bookmarks and the saved sets as `wujuh-{day}.json`; a copy is added to what is there and replaces nothing; what is of a rāwī's reading by ways this app does not have is kept | a file of the reader's own |
 | Page size (Settings tab; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px; in free text the size of its letters | not in the hash: `al-mushaf:reader:v1` `zoom` |

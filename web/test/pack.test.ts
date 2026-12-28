@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { canonicalJSON, changedSlots, digest, resolve, Refused } from "../src/pack.ts";
+import { BESIDE } from "../src/ruwat.ts";
 import { need, REPO } from "../scripts/node.ts";
 import { loadPack, PACK_HOW as HOW } from "./packs.ts";
 
@@ -46,7 +47,7 @@ test("every vector of every rāwī", async () => {
   }
   console.log(`vectors: ${tally.ruwat} ruwāt, ${tally.cases} cases: ${tally.hashed} views equal by sha256 (${tally.full} also deep-equal in full), ` +
     `${tally.disallowed} refused by the same constraints, ${tally.error} refused for a missing wajh`);
-  assert.equal(tally.ruwat, 20);
+  assert.equal(tally.ruwat, 20 + BESIDE.length);   // (the twenty and the readings beside them)
 });
 
 test("changed words: a vector's single switches against the default view", () => {

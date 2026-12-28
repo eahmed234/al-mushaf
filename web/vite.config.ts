@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { defineConfig, transformWithEsbuild, type Connect, type Plugin } from "vite";
 import { fileOf, shellOf } from "./src/sw.ts";
 import { landingPlugin } from "./scripts/landing_html.ts";
 import { decisionsPlugin } from "./scripts/decisions_html.ts";
-import { appSiteProblems, baseOf, layoutCredit, LAYOUTS } from "./scripts/site_files.ts";
+import { appSiteProblems, baseOf, copySeed, layoutCredit, LAYOUTS } from "./scripts/site_files.ts";
 
 const pub = fileURLToPath(new URL("./public/", import.meta.url));
 /** The font is requested as `hb-madina.otf?v={this}` (src/demo.ts), so that _headers may let a browser keep it for good: a
@@ -112,8 +112,9 @@ export function licences(): Plugin {
 }
 
 /** `vite build --mode app` (npm run build:app): the same index.html and screens, entered through src/app.ts instead of
- *  src/web.ts (which starts src/demo.ts), into dist-app/ with the renderer, the fonts, data/v{schema}/ (the readings of every rāwī in
- *  every page layout, the app's seed: src/store.ts reads them from inside the app and syncs newer files from the site), and
+ *  src/web.ts (which starts src/demo.ts), into dist-app/ with the renderer, the fonts, data/v{schema}/ (the readings of the twenty in
+ *  every page layout, the app's seed: src/store.ts reads them from inside the app and syncs newer files from the site; not
+ *  data/v{schema}-ways/, which the app reads from the site), and
  *  site.json with its āyah indexes for the default page layout at the root and for each other under its folder. Needs
  *  web/public/ from `npm run assets`. */
 function appBuild(): Plugin {
@@ -144,9 +145,7 @@ function appBuild(): Plugin {
       }
     },
     closeBundle() {
-      const from = join(pub, "data"), out = fileURLToPath(new URL("./dist-app/", import.meta.url));
-      if (!existsSync(from)) throw new Error("web/public/data/ is missing: run npm run assets first");
-      cpSync(from, join(out, "data"), { recursive: true });
+      copySeed(pub, fileURLToPath(new URL("./dist-app/", import.meta.url)));
     },
   };
 }

@@ -58,9 +58,11 @@ export const refusedByPageRows = (c: Catalogue, choice: Choice): boolean => {
   return globalConflicts(c, choice).some((g) => !only.has(g.constraint.id));
 };
 
-/** The rāwī with enforced constraints, in name order. */
+/** The rāwī with enforced constraints, in name order; then the readings beside the twenty (their ids have a hyphen), so
+ *  that the random choices drawn for the twenty in turn stay what they were. */
 export const ruwatWithConstraints = (): string[] =>
-  readdirSync(OPT).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort().filter((r) => cat(r).constraints.enforced.length);
+  readdirSync(OPT).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort((a, b) => +a.includes("-") - +b.includes("-") || (a < b ? -1 : 1))
+    .filter((r) => cat(r).constraints.enforced.length);
 
 /** The random choices of global.test.ts's second loop: 40 for each rāwī in name order, drawn from one generator
  *  (seed 11) that runs on from one rāwī to the next, so a rāwī's choices are what the whole loop would make. */

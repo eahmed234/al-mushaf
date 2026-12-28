@@ -192,6 +192,8 @@ pub struct Note<R> {
 const NO_BAR: [&str; 2] = ["tarqiq_ra", "taghliz_lam"];
 /// The letter before hāʾ al-taʾnīth at a stop, which al-Kisāʾī alone may tilt.
 const HA_TANITH: [&str; 2] = ["imala_ha_tanith", "imala_ha_tanith_all"];
+/// Rules that only readings beside the twenty have a choice in.
+const OTHER_WAYS: [&str; 2] = ["ghunna_lam_ra", "sakt_mawsul"];
 /// Rules the card says and the page never signs (decisions.md, Rendering, "Stops"): the ways of al-Sūsī's merged letter,
 /// whose merge has its own mark, and Abū Jaʿfar's ikhfāʾ before غ and خ, which the text writes (idah 138).
 const SAID_ONLY: [&str; 8] =
@@ -599,10 +601,10 @@ impl Render {
         })
     }
 
-    /// Ḥafṣ's own sound of a rāʾ, a lām or the letter before hāʾ al-taʾnīth at a stop: his reading records none where he has
-    /// no choice, so the statements say it.
+    /// Whether it is Ḥafṣ's own sound of a rāʾ, a lām or the letter before hāʾ al-taʾnīth at a stop, or what he reads where
+    /// only other ways than the twenty's have a choice: his reading records none of these, so the statements say it.
     fn as_hafs(&self, cat: &str, wajh: &str, s: Slot) -> Res<bool> {
-        if !NO_BAR.contains(&cat) && !HA_TANITH.contains(&cat) {
+        if ![&NO_BAR, &HA_TANITH, &OTHER_WAYS].iter().any(|l| l.contains(&cat)) {
             return Ok(false);
         }
         let key = Key::parse(cat).ok_or_else(|| format!("{cat} is no key"))?;

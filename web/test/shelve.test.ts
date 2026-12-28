@@ -9,6 +9,7 @@ import { slotsOf, type PageFile, type StopFile, type TextFile } from "../src/rea
 import { REPO } from "../scripts/node.ts";
 import { makePages, makePart, pageProblems, same, type PagesJob } from "../scripts/shelve.ts";
 import { plan } from "../scripts/shelve_all.ts";
+import { parseRuwatPy } from "../src/ruwat.ts";
 import { baseOf, LAYOUTS } from "../scripts/site_files.ts";
 import { maddSide } from "./madd_built.ts";
 import { loadPack, loadStops } from "./packs.ts";
@@ -30,7 +31,7 @@ test("two JSON values are the same only where every field and its value are", ()
 interface Made { text: TextFile; stop: StopFile; page: PageFile }
 
 test("a page put together from what is written is the page built, and a fault in what is written is caught", { skip }, () => {
-  const jobs = plan(out, dirs), layout = "madinah15", pages: [number, number] = [1, 8];
+  const jobs = plan(out, dirs, parseRuwatPy(readFileSync(join(REPO, "mushaf_core/ruwat.py"), "utf8")).ruwat), layout = "madinah15", pages: [number, number] = [1, 8];
   const part = makePart(jobs.parts[0]);
   const index = jobs.index([part], Object.fromEntries(LAYOUTS.map((id) => [id, {}])), { shawahid: part.text });
   const job: PagesJob = { ...jobs.pages(index)[0], pages, parts: [0, 0] };

@@ -249,7 +249,9 @@ jobs:
         run: |
           set -eu
           [ "$(jq -r .commit site/build.json)" = "$GITHUB_SHA" ] || { echo "::error::site/build.json is not of $GITHUB_SHA"; exit 1; }
-          schema=$(basename "$(ls -d site/data/v*)")
+          # (the twenty's, data/vN: the readings beside them are in data/vN-ways)
+          schema=$(ls site/data | grep -xE 'v[0-9]+')
+          [ "$(wc -l <<< "$schema")" = 1 ] || { echo "::error::not one tree of the twenty in the artifact"; exit 1; }
           [ -s "site/data/$schema/index.json" ] || { echo "::error::no index of the readings in the artifact"; exit 1; }
           echo "schema=$schema" >> "$GITHUB_OUTPUT"
           # the live index, of every page layout, the stops and the signs with them (what answers in a missing file's place may be

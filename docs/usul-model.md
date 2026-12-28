@@ -450,6 +450,16 @@ and the web judges the whole reading by it (schema 5, [packs.md](packs.md)).
   seconds, past twenty-five it does not finish), so the ways are judged (§5.5): sixty of twenty-five options take well under a
   millisecond. The form does not hold values tied to each other inside one way, nor a way of stopping (27:36 and 76:4 are free). The four lengths of `munfasil` and the three of `muttasil` that `hafs-tayyibah`
   has are values of their own; 3 and 5 ḥarakāt are drawn as the tawassuṭ is.
+- **The readings to come.** Two kinds, on the same mechanism:
+  - *Wider*: a rāwī by al-Ṭayyibah, whose own reading is one of its ways (`hafs-tayyibah`, and the others the same; al-Azraq too).
+    It inherits everything; the data adds values and the ways.
+  - *Another*: al-Aṣbahānī (`warsh-asbahani`), of whose ways al-Azraq's reading is none. He inherits from Warsh as well, because the
+    book that states him does: al-Qawl al-Aṣdaq (al-Ḍabbāʿ, printed after Fatḥ al-Muʿṭī; Aljam3 book 16151, not in `books/`) gives what he
+    differs from al-Azraq in and leaves what they agree on to al-Shāṭibiyyah (its file's p. 123; the chapters to about 157). His farsh
+    differs too (37:153, rawd 520). His ways: rawd 140-141.
+  - What is missing for him: a default that is not the parent's (`ways.rs` takes the parent's); the muttaṣil of 3 (p. 124 there); and a check that
+    names every place where Warsh has a ruling of his own and al-Aṣbahānī neither a value nor a page that says he agrees. Without it
+    a ruling nobody entered would be read as al-Azraq's, and nothing would say so.
 - **Known, not fixed.** The three madd keys that change no text are found on the word before any rule, not on what an
   earlier rule left. The lemma match for أرجئه. Five listed entries wholly shadowed by an earlier entry of their table
   (`ha_mim_jam` listed[4], `idgham_kabir` listed[18], `imala` listed[26] and [36], `ya_idafa` listed[51]). Farsh texts
@@ -463,8 +473,8 @@ and the web judges the whole reading by it (schema 5, [packs.md](packs.md)).
 1. **Validity is per whole reading** (decided 2026-12-08; `scope="reading"` is the default; decisions.md, Reading
    rulings).
 2. **Which muḥarrir is the default** where they differ (rawd 235, 336), and whether the others are options or left out.
-   Not needed before the kubrā.
+   For now al-Rawḍ is followed where another book denies it (the head of `data/relations/sources.yaml`).
 3. **Whether al-Rawḍ al-Naḍīr is the kubrā source**, or the class's own text. The design needs only that the source
-   lists books per wajh.
+   lists books per wajh. Al-Rawḍ gives most madds as qaṣr or madd alone; their lengths are from two modern books.
 4. **Waqf counting.** Built: al-Murādī's regular way (a product within a madhhab) is the default, the mixed product an
    option (muradi 225-226, 47). Open to a ruling.

@@ -9,6 +9,7 @@
  * muṣḥafs draw none, so their pages have none under any count.
  */
 import type { Item, PageView } from "./layout.ts";
+import { rawiOf } from "./ruwat.ts";
 import data from "../../data/layout/sajdahs.json" with { type: "json" };
 
 export type Madhhab = keyof typeof data.counts;
@@ -35,7 +36,7 @@ export function wordWithSajdah(it: Word, rawi: string, count: SajdahCount): Word
     ...bare,
     ...(signs.has(it.slot) ? { sajdah: Array.from(text).length } : {}),
     ...(thanks.has(it.slot) ? { thanks: true as const } : {}),
-    ...(lines.has(it.slot) && !data.no_line.includes(rawi) ? { overline: true } : {}),
+    ...(lines.has(it.slot) && !data.no_line.includes(rawiOf(rawi)) ? { overline: true } : {}),
   };
 }
 

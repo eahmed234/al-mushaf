@@ -14,8 +14,9 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   app. A reading is a rāwī by a set of ṭuruq (`hafs-tayyibah`; the bare id stays al-Shāṭibiyyah's or the Durrah's), and takes his own
   reading wherever nothing else is stated of it. This replaces the `edition` a statement could name, which only Idrīs's sakt used (none
   or sakt on al- and on the mafṣūl, idah 121-123: entered again when his ways are). The ids: [packs.md](packs.md#the-ids-of-readings).
+  Ḥafṣ is first, as an experiment: off until the reader turns it on in Settings, under a warning that it is incomplete (asked for the same day).
 - **Madd lengths are three** (2026-11-25): qaṣr 1, tawassuṭ 2, ṭūl 3 alifs (al-Shāṭibī's way, budur 18). The
-  four-degree way waits for the kubrā version. **Ishbāʿ is ṭūl** (ruled 2026-12-04): the tables keep each book's
+  four-degree way is the kubrā's: `hafs-tayyibah` has 3 and 5 ḥarakāt as values of their own, drawn as the tawassuṭ for now. **Ishbāʿ is ṭūl** (ruled 2026-12-04): the tables keep each book's
   word (`ishba` for munfaṣil, muttaṣil and their like; `tul` for badal and līn), one length, 3 alifs.
 - **Marks, not bars** (decided 2026-12-04; a direction, the design is still open): the page shows what you chose to
   recite by signs in the text. No "either is allowed" signs and no mark that an option exists (the menu says so), but for

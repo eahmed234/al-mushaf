@@ -14,6 +14,7 @@
  */
 import type { PageView, Pause } from "./layout.ts";
 import { PAUSE_SIGN_NAMES, type PauseSignName } from "./pause_shapes.ts";
+import { rawiOf } from "./ruwat.ts";
 
 export interface PauseTable {
   /** Word → the names of the signs after it, the lowest first. */
@@ -39,7 +40,7 @@ const base = (slot: string) => slot.replace(/[a-h]$/, "");
 
 /** The signs at a word on a page of `rawi`, over a circle or not; undefined for none. */
 function signsAt(t: PauseTable, rawi: string, slot: string, circle: boolean): string | undefined {
-  const names = (t.words[slot] ?? t.ends[slot])?.split(" ").filter((n) => !(circle && n === "five") && (rawi === "hafs" || !t.hafs_only.includes(n)));
+  const names = (t.words[slot] ?? t.ends[slot])?.split(" ").filter((n) => !(circle && n === "five") && (rawiOf(rawi) === "hafs" || !t.hafs_only.includes(n)));
   return names?.length ? names.map((n) => String.fromCodePoint(PAUSE_SIGN_NAMES[n as PauseSignName])).join("") : undefined;
 }
 

@@ -8,6 +8,7 @@
  * contribution of an item whose key is unchanged is used instead of running. Whatever else decides a verdict (the modules
  * this one imports, the font, ...) is in the unit's code key (corpus.ts), not here.
  */
+import { rawiOf } from "../src/ruwat.ts";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -167,8 +168,9 @@ function pairUnit(id: string, layout: keyof typeof PAGES, indopak: boolean, cost
     items() {
       const all = stems(dir(), VIEW_HOW).sort((a, b) => +pageOf(a) - +pageOf(b));
       if (layout === "madinah15" && !pauses) return all;
-      const ruwat = [...new Set(all.map((x) => x.slice(0, -5)))];
-      return all.filter((x) => x.startsWith("hafs_") || (ruwat.indexOf(x.slice(0, -5)) + +pageOf(x)) % 5 === 0);
+      const ruwat = [...new Set(all.map((x) => x.slice(0, -5)))].filter((r) => !beside(r));
+      // (a fifth of each rāwī's pages, and of each reading beside the twenty's)
+      return all.filter((x) => x.startsWith("hafs_") || (Math.max(0, ruwat.indexOf(x.slice(0, -5))) + +pageOf(x)) % 5 === 0);
     },
     chunk: 20,
     weight: 4,
@@ -318,8 +320,12 @@ const reading: Unit = {
 /** The līn words read with ṭūl: allowed only with the badal's ṭūl (dabba 201-202), its own option at 10:51:7 too. */
 const LIN_TUL = { badal: "tul", "badal@10:51:7": "tul", lin_hamz: "tul" };
 const INDOPAK13 = { layout: "indopak13", script: "indopak", pauses: "indopak" } as const, INDOPAK16 = { ...INDOPAK13, layout: "indopak16" } as const;
-/** The nineteen beside Warsh: a sweep over them gives each its own nineteenth of the pages, so every page is drawn once. */
-export const others = (): string[] => allRuwat().filter((r) => r !== "warsh");
+/** A reading beside the twenty (its id has a hyphen: src/ruwat.ts). Where the twenty's pages are sampled or shared out, it
+ *  takes no place among them, so that theirs stay what they were. */
+const beside = (rawi: string) => rawiOf(rawi) !== rawi;
+/** The nineteen of the twenty beside Warsh: a sweep over them gives each its own nineteenth of the pages, so every page is
+ *  drawn once. */
+export const others = (): string[] => allRuwat().filter((r) => r !== "warsh" && !beside(r));
 /** What is measured over all the pages of a layout: whose, which signs, with which choice and settings. */
 interface Sweep { ruwat: "warsh" | "khallad" | "others"; kinds: Signs[]; what: What }
 export const SWEEPS = {

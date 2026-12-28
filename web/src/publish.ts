@@ -10,6 +10,8 @@
  * is published (`assertPublic` fails the publish if one is left).
  */
 
+import type { Ways } from "./ways.ts";
+
 /** Arabic script letters and marks (the Arabic blocks and presentation forms). */
 export const ARABIC = /[؀-ۿݐ-ݿࡰ-ࣿﭐ-﷿ﹰ-﻿]/u;
 
@@ -84,7 +86,8 @@ export interface SlimCatalogue {
 export interface RelationPosition { key: string; also?: string[] }
 /** An implication of the relation (data/relations/implications.yaml): the tuples of its positions' wujūh it allows. */
 export interface RelationRow { id: string; over: RelationPosition[]; allowed: string[][]; cite: string[] }
-export interface SlimRelations { scope: "reading"; rows: RelationRow[] }
+/** `ways`: of a reading read by more ways than its own rāwī's (src/ways.ts); the twenty have none. */
+export interface SlimRelations { scope: "reading"; rows: RelationRow[]; ways?: Ways }
 /** Where a constraint binds on the built pages: the page keys that supply its categories, as a small page pack
  *  (engine/src/catalogue.rs `binds`). */
 export interface Binding {
@@ -97,6 +100,11 @@ export interface Binding {
 }
 /** `exception`: the data states a condition this client does not evaluate (its text is not published). */
 export interface SlimConstraint { id: string; cats: string[]; allowed: string[][]; cite: string[]; exception?: true; binds: Binding[] }
+
+const slimWays = (w: any): Ways => ({
+  id: w.id, over: w.over.map((o: any) => ({ key: o.key, ...(o.also ? { also: o.also } : {}) })),
+  ways: w.ways.map((x: any) => ({ id: x.id, name: x.name, via: x.via, cite: reduceCites(x.cite), gives: x.gives })), silent: w.silent,
+});
 
 export function slimCatalogue(c: any): SlimCatalogue {
   const keys: SlimKey[] = c.keys.map((k: any) => {
@@ -130,6 +138,7 @@ export function slimCatalogue(c: any): SlimCatalogue {
       relations: {
         scope: c.relations.scope,
         rows: c.relations.rows.map((r: any) => ({ id: r.id, over: r.over, allowed: r.allowed, cite: reduceCites(r.cite ?? []) })),
+        ...(c.relations.ways ? { ways: slimWays(c.relations.ways) } : {}),
       },
     } : {}),
   };

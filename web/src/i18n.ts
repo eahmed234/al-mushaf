@@ -49,6 +49,12 @@ export const named = (x: { ar?: string | null; en?: string | null } | null | und
 /** Of a thing the data names in English alone (an option, a count, a word's end), its name in the interface's language; the English
  *  kept in its own direction where src/ar_terms.ts has none. `Object.hasOwn`: a name of the data is not to find a method. */
 export const term = (en: string): string => (lang !== "ar" ? en : Object.hasOwn(TERMS, en) ? TERMS[en] : iso(en));
+/** A book of a reading's ways, or a name in a chain of them (the catalogue's `relations.ways`, in Latin letters alone), in
+ *  the interface's language: its Arabic is in src/ar.ts under the Latin name. */
+export const waySaid = (en: string): string => (lang !== "ar" ? en : Object.hasOwn(AR, en) ? AR[en] : iso(en));
+/** A chain of a way, "ʿAmr < Zarʿān < al-Sūsanjirdī and Bakr", its names and joins in the interface's language. */
+export const chainSaid = (via: string): string => (lang !== "ar" ? via
+  : via.split(" < ").map((step) => step.split(/, | and /).map(waySaid).join(" و")).join(" < "));
 
 // --- the names of the readers ------------------------------------------------------------------------------------------
 
@@ -95,6 +101,8 @@ const SAID: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
   [/^\d+:\d+$/, (m) => num(m[0])],
   // link.ts
   [/^The link names “(.*)”, which is not a rāwī here\. Showing (.*) instead\.$/, (m) => t("The link names “{0}”, which is not a rāwī here. Showing {1} instead.", iso(m[1]), m[2])],
+  [/^The link is to an experimental reading, which Settings turns on\. Showing (.*) instead\.$/, (m) => t("The link is to an experimental reading, which Settings turns on. Showing {0} instead.", m[1])],
+  [/^The link is to an experimental reading, which did not load\. Showing (.*) instead\.$/, (m) => t("The link is to an experimental reading, which did not load. Showing {0} instead.", m[1])],
   // store.ts: what a sync found, and a stored state it cannot read
   [/^Update failed: (.*)$/s, (m) => t("Update failed: {0}", iso(m[1]))],
   [/^updated: (\d+) files downloaded \((\d+) files in all\)\. Close and reopen the app to use them\.$/, (m) =>

@@ -2,6 +2,9 @@
  *  site does not have (`404.html`), the build stamp in the readings' index, and the page layouts site.json lists. `npm run
  *  assets` (assets.mjs) writes them into web/public/, which is not in git: this file is where they are kept. */
 import { spawnSync } from "node:child_process";
+import { cpSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { dataPath } from "../src/readings.ts";
 import type { BuildStamp } from "../src/pack.ts";
 
 const FOREVER = "  Cache-Control: public, max-age=31536000, immutable\n";
@@ -105,6 +108,14 @@ main{max-width:30em;padding:24px}a{color:inherit}
 }
 
 /** The inputs a published reading depends on; edits to any of them make the stamp `dirty`. */
+/** The app's seed, copied from a built site's public folder into the app build: the twenty's tree alone. The app reads the
+ *  readings beside them from the site, and a device without them on stores nothing of them (docs/packs.md). */
+export function copySeed(pub: string, out: string): void {
+  const from = join(pub, dataPath());
+  if (!existsSync(from)) throw new Error(`web/public/${dataPath()} is missing: run npm run assets first`);
+  cpSync(from, join(out, dataPath()), { recursive: true });
+}
+
 export const STAMP_INPUTS = ["data", "mushaf_model", "mushaf_core", "render", "web/src", "web/scripts", "web/index.html", "web/landing.html", "web/about.html", "web/decisions.html"];
 
 type Run = (args: string[]) => { status: number | null; stdout: string };

@@ -654,3 +654,22 @@ fn a_page_that_ends_a_surah_and_one_that_opens_it() {
     let v = view_of(KHALAF, rows(321), &ws);
     assert_eq!(v.notes.iter().flatten().map(|n| &*n.kind).collect::<Vec<_>>(), ["mark_cluster_out_of_range"]);
 }
+
+/// Ḥafṣ by other ways, with nothing chosen, is Ḥafṣ: no rule differs and no word has a bar. A ghunnah or a sakt chosen differs,
+/// and on its letter. Pages 2 and 16.
+#[test]
+fn a_reading_beside_the_twenty_differs_only_where_it_is_chosen() {
+    let of = |n: u32, c: &[(&str, &str)]| {
+        let c: Chosen = c.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+        let v = X.page(rawi("hafs-tayyibah"), n, &c).unwrap();
+        let differ: Vec<_> = v.rules.iter().flatten().filter(|r| r.differs).map(|r| (r.cat.to_string(), r.placed)).collect();
+        let bars = v.lines.iter().flat_map(|l| l.items.iter().flatten()).filter(|i| matches!(i, Item::Word(w) if !w.bars.is_empty())).count();
+        (differ, bars)
+    };
+    for n in [2, 16] {
+        assert_eq!(of(n, &[]), (vec![], 0), "{n}");
+        let (differ, bars) = of(n, &[("ghunna_lam_ra", "ghunna")]);
+        assert_eq!((differ, bars), (vec![("ghunna_lam_ra".into(), true); 2], 0), "{n}");
+    }
+    assert!(!of(16, &[("sakt_mawsul", "sakt")]).0.is_empty());
+}

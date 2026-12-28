@@ -5,6 +5,8 @@
  *  mushaf_core/counts.py `NAMES`. Only the Latin transliterations are written here. Both files are read as text: the
  *  parse is narrow on purpose and fails loudly (`ruwatProblems`) rather than guess. */
 
+import type { BesideReading } from "./readings.ts";
+
 export interface RawiEntry {
   id: string;
   /** Latin name as the picker shows it beside its qāriʾ ("al-Dūrī"). */
@@ -20,6 +22,13 @@ export interface RawiEntry {
   qariEn: string;
   group: "seven" | "three";
 }
+
+/** The readings beside the twenty: a rāwī's by other ways (docs/packs.md, "The readings beside the twenty"). `of`: that
+ *  rāwī; `name`: the set of ways; `base`: what his own reading is by. The ids are the engine's (engine/src/rawi.rs `BESIDE`,
+ *  web/test/beside.test.ts holds them equal); the site publishes them apart, with these names in their tree's index. */
+export const BESIDE: readonly BesideReading[] = [
+  { id: "hafs-tayyibah", of: "hafs", experimental: true, name: { en: "al-Ṭayyibah", ar: "الطيبة" }, base: { en: "al-Shāṭibiyyah", ar: "الشاطبية" } },
+];
 
 /** Whose reading an id is. An id is a rāwī's, or a rāwī's with a set of ways after a hyphen ("hafs-tayyibah": docs/packs.md, "The ids of
  *  readings"); no rāwī's own has a hyphen. So an app without those ways still knows the rāwī. */

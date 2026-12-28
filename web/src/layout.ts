@@ -633,18 +633,19 @@ export function taqlilOf(it: Item, rules: ReadonlyMap<number, Pick<ViewRule, "wa
 }
 /** The farsh features drawn as the empty diamond over their letter: what the letters cannot show. */
 export const MIXED: ReadonlySet<string> = new Set(["ishmam", "ikhtilas"]);
-/** The sakt before a hamzah (Ḥamzah's): the rules, read `sakt`, drawn as the small sīn over the letter they stop on. */
-export const SAKT_RULES: ReadonlySet<string> = new Set(["sakt_al", "sakt_mafsul"]);
+/** The sakt before a hamzah (Ḥamzah's, and a reading beside the twenty): the rules, read `sakt`, drawn as the small sīn over
+ *  the letter they stop on. */
+export const SAKT_RULES: ReadonlySet<string> = new Set(["sakt_al", "sakt_mafsul", "sakt_mawsul"]);
 const SAKIN = new Set([0x06e1, 0x0652]), FATHATAN = 0x064b;
 // (the IndoPak spelling writes the hamzah on an alif as the alif with its vowel)
-const HAMZAT = /^(?:[ءأإؤئآ]|.\p{Mn}*[\u0654\u0655]|ا\p{Mn}*[\u064e-\u0650\u0656\u0657\u0670])/u;
+const HAMZAT = /^(?:[ءأإؤئآ]|.\p{Mn}*[\u0654\u0655]|ا\p{Mn}*[\u064b-\u0650\u0656\u0657\u0670])/u;
 /** The code point of the letter a sakt is made on, -1 where its rule finds none. `sakt_al` (the article's lām, the yāʾ of شيء):
- *  the first letter with a sukūn right before a hamzah. `sakt_mafsul`: the word's last, before a letter written and
+ *  the first letter with a sukūn right before a hamzah. `sakt_mawsul` (inside a word): the same letter. `sakt_mafsul`: the word's last, before a letter written and
  *  not read: a silent alif (2:14:8; the IndoPak script gives it no sign), or the alif or ى after a fatḥ tanwīn (2:126:7). */
 export function saktLetter(cps: readonly string[], cat: string): number {
   const letter = letterIndex(cps), n = letter.length ? letter[letter.length - 1] + 1 : 0;
   const of = (k: number) => cps.filter((_, j) => letter[j] === k);
-  if (cat === "sakt_al") {
+  if (cat === "sakt_al" || cat === "sakt_mawsul") {
     for (let k = 0; k + 1 < n; k++) if (of(k).some((c) => SAKIN.has(c.codePointAt(0)!)) && HAMZAT.test(of(k + 1).join(""))) return letter.indexOf(k);
     return -1;
   }

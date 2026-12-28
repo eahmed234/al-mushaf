@@ -14,6 +14,9 @@
 //     more/shawahid                        the verses that give the rulings (render/shawahid_data.py; src/shawahid.ts)
 //     more/search                          every āyah's words in plain spelling, for Go to's search (src/search.ts), from
 //                                          KFGQPC's Ḥafṣ data (`aya_text_emlaey`); none when that file is not on disk
+//   data/v{schema}-ways/                   the readings beside the twenty (scripts/beside.ts: Ḥafṣ by al-Ṭayyibah), by the same
+//                                          code and of the same form, with `readings` in its index.json and no search. The
+//                                          site reads it only for a reader who turns it on; no app build carries it
 //   _headers                               Cloudflare Pages: the content-named files cached for good (scripts/data_tree.ts,
 //                                          scripts/site_files.ts)
 //   manifest.webmanifest, apple-touch-icon.png, favicon.ico, icons/   from web/icons/ (tracked), for adding the site to a home screen
@@ -51,7 +54,8 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { assertNoBookText, assertPublic, slimCatalogue } from "../src/publish.ts";
 import { PACK_SCHEMA } from "../src/pack.ts";
-import { dataPath } from "../src/readings.ts";
+import { dataPath, waysPath } from "../src/readings.ts";
+import { BESIDE, readingProblems } from "./beside.ts";
 import { dataHeaders, dataTreeProblems, filesOf, put } from "./data_tree.ts";
 import { shelve } from "./shelve_all.ts";
 import { assetHeaders, baseOf, buildStamp, juzProblems, layoutCredit, LAYOUTS, notFoundPage, siteLayout, unlistedHeaders } from "./site_files.ts";
@@ -148,17 +152,19 @@ const numberingText = readFileSync(join(repo, "data/layout/numbering.yaml"), "ut
 const noRuling = new Set([...numberingText.matchAll(/^  (\w+):\n    count: \w+\n    ruling: none/gm)].map((m) => m[1]));
 
 const sizes = [0, 0];   // (the catalogues' letters as built and as published)
-/** Writes each rāwī's catalogue of a layout; gives their entries in the index. */
-function publishOptions(id) {
+/** Writes under `into` the catalogue of each of `readings` of a layout; gives their entries in the index. */
+function publishOptions(id, into, readings) {
   const { options } = folders(id), out = {};
-  for (const f of readdirSync(options).filter((f) => f.endsWith(".json")).sort()) {
-    const text = readFileSync(join(options, f), "utf8"), built = JSON.parse(text), rawi = f.replace(/\.json$/, ""), where = `${id}: options ${f}`;
+  for (const rawi of [...readings].sort()) {
+    const f = `${rawi}.json`;
+    if (!existsSync(join(options, f))) fail(`missing ${join(options, f)}\n  build it with: ./mushaf build (from the repo root)`);
+    const text = readFileSync(join(options, f), "utf8"), built = JSON.parse(text), where = `${id}: options ${f}`;
     if (built.schema !== PACK_SCHEMA || built.rawi !== rawi) fail(`${where}: ${built.rawi}'s, schema ${built.schema}; publishing ${PACK_SCHEMA}`);
     const c = slimCatalogue(built);
     assertNoBookText(c, where);
     assertPublic(c, where);
     const slim = JSON.stringify(c);
-    out[rawi] = put(data, `options/${id}/${rawi}`, slim);
+    out[rawi] = put(into, `options/${id}/${rawi}`, slim);
     sizes[0] += text.length;
     sizes[1] += slim.length;
   }
@@ -227,28 +233,43 @@ function publishLayout({ id, base, first, last }, { lines, heads }, index) {
   return `${id} (pages ${first}-${last}): ${surahs.length} sūrahs + āyah index${ayatFiles.size > 1 ? "es" : ""} ${Object.entries(ayatSizes).map(([n, b]) => `${n} (${(b / 1024).toFixed(1)} KB)`).join(", ")}`;
 }
 
-let index, pages, own;
-try {
-  ({ index, pages, own } = await shelve(data, Object.fromEntries(LAYOUTS.map((id) => [id, folders(id)])), Object.fromEntries(LAYOUTS.map((id) => [id, publishOptions(id)])), more));
-} catch (e) { fail(e.message); }
-const twenty = ruwat.map((r) => r.id).sort().join(" ");
-if (Object.keys(index.ruwat).sort().join(" ") !== twenty) fail(`the build has ${Object.keys(index.ruwat).join(" ")}, not the ruwāt of mushaf_core/ruwat.py`);
-for (const l of layouts) {
-  const at = index.layouts[l.id].pages;
-  if (at[0].pages[0] !== l.first || at.at(-1).pages[1] !== l.last) fail(`${l.id}: pages ${at[0].pages[0]}-${at.at(-1).pages[1]} are published, the layout has ${l.first}-${l.last}`);
+const twenty = ruwat.map((r) => r.id), besideIds = BESIDE.map((b) => b.id);
+for (const id of LAYOUTS) {
+  const built = readdirSync(folders(id).packs, { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => x.name);
+  const wrong = readingProblems(built, twenty);
+  if (wrong.length) fail(`${folders(id).packs}: ${wrong.join("; ")}`);
 }
 // which build this is, so that a bug report can name the data the reader saw (src/version.ts shows it)
-writeFileSync(join(data, "index.json"), JSON.stringify({ ...index, build: buildStamp(repo) }));
-// the published folder is what its index says: every file read again
-const wrong = dataTreeProblems(data);
-if (wrong.length) fail(`the published files are not their index:\n  ${wrong.slice(0, 20).join("\n  ")}`);
+const stamp = buildStamp(repo);
+const dirs = Object.fromEntries(LAYOUTS.map((id) => [id, folders(id)]));
+/** A tree under `into`: its files and its index.json, and every file of it read again. `rest`: what its index says beside. */
+async function publishTree(into, readings, more, rest = {}) {
+  let made;
+  try {
+    made = await shelve(into, dirs, readings, Object.fromEntries(LAYOUTS.map((id) => [id, publishOptions(id, into, readings)])), more);
+  } catch (e) { fail(e.message); }
+  for (const l of layouts) {
+    const at = made.index.layouts[l.id].pages;
+    if (at[0].pages[0] !== l.first || at.at(-1).pages[1] !== l.last) fail(`${l.id}: pages ${at[0].pages[0]}-${at.at(-1).pages[1]} are published, the layout has ${l.first}-${l.last}`);
+  }
+  writeFileSync(join(into, "index.json"), JSON.stringify({ ...made.index, ...rest, build: stamp }));
+  // the published folder is what its index says: every file read again
+  const wrong = dataTreeProblems(into);
+  if (wrong.length) fail(`the published files are not their index:\n  ${wrong.slice(0, 20).join("\n  ")}`);
+  return made;
+}
+const { index, pages, own } = await publishTree(data, twenty, more);
+// the readings beside the twenty, apart (scripts/beside.ts); the verses with them, so that the tree is whole by itself
+const ways = join(pub, waysPath());
+const beside = await publishTree(ways, besideIds, { shawahid: put(ways, "more/shawahid", verseText) }, { readings: BESIDE });
 const notes = layouts.map((l) => publishLayout(l, pages[l.id], index));
 writeFileSync(join(pub, "_headers"), dataHeaders() + unlistedHeaders() + assetHeaders() + SW_HEADERS);
 // a path the site does not have answers 404, not 200 with the app (site_files.ts notFoundPage)
 writeFileSync(join(pub, "404.html"), notFoundPage());
 console.log(`assets: two fonts and their licences + the shawāhid (${(verseText.length / 1024).toFixed(0)} KB) + ${ruwat.length} ruwāt → web/public/ in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-const listed = filesOf(index).map(([, f]) => f.bytes);
+const listed = filesOf(index).map(([, f]) => f.bytes), besideListed = filesOf(beside.index).map(([, f]) => f.bytes);
 console.log(`assets: ${dataPath()}: ${listed.length} files, ${(listed.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB, the options cut from ${(sizes[0] / 1e6).toFixed(2)} to ${(sizes[1] / 1e6).toFixed(2)} MB; every page of every rāwī as built`);
+console.log(`assets: ${waysPath()}: ${besideIds.join(", ")}: ${besideListed.length} files, ${(besideListed.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB; every page as built`);
 console.log(`assets: written with a page and not with its part: ${Object.entries(own).map(([k, n]) => `${k} ${n}`).join(", ")}`);
 for (const n of notes) console.log(`assets: ${n}`);
 // the landing page's pictures, drawn from what was just published (the site build reads them: vite.config.ts)

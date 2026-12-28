@@ -425,6 +425,15 @@
     .ph button[data-reset-all] { font-size: 13px; border: 0; background: none; font-weight: 600; text-decoration: underline;
       text-underline-offset: 3px; white-space: nowrap; flex: none; padding: 0 4px; }
     .ph button[data-reset-all]:disabled { visibility: hidden; }
+    /* other ways of a rāwī (src/beside.ts): the switch, its warning, and the ways a reading stands in */
+    .tariq .trial { margin: 10px 0 0; padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: 10px; font-size: 13px; line-height: 1.4; font-weight: 600; }
+    .readso { margin: 0; padding: 0 16px; font-size: 13.5px; line-height: 1.45; }
+    .readso > summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
+    .readso ul { list-style: none; margin: 0 0 8px; padding: 0; }
+    .readso li { padding: 6px 0; border-top: 1px solid var(--line); }
+    .readso li > span { display: block; }
+    .readso .chain { color: var(--mute); margin-top: 4px; }
+    .readso .cites { margin-top: 0; }
     .psec { padding: 0 0 8px; }
     .psec > h3 { margin: 0; }
     /* every other choice of the reader's: a row at the pane's foot */
@@ -945,6 +954,13 @@
               <button id="copy" title="Copy a link to exactly this page, rāwī and choice">Copy link</button>
               <p class="note" id="version"></p>
               <span id="stats" class="dev-only"></span>
+            </div>
+          </section>
+          <section id="experimental" aria-labelledby="experimental-h">
+            <div class="sh-h"><h2 id="experimental-h">Experimental</h2></div>
+            <div class="sh-b">
+              <label class="row"><span>Other ways of Ḥafṣ (al-Ṭayyibah)<small>Unfinished, and not checked by a teacher. Some ways and rulings are missing, and some may be wrong. Do not learn or recite from it. Needs a connection.</small></span><input type="checkbox" id="ways"></label>
+              <p class="note" id="ways-state" role="status" hidden></p>
             </div>
           </section>
           <section id="device" aria-labelledby="device-h">

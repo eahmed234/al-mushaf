@@ -53,6 +53,24 @@ test("the sakt's letter: on al- and shayʾ the sākin right before the hamzah, a
   assert.equal(saktLetter(Array.from(none.text), "sakt_al"), -1);
 });
 
+test("a sakt inside a word (a reading beside the twenty) is on the sākin before its hamzah", () => {
+  const key = (JSON.parse(readFileSync(join(REPO, "build/pack/options/hafs-tayyibah.json"), "utf8")) as { keys: { key: string; pages: number[] }[] }).keys.find((k) => k.key === "sakt_mawsul")!;
+  const sakt = { sakt_al: "sakt", sakt_mafsul: "sakt", sakt_mawsul: "sakt" };
+  let n = 0;
+  for (const p of key.pages.slice(0, 40)) for (const ip of [false, true]) {
+    let v = resolve(loadPack("hafs-tayyibah", p), sakt);
+    if (ip) v = indopakView(v);
+    for (const w of words(v)) for (const r of v.rules.filter((q) => q.slot === w.slot && q.cat === "sakt_mawsul" && q.wajh === "sakt")) {
+      const cps = Array.from(w.text), lt = letterIndex(cps), j = saktLetter(cps, r.cat), at = `${w.slot}${ip ? " IndoPak" : ""}`;
+      assert.ok(j >= 0, `${at}: no letter found`);
+      assert.match(cps.filter((_, i) => lt[i] === lt[j]).join(""), /[\u0652\u06e1]/u, `${at}: a sukūn on it`);
+      if (!ip) assert.match(cps.filter((_, i) => lt[i] === lt[j] + 1).join(""), HAMZAH, `${at}: a hamzah after it`);
+      n++;
+    }
+  }
+  assert.ok(n > 60, `${n} words`);
+});
+
 test("the empty diamond is on the letter its rule marks (al-Kisāʾī, al-Dūrī ʿan Abī ʿAmr, Qālūn), and a word that writes it has no second", () => {
   let n = 0;
   for (const [rawi, pages] of [["abul_harith", [3, 85, 226, 230]], ["duri_abuamr", [8, 9, 87]], ["qalun", [46, 101, 103, 213]]] as [string, number[]][]) for (const p of pages) {

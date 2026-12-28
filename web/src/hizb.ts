@@ -5,6 +5,7 @@
  * Built once by scripts/assets.mjs into site.json (`Quarters`); the reader asks `quarterOn`. No DOM.
  */
 import { compareSlots } from "./edition.ts";
+import { rawiOf } from "./ruwat.ts";
 
 export interface Quarters {
   /** The word each quarter begins with, the first of the muṣḥaf first, and the page of the layout it is on. */
@@ -49,7 +50,7 @@ export const quarter = (i: number): Quarter => ({ i, juz: Math.floor(i / 8) + 1,
 /** What the head of a page says: the first quarter that begins on it (`begins`), else the one it is in. Null for a rāwī whose
  *  print divides the ḥizb otherwise. */
 export function quarterOn(q: Quarters | undefined, rawi: string, page: number): (Quarter & { begins: boolean }) | null {
-  if (!q?.ruwat.includes(rawi)) return null;
+  if (!q?.ruwat.includes(rawiOf(rawi))) return null;   // (a reading beside the twenty is numbered and marked as its rāwī's)
   const at = q.pages.indexOf(page);
   if (at >= 0) return { ...quarter(at), begins: true };
   const i = q.pages.findLastIndex((p) => p < page);

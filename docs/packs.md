@@ -52,6 +52,22 @@ the id as it is, for the client that has it. `rawiOf` and `readingFor` in `web/s
 `data/v6/` holds the twenty and no other reading. What is read by other ways is published apart from it, so that a client that
 does not ask for it neither fetches nor stores it.
 
+## The readings beside the twenty
+
+`data/v6-ways/` is a tree of the same form, cut and checked by the same code: its own `index.json`, with only those readings
+under `ruwat`, the same content-named files (`text/`, `stop/`, `pages/{layout}/`, `options/{layout}/{id}`, `more/shawahid`; no
+search, which is the twenty's) and
+
+```json
+"readings": [{"id": "hafs-tayyibah", "of": "hafs", "experimental": true,
+              "name": {"en": "al-Ṭayyibah", "ar": "…"}, "base": {"en": "al-Shāṭibiyyah", "ar": "…"}}]
+```
+
+`of`: the rāwī whose numbering, sajdahs, ḥizb quarters and seal it takes; `name`: the ways; `base`: what his own reading is
+by. The list is `BESIDE` in `web/src/ruwat.ts`, held equal to the engine's (`engine/src/rawi.rs`); the publish fails on a
+build that lacks one of them or has another. 220 files, 9 MB (2026-12-28). The web app reads it only for a reader who turns
+it on ([render.md](render.md#settings)); the mobile apps read it from the site and store nothing of it.
+
 ## The index
 
 `data/v6/index.json` (`DataIndex` in `web/src/readings.ts`):

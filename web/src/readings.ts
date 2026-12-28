@@ -21,6 +21,9 @@ import type { MaddSide } from "./madd.ts";
 /** The schema of everything under `data/v{N}/`. A client reads its own schema's folder and no other. */
 export const DATA_SCHEMA = 6;
 export const dataPath = (schema: number = DATA_SCHEMA) => `data/v${schema}/`;
+/** The tree of the readings beside the twenty (docs/packs.md, "The readings beside the twenty"): the same form, apart, so
+ *  that a client that does not ask for it neither fetches nor stores anything of it. */
+export const waysPath = (schema: number = DATA_SCHEMA) => `data/v${schema}-ways/`;
 
 // --- the files ---------------------------------------------------------------------------------------------------------
 
@@ -33,6 +36,9 @@ export interface LayoutEntry {
   /** Each rāwī's options over the layout's pages (src/options.ts `Catalogue`). */
   options: Record<string, IndexFile>;
 }
+/** A reading beside the twenty: `of`, the rāwī it is of; `name`, the set of ways it is read by; `base`, what his own
+ *  reading is by. */
+export interface BesideReading { id: string; of: string; experimental: boolean; name: { en: string; ar: string }; base: { en: string; ar: string } }
 /** `data/v6/index.json`: every file there is, so that no two of them can be of different builds. */
 export interface DataIndex {
   schema: number;
@@ -44,6 +50,8 @@ export interface DataIndex {
   alifs: Record<string, number>;
   /** What every page view of a rāwī says: his numbering, the print his signs are from. */
   ruwat: Record<string, { ayah_count: string; signs: unknown }>;
+  /** In the tree of the readings beside the twenty, those of `ruwat`; the twenty's index has none. */
+  readings?: BesideReading[];
   parts: PartEntry[];
   layouts: Record<string, LayoutEntry>;
   /** What is of no layout: the verses of the two poems, and the search's words (none in a tree without the search). */

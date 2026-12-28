@@ -35,6 +35,8 @@ export const EDITION_STORE = "al-mushaf:edition:v1";
 export interface Settings {
   layout: string; script: Script; pauses: PauseSet; sajdahs: SajdahCount; stops: StopChoice; light: boolean; stopMarks: boolean;
   flow: Flow; free: boolean; text: FreeText;
+  /** The experimental readings beside the twenty are offered (src/beside.ts). */
+  ways: boolean;
 }
 
 /** The stored settings (`EDITION_STORE`'s text), each the default where it is missing or not a value. */
@@ -52,6 +54,7 @@ export function readSettings(raw: string | null | undefined): Settings {
     flow: FLOWS.includes(got.flow as Flow) ? (got.flow as Flow) : "pages",
     free: got.free === true,
     text: readFree(got.text),
+    ways: got.ways === true,
   };
 }
 

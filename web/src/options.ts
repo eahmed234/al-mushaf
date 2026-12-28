@@ -4,6 +4,7 @@
  * are written. Knows no qirāʾāt rule: every key, wajh, label and constraint is the catalogue's or the pack's.
  */
 import { indices, pageChoice, stopForm, violated, type Choice, type Constraint, type Pack } from "./pack.ts";
+import { conflict, involved, keysOf, pagesOf } from "./ways.ts";
 import type { Binding, RelationRow, SlimCatalogue, SlimConstraint, SlimKey } from "./publish.ts";
 
 export type { SlimCatalogue as Catalogue, SlimKey as CatKey } from "./publish.ts";
@@ -241,10 +242,11 @@ export function globalConflicts(cat: SlimCatalogue, choice: Choice): GlobalConfl
 
 /**
  * The keys whose default a row of the whole reading can read or move: every uṣūl key, and a farsh word only where a row
- * of the catalogue names it (Khallād's sakt and the ṣād of 1:6:2; data/relations/implications.yaml).
+ * of the catalogue names it (Khallād's sakt and the ṣād of 1:6:2; data/relations/implications.yaml) or its ways differ on it.
  */
 export function judged(cat: SlimCatalogue): (k: SlimKey) => boolean {
   const named = new Set((cat.relations?.rows ?? []).flatMap((r) => r.over.flatMap((p) => [p.key, ...(p.also ?? [])])));
+  for (const o of cat.relations?.ways?.over ?? []) for (const k of keysOf(o)) named.add(k);
   return (k) => k.wujuh.length > 0 && (k.kind === "usul" || (k.kind === "farsh" && named.has(k.key)));
 }
 
@@ -282,7 +284,9 @@ function firstRefused(per: [string, string][][], allowed: string[][]): [string, 
 /**
  * The rows of the whole reading the choice breaks (mushaf_model/relations.py `check`, scope "reading", its
  * implications): each position reads its key and each `also` key the whole reading's choice has; a row with a
- * position that reads nothing does not bind; else the first tuple (in product order) not in `allowed` refuses it.
+ * position that reads nothing does not bind; else the first tuple (in product order) not in `allowed` refuses it. Then
+ * the reading's ways: they bind it as a whole, whatever page is shown, and their refusal has the keys that cannot stand
+ * together, no `allowed` (what the ways allow is never written out) and the pages of the ways it is about.
  */
 export function readingConflicts(cat: SlimCatalogue, choice: Choice): GlobalConflict[] {
   const rows: RelationRow[] = cat.relations?.rows ?? [];
@@ -298,6 +302,16 @@ export function readingConflicts(cat: SlimCatalogue, choice: Choice): GlobalConf
       ...(c?.exception ? { exception: true as const } : {}) };
     const pages = [...new Set((c?.binds ?? []).flatMap((b) => b.pages))].sort((a, b) => a - b);
     out.push({ constraint: constraint as unknown as SlimConstraint & Constraint, parts: bad.map(([k, w], j) => ({ cat: row.over[j].key, key: k, wajh: w })), pages });
+  }
+  const ways = cat.relations?.ways;
+  if (ways) {
+    const get = (k: string) => (Object.hasOwn(whole, k) ? whole[k] : undefined);
+    const first = new Map(cat.keys.map((k) => [k.key, k.wujuh[0]?.wajh]));
+    const keys = conflict(ways, get, (k, v) => first.get(k) === v);
+    if (keys) {
+      const constraint = { id: ways.id, cats: keys, allowed: [], cite: pagesOf(involved(ways, keys, get)), binds: [] };
+      out.push({ constraint: constraint as unknown as SlimConstraint & Constraint, parts: keys.map((k) => ({ cat: k, key: k, wajh: whole[k] })), pages: [] });
+    }
   }
   return out;
 }
