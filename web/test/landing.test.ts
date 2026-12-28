@@ -5,14 +5,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { decodePng, encodePng } from "../scripts/icons.ts";
 import { keysOf, OG_SIZE, ogPixels, polygons } from "../scripts/og.ts";
 import { CUT_FOR } from "../scripts/og_name.ts";
 import { DEFAULT_ORIGIN } from "../src/store.ts";
 import { catalogueOf, NOT_READ, packOf, pairFaults, pairId, pairsOf, pictures, SHOWN, site, type Manifest } from "../scripts/landing.ts";
-import { arabicPage, fillLanding, values, verse } from "../scripts/landing_html.ts";
+import { arabicPage, fillLanding, landingBooks, values, verse } from "../scripts/landing_html.ts";
+import { WORKS } from "../src/books.ts";
+import { creditsHtml } from "../src/credits.ts";
 import { LANDING_AR } from "../scripts/landing_ar.ts";
 import { REPO } from "../scripts/node.ts";
 import { pageChoice, Refused, resolve } from "../src/pack.ts";
@@ -140,20 +142,61 @@ const words = (page: string) => page.replace(/<head>[\s\S]*<\/head>|<svg[\s\S]*?
   .replace(/al-Shāṭibiyyah [\d–]+(?: and \d+)?/g, " ").replace(/\s+/g, " ");
 const figures = (page: string) => (words(page).match(/\d[\d,]*\d/g) ?? []).filter((n) => Number(n.replaceAll(",", "")) >= 100);
 
-/** What the page about it says in figures: the pages of each layout, as STATUS.md has them, and nothing else (no count of rulings
- *  or of words that agree: the maintainer, 2026-12-27). */
-function figureFaults(page: string): string[] {
+/** A page without its bibliography, whose figures are the years the books were printed in. */
+const BOOKS_LISTED = /<ul class="works">[\s\S]*?<\/ul>/g;
+const unlisted = (page: string) => page.replace(BOOKS_LISTED, " ");
+const YEARS = WORKS.flatMap((g) => g.works).flatMap((w) => w.print.en.match(/\d{4}/g) ?? []);
+
+/** What the page about it says in figures: the pages of each layout, as STATUS.md has them, the years of the books, and nothing else
+ *  (no count of rulings or of words that agree: the maintainer, 2026-12-27). */
+function figureFaults(whole: string): string[] {
+  const page = unlisted(whole), listed = figures((whole.match(BOOKS_LISTED) ?? []).join(" "));
   const read = (re: RegExp) => { const m = status.match(re); assert.ok(m, `STATUS.md: ${re}`); return m[1]; };
   const p15 = read(/Madinah print's (\d+) pages/), p13 = read(/13-line Indo-Pak print's (\d+)/), p16 = read(/16-line one's (\d+)/);
   const text = words(page), claims = [`15 lines the Madinah print, ${p15} pages`, `13 lines an Indo-Pak print, ${p13} pages`, `16 lines an Indo-Pak print, ${p16} pages`];
-  return [...claims.filter((c) => !text.includes(c)).map((c) => `not "${c}"`),
+  return [...listed.filter((n) => !YEARS.includes(n)).map((n) => `${n} is no year of a book`), ...claims.filter((c) => !text.includes(c)).map((c) => `not "${c}"`),
     ...figures(page).filter((n) => ![p15, p13, p16].includes(n)).map((n) => `${n} is none of the layouts' pages`)];
 }
 
-test("the only figures on the page about it are the layouts' pages, as STATUS.md has them", () => {
+test("the only figures on the page about it are the layouts' pages, as STATUS.md has them, and the years of the books", () => {
   assert.deepEqual(figureFaults(about), []);
   assert.equal(figureFaults(broken("604 pages", "640 pages", about)).length, 2);
   assert.deepEqual(figureFaults(broken("Most come from", "3,320 rulings come from", about)), ["3,320 is none of the layouts' pages"]);
+  assert.deepEqual(figureFaults(broken("4th ed.", "3,320 rulings.", about)), ["3,320 is no year of a book"]);
+});
+
+/** Links of the site's pages into the files of the repository: those are written for whoever works on it, not for a reader. */
+const intoFiles = (page: string) => [...page.matchAll(/href="([^"]*)"/g)].map((m) => m[1]).filter((u) => /github\.com\/[^/]+\/al-mushaf\/(?:blob|raw|tree)\/|\.md(?:#|$)/.test(u));
+
+test("no page of the site sends its reader to a working file of the repository", () => {
+  for (const page of [html, about, ar, aboutAr]) assert.deepEqual(intoFiles(page), []);
+  const status = "https://github.com/eahmed234/al-mushaf/blob/main/STATUS.md#needs-a-ruling";
+  assert.deepEqual(intoFiles(broken('href="https://github.com/eahmed234/al-mushaf"', `href="${status}"`, about)), [status]);
+});
+
+test("the bibliography is whole on both pages: each book by its title, a link to the copy read, its author and its print", () => {
+  for (const [page, lang] of [[about, "en"], [aboutAr, "ar"]] as const) {
+    assert.ok(page.includes(landingBooks(lang)), lang);
+    for (const w of WORKS.flatMap((g) => g.works)) assert.ok(landingBooks(lang).includes(`href="https://aljam3.com/${lang}/${w.aljam3}">`), w.title.en);
+  }
+  // its Arabic is beside each title on the English page, and once on the Arabic one
+  assert.equal(about.match(/<span class="ar" lang="ar" dir="rtl">/g)?.length, WORKS.flatMap((g) => g.works).length);
+  assert.ok(!aboutAr.includes('class="ar"'));
+});
+
+/** What a visitor is shown that names the readings beside the twenty: nothing does while they are an experiment (docs/decisions.md,
+ *  Scope). Their row in Settings is hidden until it is asked for, and what is hidden is not shown. */
+const beside = (page: string) => page.replace(/<!--[\s\S]*?-->|<section [^>]*\shidden>[\s\S]*?<\/section>/g, " ").match(/[ṬT]ayyib\p{L}*|kubr\p{L}*|الطي[ّ]?بة|الكبرى/giu) ?? [];
+
+test("nothing public names the readings beside the twenty", () => {
+  const app = readFileSync(join(REPO, "web/index.html"), "utf8");
+  const forms = readdirSync(join(REPO, ".github/ISSUE_TEMPLATE")).map((f) => `.github/ISSUE_TEMPLATE/${f}`);
+  for (const [name, page] of [["/", html], ["/about/", about], ["/ar/", ar], ["/ar/about/", aboutAr], ["the app", app], ["its credits", creditsHtml(true)],
+    ...["README.md", "CONTRIBUTING.md", ...forms].map((f) => [f, readFileSync(join(REPO, f), "utf8")])]) assert.deepEqual(beside(page), [], name);
+  // broken input: the row in Settings left open, and a book of theirs in the bibliography
+  assert.ok(beside(broken(/(<section id="experimental"[^>]*) hidden>/, "$1>", app)).length > 0);
+  assert.deepEqual(beside(broken("4th ed.", "Itḥāf al-Nufūs al-Ṭayyibah", about)), ["Ṭayyibah"]);
+  assert.deepEqual(beside(broken("ط ٤", "شرح طرق الطيبة", aboutAr)), ["الطيبة"]);
 });
 
 /** What the landing page leaves to the page about it: figures, the books (but for the two poems) and who made it. */
@@ -254,7 +297,7 @@ test("the page has a title, a description, its address and the picture for a lin
 });
 
 /** What of an Arabic page is not in Arabic, or leads to the English: Latin words but for names that are written so, a direction, a link. */
-const LATIN = /GitHub|DigitalKhatt|Amine Anane|KFGQPC|QUL|HarfBuzz|Commissioner|SIL OFL|MIT|CC BY|English/g;
+const LATIN = /GitHub|DigitalKhatt|Amine Anane|Claude|KFGQPC|QUL|HarfBuzz|Commissioner|SIL OFL|MIT|CC BY|English/g;
 function arabicFaults(page: string): string[] {
   const read = [words(page), ...[...page.matchAll(/ (?:aria-label|alt|data-same|data-says[-ab]*|data-on|data-off|data-badal|data-imala)="([^"]*)"/g)].map((m) => m[1]),
     ...[...page.matchAll(/<meta (?:name="description"|property="og:(?:title|description|image:alt)") content="([^"]*)"|<title>([^<]*)</g)].map((m) => m[1] ?? m[2])];
@@ -276,7 +319,7 @@ test("the Arabic pages are the same pages in Arabic: every sentence, digit and w
   const sharing = (page: string, none: string) => [...page.matchAll(/data-same="([^"]*)"/g)].map((m) => (m[1] === none ? 0 : m[1].split(/, | and | و(?=[^ ]+)/).length));
   assert.deepEqual(sharing(ar, LANDING_AR["No other reader has this page."]).map((n) => n > 0), sharing(html, "No other reader has this page.").map((n) => n > 0));
   // the figures are the English page's, in Arabic digits
-  assert.deepEqual((words(aboutAr).match(/[٠-٩]{3}/g) ?? []).slice(0, 3), figures(about).slice(0, 3).map(arDigits));
+  assert.deepEqual((words(unlisted(aboutAr)).replace(/الشاطبية [٠-٩–]+(?: و[٠-٩]+)?/g, " ").match(/[٠-٩]{3}/g) ?? []).slice(0, 3), figures(unlisted(about)).slice(0, 3).map(arDigits));
   // broken: a sentence with no Arabic; one left in English; a figure; a way to the English page
   assert.throws(() => arabicPage(broken("Free, no account", "Free, with no account", template)), /no Arabic for "You can also/);
   assert.deepEqual(arabicFaults(broken(LANDING_AR["Choose the way you are learning"], "Choose yours", ar)), ["Choose", "yours"]);

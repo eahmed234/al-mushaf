@@ -15,6 +15,8 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   reading wherever nothing else is stated of it. This replaces the `edition` a statement could name, which only Idrīs's sakt used (none
   or sakt on al- and on the mafṣūl, idah 121-123: entered again when his ways are). The ids: [packs.md](packs.md#the-ids-of-readings).
   Ḥafṣ is first, as an experiment: off until the reader turns it on in Settings, under a warning that it is incomplete (asked for the same day).
+  Nothing public names it yet (the maintainer, 2026-12-28): its books and texts will still change. It is not on the site's pages, in the
+  credits or in the README, and its row in Settings is hidden until it is asked for ([render.md](render.md)).
   The maintainer rules nothing on the kubrā, not having studied it (2026-12-28): what the books leave open there is read provisionally, by
   the pages, and kept apart for a teacher of it (STATUS.md, "Unruled in Ḥafṣ by al-Ṭayyibah").
 - **Madd lengths are three** (2026-11-25): qaṣr 1, tawassuṭ 2, ṭūl 3 alifs (al-Shāṭibī's way, budur 18). The

@@ -5,7 +5,8 @@
  * - the name (src/name.ts) and the mark (src/mark.ts);
  * - the site's address (src/store.ts), which a link's preview needs whole;
  * - the verse of al-Shāṭibiyyah it quotes, read from data/matn/ (the one place the poems' text is kept);
- * - the credits, `<!--credits-->` (src/credits.ts), on the page about it, each licence a link to its text;
+ * - the bibliography, `<!--books-->` (src/books.ts), and the credits, `<!--credits-->` (src/credits.ts), on the page about it, each
+ *   title a link to the copy that was read, each licence to its text;
  * - the pictures' names, sizes and what is computed of them (`{{fatihah.warsh.same}}`), from
  *   web/public/landing/pictures.json (scripts/landing.ts draws them: run it first).
  *
@@ -17,7 +18,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
-import { AR } from "../src/ar.ts";
+import { WORKS, workUrl } from "../src/books.ts";
 import { CREDITS } from "../src/credits.ts";
 import { MARK, MARK_BOX } from "../src/mark.ts";
 import { NAME, NAME_AR } from "../src/name.ts";
@@ -106,15 +107,22 @@ export function values(manifest: Manifest, lang: Lang = "en") {
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** The credits of the site: what is in the phone app alone is left to it. */
-export const landingCredits = (lang: Lang = "en"): string => `<ul>${CREDITS.filter((c) => !c.app).map((c) => {
-  const links = [c.licence && (c.text ? `<a href="${escape(c.text)}">${escape(c.licence[lang])}</a>` : escape(c.licence[lang])), c.url && `<a href="${escape(c.url)}">${lang === "ar" ? AR["Its site"] : "Its site"}</a>`].filter(Boolean);
-  return `<li><b>${escape(c.name[lang])}</b> ${escape(c.what[lang])}${links.length ? ` <span>${links.join(" · ")}</span>` : ""}</li>`;
+/** The books by what they are read for: the title, a link to the copy that was read, with its Arabic beside it on the English page;
+ *  then the author and the print. */
+export const landingBooks = (lang: Lang = "en"): string => WORKS.map((g) => `<h3>${escape(g.for[lang])}</h3><ul class="works">${g.works.map((w) =>
+  `<li><a href="${escape(workUrl(w, lang))}">${escape(w.title[lang])}</a>${lang === "ar" ? "" : `<span class="ar" lang="ar" dir="rtl">${escape(w.title.ar)}</span>`}` +
+  `<span class="by">${escape(w.author[lang])}. ${escape(w.print[lang])}</span></li>`).join("")}</ul>`).join("");
+
+/** The credits of the site: others' work, each name a link to its home. What is in the phone app alone is left to it, what is ours to
+ *  the page's own words, and the books to the bibliography. */
+export const landingCredits = (lang: Lang = "en"): string => `<ul class="credits">${CREDITS.filter((c) => !c.app && !c.ours && !c.books).map((c) => {
+  const name = `<b>${escape(c.name[lang])}</b>`, licence = c.licence && escape(c.licence[lang]);
+  return `<li><div>${c.url ? `<a href="${escape(c.url)}">${name}</a>` : name} ${escape(c.what[lang])}</div>${licence ? ` <span>${c.text ? `<a href="${escape(c.text)}">${licence}</a>` : licence}</span>` : ""}</li>`;
 }).join("")}</ul>`;
 
-/** `html` with every `{{path}}` filled from `from`, and the credits put in; fails on one that names nothing. */
+/** `html` with every `{{path}}` filled from `from`, and the books and the credits put in; fails on one that names nothing. */
 export function fillLanding(html: string, from: object, lang: Lang = "en"): string {
-  return html.replace("<!--credits-->", () => landingCredits(lang)).replace(/\{\{([\w.-]+)\}\}/g, (all, path: string) => {
+  return html.replace("<!--books-->", () => landingBooks(lang)).replace("<!--credits-->", () => landingCredits(lang)).replace(/\{\{([\w.-]+)\}\}/g, (all, path: string) => {
     const v = path.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" && Object.hasOwn(o, k) ? (o as Record<string, unknown>)[k] : undefined), from);
     if (typeof v !== "string" && typeof v !== "number") throw new Error(`nothing for ${all}`);
     return escape(String(v));

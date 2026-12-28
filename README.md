@@ -1,142 +1,73 @@
 # Wujūh
 
-Wujūh ("ways of reading"; this repository is `al-mushaf`) is a muṣḥaf for the twenty riwāyāt of the ten qurrāʾ (al-Shāṭibiyyah and al-Durrah). Pick a rāwī and
-the options you want, and get one valid reading of any passage, drawn as a muṣḥaf page in the
-browser. Built by Eisa and Yusuf, with Claude.
+Wujūh is a muṣḥaf you can read in any of the twenty riwāyāt of the ten qurrāʾ, by the way of al-Shāṭibiyyah and al-Durrah.
+Pick a reader and the page changes to his reading. Where he has more than one way to read a rule, you choose which.
 
-Three things live here:
+**[Open the muṣḥaf](https://al-mushaf.pages.dev/read/)** · [Android app](https://github.com/eahmed234/al-mushaf/releases/latest) · [Its books and how it is checked](https://al-mushaf.pages.dev/about/)
 
-- **Data** (`data/`): what each rāwī reads, taken from the qirāʾāt books, every row with its page.
-- **An engine** (`engine/`, Rust, the uṣūl model): for a rāwī, a passage and a choice it gives the text of that
-  reading, word by word, with the rules that made it ([docs/usul-model.md](docs/usul-model.md)). From Python it is
-  `Mushaf.read(rawi, passage, choice)`.
-- **A renderer** (`render/`, `web/`): the reading laid out on the 15-line Madinah page or a 13-line or 16-line Indo-Pak one with
-  HarfBuzz and DigitalKhatt's fonts, in the Madinah or the IndoPak script, with an options panel.
+![Warsh's reading of page 3, with one word tapped and its ruling beside the page](docs/images/reader.png)
 
-## Where it stands
+It is made by Eisa and Yusuf, and its code was written by Claude. The readings are taken from printed books, each ruling with its
+page number, and the eight riwāyāt that the King Fahd Complex prints are compared with its texts word by word.
 
-Uṣūl (the general rules) cover the whole Qurʾān for all twenty ruwāt. Farsh (the word-by-word
-differences) is built for all 114 sūrahs. The readings cover every page of three page layouts (the 604-page Madinah
-print, a 13-line Indo-Pak print and a 16-line one) with options for
-all twenty ruwāt; the site publishes them as one set of files, which the web demo and the apps read
-([docs/packs.md](docs/packs.md)). The day-to-day state, open questions and next steps are in [STATUS.md](STATUS.md).
+## A mistake in a reading
 
-## Quick start
+Tap the word in the muṣḥaf and choose Report, or [open an issue](https://github.com/eahmed234/al-mushaf/issues/new/choose).
 
-Python 3.12 or later; a stable Rust toolchain ([rustup](https://rustup.rs)) for the engine; Node 22 or later for `web/`.
+## Use the readings
 
-```bash
-python3 -m venv .venv && .venv/bin/pip install -e ".[render]"   # PyYAML, plus HarfBuzz and PyMuPDF for rendering
-```
+The site publishes every page of every rāwī as JSON. [docs/packs.md](docs/packs.md) has the files and how to keep them up to date.
 
-The commands below run with `.venv/bin/python` (or with the venv activated) from the repo root.
-
-```bash
-python3 -I tools/fetch_sources.py   # KFGQPC texts and fonts, DigitalKhatt → sources/ (sha256-checked)
-```
-
-```bash
-python3 tools/build_spine.py        # the Ḥafṣ word spine → sources/spine/hafs.jsonl
-```
-
-```bash
-.venv/bin/python -c "
-from mushaf_model.api import Mushaf
-m = Mushaf()
-for w in m.read('warsh', '1:1-3'): print(w.slot, w.text, [(r.cat, r.chosen) for r in w.rules])
-"
-```
-
-The last command prints Warsh's reading of 1:1-3, one word a line, with the rules that applied and the wajh each
-took (the first run builds the engine). The engine's own command reads it too: `./mushaf read warsh 1:1-3`. From Python:
+From Python, the engine gives the text of a passage word by word, with the rules behind each word:
 
 ```python
 from mushaf_model.api import Mushaf
+
 m = Mushaf()
-m.read("warsh", "2:1-5")      # the words, each with its text and rules
-m.choices("warsh", "2:1-5")   # the options this passage has
+for w in m.read("warsh", "2:9"):
+    print(w.slot, w.text, [(r.cat, r.chosen) for r in w.rules])
 ```
 
-The full API is in [docs/api.md](docs/api.md).
+```text
+2:9:4 ءَامَنُواْ [('badal', 'qasr')]
+2:9:5 وَمَا []
+2:9:6 يُخَٰدِعُونَ []
+2:9:7 إِلَّآ [('munfasil', 'ishba')]
+```
 
-To run the tests:
+(Four of its ten lines.) `m.choices("warsh", "2:9")` lists the ways he has there, each with its book and page.
+[docs/api.md](docs/api.md) has the rest.
+
+## Run it
+
+You need Python 3.12 or later, a stable [Rust](https://rustup.rs) toolchain, and Node 22 or later for the web app.
 
 ```bash
-python3 tools/test.py                                  # the Python tests
-cargo test --release --manifest-path engine/Cargo.toml   # the engine's tests
+python3 -m venv .venv && .venv/bin/pip install -e ".[render]"
+python3 -I tools/fetch_sources.py    # the King Fahd Complex's texts and the fonts, checked by sha256
+python3 tools/build_spine.py         # the words of Ḥafṣ, which everything is keyed by
+./mushaf read warsh 1:1-3            # builds the engine the first time
 ```
 
-To see pages in the browser, build the page views and packs (`./mushaf build`) and start the demo; the other
-commands and the second Python environment they need are in [docs/render.md](docs/render.md).
+[docs/render.md](docs/render.md) says how to build the pages and open the web app.
 
-The books themselves (`python3 -I tools/fetch_books.py`, into `books/`) are needed only to read a page a row
-cites: `python3 tools/book.py wafi 74`.
+## What is where
 
-## Map of the repo
+| Folder | Holds |
+| --- | --- |
+| [`data/`](docs/data.md) | what each rāwī reads and which ways go together, every row with its page |
+| [`engine/`](docs/usul-model.md) | the Rust program that turns the data into a reading |
+| [`render/`, `web/`](docs/render.md) | the page layout and the web app |
+| [`mobile/`](mobile/README.md) | the Android and iOS apps, built around the web app |
+| [`checks/`, `tests/`](docs/checks.md) | the comparisons with the books and the printed texts |
 
-```
-the books → data/ → engine/ (+ render/) → web/, mobile/
-              ▲
-       checks/, tests/
-```
-
-| Folder | Holds | Doc |
-| --- | --- | --- |
-| `data/` | the facts: the statements (what each rāwī reads), the relations (which wujūh go together), farsh, the page ledger, verse counts, page layout, the two poems | [docs/data.md](docs/data.md) |
-| `engine/` | the engine in Rust: the uṣūl model, the builds of the packs, page views and stop data, the record | [docs/usul-model.md](docs/usul-model.md) |
-| `mushaf_model/` | the Python client of the engine (`api.py`) and helpers for the checks | [docs/api.md](docs/api.md) |
-| `mushaf_core/` | the shared base of the Python tools: the spine, paths, ruwāt, YAML, text, verse counts, farsh features | [docs/architecture.md](docs/architecture.md) |
-| `render/`, `web/` | the layout tools and data, the TypeScript client and demo | [docs/render.md](docs/render.md) |
-| `mobile/` | the app's Capacitor shell around the web app build (Android and iOS) | [mobile/README.md](mobile/README.md) |
-| `checks/`, `tests/` | the engine against KFGQPC's eight published riwāyāt and every ruling read off the books | [docs/checks.md](docs/checks.md) |
-| `tools/` | fetch sources and books, build the spine, run tests, read a book page, the farsh editor, `check.py` | [docs/checks.md](docs/checks.md) |
-| `docs/` | reference docs, decisions | [docs/README.md](docs/README.md) |
-
-Not in git: `books/`, `sources/` (fetched), `build/`, `web/public/` (generated).
-
-How these fit together, and what the web render does and does not depend on:
-[docs/architecture.md](docs/architecture.md).
-
-## Ground rules
-
-- **Every fact cites a book and page**, read from the page. Nothing is written from memory.
-- **This repo is public; book text is never committed.** Data holds cites, not quotations; the one exception is the
-  text of the two poems, `data/matn/`.
-- **The books are the record; everything else is a test.** al-Wāfī and al-Īḍāḥ give the uṣūl and
-  farsh. KFGQPC's texts are what the engine is checked against.
-- **A change to a reading is shown, then accepted**: `./mushaf record check` shows which rāwī and sūrah moved
-  ([docs/checks.md](docs/checks.md)).
-- **Decisions on readings are recorded**, with their pages and dates, by topic in
-  [docs/decisions.md](docs/decisions.md).
-
-## Contributing
-
-Read [STATUS.md](STATUS.md) for what is open, then the doc for the part you want to touch.
-
-To correct the farsh, open the farsh editor:
-
-```bash
-.venv/bin/python tools/editor.py     # opens http://127.0.0.1:8765 in your browser
-```
-
-Pick a place: it shows Ḥafṣ's word in its āyah, what al-Wāfī and al-Īḍāḥ say, how each group of ruwāt
-reads it, KFGQPC's word, and the book page. Correct a text, the statements, or say there is no farsh
-there; each correction is checked as you type and saved to `data/farsh_books/` and `data/farsh_text/`
-([docs/data.md](docs/data.md)).
-
-A value in `data/statements/` or `data/relations/` is edited by hand
-([docs/data.md](docs/data.md#how-to-add-a-wajh-by-hand)).
-
-After either, `python3 tools/check.py` checks the files you changed and shows what the edit changes in every rāwī's
-reading, with KFGQPC's verdict. Before a push, `python3 tools/ship.py` runs everything
-([docs/checks.md](docs/checks.md)). Terms are in [docs/glossary.md](docs/glossary.md).
+To change something, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The data, and the readings published from it, are under
-[CC BY 4.0](data/LICENSE.md): use them with credit. What is not ours (the fonts, HarfBuzz, DigitalKhatt's line setting,
-KFGQPC's texts, QUL's layout) keeps its own terms: [`web/licenses/`](web/licenses/),
-[`tools/sources.tsv`](tools/sources.tsv), and the table at the end of [docs/render.md](docs/render.md).
+The code is under the [MIT licence](LICENSE). The data and the published readings are under [CC BY 4.0](data/LICENSE.md): use them
+with credit. Fonts and other people's code keep their own terms, in [`web/licenses/`](web/licenses/) and
+[`tools/sources.tsv`](tools/sources.tsv).
 
-**The name Wujūh and its logo** (the wāw, and the icons made from it) are not under these licences. If you publish your own
-version, give it another name and logo. You may name Wujūh to credit it, or to say what your work is made from.
+The name Wujūh and its logo are under neither licence. If you publish your own version, give it another name and logo. You may name
+Wujūh to credit it.

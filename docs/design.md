@@ -82,7 +82,12 @@ What the muṣḥaf does, in plain words, each part shown by the app's own pages
 5. A last line and the way in; the store links, once there are any.
 
 The books, the licences and who made it are on `/about/`, not here, and neither page counts rulings or words that agree (the
-maintainer, 2026-12-27; a test holds both: the only figures on `/about/` are the layouts' pages). A heading says what the reader can do and takes no full stop.
+maintainer, 2026-12-27; a test holds both: the only figures on `/about/` are the layouts' pages and the years of the books). A heading says what the reader can do and takes no full stop.
+
+`/about/` is for a reader who wants to know what to trust: the books as a bibliography, grouped by what each is read for (title, author, editor, edition,
+publisher and year from its title page, and a link to the copy that was read: `WORKS` in `web/src/books.ts`), how the readings are
+checked, how to report a mistake, then the credits, each once with its licence. No page of the site links to a working file of the
+repository (STATUS.md, `docs/`), and none names the readings beside the twenty ([decisions.md](decisions.md), Scope); tests hold both.
 
 It is at `/`, and the app at `/read/`. A reader who has been here before goes from `/` straight to the page last read. The
 app's Settings tab leads to `/about/`, and the app has a way back to the front page: on a wide screen its mark at the margin's head, on a

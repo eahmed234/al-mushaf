@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { WORKS } from "../src/books.ts";
 import { CREDITS, creditsHtml, type Credit } from "../src/credits.ts";
 import { useLang } from "../src/i18n.ts";
 import { landingCredits } from "../scripts/landing_html.ts";
@@ -42,7 +43,11 @@ test("the lists: the phone app's shell is credited in the app alone, in both lan
   assert.match(creditsHtml(true), /Capacitor/);
   assert.doesNotMatch(creditsHtml(false), /Capacitor/);
   assert.doesNotMatch(landingCredits(), /Capacitor/);
-  for (const c of CREDITS.filter((c) => !c.app)) assert.ok(landingCredits().includes(`<b>${c.name.en}</b>`), c.name.en);
+  // the page about it says what is ours in its own words and has the books as a bibliography; the rest is a list of others' work
+  const listed = (c: Credit) => landingCredits().includes(`<b>${c.name.en}</b>`);
+  for (const c of CREDITS.filter((c) => !c.app)) assert.equal(listed(c), !c.ours && !c.books, c.name.en);
+  assert.deepEqual(CREDITS.filter((c) => c.ours || c.books).map((c) => c.name.en), ["The readings", "The books and the two poems", "The code of Wujūh"]);
+  for (const w of WORKS.flatMap((g) => g.works)) assert.ok(creditsHtml(false).includes(`>${w.title.en}</a>`), w.title.en);
   useLang("ar");
   try { for (const c of CREDITS) assert.ok(creditsHtml(true).includes(c.what.ar) && /[\u0600-\u06ff]/.test(c.what.ar), c.name.en); } finally { useLang("en"); }
 });

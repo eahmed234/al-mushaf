@@ -397,9 +397,11 @@ function adopt() {
     if (![...rawiSel.options].some((o) => o.value === b.id)) rawiSel.add(new Option(NAMES[b.id], b.id));
   }
 }
-/** The setting's row (Settings, "Experimental"): checked while on or on the way, and what it is doing. */
+/** The setting's row (Settings, "Experimental"): checked while on or on the way, and what it is doing. It is there only for who has
+ *  them on, followed a link to one, or opened the app with ?dev (docs/decisions.md, Scope); once there it stays until a reload. */
 function showWays() {
   const box = $<HTMLInputElement>("ways"), line = $("ways-state");
+  if (settings.ways || DEV || linked) $("experimental").hidden = false;
   box.checked = settings.ways;
   box.disabled = beside.loading;
   line.hidden = !beside.loading && !beside.failed;
@@ -434,6 +436,7 @@ async function applyHash(hash: string) {
     !settings.ways ? "off" : beside.failed ? "failed" : null);
   // (turned on while this note stands, the link's reading is opened: `turnOn`)
   linked = !settings.ways && asked !== null && BESIDE.some((b) => b.id === asked) ? hash : null;
+  showWays();
   showLinkNote(unknown === null ? null : said(unknown));
   // the page: the word a change of layout names, else the link's, else where the reader left off (by its word, where
   // that was on another layout). It is asked for along with the options, and neither waits for the other

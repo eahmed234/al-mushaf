@@ -1,0 +1,13 @@
+name: A problem with the site or the app
+description: Something does not open, looks broken or does the wrong thing
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you do just before?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer, and browser

@@ -1,0 +1,27 @@
+name: A mistake in a reading
+description: A word, a sign or a stop that is not what the reader reads
+body:
+  - type: input
+    id: reader
+    attributes:
+      label: Reader
+      placeholder: Warsh ʿan Nāfiʿ
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Sūrah and āyah
+      placeholder: 2:9
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, and what should it be?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Book and page, if you have one

@@ -112,8 +112,15 @@ main>.sec:first-child{padding-top:96px}
 .about li{padding:12px 0;border-top:1px solid var(--line)}
 .about li b{font-weight:600}
 .about h2:not(#credits)+ul b{display:inline-block;min-width:84px}
-#credits~ul b,#credits~ul span{display:block}
-#credits~ul span{margin-top:4px;color:var(--mute)}
+.about .note{font-size:15px;line-height:1.5;margin-top:24px;text-wrap:pretty}
+/* the bibliography: a title and its Arabic on one line, who wrote it and where it was printed under them */
+.about h3{font-size:15px;font-weight:600;line-height:20px;color:var(--mute);margin-top:32px}
+.works li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:baseline}
+.works a{justify-self:start;font-weight:600}
+.works .ar{font-family:var(--poem);font-size:19px;line-height:1.4}
+.works .by{grid-column:1/-1;font-size:15px;color:var(--mute)}
+.credits li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:baseline}
+.credits span{font-size:15px;color:var(--mute)}
 
 /* ten imams in a row need 1,120 px for the longest name; five, then two */
 @media (max-width:1180px){.keys{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 16px}}
@@ -142,6 +149,8 @@ main>.sec:first-child{padding-top:96px}
   .about main{padding-block:32px 64px}
 }
 @media (max-width:560px){
+  .works li,.credits li{grid-template-columns:minmax(0,1fr)}
+  .works .ar{justify-self:start}
   /* (the way to the page about it is at the foot too; the other language has to be seen at once) */
   nav .about-link{display:none}
   .keys{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px}

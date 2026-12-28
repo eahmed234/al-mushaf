@@ -1,9 +1,9 @@
 /** Whose work is in the muṣḥaf, and under what licence: the one list, shown in the Settings tab (`creditsHtml`) and on the page about it
  *  (scripts/landing_html.ts). `text`: the licence's own text as the build publishes it (vite.config.ts `licences`), which the
  *  licences ask to go with every copy. test/credits.test.ts holds every package and font that is published to a line here. */
-import { BOOKS } from "./books.ts";
+import { WORKS, workUrl } from "./books.ts";
 import { esc } from "./a11y.ts";
-import { named, t } from "./i18n.ts";
+import { isArabic, named, t } from "./i18n.ts";
 
 interface Said { en: string; ar: string }
 export interface Credit {
@@ -17,18 +17,19 @@ export interface Credit {
   of?: readonly string[];
   /** In the Android and iOS apps alone. */
   app?: true;
+  /** What is ours: the page about it says how it may be used, and lists it with nobody's credit. */
+  ours?: true;
+  /** The printed books: the list of them follows (src/books.ts `WORKS`), which the page about it has as its bibliography. */
+  books?: true;
 }
 const MIT: Said = { en: "MIT licence", ar: "رخصة MIT" }, OFL: Said = { en: "SIL Open Font Licence 1.1", ar: "رخصة الخطوط المفتوحة SIL OFL 1.1" };
 const CC_BY: Said = { en: "CC BY 4.0", ar: "رخصة CC BY 4.0" };
-const books = (lang: "en" | "ar") => Object.entries(BOOKS).filter(([slug]) => !slug.includes("/")).map(([, b]) => b[lang]).join(lang === "ar" ? "، و" : "; ");
 
 export const CREDITS: readonly Credit[] = [
-  { name: { en: "The readings", ar: "القراءات" }, licence: CC_BY, url: "https://github.com/eahmed234/al-mushaf/blob/main/data/LICENSE.md",
+  { name: { en: "The readings", ar: "القراءات" }, ours: true, licence: CC_BY, url: "https://github.com/eahmed234/al-mushaf/blob/main/data/LICENSE.md",
     what: { en: "Eisa and Yusuf read them from the books, each ruling with its page. Use them freely, with credit.", ar: "استخرجها عيسى ويوسف من الكتب، وكل حكم مع صفحته. استعملها كما تشاء مع نسبتها إلى أصحابها." } },
-  { name: { en: "The books", ar: "الكتب" },
-    what: { en: `${books("en")}. Only their page numbers are here.`, ar: `${books("ar")}. وليس هنا منها إلا أرقام صفحاتها.` } },
-  { name: { en: "The two poems", ar: "المنظومتان" },
-    what: { en: "al-Shāṭibiyyah and the Durrah, in the text of al-Zuʿbī's edition.", ar: "الشاطبية والدرة، بنص طبعة الزعبي." } },
+  { name: { en: "The books and the two poems", ar: "الكتب والمنظومتان" }, books: true,
+    what: { en: "Of the books only page numbers are here. The text of the poems is al-Zuʿbī's edition.", ar: "ليس هنا من الكتب إلا أرقام صفحاتها. ونص المنظومتين من طبعة الزعبي." } },
   { name: { en: "King Fahd Complex (KFGQPC)", ar: "مجمع الملك فهد (KFGQPC)" }, url: "https://qurancomplex.gov.sa",
     what: { en: "The text of Ḥafṣ that every reading is set from, and the eight printed riwāyāt the readings are checked against.", ar: "نص حفص الذي بُنيت عليه القراءات كلها، والروايات الثماني المطبوعة التي قوبلت بها." } },
   { name: { en: "DigitalKhatt: New Madina and IndoPak", ar: "DigitalKhatt: خط المدينة والخط الهندي" }, licence: OFL, text: "/hb-madina.otf.LICENSE.txt", url: "https://github.com/DigitalKhatt/digitalkhatt-js",
@@ -51,13 +52,17 @@ export const CREDITS: readonly Credit[] = [
   { name: { en: "Capacitor", ar: "Capacitor" }, licence: MIT, text: "/licenses/capacitor.txt", url: "https://capacitorjs.com", app: true,
     of: ["@capacitor/android", "@capacitor/core", "@capacitor/filesystem", "@capacitor/ios", "@capacitor/share", "capacitor.txt"],
     what: { en: "The shell of the phone app.", ar: "غلاف تطبيق الهاتف." } },
-  { name: { en: "The code of Wujūh", ar: "شفرة وجوه" }, licence: MIT, text: "/licenses/wujuh.txt", url: "https://github.com/eahmed234/al-mushaf",
-    what: { en: "By Eisa and Yusuf. Take it and build on it.", ar: "من عمل عيسى ويوسف. خذها وابنِ عليها." } },
+  { name: { en: "The code of Wujūh", ar: "شفرة وجوه" }, ours: true, licence: MIT, text: "/licenses/wujuh.txt", url: "https://github.com/eahmed234/al-mushaf",
+    what: { en: "Written by Claude, for Eisa and Yusuf. Take it and build on it.", ar: "من كتابة Claude، لعيسى ويوسف. خذها وابنِ عليها." } },
 ];
+
+/** The books in the app's list: a title, its author and its print, one under another. */
+const worksHtml = (): string => `<ul class="works">${WORKS.flatMap((g) => g.works).map((w) =>
+  `<li><a href="${esc(workUrl(w, isArabic() ? "ar" : "en"))}" target="_blank" rel="noopener">${esc(named(w.title))}</a><span>${esc(named(w.author))}. ${esc(named(w.print))}</span></li>`).join("")}</ul>`;
 
 /** The list in the interface's language; a licence's text is opened under its line (`data-licence`), which works offline and in the
  *  app, where a text file of its own would leave no way back. */
 export const creditsHtml = (app: boolean): string => `<ul class="credits">${CREDITS.filter((c) => app || !c.app).map((c) =>
-  `<li><b>${esc(named(c.name))}</b><span>${esc(named(c.what))}</span>` + (c.licence || c.url ? `<div class="cl">` +
+  `<li><b>${esc(named(c.name))}</b><span>${esc(named(c.what))}</span>` + (c.books ? worksHtml() : "") + (c.licence || c.url ? `<div class="cl">` +
   (c.licence ? (c.text ? `<button class="link" data-licence="${esc(c.text)}" aria-expanded="false">${esc(named(c.licence))}</button>` : `<span>${esc(named(c.licence))}</span>`) : "") +
   (c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${t("Its site")}</a>` : "") + `</div>` : "") + `</li>`).join("")}</ul>`;

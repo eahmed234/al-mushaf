@@ -1,0 +1,2 @@
+# the Report button of the app opens a blank issue filled in (web/src/share.ts), so blank ones stay allowed
+blank_issues_enabled: true

@@ -503,7 +503,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `ayat.ts` | the āyāt of a drawn page in the rāwī's own numbering (`ayatOf`, `ayahAt`, `wordsOfAyah`), and `runsOf`: a run of words as one box a line |
 | `device.ts`, `backup.ts`, `offline.ts` | the Settings tab's "On this device": everything asked of the service worker to be kept (`keepAll`), and the copy of the bookmarks and sets (`copyOf`, `readCopy`, `withCopy`) |
 | `send.ts` | a text or a file handed to the share sheet: the app's Share plugin, else the browser's |
-| `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, in the Settings tab and at `/about/` |
+| `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, whole in the Settings tab; at `/about/` without the lines that page says itself (ours, and the books) |
 | `bookmarks.ts`, `sets.ts` | the bookmarks, and the saved sets of choices, as kept in `localStorage`: read back whatever is there, added to, taken from |
 | `search.ts` | the search of the text: `searchText` (written by `assets.mjs`), letters folded to their skeleton, whole words first, then words near them |
 | `hizb.ts` | the 240 quarters of the ḥizb and where each begins; `quarterOn` a page |
@@ -519,7 +519,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `turn.ts`, `turner.ts`, `prepared.ts` | a turn's arithmetic; the slide of the page and its neighbour, one turn at a time; what a drawn page depends on, as one key, and the three drawn last or ahead |
 | `margin.ts` | the margin's states and rules, with no DOM: which tab or the card shows, what takes the whole height, what a tap on the page does, how far the page is scrolled and where it is cut over an open margin, who takes the arrow keys, Go to's fields under a turn |
 | `letters.ts` | the letter and outline of each imam and rāwī (al-Shāṭibiyyah 45, al-Durrah 8) and the seal drawn from them |
-| `books.ts` | the name, in both languages, of each book a page is cited from, by the data's slug |
+| `books.ts` | the name, in both languages, of each book a page is cited from, by the data's slug; and the bibliography of the twenty (`WORKS`), at `/about/` and in the credits |
 | `backstack.ts`, `screen.ts`, `sheetdrag.ts`, `wake.ts` | Back closes the margin or the card; which screen is a phone, and the width a page opens at; the margin dragged down; the screen kept on |
 | `sw.ts`, `sw.register.ts`, `prefetch.ts` | the site offline (the service worker, [deploy.md](deploy.md)); the words of the pages beside the one read, fetched when idle |
 
@@ -583,7 +583,7 @@ every item on each push. Every check has a broken input it must catch.
 | `free.test.ts`, `scroller.test.ts` | free text: no word lost or doubled in the lines or from screen to screen, on and back the same screens; the scroller on a fake view: no gap between pages, nothing being read moved |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts`, `margin.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen and the width a page opens at; the margin's states, taps and cut |
 | `tour.test.ts` | the first opening: its steps, and that its word, its two choices, its count and what step 3 says of each press are what the built data gives |
-| `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the reader's ways to the front page; the landing page's pictures and link preview, that the books and names are on `/about/` alone and no count of rulings on either, and the script of each layout's page; that the Arabic pages are Arabic throughout, and which language `/` opens in |
+| `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the reader's ways to the front page; the landing page's pictures and link preview, that the books and names are on `/about/` alone and no count of rulings on either, that the bibliography is whole, that no page links to a working file of the repository or names the readings beside the twenty, and the script of each layout's page; that the Arabic pages are Arabic throughout, and which language `/` opens in |
 | `letters.test.ts`, `books.test.ts`, `i18n.test.ts` | the imams' letters and seals; every book the published files cite has its name; every sentence of the interface has its Arabic |
 
 Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numbering.py`, `test_ruku.py`, `test_pause_signs.py`,
@@ -1283,7 +1283,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Sign the words a stop changes (Settings) | the triangle under them, on by default | not in the hash: `al-mushaf:edition:v1` `stopMarks` |
 | Bookmarks (Go to, the word card) | | not in the hash: `al-mushaf:bookmarks:v1` |
 | Saved sets (Choices) | | not in the hash: `al-mushaf:sets:v1` |
-| Other ways of Ḥafṣ (Settings, "Experimental") | off unless turned on, with a warning that it is unfinished. On: `data/v6-ways/` is read (nothing of it before), the Ṭarīq switch appears, and Compare can set the two readings side by side. A link, place, bookmark or set of such a reading opens the rāwī's own while off, with a line for a link, and is kept; one that does not load (no connection) does the same, says so on the page, and is still the last reading next time | `r=hafs-tayyibah`, `cmp=hafs-tayyibah`; the setting: `al-mushaf:edition:v1` `ways` |
+| Other ways of Ḥafṣ (Settings, "Experimental") | off unless turned on, with a warning that it is unfinished. The row itself is hidden but for who has it on, followed a link to such a reading, or opened the app with `?dev`. On: `data/v6-ways/` is read (nothing of it before), the Ṭarīq switch appears, and Compare can set the two readings side by side. A link, place, bookmark or set of such a reading opens the rāwī's own while off, with a line for a link, and is kept; one that does not load (no connection) does the same, says so on the page, and is still the last reading next time | `r=hafs-tayyibah`, `cmp=hafs-tayyibah`; the setting: `al-mushaf:edition:v1` `ways` |
 | Keep everything offline (Settings tab; the site alone) | every file of `data/v6/`, the three layouts' `site.json` and `ayat/`, the IndoPak font, eight at a time; Stop, and it goes on where it was | not kept: what the worker's cache holds is asked each time |
 | Save a copy, Bring in a copy (Settings tab) | the bookmarks and the saved sets as `wujuh-{day}.json`; a copy is added to what is there and replaces nothing; what is of a rāwī's reading by ways this app does not have is kept | a file of the reader's own |
 | Page size (Settings tab; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px; in free text the size of its letters | not in the hash: `al-mushaf:reader:v1` `zoom` |
