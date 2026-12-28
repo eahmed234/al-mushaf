@@ -490,9 +490,8 @@ selector (`where.lemma`, the keys of `lemmas.yaml`), one Qurʾānic word each, i
 |---|---|---|---|
 | `id` | str | the choice key: a key (`badal`), or a template, `{key}` (the key asked) and `{key}@{place}` (`<key>@<slot>` where the values differ, as a set, from what the rāwī reads there without it: `engine/src/statements.rs`) | yes |
 | `rule` | str | a key a rule asks (`keys.yaml`), or `table:<name>`: every key whose `listed` is that table | yes |
-| `kind` | str | `case` (a table case), `listed` (a listed entry), `place` and `elsewhere` (a rāwī's wujūh at one named place, and at the key's other places), `extra` (a kubrā entry), `refile`, `count` (the wajh a second count of the ruʾūs al-āy adds), `fixed` (a key with no table case: the first value, as Ḥafṣ; `fixed.yaml`) | yes |
+| `kind` | str | `case` (a table case), `listed` (a listed entry), `place` and `elsewhere` (a rāwī's wujūh at one named place, and at the key's other places), `refile`, `count` (the wajh a second count of the ruʾūs al-āy adds), `fixed` (a key with no table case: the first value, as Ḥafṣ; `fixed.yaml`) | yes |
 | `where` | map | the selector: `{}` every site; `{place: [slot…]}`; `{lemma: [word…]}` (slots in `lemmas.yaml`); `{tag: [tag…]}` (the word carries one) | yes |
-| `when` | map | only `{edition: kubra}` | no |
 | `values` | map | rāwī id → values in order (the first is the default); `default` → values for a rāwī it does not name (empty-selector statements only) | yes |
 | `as` | list of keys | `refile` only: at these places a key of the table that is not among them is read as the first (the table's own case of the place) | `refile` |
 | `own_key` | bool | the place's choice is its own whatever the values (آلآن's lām; Warsh's and Qunbul's places of two hamzahs across words in `place_wujuh.yaml`) | no |

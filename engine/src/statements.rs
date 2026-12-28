@@ -1,9 +1,8 @@
 //! Which values a rāwī has for a rule's key at a site, from `data/statements/` alone.
 //!
 //! The most specific statement wins: a place beats a lemma, a lemma beats a tag, a tag beats the empty selector; at the
-//! same selector a statement of the key itself beats one of the key's table, and one whose edition is the one read beats
-//! one without. A statement counts for a rāwī only if it names him with a value the key takes. No statement naming him:
-//! the `default` of the key's statement of every site.
+//! same selector a statement of the key itself beats one of the key's table. A statement counts for a rāwī only if it
+//! names him with a value the key takes. No statement naming him: the `default` of the key's statement of every site.
 use crate::data::{Res, yaml, yaml_dir};
 use crate::rawi::Rawi;
 use crate::seg::Tags;
@@ -116,25 +115,12 @@ pub enum OnlyWhere {
     Differs,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Edition {
-    Sughra,
-    Kubra,
-}
-
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Where {
     place: Option<Vec<Slot>>,
     lemma: Option<Vec<String>>,
     tag: Option<Vec<String>>,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct When {
-    edition: Edition,
 }
 
 /// A row of a statements file, as it is written.
@@ -148,7 +134,6 @@ struct Row {
     at: Where,
     #[serde(default)]
     values: IndexMap<String, Vec<Val>>,
-    when: Option<When>,
     #[serde(rename = "as")]
     read_as: Option<Vec<Key>>,
     #[serde(default)]
@@ -265,8 +250,8 @@ pub struct Answer {
     pub statement: u32,
 }
 
-/// (place 3, lemma 2, tag 1, every site 0; the key's own rule 1, its table's 0; an edition's 1).
-pub type Weight = (u8, u8, u8);
+/// (place 3, lemma 2, tag 1, every site 0; the key's own rule 1, its table's 0).
+pub type Weight = (u8, u8);
 pub const PLACE: u8 = 3;
 pub const LEMMA: u8 = 2;
 
@@ -313,7 +298,7 @@ pub struct Statements {
 }
 
 impl Statements {
-    pub fn load(root: &Path, edition: Edition) -> Res<Statements> {
+    pub fn load(root: &Path) -> Res<Statements> {
         let dir = root.join("data/statements");
         let mut rows = Vec::new();
         for (p, v) in yaml_dir::<serde_json::Value>(&dir)? {
@@ -322,7 +307,7 @@ impl Statements {
             }
             rows.extend(serde_json::from_value::<Vec<Row>>(v).map_err(|e| format!("{}: {e}", p.display()))?);
         }
-        Statements::new(rows, yaml(&dir.join("keys.yaml"))?, yaml(&dir.join("lemmas.yaml"))?, edition)
+        Statements::new(rows, yaml(&dir.join("keys.yaml"))?, yaml(&dir.join("lemmas.yaml"))?)
     }
 
     /// The keys that are a choice of their own inside a category: a word's rule names the category.
@@ -330,7 +315,7 @@ impl Statements {
         self.keys.iter().filter(|(_, i)| i.cat.is_some()).map(|(k, _)| *k)
     }
 
-    fn new(rows: Vec<Row>, keys: IndexMap<Key, KeyInfo, foldhash::fast::RandomState>, lemmas: IndexMap<String, Vec<Slot>>, edition: Edition) -> Res<Statements> {
+    fn new(rows: Vec<Row>, keys: IndexMap<Key, KeyInfo, foldhash::fast::RandomState>, lemmas: IndexMap<String, Vec<Slot>>) -> Res<Statements> {
         let n = Key::ALL.len();
         let mut s = Statements {
             list: Vec::new(),
@@ -342,11 +327,6 @@ impl Statements {
             keys,
         };
         for r in rows {
-            let gate = match &r.when {
-                None => 0,
-                Some(w) if w.edition == edition => 1,
-                Some(_) => continue,
-            };
             // the keys the statement answers, and whether it is the key's own
             let of: Vec<(Key, u8)> = match r.rule.strip_prefix("table:") {
                 None => vec![(Key::parse(&r.rule).ok_or_else(|| format!("{}: {} is no key", r.id, r.rule))?, 1)],
@@ -374,7 +354,7 @@ impl Statements {
             }
             for (k, own) in of {
                 let mut place = |p: Slot, sel: u8| {
-                    let c = Cand { rank: (sel, own, gate), tags: Tags::default(), st };
+                    let c = Cand { rank: (sel, own), tags: Tags::default(), st };
                     s.placed.entry((k, p)).or_default().push(c)
                 };
                 if let Some(ps) = &r.at.place {
@@ -387,7 +367,7 @@ impl Statements {
                         tags |= Tags::named(t).ok_or_else(|| format!("{} {}: {t} is not a tag", r.rule, r.kind))?;
                     }
                     let sel = r.at.tag.is_some() as u8;
-                    s.any[k as usize].push(Cand { rank: (sel, own, gate), tags, st });
+                    s.any[k as usize].push(Cand { rank: (sel, own), tags, st });
                 }
             }
             s.list.push(Statement {
@@ -570,7 +550,6 @@ mod tests {
             serde_json::from_value(j(rows)).unwrap(),
             serde_json::from_value(j(keys)).unwrap(),
             serde_json::from_value(j(lemmas)).unwrap(),
-            Edition::Sughra,
         )
         .unwrap()
     }

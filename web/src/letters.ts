@@ -6,6 +6,8 @@
  *
  *  A seal is square for the ruwāt of al-Shāṭibiyyah and round for those of al-Durrah; filled madder where his reading is
  *  the one read, outlined otherwise (index.html `.seal`). */
+import { rawiOf } from "./ruwat.ts";
+
 /** The imams in order, each with his letter and then his two ruwāt's; `three`: of al-Durrah. */
 export const IMAMS: { letter: string; qari: string; ruwat: [string, string][]; three: boolean }[] = [
   { letter: "ا", qari: "nafi", ruwat: [["qalun", "ب"], ["warsh", "ج"]], three: false },
@@ -58,7 +60,7 @@ export const glyph = (letter: string, box = SEAL_BOX): string =>
 
 /** A rāwī's seal, sized by its place (`--seal`). `on`: his reading is the one read. */
 export function seal(rawi: string, on: boolean): string {
-  const at = OF.get(rawi);
+  const at = OF.get(rawiOf(rawi));
   if (!at) return "";
   return `<span class="seal ${at.three ? "rd" : "sq"}${on ? " on" : ""}" aria-hidden="true">${glyph(at.letter)}</span>`;
 }

@@ -13,7 +13,7 @@ use crate::relations::{FarshRead, Implication, Offered, Scope, Selection};
 use crate::seg::Tags;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
-use crate::statements::{ChoiceKey, Edition, NOWHERE, Pages};
+use crate::statements::{ChoiceKey, NOWHERE, Pages};
 use crate::vocab::{Key, Val};
 use crate::write;
 use indexmap::IndexMap;
@@ -34,7 +34,7 @@ const KEPT: usize = 16;
 impl Mushaf {
     /// The engine of the data under `root`, for the program's life. The spine is private, so it may lie elsewhere.
     pub fn load(root: &Path, spine: &Path) -> Res<Mushaf> {
-        Ok(Mushaf::new(Box::leak(Box::new(Engine::load(root, spine, Edition::Sughra)?))))
+        Ok(Mushaf::new(Box::leak(Box::new(Engine::load(root, spine)?))))
     }
     pub fn new(e: &'static Engine) -> Mushaf {
         Mushaf { e, kept: Mutex::default() }

@@ -40,6 +40,18 @@ do not change keeps its name from one deploy to the next, whatever else was rebu
 take it from the index. The site sends every file but the index with `Cache-Control: public, max-age=31536000,
 immutable`, so any cache may keep it for good; the index is revalidated on every request.
 
+## The ids of readings
+
+A reading's id is a rāwī's (`hafs`), or a rāwī's and a set of ṭuruq after a hyphen (`hafs-tayyibah`: Ḥafṣ by the ways of al-Ṭayyibah).
+No rāwī's own id has a hyphen. The bare id is the reading by al-Shāṭibiyyah or the Durrah, and stays so.
+
+A client that meets an id it does not have (in a link, a bookmark, a copy brought in, the place it was left at) takes what stands before
+the hyphen: it opens that rāwī's own reading, leaves the link's choices out (they are another reading's), and keeps what is stored under
+the id as it is, for the client that has it. `rawiOf` and `readingFor` in `web/src/ruwat.ts`.
+
+`data/v6/` holds the twenty and no other reading. What is read by other ways is published apart from it, so that a client that
+does not ask for it neither fetches nor stores it.
+
 ## The index
 
 `data/v6/index.json` (`DataIndex` in `web/src/readings.ts`):

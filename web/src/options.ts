@@ -67,7 +67,7 @@ export function decodeHash(hash: string, wujuhOf: (key: string) => readonly stri
     else if (k === "m") out.marks = v !== "0";
     else if (k === "fit") out.fit = v === "natural" || v === "digitalkhatt" ? v : "justified";
     else if (k === "side") { if (v === "1") out.cmp = "hafs"; }
-    else if (k === "cmp") { if (/^[a-z_]+$/u.test(v)) out.cmp = v; }
+    else if (k === "cmp") { if (/^[a-z_-]+$/u.test(v)) out.cmp = v; }
     else if (k === "ruku") out.ruku = v === "1";
     else if (k === "c") {
       for (const e of v.split(",")) {

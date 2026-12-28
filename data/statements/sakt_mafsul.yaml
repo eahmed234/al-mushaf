@@ -46,11 +46,3 @@
     rawh: [idah 124]
     ishaq: [idah 121]
     idris: [idah 121]
-- id: sakt_mafsul
-  rule: sakt_mafsul
-  kind: extra
-  where: {}
-  when: {edition: kubra}
-  values:
-    idris: [none, sakt]
-  cite: [idah 121, idah 122, idah 123]

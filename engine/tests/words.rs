@@ -15,7 +15,6 @@ use mushaf_engine::seg::*;
 use mushaf_engine::slot::Slot;
 use mushaf_engine::sound::madd_letter;
 use mushaf_engine::span::{Chosen, Ref};
-use mushaf_engine::statements::Edition;
 use mushaf_engine::text::{self as T, is_pause};
 use mushaf_engine::variants::{self, Kind, Variant};
 use mushaf_engine::vocab::Val;
@@ -329,7 +328,7 @@ fn hafs_reads_the_spine() {
         bad
     };
     assert_eq!(bad(&M), []);
-    let mut e = Engine::load(Path::new(".."), &spine_file(), Edition::Sughra).unwrap();
+    let mut e = Engine::load(Path::new(".."), &spine_file()).unwrap();
     e.base.iter_mut().flat_map(|w| w.iter_mut()).for_each(|s| s.tags = s.tags.without(tag::PRONOUN_HA));
     assert!(!bad(&Mushaf::new(Box::leak(Box::new(e)))).is_empty());
 }

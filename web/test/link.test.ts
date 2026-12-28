@@ -5,7 +5,9 @@ import assert from "node:assert/strict";
 import { requestedRawi, unknownRawiNotice } from "../src/link.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { buildRuwat } from "../src/ruwat.ts";
+import { buildRuwat, rawiOf, readingFor } from "../src/ruwat.ts";
+import { decodeHash } from "../src/options.ts";
+import { seal } from "../src/letters.ts";
 import { REPO } from "../scripts/node.ts";
 
 /** The twenty ids the app has (what `site.json ruwat` lists; from mushaf_core/ruwat.py and data/readers.yaml). */
@@ -32,6 +34,15 @@ test("an unknown rāwī gives a notice naming the reading shown; a known one giv
   assert.equal(unknownRawiNotice(requestedRawi("#p=3", ""), has, "x"), null);
   // a case or a spelling that is not the id is not the rāwī
   assert.ok(unknownRawiNotice("Warsh", has, "x"));
+});
+
+test("an id with ways this app does not have opens the rāwī's own reading, and only his", () => {
+  for (const id of known) assert.ok(!id.includes("-") && rawiOf(id) === id && readingFor(`${id}-elsewhere`, has) === id, id);
+  assert.equal(readingFor("hafs-tayyibah", (id) => has(id) || id === "hafs-tayyibah"), "hafs-tayyibah", "ways that are here are read");
+  for (const id of ["nonesuch", "nonesuch-tayyibah", "-hafs", "hafs_tayyibah", ""]) assert.equal(readingFor(id, has), null, id);
+  assert.equal(decodeHash("#r=hafs&cmp=hafs-tayyibah", () => undefined).cmp, "hafs-tayyibah");
+  assert.equal(seal("hafs-tayyibah", true), seal("hafs", true));
+  assert.ok(seal("hafs", true) && !seal("nonesuch-tayyibah", true));
 });
 
 test("the bad id is escaped and cut short in the notice", () => {

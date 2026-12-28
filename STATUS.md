@@ -84,7 +84,7 @@ ledgers as a net ("Public repo", "the page ledgers as a net").
 3. **Rendering and apps:** the render against the printed muṣḥafs; imālah that holds only at a stop is not shown (wafi
    156); the five checks on a real device; the iPhone app: each run on GitHub's Mac tries it in the simulator and keeps an unsigned build for a real iPhone
    ([mobile/README.md](mobile/README.md), "On an iPhone"); not on a phone yet, and how it is signed is the maintainer's to choose; the signing key (the maintainer's, [mobile/README.md](mobile/README.md), "A release build"). For the landing page: links to the stores, a guide; a search for the name Wujūh among trademarks.
-4. **The kubrā version** comes after the maintainer's class on the taḥrīrāt.
+4. **The kubrā**, in this app as readings beside the twenty (decisions.md, Scope), comes after the maintainer's class on the taḥrīrāt.
 
 ## Keeping this file
 

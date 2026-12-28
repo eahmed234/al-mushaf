@@ -9,7 +9,7 @@ use crate::rules::{idgham, rasm, waqf};
 use crate::seg::*;
 use crate::slot::Slot;
 use crate::span::Ref;
-use crate::statements::{Edition, OrderIf, Statements};
+use crate::statements::{OrderIf, Statements};
 use crate::variants::{self, Problem, Variant};
 use crate::vocab::{Key, Val};
 use crate::{base, ends, starts};
@@ -56,9 +56,9 @@ impl Engine {
         self.reads[r.index()].binary_search(&s).map_err(|_| format!("{} does not read {s}", r.name()))
     }
 
-    pub fn load(root: &Path, spine: &Path, edition: Edition) -> Res<Engine> {
+    pub fn load(root: &Path, spine: &Path) -> Res<Engine> {
         let dir = root.join("data/statements");
-        let (d, st) = rayon::join(|| Data::load(root, spine), || Statements::load(root, edition));
+        let (d, st) = rayon::join(|| Data::load(root, spine), || Statements::load(root));
         let (d, st) = (d?, st?);
         let base = base::all(&d)?.into_iter().map(Word::new).collect();
         let vs: Vec<_> = d.farsh.par_iter().map(|(s, _)| (*s, variants::of_slot(&d, *s))).collect();

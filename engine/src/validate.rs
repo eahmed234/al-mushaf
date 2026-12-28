@@ -12,7 +12,7 @@ use crate::rules::waqf;
 use crate::seg::Tags;
 use crate::slot::Slot;
 use crate::starts::When;
-use crate::statements::{Edition, LEMMA, META, PLACE, Weight, top};
+use crate::statements::{LEMMA, META, PLACE, Weight, top};
 use crate::{base, ends, joins, text};
 use foldhash::{HashMap, HashSet};
 use indexmap::{IndexMap, IndexSet};
@@ -23,10 +23,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-const KINDS: [&str; 8] = ["case", "listed", "fixed", "refile", "place", "elsewhere", "extra", "count"];
+const KINDS: [&str; 7] = ["case", "listed", "fixed", "refile", "place", "elsewhere", "count"];
 /// The kinds that state no book's value: Ḥafṣ's, and a key read as another.
 const NO_CITE: [&str; 2] = ["fixed", "refile"];
-const EDITIONS: [&str; 2] = ["sughra", "kubra"];
 
 fn refused(e: impl std::fmt::Display) -> String {
     format!("the engine does not load the data: {e}")
@@ -229,18 +228,13 @@ impl<'a> Written<'a> {
         let kept = row.map(|r| texts(&r["as"])).unwrap_or_default();
         if kept.iter().any(|k| k == key) { key.to_owned() } else { kept.into_iter().next().unwrap_or(key.to_owned()) }
     }
-    fn candidates(&self, key: &str, place: &str, edition: &str) -> Vec<Cand<'a>> {
+    fn candidates(&self, key: &str, place: &str) -> Vec<Cand<'a>> {
         let mut out = vec![];
         for (rule, own) in self.rules(key) {
             let any = self.any.get(&rule);
             let at = (rule, place.to_owned());
             for (sel, of) in [(PLACE, self.placed.get(&at)), (LEMMA, self.lemmas.get(&at)), (0, any)] {
-                for s in of.into_iter().flatten() {
-                    let when = &s["when"];
-                    if !some(when) || when["edition"] == edition {
-                        out.push(((sel, own, some(when) as u8), *s));
-                    }
-                }
+                out.extend(of.into_iter().flatten().map(|s| ((sel, own), *s)));
             }
         }
         out
@@ -288,17 +282,17 @@ impl<'a> Written<'a> {
         let named = self.placed.keys().chain(self.lemmas.keys()).chain(self.refile.keys());
         named.flat_map(|(r, p)| of.get(r).into_iter().flatten().map(move |k| (*k, p.as_str()))).collect()
     }
-    /// The place of every site, with a verdict on the key read there and its candidates in each edition. It is the same
-    /// wherever they are, and most places share theirs: each is judged once.
-    fn judged<T: Clone>(&self, judge: impl Fn(&str, &[Cand]) -> T) -> Vec<(&str, [T; 2])> {
+    /// The place of every site, with a verdict on the key read there and its candidates. It is the same wherever they are,
+    /// and most places share theirs: each is judged once.
+    fn judged<T: Clone>(&self, judge: impl Fn(&str, &[Cand]) -> T) -> Vec<(&str, T)> {
         let mut seen: HashMap<(String, Vec<(Weight, *const Value)>), T> = HashMap::default();
-        let mut at = |k: &str, p: &str, edition: &str| {
+        let mut at = |k: &str, p: &str| {
             let key = self.read_as(k, p);
-            let cands = self.candidates(&key, p, edition);
+            let cands = self.candidates(&key, p);
             let same = (key.clone(), cands.iter().map(|c| (c.0, c.1 as *const Value)).collect());
             seen.entry(same).or_insert_with(|| judge(&key, &cands)).clone()
         };
-        self.sites().into_iter().map(|(k, p)| (p, EDITIONS.map(|e| at(k, p, e)))).collect()
+        self.sites().into_iter().map(|(k, p)| (p, at(k, p))).collect()
     }
 
     /// Every site at which two statements of one rank name a rāwī, and every key a rāwī has no value for.
@@ -306,19 +300,17 @@ impl<'a> Written<'a> {
         let faults = |k: &str, c: &[Cand]| Rc::new(ruwat.iter().map(|r| self.fault(r, k, c)).collect::<Vec<_>>());
         let mut out = vec![];
         for (p, of) in self.judged(faults) {
-            for i in 0..ruwat.len() {
-                out.extend(of.iter().filter_map(|f| f[i].as_ref()).map(|e| format!("{p} {e}")));
-            }
+            out.extend(of.iter().flatten().map(|e| format!("{p} {e}")));
         }
         for (k, _) in rows(self.keys) {
-            let all = faults(k, &self.candidates(k, "", EDITIONS[0]));
+            let all = faults(k, &self.candidates(k, ""));
             out.extend(all.iter().flatten().map(|e| format!("(every site) {e}")));
         }
         out
     }
 
-    /// Every value a statement of a place or a lemma gives a rāwī that is never read: another of the same selector and
-    /// edition, of the key where this one is of its table, wins there and does not offer it.
+    /// Every value a statement of a place or a lemma gives a rāwī that is never read: another of the same selector, of
+    /// the key where this one is of its table, wins there and does not offer it.
     pub fn shadowed(&self, ruwat: &[String]) -> Vec<String> {
         let lost = |key: &str, cands: &[Cand]| {
             let mut out = vec![];
@@ -326,7 +318,7 @@ impl<'a> Written<'a> {
             for r in ruwat.iter().filter(|_| cands.len() > 1) {
                 let of = |c: &Cand| self.values(c.1, r, key);
                 let Some((win, read, _)) = top(cands.iter().copied(), |c| c.0, of) else { continue };
-                for c in cands.iter().filter(|c| c.0 != win.0 && (c.0.0, c.0.2) == (win.0.0, win.0.2)) {
+                for c in cands.iter().filter(|c| c.0 != win.0 && c.0.0 == win.0.0) {
                     let lost: Vec<String> = of(c).into_iter().flatten().filter(|v| !read.contains(v)).map(|v| show(&v)).collect();
                     if !lost.is_empty() {
                         let (s, by) = (name(c.1), name(win.1));
@@ -337,7 +329,7 @@ impl<'a> Written<'a> {
             Rc::new(out)
         };
         let all = self.judged(lost);
-        let named = all.iter().flat_map(|(p, of)| of.iter().flat_map(|x| x.iter()).map(move |m| format!("{p} {m}")));
+        let named = all.iter().flat_map(|(p, of)| of.iter().map(move |m| format!("{p} {m}")));
         named.collect::<BTreeSet<_>>().into_iter().collect()
     }
 }
@@ -406,9 +398,8 @@ fn statement(s: &Value, keys: &Value, lemmas: &Value, tags: &Value, w: &Words, o
     };
     nothing(&at["lemma"], &|x| has(lemmas, x)).iter().for_each(|x| say(format!("lemma {x} is not in lemmas.yaml")));
     nothing(&at["tag"], &|x| is_tag(x, tags)).iter().for_each(|x| say(format!("tag {x} names no tag")));
-    let when = &s["when"];
-    if some(when) && !one_of(&when["edition"], &EDITIONS) && !has(when, "option") {
-        say(format!("`when` {} is neither an edition (sughra, kubra) nor an option", show(when)));
+    if some(&s["when"]) {
+        say("`when` is no field of a statement".into());
     }
 }
 
@@ -771,7 +762,7 @@ pub struct Dirs {
 pub fn problems(w: Result<&Words, &String>, root: &Path, spine: &Path, dirs: &Dirs) -> Vec<String> {
     let mut out = w.map_err(Clone::clone).and_then(|w| check(w, root, dirs)).unwrap_or_else(|e| vec![refused(e)]);
     if out.is_empty() && dirs.statements.is_none() && dirs.relations.is_none() {
-        out.extend(Engine::load(root, spine, Edition::Sughra).err().map(refused));
+        out.extend(Engine::load(root, spine).err().map(refused));
     }
     out
 }

@@ -45,7 +45,7 @@ import { LIGHT_LAM_SLOT, lightLamAt } from "./madd.ts";
 import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddShown, squareSlots, type MaddShown } from "./madd_reader.ts";
 import { chosenValue, composed, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, waysAt, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
 import { stopSet, stopsOf, stopWords, type StopChoice } from "./stopset.ts";
-import type { RawiEntry } from "./ruwat.ts";
+import { type RawiEntry, rawiOf, readingFor } from "./ruwat.ts";
 import { eachAlone, stopGroups, type GroupWay, type Name, type StopGroup, type StopSection } from "./stopgroups.ts";
 import { SHAWAHID_SCHEMA, baytsOf, farshShahid, formRules, shahidLine, shahidOf, together, type Shahid, type Shawahid } from "./shawahid.ts";
 import { ayahOf, citeLine, decodeHash, encodeHash, linkWujuh, offered, pageKeys, placeOf, rowWujuh, wholeChoice, type Catalogue, type CatKey, type PageKey } from "./options.ts";
@@ -209,6 +209,8 @@ const NAMES: Record<string, string> = Object.fromEntries(ruwatSaid.map((r) => [r
 // --- data, loaded lazily and cached -------------------------------------------------------------------
 
 const ruwat = readings.ruwat.sort((a, b) => (a === "hafs" ? -1 : b === "hafs" ? 1 : a.localeCompare(b)));
+/** The reading opened for an id a link, a bookmark or the store has (src/ruwat.ts); null: no such rāwī. */
+const here = (id: string) => readingFor(id, (r) => ruwat.includes(r));
 // the select stays (scripts read its option text; hidden: the picker is the control); a rāwī with no pages is not offered
 for (const r of ruwat) rawiSel.add(new Option(NAMES[r] ?? r, r));
 /** The layout's pages, every rāwī's alike. */
@@ -374,13 +376,13 @@ let opening = true;
 async function applyHash(hash: string) {
   const q = new URLSearchParams(location.search);   // the earlier ?rawi=&page= links
   // nothing in the URL: where the reader left off (stored by saveState)
-  const resume = !/(?:^#|&)(?:r|p)=/.test(hash) && !q.has("rawi") && resumed && ruwat.includes(resumed.rawi) ? resumed : null;
+  const resume = !/(?:^#|&)(?:r|p)=/.test(hash) && !q.has("rawi") && resumed && here(resumed.rawi) ? resumed : null;
   // a link to a layout that is not here: its page number is another print's, so the reader's own place is taken
   const asks = linkLayout(hash, location.search), foreign = asks !== null && asks !== layout.id;
   const asked = requestedRawi(hash, location.search);
   const r0 = asked ?? resume?.rawi ?? "warsh";
-  const rawi = ruwat.includes(r0) ? r0 : "warsh";
-  // F24: a link naming a rāwī that is not here opens Warsh and says so
+  const rawi = here(r0) ?? "warsh";
+  // F24: a link naming a rāwī that is not here opens Warsh and says so; one naming ways that are not here, their rāwī's own reading
   const unknown = unknownRawiNotice(asked, (id) => ruwat.includes(id), esc(RAWI.get(rawi)?.full ?? rawi));
   showLinkNote(unknown === null ? null : said(unknown));
   // the page: the word a change of layout names, else the link's, else where the reader left off (by its word, where
@@ -399,12 +401,13 @@ async function applyHash(hash: string) {
   // (where the text is not the print's pages, the page read last is opened at the line it was left on)
   const left = opening && resumed && !word && resumed.rawi === rawi && resumed.layout === layout.id && resumed.page === +pageIn.value ? resumed : null;
   goTo = { page: +pageIn.value, slot: word ?? at ?? left?.slot, share: left?.down };
-  if (/(?:^#|&)c=/.test(hash)) { choices[rawi] = s.choice; leftOut.delete(rawi); }
+  if (/(?:^#|&)c=/.test(hash) && r0 === rawi) { choices[rawi] = s.choice; leftOut.delete(rawi); }
   why = null;
   hlBox.checked = s.highlight ?? false;
   marks.checked = s.marks ?? true;
   fitSel.value = s.fit ?? "justified";
-  cmpRawi = s.cmp && s.cmp !== rawi && ruwat.includes(s.cmp) ? s.cmp : null;
+  const cmp = s.cmp ? here(s.cmp) : null;
+  cmpRawi = cmp !== rawi ? cmp : null;
   if (!cmpRawi) showCmp = false;
   rukuBox.checked = s.ruku ?? false;
   stateHash = hash;
@@ -1165,7 +1168,7 @@ function renderMarks() {
   $("marks-list").innerHTML = marksShown.map((b, i) => {
     const page = pageNear(b.slot);
     return `<li class="bm"><button data-bm="${i}"><span class="sa" lang="ar" dir="rtl">${esc(surahName(b.surah)?.name ?? "")}</span>` +
-      `<span class="se"><b>${esc(markPlace(b))}</b><small>${esc(NAMES[b.rawi] ?? b.rawi)}</small></span>${page ? `<span class="sp">${t("p. {0}", page)}</span>` : ""}</button>` +
+      `<span class="se"><b>${esc(markPlace(b))}</b><small>${esc(NAMES[here(b.rawi) ?? b.rawi] ?? b.rawi)}</small></span>${page ? `<span class="sp">${t("p. {0}", page)}</span>` : ""}</button>` +
       `<button class="x" data-bm-x="${i}" aria-label="${esc(t("Remove the bookmark {0}", markPlace(b)))}">${CLOSE_ICON}</button></li>`;
   }).join("") || `<li class="empty">${t("No bookmarks yet. Bookmark a page here, or an āyah from the card of any of its words (press a word and hold).")}</li>`;
 }
@@ -1177,7 +1180,8 @@ $("marks-list").addEventListener("click", (e) => {
   if (!b || !m) return;
   if (b.dataset.bmX !== undefined) { marksUndo = bookmarks; setBookmarks(bookmarks.filter((x) => !sameMark(x, m))); return; }
   leaveGoto();
-  if (ruwat.includes(m.rawi)) void openPlace(m.rawi, m.slot, m.of === "ayah");
+  const of = here(m.rawi);
+  if (of) void openPlace(of, m.slot, m.of === "ayah");
 });
 
 /** What of the Go to pane follows the page read and the rāwī, as it comes up and as they change under it (`turned`: the

@@ -6,7 +6,7 @@ use mushaf_engine::rawi::Rawi;
 use mushaf_engine::relations::{FarshRead, Offered, Relations, Scope, Selection};
 use mushaf_engine::seg::{Tags, tag};
 use mushaf_engine::slot::Slot;
-use mushaf_engine::statements::{ChoiceKey, Edition, NOWHERE, Statements};
+use mushaf_engine::statements::{ChoiceKey, NOWHERE, Statements};
 use mushaf_engine::vocab::{Key, Val};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
@@ -22,7 +22,7 @@ fn rawi(r: &str) -> Rawi {
 }
 
 /// These rows alone, of the key `badal`.
-fn load(rows: &[Value], edition: Edition) -> Statements {
+fn load(rows: &[Value]) -> Statements {
     static N: AtomicUsize = AtomicUsize::new(0);
     let root = std::env::temp_dir().join(format!(
         "mushaf-statements-{}-{}",
@@ -35,7 +35,7 @@ fn load(rows: &[Value], edition: Edition) -> Statements {
     for (name, doc) in [("keys", keys), ("lemmas", json!({"w": ["1:1:1", "1:1:2"]})), ("rows", json!(rows))] {
         std::fs::write(dir.join(format!("{name}.yaml")), doc.to_string()).unwrap();
     }
-    let s = Statements::load(&root, edition).unwrap();
+    let s = Statements::load(&root).unwrap();
     std::fs::remove_dir_all(&root).unwrap();
     s
 }
@@ -45,7 +45,7 @@ fn value(s: &Statements, r: &str, slot: &str, tags: Tags) -> Result<&'static str
 }
 
 /// A place beats a lemma, a lemma a tag, a tag the statement of every site; at one selector the key's own statement
-/// beats its table's, and that of the edition read one without.
+/// beats its table's.
 #[test]
 fn the_most_specific_statement_wins() {
     let row = |rule: &str, at: Value, v: &str| {
@@ -57,7 +57,7 @@ fn the_most_specific_statement_wins() {
         row("badal", json!({"lemma": ["w"]}), "ishba"),
         row("table:t", json!({"place": ["1:1:1"]}), "tul"),
     ];
-    let s = load(&rows, Edition::Sughra);
+    let s = load(&rows);
     let is = |r, slot, tags, want| assert_eq!(value(&s, r, slot, tags), Ok(want), "{r} {slot} {tags:?}");
     is("warsh", "1:1:1", tag::PRONOUN_HA, "tul");
     is("warsh", "1:1:2", tag::PRONOUN_HA, "ishba");
@@ -67,21 +67,14 @@ fn the_most_specific_statement_wins() {
 
     // a value the key does not take is none of its: the statement does not count
     let odd = [rows[0].clone(), row("table:t", json!({"place": ["1:1:1"]}), "imala")];
-    assert_eq!(value(&load(&odd, Edition::Sughra), "warsh", "1:1:1", Tags::NONE), Ok("qasr"));
+    assert_eq!(value(&load(&odd), "warsh", "1:1:1", Tags::NONE), Ok("qasr"));
 
     rows.push(row("badal", json!({"place": ["1:1:1"]}), "fath"));
-    assert_eq!(value(&load(&rows, Edition::Sughra), "warsh", "1:1:1", Tags::NONE), Ok("fath"));
-
-    let mut kubra = row("badal", json!({}), "taqlil");
-    kubra["when"] = json!({"edition": "kubra"});
-    rows.push(kubra);
-    for (edition, want) in [(Edition::Sughra, "qasr"), (Edition::Kubra, "taqlil")] {
-        assert_eq!(value(&load(&rows, edition), "warsh", "1:1:3", Tags::NONE), Ok(want), "{edition:?}");
-    }
+    assert_eq!(value(&load(&rows), "warsh", "1:1:1", Tags::NONE), Ok("fath"));
 
     // two of one rank that name one rāwī: an error at the site, and nowhere else
     rows.push(row("badal", json!({"place": ["1:1:1"]}), "qasr"));
-    let two = load(&rows, Edition::Sughra);
+    let two = load(&rows);
     assert!(value(&two, "warsh", "1:1:1", Tags::NONE).unwrap_err().contains("one rank"));
     assert_eq!(value(&two, "warsh", "1:1:2", Tags::NONE), Ok("ishba"));
 }
@@ -90,7 +83,6 @@ fn the_most_specific_statement_wins() {
 /// value for every rāwī.
 #[test]
 fn every_site_has_one_answer() {
-    let kubra = Statements::load(Path::new(".."), Edition::Kubra).unwrap();
     let st = &M.e.st;
     let tags = |s: Slot| M.e.d.at(s).map_or(Tags::NONE, |i| M.e.base[i].tags());
     let sites: Vec<_> =
@@ -98,10 +90,8 @@ fn every_site_has_one_answer() {
     assert!(sites.len() > 1000);
     for (k, s, t) in sites {
         for r in Rawi::all() {
-            for st in [st, &kubra] {
-                if let Err(e) = st.resolve(r, k, s, t) {
-                    panic!("{s}: {e}");
-                }
+            if let Err(e) = st.resolve(r, k, s, t) {
+                panic!("{s}: {e}");
             }
         }
     }

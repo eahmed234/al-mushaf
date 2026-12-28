@@ -21,6 +21,12 @@ export interface RawiEntry {
   group: "seven" | "three";
 }
 
+/** Whose reading an id is. An id is a rāwī's, or a rāwī's with a set of ways after a hyphen ("hafs-tayyibah": docs/packs.md, "The ids of
+ *  readings"); no rāwī's own has a hyphen. So an app without those ways still knows the rāwī. */
+export const rawiOf = (id: string): string => id.split("-", 1)[0];
+/** The reading to open for an id: that one where it is here, else the rāwī's own; null where he is not here either. */
+export const readingFor = (id: string, has: (id: string) => boolean): string | null => (has(id) ? id : has(rawiOf(id)) ? rawiOf(id) : null);
+
 /** The qurrāʾ's names transliterated from mushaf_core/ruwat.py QARI's keys; `gen` is the form after ʿan. */
 export const QARI_LATIN: Record<string, { en: string; gen: string }> = {
   nafi: { en: "Nāfiʿ", gen: "Nāfiʿ" }, ibn_kathir: { en: "Ibn Kathīr", gen: "Ibn Kathīr" },

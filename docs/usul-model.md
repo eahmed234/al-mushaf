@@ -443,8 +443,9 @@ and the web judges the whole reading by it (schema 5, [packs.md](packs.md)).
   found). Whether a letter is zāʾid (the istifhām hamzah, a zāʾid wāw or yāʾ) is a tag still to enter.
 - **Unread values.** A value a table states that no rule takes is kept in the statement's `unread` and never read. A
   rule family for it costs what §7 says.
-- **Packs with sources.** Today a pack tabulates every choice of a page; with hundreds of sources the valid set may need
-  another encoding. A pack schema bump is expected when the kubrā arrives, not before.
+- **Many sources.** What may be read together by about fifty ways cannot be written out as combinations (tried 2026-12-28 with made-up
+  ways: past twenty options it takes seconds, past twenty-five it does not finish). The ways themselves are judged instead: a choice
+  stands where one way gives all of it, about a millisecond for the same answers.
 - **Known, not fixed.** The three madd keys that change no text are found on the word before any rule, not on what an
   earlier rule left. The lemma match for أرجئه. Five listed entries wholly shadowed by an earlier entry of their table
   (`ha_mim_jam` listed[4], `idgham_kabir` listed[18], `imala` listed[26] and [36], `ya_idafa` listed[51]). Farsh texts

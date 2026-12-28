@@ -9,8 +9,11 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
 - **Twenty riwāyāt** of the ten qurrāʾ (al-Shāṭibiyyah and al-Durrah): a rāwī plus his uṣūl and taḥrīr options gives
   one valid reading of any passage. See [../README.md](../README.md).
 - **Ikhtilāf is an option.** Where ṭuruq or commentators differ, the wajh is an app option with the book's preferred
-  reading as default. A kubrā version comes later: what belongs to it alone is marked in the data (`edition: kubra`, Idrīs's
-  sakt; idah 121-123) and not offered.
+  reading as default. A kubrā comes later, in the same app (the next entry).
+- **The kubrā is in this app, as readings beside the twenty** (decided 2026-12-28): not a second app, and not a mode of the whole
+  app. A reading is a rāwī by a set of ṭuruq (`hafs-tayyibah`; the bare id stays al-Shāṭibiyyah's or the Durrah's), and takes his own
+  reading wherever nothing else is stated of it. This replaces the `edition` a statement could name, which only Idrīs's sakt used (none
+  or sakt on al- and on the mafṣūl, idah 121-123: entered again when his ways are). The ids: [packs.md](packs.md#the-ids-of-readings).
 - **Madd lengths are three** (2026-11-25): qaṣr 1, tawassuṭ 2, ṭūl 3 alifs (al-Shāṭibī's way, budur 18). The
   four-degree way waits for the kubrā version. **Ishbāʿ is ṭūl** (ruled 2026-12-04): the tables keep each book's
   word (`ishba` for munfaṣil, muttaṣil and their like; `tul` for badal and līn), one length, 3 alifs.

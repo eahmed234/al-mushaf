@@ -44,6 +44,14 @@ test("what is not a copy is refused; what in one is not a bookmark, or of no rā
   assert.deepEqual(countOf(readCopy(JSON.stringify({ kind: "wujuh-copy", version: 1 }), RUWAT)!), { bookmarks: 0, sets: 0 });
 });
 
+test("what is of a rāwī's reading by ways this app does not have is kept, and saved again whole", () => {
+  const more: Kept = { bookmarks: [mark("hafs-tayyibah", "2:1:1")], sets: { "hafs-tayyibah": [set("A", "x")] } };
+  const kept = withCopy(mine, readCopy(copyOf(more), RUWAT)!);
+  assert.deepEqual(kept, { bookmarks: [...mine.bookmarks, ...more.bookmarks], sets: { ...mine.sets, ...more.sets } });
+  assert.deepEqual(readCopy(copyOf(kept), RUWAT), kept);
+  assert.deepEqual(countOf(readCopy(copyOf({ bookmarks: [mark("nobody-tayyibah", "2:1:1")], sets: { "nobody-tayyibah": [set("A", "x")] } }), RUWAT)!), { bookmarks: 0, sets: 0 });
+});
+
 test("a text goes by the app's sheet, else the browser's; closed is not failed", async () => {
   const sent: unknown[] = [];
   const app: Hands = { share: { share: async (o) => { sent.push(o); } }, nav: { share: async () => { sent.push("browser"); } } };

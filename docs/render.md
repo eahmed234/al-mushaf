@@ -1201,7 +1201,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   the column (their own place there: the pane over them is the shorter), never over the page or a pane; hidden while
   the margin is open under the page. `#linknote`: a link naming a rāwī the
   app does not have (`#r=nonesuch`, `?rawi=`) still opens Warsh, and says so (`link.ts`: `requestedRawi`,
-  `unknownRawiNotice`; the id escaped and cut at 24 characters). Dismissible; it goes at a change of rāwī or a link that
+  `unknownRawiNotice`; the id escaped and cut at 24 characters); one naming a rāwī by ways the app does not have (`#r=hafs-elsewhere`)
+  opens his own reading, with the same sentence and without the link's choices ([packs.md](packs.md#the-ids-of-readings)). Dismissible; it goes at a change of rāwī or a link that
   names a good one.
 - **For a screen reader** (`a11y.ts`): the drawing (`.surface`) is `aria-hidden`; in its place each page has a visually
   hidden text layer (`.text-layer.sr-only`, `lang="ar" dir="rtl"`), built from the page view the page is drawn from, so
@@ -1274,7 +1275,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Bookmarks (Go to, the word card) | | not in the hash: `al-mushaf:bookmarks:v1` |
 | Saved sets (Choices) | | not in the hash: `al-mushaf:sets:v1` |
 | Keep everything offline (Settings tab; the site alone) | every file of `data/v6/`, the three layouts' `site.json` and `ayat/`, the IndoPak font, eight at a time; Stop, and it goes on where it was | not kept: what the worker's cache holds is asked each time |
-| Save a copy, Bring in a copy (Settings tab) | the bookmarks and the saved sets as `wujuh-{day}.json`; a copy is added to what is there and replaces nothing | a file of the reader's own |
+| Save a copy, Bring in a copy (Settings tab) | the bookmarks and the saved sets as `wujuh-{day}.json`; a copy is added to what is there and replaces nothing; what is of a rāwī's reading by ways this app does not have is kept | a file of the reader's own |
 | Page size (Settings tab; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px; in free text the size of its letters | not in the hash: `al-mushaf:reader:v1` `zoom` |
 | Marks (Settings) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (Reader tab) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
