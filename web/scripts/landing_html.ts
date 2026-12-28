@@ -21,8 +21,7 @@ import type { Plugin } from "vite";
 import { WORKS, workUrl } from "../src/books.ts";
 import { CREDITS } from "../src/credits.ts";
 import { MARK, MARK_BOX } from "../src/mark.ts";
-import { NAME, NAME_AR } from "../src/name.ts";
-import { DEFAULT_ORIGIN } from "../src/store.ts";
+import { NAME, NAME_AR, SITE } from "../src/name.ts";
 import { saidFull, saidQari, useLang } from "../src/i18n.ts";
 import { LANG_NAMES, SITE_PAGES, type Lang } from "../src/lang.ts";
 import { site, type Manifest, type Rawi } from "./landing.ts";
@@ -93,7 +92,7 @@ export function values(manifest: Manifest, lang: Lang = "en") {
     front: lang === "ar" ? "/ar/" : "/",
     here: SITE_PAGES[lang],
     other: { lang: other, name: LANG_NAMES[other], ...SITE_PAGES[other] },
-    origin: DEFAULT_ORIGIN,
+    origin: SITE,
     name: lang === "ar" ? NAME_AR : NAME,
     name_ar: NAME_AR,
     mark: { d: MARK, box: `${x0 - 1} ${y0 - 1} ${x1 - x0 + 2} ${y1 - y0 + 2}` },

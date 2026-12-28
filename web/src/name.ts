@@ -1,4 +1,7 @@
-/** The app's name as it is shown, in English and in Arabic: written here and nowhere else (storage keys, the repo,
- *  addresses and file names stay `al-mushaf`). */
+/** The app's name as it is shown, in English and in Arabic: written here and nowhere else (storage keys, the repo
+ *  and file names stay `al-mushaf`). */
 export const NAME = "Wujūh";
 export const NAME_AR = "وجوه";
+/** The site's address as it is given to people: the links the app shares, what a page says is its own. The app does not take its
+ *  readings from here (store.ts `DEFAULT_ORIGIN`). */
+export const SITE = "https://wujuh.app";

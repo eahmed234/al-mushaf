@@ -10,7 +10,6 @@ import { join } from "node:path";
 import { decodePng, encodePng } from "../scripts/icons.ts";
 import { keysOf, OG_SIZE, ogPixels, polygons } from "../scripts/og.ts";
 import { CUT_FOR } from "../scripts/og_name.ts";
-import { DEFAULT_ORIGIN } from "../src/store.ts";
 import { catalogueOf, NOT_READ, packOf, pairFaults, pairId, pairsOf, pictures, SHOWN, site, type Manifest } from "../scripts/landing.ts";
 import { arabicPage, fillLanding, landingBooks, values, verse } from "../scripts/landing_html.ts";
 import { WORKS } from "../src/books.ts";
@@ -21,7 +20,7 @@ import { pageChoice, Refused, resolve } from "../src/pack.ts";
 import { arDigits, saidFull, useLang } from "../src/i18n.ts";
 import { step } from "../src/landing.ts";
 import { kept } from "../src/site_lang.ts";
-import { NAME, NAME_AR } from "../src/name.ts";
+import { NAME, NAME_AR, SITE } from "../src/name.ts";
 
 const template = readFileSync(join(REPO, "web/landing.html"), "utf8"), aboutTemplate = readFileSync(join(REPO, "web/about.html"), "utf8");
 const status = readFileSync(join(REPO, "STATUS.md"), "utf8");
@@ -282,9 +281,9 @@ function previewFaults(page: string): string[] {
   const tag = (name: string) => page.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
   const image = tag("og:image") ?? "";
   return [
-    ...(image === `${DEFAULT_ORIGIN}${manifest.og.src}` && files.has(manifest.og.src.slice("/landing/".length)) ? [] : [`og:image is ${image}`]),
+    ...(image === `${SITE}${manifest.og.src}` && files.has(manifest.og.src.slice("/landing/".length)) ? [] : [`og:image is ${image}`]),
     ...(tag("og:image:width") === "1200" && tag("og:image:height") === "630" ? [] : ["the picture's size is not said"]),
-    ...(tag("og:url") === `${DEFAULT_ORIGIN}/` && page.includes(`<link rel="canonical" href="${DEFAULT_ORIGIN}/">`) ? [] : ["the address is not said"]),
+    ...(tag("og:url") === `${SITE}/` && page.includes(`<link rel="canonical" href="${SITE}/">`) ? [] : ["the address is not said"]),
     ...["og:title", "og:description", "twitter:card"].filter((n) => !tag(n)).map((n) => `no ${n}`),
     ...(/<title>[^<]+<\/title>/.test(page) && tag("description") ? [] : ["no title or description"]),
   ];
@@ -330,9 +329,9 @@ test("the Arabic pages are the same pages in Arabic: every sentence, digit and w
 
 test("each page leads to itself in the other language, says so to a search engine, and a press keeps the language", () => {
   const faults = (pages: readonly string[]) => [["/ar/", "ar", "/"], ["/?home", "en", "/ar/"], ["/ar/about/", "ar", "/about/"], ["/about/", "en", "/ar/about/"]].flatMap(([to, lang, own], i) => {
-    const alt = (l: string) => pages[i].match(new RegExp(`hreflang="${l}" href="${DEFAULT_ORIGIN}([^"]*)"`))?.[1];
+    const alt = (l: string) => pages[i].match(new RegExp(`hreflang="${l}" href="${SITE}([^"]*)"`))?.[1];
     return [...(pages[i].includes(` data-lang="${lang}" lang="${lang}" hreflang="${lang}" href="${to}">${lang === "ar" ? "العربية" : "English"}<`) ? [] : [`${own} has no way to ${to}`]),
-      ...(pages[i].includes(`<link rel="canonical" href="${DEFAULT_ORIGIN}${own}">`) && alt("en") === own.replace("/ar", "") && alt("ar") === `/ar${own.replace("/ar", "")}` ? [] : [`${own} is not said to be one of two`])];
+      ...(pages[i].includes(`<link rel="canonical" href="${SITE}${own}">`) && alt("en") === own.replace("/ar", "") && alt("ar") === `/ar${own.replace("/ar", "")}` ? [] : [`${own} is not said to be one of two`])];
   });
   assert.deepEqual(faults([html, ar, about, aboutAr]), []);
   assert.deepEqual(faults([html, ar, about, broken('href="/about/">', 'href="/ar/about/">', aboutAr)]), ["/ar/about/ has no way to /about/"]);

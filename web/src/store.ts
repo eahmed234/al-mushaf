@@ -23,6 +23,8 @@ import type { IndexFile } from "./pack.ts";
 import { DATA_SCHEMA, dataPath, indexFiles, type DataIndex } from "./readings.ts";
 import { fetchBegin, readBody, StartupError } from "./load.ts";
 
+/** Where the apps take newer readings from: the same site as name.ts `SITE`, by the address Cloudflare gives it. A bought name can
+ *  lapse and be bought by another, who could then send every installed app a text of his own; this one cannot. */
 export const DEFAULT_ORIGIN = "https://al-mushaf.pages.dev";
 
 // --- storage ---------------------------------------------------------------------------------------------

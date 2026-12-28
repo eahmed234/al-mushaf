@@ -17,8 +17,8 @@ brand, and every control sits in the margin.
 ## Name and mark
 
 **Wujūh** (وجوه): the ways a place may be read ([decisions.md](decisions.md), 2026-12-27). On that day no App Store
-listing was found by the name, and wujuh.app was free. The repository, the site's address, the app's id and the storage
-keys keep `al-mushaf`.
+listing was found by the name. The site is at wujuh.app since 2026-12-28. The repository and the storage keys
+keep `al-mushaf`.
 
 A first look at the trademark registers (2026-12-28; the USPTO's search, and TMview, which holds the registers of the EU, the
 UK, Canada, India, Egypt, Jordan and others) found no mark spelled wujuh or wujooh. **Wojooh, written وجوه in Arabic, is a

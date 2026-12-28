@@ -1005,7 +1005,7 @@ and offline are never over the page.
 **Storage:** `IndexedDbStorage` in a browser; in the shell, the Filesystem plugin found at
 `window.Capacitor.Plugins.Filesystem` (`CapacitorStorage`, directory `LIBRARY_NO_CLOUD`, `readings/v6/`, base64). It has
 run on the Android emulator, not yet on iOS. What apps before schema 6 stored there is removed at launch (`dropOld`). The
-site the updates come from is `https://al-mushaf.pages.dev`, or `VITE_SITE_ORIGIN` at build time, or `?site=` for a host
+site the updates come from is `https://al-mushaf.pages.dev` (the links it shares are to `https://wujuh.app`), or `VITE_SITE_ORIGIN` at build time, or `?site=` for a host
 on localhost only.
 
 **Trying it** with no shell: `npm run build:app`, serve `dist-app/` with any static server and open it with

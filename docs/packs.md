@@ -6,7 +6,8 @@ page says what is published, how a page is put together from it, how to tell wha
 The files' types and the code that puts a page together are `web/src/readings.ts`; the app's own sync (`web/src/store.ts`,
 entered through `web/src/app.ts`) is described in [render.md](render.md#the-app-entry).
 
-The data is a set of static files on the site (`https://al-mushaf.pages.dev`). There is no API and no login. A deploy of
+The data is a set of static files on the site, taken from `https://al-mushaf.pages.dev` and not from the site's other address
+([deploy.md](deploy.md)). There is no API and no login. A deploy of
 the site is how a correction to the readings reaches the apps; the app is not rebuilt for it. The site's own reader reads
 the same files.
 

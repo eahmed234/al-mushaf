@@ -3,7 +3,7 @@
 Wujūh is a muṣḥaf you can read in any of the twenty riwāyāt of the ten qurrāʾ, by the way of al-Shāṭibiyyah and al-Durrah.
 Pick a reader and the page changes to his reading. Where he has more than one way to read a rule, you choose which.
 
-**[Open the muṣḥaf](https://al-mushaf.pages.dev/read/)** · [Android app](https://github.com/eahmed234/al-mushaf/releases/latest) · [Its books and how it is checked](https://al-mushaf.pages.dev/about/)
+**[Open the muṣḥaf](https://wujuh.app/read/)** · [Android app](https://github.com/eahmed234/al-mushaf/releases/latest) · [Its books and how it is checked](https://wujuh.app/about/)
 
 ![Warsh's reading of page 3, with one word tapped and its ruling beside the page](.github/reader.png)
 

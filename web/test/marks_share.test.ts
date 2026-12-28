@@ -15,6 +15,8 @@ import { drawnPolys, outlineDist, type Pt } from "../src/outline.ts";
 import { loadShaper } from "../scripts/node.ts";
 import { builtMadd, readerPage } from "./madd_built.ts";
 import { loadPack, loadStops } from "./packs.ts";
+import { SITE } from "../src/name.ts";
+import { DEFAULT_ORIGIN } from "../src/store.ts";
 
 const row = (labels: (string | null)[], own?: string[]): StopRow =>
   ({ f: labels.map((l) => [l, [], {}]), ...(own ? { o: ["key", own] } : {}) }) as unknown as StopRow;
@@ -131,6 +133,12 @@ test("on the page as it is read no sign touches a letter or leaves the page", { 
   }
   assert.ok(signs > 50, `${signs} signs`);
   assert.ok(moved > 5, `${moved} touch where they are not moved`);
+});
+
+test("the app shares the site's own name, and takes its readings from the address that cannot lapse and be bought", () => {
+  const lasting = (origin: string) => new URL(origin).host.endsWith(".pages.dev");
+  assert.ok(lasting(DEFAULT_ORIGIN));
+  assert.ok(!lasting(SITE), "a bought name is not one");
 });
 
 test("a link to an āyah opens it marked, and carries nothing of the sender's", () => {

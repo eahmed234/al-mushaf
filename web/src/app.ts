@@ -9,6 +9,7 @@ import { useLinkSite } from "./share.ts";
 import { fetchJson } from "./load.ts";
 import { guarded } from "./startup.ts";
 import { num, startLang, t } from "./i18n.ts";
+import { SITE } from "./name.ts";
 
 /** The site the updates come from: the build's VITE_SITE_ORIGIN, else the live site. For trying the app against a
  *  local host only, `?site=http://localhost:PORT` (or 127.0.0.1): never another host, so that no link can point
@@ -60,7 +61,7 @@ await guarded(async () => {
     void dropOld().then(() => sync(store));
     return { index: store.index, json: (file) => store.json(file) };
   });
-  useLinkSite(site);
+  useLinkSite(SITE);
   useWaysOrigin(site);
 
   await import("./demo.ts");

@@ -1,8 +1,13 @@
 # How the site is deployed
 
-The site (al-mushaf.pages.dev, on Cloudflare Pages) is built and published by GitHub Actions, from the commit
+The site (wujuh.app, on Cloudflare Pages) is built and published by GitHub Actions, from the commit
 that was pushed. Nobody deploys from a laptop: so the readings always come from the commit, and nothing is published
 that did not pass every check.
+
+It has two addresses, and both show the same site. **wujuh.app** (since 2026-12-28) is the one given to people: the links the app
+shares, and what the pages say is their own address (`SITE` in `web/src/name.ts`). **al-mushaf.pages.dev** is the one Cloudflare
+gives the Pages project: every installed app takes its readings from it (`DEFAULT_ORIGIN` in `web/src/store.ts`), and `deploy`
+checks the live index there. So the project is never deleted or renamed, and that address is not sent on to the other.
 
 ## The pages
 
@@ -153,6 +158,16 @@ Add branch protection rule** with the same fields):
 
 After this, a change to `main` is a pull request whose jobs already built, proved and tested it, and merging
 it starts the run that deploys.
+
+### 4. The site's name
+
+wujuh.app is a zone of the same Cloudflare account and a custom domain of the Pages project (Workers & Pages → al-mushaf →
+**Custom domains**), which makes its DNS record and its certificate. In the zone:
+
+- **Caching → Configuration → Browser Cache TTL**: **Respect Existing Headers**. The default, four hours, replaces the site's own
+  rule for scripts and icons: `sw.js` came with `max-age=14400` in place of `no-cache` (seen 2026-12-28).
+- `www.wujuh.app` has no record unless it is added as a custom domain too.
+- **Auto-renew** on, where the name was bought. If it lapses the links stop working, but no app loses its updates.
 
 ### Optional
 

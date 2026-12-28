@@ -1013,8 +1013,10 @@ Places:
 - **One design for the site and the apps** (accepted by the maintainer, 2026-12-27): ink on white with one red, the readers
   shown by the letters the two poems give them, and every control in one margin that never covers the page. It is
   written down in [design.md](design.md). The apps show the web app's screens as they are.
-- **The name is Wujūh**, وجوه, and the mark a wāw (the maintainer, 2026-12-27). It is what is shown; the repository, the
-  site's address, the storage keys and the app's id keep `al-mushaf`, so nobody's place, bookmarks or installed app is lost.
+- **The name is Wujūh**, وجوه, and the mark a wāw (the maintainer, 2026-12-27). It is what is shown; the repository
+  and the storage keys keep `al-mushaf`, so no installed app is lost. The site is at wujuh.app (bought by the maintainer,
+  2026-12-28); the apps still take their readings from al-mushaf.pages.dev, since a bought name can lapse and be bought by another
+  ([deploy.md](deploy.md)).
 
 - **The two madhhabs of hāʾ al-taʾnīth** (the maintainer, 2026-12-23): the page keeps to the joined reading and
   draws no imālah of a stop, though al-Kisāʾī's print rings each such word; the triangle says a stop changes
