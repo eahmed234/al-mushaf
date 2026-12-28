@@ -4,7 +4,9 @@
  *   node scripts/icons.ts [--sheet FILE.png]
  *
  * writes, all tracked in git (so no build has to make them again):
- *   web/icons/                  icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
+ *   web/icons/                  icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png; and for a
+ *                               browser's tab tab.svg and favicon.ico, whose mark is larger. A browser keeps a tab's icon
+ *                               by its address for weeks: another mark in the tab is another name for tab.svg
  *                               (manifest.webmanifest beside them is written by hand; assets.mjs copies all into public/)
  *   mobile/resources/android/   res/: the launcher icons and the splash's mark (mobile/scripts/lib/resources.mjs puts
  *                               them, and the XML tracked beside them, into the generated project)
@@ -56,6 +58,10 @@ export const WEB_ICONS = {
   "icon-maskable-512.png": { size: 512, height: 0.54, ...onRed, opaque: true },
   "apple-touch-icon.png": { size: 180, height: 0.6, ...onRed, opaque: true },
 } satisfies Record<string, Art & { opaque?: boolean }>;
+/** A browser tab's icon, and the sizes of it in favicon.ico (for a browser that takes no SVG there, and what asks for the
+ *  file by that name). */
+export const TAB_ICON: Art = { size: 64, height: 0.74, radius: 0.2, ...onRed };
+export const ICO_SIZES = [16, 32, 48] as const;
 /** Android's densities: dp → px. */
 export const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 } as const;
 /** The native art, by path under mobile/resources/. */
@@ -135,6 +141,30 @@ export function encodePng(p: Pixels): Buffer {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]), chunk("IHDR", head), chunk("IDAT", deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
 }
 
+/** An .ico of PNGs, each a square of at most 255 px. */
+export function encodeIco(pngs: readonly Uint8Array[]): Buffer {
+  const head = Buffer.alloc(6 + 16 * pngs.length);
+  head.writeUInt16LE(1, 2);
+  head.writeUInt16LE(pngs.length, 4);
+  let at = head.length;
+  pngs.forEach((bytes, i) => {
+    const { width, height } = decodePng(bytes), e = 6 + 16 * i;
+    if (width !== height || width > 255) throw new Error(`an icon of ${width}x${height} in an .ico`);
+    head[e] = width; head[e + 1] = height;
+    head.writeUInt16LE(1, e + 4);
+    head.writeUInt16LE(32, e + 6);
+    head.writeUInt32LE(bytes.length, e + 8);
+    head.writeUInt32LE(at, e + 12);
+    at += bytes.length;
+  });
+  return Buffer.concat([head, ...pngs]);
+}
+/** The PNGs of an .ico that `encodeIco` wrote. */
+export function decodeIco(b: Buffer): Buffer[] {
+  if (b.length < 6 || b.readUInt16LE(0) !== 0 || b.readUInt16LE(2) !== 1) throw new Error("not an .ico");
+  return Array.from({ length: b.readUInt16LE(4) }, (_, i) => { const e = 6 + 16 * i, at = b.readUInt32LE(e + 12); return b.subarray(at, at + b.readUInt32LE(e + 8)); });
+}
+
 /** RGBA → RGB, for art with no transparent pixel (the App Store refuses an icon with an alpha channel). */
 export function opaque(p: Pixels): Pixels {
   if (p.channels === 3) return p;
@@ -210,7 +240,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const mobile = fileURLToPath(new URL("../../mobile/resources/", import.meta.url));
   mkdirSync(web, { recursive: true });
   writeFileSync(join(web, "icon.svg"), svg(WEB_ICONS["icon-512.png"]));
+  writeFileSync(join(web, "tab.svg"), svg(TAB_ICON));
+  const dir = mkdtempSync(join(tmpdir(), "al-mushaf-ico-"));
+  try {
+    writeFileSync(join(web, "favicon.ico"), encodeIco(ICO_SIZES.map((size) => { const f = join(dir, `${size}.png`); rasterise(svg({ ...TAB_ICON, size }), f); return readFileSync(f); })));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
   const made = [...write(web, WEB_ICONS), ...write(mobile, mobileIcons())];
   if (values.sheet) sheet(values.sheet);
-  console.log(`icons: icon.svg + ${made.length} PNGs → web/icons/, mobile/resources/${values.sheet ? `; sheet ${values.sheet}` : ""}`);
+  console.log(`icons: icon.svg, tab.svg, favicon.ico + ${made.length} PNGs → web/icons/, mobile/resources/${values.sheet ? `; sheet ${values.sheet}` : ""}`);
 }

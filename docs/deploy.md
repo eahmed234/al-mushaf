@@ -50,7 +50,7 @@ whole repository, so what is published is what that commit makes.
 The readings of all three page layouts are one tree, `data/v6/` ([packs.md](packs.md#what-is-published)). Each layout
 has its own `site.json` and āyah indexes, the Madinah print's at the root and the 13-line and 16-line Indo-Pak prints' under
 `/indopak13/` and `/indopak16/` ([packs.md](packs.md#the-other-page-layouts)). The fonts, the icons, the manifest, `sw.js`
-and `404.html` are served once, at the root, as are the four pages and the landing page's pictures (`landing/`). 372
+and `404.html` are served once, at the root, as are the four pages and the landing page's pictures (`landing/`). 374
 files, 57 MB (2026-12-27); Cloudflare Pages allows 20,000 files a site and 25 MiB a file.
 
 ## What to do after a change

@@ -16,7 +16,7 @@
 //                                          KFGQPC's Ḥafṣ data (`aya_text_emlaey`); none when that file is not on disk
 //   _headers                               Cloudflare Pages: the content-named files cached for good (scripts/data_tree.ts,
 //                                          scripts/site_files.ts)
-//   manifest.webmanifest, apple-touch-icon.png, icons/   from web/icons/ (tracked), for adding the site to a home screen
+//   manifest.webmanifest, apple-touch-icon.png, favicon.ico, icons/   from web/icons/ (tracked), for adding the site to a home screen
 //                                          (the worker, sw.js, is the web build's: vite.config.ts, src/sw.ts)
 //   landing/                               the landing page's pictures and the Open Graph picture, drawn from the readings
 //                                          published here (scripts/landing.ts, run last)
@@ -111,10 +111,10 @@ for (const id of LAYOUTS) {
   writeFileSync(join(pub, baseOf(id), "CREDIT.txt"), credit);
 }
 // the install files (web/icons/, tracked: scripts/icons.ts draws them, so no build needs the font for them): the manifest
-// and the apple-touch-icon at the root, the manifest's icons under icons/
+// the apple-touch-icon and favicon.ico at the root, the manifest's icons under icons/
 const iconDir = fileURLToPath(new URL("../icons/", import.meta.url));
 mkdirSync(join(pub, "icons"), { recursive: true });
-for (const f of readdirSync(iconDir)) cpSync(join(iconDir, f), join(pub, f === "manifest.webmanifest" || f === "apple-touch-icon.png" ? f : `icons/${f}`));
+for (const f of readdirSync(iconDir)) cpSync(join(iconDir, f), join(pub, ["manifest.webmanifest", "apple-touch-icon.png", "favicon.ico"].includes(f) ? f : `icons/${f}`));
 
 const data = join(pub, dataPath());
 // the verses that give the rulings, once for all the layouts

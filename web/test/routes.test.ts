@@ -104,6 +104,27 @@ test("the landing page's own anchors stay on it", () => {
   assert.notDeepEqual(anchorFaults(script.replace('address.hash.indexOf("=") >= 0', "address.hash.length > 1")), []);
 });
 
+/** The reader's ways to the front page (web/index.html, src/web.ts): where one would not arrive for a reader with a stored
+ *  place, and what the app, which has no such page, would show of them. */
+function wayFaults(html: string, web: string): string[] {
+  const ways = [...html.matchAll(/<a id="(goto-home)" href="([^"]+)"( hidden)?>/g)].map((m) => ({ id: m[1], to: m[2], hidden: !!m[3] }));
+  const mark = /mark\.href = "([^"]+)"/.exec(web)?.[1];
+  return [
+    ...(ways.length === 1 && mark && html.includes('<a id="home"><svg class="waw"') ? [] : ["not both are there"]),
+    ...[...ways, { id: "home", to: mark ?? "", hidden: true }].flatMap((w) => [
+      ...(new URL(w.to, "https://site.test").pathname === "/" && arrive(script, w.to, stored) === null ? [] : [`${w.id} does not stay on the front page`]),
+      ...(w.hidden ? [] : [`${w.id} shows in the app`]),
+      ...(w.id === "home" || web.includes(`"${w.id}"`) ? [] : [`${w.id} is never shown`])]),
+  ];
+}
+test("the reader's ways to the front page reach it, whoever has read before; the app has none", () => {
+  const html = read("index.html"), web = read("src/web.ts");
+  assert.deepEqual(wayFaults(html, web), []);
+  assert.deepEqual(wayFaults(html, web.replace('mark.href = "/?home"', 'mark.href = "/"')), ["home does not stay on the front page"]);
+  assert.deepEqual(wayFaults(html.replace('id="goto-home" href="/?home" hidden', 'id="goto-home" href="/"'), web), ["goto-home does not stay on the front page", "goto-home shows in the app"]);
+  assert.deepEqual(wayFaults(html, web.replace('"goto-home", ', "")), ["goto-home is never shown"]);
+});
+
 test("every hash the app writes is taken to /read/", () => {
   const full = encodeHash({ rawi: "warsh", page: 3, choice: { badal: "tul" }, highlight: true, marks: false, fit: "natural", cmp: "qalun", ruku: true }, () => undefined);
   const hashes = [full, withLayout(full, "indopak16"), encodeHash({ choice: {}, cmp: "hafs" }, () => undefined), new URL(ayahLink("https://site.test", "warsh", "2:2:1")).hash];

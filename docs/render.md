@@ -463,7 +463,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | File | Does |
 | --- | --- |
 | `demo.ts` | the reader: loads font, `site.json` and the index of the readings (from a data source), gets its pages from `readings.ts`; the page, the margin (reader, choices, Go to, key and view), page turns, word card, page colour, URL hash, resume ([§7](#the-readers-shell)) |
-| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the Settings tab's link to `/about/`) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with the cause and a Retry (`startupErrorHtml`), never a blank page. `index.html` has a `<noscript>` line |
+| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the ways to the front page and to `/about/`, which the app has not) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with the cause and a Retry (`startupErrorHtml`), never a blank page. `index.html` has a `<noscript>` line |
 | `app.ts` | the app's entry: opens the store of the readings over the build's own copy as the seed (`useSource`), removes what apps before schema 6 stored, starts the background sync and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
 | `store.ts` | the app's store: `ReadingsStore` (the sync of [packs.md](packs.md#syncing) over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests); `dropOld`, `syncLine`, `syncAsks` |
 | `readings.ts` | the published readings: their types, `Readings` (a page's pack, madd places and stops put together from the files) and the steps the publish shares ([packs.md](packs.md#a-page-from-the-files)) |
@@ -538,7 +538,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `render.ts` | `npm run render`: a view to SVG or PNG with no browser |
 | `indopak_text.ts` | DigitalKhatt's IndoPak text word by word against Ḥafṣ's slots, for the test; run by itself it writes `build/indopak_letters.md`, the words whose letters that text writes in another way |
 | `pause_shapes.ts` | writes `src/pause_shapes.ts`, the outlines of the Indo-Pak pause signs, from the IndoPak script's font |
-| `icons.ts` | draws the site's and the apps' icons and splash (tracked in `web/icons/` and `mobile/resources/`) |
+| `icons.ts` | draws the site's and the apps' icons and splash (tracked in `web/icons/` and `mobile/resources/`), and a browser tab's, `tab.svg` and `favicon.ico`: a browser keeps that one by its address, so another mark needs another name |
 | `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, or with `--signs tawassut` the ordinary maddah, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`; `--stops ends`, `signs` or `firm` for pages with their stops drawn); exit 1 where a sign touches, or a letter has no square or more than one |
 | `mark_overlaps.ts` | bars, labels and legend entries against each other and the text, over every pack page, with the default choice and a worst case (`--ruwat`, `--list`) |
 | `pause_collisions.ts` | pause signs nearer than half their clearance to another glyph, over every page view (`--list`, `--min UNITS`) |
@@ -579,7 +579,7 @@ every item on each push. Every check has a broken input it must catch.
 | `free.test.ts`, `scroller.test.ts` | free text: no word lost or doubled in the lines or from screen to screen, on and back the same screens; the scroller on a fake view: no gap between pages, nothing being read moved |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts`, `margin.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen and the width a page opens at; the margin's states, taps and cut |
 | `tour.test.ts` | the first opening: its steps, and that its word, its two choices, its count and what step 3 says of each press are what the built data gives |
-| `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the landing page's pictures and link preview, and that figures, books and names are on `/about/` alone |
+| `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the reader's ways to the front page; the landing page's pictures and link preview, and that figures, books and names are on `/about/` alone |
 | `letters.test.ts`, `books.test.ts`, `i18n.test.ts` | the imams' letters and seals; every book the published files cite has its name; every sentence of the interface has its Arabic |
 
 Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numbering.py`, `test_ruku.py`, `test_pause_signs.py`,
@@ -930,7 +930,7 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `data/v6/more/shawahid.{sha16}.json` | `build/shawahid/shawahid.json` | the verses of the rulings, one file; the publish fails without it or on a verse the poem does not have ([packs.md](packs.md#the-shawāhid-file)) |
 | `data/v6/more/search.{sha16}.json` | `aya_text_emlaey` of `sources/kfgqpc/mirror/hafs/hafsData_v18.json` | every āyah in plain spelling, for the search in Go to (`src/search.ts`); left out where that file is not on disk |
 | `data/v6/index.json` | generated | every file above with its sha256 and length, what all page views share, and `build: {commit, date, dirty?}` (`DataIndex` in `readings.ts`); the folder is `v{DATA_SCHEMA}`; the publish fails if the folder is not its index (`dataTreeProblems`). The contract for the apps: [packs.md](packs.md) |
-| `manifest.webmanifest`, `apple-touch-icon.png`, `icons/` | `web/icons/` (tracked) | for adding the site to a home screen |
+| `manifest.webmanifest`, `apple-touch-icon.png`, `favicon.ico`, `icons/` | `web/icons/` (tracked) | for adding the site to a home screen, and the icon of a browser's tab |
 | `_headers` | `site_files.ts`, `data_tree.ts`, `sw.ts` | Cloudflare Pages: the content-named files are `immutable` for a year (the readings under `data/v6/`, Vite's `/assets/*`, the landing pictures, and the fonts, requested as `hb-madina.otf?v={hash}`: `__FONT_V__` in `vite.config.ts`); the index, `site.json` and the page are revalidated; `sw.js` is `no-cache` and `/decisions/` `noindex` |
 | `404.html` | `notFoundPage` | what Pages serves, with status 404, for a path the site does not have. Without it Pages answers 200 with the app's page, so a missing file of the readings reads as a JSON error and a retired schema is never seen. A plain page with no script |
 | `site.json` | generated | below |

@@ -122,6 +122,7 @@ export const AR: Readonly<Record<string, string>> = {
   "Introduction": "المقدمة",
   "Show the introduction again": "أعد عرض المقدمة",
   "About Wujūh": "عن وجوه",
+  "Front page": "الصفحة الرئيسة",
   "{0} of 4": "{0} من ٤",
   "Skip": "تخطّي",
   "Whose reading do you read?": "بأي رواية تقرأ؟",

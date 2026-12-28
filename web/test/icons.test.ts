@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { decodePng, encodePng, mobileIcons, opaque, outsideCircle, PALETTE, type Pixels } from "../scripts/icons.ts";
+import { decodeIco, decodePng, encodeIco, encodePng, ICO_SIZES, mobileIcons, opaque, outsideCircle, PALETTE, type Pixels } from "../scripts/icons.ts";
 
 const ICONS = fileURLToPath(new URL("../icons/", import.meta.url));
 const MOBILE = fileURLToPath(new URL("../../mobile/", import.meta.url));
@@ -69,6 +69,29 @@ test("PNG read and written back; an icon with a hole in it is not made opaque", 
   p.data[7] = 0;
   assert.throws(() => opaque(p), /transparent/);
   assert.throws(() => decodePng(new Uint8Array(40)), /not a PNG/);
+});
+
+/** What is wrong with the tab's icon of a page, against web/icons/: the .ico, then the SVG, and both files there. */
+function tabProblems(html: string): string[] {
+  const links = [...html.matchAll(/<link rel="icon" href="([^"]+)"/g)].map((m) => m[1]), want = ["/favicon.ico", "/icons/tab.svg"];
+  return [...(links.join() === want.join() ? [] : [`its icons are ${links.join(" ")}`]),
+    ...links.filter((l) => !existsSync(join(ICONS, l.replace(/^\/(?:icons\/)?/, "")))).map((l) => `${l}: missing`)];
+}
+test("a browser's tab: every page names the .ico and the SVG, and the .ico holds the mark at each size", () => {
+  for (const page of ["index", "landing", "about", "decisions"]) {
+    const html = readFileSync(fileURLToPath(new URL(`../${page}.html`, import.meta.url)), "utf8");
+    assert.deepEqual(tabProblems(html), [], page);
+    assert.equal(tabProblems(html.replace("/icons/tab.svg", "/icons/old.svg")).length, 2, "another name, and no such file");
+  }
+  const sizes = (b: Buffer) => decodeIco(b).map((f) => decodePng(f).width), ico = readFileSync(join(ICONS, "favicon.ico"));
+  assert.deepEqual(sizes(ico), [...ICO_SIZES]);
+  for (const p of decodeIco(ico).map(decodePng)) {
+    const at = (x: number, y: number) => [...p.data.subarray((Math.floor(y * p.height) * p.width + Math.floor(x * p.width)) * 4, (Math.floor(y * p.height) * p.width + Math.floor(x * p.width)) * 4 + 3)];
+    assert.deepEqual(at(0.5, 0.05), [0x7d, 0x11, 0x28], `${p.width}: red above the mark`);
+    assert.ok(p.data.some((v, i) => i % 4 === 1 && v > 230), `${p.width}: the mark is white`);
+  }
+  assert.notDeepEqual(sizes(encodeIco(decodeIco(ico).slice(1))), [...ICO_SIZES], "broken: one size short");
+  assert.throws(() => decodeIco(readFileSync(join(ICONS, "icon-192.png"))), /not an \.ico/);
 });
 
 /** Pixels that are not transparent outside the circle of radius `r` × side. */

@@ -77,7 +77,8 @@ Figures, the books, the licences and who made it are on `/about/`, not here (the
 the figures there are those of `STATUS.md`). A heading says what the reader can do and takes no full stop.
 
 It is at `/`, and the app at `/read/`. A reader who has been here before goes from `/` straight to the page last read. The
-app's Settings tab leads to `/about/`. The link to the guide is left out until it is written.
+app's Settings tab leads to `/about/`, and the app has a way back to the front page: on a wide screen its mark at the margin's head, on a
+phone a line at the foot of Go to. Both go to `/?home`, since `/` opens the app for a reader who has been here. The link to the guide is left out until it is written.
 
 ## Where the books differ
 
