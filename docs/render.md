@@ -579,7 +579,7 @@ every item on each push. Every check has a broken input it must catch.
 | `free.test.ts`, `scroller.test.ts` | free text: no word lost or doubled in the lines or from screen to screen, on and back the same screens; the scroller on a fake view: no gap between pages, nothing being read moved |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts`, `margin.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen and the width a page opens at; the margin's states, taps and cut |
 | `tour.test.ts` | the first opening: its steps, and that its word, its two choices, its count and what step 3 says of each press are what the built data gives |
-| `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the reader's ways to the front page; the landing page's pictures and link preview, and that figures, books and names are on `/about/` alone |
+| `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the reader's ways to the front page; the landing page's pictures and link preview, that the books and names are on `/about/` alone and no count of rulings on either, and the script of each layout's page |
 | `letters.test.ts`, `books.test.ts`, `i18n.test.ts` | the imams' letters and seals; every book the published files cite has its name; every sentence of the interface has its Arabic |
 
 Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numbering.py`, `test_ruku.py`, `test_pause_signs.py`,

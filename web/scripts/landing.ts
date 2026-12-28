@@ -9,7 +9,9 @@
  * - two lines of Warsh's page 3 (the badal's and the alif from yāʾ's) for each pair of badal and imālah that the page
  *   offers. The pairs go through src/settle.ts and src/pack.ts: one the data refuses fails this script, and so does a pair
  *   the page calls "not read" that the data takes;
- * - the word of 2:9 that Warsh and Ḥafṣ read otherwise, alone and pressed on its page, and a page of each layout;
+ * - the word of 2:9 that Warsh and Ḥafṣ read otherwise, alone and pressed on its page;
+ * - a page of each layout as its print has it: the 15 lines in the Madinah script, the 13 and the 16 in the IndoPak one, each
+ *   with the pause signs of its print;
  * - the picture a link to the site is shown with (og.ts).
  *
  * A picture is cropped round its ink, never inside it, and named by a hash of its content (scripts/landing_html.ts puts
@@ -19,13 +21,15 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { textWidth } from "../src/edition.ts";
+import { textWidth, type Script } from "../src/edition.ts";
+import { indopakView } from "../src/indopak.ts";
 import { fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import type { DrawGlyph, DrawList, Item, PageView } from "../src/layout.ts";
 import { maddShown } from "../src/madd_reader.ts";
 import { pageChoice, resolve, type Pack } from "../src/pack.ts";
 import { table as print16 } from "../src/pause_print16.ts";
+import { table as pauses13 } from "../src/pause_table.ts";
 import { signsShown } from "../src/pausesigns.ts";
 import { toSVG } from "../src/paint.ts";
 import { wholeChoice } from "../src/options.ts";
@@ -36,7 +40,7 @@ import { withSajdahs } from "../src/sajdahs.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import type { PageData } from "../src/readings.ts";
 import { settle } from "../src/settle.ts";
-import { MADINA, Shaper } from "../src/shape.ts";
+import { INDOPAK, MADINA, Shaper } from "../src/shape.ts";
 import { SLICE_STYLE, type Style } from "../src/style.ts";
 import { PAGE_MARKS } from "../src/theme.ts";
 
@@ -55,8 +59,9 @@ export const NOT_READ: readonly (readonly [string, string])[] = [["tawassut", "f
 export const pairId = ([badal, imala]: readonly [string, string]) => `${badal}-${imala}`;
 /** The lines of page 3 shown: the badal's (2:8) and the one with a word of dhawāt al-yāʾ (2:16). */
 const LINES = { a: 4, b: 15 } as const;
-/** A page of each layout: its page number. */
-const PAGES: Readonly<Record<string, number>> = { madinah15: 3, indopak13: 4, indopak16: 4 };
+/** A page of each layout: its page number, and the script of its print. */
+export const PAGES: Readonly<Record<string, { page: number; script: Script }>> = {
+  madinah15: { page: 3, script: "madinah" }, indopak13: { page: 4, script: "indopak" }, indopak16: { page: 4, script: "indopak" } };
 
 export interface Picture { src: string; w: number; h: number }
 export interface Manifest {
@@ -92,23 +97,28 @@ async function pageOf(rawi: string, page: number, layout: string): Promise<PageD
 }
 export const packOf = async (rawi: string, page: number, layout = "madinah15"): Promise<Pack> => (await pageOf(rawi, page, layout)).pack;
 
-const shaper = await Shaper.load(readFileSync(need("hb-madina.otf")), MADINA);
+const SHAPERS: Readonly<Record<Script, Shaper>> = {
+  madinah: await Shaper.load(readFileSync(need("hb-madina.otf")), MADINA), indopak: await Shaper.load(readFileSync(need("indopak.otf")), INDOPAK) };
 
 /** A page as the reader reads and dresses it with `choice` (madd signs, sajdahs, the 16-line print's pause signs), and
  *  its draw list. */
-async function page(rawi: string, n: number, layout: string, choice: Record<string, string> = {}, style: Style = STYLE, marks = true) {
+async function page(rawi: string, n: number, layout: string, choice: Record<string, string> = {}, style: Style = STYLE, marks = true, script: Script = "madinah") {
   const pack = await packOf(rawi, n, layout), cat = await catalogueOf(rawi, layout);
   const view = resolve(pack, pageChoice(pack, wholeChoice(cat, choice)).choice);
-  return { ...await drawn(rawi, pack, view, layout, style, marks), view };
+  return { ...await drawn(rawi, pack, view, layout, style, marks, script), view };
 }
 
-/** The draw list of `view`, a resolved view of `pack`'s page (or that page with a stop drawn), as the reader dresses it. */
-export async function drawn(rawi: string, pack: Pack, view: PageView, layout = "madinah15", style: Style = STYLE, marks = true) {
+/** The draw list of `view`, a resolved view of `pack`'s page (or that page with a stop drawn), as the reader dresses it
+ *  (src/demo.ts `dressed`). In the IndoPak script the 13 lines have their print's pause signs; the 16 have theirs in either. */
+export async function drawn(rawi: string, pack: Pack, view: PageView, layout = "madinah15", style: Style = STYLE, marks = true, script: Script = "madinah") {
+  const shaper = SHAPERS[script];
   const cat = await catalogueOf(rawi, layout), madd = maddShown(view, (await pageOf(rawi, pack.page, layout)).side);
-  const own = withSajdahs(madd.view, "print"), signs = signsShown(layout, null, print16, false);
+  const own = withSajdahs(madd.view, "print");
+  const signs = signsShown(layout, script === "indopak" && layout === "indopak13" ? pauses13 : null, print16, false), signed = signs ? signs.put(own) : own;
+  const written = script === "indopak" ? indopakView(signed, { before: pack.before, after: pack.after, beforeSigns: signs?.before(signed), lengths: true }) : signed;
   const l = site().layouts.find((x) => x.id === layout)!;
   const geometry = readerGeometry(shaper.upem, textWidth(layout), LINE_PITCH, l.rows);
-  const dl = layoutSpaced(shaper, signs ? signs.put(own) : own, { style, geometry, marks, label: catalogueLabeller(cat), legend: false, ...madd.layout, fitLine: fitMadina });
+  const dl = layoutSpaced(shaper, written, { style, geometry, marks, label: catalogueLabeller(cat), legend: false, ...madd.layout, fitLine: fitMadina });
   return { dl, shaper };
 }
 
@@ -119,7 +129,7 @@ const union = (boxes: readonly Box[]): Box => {
   if (!boxes.length) throw new Error("a picture with no ink");
   return [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
 };
-function glyphBox(g: DrawGlyph): Box | null {
+function glyphBox(g: DrawGlyph, shaper: Shaper): Box | null {
   let font: readonly number[];
   if (g.path) {
     // (an outline of its own: its points and control points, in pairs)
@@ -132,9 +142,9 @@ function glyphBox(g: DrawGlyph): Box | null {
   return [g.x + a * sx, g.y - hi * g.scale, g.x + c * sx, g.y - lo * g.scale];
 }
 /** The box of all that a draw list paints, page px. */
-export function inkBox(dl: Pick<DrawList, "glyphs" | "decorations">): Box {
+export function inkBox(dl: Pick<DrawList, "glyphs" | "decorations">, shaper = SHAPERS.madinah): Box {
   const boxes: Box[] = [];
-  for (const g of dl.glyphs) { const b = glyphBox(g); if (b) boxes.push(b); }
+  for (const g of dl.glyphs) { const b = glyphBox(g, shaper); if (b) boxes.push(b); }
   for (const d of dl.decorations) {
     if (d.kind === "rect" || d.kind === "frame") boxes.push([d.x, d.y, d.x + d.w, d.y + d.h]);
     else if (d.kind === "bar" || d.kind === "rule") boxes.push([d.x1, d.y - d.width, d.x2, d.y + d.width]);
@@ -153,7 +163,7 @@ export interface Drawn { files: Map<string, string | Buffer>; manifest: Manifest
 const named = (name: string, content: string | Buffer, ext: string) => `${name}.${createHash("sha256").update(content).digest("hex").slice(0, 16)}.${ext}`;
 
 function writer(files: Map<string, string | Buffer>) {
-  return (name: string, dl: DrawList, [x0, y0, x1, y1]: Box, under = ""): Picture => {
+  return (name: string, dl: DrawList, [x0, y0, x1, y1]: Box, under = "", shaper = SHAPERS.madinah): Picture => {
     const w = x1 - x0, h = y1 - y0;
     // (the page's own root says where it starts: at y 0; these are cut where their ink is)
     const svg = toSVG(dl, shaper, { background: null }).replace(/^<svg [^>]*>/,
@@ -198,7 +208,7 @@ export async function pictures(): Promise<Drawn> {
   const fatihas: DrawList[] = [];
   for (const r of ruwat) fatihas.push((await page(r.id, 1, "madinah15")).dl);
   // one box for all, so that the page does not move under the reader's eye from one rāwī to the next
-  const frame = framed(union(fatihas.map(inkBox)), 2, fatihas[0].width);
+  const frame = framed(union(fatihas.map((dl) => inkBox(dl))), 2, fatihas[0].width);
   const fatihah: Manifest["fatihah"] = {};
   ruwat.forEach((r, i) => (fatihah[r.id] = { ...write("fatihah", fatihas[i], frame), full: r.full, same: "" }));
   const srcs = Object.fromEntries(ruwat.map((r) => [r.id, fatihah[r.id].src]));
@@ -224,9 +234,9 @@ export async function pictures(): Promise<Drawn> {
   for (const d of drawn) pairs[d.id] = { a: write("badal", d.lines.a, boxes.a), b: write("imalah", d.lines.b, boxes.b) };
 
   const pages: Manifest["pages"] = {};
-  for (const [layout, n] of Object.entries(PAGES)) {
-    const { dl } = await page("hafs", n, layout);
-    pages[layout] = write(layout, dl, framed(inkBox(dl), 2, dl.width));
+  for (const [layout, { page: n, script }] of Object.entries(PAGES)) {
+    const { dl, shaper } = await page("hafs", n, layout, {}, STYLE, true, script);
+    pages[layout] = write(layout, dl, framed(inkBox(dl, shaper), 2, dl.width), "", shaper);
   }
 
   // the word of 2:9 that the two read otherwise: Warsh's farsh word of that āyah

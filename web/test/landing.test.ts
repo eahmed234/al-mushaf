@@ -1,5 +1,5 @@
 /** The landing page and the page about the muṣḥaf (web/landing.html, web/about.html, scripts/landing.ts, scripts/landing_html.ts):
- *  what they say of the pictures and of the data is what they are, the figures are STATUS.md's and on the page about it alone,
+ *  what they say of the pictures and of the data is what they are, the only figures are the layouts' pages, on the page about it,
  *  and the one book text is a verse of data/matn/. The
  *  pictures are drawn here from the published readings (web/public/, `npm run assets`); none need be on disk. */
 import { test } from "node:test";
@@ -83,6 +83,21 @@ test("each page layout's button shows a page of as many lines as it says", () =>
   assert.deepEqual(layoutFaults(broken(">13 lines<", ">14 lines<")), [`13: ${manifest.pages.indopak13.src}`]);
 });
 
+/** The share of the letters' outlines of one picture that another has too: none of another font's. */
+function shared(a: string, b: string): number {
+  const outlines = (src: string) => new Set([...String(files.get(src.slice("/landing/".length))).matchAll(/ d="(M[^"]{40,})"/g)].map((m) => m[1]));
+  const [x, y] = [outlines(a), outlines(b)];
+  assert.ok(x.size > 20 && y.size > 20, "letters to compare");
+  return [...x].filter((d) => y.has(d)).length / x.size;
+}
+test("the 13 and the 16 lines are shown in the IndoPak script, the 15 in the Madinah one, as their prints are", () => {
+  const { madinah15, indopak13, indopak16 } = manifest.pages, madinah = manifest.fatihah.hafs.src;
+  const faults = (m: typeof manifest.pages) => [...["indopak13", "indopak16"].filter((l) => shared(m[l].src, madinah) > 0), ...(shared(m.madinah15.src, madinah) > 0.2 ? [] : ["madinah15"])];
+  assert.deepEqual(faults(manifest.pages), []);
+  assert.ok(shared(indopak13.src, indopak16.src) > 0.2, "one font for both");
+  assert.deepEqual(faults({ madinah15: indopak13, indopak13: madinah15, indopak16 }), ["indopak13", "madinah15"], "broken: the scripts changed over");
+});
+
 test("the word pressed is framed in its line", () => {
   const svg = String(files.get(manifest.tap.src.slice("/landing/".length)));
   const frame = svg.match(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="6"/)!.slice(1).map(Number), [, top, w, h] = svg.match(/viewBox="[\d.-]+ ([\d.-]+) ([\d.]+) ([\d.]+)"/)!.map(Number);
@@ -121,28 +136,20 @@ const words = (page: string) => page.replace(/<head>[\s\S]*<\/head>|<svg[\s\S]*?
   .replace(/al-Shāṭibiyyah [\d–]+(?: and \d+)?/g, " ").replace(/\s+/g, " ");
 const figures = (page: string) => (words(page).match(/\d[\d,]*\d/g) ?? []).filter((n) => Number(n.replaceAll(",", "")) >= 100);
 
-/** What the page about it says in figures that STATUS.md does not: each claim against its own line there, and no other figure. */
+/** What the page about it says in figures: the pages of each layout, as STATUS.md has them, and nothing else (no count of rulings
+ *  or of words that agree: the maintainer, 2026-12-27). */
 function figureFaults(page: string): string[] {
-  const read = (re: RegExp) => { const m = status.match(re); assert.ok(m, `STATUS.md: ${re}`); return m.slice(1); };
-  const [ledger] = read(/\(([\d,]+)\), tested against the engine/);
-  const [agree, all, others] = read(/([\d,]+) of ([\d,]+) agree, the ([\d,]+) others/);
-  const [p15] = read(/Madinah print's (\d+) pages/), [p13] = read(/13-line Indo-Pak print's (\d+)/), [p16] = read(/16-line one's (\d+)/);
-  const text = words(page);
-  const claims: [string, string][] = [
-    ["rulings", `${ledger} rulings come from`], ["agreement", `${agree} of ${all} words agree`], ["differences", `the other ${others} has a written explanation`],
-    ["15 lines", `15 lines the Madinah print, ${p15} pages`], ["13 lines", `13 lines an Indo-Pak print, ${p13} pages`], ["16 lines", `16 lines an Indo-Pak print, ${p16} pages`],
-  ];
-  const known = new Set([ledger, agree, all, others, p15, p13, p16]);
-  return [...claims.filter(([, c]) => !text.includes(c)).map(([what, c]) => `${what}: not "${c}"`),
-    ...figures(page).filter((n) => !known.has(n)).map((n) => `${n} is no figure of STATUS.md`)];
+  const read = (re: RegExp) => { const m = status.match(re); assert.ok(m, `STATUS.md: ${re}`); return m[1]; };
+  const p15 = read(/Madinah print's (\d+) pages/), p13 = read(/13-line Indo-Pak print's (\d+)/), p16 = read(/16-line one's (\d+)/);
+  const text = words(page), claims = [`15 lines the Madinah print, ${p15} pages`, `13 lines an Indo-Pak print, ${p13} pages`, `16 lines an Indo-Pak print, ${p16} pages`];
+  return [...claims.filter((c) => !text.includes(c)).map((c) => `not "${c}"`),
+    ...figures(page).filter((n) => ![p15, p13, p16].includes(n)).map((n) => `${n} is none of the layouts' pages`)];
 }
 
-test("every figure on the page about it is STATUS.md's", () => {
+test("the only figures on the page about it are the layouts' pages, as STATUS.md has them", () => {
   assert.deepEqual(figureFaults(about), []);
-  assert.equal(figureFaults(broken("3,320 rulings", "3,321 rulings", about)).length, 2);
-  assert.equal(figureFaults(broken("618,810 of", "618,900 of", about)).length, 2);
-  assert.equal(figureFaults(broken("other 590", "other 509", about)).length, 2);
   assert.equal(figureFaults(broken("604 pages", "640 pages", about)).length, 2);
+  assert.deepEqual(figureFaults(broken("Most come from", "3,320 rulings come from", about)), ["3,320 is none of the layouts' pages"]);
 });
 
 /** What the landing page leaves to the page about it: figures, the books (but for the two poems) and who made it. */
@@ -151,7 +158,7 @@ const elsewhere = (page: string) => [...figures(page), ...(words(page).match(/al
 test("the landing page is about what the muṣḥaf does: figures, books and names are on the page about it", () => {
   assert.deepEqual(elsewhere(html), []);
   assert.deepEqual(elsewhere(broken("Free, no account", "3,320 rulings from al-Wāfī by Eisa")), ["3,320", "al-Wāfī", "Eisa"]);
-  for (const what of ["3,320", "al-Wāfī", "al-Īḍāḥ", "al-Budūr", "King Fahd", "Eisa", "Yusuf", "licence"]) assert.ok(elsewhere(about).includes(what), what);
+  for (const what of ["604", "al-Wāfī", "al-Īḍāḥ", "al-Budūr", "King Fahd", "Eisa", "Yusuf", "licence"]) assert.ok(elsewhere(about).includes(what), what);
   assert.ok(html.includes('href="/about/"') && about.includes('href="/?home"'), "each leads to the other");
 });
 
