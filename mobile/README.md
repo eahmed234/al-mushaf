@@ -191,8 +191,10 @@ Findings to keep in mind:
   parent without `recursive` is `OS-PLUG-FILE-0011`. Capacitor also logs each such rejection as a console error, so a
   normal first launch shows a `state.json ... does not exist` error line, and each launch one `rmdir` line for every old
   store that is not there (`dropOld`).
-- `http://localhost:PORT` (via `adb reverse`) is reachable from the `https://localhost` page with the stock manifest: no
-  cleartext or mixed-content block, so no test-only variant is needed.
+- `http://localhost:PORT` (via `adb reverse`) is reachable from the `https://localhost` page with the stock manifest on
+  the emulator's Android 17, so its runs need no test-only variant. A phone on Android 14 refuses it
+  (`net::ERR_CLEARTEXT_NOT_PERMITTED`): there, answer such a request through the devtools (`Fetch.requestPaused`). The
+  site itself is https and is reached on both.
 - Emulator quirk: with the default GPU flags surfaceflinger aborts (`!hasReadColorBufferDma`) and restarts the framework
   every 25 s or so, and `adb screencap` aborts it even then. The script boots with `-feature -GLDirectMem` and takes
   devtools screenshots.
