@@ -251,12 +251,13 @@ pub fn differences(a: &Value, b: &Value) -> Vec<String> {
     out
 }
 
-/// The rows asked for: every rāwī where none is named, every sūrah where none is.
+/// The rows asked for: every rāwī where none is named, every sūrah where none is. A reading that is experimental has none:
+/// the record is of readings that were accepted.
 pub fn rows(ruwat: &[Rawi], surahs: &[u32]) -> Vec<Row> {
     let every: Vec<u32> = (1..=114).collect();
     let surahs = if surahs.is_empty() { &every } else { surahs };
     let ruwat: Vec<Rawi> = if ruwat.is_empty() { Rawi::all().collect() } else { ruwat.to_vec() };
-    ruwat.iter().flat_map(|r| surahs.iter().map(move |s| (*r, *s))).collect()
+    ruwat.iter().filter(|r| !r.experimental()).flat_map(|r| surahs.iter().map(move |s| (*r, *s))).collect()
 }
 
 pub fn files(root: &Path) -> (PathBuf, PathBuf) {

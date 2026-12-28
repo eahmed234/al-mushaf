@@ -356,6 +356,15 @@ idgham_ghunna:
   - id: bila_ghunna
     ar: إدغام بلا غنة
     en: idghām without ghunnah
+ghunna_lam_ra:
+  what: ghunnah of nūn/tanwīn before lām and rāʾ (the ways of the Ṭayyibah)
+  wujuh:
+  - id: none
+    ar: بلا غنة
+    en: no ghunnah
+  - id: ghunna
+    ar: الغنة
+    en: ghunnah kept
 dabt:
   what: ikhfāʾ of nūn sākinah/tanwīn before ghayn and khāʾ (Abū Jaʿfar)
   wujuh:
@@ -555,6 +564,12 @@ munfasil:
   - id: ishba
     ar: المد المشبع / الطول
     en: ṭūl / ishbāʿ, 3 alifs (6 ḥarakāt)
+  - id: fuwayq_qasr
+    ar: فويق القصر
+    en: fuwayq al-qaṣr, 3 ḥarakāt
+  - id: fuwayq_tawassut
+    ar: فويق التوسط
+    en: fuwayq al-tawassuṭ, 5 ḥarakāt
 muttasil:
   what: 'madd muttaṣil (lengths: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; ruled 2026-11-25)'
   wujuh:
@@ -567,6 +582,9 @@ muttasil:
   - id: ishba
     ar: الطول / المد المشبع
     en: ṭūl, 3 alifs (6 ḥarakāt)
+  - id: fuwayq_tawassut
+    ar: فويق التوسط
+    en: fuwayq al-tawassuṭ, 5 ḥarakāt
 naql:
   what: naql of a hamzah's vowel to the sākin before it (mafṣūl ʿām and khāṣ), beginning after naql
   wujuh:
@@ -623,6 +641,15 @@ sakt_huruf:
     en: sakt on the opening letters
 sakt_mafsul:
   what: sakt on the mafṣūl ʿām; for the Durrah, no sakt at all
+  wujuh:
+  - id: none
+    ar: ترك السكت
+    en: no sakt
+  - id: sakt
+    ar: السكت
+    en: sakt
+sakt_mawsul:
+  what: sakt on the mawṣūl, a sākin before a hamzah in its own word (the ways of the Ṭayyibah)
   wujuh:
   - id: none
     ar: ترك السكت

@@ -15,6 +15,7 @@ use crate::relations::{FarshRead, Implication, Offered, Scope, Selection, farsh_
 use crate::span::Chosen;
 use crate::statements::ChoiceKey;
 use crate::vocab::Val;
+use crate::ways::{Over, Ways};
 use indexmap::{IndexMap, IndexSet};
 use serde::Serialize;
 use std::sync::Arc;
@@ -49,6 +50,66 @@ pub struct Validity {
     pub rows: IndexMap<String, Vec<String>>,
     pub sample: usize,
     pub partial: Vec<(Chosen, Vec<String>)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ways: Option<WaysCases>,
+}
+
+const WAYS: &str = "Choices judged by the reading's ways (the catalogue's `relations.ways`): each choice, a key not set read at \
+    its default, with the keys that cannot stand together, none where one way gives all of it. The keys are those of a smallest \
+    set of the options not at their default that no way gives; where each such set needs an option at its default too, a smallest \
+    set of all the options; of several as small, the first by the options not at their default and then the others, each in the \
+    order of `relations.ways.over`.";
+/// How many choices the ways are asked of.
+const CASES: usize = 2000;
+
+/// Choices with the ways' verdict on each.
+#[derive(Clone, PartialEq, Debug, Serialize)]
+pub struct WaysCases {
+    pub what: &'static str,
+    pub cases: Vec<(Chosen, Vec<String>)>,
+}
+
+/// Seeded choices of four kinds, as many of each: all that one way gives, its defaults left out half the time; the same with up
+/// to three options changed; every option at random, set half the time; three options at most.
+fn ways_cases(w: &Ways) -> WaysCases {
+    let mut rng = Random::new(&w.id());
+    let case = |n: usize| {
+        let mut c = Chosen::new();
+        let mut put = |o: &Over, v: &str| o.keys().for_each(|k| drop(c.insert(k.to_owned(), v.to_owned())));
+        match n % 4 {
+            0 | 1 => {
+                let way = rng.choice(&w.ways);
+                for (o, g) in w.over.iter().zip(&way.gives) {
+                    let v = rng.choice(&g.0);
+                    if v != o.default() || rng.chance(0.5) {
+                        put(o, v);
+                    }
+                }
+                for _ in 0..if n % 4 == 1 { 1 + rng.below(3) } else { 0 } {
+                    let o = rng.choice(&w.over);
+                    put(o, rng.choice(&o.values));
+                }
+            }
+            2 => w.over.iter().for_each(|o| {
+                if rng.chance(0.5) {
+                    put(o, rng.choice(&o.values))
+                }
+            }),
+            _ => (0..1 + rng.below(3)).for_each(|_| {
+                let o = rng.choice(&w.over);
+                put(o, rng.choice(&o.values))
+            }),
+        }
+        // (the keys of one option set apart, now and then)
+        if n % 8 == 7
+            && let Some((o, k)) = w.over.iter().find_map(|o| Some((o, o.also.first()?)))
+        {
+            c.insert(k.clone(), rng.choice(&o.values).clone());
+        }
+        let refused = w.refuses(|k| c.get(k).map(|v| v.as_str()).or_else(|| w.default_of(k)));
+        (c, refused.map(|r| r.keys).unwrap_or_default())
+    };
+    WaysCases { what: WAYS, cases: (0..CASES).map(case).collect() }
 }
 
 /// The options of the reading that rows name, at their defaults, and what each follows.
@@ -95,10 +156,11 @@ impl Judge<'_> {
     }
 }
 
-/// None for a rāwī no row names.
+/// None for a rāwī no row names and that has no ways.
 pub fn vectors(x: &Render, r: Rawi, cat: &Catalogue) -> Res<Option<Validity>> {
     let rows: Vec<&Implication> = x.m.e.relations.rows(r).collect();
-    if rows.is_empty() {
+    let ways = x.m.e.ways_for(r);
+    if rows.is_empty() && ways.is_none() {
         return Ok(None);
     }
     let read: IndexSet<ChoiceKey> = rows.iter().flat_map(|r| r.reads()).collect();
@@ -160,7 +222,7 @@ pub fn vectors(x: &Render, r: Rawi, cat: &Catalogue) -> Res<Option<Validity>> {
 
     let mut rng = Random::new(&format!("validity:{}", r.name()));
     let mut partial = vec![];
-    for _ in 0..PARTIAL {
+    for _ in 0..if judge.rows.is_empty() { 0 } else { PARTIAL } {
         let mut choice = Chosen::new();
         for (k, w) in &keys {
             if rng.chance(0.5) {
@@ -179,7 +241,7 @@ pub fn vectors(x: &Render, r: Rawi, cat: &Catalogue) -> Res<Option<Validity>> {
         let rows = judge.refusing(&choice);
         partial.push((choice, rows));
     }
-    Ok(Some(Validity { keys: full, left, waqf: labels, count: n, refused, rows: named_rows, sample: SAMPLE, partial }))
+    Ok(Some(Validity { keys: full, left, waqf: labels, count: n, refused, rows: named_rows, sample: SAMPLE, partial, ways: ways.map(ways_cases) }))
 }
 
 /// For each row that names an option left out: every selection of the row's options, the others as in the first accepted
@@ -201,4 +263,27 @@ fn left_choices(left: &[Named], keys: &[Named], rows: &[&Implication], accepted:
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::Engine;
+    use std::path::{Path, PathBuf};
+
+    /// A client's judge is held to both verdicts: each is a quarter of the cases at least. Needs the built sources.
+    #[test]
+    fn the_ways_cases_have_both_verdicts() {
+        let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
+        let e = Engine::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap();
+        let ways = &e.ways[0];
+        let cases = ways_cases(ways).cases;
+        let share = |cases: &[(Chosen, Vec<String>)]| cases.iter().filter(|c| c.1.is_empty()).count() * 100 / cases.len();
+        assert!((25..=75).contains(&share(&cases)), "{} in 100 stand", share(&cases));
+        assert_eq!(cases, ways_cases(ways).cases, "not the same twice");
+        // broken input: a way that gives everything leaves no choice refused
+        let mut free = ways.clone();
+        free.ways[0].gives = free.over.iter().map(|o| (o.values.clone(), vec!["rawd 1".to_owned()])).collect();
+        assert_eq!(share(&ways_cases(&free).cases), 100);
+    }
 }

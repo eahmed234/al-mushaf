@@ -24,6 +24,7 @@
     rawh: [none]
     ishaq: [none]
     idris: [none]
+    hafs-tayyibah: [none, sakt]
     default: [none]
   cite:
     qalun: [wafi 105]
@@ -46,3 +47,7 @@
     rawh: [idah 124]
     ishaq: [idah 121]
     idris: [idah 121]
+  cites:
+    hafs-tayyibah:
+      none: [wafi 105, rawd 205]
+      sakt: [rawd 205, rawd 206]

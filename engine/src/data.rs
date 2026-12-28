@@ -1,7 +1,7 @@
 //! The files the engine reads: the spine (Ḥafṣ's words), `data/statements/tags.yaml` and `lexicon.yaml`, the farsh texts
 //! and the added and empty slots.
 use crate::patterns::Lexicon;
-use crate::rawi::Ruwat;
+use crate::rawi::{Ruwat, inherit, inherited};
 use crate::seg::{Boundary, Tags, Word, tag};
 use crate::slot::Slot;
 use crate::text;
@@ -82,6 +82,9 @@ pub struct Group {
     /// The options of `data/farsh_books` the text realises.
     #[serde(default)]
     pub from: Option<Vec<String>>,
+    /// The pages of the readings beside the twenty that the books' options name here, which are theirs alone.
+    #[serde(skip)]
+    beside: Vec<(crate::rawi::Rawi, Vec<String>)>,
     pub feature: Option<Feature>,
     pub wanted: Option<serde_json::Value>,
     /// The readers whose default it is, where it is not the file's first of theirs.
@@ -97,6 +100,27 @@ impl Group {
             None => self.text.clone(),
             Some(f) => format!("{} +{}@{}", self.text, f.name, f.at),
         }
+    }
+    /// Its options as a reader has them.
+    pub fn pages(&self, r: crate::rawi::Rawi) -> Vec<String> {
+        let own = self.beside.iter().find(|x| x.0 == r).map(|x| &x.1);
+        own.or(self.from.as_ref()).cloned().unwrap_or_default()
+    }
+    /// Sets apart the options that name none of the twenty.
+    fn part(&mut self, options: &[&Opt]) {
+        let Some(from) = &mut self.from else { return };
+        let apart: Vec<(String, Ruwat)> = options
+            .iter()
+            .filter(|o| !o.readers.is_empty() && o.readers.iter().all(|r| r.parent().is_some()))
+            .map(|o| (format!("{}: {}", o.cite, o.reading), o.readers))
+            .filter(|(x, _)| from.contains(x))
+            .collect();
+        for r in apart.iter().flat_map(|x| x.1.iter()).collect::<IndexSet<_>>() {
+            let of = apart.iter().filter(|x| x.1.has(r)).map(|x| x.0.clone()).collect();
+            self.beside.push((r, of));
+        }
+        let shared = |x: &String| options.iter().any(|o| o.readers.iter().any(|r| r.parent().is_none()) && *x == format!("{}: {}", o.cite, o.reading));
+        from.retain(|x| shared(x) || !apart.iter().any(|a| a.0 == *x));
     }
 }
 
@@ -249,13 +273,26 @@ pub fn spine(path: &Path) -> Res<Vec<SpineWord>> {
 
 /// The slots a farsh place adds and empties (`data/spine/slots.yaml`).
 pub fn slots(root: &Path) -> Res<Slots> {
-    yaml(&root.join("data/spine/slots.yaml"))
+    let mut s: Slots = yaml(&root.join("data/spine/slots.yaml"))?;
+    s.added.iter_mut().for_each(|a| a.readers = a.readers.heirs());
+    s.empty.iter_mut().for_each(|a| a.readers = a.readers.heirs());
+    Ok(s)
 }
 
 /// Every farsh place, in the order of the files.
 pub fn farsh(root: &Path) -> Res<IndexMap<Slot, Farsh>> {
     let files = yaml_dir::<Option<IndexMap<Slot, Farsh>>>(&root.join("data/farsh_text"))?;
-    Ok(files.into_iter().flat_map(|(_, f)| f.unwrap_or_default()).collect())
+    let mut all: IndexMap<Slot, Farsh> = files.into_iter().flat_map(|(_, f)| f.unwrap_or_default()).collect();
+    for f in all.values_mut() {
+        let named: Ruwat = f.groups.iter().flat_map(|g| g.readers.iter().chain(&g.khulf)).copied().collect();
+        for (c, p) in inherited(named) {
+            for g in &mut f.groups {
+                [&mut g.readers, &mut g.khulf, &mut g.first].into_iter().filter(|l| l.contains(&p)).for_each(|l| l.push(c));
+            }
+        }
+        inherit(f.stops.iter_mut().flatten().flat_map(|s| [&mut s.readers, &mut s.khulf]));
+    }
+    Ok(all)
 }
 
 /// See [`Data::sakin_stems`].
@@ -350,11 +387,17 @@ impl Data {
                 Entry { name: format!("{file}:{}", place.join(" ")), ..e }
             }));
         }
+        books.iter_mut().for_each(|e| inherit(e.options.iter_mut().flat_map(|o| [&mut o.readers, &mut o.khulf])));
         let mut booked: HashMap<Slot, Vec<u32>> = HashMap::default();
         for (i, e) in books.iter().enumerate() {
             for s in e.place.iter().collect::<IndexSet<_>>() {
                 booked.entry(*s).or_default().push(i as u32);
             }
+        }
+        let mut farsh = farsh?;
+        for (s, f) in &mut farsh {
+            let options: Vec<&Opt> = booked.get(s).into_iter().flatten().flat_map(|i| &books[*i as usize].options).collect();
+            f.groups.iter_mut().for_each(|g| g.part(&options));
         }
         Ok(Data {
             root: root.to_owned(),
@@ -366,7 +409,7 @@ impl Data {
             saghir_first,
             saghir_second,
             decoded,
-            farsh: farsh?,
+            farsh,
             slots: slots?,
             books,
             booked,

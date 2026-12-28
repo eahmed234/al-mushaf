@@ -37,6 +37,8 @@ const S = { names: null, marks: [], suras: [], n: null, data: null, slot: null, 
 
 // --- names --------------------------------------------------------------------------------------------------------
 const AR = (r) => S.names.rawi_ar[r] || r;
+// a statement's readers in order: the twenty, then the readings beside them, which the form shows and does not change
+const inOrder = (rs) => [...S.names.ruwat.filter((x) => rs.includes(x)), ...rs.filter((x) => !S.names.ruwat.includes(x))];
 function readerChips(readers, khulf = [], { max = 99 } = {}) {
   const left = new Set(readers), out = [];
   for (const [q, two] of Object.entries(S.names.qari)) {
@@ -45,7 +47,7 @@ function readerChips(readers, khulf = [], { max = 99 } = {}) {
       two.forEach((r) => left.delete(r));
     }
   }
-  for (const r of S.names.ruwat) if (left.has(r)) out.push(h("span", { class: "chip" }, AR(r), khulf.includes(r) ? h("sup", {}, "بخلف") : null));
+  for (const r of inOrder(readers)) if (left.has(r)) out.push(h("span", { class: "chip" }, AR(r), khulf.includes(r) ? h("sup", {}, "بخلف") : null));
   return h("div", { class: "chips" }, out.slice(0, max), out.length > max ? h("span", { class: "chip" }, `+${out.length - max}`) : null);
 }
 function parseCite(c) { const m = /(wafi|idah|budur) (\d+)/.exec(c || ""); return m ? { book: m[1], n: +m[2] } : null; }
@@ -334,7 +336,7 @@ function readerGrid(o) {
         if (!o.readers.includes(r)) o.readers.push(r);
         else if (!o.khulf.includes(r)) o.khulf.push(r);
         else { o.readers = o.readers.filter((x) => x !== r); o.khulf = o.khulf.filter((x) => x !== r); }
-        o.readers = S.names.ruwat.filter((x) => o.readers.includes(x));
+        o.readers = inOrder(o.readers);
         rerenderForm(); } }, AR(r));
     })));
   return h("div", { class: "grid" }, rows);
@@ -372,7 +374,7 @@ function renderForm() {
       h("div", { class: "opthead" }, h("span", { class: "n" }, `Statement ${i + 1}`),
         o.readers.includes("hafs") ? h("span", { class: "badge" }, "Ḥafṣ's: his word is its text") : null,
         h("div", { class: "spacer" }),
-        missing.length ? h("button", { type: "button", class: "btn quiet small", onclick: () => { o.readers = S.names.ruwat.filter((x) => o.readers.includes(x) || missing.includes(x)); rerenderForm(); } }, `+ everyone else (${missing.length})`) : null,
+        missing.length ? h("button", { type: "button", class: "btn quiet small", onclick: () => { o.readers = inOrder([...o.readers, ...missing]); rerenderForm(); } }, `+ everyone else (${missing.length})`) : null,
         f.options.length > 1 ? h("button", { type: "button", class: "btn danger small", onclick: () => { f.options.splice(i, 1); rerenderForm(); } }, "Remove") : null),
       readerGrid(o),
       ...(o.apart || []).map((a) => ({ ...a, readers: a.readers.filter((r) => o.readers.includes(r)) })).filter((a) => a.readers.length)

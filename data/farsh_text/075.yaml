@@ -115,14 +115,19 @@
   groups:
   - text: مَنۡ
     readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad,
-      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris, hafs-tayyibah]
+    khulf: [hafs-tayyibah]
     from:
     - 'wafi 310: بترك السكت'
+    - 'rawd 454: بترك السكت'
   - text: مَنۡۜ
-    readers: [hafs]
+    readers: [hafs, hafs-tayyibah]
+    khulf: [hafs-tayyibah]
+    first: [hafs-tayyibah]
     base: true
     from:
     - 'wafi 310: سكتة لطيفة دون قطع نفس'
+    - 'rawd 454: سكتة لطيفة دون قطع نفس'
 '75:36:1':
   hafs: أَيَحۡسَبُ
   groups:

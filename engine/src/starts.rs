@@ -10,7 +10,7 @@
 use crate::choices::Choices;
 use crate::data::{Res, yaml};
 use crate::engine::Engine;
-use crate::rawi::{Rawi, Ruwat};
+use crate::rawi::{Rawi, Ruwat, inherit};
 use crate::records::Word;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
@@ -159,6 +159,7 @@ impl Table {
                     cite: w.cite,
                 });
             }
+            inherit(who.iter_mut().map(|w| &mut w.readers));
             rows.push(Row { place: r.place, when: r.when, who });
         }
         rows.sort_by_key(|r| r.when.is_some());
@@ -168,7 +169,8 @@ impl Table {
                 "self" => None,
                 s => Some(Slot::parse(s).ok_or_else(|| format!("starts.yaml {}: {s:?} is not a slot", r.id))?),
             };
-            let who = r.who.into_iter().map(|w| Ok((readers(&r.id, &w)?, w.cite))).collect::<Res<_>>()?;
+            let mut who = r.who.into_iter().map(|w| Ok((readers(&r.id, &w)?, w.cite))).collect::<Res<Vec<_>>>()?;
+            inherit(who.iter_mut().map(|w| &mut w.0));
             again.push(Again { place: r.place, form: r.form, from, keep: r.keep, who });
         }
         Ok(Table { rows, again })

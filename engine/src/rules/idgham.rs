@@ -27,6 +27,7 @@ pub static RULES: &[Rule] = &[
     Rule { name: "idgham_saghir_word", stratum: Stratum::C, find: find_saghir_word, act: act_saghir_word },
     Rule { name: "idgham_saghir", stratum: Stratum::C, find: find_saghir, act: act_saghir },
     Rule { name: "ghunna", stratum: Stratum::C, find: find_ghunna, act: act_ghunna },
+    Rule { name: "ghunna_lam_ra", stratum: Stratum::C, find: find_ghunna_lam_ra, act: act_ghunna_lam_ra },
 ];
 
 /// The site of a rule that has at most one in a word.
@@ -520,5 +521,26 @@ fn act_ghunna(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
         return Some(vec![]);
     }
     double_next(ctx, true);
+    Some(vec![(ctx.i + 1, 0)])
+}
+
+/// A nūn or tanwīn before the lām or rāʾ of the next word, read joined: only where the two are written apart, and so never
+/// inside a word, whose nūn is not written (rawd 190).
+fn find_ghunna_lam_ra(ctx: &Ctx) -> Vec<Site> {
+    one(|| {
+        ctx.nxt().filter(|n| among(n, "لر"))?;
+        let j = final_nun(ctx.word()).filter(|j| !ctx.word()[*j].sukun && !ctx.word()[*j].sakt)?;
+        ctx.joined().then(|| Site::new(Key::GhunnaLamRa, j))
+    })
+}
+
+/// With the ghunnah it is written as before wāw and yāʾ, with no shaddah.
+fn act_ghunna_lam_ra(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
+    match v {
+        Val::None => return Some(vec![]),
+        Val::Ghunna => {}
+        _ => return None,
+    }
+    double_next(ctx, false);
     Some(vec![(ctx.i + 1, 0)])
 }

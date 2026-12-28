@@ -27,7 +27,8 @@
 //!   when the reading has sukūn: no madd).
 //! - **lāzim, moved by a ḥarakah** (`madd_lazim_haraka`: the opening letters' mīm before the name Allāh or a naql): the word's
 //!   last letter (the mīm).
-//! - **the ʿayn of the openings, and the līn before a doubled nūn** (`madd_lazim_lin`): the ʿayn with its maddah, else the wāw or
+//! - **the ʿayn of the openings, and the līn before a doubled nūn** (`madd_lazim_lin`): the ʿayn with its maddah (with
+//!   no sign at all where it is read with qaṣr, which a reading beside the twenty has: rawd 464), else the wāw or
 //!   yāʾ after a fatḥah, with sukūn or the maddah, before the shaddah (Ibn Kathīr's 28:27:8 and 41:29:6, written with the maddah).
 //! - **badal** ([`Rule::badal`]): the madd letter after a hamzah, kept or changed (by naql, tas-hīl or ibdāl; wafi 75), one per
 //!   word, as the engine's own `find_badal` finds its site: the first such alif, else the first such wāw or yāʾ. A letter is
@@ -72,7 +73,7 @@ use crate::data::{Res, yaml};
 use crate::text::{self, Cl, DAGGER, DAMMA, FATHA, HAMZA_ABOVE, HAMZA_BELOW, IMALA, KASRA, MADDAH, SHADDA, SMALL_WAW, SMALL_YA, SUKUN,
     TASHIL, TATWEEL, WASL, ZERO, is_pause, is_vowel};
 use foldhash::HashMap;
-use indexmap::IndexMap;
+use indexmap::{IndexMap, IndexSet};
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -82,6 +83,9 @@ use std::path::Path;
 /// The lengths in alifs (docs/decisions.md, "Madd lengths are three", 2026-11-25; "Ishbāʿ is ṭūl", ruled 2026-12-04). No other
 /// name is mapped (the ṣilah's own `silah`): those places are left as the text has them.
 pub const ALIFS: [(&str, u8); 4] = [("qasr", 1), ("tawassut", 2), ("tul", 3), ("ishba", 3)];
+/// The lengths a reading beside the twenty may have between those: each has the sign of the tawassuṭ, for no print of such a
+/// reading is read yet. Its own files list them and the twenty's do not.
+pub const BETWEEN: [(&str, u8); 2] = [("fuwayq_qasr", 2), ("fuwayq_tawassut", 2)];
 /// The madd keys whose length the sign shows (their wujūh are lengths).
 pub const GRADED: [&str; 9] =
     ["badal", "munfasil", "muttasil", "muttasil_isqat", "madd_arid", "lin_hamz", "madd_lazim_haraka", "madd_lazim_lin", "madd_lazim"];
@@ -335,7 +339,7 @@ impl Rule {
             }
             "madd_lazim_haraka" => one(n.checked_sub(1), "empty"),
             "madd_lazim_lin" => {
-                let ayn = (0..n).filter(|k| cls[*k].b() == 'ع' && cls[*k].has(MADDAH)).collect::<Vec<_>>();
+                let ayn = (0..n).filter(|k| cls[*k].b() == 'ع' && (cls[*k].has(MADDAH) || cls[*k].bare('ع'))).collect::<Vec<_>>();
                 if !ayn.is_empty() {
                     return Ok(ayn);
                 }
@@ -417,7 +421,7 @@ impl Rule {
 
 /// The length of a kind's wajh in alifs; none for a reading name the decision gives no length for (left as the text has it).
 pub fn alifs(cat: &str, wajh: Option<&str>) -> Option<u8> {
-    let of = ALIFS.iter().find(|a| Some(a.0) == wajh).filter(|_| GRADED.contains(&cat))?;
+    let of = ALIFS.iter().chain(&BETWEEN).find(|a| Some(a.0) == wajh).filter(|_| GRADED.contains(&cat))?;
     Some(of.1)
 }
 
@@ -499,11 +503,13 @@ pub fn badal_listed(root: &Path) -> Res<BTreeSet<String>> {
 }
 
 /// The length of the munfaṣil a rāwī has on these pages where it is written with a maddah: the one he has besides qaṣr, for
-/// which the texts have none. None where he has qaṣr alone, or two others (no text could tell which).
+/// which the texts have none; of several with one sign, the first. None where he has qaṣr alone, or two with a sign each (no
+/// text could tell which).
 pub fn munfasil_of<'a>(pages: impl Iterator<Item = &'a Page>) -> Option<&'a str> {
     let keys = pages.flat_map(|p| &p.keys).filter(|k| k.0 == MUNFASIL);
-    let got: BTreeSet<&str> = keys.flat_map(|k| &k.1).map(|w| w.as_str()).filter(|w| *w != "qasr").collect();
-    got.first().copied().filter(|_| got.len() == 1)
+    let got: IndexSet<&str> = keys.flat_map(|k| &k.1).map(|w| w.as_str()).filter(|w| *w != "qasr").collect();
+    let signs: BTreeSet<_> = got.iter().map(|w| alifs(MUNFASIL, Some(w))).collect();
+    got.first().copied().filter(|_| signs.len() == 1)
 }
 
 /// Every word item of a page (the default view's words, then each variant of `var`) with the text of the word after it: the

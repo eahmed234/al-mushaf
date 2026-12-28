@@ -68,7 +68,7 @@ fn the_record_has_every_row_one_a_line() {
     assert_eq!(file["format"], 2);
     let rows = file["rows"].as_object().unwrap();
     assert_eq!(rows.len(), 20 * 114);
-    assert!(Rawi::all().all(|r| (1..=114).all(|s| rows.contains_key(&format!("{}:{s}", r.name())))));
+    assert!(Rawi::twenty().all(|r| (1..=114).all(|s| rows.contains_key(&format!("{}:{s}", r.name())))));
     let hash = |h: &Value| {
         h.as_str()
             .is_some_and(|h| h.len() == 16 && h.bytes().all(|b| b.is_ascii_hexdigit()))

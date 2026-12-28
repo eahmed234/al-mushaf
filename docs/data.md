@@ -69,6 +69,12 @@ ibn_jammaz ruways rawh ishaq idris`. The first fourteen (`SEVEN`) are the Shā�
 six are the Durrah's, covered by al-Īḍāḥ. `QARI` maps each qāriʾ to his two ruwāt. Reader lists in the data are in
 `RUWAT` order.
 
+**Reading ids.** A reading beside the twenty is a rāwī's id and a set of ways after a hyphen (`hafs-tayyibah`), and stands after the twenty in
+every list. The list is `BESIDE` in `engine/src/rawi.rs`: a new one is a row there and its data. Wherever a file does not name it (a farsh
+group, a statement's `values`, a join, a print's signs) it reads as its rāwī, with his pages. A place that names it gives all it reads
+there: both groups of a farsh word under `khulf`, all the values of a statement, the rāwī's own default first. The rāwī's rows of
+`implications.yaml` are not taken over. One marked `experimental` is built and proved with the others and is not in the record of readings.
+
 **Cite strings.** `"<book slug> <page>"`: `"wafi 94"`, `"idah 110"`, `"dabba 201-202"`. Pages are the pages of the local
 copies (`tools/book.py SLUG PAGE`). The slugs are in `tools/books.tsv`.
 
@@ -589,12 +595,25 @@ read together. Edited by hand, citing the page; checked by `python3 -m mushaf_mo
 A tie is a row whose `keys` are [follows, leads], `where: {}`, `when: same_values`: `a` follows `b` for those ruwāt
 (the reader is offered `b` alone). `tie:qalun_silah_mim` makes Qālūn's ṣilah of the mīm one choice (wafi 51).
 
-`sources.yaml`: `[]`. The scaffold for §5.5's sources (a tree per rāwī ending in book + chain, with attributions); the
-ṣughrā has one source per rāwī and none is entered.
+`sources.yaml`: one row per reading with ways ([usul-model.md §5.5](usul-model.md#55-the-relation)); today `hafs-tayyibah`'s 46. The
+head of the file lists what is provisional in it and what is left out, with the pages. The twenty have no row.
+
+| Key | Type | Meaning | Req. |
+|---|---|---|---|
+| `reading` | str | the reading's id | yes |
+| `over` | map | the options the ways differ on: a choice key, or `farsh:<slot>`, → all the values the reading has for it (a farsh value is a group's key, as `choices` gives it). Or `{values, also}`: `also` names keys that take the same values, and a way gives a value for all of them | yes |
+| `ways` | list | `{id, name, via, cite, gives}`: the book, the chain from the rāwī to it, the pages that name the way | yes |
+| `gives` | map | for each option of `over`, `{values, cite}`: what the way gives and the pages; or `silent`, where no page says: the way then has the reading's default and nothing else | yes |
+
+The validator refuses an option the reading does not have, values that are not the reading's, a way or a value with no page, a value no
+way gives, an option no two ways differ on, and ways none of which gives the reading's own default.
+Values that a way gives only together with a value of another option cannot be written. The one such pair the pages have is in the qaṣr
+of al-Kāmil by al-Ḥammāmī and al-Fīl, with the madd of taʿẓīm (ahsan 87-88, ithaf 80), which is left out.
 
 Validity (the engine's `Relations::check`, for a rāwī and a selection): a list of `Refusal`s (row, kind, keys,
-values), empty when the selection is valid; Python's `check(rawi, choice)` (`mushaf_model/relations.py`) gives the same as lines of
-text, for the whole reading. `scope="reading"` (the default, decided 2026-12-08, [usul-model.md §10](usul-model.md#10-decisions)): an implication binds on the whole
+values), empty when the selection is valid; Python's `check(rawi, choice)` (`mushaf_model/relations.py`) gives the ids of the rows, for the
+whole reading, and `refusals` the keys and values too. The ways of a reading refuse under the id `ways:<reading>`, for the whole reading
+alone (`engine/src/ways.rs`). `scope="reading"` (the default, decided 2026-12-08, [usul-model.md §10](usul-model.md#10-decisions)): an implication binds on the whole
 selection; `scope="span"`: only where the span holds every key it names. Equalities bind in the span under either scope.
 
 ## `matn/`

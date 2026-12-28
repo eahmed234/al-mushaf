@@ -3,7 +3,7 @@ munfasil:
   table: munfasil
   case: 0
   listed: munfasil
-  values: [qasr, tawassut, ishba]
+  values: [qasr, tawassut, ishba, fuwayq_qasr, fuwayq_tawassut]
   order: [0, 0.0]
   record: {table: munfasil, case: 0}
   hidden: [stop, hamzatayn_kal]
@@ -303,6 +303,14 @@ idgham_ghunna:
   values: [ghunna, bila_ghunna]
   order: [0, 23.0]
   record: {table: idgham_ghunna, case: 0}
+ghunna_lam_ra:
+  table: ghunna_lam_ra
+  case: 0
+  listed: ghunna_lam_ra
+  values: [none, ghunna]
+  order: [0, 23.01]
+  only_where: differs
+  record: {table: ghunna_lam_ra, case: 0}
 imala_ra:
   table: imala
   case: 0
@@ -683,7 +691,7 @@ muttasil:
   table: muttasil
   case: 0
   listed: muttasil
-  values: [qasr, tawassut, ishba]
+  values: [qasr, tawassut, ishba, fuwayq_tawassut]
   order: [0, 34.0]
   record: {table: muttasil, case: 0, drawn: false}
 sakt_al:
@@ -703,6 +711,14 @@ sakt_mafsul:
   values: [none, sakt]
   order: [0, 33.0]
   record: {table: sakt_mafsul, case: 0, drawn: false}
+sakt_mawsul:
+  table: sakt_mawsul
+  case: 0
+  listed: sakt_mawsul
+  values: [none, sakt]
+  order: [0, 33.01]
+  only_where: differs
+  record: {table: sakt_mawsul, case: 0, drawn: false}
 tarqiq_ra:
   table: tarqiq_ra
   case: 1
@@ -807,7 +823,7 @@ madd_lazim_lin:
   table: madd_lazim
   case: 2
   listed: null
-  values: [ishba, tawassut]
+  values: [ishba, tawassut, qasr]
   order: [0, 8.01]
   record: {table: madd_lazim, case: 2, drawn: false}
 muttasil_tashil:

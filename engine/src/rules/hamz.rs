@@ -21,12 +21,13 @@
 //!
 //! The sakt of the article and of the word's end changes no text: its rules find their sites only.
 use super::*;
-use crate::sound::{among, is, madd_letter};
+use crate::sound::{among, is, last_sounding, madd_letter};
 
 pub static RULES: &[Rule] = &[
     Rule { name: "hamzatayn_wasl", stratum: Stratum::B, find: find_hamzatayn_wasl, act: act_hamzatayn_wasl },
     Rule { name: "ibdal_sakin", stratum: Stratum::B, find: find_ibdal_sakin, act: act_ibdal_sakin },
     Rule { name: "sakt_al", stratum: Stratum::B, find: find_sakt_al, act: act_none },
+    Rule { name: "sakt_mawsul", stratum: Stratum::B, find: find_sakt_mawsul, act: act_none },
     Rule { name: "naql", stratum: Stratum::B, find: find_naql, act: act_naql },
     Rule { name: "hamzatayn", stratum: Stratum::B, find: find_hamzatayn, act: act_hamzatayn },
     Rule { name: "hamzatayn_listed", stratum: Stratum::B, find: find_hamzatayn_listed, act: act_hamzatayn_listed },
@@ -562,13 +563,29 @@ fn find_sakt_al(ctx: &Ctx) -> Vec<Site> {
     if article_lam(w).is_some() {
         return vec![Site::new(Key::SaktAl, 0)];
     }
+    shay(w).map(|j| Site::new(Key::SaktAl, j)).into_iter().collect()
+}
+
+/// The yāʾ of شَيۡء.
+fn shay(w: &[Seg]) -> Option<usize> {
     let p = (w.len() >= 4 && is(&w[1], 'ش') && among(&w[0], "بلوفك") && w[0].vowel.is_some()) as usize;
     match &w[p.min(w.len())..] {
-        [sh, y, h, ..] if is(sh, 'ش') && is(y, 'ي') && y.sukun && h.hamzah.is_some() => {
-            vec![Site::new(Key::SaktAl, p + 1)]
-        }
-        _ => vec![],
+        [sh, y, h, ..] if is(sh, 'ش') && is(y, 'ي') && y.sukun && h.hamzah.is_some() => Some(p + 1),
+        _ => None,
     }
+}
+
+/// Every other sākin before a hamzah in its own word, no madd letter (rawd 205: the sakt of the general way takes in the sākin of
+/// one word as it does that of two). At a stop not one before the last letter: with sukūn two sākins would meet, and the sakt is
+/// read there with rawm alone (rawd 206).
+fn find_sakt_mawsul(ctx: &Ctx) -> Vec<Site> {
+    let w = ctx.word();
+    let other = article_lam(w).or_else(|| shay(w));
+    let last = last_sounding(w).filter(|_| ctx.stop());
+    let here = |j: &usize| {
+        w[*j].sukun && w[*j].hamzah.is_none() && !w[*j].madd && w[j + 1].hamzah.is_some() && Some(*j) != other && Some(j + 1) != last
+    };
+    (0..w.len().saturating_sub(1)).filter(here).map(|j| Site::new(Key::SaktMawsul, j)).collect()
 }
 
 fn find_naql_listed(ctx: &Ctx) -> Vec<Site> {

@@ -1179,7 +1179,12 @@
     rawh: [idgham]
     ishaq: [idgham]
     idris: [idgham]
+    hafs-tayyibah: [izhar, idgham]
   cite: [wafi 136, wafi 137, idah 133, idah 134]
+  cites:
+    hafs-tayyibah:
+      izhar: [wafi 136, rawd 514]
+      idgham: [rawd 514]
   where:
     place: ['36:1:1', '36:2:1']
 - id: '{key}@{place}'
@@ -1206,7 +1211,12 @@
     rawh: [idgham]
     ishaq: [idgham]
     idris: [idgham]
+    hafs-tayyibah: [izhar, idgham]
   cite: [wafi 136, wafi 137, idah 133, idah 134]
+  cites:
+    hafs-tayyibah:
+      izhar: [wafi 136, rawd 514, ahsan 47]
+      idgham: [rawd 514, ahsan 47]
   where:
     place: ['68:1:1', '68:1:2']
 - id: '{key}@{place}'
@@ -1260,7 +1270,12 @@
     rawh: [idgham]
     ishaq: [idgham]
     idris: [idgham]
+    hafs-tayyibah: [idgham, izhar]
   cite: [wafi 137, idah 134]
+  cites:
+    hafs-tayyibah:
+      idgham: [wafi 137, rawd 410]
+      izhar: [rawd 410]
   where:
     place: ['7:176:20', '7:176:21']
 - id: '{key}@{place}'
@@ -1287,7 +1302,12 @@
     rawh: [idgham]
     ishaq: [izhar]
     idris: [izhar]
+    hafs-tayyibah: [idgham, izhar]
   cite: [wafi 137, idah 134, idah 135]
+  cites:
+    hafs-tayyibah:
+      idgham: [wafi 137, rawd 427]
+      izhar: [rawd 427]
   where:
     place: ['11:42:14', '11:42:15']
 - id: '{key}@{place}'

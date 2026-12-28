@@ -603,7 +603,7 @@ impl<'e> Choices<'e> {
         for (i, s) in slots.iter().enumerate() {
             let gs = self.e.read_at(self.rawi, *s, self.span.stop && i + 1 == slots.len());
             if gs.len() > 1 {
-                out.insert(format!("farsh:{s}"), gs.iter().map(|g| (g.key(), g.from.clone().unwrap_or_default())).collect());
+                out.insert(format!("farsh:{s}"), gs.iter().map(|g| (g.key(), g.pages(self.rawi))).collect());
             }
         }
         if self.forms.len() > 1 {

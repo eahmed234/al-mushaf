@@ -7,9 +7,9 @@ use crate::choices::{Choices, Results, is_part};
 use crate::data::{Res, yaml};
 use crate::ends::Ways;
 use crate::engine::Engine;
-use crate::rawi::Rawi;
+use crate::rawi::{Rawi, Ruwat, inherited};
 use crate::records::Word;
-use crate::relations::{FarshRead, Implication, Offered, Scope, Selection};
+use crate::relations::{FarshRead, Offered, Refusal, Scope, Selection};
 use crate::seg::Tags;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
@@ -78,8 +78,9 @@ impl Mushaf {
         Ok(Values { values, key: a.key.to_string(), base: a.base.name().to_owned() })
     }
 
-    /// The rows that refuse these values together, over a whole reading.
-    pub fn refused_by(&self, r: Rawi, choice: &Chosen) -> Res<Vec<String>> {
+    /// What refuses these values together over a whole reading: each row that does, and the reading's ways where none gives
+    /// them all. What is not set binds nothing.
+    pub fn refused_by(&self, r: Rawi, choice: &Chosen) -> Res<Vec<Refusal>> {
         let (farsh, usul): (Vec<_>, Vec<_>) = choice.iter().partition(|(k, _)| k.starts_with("farsh:"));
         let group = |(k, v): (&String, &String)| {
             let s = k.strip_prefix("farsh:").and_then(Slot::parse).ok_or_else(|| format!("no word {k}"))?;
@@ -90,8 +91,12 @@ impl Mushaf {
             Ok((ChoiceKey::parse(k).ok_or_else(|| format!("no key {k}"))?, Val::parse(v).ok_or_else(|| format!("no value {v}"))?))
         };
         let sel: Selection = usul.into_iter().map(one).collect::<Res<_>>()?;
-        let refuses = |row: &&Implication| row.refuses(&sel, &farsh, Scope::Reading, &Offered::default(), None).is_some();
-        Ok(self.e.relations.rows(r).filter(refuses).map(|row| row.id.clone()).collect())
+        let rows = self.e.relations.rows(r).filter_map(|row| row.refuses(&sel, &farsh, Scope::Reading, &Offered::default(), None));
+        let get = |k: &str| match k.strip_prefix("farsh:") {
+            Some(s) => Slot::parse(s).and_then(|s| farsh.get(&s)).map(|v| v.as_str()),
+            None => ChoiceKey::parse(k).and_then(|k| sel.get(&k)).map(|v| v.name()),
+        };
+        Ok(rows.chain(self.e.ways_for(r).and_then(|w| w.refuses(get))).collect())
     }
 
     /// The words at which a rule asks a value the reader may choose: (word, the choice's key), hidden keys left out.
@@ -137,7 +142,7 @@ impl Mushaf {
 
     /// The rāwī's readings at a farsh word: the value of `farsh:<slot>` → the options it stands for, the default first.
     pub fn farsh_texts(&self, r: Rawi, s: Slot) -> IndexMap<String, Vec<String>> {
-        self.e.groups(r, s).iter().map(|g| (g.key(), g.from.clone().unwrap_or_default())).collect()
+        self.e.groups(r, s).iter().map(|g| (g.key(), g.pages(r))).collect()
     }
 }
 
@@ -179,19 +184,23 @@ pub fn places(root: &Path) -> Res<Vec<Place>> {
         cite: Option<Vec<String>>,
     }
     let rows: Vec<Row> = yaml(&root.join("data/statements/place_wujuh.yaml"))?;
+    let parent = |r: &str| Rawi::parse(r)?.parent().map(|p| p.name());
     let rest = |rule: &str, r: &str| {
-        rows.iter().rev().filter(|x| x.kind == "elsewhere" && x.rule == rule).find_map(|x| x.values.get(r))
+        let of = |x: &Row| x.values.get(r).or_else(|| x.values.get(parent(r)?)).cloned();
+        rows.iter().rev().filter(|x| x.kind == "elsewhere" && x.rule == rule).find_map(of)
     };
     let mut out = vec![];
     for x in rows.iter().filter(|x| x.kind == "place") {
-        for (r, v) in &x.values {
+        let named: Ruwat = x.values.keys().filter_map(|r| Rawi::parse(r)).collect();
+        let heirs = inherited(named).filter_map(|(c, p)| Some((c.name(), x.values.get(p.name())?)));
+        for (r, v) in x.values.iter().map(|(r, v)| (r.as_str(), v)).chain(heirs) {
             for w in &x.at.place {
                 out.push(Place {
-                    rawi: r.clone(),
+                    rawi: r.to_owned(),
                     category: x.rule.clone(),
                     word: w.clone(),
                     wujuh: v.clone(),
-                    elsewhere: rest(&x.rule, r).unwrap_or(v).clone(),
+                    elsewhere: rest(&x.rule, r).unwrap_or_else(|| v.clone()),
                     cite: x.cite.as_ref().map(|c| c.join(", ")).filter(|c| !c.is_empty()),
                 });
             }

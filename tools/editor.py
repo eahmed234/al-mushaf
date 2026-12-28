@@ -39,7 +39,7 @@ if str(ROOT) not in sys.path:
 from checks import farsh_written  # noqa: E402
 from mushaf_core import farsh  # noqa: E402
 from mushaf_core.paths import BOOKS, SOURCES  # noqa: E402
-from mushaf_core.ruwat import QARI, RUWAT  # noqa: E402
+from mushaf_core.ruwat import QARI, RUWAT, in_order  # noqa: E402
 from mushaf_core.spine import words  # noqa: E402
 
 STATIC = ROOT / "tools" / "editor"
@@ -269,13 +269,13 @@ def _groups(hafs: str, opts: list[dict]) -> list[dict]:
             elif o["text"] == hafs:
                 g["base"] = True
             out.append(g)
-        g["readers"] = [r for r in RUWAT if r in {*g["readers"], *o["readers"]}]
+        g["readers"] = in_order({*g["readers"], *o["readers"]})
         if farsh.ref(o) not in g["from"]:
             g["from"].append(farsh.ref(o))
         if o.get("wanted"):
             g["wanted"] = o["wanted"]
         if o.get("first"):
-            g["first"] = [r for r in RUWAT if r in {*g.get("first", []), *o["first"]}]
+            g["first"] = in_order({*g.get("first", []), *o["first"]})
     count = Counter(r for g in out for r in g["readers"])
     for g in out:
         if k := [r for r in g["readers"] if count[r] > 1]:
@@ -340,7 +340,7 @@ def _put_first(groups: list[dict], rows: list[dict], bad) -> None:
                 bad(f"{r} has {len(hit)} readings written {x['text']}; his: " + "; ".join(g["text"] for g in mine))
             else:
                 for g in mine:
-                    left = [y for y in RUWAT if y in g.get("first", []) and y != r or g is hit[0] and y == r]
+                    left = in_order({*g.get("first", [])} - {r} | ({r} if g is hit[0] else set()))
                     g.pop("first", None)
                     if left:
                         g["first"] = left

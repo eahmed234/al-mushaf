@@ -8,7 +8,7 @@
 //!   view: a reader draws no sign where its pack page's view has another;
 //! - `index.json`: [`Index`], per bundle its pages, bytes and sha256.
 use crate::data::Res;
-use crate::madd_place::{self as place, ALIFS, GRADED, Item, Of, Page, Places, RULE, Row, Rule, SOUND, badal_listed, munfasil_of,
+use crate::madd_place::{self as place, ALIFS, BETWEEN, GRADED, Item, Of, Page, Places, RULE, Row, Rule, SOUND, badal_listed, munfasil_of,
     unread_maddahs};
 use crate::rawi::Rawi;
 use crate::stops::view_hash;
@@ -86,8 +86,10 @@ fn write(f: &Path, text: &str) -> Res<()> {
 fn sha(b: &[u8]) -> String {
     Sha256::digest(b).iter().map(|b| format!("{b:02x}")).collect()
 }
-fn lengths() -> IndexMap<String, u8> {
-    ALIFS.iter().map(|(w, n)| (w.to_string(), *n)).collect()
+/// The lengths of a reading's files, by its id.
+fn lengths(rawi: &str) -> IndexMap<String, u8> {
+    let between = Rawi::parse(rawi).and_then(Rawi::parent).map_or(&[][..], |_| &BETWEEN[..]);
+    ALIFS.iter().chain(between).map(|(w, n)| (w.to_string(), *n)).collect()
 }
 
 /// The madd data of one page layout, beside its packs.
@@ -143,8 +145,9 @@ impl MaddData {
         let page = |(n, p, places): (u32, &Page, _)| Ok((n, PagePlaces { base: view_hash(&p.view)?, places }));
         let pages: IndexMap<u32, PagePlaces<Places>> = self.places(&pack).into_iter().map(page).collect::<Res<_>>()?;
         let numbers = pages.keys().copied().collect();
+        let alifs = lengths(rawi);
         let (rawi, bundle, layout) = (rawi.to_owned(), bundle.to_owned(), self.layout.clone());
-        let file = File { schema: SCHEMA, rawi, layout, bundle, pack: schema, alifs: lengths(), pages };
+        let file = File { schema: SCHEMA, rawi, layout, bundle, pack: schema, alifs, pages };
         let text = serde_json::to_string(&file).map_err(|e| e.to_string())? + "\n";
         write(&self.file(key), &text)?;
         Ok(Entry { pages: numbers, bytes: text.len(), sha256: sha(text.as_bytes()) })
@@ -282,8 +285,8 @@ impl MaddData {
         if b.pack != schema {
             say(format!(": made against pack schema {}, the packs are {schema}", b.pack));
         }
-        if b.alifs != lengths() {
-            say(format!(": alifs {:?}, the lengths are {:?}", b.alifs, lengths()));
+        if b.alifs != lengths(&b.rawi) {
+            say(format!(": alifs {:?}, the lengths are {:?}", b.alifs, lengths(&b.rawi)));
         }
         let pack: PackBundle = read(&self.pack_file(key))?;
         if pack.layout != self.layout {
@@ -407,7 +410,7 @@ impl Question {
         }
         let value = |x: Result<Value, serde_json::Error>| x.map_err(|e| e.to_string());
         value(match self {
-            Question::Names => serde_json::to_value((lengths(), GRADED, SOUND)),
+            Question::Names => serde_json::to_value((lengths(""), GRADED, SOUND)),
             Question::BadalListed => serde_json::to_value(badal_listed(root)?),
             Question::Letters { text } => {
                 let cls = place::letters(&text);

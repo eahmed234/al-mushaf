@@ -1,0 +1,9 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+- id: sakt_mawsul
+  rule: sakt_mawsul
+  kind: case
+  where: {}
+  values:
+    hafs-tayyibah: [none, sakt]
+    default: [none]
+  cite: [rawd 205, rawd 206]

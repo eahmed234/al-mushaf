@@ -236,7 +236,7 @@ struct SignsOf {
 
 fn signs(f: SignsFile) -> Res<(HashMap<String, Signs>, Vec<Source>)> {
     let of = |r: Rawi| {
-        let s = f.ruwat.get(&r).ok_or_else(|| format!("signs.json: no print for {}", r.name()))?;
+        let s = f.ruwat.get(&r).or_else(|| f.ruwat.get(&r.parent()?)).ok_or_else(|| format!("signs.json: no print for {}", r.name()))?;
         if !f.prints.contains_key(&s.print) {
             return Err(format!("signs.json: no print {}", s.print));
         }
@@ -333,7 +333,7 @@ fn counts(root: &Path, e: &Engine) -> Res<Vec<Count>> {
     let kufi = spine.iter().enumerate().filter(|(i, w)| spine.get(i + 1).is_none_or(|x| !x.slot.same_ayah(w.slot)));
     let kufi: HashSet<Slot> = kufi.map(|(_, w)| w.slot).collect();
     let of = |r: Rawi| {
-        let x = n.ruwat.get(&r).ok_or_else(|| format!("numbering.yaml: nothing for {}", r.name()))?;
+        let x = n.ruwat.get(&r).or_else(|| n.ruwat.get(&r.parent()?)).ok_or_else(|| format!("numbering.yaml: nothing for {}", r.name()))?;
         let mut at = kufi.clone();
         let mut put = |s: Slot, end: bool| if end { at.insert(s) } else { at.remove(&s) };
         for p in c.surahs.values().flat_map(|s| s.places.iter().flatten()) {

@@ -64,18 +64,22 @@
     from:
     - 'wafi 379: بإشمام الصاد صوت الزاي'
   - text: بِمُصَۜيۡطِرٍ
-    readers: [hisham]
+    readers: [hisham, hafs-tayyibah]
+    khulf: [hafs-tayyibah]
     from:
     - 'wafi 379: بالسين'
+    - 'rawd 557: بالسين'
   - text: بِمُصَيۡطِرٍ
     readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, khallad, abul_harith,
-      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
-    khulf: [khallad]
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris, hafs-tayyibah]
+    khulf: [khallad, hafs-tayyibah]
+    first: [hafs-tayyibah]
     base: true
     from:
     - 'wafi 379: بالصاد الخالصة'
     - 'idah 367: بالصاد الخالصة'
     - 'idah 367: كخلف من الوفاق'
+    - 'rawd 557: بالصاد الخالصة'
 '88:25:3':
   hafs: إِيَابَهُمۡ
   groups:

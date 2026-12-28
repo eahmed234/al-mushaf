@@ -267,9 +267,10 @@ impl Names {
     }
 }
 
-/// What the first page layout of a build shows; the rulings are empty where nothing is built.
+/// What the first page layout of a build shows of the twenty, whom the two poems speak of; the rulings are empty where nothing
+/// is built.
 pub fn shown(build: &Path) -> Res<Shown> {
-    let mut ruwat: Vec<Rawi> = Rawi::all().collect();
+    let mut ruwat: Vec<Rawi> = Rawi::twenty().collect();
     ruwat.sort_by_key(|r| r.name());
     let names = Names::default();
     let of = |r: &Rawi| {

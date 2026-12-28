@@ -48,4 +48,5 @@ pub mod variants;
 pub mod validate;
 pub mod validity;
 pub mod vocab;
+pub mod ways;
 pub mod write;

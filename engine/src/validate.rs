@@ -6,7 +6,7 @@ use crate::data::{self, Res, SpineWord, yaml_files, yaml_loose};
 use crate::decode::decode;
 use crate::engine::Engine;
 use crate::labels::{self, Labels};
-use crate::rawi::{NAMES, QURRA, Rawi};
+use crate::rawi::{self, NAMES, QURRA, Rawi};
 use crate::rules::rasm::plain;
 use crate::rules::waqf;
 use crate::seg::Tags;
@@ -242,7 +242,8 @@ impl<'a> Written<'a> {
     /// The values a statement gives a rāwī that the key takes; none where it does not name him.
     fn values(&self, s: &Value, rawi: &str, key: &str) -> Option<Vec<Value>> {
         let takes = &self.keys[key]["values"];
-        let mut vs = items(&s["values"][rawi]);
+        let own = &s["values"][rawi];
+        let mut vs = items(if some(own) { own } else { &s["values"][parent(rawi)] });
         vs.retain(|v| takes.as_array().is_none_or(|t| t.contains(v)));
         Some(vs).filter(|v| !v.is_empty())
     }
@@ -452,6 +453,11 @@ const TABLES: [(&str, &str); 5] = [
     ("bayn_suratayn", "joins.rs"),
     ("zaid_letters", "rules/waqf.rs"),
 ];
+
+/// The reading that one is written over; its own name where it is written over none.
+fn parent(r: &str) -> &str {
+    Rawi::parse(r).and_then(Rawi::parent).map_or(r, |p| p.name())
+}
 
 /// The ids of a table of `labels.yaml`.
 fn wujuh(root: &Path, table: &str) -> Res<Vec<String>> {
@@ -674,14 +680,14 @@ fn bayn_suratayn(root: &Path, table: &Value) -> Res<Vec<String>> {
         let (vs, cite) = (&e["values"], &e["cite"]);
         let who: IndexSet<&String> = rows(vs).chain(rows(cite)).map(|x| x.0).filter(|r| *r != "default" && !is_rawi(r)).collect();
         who.into_iter().for_each(|r| say(format!("unknown rāwī {}", quote(r))));
-        for r in NAMES {
-            let ways = items(vs.get(r).unwrap_or(&vs["default"]));
+        for r in Rawi::all().map(Rawi::name) {
+            let ways = items(vs.get(r).or_else(|| vs.get(parent(r))).unwrap_or(&vs["default"]));
             if ways.is_empty() || twice(&ways) {
                 say(format!("{r} has no way, or one twice"));
             }
             let no = ways.iter().filter(|v| !names.contains(&show(v)));
             no.for_each(|v| say(format!("{r}: {} is no wajh of basmalah in labels.yaml", quoted(v))));
-            if !some(if cite.is_object() { &cite[r] } else { cite }) {
+            if !some(if cite.is_object() { cite.get(r).unwrap_or(&cite[parent(r)]) } else { cite }) {
                 say(format!("{r} has no cite"));
             }
         }
@@ -761,10 +767,26 @@ pub struct Dirs {
 /// What is wrong in the statements and the relations; nothing where nothing is.
 pub fn problems(w: Result<&Words, &String>, root: &Path, spine: &Path, dirs: &Dirs) -> Vec<String> {
     let mut out = w.map_err(Clone::clone).and_then(|w| check(w, root, dirs)).unwrap_or_else(|e| vec![refused(e)]);
+    if let Some(d) = &dirs.relations {
+        out.extend(other_ways(d, root, spine).unwrap_or_else(|e| vec![refused(e)]));
+    }
     if out.is_empty() && dirs.statements.is_none() && dirs.relations.is_none() {
-        out.extend(Engine::load(root, spine).err().map(refused));
+        match Engine::load(root, spine) {
+            Ok(e) => out.extend(e.ways.iter().flat_map(|w| w.idle())),
+            Err(e) => out.extend(e.lines().map(|l| refused(l.to_owned()))),
+        }
     }
     out
+}
+
+/// What is wrong in the ways of another directory, held to what the repository's data reads.
+fn other_ways(dir: &Path, root: &Path, spine: &Path) -> Res<Vec<String>> {
+    let ways = crate::ways::read(dir)?;
+    if ways.is_empty() {
+        return Ok(vec![]);
+    }
+    let e = Engine::load(root, spine)?;
+    Ok(ways.iter().flat_map(|w| e.ways_of(w).map_or_else(|bad| bad, |w| w.idle())).collect())
 }
 
 fn check(w: &Words, root: &Path, dirs: &Dirs) -> Res<Vec<String>> {
@@ -777,7 +799,7 @@ fn check(w: &Words, root: &Path, dirs: &Dirs) -> Res<Vec<String>> {
     let statements = files.iter().filter(|(n, _)| !META.contains(&n.as_str())).flat_map(|(_, v)| items(v)).collect();
     let statements = Value::Array(statements);
 
-    let mut out = vec![];
+    let mut out = rawi::problems(rawi::BESIDE);
     for (name, lists) in [("lemmas", lemmas), ("tags", tags)] {
         for (x, slots) in rows(lists) {
             out.extend(w.nowhere(slots).map(|s| format!("{name}.yaml {x}: slot {s} is not on the spine")));
@@ -790,7 +812,7 @@ fn check(w: &Words, root: &Path, dirs: &Dirs) -> Res<Vec<String>> {
         items(&rs).iter().for_each(|r| relation(r, keys, tags, w, &mut out));
     }
     if !dirs.no_conflicts {
-        let (s, ruwat) = (Written::new(&statements, keys, lemmas), NAMES.map(String::from));
+        let (s, ruwat) = (Written::new(&statements, keys, lemmas), Rawi::all().map(|r| r.name().to_owned()).collect::<Vec<_>>());
         out.extend(s.conflicts(&ruwat));
         out.extend(s.shadowed(&ruwat));
     }

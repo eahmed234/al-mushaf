@@ -98,7 +98,7 @@ impl Table {
     fn pages(&self, rule: &str, r: Rawi) -> &[String] {
         match self.cites.get(rule) {
             Some(Cites::All(c)) => c,
-            Some(Cites::By(c)) => c.get(r.name()).or_else(|| c.get("default")).map_or(&[], |c| c),
+            Some(Cites::By(c)) => c.get(r.name()).or_else(|| c.get(r.parent()?.name())).or_else(|| c.get("default")).map_or(&[], |c| c),
             None => &[],
         }
     }
@@ -230,8 +230,8 @@ impl Choices<'_> {
                 let madd = r.ran.asked.iter().find(|a| a.answer.base == Key::Muttasil && a.i == i && a.seg == k);
                 // (a hamzah the stop alone reads is asked nothing in waṣl: Qālūn's 33:50:33, budur 257)
                 match madd.map_or_else(|| self.muttasil(i), |a| Ok(a.answer.values[0]))? {
-                    Val::Tawassut => {
-                        let v = Some(Val::Tawassut.name());
+                    own @ (Val::Tawassut | Val::FuwayqTawassut) => {
+                        let v = Some(own.name());
                         (vec![v, Some(Val::Ishba.name())], vec![v], Some("muttasil"))
                     }
                     v => (vec![Some(v.name())], vec![Some(v.name())], Some("muttasil")),

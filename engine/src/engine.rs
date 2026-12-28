@@ -9,9 +9,10 @@ use crate::rules::{idgham, rasm, waqf};
 use crate::seg::*;
 use crate::slot::Slot;
 use crate::span::Ref;
-use crate::statements::{OrderIf, Statements};
+use crate::statements::{ChoiceKey, NOWHERE, OrderIf, Statements};
 use crate::variants::{self, Problem, Variant};
 use crate::vocab::{Key, Val};
+use crate::ways::{self, Ways};
 use crate::{base, ends, starts};
 use foldhash::{HashMap, HashSet};
 use rayon::prelude::*;
@@ -32,6 +33,8 @@ pub struct Engine {
     pub ends: ends::Table,
     pub starts: starts::Table,
     pub relations: Relations,
+    /// The ways of the readings that have them (`sources.yaml`).
+    pub ways: Vec<Ways>,
     /// The cases of the rules' tables, by name (`cases.yaml`).
     pub cases: HashMap<String, HashMap<u32, String>>,
     /// The tags of a listed place that also make a site of a rule (`listed_only` of `keys.yaml`).
@@ -51,6 +54,28 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// The values the reading has for a key of a choice over the whole of it, its default first.
+    pub fn offers(&self, r: Rawi, key: &str) -> Res<Vec<String>> {
+        let none = || format!("{} has no choice of that name", r.name());
+        if let Some(s) = key.strip_prefix("farsh:") {
+            let gs = self.groups(r, Slot::parse(s).ok_or_else(none)?);
+            return if gs.is_empty() { Err(none()) } else { Ok(gs.iter().map(|g| g.key()).collect()) };
+        }
+        let k = ChoiceKey::parse(key).ok_or_else(none)?;
+        let tags = k.at.and_then(|s| self.d.at(s)).map_or(Tags::NONE, |i| self.base[i].tags());
+        let a = self.st.resolve(r, k.key, k.at.unwrap_or(NOWHERE), tags)?;
+        // (a word where the reading has nothing of its own is under the key of every word)
+        if a.key != k { Err(none()) } else { Ok(a.values.iter().map(|v| v.name().to_owned()).collect()) }
+    }
+    /// The ways the file gives a reading, held to what it reads.
+    pub fn ways_of(&self, w: &ways::Written) -> Result<Ways, Vec<String>> {
+        Ways::new(w, |k| self.offers(w.reading(), k))
+    }
+    /// The ways the whole reading is judged by, where it has them.
+    pub fn ways_for(&self, r: Rawi) -> Option<&Ways> {
+        self.ways.iter().find(|w| w.reading == r)
+    }
+
     /// The place of a word of the rāwī's among all he reads.
     pub fn place(&self, r: Rawi, s: Slot) -> Res<usize> {
         self.reads[r.index()].binary_search(&s).map_err(|_| format!("{} does not read {s}", r.name()))
@@ -95,7 +120,7 @@ impl Engine {
                 listed_only.push(t.0)
             }
         }
-        Ok(Engine {
+        let mut e = Engine {
             base,
             variants: all,
             problems,
@@ -106,6 +131,7 @@ impl Engine {
             ends: ends::Table::load(&dir)?,
             starts: starts::Table::load(&dir)?,
             relations: Relations::load(&root.join("data/relations"))?,
+            ways: vec![],
             cases: yaml(&dir.join("cases.yaml"))?,
             listed_only,
             tahrir,
@@ -116,7 +142,10 @@ impl Engine {
             waqf_hamz,
             d,
             st,
-        })
+        };
+        let ways = ways::read(&root.join("data/relations"))?;
+        e.ways = ways.iter().map(|w| e.ways_of(w)).collect::<Result<_, _>>().map_err(|bad: Vec<String>| bad.join("\n"))?;
+        Ok(e)
     }
 }
 

@@ -47,10 +47,11 @@ impl Joins {
     pub fn ways(&self, r: Rawi, key: &str) -> Res<Vec<Way<'_>>> {
         let none = || format!("{key}: no way for {r:?}");
         let row = self.0.get(key).ok_or_else(none)?;
-        let vs = row.values.get(r.name()).or_else(|| row.values.get("default")).filter(|v| !v.is_empty()).ok_or_else(none)?;
+        let own = |x: Rawi| row.values.get(x.name());
+        let vs = own(r).or_else(|| own(r.parent()?)).or_else(|| row.values.get("default")).filter(|v| !v.is_empty()).ok_or_else(none)?;
         let cite: &[String] = match &row.cite {
             Cites::All(c) => c,
-            Cites::By(c) => c.get(r.name()).ok_or_else(none)?,
+            Cites::By(c) => c.get(r.name()).or_else(|| c.get(r.parent()?.name())).ok_or_else(none)?,
         };
         // (`none` has no page: it is the reading shown, by a ruling)
         Ok(vs.iter().map(|v| (v.as_str(), if v == "none" { &[][..] } else { cite })).collect())

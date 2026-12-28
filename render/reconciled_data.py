@@ -67,6 +67,8 @@ BOOK = {
     "muradi": ("Sharḥ Bāb Waqf Ḥamzah wa-Hishām ʿalā al-Hamz", "al-Murādī", None, None),
     "shatibiyyah": ("al-Shāṭibiyyah", "al-Shāṭibī", "ed. al-Zuʿbī, al-Hudā, 3rd printing", "ت الزعبي - ط الهدى ط3"),
     "durrah": ("al-Durrah al-Muḍiyyah", "Ibn al-Jazarī", "ed. al-Zuʿbī", "ت الزعبي"),
+    "ahsan": ("Aḥsan al-Bayān Sharḥ Ṭuruq al-Ṭayyibah bi-Riwāyat Ḥafṣ b. Sulaymān", "Tawfīq Ibrāhīm Ḍamrah", None, None),
+    "ithaf": ("Itḥāf al-Nufūs al-Ṭayyibah bi-Jamīʿ mā Warada ʿan Ḥafṣ min Ṭarīq al-Ṭayyibah", "ʿAlī Mubārak Sālim al-ʿĀzimī", None, None),
 }
 # The printings of the works a source names as `other` (no book of tools/books.tsv): as the repo cites them.
 OTHERS = {

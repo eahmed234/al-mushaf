@@ -88,6 +88,7 @@ vocab! {
         KabirDamm = "kabir_damm", KabirKasr = "kabir_kasr", KabirSakin = "kabir_sakin",
         KabirSakinDamm = "kabir_sakin_damm", KabirMadd = "kabir_madd", KabirMaddKasr = "kabir_madd_kasr",
         KabirMaddDamm = "kabir_madd_damm",
+        SaktMawsul = "sakt_mawsul", GhunnaLamRa = "ghunna_lam_ra",
     }
 }
 
@@ -119,7 +120,7 @@ vocab! {
         Rawm = "rawm", IkhfaRawm = "ikhfa_rawm", RawmQasr = "rawm+qasr", IshbaIdghamIshmam = "ishba+idgham_ishmam",
         TawassutIdghamIshmam = "tawassut+idgham_ishmam", QasrIdghamIshmam = "qasr+idgham_ishmam", Hafs = "hafs",
         IkhfaGhaynKha = "ikhfa_ghayn_kha", Kufi = "kufi", Basri = "basri", Dimashqi = "dimashqi", Himsi = "himsi",
-        Madani1 = "madani1", Madani2 = "madani2", Makki = "makki",
+        Madani1 = "madani1", Madani2 = "madani2", Makki = "makki", FuwayqQasr = "fuwayq_qasr", FuwayqTawassut = "fuwayq_tawassut",
     }
 }
 

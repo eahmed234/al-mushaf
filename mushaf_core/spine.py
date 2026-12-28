@@ -67,8 +67,10 @@ def projection(rawi: str) -> list[str]:
 
 @lru_cache(maxsize=None)
 def _projection(rawi: str) -> tuple[str, ...]:
-    from .ruwat import RUWAT
+    from .ruwat import RUWAT, parent
 
+    if p := parent(rawi):
+        return _projection(p)
     if rawi not in RUWAT:
         raise ValueError(f"unknown rāwī {rawi}")
     d = slot_data()

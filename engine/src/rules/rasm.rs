@@ -7,7 +7,7 @@
 use super::*;
 use crate::data::{Data, yaml};
 use crate::decode::decode;
-use crate::rawi::{Rawi, Ruwat};
+use crate::rawi::{Rawi, Ruwat, inherit};
 use crate::slot::Slot;
 use crate::sound::{is, madd_letter};
 use crate::text;
@@ -183,6 +183,7 @@ impl Table {
                 }
                 who.push((Ruwat::named(&g.readers).ok_or_else(|| bad(&g.readers))?, forms));
             }
+            inherit(who.iter_mut().map(|w| &mut w.0));
             let tagged = match &r.tag {
                 None => &vec![],
                 Some(x) => tags.get(x).ok_or_else(|| bad(x))?,
@@ -193,7 +194,7 @@ impl Table {
             t.rows.push(Row { after_fath: r.after_fath, who });
         }
         for r in f.joined_only {
-            let who = Ruwat::named(&r.readers).ok_or_else(|| format!("waqf_rasm.yaml: {}: {}", r.id, r.readers))?;
+            let who = Ruwat::named(&r.readers).ok_or_else(|| format!("waqf_rasm.yaml: {}: {}", r.id, r.readers))?.heirs();
             t.joined_only.extend(r.words.iter().map(|x| (plain(x), who)));
         }
         Ok(t)

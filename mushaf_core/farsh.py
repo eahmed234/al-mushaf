@@ -44,10 +44,12 @@ from pathlib import Path
 
 from . import yamlio
 from .paths import DATA
-from .ruwat import QARI, RUWAT
+from .ruwat import QARI, RUWAT, parent
+from .ruwat import in_order as readers_in_order
 from .spine import words
 
 CITE = re.compile(r"(wafi|idah|budur) \d+$")
+BESIDE_CITE = re.compile(r"(rawd|ahsan|ithaf) \d+$")   # the books of the readings beside the twenty
 ENTRY_KEYS = ("place", "words", "options", "usul")
 OPTION_KEYS = ("readers", "khulf", "reading", "cite", "base")
 PLACE_KEYS = ("hafs", "note", "groups", "stops")
@@ -210,16 +212,16 @@ def write(sura: int, entries: list[dict], places: dict[str, dict], data: Path | 
 # --- names -----------------------------------------------------------------------------------------------------------
 
 def names(spec, bad) -> list[str]:
-    """Rāwī ids and qāriʾ names (`nafi abu_jafar`, or a list) → rāwī ids in RUWAT's order; `bad` is told of another name."""
+    """Rāwī ids and qāriʾ names (`nafi abu_jafar`, or a list) → rāwī ids in their order; `bad` is told of another name."""
     out: set[str] = set()
     for t in tokens(spec):
-        if t in RUWAT:
+        if t in RUWAT or parent(t):
             out.add(t)
         elif t in QARI:
             out |= set(QARI[t])
         else:
             bad(f"unknown name {t!r}: a rāwī id or a qāriʾ ({', '.join(QARI)})")
-    return [r for r in RUWAT if r in out]
+    return readers_in_order(out)
 
 
 def tokens(spec) -> list[str]:
@@ -245,9 +247,9 @@ def _readers(d: dict, what: str) -> list[str]:
         v = d.get(k, [])
         if not isinstance(v, list):
             out.append(f"{what}: `{k}` is not a list")
-        elif set(v) - set(RUWAT):
-            out.append(f"{what}: unknown rāwī ids {sorted(set(map(str, v)) - set(RUWAT))} in `{k}`")
-        elif v != [r for r in RUWAT if r in v]:
+        elif odd := sorted({x for x in map(str, v) if x not in RUWAT and not parent(x)}):
+            out.append(f"{what}: unknown rāwī ids {odd} in `{k}`")
+        elif v != readers_in_order(v):
             out.append(f"{what}: `{k}` is not in the order of the twenty, or names one twice")
     if out:
         return out
@@ -262,7 +264,9 @@ def _readers(d: dict, what: str) -> list[str]:
 
 def _cited(d: dict, what: str) -> list[str]:
     out = []
-    if not CITE.match(str(d.get("cite") or "")):
+    # (what a reading beside the twenty alone reads is of other books)
+    beside = isinstance(d.get("readers"), list) and d["readers"] and all(parent(str(r)) for r in d["readers"])
+    if not (BESIDE_CITE if beside else CITE).match(str(d.get("cite") or "")):
         out.append(f"{what}: cite {d.get('cite')!r}: al-Wāfī, al-Īḍāḥ or al-Budūr and the page (`wafi 200`)")
     if not isinstance(d.get("reading"), str) or not d["reading"].strip():
         out.append(f"{what} has no `reading` (the book's words for it, short)")
@@ -344,8 +348,8 @@ def place_problems(slot: str, d: dict, opts: list[dict]) -> list[str]:
     n = Counter(r for g in gs for r in g["readers"])
     if missing := [r for r in RUWAT if not n[r]]:
         out.append(f"no group reads for {missing}")
-    if loose := sorted({r for g in gs for r in g["readers"] if (n[r] > 1) != (r in (g.get("khulf") or []))}, key=RUWAT.index):
-        out.append(f"{loose}: `khulf` names a rāwī exactly where he is in two groups")
+    if loose := sorted({r for g in gs for r in g["readers"] if (n[r] > 1) != (r in (g.get("khulf") or []))}):
+        out.append(f"{readers_in_order(loose)}: `khulf` names a rāwī exactly where he is in two groups")
     if two := sorted(r for r, k in Counter(r for g in gs for r in g.get("first") or []).items() if k > 1):
         out.append(f"{two} `first` in two groups")
     if sum(bool(g.get("base")) for g in gs) > 1:

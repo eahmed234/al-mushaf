@@ -121,6 +121,15 @@
     khulf: []
     reading: بترك السكت
     cite: wafi 310
+  - readers: [hafs-tayyibah]
+    khulf: [hafs-tayyibah]
+    reading: بترك السكت
+    cite: rawd 454
+  - readers: [hafs-tayyibah]
+    khulf: [hafs-tayyibah]
+    reading: سكتة لطيفة دون قطع نفس
+    cite: rawd 454
+    base: true
 - place: ['75:37:6']
   words: يُمۡنَىٰ
   options:

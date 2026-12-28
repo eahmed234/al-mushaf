@@ -93,7 +93,7 @@ impl Place {
 }
 
 fn rawi(s: &str) -> Res<Rawi> {
-    Rawi::parse(s).ok_or_else(|| format!("no rāwī {s}: {}", mushaf_engine::rawi::NAMES.join(" ")))
+    Rawi::parse(s).ok_or_else(|| format!("no rāwī {s}: {}", Rawi::all().map(Rawi::name).collect::<Vec<_>>().join(" ")))
 }
 fn choice(ws: &[String]) -> Res<Chosen> {
     let pair = |w: &String| w.split_once('=').map(|(k, v)| (k.to_owned(), v.to_owned())).ok_or_else(|| format!("{w}: not KEY=VALUE"));
@@ -229,7 +229,7 @@ fn build(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
 
 /// The keys that no row of the whole record has as a rule, so that a change of what reads them is not caught by it. Each is
 /// held by a test of its own, or has no reading to hold.
-const NOT_RECORDED: [&str; 8] = [
+const NOT_RECORDED: [&str; 10] = [
     "count",             // no values: the verse count is read, not drawn as a rule
     "waqf_hamz",         // what the stop forms read, not a rule
     "waqf_madhhab_order", // their order, not a rule
@@ -238,6 +238,8 @@ const NOT_RECORDED: [&str; 8] = [
     "madd_lazim_harfi",  // the same
     "hamzatayn_waqf",    // read at a stop inside an āyah
     "imala_listed_stop", // the same (26:61:2)
+    "ghunna_lam_ra",     // of a reading that is not in the record
+    "sakt_mawsul",       // the same
 ];
 
 fn record(a: &mut Args, place: &Place, take: bool, ruwat: &[&str]) -> Res<bool> {
@@ -248,6 +250,10 @@ fn record(a: &mut Args, place: &Place, take: bool, ruwat: &[&str]) -> Res<bool> 
     let t = Instant::now();
     let ruwat: Vec<Rawi> = ruwat.iter().map(|r| rawi(r)).collect::<Res<_>>()?;
     let rows = recorded::rows(&ruwat, &surahs);
+    let left: Vec<&str> = Rawi::all().filter(|r| r.experimental() && (ruwat.is_empty() || ruwat.contains(r))).map(Rawi::name).collect();
+    if !left.is_empty() {
+        println!("not in the record, being experimental: {}", left.join(", "));
+    }
     let (file, kept) = recorded::files(&place.root);
     let mut rec = Record::load(file, kept)?;
     let m = place.mushaf()?;

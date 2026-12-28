@@ -86,6 +86,15 @@
     khulf: []
     reading: كخلف من الوفاق
     cite: idah 367
+  - readers: [hafs-tayyibah]
+    khulf: [hafs-tayyibah]
+    reading: بالسين
+    cite: rawd 557
+  - readers: [hafs-tayyibah]
+    khulf: [hafs-tayyibah]
+    reading: بالصاد الخالصة
+    cite: rawd 557
+    base: true
 - place: ['88:25:3']
   words: إِيَابَهُمۡ
   options:

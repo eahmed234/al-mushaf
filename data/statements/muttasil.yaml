@@ -24,6 +24,7 @@
     rawh: [tawassut]
     ishaq: [tawassut]
     idris: [tawassut]
+    hafs-tayyibah: [tawassut, fuwayq_tawassut, ishba]
     default: [tawassut]
   cite:
     qalun: [wafi 73]
@@ -46,3 +47,8 @@
     rawh: [idah 81, idah 82]
     ishaq: [idah 81, idah 83]
     idris: [idah 81, idah 83]
+  cites:
+    hafs-tayyibah:
+      tawassut: [wafi 73, rawd 205, ahsan 43, ithaf 9]
+      fuwayq_tawassut: [ahsan 43, ithaf 9]
+      ishba: [rawd 205, ahsan 43, ithaf 9]

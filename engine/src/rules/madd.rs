@@ -121,7 +121,8 @@ fn act_isqat(ctx: &mut Ctx, site: Site, v: Val) -> Option<Touched> {
 fn act_sign(ctx: &mut Ctx, site: Site, v: Val) -> Option<Touched> {
     match v {
         Val::Qasr => return Some(vec![]),
-        Val::Tawassut | Val::Ishba | Val::Tul => {}
+        // (the lengths beside the three of the twenty have no sign of their own: the maddah of the tawassuṭ)
+        Val::Tawassut | Val::Ishba | Val::Tul | Val::FuwayqQasr | Val::FuwayqTawassut => {}
         _ => return None,
     }
     let s = &mut ctx.word_mut()[site.seg];

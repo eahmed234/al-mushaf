@@ -535,19 +535,23 @@
   hafs: بَصۡۜطَةٗۖ
   groups:
   - text: بَصۡطَةٗۖ
-    readers: [qalun, warsh, bazzi, ibn_dhakwan, shuba, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, rawh]
-    khulf: [khallad]
+    readers: [qalun, warsh, bazzi, ibn_dhakwan, shuba, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, rawh,
+      hafs-tayyibah]
+    khulf: [khallad, hafs-tayyibah]
     from:
     - 'wafi 220: بالصاد'
     - 'wafi 220: بالصاد فقط'
     - 'idah 217: بالصاد'
+    - 'rawd 336: بالصاد'
   - text: بَصۡۜطَةٗۖ
-    readers: [qunbul, duri_abuamr, susi, hisham, hafs, khalaf_an_hamzah, khallad, ruways, ishaq, idris]
-    khulf: [khallad]
+    readers: [qunbul, duri_abuamr, susi, hisham, hafs, khalaf_an_hamzah, khallad, ruways, ishaq, idris, hafs-tayyibah]
+    khulf: [khallad, hafs-tayyibah]
+    first: [hafs-tayyibah]
     base: true
     from:
     - 'wafi 220: بالسين'
     - 'idah 217: بالسين'
+    - 'rawd 336: بالسين'
 '7:73:13':
   hafs: غَيۡرُهُۥۖ
   groups:

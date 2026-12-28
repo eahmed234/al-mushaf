@@ -1,0 +1,9 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+- id: ghunna_lam_ra
+  rule: ghunna_lam_ra
+  kind: case
+  where: {}
+  values:
+    hafs-tayyibah: [none, ghunna]
+    default: [none]
+  cite: [rawd 190, rawd 356]

@@ -1826,6 +1826,15 @@
     khulf: []
     reading: بالسين
     cite: idah 217
+  - readers: [hafs-tayyibah]
+    khulf: [hafs-tayyibah]
+    reading: بالصاد
+    cite: rawd 336
+  - readers: [hafs-tayyibah]
+    khulf: [hafs-tayyibah]
+    reading: بالسين
+    cite: rawd 336
+    base: true
 - place: ['2:246:24']
   words: عَسَيۡتُمۡ
   options:

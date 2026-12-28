@@ -16,6 +16,7 @@ files are in [data.md](data.md), the checks in [checks.md](checks.md).
 | al-Shāṭibiyyah, the Durrah (ed. al-Zuʿbī) | `shatibiyyah`, `durrah` | the text of the two poems (`data/matn/`) and the verse of each ruling (`data/shawahid/`); never a source of a reading |
 | al-Buḥūr al-Zākhirah | `buhur` | the verses behind al-Budūr; not used |
 | al-Rawḍ al-Naḍīr (al-Mutawallī) | `rawd` | taḥrīr of the kubrā ([usul-model.md](usul-model.md)) |
+| Aḥsan al-Bayān (Tawfīq Ibrāhīm Ḍamrah), Itḥāf al-Nufūs al-Ṭayyibah (ʿAlī Mubārak al-ʿĀzimī) | `ahsan`, `ithaf` | what each way of the Ṭayyibah gives Ḥafṣ (`data/relations/sources.yaml`), after al-Rawḍ; read on Aljam3 |
 | Sharḥ of the chapter on Ḥamzah's and Hishām's stop on hamzah | `muradi` | cited for that stop |
 | Nafāʾis al-Bayān (al-Qāḍī) | `faraid` | **record** for verse counts (`data/counts.yaml`) |
 | al-Bayān (al-Dānī) | `bayan` | second witness for verse counts |

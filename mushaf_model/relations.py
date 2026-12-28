@@ -33,7 +33,11 @@ class Relations:
                 if r.get("as_base") and "keys" in r and (rawi is None or rawi in (r.get("ruwat") or []))}
 
     def check(self, rawi: str, choice: dict) -> list[str]:
-        """The rows that refuse the values together."""
+        """The ids of what refuses the values together: rows, and the reading's ways (`ways:` and its id)."""
+        return [x["row"] for x in self.refusals(rawi, choice)]
+
+    def refusals(self, rawi: str, choice: dict) -> list[dict]:
+        """The same with the `keys` that cannot stand together and their `values`."""
         return _default().ask("refused_by", rawi=rawi, choice=choice)
 
     def valid(self, rawi: str, choice: dict) -> bool:

@@ -4,7 +4,7 @@
 //! same selector a statement of the key itself beats one of the key's table. A statement counts for a rāwī only if it
 //! names him with a value the key takes. No statement naming him: the `default` of the key's statement of every site.
 use crate::data::{Res, yaml, yaml_dir};
-use crate::rawi::Rawi;
+use crate::rawi::{COUNT, Rawi, Ruwat, inherited};
 use crate::seg::Tags;
 use crate::slot::Slot;
 use crate::vocab::{Key, Val, ValSet, Vals};
@@ -169,7 +169,9 @@ pub struct Statement {
     /// A place of it may be a choice of its own (`{key}@{place}`).
     templated: bool,
     own_key: bool,
-    named: [Vals; 20],
+    named: [Vals; COUNT],
+    /// The readings beside the twenty that it does not name: they have their parents' values and pages.
+    heirs: Ruwat,
     default: Option<Vals>,
     pub case: Option<serde_json::Value>,
     cite: Option<Cite>,
@@ -179,6 +181,7 @@ pub struct Statement {
 impl Statement {
     /// The pages of a rāwī's value.
     pub fn pages(&self, r: Rawi, v: Val) -> Pages {
+        let r = r.parent().filter(|_| self.heirs.has(r)).unwrap_or(r);
         let label = |s: &str| vec![s.to_owned()];
         if matches!(self.kind.as_str(), "case" | "fixed") && !self.named[r.index()].contains(&v) {
             return label("as_hafs"); // (the default: the value of a rāwī with none of his own)
@@ -342,7 +345,7 @@ impl Statements {
                 continue;
             }
             let st = s.list.len() as u32;
-            let mut named = [Vals::NONE; 20];
+            let mut named = [Vals::NONE; COUNT];
             let mut default = None;
             for (who, vs) in &r.values {
                 let vs: Vals = vs.iter().copied().collect();
@@ -351,6 +354,12 @@ impl Statements {
                     None if who == "default" => default = Some(vs),
                     None => return Err(format!("{} {}: {who} is not a rāwī", r.rule, r.kind)),
                 }
+            }
+            let written: Ruwat = Rawi::all().filter(|r| !named[r.index()].is_empty()).collect();
+            let mut heirs = Ruwat::default();
+            for (c, p) in inherited(written) {
+                named[c.index()] = named[p.index()];
+                heirs.insert(c);
             }
             for (k, own) in of {
                 let mut place = |p: Slot, sel: u8| {
@@ -374,6 +383,7 @@ impl Statements {
                 templated: r.id.contains("{place}"),
                 own_key: r.own_key,
                 named,
+                heirs,
                 default,
                 rule: r.rule,
                 kind: r.kind,

@@ -109,7 +109,7 @@ fn hamzah_site(category: &str) -> Option<Site> {
         "badal" | "ibdal_sakin" | "ibdal_sakin_ayn" | "ibdal_sakin_lam" | "hadhf_damm" => Site::At,
         "hamz_mufrad_fa_damm" | "hamzatayn" | "hamzatayn_kal_fath" | "hamzatayn_kal_kasr" => Site::At,
         "hamzatayn_maksurah" | "hamzatayn_madmumah" => Site::At,
-        "muttasil" | "lin_hamz" | "sakt_al" | "sakt_mafsul" | "naql" | "naql_listed" => Site::After,
+        "muttasil" | "lin_hamz" | "sakt_al" | "sakt_mafsul" | "sakt_mawsul" | "naql" | "naql_listed" => Site::After,
         "naql_word" => Site::Opening,
         "hamz_mufrad_listed" | "hamzatayn_listed" => Site::Later,
         _ => return None,

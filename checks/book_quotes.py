@@ -219,6 +219,12 @@ def inputs_present() -> str:
     return ""
 
 
+def not_here() -> list[str]:
+    """The books of tools/books.tsv that are not on this disk: a run of theirs is not found."""
+    rows = (ROOT / "tools/books.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    return [b for b in (r.split("\t")[0] for r in rows) if b and not (BOOKS / f"{b}.txt").exists()]
+
+
 def book_texts() -> list[str]:
     return [f.read_text(encoding="utf-8", errors="replace") for f in sorted(BOOKS.glob("*.txt"))]
 
@@ -405,6 +411,8 @@ def main(argv: list[str] | None = None) -> int:
     if why:
         print(f"book quotes: skipped: {why}")
         return 0
+    if away := not_here():
+        print(f"book quotes: not looked for, not in books/: {', '.join(away)}")
     det = detector()
     hits = scan_history(det) if a.history else scan_tree(det, a.base)
     if a.emit_allow:

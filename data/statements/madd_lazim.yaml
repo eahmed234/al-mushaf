@@ -120,6 +120,7 @@
     rawh: [ishba, tawassut]
     ishaq: [ishba, tawassut]
     idris: [ishba, tawassut]
+    hafs-tayyibah: [ishba, tawassut, qasr]
     default: [ishba, tawassut]
   cite:
     qalun: [wafi 81]
@@ -142,6 +143,11 @@
     rawh: [idah 85, wafi 81]
     ishaq: [idah 85, wafi 81]
     idris: [idah 85, wafi 81]
+  cites:
+    hafs-tayyibah:
+      ishba: [wafi 81, rawd 464, rawd 465]
+      tawassut: [wafi 81, rawd 464, rawd 465]
+      qasr: [rawd 464, rawd 465]
 - id: madd_lazim_haraka
   rule: madd_lazim_haraka
   kind: case

@@ -269,13 +269,16 @@ asks, or `table:<name>`: every key of that table), a `where` selector, `values` 
 
 What may be read together, over statement values. Three kinds of row (`data/relations/`):
 
-1. **Sources**: a tree under each rāwī ending in leaves (book + chain); an attribution says which sources carry a value;
-   a selection is valid when at least one in-scope leaf carries every value in it, so restrictions fall out and nobody
-   writes them. **Not built**: `sources.yaml` is the empty scaffold (the ṣughrā has one source per rāwī).
+1. **Ways** (`sources.yaml`, `engine/src/ways.rs`), for a reading beside the twenty: each way (book + chain) with what it gives for every
+   option the ways differ on. A choice stands where one way gives all of it, so the restrictions follow and nobody writes them. The ways
+   themselves are judged, never the combinations they allow. A way that is silent on an option has the default there. What is refused
+   is named by a smallest set of the choices not at their default that no way gives. The rāwī's own implications are not taken over:
+   the ways stand in their place. Built for `hafs-tayyibah`; the twenty have one source each and no row. The rulings al-Rawḍ states
+   outright are the test of the data (`engine/tests/ways.rs`).
 2. **Implications** (`implications.yaml`): "this tuple of values may be read together", each row with its page. Warsh,
    al-Sūsī, Khallād, Qālūn and al-Dūrī ʿan Abī ʿAmr have enforced rows (Khallād's: his sakt_al against the stop form of the
    hamzah after lām al-taʿrīf, and against the ṣād of 1:6:2, dabba 162);
-   Khalaf's is not enforced. With sources entered they would become checks on the computed result.
+   Khalaf's is not enforced. With his ways entered they would become checks on the computed result.
 3. **Equalities** (`equalities.yaml`): choices that move together. `tied` (a finer case follows the
    category it refines where the span offers both the same values), al-Budūr 65 (the stop form's tas-hīl derivations
    take one length), and the model's own ties, rows with a `decision` (`tie:qalun_silah_mim`: Qālūn's ṣilah of the
@@ -443,9 +446,10 @@ and the web judges the whole reading by it (schema 5, [packs.md](packs.md)).
   found). Whether a letter is zāʾid (the istifhām hamzah, a zāʾid wāw or yāʾ) is a tag still to enter.
 - **Unread values.** A value a table states that no rule takes is kept in the statement's `unread` and never read. A
   rule family for it costs what §7 says.
-- **Many sources.** What may be read together by about fifty ways cannot be written out as combinations (tried 2026-12-28 with made-up
-  ways: past twenty options it takes seconds, past twenty-five it does not finish). The ways themselves are judged instead: a choice
-  stands where one way gives all of it, about a millisecond for the same answers.
+- **Many ways.** What may be read together by about fifty ways cannot be written out as combinations (past twenty options it takes
+  seconds, past twenty-five it does not finish), so the ways are judged (§5.5): sixty of twenty-five options take well under a
+  millisecond. The form does not hold values tied to each other inside one way, nor a way of stopping (27:36 and 76:4 are free). The four lengths of `munfasil` and the three of `muttasil` that `hafs-tayyibah`
+  has are values of their own; 3 and 5 ḥarakāt are drawn as the tawassuṭ is.
 - **Known, not fixed.** The three madd keys that change no text are found on the word before any rule, not on what an
   earlier rule left. The lemma match for أرجئه. Five listed entries wholly shadowed by an earlier entry of their table
   (`ha_mim_jam` listed[4], `idgham_kabir` listed[18], `imala` listed[26] and [36], `ya_idafa` listed[51]). Farsh texts

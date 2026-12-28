@@ -8,6 +8,7 @@ use crate::page::Render;
 use crate::rawi::Rawi;
 use crate::slot::Slot;
 use crate::statements::ChoiceKey;
+use crate::ways::{Way, Ways};
 use indexmap::{IndexMap, IndexSet};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -181,6 +182,26 @@ pub struct Reading {
     pub scope: &'static str,
     pub rule: &'static str,
     pub rows: Vec<ReadingRow>,
+    /// The ways of a reading that has them: a choice made whole must be all of it among what one way gives.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ways: Option<WaysOf>,
+}
+#[derive(Clone, PartialEq, Debug, Serialize)]
+pub struct WaysOf {
+    pub id: String,
+    pub over: Vec<Over>,
+    pub ways: Vec<WayOf>,
+    /// (place in `over`, place in `ways`) where the way is silent on the option: its `gives` has the default there.
+    pub silent: Vec<(usize, usize)>,
+}
+#[derive(Clone, PartialEq, Debug, Serialize)]
+pub struct WayOf {
+    pub id: String,
+    pub name: String,
+    pub via: String,
+    pub cite: Vec<String>,
+    /// The values, in the order of `over`.
+    pub gives: Vec<Vec<String>>,
 }
 #[derive(Clone, PartialEq, Debug, Serialize)]
 pub struct ReadingRow {
@@ -485,5 +506,30 @@ fn reading(x: &Render, r: Rawi, keys: &[Entry]) -> Res<Reading> {
         }
         rows.push(ReadingRow { id: row.id.clone(), over, allowed: row.allowed.clone(), cite: row.cite.clone() });
     }
-    Ok(Reading { scope: "reading", rule: READING, rows })
+    let ways = x.m.e.ways_for(r).map(|w| ways(w, keys)).transpose()?;
+    Ok(Reading { scope: "reading", rule: READING, rows, ways })
+}
+
+/// The ways, where every option of theirs is one of the catalogue's, with the same default on every page.
+fn ways(w: &Ways, keys: &[Entry]) -> Res<WaysOf> {
+    for (o, k) in w.over.iter().flat_map(|o| o.keys().map(move |k| (o, k))) {
+        let e = keys.iter().find(|e| e.key == k).ok_or_else(|| format!("{} names {k}, which no page has", w.id()))?;
+        let has: BTreeSet<_> = e.wujuh.iter().map(|x| &x.wajh).collect();
+        if !e.wujuh_vary.is_empty() || e.wujuh[0].wajh != o.default() || has != o.values.iter().collect() {
+            return Err(format!("{} names {k} with {:?}; the pages have {:?} and vary {:?}", w.id(), o.values, e.wujuh, e.wujuh_vary));
+        }
+    }
+    let way = |x: &Way| WayOf {
+        id: x.id.clone(),
+        name: x.name.clone(),
+        via: x.via.clone(),
+        cite: x.cite.clone(),
+        gives: x.gives.iter().map(|g| g.0.clone()).collect(),
+    };
+    Ok(WaysOf {
+        id: w.id(),
+        over: w.over.iter().map(|o| Over { key: o.key.clone(), also: o.also.clone() }).collect(),
+        ways: w.ways.iter().map(way).collect(),
+        silent: w.silent().collect(),
+    })
 }

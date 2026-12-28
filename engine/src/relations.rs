@@ -11,7 +11,7 @@ use crate::slot::Slot;
 use crate::statements::{ByKey, ChoiceKey};
 use crate::vocab::{Val, Vals};
 use foldhash::HashMap;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 /// The values a reader chose, by key, in the order the passage lists the keys.
@@ -32,8 +32,9 @@ pub enum Scope {
 #[derive(Clone, Debug, Default)]
 pub struct Offered(pub ByKey<(Vals, Vec<Tags>)>);
 
-#[derive(Clone, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug, Serialize)]
 pub struct Refusal {
+    /// The id of the row, or of the reading's ways.
     pub row: String,
     pub kind: &'static str,
     /// What the row read, and the values it found.
@@ -251,7 +252,8 @@ impl Relations {
                 return Err(format!("{}: an equality is of two keys, or of `waqf` and a field", row.id));
             }
             let (tag, not_tag) = (family(&row.at.tag)?, family(&row.at.not_tag)?);
-            Ok(Eq { ruwat: row.ruwat.iter().copied().collect(), tag, not_tag, row })
+            // (a reading beside the twenty is held to its parent's equalities, and not to his implications)
+            Ok(Eq { ruwat: row.ruwat.iter().copied().collect::<Ruwat>().heirs(), tag, not_tag, row })
         });
         Ok(Relations { imps: imps.collect::<Res<_>>()?, eqs: eqs.collect::<Res<_>>()? })
     }

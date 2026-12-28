@@ -50,8 +50,8 @@ fn every_layout_and_every_rawi_is_asked_of() {
         data(&out, l).build(&all).unwrap();
     }
     let line = |l: &str, n: usize| format!("{l}: madd: {n} pages placed again, 0 problems\n");
-    assert_eq!(check(&out, &[]), (0, LAYOUTS.map(|l| line(l, 20)).concat()));
-    assert_eq!(check(&out, &["--layout", LAYOUTS[1]]), (0, line(LAYOUTS[1], 20)));
+    assert_eq!(check(&out, &[]), (0, LAYOUTS.map(|l| line(l, all.len())).concat()));
+    assert_eq!(check(&out, &["--layout", LAYOUTS[1]]), (0, line(LAYOUTS[1], all.len())));
     assert_eq!(check(&out, &["warsh"]), (0, LAYOUTS.map(|l| line(l, 1)).concat()));
     assert_eq!(check(&out, &["--layout", "madinah16"]).0, 2);
     // a fault of any layout: the command fails, and says each
@@ -62,7 +62,7 @@ fn every_layout_and_every_rawi_is_asked_of() {
         std::fs::write(&f, right.replace("[2,4]", "[0,2]")).unwrap();
         let (code, said) = check(&out, &[]);
         assert_eq!(code, 1, "{said}");
-        assert!(LAYOUTS.iter().all(|l| said.contains(&format!("{l}: madd: 20 pages"))), "{said}");
+        assert!(LAYOUTS.iter().all(|l| said.contains(&format!("{l}: madd: {} pages", all.len()))), "{said}");
         assert!(said.contains("idris/p001-008 page 1: the places are not those the pack page gives"), "{said}");
         std::fs::write(&f, right).unwrap();
     }

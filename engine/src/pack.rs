@@ -439,7 +439,7 @@ impl<'a> Reader<'a> {
         for s in c.span.slots().iter().filter(|s| here.contains(&s.spine())) {
             let gs = e.groups(r, *s);
             if gs.len() > 1 {
-                let ways = gs.iter().map(|g| (g.key(), g.from.clone().unwrap_or_default())).collect();
+                let ways = gs.iter().map(|g| (g.key(), g.pages(r))).collect();
                 put(&mut last, format!("farsh:{s}"), ways, Kind::Farsh);
             }
         }

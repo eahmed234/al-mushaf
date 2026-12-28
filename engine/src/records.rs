@@ -261,7 +261,7 @@ impl<'e> Choices<'e> {
                 && !before.is_empty()
             {
                 let k = map_cluster(&text::clusters(&g.text), &text::clusters(&before), f.at);
-                let ways = self.e.groups(self.rawi, slot).iter().map(|g| (g.key(), g.from.clone().unwrap_or_default())).collect();
+                let ways = self.e.groups(self.rawi, slot).iter().map(|g| (g.key(), g.pages(self.rawi))).collect();
                 rules.push(Rule {
                     cat: FARSH_FEATURE,
                     table: "farsh_text",
@@ -344,8 +344,11 @@ impl<'e> Choices<'e> {
             let ways = self.avail.get(&k).cloned().unwrap_or_else(|| Arc::new(self.e.ways(self.rawi, &a.answer)));
             (ways, r.selection.get(&k).copied().unwrap_or(a.value))
         };
-        // (of the ways of a merged letter one is drawn: the sign of Ḥamzah's full madd before it)
-        let text_visible = record.is_none_or(|r| r.drawn) || chosen == Val::IdghamIshba;
+        // (of the ways of a merged letter one is drawn, the sign of Ḥamzah's full madd before it; of the līn letter's, the qaṣr,
+        // which has no maddah)
+        let text_visible = record.is_none_or(|r| r.drawn)
+            || chosen == Val::IdghamIshba
+            || (own == Key::MaddLazimLin && chosen == Val::Qasr);
         Rule { cat: cat.name(), table, case, wujuh, chosen: chosen.name(), text_visible, at, feature: None }
     }
 }

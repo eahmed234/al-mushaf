@@ -1,2 +1,1331 @@
 # Edited by hand. Schema: docs/data.md, "relations/"; checked by python3 -m mushaf_model.validate.
-[]
+# Ḥafṣ by the ways of the Ṭayyibah. A choice stands where one way gives all of it. al-Rawḍ's list of his ways: rawd 155-157, 338.
+# Provisional, until the maintainer rules:
+# - al-Rawḍ is followed where a modern book gives a way what it denies.
+# - al-Kāmil by al-Ḥammāmī and al-Fīl has no qaṣr of the munfaṣil (rawd 190; for the qaṣr: rawd 194, ahsan 87, ithaf 80).
+# - al-Tidhkār has no sakt before hamz (rawd 205; for the sakt: rawd 205, 515, ahsan 75, 127, ithaf 57, 123).
+# - al-Miṣbāḥ by Zarʿān has no takbīr (rawd 455; for it: rawd 587).
+# - The lengths are the modern books', al-Rawḍ saying qaṣr or madd alone (ahsan 43, ithaf 9); 4 before 5 in the Shāṭibiyyah's and
+#   the Taysīr's (ithaf 26, 36).
+# - Three ways of Zarʿān have qaṣr: al-Jāmiʿ and al-Rawḍah by al-Ḥammāmī, Rawḍat al-Muʿaddil (rawd 336, 514; against: rawd 205, 338).
+# - 11:42 is merged by ʿAmr's ways as the detailed list has it (rawd 428; that his is iẓhār: rawd 427).
+# - 2:245 and 7:69 are with sīn in al-Miṣbāḥ and al-Kifāyah al-Kubrā by Zarʿān (ahsan 114, 116, ithaf 119, 127; the ṣād: rawd 336-337).
+# - 12:11 has both in the Taysīr (ithaf 37; the ikhtilās alone: ahsan 51, rawd 432).
+# - The narrow sakt is on al-, shayʾ and the mafṣūl, the general on the mawṣūl too (rawd 205-206, 514).
+# - 68:1 goes with 36:1 (ahsan 47; al-Rawḍ names 36:1 alone: rawd 514).
+# Not built: the takbīr (rawd 455, 587), the madd of taʿẓīm (rawd 190-194), and 77:20, on which 44 of the ways are silent (rawd 576).
+# Not bound to the ways: the stops on 27:36 (rawd 495-496) and 76:4 (rawd 571), free as for Ḥafṣ.
+- reading: hafs-tayyibah
+  over:
+    munfasil: [tawassut, qasr, fuwayq_qasr, fuwayq_tawassut]
+    muttasil: [tawassut, fuwayq_tawassut, ishba]
+    sakt_al: {values: [none, sakt], also: [sakt_mafsul]}
+    sakt_mawsul: [none, sakt]
+    'farsh:2:245:14': [وَيَبۡصُۜطُ, وَيَبۡصُطُ]
+    'farsh:7:69:22': [بَصۡۜطَةٗۖ, بَصۡطَةٗۖ]
+    'farsh:52:37:7': [ٱلۡمُصَۣيۡطِرُونَ, ٱلۡمُصَۜيۡطِرُونَ]
+    'farsh:88:22:3': [بِمُصَيۡطِرٍ, بِمُصَۜيۡطِرٍ]
+    'tarqiq_ra@26:63:11': [tafkhim, tarqiq]
+    'idgham_saghir@7:176:20': [idgham, izhar]
+    'idgham_saghir@11:42:14': [idgham, izhar]
+    'farsh:36:52:6': [مَّرۡقَدِنَاۜۗ, مَّرۡقَدِنَاۗ]
+    'farsh:18:1:11': [عِوَجَاۜ, عِوَجٗا]
+    'farsh:75:27:2': [مَنۡۜ, مَنۡ]
+    'farsh:83:14:2': [بَلۡۜ, بَلۡ]
+    hamzatayn_wasl: [wasl_ibdal_alif, wasl_tashil]
+    'farsh:12:11:6': [تَأۡمَ۬نَّا, تَأۡمَ۬نَّا +ikhtilas@3]
+    'farsh:30:54:5': [ضَعۡفٖ, ضُعۡفٖ]
+    'farsh:30:54:10': [ضَعۡفٖ, ضُعۡفٖ]
+    'farsh:30:54:17': [ضَعۡفٗا, ضُعۡفٗا]
+    'idgham_saghir_word@36:1:1': {values: [izhar, idgham], also: ['idgham_saghir_word@68:1:1']}
+    madd_lazim_lin: [ishba, tawassut, qasr]
+    ghunna_lam_ra: [none, ghunna]
+  ways:
+  - id: shatibiyya
+    name: al-Shāṭibiyyah
+    via: ʿUbayd < al-Ushnānī < al-Hāshimī < Ṭāhir b. Ghalbūn
+    cite: [rawd 155, ithaf 26, ahsan 54]
+    gives:
+      munfasil: {values: [tawassut, fuwayq_tawassut], cite: [ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      muttasil: {values: [tawassut, fuwayq_tawassut], cite: [ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ, ٱلۡمُصَۣيۡطِرُونَ], cite: [rawd 557, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'tarqiq_ra@26:63:11': {values: [tarqiq, tafkhim], cite: [rawd 489, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۜۗ], cite: [rawd 454, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [rawd 454, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif, wasl_tashil], cite: [rawd 405, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا +ikhtilas@3, تَأۡمَ۬نَّا], cite: [ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ, ضُعۡفٖ], cite: [rawd 503, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ, ضُعۡفٖ], cite: [rawd 503, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا, ضُعۡفٗا], cite: [rawd 503, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      madd_lazim_lin: {values: [ishba, tawassut], cite: [rawd 465, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 43, ahsan 54, ithaf 26, ithaf 27]}
+  - id: taysir
+    name: al-Taysīr (al-Dānī)
+    via: ʿUbayd < al-Ushnānī < al-Hāshimī < Ṭāhir b. Ghalbūn
+    cite: [rawd 155, ithaf 36, ahsan 51]
+    gives:
+      munfasil: {values: [fuwayq_tawassut], cite: [ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      muttasil: {values: [fuwayq_tawassut], cite: [ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ, ٱلۡمُصَۣيۡطِرُونَ], cite: [rawd 557, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۜۗ], cite: [rawd 454, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [rawd 454, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif, wasl_tashil], cite: [rawd 405, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا +ikhtilas@3, تَأۡمَ۬نَّا], cite: [ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ, ضُعۡفٖ], cite: [rawd 503, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ, ضُعۡفٖ], cite: [rawd 503, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا, ضُعۡفٗا], cite: [rawd 503, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 465, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 51, ahsan 53, ithaf 36, ithaf 37]}
+  - id: tadhkira
+    name: al-Tadhkirah (Ṭāhir b. Ghalbūn)
+    via: ʿUbayd < al-Ushnānī < al-Hāshimī < Ṭāhir b. Ghalbūn
+    cite: [rawd 155, ithaf 38, ahsan 54]
+    gives:
+      munfasil: {values: [fuwayq_tawassut], cite: [ahsan 54, ithaf 38, ithaf 39]}
+      muttasil: {values: [fuwayq_tawassut], cite: [ahsan 54, ithaf 38, ithaf 39]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 54, ithaf 38, ithaf 39]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [rawd 336, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [rawd 336, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۣيۡطِرُونَ], cite: [rawd 557, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 54, ithaf 38, ithaf 39]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 54, ithaf 38, ithaf 39]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 54, ithaf 38, ithaf 39]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۜۗ], cite: [rawd 454, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [rawd 454, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 54, ithaf 38, ithaf 39]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 54, ithaf 38, ithaf 39]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 54, ithaf 38, ithaf 39]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 54, ithaf 38, ithaf 39]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 465, ahsan 54, ithaf 38, ithaf 39]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 54, ithaf 38, ithaf 39]}
+  - id: talkhis
+    name: Talkhīṣ al-ʿIbārāt (Ibn Ballīmah)
+    via: ʿUbayd < al-Ushnānī < al-Hāshimī < Ṭāhir b. Ghalbūn
+    cite: [rawd 155, ithaf 40, ahsan 55]
+    gives:
+      munfasil: {values: [fuwayq_tawassut], cite: [ahsan 55, ithaf 40, ithaf 41]}
+      muttasil: {values: [fuwayq_tawassut], cite: [ahsan 55, ithaf 40, ithaf 41]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 55, ithaf 40, ithaf 41]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۣيۡطِرُونَ], cite: [rawd 557, ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 55, ithaf 40, ithaf 41]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 55, ithaf 40, ithaf 41]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 55, ithaf 40, ithaf 41]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۜۗ], cite: [rawd 454, ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [rawd 454, ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 55, ithaf 40, ithaf 41]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 55, ithaf 40, ithaf 41]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 55, ithaf 40, ithaf 41]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 55, ithaf 40, ithaf 41]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 465, ahsan 55, ithaf 40, ithaf 41]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 55, ithaf 40, ithaf 41]}
+  - id: mustanir-hashimi
+    name: al-Mustanīr (Ibn Siwār)
+    via: ʿUbayd < al-Ushnānī < al-Hāshimī < ʿAbd al-Salām
+    cite: [rawd 155, ithaf 28, ahsan 57]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 57, ithaf 28, ithaf 29]}
+      muttasil: {values: [ishba], cite: [ahsan 57, ithaf 28, ithaf 29]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 57, ithaf 28, ithaf 29]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 57, ithaf 28, ithaf 29]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 57, ithaf 28, ithaf 29]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 57, ithaf 28, ithaf 29]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 57, ithaf 28, ithaf 29]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 57, ithaf 28, ithaf 29]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 57, ithaf 28, ithaf 29]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 57, ithaf 28, ithaf 29]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 465, ahsan 57, ithaf 28, ithaf 29]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 57, ithaf 28, ithaf 29]}
+  - id: jami-hashimi
+    name: al-Jāmiʿ (Ibn Fāris al-Khayyāṭ)
+    via: ʿUbayd < al-Ushnānī < al-Hāshimī < ʿAbd al-Salām
+    cite: [rawd 155, ithaf 32, ahsan 56]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      muttasil: {values: [ishba], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 56, ithaf 32, ithaf 33]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 56, ithaf 32, ithaf 33]}
+      'idgham_saghir@11:42:14': {values: [izhar], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 56, ithaf 32, ithaf 33]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 56, ithaf 32, ithaf 33]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 56, ithaf 32, ithaf 33]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 56, ithaf 32, ithaf 33]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 465, ahsan 56, ithaf 32, ithaf 33]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 56, ithaf 32, ithaf 33]}
+  - id: ghaya-hashimi
+    name: Ghāyat al-Ikhtiṣār (Abū al-ʿAlāʾ)
+    via: ʿUbayd < al-Ushnānī < al-Hāshimī < al-Milanjī
+    cite: [rawd 155, ithaf 30, ahsan 59]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 59, ithaf 30, ithaf 31]}
+      muttasil: {values: [ishba], cite: [ahsan 59, ithaf 30, ithaf 31]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 59, ithaf 30, ithaf 31]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 59, ithaf 30, ithaf 31]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 59, ithaf 30, ithaf 31]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 59, ithaf 30, ithaf 31]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [rawd 454, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 59, ithaf 30, ithaf 31]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 59, ithaf 30, ithaf 31]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 59, ithaf 30, ithaf 31]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 59, ithaf 30, ithaf 31]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 59, ithaf 30, ithaf 31]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 59, ithaf 30, ithaf 31]}
+  - id: mubhij-hashimi
+    name: al-Mubhij (Sibṭ al-Khayyāṭ)
+    via: ʿUbayd < al-Ushnānī < al-Hāshimī < al-Kārizīnī
+    cite: [rawd 155, ithaf 34, ahsan 58]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 58, ithaf 34, ithaf 35]}
+      muttasil: {values: [ishba], cite: [ahsan 58, ithaf 34, ithaf 35]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 58, ithaf 34, ithaf 35]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 58, ithaf 34, ithaf 35]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 58, ithaf 34, ithaf 35]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 58, ithaf 34, ithaf 35]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 58, ithaf 34, ithaf 35]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 58, ithaf 34, ithaf 35]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 58, ithaf 34, ithaf 35]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 58, ithaf 34, ithaf 35]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 58, ithaf 34, ithaf 35]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 58, ithaf 34, ithaf 35]}
+  - id: kamil-milanji
+    name: al-Kāmil (al-Hudhalī)
+    via: ʿUbayd < al-Ushnānī < al-Hāshimī < al-Milanjī
+    cite: [rawd 155, ithaf 42, ahsan 62]
+    gives:
+      munfasil: {values: [fuwayq_tawassut], cite: [rawd 190, ahsan 62, ithaf 42, ithaf 43]}
+      muttasil: {values: [ishba], cite: [ahsan 62, ithaf 42, ithaf 43]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 62, ithaf 42, ithaf 43]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 62, ithaf 42, ithaf 43]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 62, ithaf 42, ithaf 43]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 62, ithaf 42, ithaf 43]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [rawd 454, ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [rawd 454, ahsan 62, ithaf 42, ithaf 43]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif, wasl_tashil], cite: [rawd 406, ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 62, ithaf 42, ithaf 43]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 62, ithaf 42, ithaf 43]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 62, ithaf 42, ithaf 43]}
+      madd_lazim_lin: {values: [tawassut, ishba], cite: [rawd 465, ahsan 62, ithaf 42, ithaf 43]}
+      ghunna_lam_ra: {values: [ghunna], cite: [rawd 356, ahsan 62, ithaf 42, ithaf 43]}
+  - id: kamil-khabbazi
+    name: al-Kāmil (al-Hudhalī)
+    via: ʿUbayd < al-Ushnānī < al-Hāshimī < al-Khabbāzī
+    cite: [rawd 155, ithaf 44, ahsan 60]
+    gives:
+      munfasil: {values: [fuwayq_tawassut], cite: [rawd 190, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      muttasil: {values: [ishba], cite: [ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [rawd 454, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [rawd 454, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif, wasl_tashil], cite: [rawd 406, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      madd_lazim_lin: {values: [tawassut, ishba], cite: [rawd 465, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+      ghunna_lam_ra: {values: [ghunna], cite: [rawd 356, ahsan 60, ahsan 61, ithaf 44, ithaf 45]}
+  - id: tajrid-farisi-at
+    name: al-Tajrīd (Ibn al-Faḥḥām)
+    via: ʿUbayd < al-Ushnānī < Abū Ṭāhir < al-Ḥammāmī < al-Fārisī
+    cite: [rawd 156, ithaf 59, ahsan 67]
+    gives:
+      munfasil: {values: [tawassut], cite: [rawd 205, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      muttasil: {values: [tawassut], cite: [rawd 205, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      sakt_al: {values: [sakt], cite: [rawd 205, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 558, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'tarqiq_ra@26:63:11': {values: [tarqiq], cite: [rawd 489, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'idgham_saghir@7:176:20': {values: [idgham, izhar], cite: [rawd 410, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [rawd 454]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [rawd 454]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 67, ahsan 68, ithaf 59, ithaf 60]}
+  - id: tajrid-khayyat-at
+    name: al-Tajrīd (Ibn al-Faḥḥām)
+    via: ʿUbayd < al-Ushnānī < Abū Ṭāhir < al-Ḥammāmī < al-Khayyāṭ
+    cite: [rawd 156, ithaf 61, ahsan 73]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 73, ithaf 61, ithaf 62]}
+      muttasil: {values: [tawassut], cite: [ahsan 73, ithaf 61, ithaf 62]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 73, ithaf 61, ithaf 62]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 73, ithaf 61, ithaf 62]}
+      'tarqiq_ra@26:63:11': {values: [tarqiq], cite: [rawd 489, ahsan 73, ithaf 61, ithaf 62]}
+      'idgham_saghir@7:176:20': {values: [idgham, izhar], cite: [rawd 410, ahsan 73, ithaf 61, ithaf 62]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [rawd 454, ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [rawd 454, ahsan 73, ithaf 61, ithaf 62]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 73, ithaf 61, ithaf 62]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 73, ithaf 61, ithaf 62]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 73, ithaf 61, ithaf 62]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 73, ithaf 61, ithaf 62]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 73, ithaf 61, ithaf 62]}
+  - id: rawda-maliki-at
+    name: al-Rawḍah (Abū ʿAlī al-Mālikī)
+    via: ʿUbayd < al-Ushnānī < Abū Ṭāhir < al-Ḥammāmī
+    cite: [rawd 156, ithaf 51, ahsan 71]
+    gives:
+      munfasil: {values: [tawassut], cite: [rawd 205, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      muttasil: {values: [ishba], cite: [rawd 205, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      sakt_al: {values: [sakt], cite: [rawd 205, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      sakt_mawsul: {values: [sakt], cite: [rawd 205, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 558, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [rawd 489, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [rawd 454, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [rawd 454, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 465, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 71, ahsan 72, ithaf 51, ithaf 52]}
+  - id: kamil-at
+    name: al-Kāmil (al-Hudhalī)
+    via: ʿUbayd < al-Ushnānī < Abū Ṭāhir < al-Ḥammāmī
+    cite: [rawd 156, ithaf 65, ahsan 77]
+    gives:
+      munfasil: {values: [fuwayq_tawassut], cite: [rawd 190, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      muttasil: {values: [ishba], cite: [ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'idgham_saghir@11:42:14': {values: [izhar], cite: [rawd 428, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [rawd 454, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [rawd 454, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif, wasl_tashil], cite: [rawd 406, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      madd_lazim_lin: {values: [tawassut, ishba], cite: [rawd 465, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+      ghunna_lam_ra: {values: [ghunna], cite: [rawd 356, ahsan 77, ahsan 78, ithaf 65, ithaf 66]}
+  - id: jami-at
+    name: al-Jāmiʿ (Ibn Fāris al-Khayyāṭ)
+    via: ʿUbayd < al-Ushnānī < Abū Ṭāhir < al-Ḥammāmī
+    cite: [rawd 156, ithaf 63, ahsan 76]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      muttasil: {values: [ishba], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 76, ithaf 63, ithaf 64]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 76, ithaf 63, ithaf 64]}
+      'idgham_saghir@11:42:14': {values: [izhar], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 76, ithaf 63, ithaf 64]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 76, ithaf 63, ithaf 64]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 76, ithaf 63, ithaf 64]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 76, ithaf 63, ithaf 64]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 465, ahsan 76, ithaf 63, ithaf 64]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 76, ithaf 63, ithaf 64]}
+  - id: misbah-at
+    name: al-Miṣbāḥ (Abū al-Karam)
+    via: ʿUbayd < al-Ushnānī < Abū Ṭāhir < al-Ḥammāmī
+    cite: [rawd 156, ithaf 55, ahsan 74]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 74, ithaf 55, ithaf 56]}
+      muttasil: {values: [tawassut], cite: [ahsan 74, ithaf 55, ithaf 56]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 74, ithaf 55, ithaf 56]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [rawd 336, ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [rawd 336, ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 74, ithaf 55, ithaf 56]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 74, ithaf 55, ithaf 56]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 74, ithaf 55, ithaf 56]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۜۗ], cite: [ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [ahsan 74, ithaf 55, ithaf 56]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 74, ithaf 55, ithaf 56]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 74, ithaf 55, ithaf 56]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 74, ithaf 55, ithaf 56]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 465, ahsan 74, ithaf 55, ithaf 56]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 74, ithaf 55, ithaf 56]}
+  - id: irshad
+    name: al-Irshād (Abū al-ʿIzz)
+    via: ʿUbayd < al-Ushnānī < Abū Ṭāhir < al-Ḥammāmī and al-Nahrawānī
+    cite: [rawd 156, ithaf 53, ahsan 66]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 66, ithaf 53, ithaf 54]}
+      muttasil: {values: [ishba], cite: [ahsan 66, ithaf 53, ithaf 54]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 66, ithaf 53, ithaf 54]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 66, ithaf 53, ithaf 54]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 66, ithaf 53, ithaf 54]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 66, ithaf 53, ithaf 54]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 66, ithaf 53, ithaf 54]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 66, ithaf 53, ithaf 54]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 66, ithaf 53, ithaf 54]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 66, ithaf 53, ithaf 54]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 66, ithaf 53, ithaf 54]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 66, ithaf 53, ithaf 54]}
+  - id: kifaya-kubra-at
+    name: al-Kifāyah al-Kubrā (Abū al-ʿIzz)
+    via: ʿUbayd < al-Ushnānī < Abū Ṭāhir < al-Ḥammāmī and al-Nahrawānī
+    cite: [rawd 156, ithaf 67, ahsan 79]
+    gives:
+      munfasil: {values: [fuwayq_tawassut], cite: [ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      muttasil: {values: [ishba], cite: [ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [rawd 336, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [rawd 336, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      madd_lazim_lin: {values: [qasr, tawassut], cite: [rawd 465, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 79, ahsan 80, ithaf 67, ithaf 68]}
+  - id: tidhkar-at
+    name: al-Tidhkār (Ibn Shīṭā)
+    via: ʿUbayd < al-Ushnānī < Abū Ṭāhir < al-Ḥammāmī and Ibn al-ʿAllāf
+    cite: [rawd 156, ithaf 57, ahsan 75]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      muttasil: {values: [ishba], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 75, ithaf 57, ithaf 58]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 75, ithaf 57, ithaf 58]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 75, ithaf 57, ithaf 58]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 75, ithaf 57, ithaf 58]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 75, ithaf 57, ithaf 58]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 75, ithaf 57, ithaf 58]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 465, ahsan 75, ithaf 57, ithaf 58]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 75, ithaf 57, ithaf 58]}
+  - id: kifaya-sitt
+    name: al-Kifāyah fī al-Sitt (Sibṭ al-Khayyāṭ)
+    via: ʿUbayd < al-Ushnānī < Abū Ṭāhir < al-Maṣāḥifī
+    cite: [rawd 156, ithaf 49, ahsan 65]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 65, ithaf 49, ithaf 50]}
+      muttasil: {values: [tawassut], cite: [ahsan 65, ithaf 49, ithaf 50]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 65, ithaf 49, ithaf 50]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 558, ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 65, ithaf 49, ithaf 50]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 65, ithaf 49, ithaf 50]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 65, ithaf 49, ithaf 50]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [ahsan 65, ithaf 49, ithaf 50]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 65, ithaf 49, ithaf 50]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 65, ithaf 49, ithaf 50]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 65, ithaf 49, ithaf 50]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 65, ithaf 49, ithaf 50]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 65, ithaf 49, ithaf 50]}
+  - id: mustanir-hammami-fil
+    name: al-Mustanīr (Ibn Siwār)
+    via: ʿAmr < al-Fīl < al-Walī < al-Ḥammāmī
+    cite: [rawd 156, ithaf 72, ahsan 101]
+    gives:
+      munfasil: {values: [qasr], cite: [rawd 205, rawd 336, ahsan 101, ithaf 72, ithaf 73]}
+      muttasil: {values: [ishba], cite: [ahsan 101, ithaf 72, ithaf 73]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 101, ithaf 72, ithaf 73]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 558, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 101, ithaf 72, ithaf 73]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [rawd 489, ahsan 101, ithaf 72, ithaf 73]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 101, ithaf 72, ithaf 73]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 101, ithaf 72, ithaf 73]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 101, ithaf 72, ithaf 73]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 101, ithaf 72, ithaf 73]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 101, ithaf 72, ithaf 73]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 101, ithaf 72, ithaf 73]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 101, ithaf 72, ithaf 73]}
+  - id: mustanir-tabari-fil
+    name: al-Mustanīr (Ibn Siwār)
+    via: ʿAmr < al-Fīl < al-Walī < al-Ṭabarī
+    cite: [rawd 156, ithaf 74, ahsan 102]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      muttasil: {values: [ishba], cite: [ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [rawd 336, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [rawd 336, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۣيۡطِرُونَ], cite: [ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'idgham_saghir@11:42:14': {values: [izhar], cite: [rawd 428, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 465, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 102, ahsan 103, ithaf 74, ithaf 75]}
+  - id: misbah-hammami-fil
+    name: al-Miṣbāḥ (Abū al-Karam)
+    via: ʿAmr < al-Fīl < al-Walī < al-Ḥammāmī
+    cite: [rawd 156, ithaf 76, ahsan 89]
+    gives:
+      munfasil: {values: [qasr], cite: [rawd 205, rawd 336, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      muttasil: {values: [tawassut], cite: [ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [rawd 336, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [rawd 336, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 558, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [rawd 489, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۜۗ], cite: [ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 464, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 89, ahsan 90, ithaf 76, ithaf 77]}
+  - id: misbah-ibnkhalil-fil
+    name: al-Miṣbāḥ (Abū al-Karam)
+    via: ʿAmr < al-Fīl < Ibn al-Khalīl
+    cite: [rawd 156, ithaf 78, ahsan 95]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 95, ithaf 78, ithaf 79]}
+      muttasil: {values: [tawassut], cite: [ahsan 95, ithaf 78, ithaf 79]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 95, ithaf 78, ithaf 79]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 95, ithaf 78, ithaf 79]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 95, ithaf 78, ithaf 79]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 95, ithaf 78, ithaf 79]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [ahsan 95, ithaf 78, ithaf 79]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [ahsan 95, ithaf 78, ithaf 79]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 95, ithaf 78, ithaf 79]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 95, ithaf 78, ithaf 79]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [ahsan 95, ithaf 78, ithaf 79]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۜۗ], cite: [ahsan 95, ithaf 78, ithaf 79]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [ahsan 95, ithaf 78, ithaf 79]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [ahsan 95, ithaf 78, ithaf 79]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [ahsan 95, ithaf 78, ithaf 79]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 95, ithaf 78, ithaf 79]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 95, ithaf 78, ithaf 79]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 95, ithaf 78, ithaf 79]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 95, ithaf 78, ithaf 79]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 95, ithaf 78, ithaf 79]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 465, ahsan 95, ithaf 78, ithaf 79]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 95, ithaf 78, ithaf 79]}
+  - id: kamil-hammami-fil
+    name: al-Kāmil (al-Hudhalī)
+    via: ʿAmr < al-Fīl < al-Walī < al-Ḥammāmī
+    cite: [rawd 156, ithaf 80, ahsan 87]
+    gives:
+      munfasil: {values: [fuwayq_qasr], cite: [ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      muttasil: {values: [ishba], cite: [ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'idgham_saghir@11:42:14': {values: [izhar], cite: [rawd 428, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [rawd 454, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [rawd 454, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif, wasl_tashil], cite: [rawd 406, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      madd_lazim_lin: {values: [tawassut, ishba], cite: [rawd 465, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+      ghunna_lam_ra: {values: [ghunna], cite: [rawd 356, ahsan 87, ahsan 88, ithaf 80, ithaf 81]}
+  - id: kamil-tabari-fil
+    name: al-Kāmil (al-Hudhalī)
+    via: ʿAmr < al-Fīl < al-Walī < al-Ṭabarī
+    cite: [rawd 156, ithaf 82, ahsan 96]
+    gives:
+      munfasil: {values: [tawassut], cite: [rawd 190, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      muttasil: {values: [ishba], cite: [ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'idgham_saghir@11:42:14': {values: [izhar], cite: [rawd 428, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [rawd 454, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [rawd 454, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif, wasl_tashil], cite: [rawd 406, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      madd_lazim_lin: {values: [tawassut, ishba], cite: [rawd 465, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+      ghunna_lam_ra: {values: [ghunna], cite: [rawd 356, ahsan 96, ahsan 97, ithaf 82, ithaf 83]}
+  - id: jami-fil
+    name: al-Jāmiʿ (Ibn Fāris al-Khayyāṭ)
+    via: ʿAmr < al-Fīl < al-Walī < al-Ḥammāmī
+    cite: [rawd 338, ithaf 84, ahsan 104]
+    gives:
+      munfasil: {values: [qasr], cite: [rawd 205, rawd 336, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      muttasil: {values: [ishba], cite: [ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 558, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [rawd 489, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'idgham_saghir@11:42:14': {values: [izhar], cite: [rawd 428, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 104, ahsan 105, ithaf 84, ithaf 85]}
+  - id: kifaya-kubra-fil
+    name: al-Kifāyah al-Kubrā (Abū al-ʿIzz)
+    via: ʿAmr < al-Fīl < al-Walī < al-Ḥammāmī
+    cite: [rawd 156, ithaf 86, ahsan 98]
+    gives:
+      munfasil: {values: [qasr], cite: [rawd 205, rawd 336, ahsan 98, ithaf 86, ithaf 87]}
+      muttasil: {values: [ishba], cite: [ahsan 98, ithaf 86, ithaf 87]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 98, ithaf 86, ithaf 87]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 98, ithaf 86, ithaf 87]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 98, ithaf 86, ithaf 87]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 98, ithaf 86, ithaf 87]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 558, ahsan 98, ithaf 86, ithaf 87]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 98, ithaf 86, ithaf 87]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [rawd 489, ahsan 98, ithaf 86, ithaf 87]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 98, ithaf 86, ithaf 87]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 98, ithaf 86, ithaf 87]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 98, ithaf 86, ithaf 87]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 98, ithaf 86, ithaf 87]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 98, ithaf 86, ithaf 87]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 98, ithaf 86, ithaf 87]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 98, ithaf 86, ithaf 87]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 98, ithaf 86, ithaf 87]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 98, ithaf 86, ithaf 87]}
+      madd_lazim_lin: {values: [qasr, tawassut], cite: [rawd 464, ahsan 98, ithaf 86, ithaf 87]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 98, ithaf 86, ithaf 87]}
+  - id: rawda-muaddil-fil
+    name: Rawḍat al-Muʿaddil
+    via: ʿAmr < al-Fīl < al-Walī < al-Ḥammāmī
+    cite: [rawd 338, ithaf 88, ahsan 107]
+    gives:
+      munfasil: {values: [qasr], cite: [rawd 205, rawd 336, ahsan 107, ithaf 88, ithaf 89]}
+      muttasil: {values: [ishba], cite: [ahsan 107, ithaf 88, ithaf 89]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 107, ithaf 88, ithaf 89]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 558, ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 107, ithaf 88, ithaf 89]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [rawd 489, ahsan 107, ithaf 88, ithaf 89]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 107, ithaf 88, ithaf 89]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 107, ithaf 88, ithaf 89]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 107, ithaf 88, ithaf 89]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 107, ithaf 88, ithaf 89]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 107, ithaf 88, ithaf 89]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 107, ithaf 88, ithaf 89]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 107, ithaf 88, ithaf 89]}
+  - id: rawda-maliki-fil
+    name: al-Rawḍah (Abū ʿAlī al-Mālikī)
+    via: ʿAmr < al-Fīl < al-Walī < al-Ḥammāmī
+    cite: [rawd 338, ithaf 90, ahsan 106]
+    gives:
+      munfasil: {values: [qasr], cite: [rawd 205, rawd 336, ahsan 106, ithaf 90, ithaf 91]}
+      muttasil: {values: [ishba], cite: [ahsan 106, ithaf 90, ithaf 91]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 106, ithaf 90, ithaf 91]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۣيۡطِرُونَ], cite: [rawd 558, ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 106, ithaf 90, ithaf 91]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [rawd 489, ahsan 106, ithaf 90, ithaf 91]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 106, ithaf 90, ithaf 91]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [ahsan 106, ithaf 90, ithaf 91]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 106, ithaf 90, ithaf 91]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 106, ithaf 90, ithaf 91]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 106, ithaf 90, ithaf 91]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 464, ahsan 106, ithaf 90, ithaf 91]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 106, ithaf 90, ithaf 91]}
+  - id: ghaya-fil
+    name: Ghāyat al-Ikhtiṣār (Abū al-ʿAlāʾ)
+    via: ʿAmr < al-Fīl < al-Walī < al-Ḥammāmī
+    cite: [rawd 156, ithaf 92, ahsan 100]
+    gives:
+      munfasil: {values: [qasr, fuwayq_qasr], cite: [rawd 455, ahsan 100, ithaf 92, ithaf 93]}
+      muttasil: {values: [ishba], cite: [ahsan 100, ithaf 92, ithaf 93]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 100, ithaf 92, ithaf 93]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 100, ithaf 92, ithaf 93]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 100, ithaf 92, ithaf 93]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 100, ithaf 92, ithaf 93]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [rawd 454, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 100, ithaf 92, ithaf 93]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 100, ithaf 92, ithaf 93]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 100, ithaf 92, ithaf 93]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 100, ithaf 92, ithaf 93]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 100, ithaf 92, ithaf 93]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 100, ithaf 92, ithaf 93]}
+  - id: mubhij-fil
+    name: al-Mubhij (Sibṭ al-Khayyāṭ)
+    via: ʿAmr < al-Fīl < Ibn al-Khalīl
+    cite: [rawd 156, ithaf 94, ahsan 99]
+    gives:
+      munfasil: {values: [fuwayq_qasr], cite: [ahsan 99, ithaf 94, ithaf 95]}
+      muttasil: {values: [ishba], cite: [ahsan 99, ithaf 94, ithaf 95]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 99, ithaf 94, ithaf 95]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 99, ithaf 94, ithaf 95]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 99, ithaf 94, ithaf 95]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 99, ithaf 94, ithaf 95]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 99, ithaf 94, ithaf 95]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 99, ithaf 94, ithaf 95]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 99, ithaf 94, ithaf 95]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 99, ithaf 94, ithaf 95]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 99, ithaf 94, ithaf 95]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 99, ithaf 94, ithaf 95]}
+  - id: tidhkar-fil
+    name: al-Tidhkār (Ibn Shīṭā)
+    via: ʿAmr < al-Fīl < al-Walī < al-Ḥammāmī
+    cite: [rawd 156, ithaf 96, ahsan 83]
+    gives:
+      munfasil: {values: [fuwayq_qasr], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      muttasil: {values: [ishba], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 83, ithaf 96, ithaf 97]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 83, ithaf 96, ithaf 97]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 83, ithaf 96, ithaf 97]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ], cite: [rawd 503, ahsan 83, ithaf 96, ithaf 97]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا], cite: [rawd 503, ahsan 83, ithaf 96, ithaf 97]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 83, ithaf 96, ithaf 97]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 465, ahsan 83, ithaf 96, ithaf 97]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 83, ithaf 96, ithaf 97]}
+  - id: wajiz
+    name: al-Wajīz (al-Ahwāzī)
+    via: ʿAmr < al-Fīl < al-Walī < al-Ṭabarī
+    cite: [rawd 156, ithaf 98, ahsan 84]
+    gives:
+      munfasil: {values: [fuwayq_tawassut], cite: [rawd 190, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      muttasil: {values: [fuwayq_tawassut], cite: [ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 337, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [rawd 337, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۣيۡطِرُونَ], cite: [rawd 558, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'idgham_saghir@11:42:14': {values: [izhar], cite: [rawd 428, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:30:54:5': {values: [ضَعۡفٖ, ضُعۡفٖ], cite: [rawd 503, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:30:54:10': {values: [ضَعۡفٖ, ضُعۡفٖ], cite: [rawd 503, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'farsh:30:54:17': {values: [ضَعۡفٗا, ضُعۡفٗا], cite: [rawd 503, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+      ghunna_lam_ra: {values: [ghunna], cite: [rawd 356, ahsan 84, ahsan 85, ithaf 98, ithaf 99]}
+  - id: tajrid-zar
+    name: al-Tajrīd (Ibn al-Faḥḥām)
+    via: ʿAmr < Zarʿān < al-Sūsanjirdī < al-Fārisī
+    cite: [rawd 157, ithaf 121, ahsan 125]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      muttasil: {values: [tawassut], cite: [ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'tarqiq_ra@26:63:11': {values: [tarqiq], cite: [rawd 489, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'idgham_saghir@7:176:20': {values: [idgham, izhar], cite: [rawd 410, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۜۗ], cite: [rawd 454, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [rawd 454, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      'idgham_saghir_word@36:1:1': {values: [idgham], cite: [rawd 514, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 125, ahsan 126, ithaf 121, ithaf 122]}
+  - id: rawda-maliki-sus-zar
+    name: al-Rawḍah (Abū ʿAlī al-Mālikī)
+    via: ʿAmr < Zarʿān < al-Sūsanjirdī
+    cite: [rawd 157, ithaf 107, ahsan 117]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 117, ithaf 107, ithaf 108]}
+      muttasil: {values: [ishba], cite: [ahsan 117, ithaf 107, ithaf 108]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 117, ithaf 107, ithaf 108]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 117, ithaf 107, ithaf 108]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 117, ithaf 107, ithaf 108]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 117, ithaf 107, ithaf 108]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 117, ithaf 107, ithaf 108]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 117, ithaf 107, ithaf 108]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 117, ithaf 107, ithaf 108]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 117, ithaf 107, ithaf 108]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [ahsan 117, ithaf 107, ithaf 108]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 117, ithaf 107, ithaf 108]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [ahsan 117, ithaf 107, ithaf 108]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [ahsan 117, ithaf 107, ithaf 108]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [ahsan 117, ithaf 107, ithaf 108]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 117, ithaf 107, ithaf 108]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 117, ithaf 107, ithaf 108]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503]}
+      'idgham_saghir_word@36:1:1': {values: [idgham], cite: [rawd 514, ahsan 117, ithaf 107, ithaf 108]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 465, ahsan 117, ithaf 107, ithaf 108]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 117, ithaf 107, ithaf 108]}
+  - id: rawda-maliki-hammami-zar
+    name: al-Rawḍah (Abū ʿAlī al-Mālikī)
+    via: ʿAmr < Zarʿān < al-Ḥammāmī
+    cite: [rawd 157, ithaf 105, ahsan 118]
+    gives:
+      munfasil: {values: [qasr], cite: [ahsan 118, ithaf 105, ithaf 106]}
+      muttasil: {values: [ishba], cite: [ahsan 118, ithaf 105, ithaf 106]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 118, ithaf 105, ithaf 106]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 118, ithaf 105, ithaf 106]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 118, ithaf 105, ithaf 106]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 118, ithaf 105, ithaf 106]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [ahsan 118, ithaf 105, ithaf 106]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 118, ithaf 105, ithaf 106]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 118, ithaf 105, ithaf 106]}
+      'idgham_saghir_word@36:1:1': {values: [idgham], cite: [rawd 514, ahsan 118, ithaf 105, ithaf 106]}
+      madd_lazim_lin: {values: [tawassut], cite: [ahsan 118, ithaf 105, ithaf 106]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 118, ithaf 105, ithaf 106]}
+  - id: rawda-muaddil-zar
+    name: Rawḍat al-Muʿaddil
+    via: ʿAmr < Zarʿān
+    cite: [rawd 157, ithaf 113, ahsan 129]
+    gives:
+      munfasil: {values: [qasr], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      muttasil: {values: [ishba], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      'idgham_saghir_word@36:1:1': {values: [idgham], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      madd_lazim_lin: {values: [qasr], cite: [ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 129, ahsan 130, ithaf 113, ithaf 114]}
+  - id: ghaya-zar
+    name: Ghāyat al-Ikhtiṣār (Abū al-ʿAlāʾ)
+    via: ʿAmr < Zarʿān < al-Sūsanjirdī and Bakr
+    cite: [rawd 157, ithaf 117, ahsan 109]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      muttasil: {values: [ishba], cite: [ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [rawd 336, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [rawd 336, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [rawd 454, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      'idgham_saghir_word@36:1:1': {values: [idgham], cite: [rawd 514, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 464, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 109, ahsan 110, ithaf 117, ithaf 118]}
+  - id: misbah-zar
+    name: al-Miṣbāḥ (Abū al-Karam)
+    via: ʿAmr < Zarʿān < al-Sūsanjirdī and al-Maṣāḥifī
+    cite: [rawd 157, ithaf 119, ahsan 116]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 116, ithaf 119, ithaf 120]}
+      muttasil: {values: [tawassut], cite: [ahsan 116, ithaf 119, ithaf 120]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 116, ithaf 119, ithaf 120]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 116, ithaf 119, ithaf 120]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [ahsan 116, ithaf 119, ithaf 120]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [ahsan 116, ithaf 119, ithaf 120]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 116, ithaf 119, ithaf 120]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 116, ithaf 119, ithaf 120]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 116, ithaf 119, ithaf 120]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [ahsan 116, ithaf 119, ithaf 120]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۜۗ], cite: [ahsan 116, ithaf 119, ithaf 120]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [ahsan 116, ithaf 119, ithaf 120]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [ahsan 116, ithaf 119, ithaf 120]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [ahsan 116, ithaf 119, ithaf 120]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 116, ithaf 119, ithaf 120]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 116, ithaf 119, ithaf 120]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503]}
+      'idgham_saghir_word@36:1:1': {values: [izhar], cite: [rawd 514, ahsan 116, ithaf 119, ithaf 120]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 465, ahsan 116, ithaf 119, ithaf 120]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 116, ithaf 119, ithaf 120]}
+  - id: dani-zar
+    name: al-Dānī on Abū al-Fatḥ (Jāmiʿ al-Bayān)
+    via: ʿAmr < Zarʿān < ʿAbd al-Bāqī al-Khurāsānī
+    cite: [rawd 157, ithaf 125, ahsan 115]
+    gives:
+      munfasil: {values: [fuwayq_tawassut], cite: [ahsan 115, ithaf 125, ithaf 126]}
+      muttasil: {values: [fuwayq_tawassut], cite: [ahsan 115, ithaf 125, ithaf 126]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 115, ithaf 125, ithaf 126]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:88:22:3': {values: [بِمُصَيۡطِرٍ], cite: [rawd 557, ahsan 115, ithaf 125, ithaf 126]}
+      'tarqiq_ra@26:63:11': {values: [tarqiq, tafkhim], cite: [rawd 489, ahsan 115, ithaf 125, ithaf 126]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 115, ithaf 125, ithaf 126]}
+      'idgham_saghir@11:42:14': {values: [izhar], cite: [rawd 428, ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۜۗ], cite: [ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:18:1:11': {values: [عِوَجَاۜ], cite: [ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [ahsan 115, ithaf 125, ithaf 126]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا +ikhtilas@3, تَأۡمَ۬نَّا], cite: [ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 115, ithaf 125, ithaf 126]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 115, ithaf 125, ithaf 126]}
+      'idgham_saghir_word@36:1:1': {values: [idgham], cite: [rawd 514, ahsan 115, ithaf 125, ithaf 126]}
+      madd_lazim_lin: {values: [tawassut, ishba], cite: [ahsan 115, ithaf 125, ithaf 126]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 115, ithaf 125, ithaf 126]}
+  - id: kifaya-kubra-zar
+    name: al-Kifāyah al-Kubrā (Abū al-ʿIzz)
+    via: ʿAmr < Zarʿān < al-Nahrawānī
+    cite: [rawd 157, ithaf 127, ahsan 114]
+    gives:
+      munfasil: {values: [fuwayq_tawassut], cite: [ahsan 114, ithaf 127, ithaf 128]}
+      muttasil: {values: [ishba], cite: [ahsan 114, ithaf 127, ithaf 128]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 114, ithaf 127, ithaf 128]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 114, ithaf 127, ithaf 128]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 114, ithaf 127, ithaf 128]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 114, ithaf 127, ithaf 128]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 114, ithaf 127, ithaf 128]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 114, ithaf 127, ithaf 128]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 114, ithaf 127, ithaf 128]}
+      'idgham_saghir_word@36:1:1': {values: [idgham], cite: [rawd 514, ahsan 114, ithaf 127, ithaf 128]}
+      madd_lazim_lin: {values: [qasr, tawassut], cite: [rawd 465, ahsan 114, ithaf 127, ithaf 128]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 114, ithaf 127, ithaf 128]}
+  - id: mustanir-zar
+    name: al-Mustanīr (Ibn Siwār)
+    via: ʿAmr < Zarʿān < al-ʿAṭṭār < al-Nahrawānī, al-Ḥammāmī and al-Maṣāḥifī
+    cite: [rawd 157, ithaf 115, ahsan 123]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      muttasil: {values: [ishba], cite: [ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:2:245:14': {values: [وَيَبۡصُۜطُ], cite: [rawd 336, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:7:69:22': {values: [بَصۡۜطَةٗۖ], cite: [rawd 336, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [rawd 428, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [rawd 454, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [rawd 454, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:75:27:2': {values: [مَنۡۜ], cite: [rawd 454, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:83:14:2': {values: [بَلۡۜ], cite: [rawd 454, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      'idgham_saghir_word@36:1:1': {values: [idgham], cite: [rawd 514, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 465, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 123, ahsan 124, ithaf 115, ithaf 116]}
+  - id: tidhkar-zar
+    name: al-Tidhkār (Ibn Shīṭā)
+    via: ʿAmr < Zarʿān < al-Ḥammāmī
+    cite: [rawd 157, ithaf 123, ahsan 127]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      muttasil: {values: [ishba], cite: [ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'idgham_saghir@11:42:14': {values: [idgham], cite: [ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      'idgham_saghir_word@36:1:1': {values: [idgham], cite: [rawd 514, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      madd_lazim_lin: {values: [tawassut], cite: [rawd 465, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 127, ahsan 128, ithaf 123, ithaf 124]}
+  - id: jami-hammami-zar
+    name: al-Jāmiʿ (Ibn Fāris al-Khayyāṭ)
+    via: ʿAmr < Zarʿān < al-Ḥammāmī
+    cite: [rawd 157, ithaf 109, ahsan 119]
+    gives:
+      munfasil: {values: [qasr], cite: [ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      muttasil: {values: [ishba], cite: [ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [rawd 336, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [rawd 336, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'idgham_saghir@11:42:14': {values: [izhar], cite: [ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      'idgham_saghir_word@36:1:1': {values: [idgham], cite: [rawd 514, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      madd_lazim_lin: {values: [qasr], cite: [ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 119, ahsan 120, ithaf 109, ithaf 110]}
+  - id: jami-masahifi-zar
+    name: al-Jāmiʿ (Ibn Fāris al-Khayyāṭ)
+    via: ʿAmr < Zarʿān < al-Maṣāḥifī
+    cite: [rawd 157, ithaf 111, ahsan 121]
+    gives:
+      munfasil: {values: [tawassut], cite: [ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      muttasil: {values: [ishba], cite: [ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      sakt_al: {values: [none], cite: [rawd 205, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      sakt_mawsul: {values: [none], cite: [rawd 205, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:2:245:14': {values: [وَيَبۡصُطُ], cite: [ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:7:69:22': {values: [بَصۡطَةٗۖ], cite: [ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:52:37:7': {values: [ٱلۡمُصَۜيۡطِرُونَ], cite: [rawd 557, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:88:22:3': {values: [بِمُصَۜيۡطِرٍ], cite: [rawd 557, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'tarqiq_ra@26:63:11': {values: [tafkhim], cite: [ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'idgham_saghir@7:176:20': {values: [idgham], cite: [rawd 410, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'idgham_saghir@11:42:14': {values: [izhar], cite: [ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:36:52:6': {values: [مَّرۡقَدِنَاۗ], cite: [ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:18:1:11': {values: [عِوَجٗا], cite: [ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:75:27:2': {values: [مَنۡ], cite: [ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:83:14:2': {values: [بَلۡ], cite: [ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      hamzatayn_wasl: {values: [wasl_ibdal_alif], cite: [rawd 405, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:12:11:6': {values: [تَأۡمَ۬نَّا], cite: [rawd 431, rawd 432, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:30:54:5': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:30:54:10': {values: [ضُعۡفٖ], cite: [rawd 503, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'farsh:30:54:17': {values: [ضُعۡفٗا], cite: [rawd 503, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      'idgham_saghir_word@36:1:1': {values: [idgham], cite: [rawd 514, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      madd_lazim_lin: {values: [qasr], cite: [rawd 465, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}
+      ghunna_lam_ra: {values: [none], cite: [rawd 356, ahsan 121, ahsan 122, ithaf 111, ithaf 112]}

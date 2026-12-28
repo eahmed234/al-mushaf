@@ -12,5 +12,8 @@ export const BOOKS: Readonly<Record<string, { en: string; ar: string }>> = {
   muradi: { en: "al-Murādī on Ḥamzah's and Hishām's stop on hamzah", ar: "المرادي: شرح باب وقف حمزة وهشام على الهمز" },
   "ghayth-1": { en: "Ghayth al-Nafʿ, part 1", ar: "غيث النفع، ١" },
   "ghayth-2": { en: "al-Ḍabbāʿ, Mukhtaṣar Bulūgh al-Umniyyah", ar: "مختصر بلوغ الأمنية للضباع" },
+  rawd: { en: "al-Rawḍ al-Naḍīr", ar: "الروض النضير" },
+  ahsan: { en: "Aḥsan al-Bayān (Ḍamrah)", ar: "أحسن البيان لضمرة" },
+  ithaf: { en: "Itḥāf al-Nufūs al-Ṭayyibah (al-ʿĀzimī)", ar: "إتحاف النفوس الطيبة للعازمي" },
   "data/counts.yaml": { en: "the āyah counts", ar: "عدّ الآي" },
 };

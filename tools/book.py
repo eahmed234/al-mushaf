@@ -55,6 +55,8 @@ def main():
     ap.add_argument("-C", type=int, default=0)
     ap.add_argument("--pdf", nargs=2, metavar=("PAGE", "OUT"))
     a = ap.parse_args()
+    if not (BOOKS / f"{a.slug}.txt").exists():
+        ap.error(f"books/{a.slug}.txt is not here (tools/fetch_books.py; tools/books.tsv has its page on Aljam3)")
     if a.pdf:
         render(a.slug, int(a.pdf[0]), a.pdf[1])
     elif a.search:

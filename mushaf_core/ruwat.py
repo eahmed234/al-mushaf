@@ -13,3 +13,15 @@ QARI = {
     "kisai": ["abul_harith", "duri_kisai"], "abu_jafar": ["ibn_wardan", "ibn_jammaz"], "yaqub": ["ruways", "rawh"],
     "khalaf_ashir": ["ishaq", "idris"],
 }
+
+
+def parent(reading: str) -> str | None:
+    """The rāwī of a reading beside the twenty (`hafs-tayyibah`: Ḥafṣ by other ways, docs/packs.md); None for another id. Such
+    a reading is its parent's wherever the data does not name it. The engine has the list of them (engine/src/rawi.rs)."""
+    rawi, _, ways = reading.partition("-")
+    return rawi if ways and rawi in RUWAT else None
+
+
+def in_order(readings) -> list[str]:
+    """The readings of a set, each once: the twenty in their order, then those beside them."""
+    return [r for r in RUWAT if r in readings] + sorted(r for r in set(readings) - set(RUWAT) if parent(r))

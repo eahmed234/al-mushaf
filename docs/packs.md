@@ -199,6 +199,22 @@ A catalogue's `binds` keep their meaning beside its `relations`. A client that d
 some built page refuses, and so allows the few selections of Warsh that the whole reading refuses through a row whose
 keys never meet on a page. A client that knows the field refuses those too.
 
+**The ways of a reading.** The catalogue of a reading that has ways (`hafs-tayyibah`) has them in `relations.ways`; the twenty's have no
+such field.
+
+```json
+{"id": "ways:hafs-tayyibah",
+ "over": [{"key": "munfasil"}, {"key": "sakt_al", "also": ["sakt_mafsul"]}, "…"],
+ "ways": [{"id": "…", "name": "the book", "via": "the chain", "cite": ["rawd 155"], "gives": [["tawassut"], ["none"], "…"]}, "…"],
+ "silent": [[3, 7]]}
+```
+
+`gives` is in the order of `over`. A key of `over` is a key of the catalogue, and one in `also` takes the option's values with it. A
+choice, with the keys not chosen at their defaults, stands where one way has every value of it in its `gives`. `silent` holds
+(place in `over`, place in `ways`) where no page says what the way gives: its `gives` has the default there. `validity.json` has cases for
+a client's judge under the reading's `ways`: each choice with the keys that cannot stand together, none where it stands; `what` says how they
+are chosen.
+
 ## Syncing
 
 1. **Fetch `data/v6/index.json`.** The site serves it with `Cache-Control: max-age=0, must-revalidate` and an ETag, so
