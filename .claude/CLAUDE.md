@@ -16,6 +16,8 @@ Read [`STATUS.md`](../STATUS.md) (short: state, open questions, next steps) and 
   the pages cannot answer, neutrally, with the page numbers.
 - **Anything judged by eye is shown as an image**: the print beside the output.
 - **Every check needs a broken input it catches.**
+- **A new test takes under a second**; what must cover every page or rāwī goes in Rust or in the pass over the pages that is
+  there ([`docs/checks.md`](../docs/checks.md#what-a-new-test-may-cost)). The runs fail one over five.
 - **A test that states a reading is never edited to make a change pass.** Where it fails the change is wrong, or the
   maintainer changes the ruling.
 - Decisions on readings are the maintainer's. Record one in `docs/decisions.md`, with its date and pages.

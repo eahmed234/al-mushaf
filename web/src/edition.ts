@@ -7,7 +7,6 @@ import { fitWidth, textWidthOf } from "./justify.ts";
 import { DEFAULT_SAJDAHS, SAJDAH_COUNTS, type SajdahCount } from "./sajdahs.ts";
 import { DEFAULT_STOPS, STOP_CHOICES, type StopChoice } from "./stopset.ts";
 import { readFree, type FreeText } from "./free.ts";
-import { t } from "./i18n.ts";
 
 export type Script = "madinah" | "indopak";
 export const SCRIPTS: readonly Script[] = ["madinah", "indopak"];
@@ -83,16 +82,6 @@ export async function openLayout<T>(asked: string, offered: readonly Layout[], l
   }
   return { layout: offered[0], files: await load(offered[0]), missing: asked === offered[0].id ? null : asked };
 }
-
-/** The line said where the layout asked for is not the one shown. */
-export const layoutNotice = (missing: string, shown: Layout): string =>
-  missing === "madinah15" ? t("The 15-line page is not available here. Showing {0} lines.", shown.rows)
-    : missing === "indopak13" ? t("The 13-line page is not available here. Showing {0} lines.", shown.rows)
-    : missing === "indopak16" ? t("The 16-line page is not available here. Showing {0} lines.", shown.rows)
-      : t("That page layout is not available here. Showing {0} lines.", shown.rows);
-export const scriptNotice = () => t("The IndoPak script could not be loaded. Showing Madinah.");
-export const pausesNotice = () => t("The IndoPak pause signs could not be loaded. Showing Madinah.");
-export const printSignsNotice = () => t("The 16-line print's pause signs could not be loaded. Showing the text's own.");
 
 // --- the link --------------------------------------------------------------------------------------------------
 

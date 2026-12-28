@@ -2,7 +2,7 @@
 
 Each check is run against a tiny throwaway package of test modules written to a temp dir (never the real suite), with
 the broken input the check must catch: a module whose tests all skip, a module with no test, a skip tests/ci_skips.txt
-does not list, an @expectedFailure test that passes, a module that dies, a `-k` that matches nothing.
+does not list, an @expectedFailure test that passes, a module that dies, a `-k` that matches nothing, a test over its time.
 """
 import contextlib
 import importlib
@@ -19,6 +19,17 @@ from tools import test as T
 
 PKG = "fx_runner_pkg"
 MODULES = {
+    "test_slow": """
+        import time, unittest
+        def burn(s):
+            t = time.process_time() + s
+            while time.process_time() < t: pass
+        class A(unittest.TestCase):
+            @classmethod
+            def setUpClass(cls): burn(0.08)
+            def test_burns(self): burn(0.08)
+            def test_quick(self): pass
+    """,
     "test_ok": """
         import unittest
         class A(unittest.TestCase):
@@ -77,11 +88,11 @@ MODULES = {
 }
 
 
-def go(names, allowed=None, jobs=2, times=None):
+def go(names, allowed=None, jobs=2, times=None, slow=None):
     """(exit status, what the runner printed) for the throwaway modules `names`."""
     out = io.StringIO()
     with contextlib.redirect_stdout(out), mock.patch.object(T, "warm"):
-        code = T.execute(names, jobs, allowed=allowed, pkg=PKG, times={} if times is None else times)
+        code = T.execute(names, jobs, allowed=allowed, pkg=PKG, times={} if times is None else times, slow=slow)
     return code, out.getvalue()
 
 
@@ -195,6 +206,22 @@ class Runner(unittest.TestCase):
         self.assertLess(out.index("test_ok"), out.index("test_mixed"), out)
 
 
+    def test_a_test_over_its_time_fails_and_is_named(self):
+        with mock.patch.object(T, "LIMIT", 0.05):
+            code, out = go(["test_ok", "test_slow"])
+            self.assertEqual(code, 1, out)
+            self.assertIn("TOO SLOW", out)
+            for of in ("test_slow.A.test_burns 0.", "test_slow.A.setUpClass 0."):
+                self.assertIn(of, out)
+            self.assertNotIn("test_slow.A.test_quick", out)   # (what came before a test is not the test's)
+            self.assertIn("FAILED: test_slow", out)
+            may = {"test_slow.A.test_burns": 60.0, "test_slow.A.setUpClass": 60.0}
+            self.assertEqual(go(["test_slow"], slow=may)[0], 0)
+            code, out = go(["test_slow"], slow=may | {"test_slow.A.test_burns": 0.05})   # listed, and grown past its line
+            self.assertEqual(code, 1, out)
+            self.assertNotIn("setUpClass", out)
+
+
 class Selection(unittest.TestCase):
     def run_main(self, *argv):
         out, ran = io.StringIO(), []
@@ -214,6 +241,23 @@ class Selection(unittest.TestCase):
     def test_names_and_k_select(self):
         self.assertEqual(self.run_main("test_runner")[2], ["test_runner"])
         self.assertEqual(self.run_main("-k", "test_runner")[2], ["test_runner", "test_runner_checks"])
+
+
+class SlowList(unittest.TestCase):
+    def test_parse(self):
+        self.assertEqual(T.read_slow_list("# a\n4 mod.A.test_x  # why\n\n2.5  mod.import\n"),
+                         {"mod.A.test_x": 4 * T.SLACK, "mod.import": 2.5 * T.SLACK})
+        for broken in ("mod.A.test_x", "0 mod.A.test_x", "x mod.A.test_x", "4 mod.A.test_x y", "4 a.B.c\n5 a.B.c", "4"):
+            with self.assertRaises(ValueError, msg=broken):
+                T.read_slow_list(broken)
+
+    def test_slow_names_tests_that_exist(self):
+        every = {p.stem for p in (T.ROOT / "tests").glob("test_*.py")}
+        gone = lambda ids: [i for i in SkipList.problems({i for i in ids if i.rpartition(".")[2] not in ("import", "setUpClass")})
+                            ] + [i for i in ids if i.split(".")[0] not in every]
+        self.assertEqual(gone(T.read_slow_list(T.SLOW.read_text(encoding="utf-8"))), [])
+        self.assertEqual(gone(["test_runner.SlowList.test_pars"]), ["test_runner.SlowList.test_pars"])
+        self.assertEqual(gone(["test_no_module.import"]), ["test_no_module.import"])
 
 
 class SkipList(unittest.TestCase):

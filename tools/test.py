@@ -18,6 +18,8 @@ and the expected failures by name. Exit status 1 if a module failed, and also if
 * a module ran nothing (no test, or every test skipped: `NOTHING RAN`);
 * an @expectedFailure test passes (unexpected success);
 * a `-k` or a module name matches no module;
+* a test took more processor time than LIMIT, or than its line in tests/slow.txt allows (`TOO SLOW`; docs/checks.md, "What a
+  new test may cost"). What each test took is in build/test_cpu.json;
 * with --strict, a test skipped that tests/ci_skips.txt does not list (the tests that cannot run where the private
   inputs are absent: GitHub's runner). A listed test that did not skip is only a note. With --strict a module whose
   every skip is listed is `NOTHING RAN` but does not fail.
@@ -38,6 +40,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TIMES = ROOT / "build" / "test_times.json"    # module → its seconds last time (gitignored): the order of the run
 CI_SKIPS = ROOT / "tests" / "ci_skips.txt"    # --strict: the tests allowed to skip (one id per line, # comments)
+CPU = ROOT / "build" / "test_cpu.json"        # test → its processor seconds last time (gitignored)
+SLOW = ROOT / "tests" / "slow.txt"            # the tests allowed more than LIMIT ("seconds id" per line, # comments)
+LIMIT = 5.0     # processor seconds. A test is written to take under one; on a busy machine the same test takes up to three times as many
+SLACK = 2.5     # a listed test fails past this many times its line
 
 
 def cpus() -> int:
@@ -47,6 +53,24 @@ def cpus() -> int:
 def read_skip_list(text: str) -> set[str]:
     """The ids in tests/ci_skips.txt: one per line, blank lines and `#` comments (whole-line or trailing) ignored."""
     return {line.split("#")[0].strip() for line in text.splitlines() if line.split("#")[0].strip()}
+
+
+def read_slow_list(text: str) -> dict[str, float]:
+    """The lines of tests/slow.txt, "seconds id": id → what the test may take. ValueError for a line that is not one."""
+    out: dict[str, float] = {}
+    for line in filter(None, (x.split("#")[0].strip() for x in text.splitlines())):
+        seconds, _, tid = line.partition(" ")
+        tid = tid.strip()
+        if not tid or " " in tid or tid in out or not float(seconds) > 0:
+            raise ValueError(f"tests/slow.txt: {line!r} is not \"seconds id\", or its test is listed twice")
+        out[tid] = float(seconds) * SLACK
+    return out
+
+
+def cpu_seconds() -> float:
+    """The processor time of this process, its threads and the children it has waited for."""
+    t = os.times()
+    return t.user + t.system + t.children_user + t.children_system
 
 
 def warm() -> None:
@@ -74,17 +98,18 @@ def engine_loaded() -> bool:
     return bool(api and api._library.cache_info().currsize)
 
 
-def load_times() -> dict[str, float]:
+def load_times(path: Path | None = None) -> dict[str, float]:
     try:
-        return {k: float(v) for k, v in json.loads(TIMES.read_text(encoding="utf-8")).items()}
+        return {k: float(v) for k, v in json.loads((path or TIMES).read_text(encoding="utf-8")).items()}
     except (OSError, ValueError, TypeError, AttributeError):
         return {}
 
 
-def save_times(new: dict[str, float]) -> None:
+def save_times(new: dict[str, float], path: Path | None = None) -> None:
     if new:
-        TIMES.parent.mkdir(exist_ok=True)
-        TIMES.write_text(json.dumps(load_times() | new, indent=0, sort_keys=True), encoding="utf-8")
+        path = path or TIMES
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps(load_times(path) | new, indent=0, sort_keys=True), encoding="utf-8")
 
 
 def _tid(test) -> str:
@@ -96,12 +121,39 @@ def _tid(test) -> str:
     return s.split(" (")[0].split(".", 1)[-1]
 
 
+class Timed(unittest.TextTestResult):
+    """Keeps each test's processor seconds. What runs between two tests (setUpModule, setUpClass) is the next one's class's
+    `setUpClass`."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.cpu: dict[str, float] = {}
+        self.mark = cpu_seconds()
+
+    def _add(self, tid: str) -> None:
+        now = cpu_seconds()
+        self.cpu[tid] = self.cpu.get(tid, 0.0) + now - self.mark
+        self.mark = now
+
+    def startTest(self, test):
+        self._add(f"{_tid(test).rpartition('.')[0]}.setUpClass")
+        super().startTest(test)
+
+    def stopTest(self, test):
+        super().stopTest(test)
+        self._add(_tid(test))
+
+
 def run_module(name: str, f) -> int:
     """In the child: what `python3 -m unittest NAME` runs, and what it found written to `f`: the tests run, the skipped
     ones with their reasons (`[id, reason, counted]`: a skipped setUpClass or setUpModule is not a counted test), the
-    expected failures and the unexpected successes."""
-    result = unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName(name))
+    expected failures, the unexpected successes and each test's processor seconds (`module.import`: the module's own)."""
+    began = cpu_seconds()
+    suite = unittest.defaultTestLoader.loadTestsFromName(name)
+    imported = cpu_seconds() - began
+    result = unittest.TextTestRunner(resultclass=Timed).run(suite)
     json.dump({"count": result.testsRun,
+               "cpu": {k: round(v, 2) for k, v in ({f"{name.split('.', 1)[-1]}.import": imported} | result.cpu).items() if v >= 0.05},
                "skipped": [[_tid(t), r, type(t).__name__ != "_ErrorHolder"] for t, r in result.skipped],
                "xfail": [_tid(t) for t, _ in result.expectedFailures],
                "unexpected": [_tid(t) for t in result.unexpectedSuccesses]}, f)
@@ -127,10 +179,11 @@ def _fork(name: str):
         os._exit(code)
 
 
-def summarise(info: dict | None, code: int, allowed: set[str] | None = None) -> dict:
+def summarise(info: dict | None, code: int, allowed: set[str] | None = None, slow: dict[str, float] | None = None) -> dict:
     """One module's run from its result record (None: it left none) and exit status. `ran` is the tests that were not
     skipped (an expected failure ran); `problems` is why the module fails beside its own failing tests: it died, an
-    unexpected success, nothing ran, and (when `allowed` is a set: --strict) a skip it does not list. A module in which
+    unexpected success, nothing ran, a test over its time (LIMIT, or what `slow` gives it), and (when `allowed` is a set:
+    --strict) a skip it does not list. A module in which
     nothing ran but every skip is listed is `nothing` and does not fail."""
     died = info is None
     info = info or {"count": 0, "skipped": [], "xfail": [], "unexpected": []}
@@ -147,6 +200,10 @@ def summarise(info: dict | None, code: int, allowed: set[str] | None = None) -> 
     if nothing and not (allowed is not None and skipped and not unlisted):
         problems.append(f"NOTHING RAN: {info['count']} tests selected, {len(skipped)} skipped, none ran"
                         if skipped or info["count"] else "NOTHING RAN: the module selects no test")
+    over = {t: s for t, s in info.get("cpu", {}).items() if s > (slow or {}).get(t, LIMIT)}
+    if over:
+        problems.append("TOO SLOW (processor seconds; docs/checks.md, \"What a new test may cost\"): "
+                        + ", ".join(f"{t} {s:.1f}, may take {(slow or {}).get(t, LIMIT):.1f}" for t, s in sorted(over.items())))
     if unlisted:
         problems.append("UNLISTED SKIP (not in tests/ci_skips.txt): " + ", ".join(unlisted))
     return {"ran": ran, "skipped": skipped, "xfail": sorted(info["xfail"]), "nothing": nothing, "problems": problems,
@@ -178,14 +235,16 @@ def report(skipped: list[tuple[str, str]], xfail: list[str], note: list[str] = (
 
 
 def execute(names: list[str], jobs: int, allowed: set[str] | None = None, pkg: str = "tests",
-            times: dict[str, float] | None = None) -> int:
+            times: dict[str, float] | None = None, slow: dict[str, float] | None = None) -> int:
     """Run the modules `names` of package `pkg`, print the lines and the report, return the exit status. `allowed` (a
-    set of test ids, or None) is --strict. With `times` given, build/test_times.json is neither read nor written."""
+    set of test ids, or None) is --strict. With `times` given, build/test_times.json is neither read nor written. `slow`: the tests that
+    may take more than LIMIT, and how much."""
     keep = times is None
     times = load_times() if keep else times
     todo = sorted(names, key=lambda n: (-times.get(n, 0.0), n))
     warm()
     t0, ran, failed, bad, new, live = time.time(), 0, [], [], {}, {}
+    cpus_of: dict[str, float] = {}
     skipped: list[tuple[str, str]] = []
     xfail: list[str] = []
     while todo or live:
@@ -200,7 +259,8 @@ def execute(names: list[str], jobs: int, allowed: set[str] | None = None, pkg: s
             info = json.load(result)
         except ValueError:
             info = None
-        s = summarise(info, os.waitstatus_to_exitcode(status), allowed)
+        s = summarise(info, os.waitstatus_to_exitcode(status), allowed, slow)
+        cpus_of |= (info or {}).get("cpu", {})
         err = out.read()
         out.close(), result.close()
         ran += s["ran"]
@@ -218,6 +278,7 @@ def execute(names: list[str], jobs: int, allowed: set[str] | None = None, pkg: s
             bad.append("\n".join([f"===== {name} =====", err, *s["problems"]]) + "\n")
     if keep:
         save_times(new)
+        save_times(cpus_of, CPU)
     for b in bad:
         print(b)
     print(f"total: {ran} tests ran, {len(skipped)} skipped, {len(xfail)} expected failures in {time.time() - t0:.1f}s, "
@@ -253,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"0 modules: {' '.join(a.modules + [f'-k {k}' for k in a.k])} matches no test module")
         return 1
     allowed = read_skip_list(CI_SKIPS.read_text(encoding="utf-8")) if a.strict else None
-    return execute(names, a.jobs, allowed=allowed)
+    return execute(names, a.jobs, allowed=allowed, slow=read_slow_list(SLOW.read_text(encoding="utf-8")))
 
 
 if __name__ == "__main__":

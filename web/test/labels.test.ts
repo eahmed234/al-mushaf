@@ -2,10 +2,12 @@
  *  The per-view check (test/view_checks.ts `checkLabels`) runs over the corpus in test/corpus.ts, unit `labels`. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { layoutPage, sliceGeometry, type PageView } from "../src/layout.ts";
-import { legendOf, catalogueLabeller, farshKeySaid, farshSaid, maddLength, missingFeatureLabels } from "../src/labels.ts";
+import { legendOf, catalogueLabeller, maddLength, missingFeatureLabels } from "../src/labels.ts";
+import { farshKeySaid, farshSaid, saidLabeller } from "../src/labels_said.ts";
+import { useLang } from "../src/i18n.ts";
 import { farshText } from "../src/pack.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { SLICE_STYLE } from "../src/style.ts";
@@ -68,6 +70,24 @@ test("the labeller: a place key before its category, the wajh label cut at its f
   // a farsh feature is no catalogue key: labels.ts's own name for it; an unknown name gets none
   assert.deepEqual(l({ cat: "farsh_feature", wajh: "ishmam", slot: "2:11:3" }), { bar: "ishmām", legend: "farsh · ishmām" });
   assert.equal(l({ cat: "farsh_feature", wajh: "rawm", slot: "2:11:3" }), null);
+});
+
+test("the reader's labels are in the interface's language, the checks' in English whatever it is; the reader takes no other", () => {
+  const cat = { keys: [{ key: "badal", label: "madd al-badal", labels: { tawassut: { en: "tawassuṭ (4 ḥarakāt)", ar: "التوسط" } } }] } as unknown as SlimCatalogue;
+  const badal = { cat: "badal", wajh: "tawassut", slot: "2:3:1" }, ishmam = { cat: "farsh_feature", wajh: "ishmam", slot: "2:11:3" };
+  const english = [badal, ishmam].map(catalogueLabeller(cat));
+  assert.deepEqual([badal, ishmam].map(saidLabeller(cat)), english);
+  useLang("ar");
+  try {
+    assert.deepEqual([badal, ishmam].map(catalogueLabeller(cat)), english);
+    const [b, i] = [badal, ishmam].map(saidLabeller(cat));
+    assert.equal(b!.bar, "التوسط");
+    for (const x of [b!.legend, i!.bar, i!.legend]) assert.ok(/[\u0600-\u06ff]/.test(x) && !english.some((e) => e!.legend === x), x);
+  } finally { useLang("en"); }
+  const takes = (text: string) => /^(?:import|export) [^;]*\bcatalogueLabeller\b/m.test(text);
+  const src = join(REPO, "web/src");
+  assert.deepEqual(readdirSync(src).filter((f) => f.endsWith(".ts") && takes(readFileSync(join(src, f), "utf8"))).sort(), ["labels.ts", "labels_said.ts"]);
+  assert.ok(takes('import { catalogueLabeller } from "./labels.ts";'));   // (broken input)
 });
 
 test("every farsh feature of the engine's closed set has a label", () => {

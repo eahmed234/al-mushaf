@@ -470,6 +470,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `source.ts` | `DataSource {index, json}`: where the reader gets the index and its files (`webSource`: the site's own `data/v6/`; the app names its own with `useSource`) |
 | `load.ts` | `fetchJson` / `fetchBytes`: a limit on the response beginning and a limit on silence in the body (a slow body that keeps moving is never cut off; a response with no body stream has a total limit of six times that), a retry for a stall or a lost connection, and a `LoadError` that says missing (404), web page where data was asked for (a 200 with the app's HTML), HTTP status, timeout, network or bad file; `during` names a start-up step; `startupMessage` is the cause as a sentence |
 | `edition.ts` | the settings of the edition: page layout, script, pause signs, sajdahs, stops and their sign, by pages or scrolling, free text ([§7](#the-readers-shell)): their stored values, the layouts a site.json offers, the layout a link names, and finding a word on another layout's pages |
+| `notices.ts` | what the reader is told where a layout, a script or its signs could not be had |
 | `version.ts` | `versionLine`: the data schema, commit and day of the index's `build`, shown at the end of the view settings |
 | `pack.ts` | the resolver, as `Pack::resolve`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, `canonicalJSON`, `bundleOf`, `wajhIndex` |
 | `options.ts` | hash encode/decode, `pageKeys`, `wholeChoice`, `globalConflicts` / `globalFixes`, `citeLine` (a book's pages together) |
@@ -487,7 +488,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `mono.ts` | `monoStyle`: the page in black and white, a line under each letter that has a colour on paper |
 | `night.ts` | `nightStyle`: the marks' colours for a dark page, from the day's (same hue, lighter until 7:1 on the ground); `PAPER`, `contrast` |
 | `theme.ts` | the page colour: the setting, the theme it gives, `theme-color`, the colours of the boxes drawn over the page |
-| `labels.ts` | `catalogueLabeller`: legend text and bar names (tooltips) from the published catalogue's labels, never an id; `FEATURE_LABELS` |
+| `labels.ts`, `labels_said.ts` | `catalogueLabeller`: legend text and bar names (tooltips) from the published catalogue's labels, never an id; `FEATURE_LABELS`. In English, as the checks of every page take it; `labels_said.ts` makes the reader's, in the interface's language, and the words for a farsh form and its feature |
 | `marks_check.ts` | `markOverlaps`: labels, bars, legend entries and glyph ink against each other |
 | `madd.ts`, `madd_shapes.ts`, `madd_check.ts`, `outline.ts` | the madd signs and squares: `maddView` rewrites a resolved view's graded madd places by their length; `madd_shapes.ts` draws the ṭūl sign; `clearance` measures a sign against all other ink by outline ([Madd signs](#madd-signs-and-the-squares)) |
 | `madd_reader.ts` | the reader's path for the madd signs, shared with the tests: `maddShown` (the view drawn and the options added to `layoutPage`'s, from a page's `MaddSide`), `maddBarSlots` and `squareSlots` (the words that had a madd bar and those with a square, words that have a mark), the key's lines (`KEY_SIGNS`, `KEY_SQUARES`, `lengthNames`: the catalogue's own length names) |
@@ -551,13 +552,14 @@ The corpus checks (`corpus.ts`, `corpus_units.ts`, `view_checks.ts`, `pack_check
 before the test files, which read the totals. A unit names the test files that read it and what it costs, and `parts.ts` makes of
 them the parts CI runs at the same time: a new test file needs no entry, a new unit does. An item whose bytes are those it passed under is not checked again (`build/cache/web/`; a failure is never kept). A change to
 a module the checks import, directly or through others (`importsOf` in `corpus.ts`), to a font or to HarfBuzz checks all; one to
-the rest of `web/src` (`demo.ts`, the word card) or to a test file checks none again. `loads.ts` records what node loads and
+the rest of `web/src` (`demo.ts`, the word card, the interface's sentences and their Arabic) or to a test file checks none again. `loads.ts` records what node loads and
 reads for an item of each kind, and `corpus.test.ts` fails where the key lacks one of those files. CI keeps no cache: it checks
 every item on each push. Every check has a broken input it must catch.
 
 | Files | Check |
 | --- | --- |
 | `corpus.test.ts`, `parts.test.ts` | that cache and those checks; that the parts are all of the checks, each once |
+| `budget.test.ts` | what a test may cost (`budget.ts`, `slow.txt`; [checks.md](checks.md#what-a-new-test-may-cost)) |
 | `parity.test.ts` | harfbuzzjs against Python HarfBuzz's shapes of every view text, glyph for glyph; the font's sha256 |
 | `layout.test.ts` | layout invariants over every exported view (a differing rule is drawn, or lies under a later rule's colour: `undrawn` names them); the tas-hīl dot against the committed reference `dot_reference.json` |
 | `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another. The 13-line and the 16-line pages in both scripts: every page of Ḥafṣ and, of the other nineteen, each page in a fifth of them |

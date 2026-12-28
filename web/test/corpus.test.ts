@@ -130,6 +130,14 @@ test("the code key follows each file that decides a verdict, and the unit", () =
   }
 });
 
+test("the checks of every page do not import the interface's sentences: a changed one makes no page be checked again", () => {
+  const words = ["i18n.ts", "ar.ts", "ar_terms.ts", "books.ts", "labels_said.ts", "notices.ts"].map((f) => join(REPO, "web/src", f));
+  const found = (files: string[]) => words.filter((f) => files.includes(f));
+  for (const f of words) assert.ok(existsSync(f), f);
+  for (const u of Object.values(UNITS)) assert.deepEqual(found(codeFiles(u)), [], u.id);
+  assert.deepEqual(found(importsOf([join(REPO, "web/src/demo.ts")])), words);   // (broken input: the reader itself, which has them all)
+});
+
 test("importsOf: each way a module is imported, through others and round in a circle; not a comment, a string or a file no one imports", () => {
   const dir = mkdtempSync(join(tmpdir(), "corpus-imports-"));
   try {

@@ -7,7 +7,8 @@ import { INDOPAK, MADINA, Shaper, SIGN_GLYPH } from "./shape.ts";
 import { indopakView, ownHamzah, respell, respellPhrase } from "./indopak.ts";
 import { signsShown, usesPrint, type PauseTable, type PrintSigns } from "./pausesigns.ts";
 import { withSajdahs, wordWithSajdah, type SajdahCount } from "./sajdahs.ts";
-import { carryHash, compareSlots, EDITION_STORE, findPage, layoutNotice, leadsAway, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, pausesNotice, printSignsNotice, readSettings, scriptNotice, startLink, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
+import { carryHash, compareSlots, EDITION_STORE, findPage, leadsAway, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
+import { layoutNotice, pausesNotice, printSignsNotice, scriptNotice } from "./notices.ts";
 import { drawnText, thanksSign, verseOf, fitNatural, layoutPage, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Geometry, type Item, type LayoutOptions, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina, LINE_PITCH } from "./justify.ts";
 import { LINE_CLEAR, layoutSpaced, lineNeeds, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
@@ -15,7 +16,8 @@ import { prefetchAround } from "./prefetch.ts";
 import { defaultWidth, PHONE } from "./screen.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
-import { catalogueLabeller, farshKeySaid, farshSaid, FEATURE_CAT, FEATURE_LABELS, featureName, maddLength } from "./labels.ts";
+import { FEATURE_CAT, FEATURE_LABELS, maddLength } from "./labels.ts";
+import { farshKeySaid, farshSaid, featureName, saidLabeller } from "./labels_said.ts";
 import { publicLabel } from "./publish.ts";
 import { changedSlots, defaultView, farshFeature, farshText, indices, pageChoice, resolve, Refused, type Choice, type Pack, type Refusal } from "./pack.ts";
 import { openSource } from "./source.ts";
@@ -1903,7 +1905,7 @@ function dressed(r: Reading): PageView {
 /** A reading's draw list, of `view` as `geometry` sets it, and the words of it that open their card on a tap. */
 function drawIn(r: Reading, view: PageView, geometry: Geometry, more: Partial<LayoutOptions>) {
   r.shaper = shaper;
-  const set = (v: PageView) => layoutSpaced(shaper, v, { style: PAGE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(catalogues.get(r.rawi)!), ruku: rukuBox.checked, legend: false, ...r.madd.layout, ...more });
+  const set = (v: PageView) => layoutSpaced(shaper, v, { style: PAGE_STYLE, geometry, marks: marks.checked, label: saidLabeller(catalogues.get(r.rawi)!), ruku: rukuBox.checked, legend: false, ...r.madd.layout, ...more });
   r.dl = set(view);
   const own = settings.free ? eased(view, r.dl) : null;
   if (own) r.dl = set(own);
@@ -3596,7 +3598,7 @@ function openCard(slot: string) {
 function cardItems(r: Reading, slot: string, it: Extract<Item, { t: "word" }>, shown: Set<string>, changes: boolean, only?: string): string[] {
   const rules = cardRules(r.view, it).filter((x) => only === undefined || x.cat === only);
   const onPage = new Set(changes ? r.keys.map((k) => k.cat.key) : []);
-  const labelled = catalogueLabeller(catalogues.get(r.rawi)!);
+  const labelled = saidLabeller(catalogues.get(r.rawi)!);
   const change = (k: CatKey | undefined) => (k && onPage.has(k.key) ? `<button class="change" data-opt="${esc(k.key)}">${t("Change")}</button>` : "");
   // (the word's own option at the stop: where it has a choice, the stop's part of the card names the value; where it has
   // none, the rule's line has its pages)
@@ -3650,7 +3652,7 @@ function cardWords(r: Reading, slot: string, it: Extract<Item, { t: "word" }>): 
 function otherReading(r: Reading, slot: string): string {
   const other = r.differs?.has(slot) ? r.beside : undefined, it = other && wordOf(other.view, slot);
   if (!other || !it) return "";
-  const mine = wordOf(r.view, slot), labelled = catalogueLabeller(catalogues.get(other.rawi)!);
+  const mine = wordOf(r.view, slot), labelled = saidLabeller(catalogues.get(other.rawi)!);
   // his rulings on it that this one has not, by name
   const own = new Set(mine ? cardRules(r.view, mine).map((x) => `${x.cat}:${x.wajh}`) : []);
   const names = [...new Set(cardRules(other.view, it).filter((x) => !own.has(`${x.cat}:${x.wajh}`)).map((x) => labelled(x)?.legend).filter((x) => x !== undefined))];

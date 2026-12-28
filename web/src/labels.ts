@@ -16,11 +16,11 @@
  * a name of the engine's closed set that has none (web/test/labels.test.ts reads the set from the Python file).
  *
  * A rule nothing labels (no key, or no label for its wajh) gets null: the page draws its bar or colour with no text.
+ *
+ * The language is the caller's (`LabelWords`): the reader's own is src/labels_said.ts, and this module imports no sentence of
+ * the interface. The checks of every page import it, and are made again when a file they import changes (web/test/corpus.ts).
  */
 import { publicLabel, type SlimCatalogue, type SlimKey } from "./publish.ts";
-import { isArabic, said, t, term } from "./i18n.ts";
-import { placeOf } from "./options.ts";
-import { farshFeature, farshText } from "./pack.ts";
 
 export interface RuleLabel {
   bar: string;
@@ -39,22 +39,6 @@ export function maddLength(en: string): { name: string; alifs: number } | null {
 export const FEATURE_CAT = "farsh_feature";
 export const FEATURE_LABELS: Readonly<Record<string, string>> = { ishmam: "ishmām", ikhtilas: "ikhtilās", imala: "imālah", taqlil: "taqlīl" };
 
-const FEATURE_SAID: Readonly<Record<string, () => string>> = { ishmam: () => t("ishmām"), ikhtilas: () => t("ikhtilās"), imala: () => t("imālah"), taqlil: () => t("taqlīl") };
-/** A feature's name in the interface's language; undefined for a name it has none of. */
-export const featureName = (f: string): string | undefined => (Object.hasOwn(FEATURE_SAID, f) ? FEATURE_SAID[f]() : undefined);
-
-/** A farsh wajh in a sentence: the word, and its feature's name where it has one (two wujūh of a word can differ by the
- *  feature alone). `english`: for a report. */
-export function farshSaid(wajh: string, english = false): string {
-  const f = farshFeature(wajh);
-  const name = f === undefined ? undefined : english ? FEATURE_LABELS[f] : featureName(f);
-  return name ? `${farshText(wajh)} ${name}` : farshText(wajh);
-}
-
-/** A farsh key in a sentence, by its place: it has no label. */
-export const farshKeySaid = (k: Pick<SlimKey, "slot" | "verse">, english = false): string =>
-  (english ? `farsh ${placeOf(k)}` : t("farsh {0}", said(placeOf(k))));
-
 /** The names of `names` (the engine's FARSH_FEATURES) that FEATURE_LABELS does not label. */
 export const missingFeatureLabels = (names: readonly string[]) => names.filter((n) => !Object.hasOwn(FEATURE_LABELS, n));
 
@@ -69,21 +53,36 @@ export function legendOf(name: string, way: string): string {
   return of && way.startsWith(`${of} turned into `) ? `${name}: ${way.slice(of.length + 1)}` : `${name} · ${way}`;
 }
 
-/** The labeller of a published catalogue (a rāwī's). */
-export function catalogueLabeller(cat: Pick<SlimCatalogue, "keys">): RuleLabeller {
+/** The words of a language that a label is made with, beside the catalogue's own. */
+export interface LabelWords {
+  /** the catalogue's Arabic label of a wajh, where it has one, and not its English */
+  arabic: boolean;
+  /** a key's label, of its English */
+  term: (en: string) => string;
+  /** a farsh feature's name; undefined for a name it has none of */
+  feature: (f: string) => string | undefined;
+  /** the legend's entry for one, of its name */
+  farsh: (name: string) => string;
+}
+export const ENGLISH: LabelWords = {
+  arabic: false, term: (en) => en, feature: (f) => (Object.hasOwn(FEATURE_LABELS, f) ? FEATURE_LABELS[f] : undefined), farsh: (name) => `farsh · ${name}`,
+};
+
+/** The labeller of a published catalogue (a rāwī's), in English unless other words are given. */
+export function catalogueLabeller(cat: Pick<SlimCatalogue, "keys">, words: LabelWords = ENGLISH): RuleLabeller {
   const keys = new Map<string, SlimKey>(cat.keys.map((k) => [k.key, k]));
   const byCat = new Map<string, SlimKey[]>();
   for (const k of cat.keys) if (k.category) byCat.set(k.category, [...(byCat.get(k.category) ?? []), k]);
   return ({ cat: c, wajh, slot }) => {
     if (c === FEATURE_CAT) {
-      const f = featureName(wajh);
-      return f ? { bar: f, legend: t("farsh · {0}", f) } : null;
+      const f = words.feature(wajh);
+      return f ? { bar: f, legend: words.farsh(f) } : null;
     }
     const k = [keys.get(`${c}@${slot}`), keys.get(c), ...(byCat.get(c) ?? [])].find((x) => x?.labels?.[wajh]);
     const l = k?.labels?.[wajh];
     if (!k || !l) return null;
-    const w = (isArabic() ? l.ar : undefined) || ((l.en ? publicLabel(l.en, { comma: true }) : undefined) ?? l.ar);
+    const w = (words.arabic ? l.ar : undefined) || ((l.en ? publicLabel(l.en, { comma: true }) : undefined) ?? l.ar);
     if (!w) return null;
-    return { bar: w, legend: k.label ? legendOf(term(k.label), w) : w };
+    return { bar: w, legend: k.label ? legendOf(words.term(k.label), w) : w };
   };
 }

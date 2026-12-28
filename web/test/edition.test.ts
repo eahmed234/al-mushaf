@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { carryHash, compareSlots, findPage, layoutNotice, leadsAway, linkLayout, linkSlot, MADINAH15, offeredLayouts, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type Layout } from "../src/edition.ts";
+import { layoutNotice } from "../src/notices.ts";
+import { carryHash, compareSlots, findPage, leadsAway, linkLayout, linkSlot, MADINAH15, offeredLayouts, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type Layout } from "../src/edition.ts";
 import { decodeHash, encodeHash } from "../src/options.ts";
 import { DEFAULT_FREE } from "../src/free.ts";
 import { textWidthOf } from "../src/justify.ts";

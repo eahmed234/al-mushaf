@@ -1,0 +1,35 @@
+# The web tests that may take more than five seconds of processor time (test/budget.ts; docs/checks.md, "What a new test may cost").
+# "seconds file: name". A test fails past two and a half times its seconds. These are the ones that took over two when the limit was made
+# (2026-12-27). Take a line out when its test is made faster. A new line has its reason in a `#` line above it.
+15 corpus.test.ts: layouts that share one fit are the layouts a fit of their own makes (marks on, marks off, with labels), over the ruwāt of a page
+3 corpus.test.ts: the cache: a page that passed is not checked again, its contribution to the totals stands; a page altered after its pass is checked again and fails; a failure is never cached
+3 corpus.test.ts: what is kept of a pack for the global check refuses what the whole pack refuses
+5 corpus.test.ts: words placed once are the words placed each time (`Shaper.placed`), in both scripts, with their dots and their imālah signs
+14 decisions.test.ts: the whole of data/reconciled.yaml makes a light page
+7 header.test.ts: all 114 names stand inside the cartouche, in its middle
+5 header.test.ts: the 80 headers of the 16 lines with the basmalah in them (indopak): it and the name, each in the middle of its cartouche
+7 indopak.test.ts: no line of the 13-line pages is stretched: the print centres a short one, and the layout file has its width
+5 indopak.test.ts: Ḥafṣ's words in the IndoPak script are the Indo-Pak text's, but where each is named
+3 light_lam.test.ts: on the page: the square under that lām, at the stop with hāʾ alone
+3 madd_collisions.test.ts: the check catches the faults: a sign on the line above, no lift over a small alif
+4 mono.test.ts: no colour on the page, and a line under every letter that has one on paper, in both scripts
+26 over_signs.test.ts: the small ḍammah is on the tanwīn's upper stroke, over the letter or under it, at each of the 134 places in both scripts
+7 pack.test.ts: every vector of every rāwī
+12 pause_signs.test.ts: with these signs Ḥafṣ's pages are written as the Indo-Pak text writes them
+11 reading.test.ts: the vectors catch a dropped row of a key left out of the full run
+5 round_zero.test.ts: every word of every exported view: each U+0652 a round zero, each U+06E1 a sukūn, no U+06DF
+3 ruku.test.ts: on and off draw the same text; every mark placed, inside its column and at its line, none overlapping
+37 sajdahs.test.ts: drawn: one sign after each word of the count, in either script, no line where none is counted; the page read aloud has it too
+12 sajdahs.test.ts: every rāwī, every layout: a count's signs and lines are its own, and the rest of the page is as it was
+4 settle.test.ts: brute force catches: a constraint missed, the wujūh in another order, one tied key left out
+6 settle.test.ts: every page takes the settled choice
+5 settle.test.ts: settle and open equal brute force: fewest keys moved, then the earliest; dimmed exactly when nothing completes
+4 settle.test.ts: settle: no set wajh changed, only unset keys moved, nothing broken, for every rāwī with constraints
+3 settle.test.ts: settle: the soundness check catches a settle that misses a constraint, and one that drops a set key
+6 shelve.test.ts: a page put together from what is written is the page built, and a fault in what is written is caught
+12 sign_forms.test.ts: signFaults over every view word with a sign and every stop form: none the drawing adds
+4 stop_signs.test.ts: a standing dot's vowel: a kasrah wholly below the dot, a ḍammah or fatḥah wholly above, in stop forms and waṣl; the vowel moved across is caught
+3 stop_signs.test.ts: every sign a stop form sets is on its side of its letter and clear of other ink
+7 stopgroups.test.ts: every stop with several ways: each way in one group, once, and named as the data names it
+6 stopset.test.ts: every stop of the setting is drawn on built pages, with either set of signs, and no other word changes
+5 tokens.test.ts: the sūrahs' names and the page's head are in the naskh, not in the readers' face

@@ -28,6 +28,7 @@ anything failed, and also when:
 - a module ran nothing: it selects no test, or every test skipped (`NOTHING RAN`);
 - an `@expectedFailure` test passes (`UNEXPECTED SUCCESS`: take the decorator off, the bug is fixed);
 - a `-k` or a module name matches no module;
+- a test takes more processor time than it may (`TOO SLOW`, [below](#what-a-new-test-may-cost));
 - with `--strict`, a test skipped that `tests/ci_skips.txt` does not list (`UNLISTED SKIP`).
 
 ### Two rules for tests
@@ -38,6 +39,27 @@ anything failed, and also when:
   wajh, a rule planted out, a changed word. A check that has never failed on bad input may be passing for the wrong
   reason. When you add a check, add its twin. `tests/shared.py` caches results only while no `mock.patch` is active, so a
   planted run always recomputes.
+
+### What a new test may cost
+
+The checks grew to an hour on GitHub once, and the engine was written again in Rust to bring them down. So a test has a price, counted in
+seconds of processor time, which a busy machine changes less than the clock's.
+
+- **A test takes under a second.** It reads a few pages or words chosen for what they show, and plants its error in one of them.
+- **What must cover every page, sūrah or rāwī is not a test of its own.**
+  - A reading or data: a check in `engine/`, run by `./mushaf` (`record check`, `build`, `madd check`), in Rust and on every core.
+  - What is drawn: a section of the pass over every page that is there (`web/test/view_checks.ts`, `corpus_units.ts`), which draws a page once
+    for all the sections of a unit. That pass imports no sentence of the interface, so that a changed wording checks no page again.
+- **Work that several tests need is done once** (`tests/shared.py`, or the top of the file).
+- **A commit that adds more than ten seconds to a run says so in its message, and why.**
+
+Both runs hold each test to it. `python3 tools/test.py` and `npm test` fail a test that takes more than **five** seconds (`TOO SLOW`, by name):
+five and not one, because the same test was seen to take nearly three times as many beside other work. The slow tests there were when this was written are in
+[`tests/slow.txt`](../tests/slow.txt) and [`web/test/slow.txt`](../web/test/slow.txt), each with its seconds, and fail past two and a half times that.
+A line is taken out when its test is made faster; one is added only with its reason beside it. What each test took last is in
+`build/test_cpu.json` and `build/web_test_cpu.txt`.
+
+Not held: the engine's own tests (`cargo test` gives no time for each), the pass over every page, and a program that a web test starts.
 
 ### What skips
 
