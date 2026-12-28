@@ -185,14 +185,15 @@ test("the bibliography is whole on both pages: each book by its title, a link to
 });
 
 /** What a visitor is shown that names the readings beside the twenty: nothing does while they are an experiment (docs/decisions.md,
- *  Scope). Their row in Settings is hidden until it is asked for, and what is hidden is not shown. */
+ *  Scope). Their row in Settings is hidden until it is asked for, and what is hidden is not shown. (README.md is not to name them either, but
+ *  a push of it alone runs nothing, so no test reads it: .github/workflows/ci.yml.) */
 const beside = (page: string) => page.replace(/<!--[\s\S]*?-->|<section [^>]*\shidden>[\s\S]*?<\/section>/g, " ").match(/[ṬT]ayyib\p{L}*|kubr\p{L}*|الطي[ّ]?بة|الكبرى/giu) ?? [];
 
 test("nothing public names the readings beside the twenty", () => {
   const app = readFileSync(join(REPO, "web/index.html"), "utf8");
   const forms = readdirSync(join(REPO, ".github/ISSUE_TEMPLATE")).map((f) => `.github/ISSUE_TEMPLATE/${f}`);
   for (const [name, page] of [["/", html], ["/about/", about], ["/ar/", ar], ["/ar/about/", aboutAr], ["the app", app], ["its credits", creditsHtml(true)],
-    ...["README.md", "CONTRIBUTING.md", ...forms].map((f) => [f, readFileSync(join(REPO, f), "utf8")])]) assert.deepEqual(beside(page), [], name);
+    ...["CONTRIBUTING.md", ...forms].map((f) => [f, readFileSync(join(REPO, f), "utf8")])]) assert.deepEqual(beside(page), [], name);
   // broken input: the row in Settings left open, and a book of theirs in the bibliography
   assert.ok(beside(broken(/(<section id="experimental"[^>]*) hidden>/, "$1>", app)).length > 0);
   assert.deepEqual(beside(broken("4th ed.", "Itḥāf al-Nufūs al-Ṭayyibah", about)), ["Ṭayyibah"]);
