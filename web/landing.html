@@ -25,13 +25,13 @@ function appAddress(address, reader, installed, wentBack) {
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{name}} ({{name_ar}}): one muṣḥaf, twenty riwāyāt</title>
-<meta name="description" content="Choose a reader and the muṣḥaf is set again in that reading, on the lines you memorised from.">
+<title>{{name}} ({{name_ar}}): read the Qurʾān in any of the twenty riwāyāt</title>
+<meta name="description" content="Pick a reader and every page changes to that reading, laid out like a printed muṣḥaf.">
 <link rel="canonical" href="{{origin}}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{name}}">
-<meta property="og:title" content="{{name}} ({{name_ar}}): one muṣḥaf, twenty riwāyāt">
-<meta property="og:description" content="Choose a reader and the muṣḥaf is set again in that reading, on the lines you memorised from.">
+<meta property="og:title" content="{{name}} ({{name_ar}}): read the Qurʾān in any of the twenty riwāyāt">
+<meta property="og:description" content="Pick a reader and every page changes to that reading, laid out like a printed muṣḥaf.">
 <meta property="og:url" content="{{origin}}/">
 <meta property="og:image" content="{{origin}}{{og.src}}">
 <meta property="og:image:width" content="{{og.w}}">
@@ -68,21 +68,19 @@ function appAddress(address, reader, installed, wentBack) {
   <div class="wrap">
     <nav aria-label="Site">
       <a class="nm" href="#top"><svg width="36" height="36" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</a>
-      <a class="o" href="#ways">How it works</a>
-      <a class="o" href="#sources">Sources</a>
-      <a class="o" href="https://github.com/eahmed234/al-mushaf">GitHub</a>
+      <a class="o" href="/about/">About</a>
       <a class="cta small" href="/read/">Open the muṣḥaf</a>
     </nav>
     <div class="hg">
       <div>
-        <h1 class="disp">One muṣḥaf. Twenty riwāyāt.</h1>
-        <p class="ld">Choose a reader and the page is set again in that reading, on the lines you memorised from. Where the reader has more than one way, you choose it, and only ways that stand together are offered.</p>
+        <h1 class="disp">Read the Qurʾān in any of the twenty riwāyāt</h1>
+        <p class="ld">Pick a reader and every page changes to that reading, laid out like a printed muṣḥaf.</p>
         <a class="cta" href="/read/">Open the muṣḥaf</a>
       </div>
       <div class="paper"><img src="{{fatihah.warsh.src}}" width="{{fatihah.warsh.w}}" height="{{fatihah.warsh.h}}" alt="Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it" id="fatihah"></div>
     </div>
     <div class="cap" aria-live="polite">
-      <p><b id="who">Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it</b><span><span id="same">{{fatihah.warsh.same}}</span> Twenty riwāyāt, {{distinct_words}} different pages.<span class="js-only"> Press a letter.</span></span></p>
+      <p><b id="who">Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it</b><span id="same"><span class="js-only">Press a letter to change the reader</span></span></p>
     </div>
     <div class="keys" id="readers" role="radiogroup" aria-label="Reader">
       <div class="kg" role="presentation"><span aria-hidden="true">Nāfiʿ</span><div class="kp" role="presentation">
@@ -129,95 +127,78 @@ function appAddress(address, reader, installed, wentBack) {
   </div>
 </header>
 <main>
-  <section class="sec" id="ways" aria-labelledby="ways-h">
+  <section class="sec" aria-labelledby="word-h">
+    <div class="wrap">
+      <h2 class="disp" id="word-h">Tap a word to see why it is read that way</h2>
+      <p class="tx">Words that differ from Ḥafṣ are coloured. Tap one for the rule, with its line from the Shāṭibiyyah or the Durrah.</p>
+      <div class="app">
+        <div class="app-p"><img src="{{tap.src}}" width="{{tap.w}}" height="{{tap.h}}" alt="Three lines of al-Baqarah as Warsh reads them, with one word pressed" loading="lazy"></div>
+        <div class="app-c">
+          <div class="wd">
+            <figure><img src="{{word.warsh.src}}" width="{{word.warsh.w}}" height="{{word.warsh.h}}" alt="The word as Warsh reads it" loading="lazy" style="width:{{word_share.warsh}}"><figcaption>Warsh</figcaption></figure>
+            <figure class="second"><img src="{{word.hafs.src}}" width="{{word.hafs.w}}" height="{{word.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy" style="width:{{word_share.hafs}}"><figcaption>Ḥafṣ</figcaption></figure>
+          </div>
+          <figure>
+            <blockquote class="poem" lang="ar" dir="rtl"><span>{{verse.a}}</span><span class="b2">{{verse.b}}</span></blockquote>
+            <figcaption>al-Shāṭibiyyah 445</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- the lengths and the two ways: al-Shāṭibiyyah 171-172, 314; which go together: al-Budūr al-Zāhirah p. 30 (said on /about/) -->
+  <section class="sec" aria-labelledby="ways-h">
     <div class="wrap g2">
       <div>
-        <h2 class="disp" id="ways-h">Six pairs on paper. Four are read.</h2>
-        <p class="tx">Warsh has three lengths for the badal and two ways with the alif that comes from a yāʾ. Not every length goes with every way. The app knows which do: choose one, and the other follows it.</p>
+        <h2 class="disp" id="ways-h">Choose the way you are learning</h2>
+        <p class="tx">Some readers have more than one way to read a rule. Pick yours, and the rules that depend on it change with it.</p>
       </div>
       <div>
         <div class="mx" id="pairs" role="radiogroup" aria-label="Badal and imālah together">
           <span></span><span class="h"><svg width="5" height="20" viewBox="0 0 4 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/></svg>qaṣr</span><span class="h"><svg width="13.75" height="20" viewBox="0 0 11 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/><path fill="currentColor" d="M7 1.5L11 0L10.4 16H7.6Z"/></svg>tawassuṭ</span><span class="h"><svg width="22.5" height="20" viewBox="0 0 18 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/><path fill="currentColor" d="M7 1.5L11 0L10.4 16H7.6Z"/><path fill="currentColor" d="M14 1.5L18 0L17.4 16H14.6Z"/></svg>ṭūl</span>
           <span class="v">fatḥ</span>
-          <button type="button" role="radio" aria-checked="true" aria-label="qaṣr with fatḥ" data-pair="qasr-fath" data-badal="qaṣr" data-imala="fatḥ" data-a="{{pairs.qasr-fath.a.src}}" data-b="{{pairs.qasr-fath.b.src}}">shown</button>
-          <span class="no" data-refused="tawassut-fath"><span>not read<span class="sr">: tawassuṭ with fatḥ</span></span></span>
-          <button type="button" role="radio" aria-checked="false" aria-label="ṭūl with fatḥ" data-pair="tul-fath" data-badal="ṭūl" data-imala="fatḥ" data-a="{{pairs.tul-fath.a.src}}" data-b="{{pairs.tul-fath.b.src}}">read</button>
+          <button type="button" role="radio" aria-checked="true" aria-label="qaṣr with fatḥ" data-pair="qasr-fath" data-badal="qaṣr" data-imala="fatḥ" data-a="{{pairs.qasr-fath.a.src}}" data-b="{{pairs.qasr-fath.b.src}}">Chosen</button>
+          <span class="no" data-refused="tawassut-fath"><span>Not read<span class="sr">: tawassuṭ with fatḥ</span></span></span>
+          <button type="button" role="radio" aria-checked="false" aria-label="ṭūl with fatḥ" data-pair="tul-fath" data-badal="ṭūl" data-imala="fatḥ" data-a="{{pairs.tul-fath.a.src}}" data-b="{{pairs.tul-fath.b.src}}">Choose</button>
           <span class="v">taqlīl</span>
-          <span class="no" data-refused="qasr-taqlil"><span>not read<span class="sr">: qaṣr with taqlīl</span></span></span>
-          <button type="button" role="radio" aria-checked="false" aria-label="tawassuṭ with taqlīl" data-pair="tawassut-taqlil" data-badal="tawassuṭ" data-imala="taqlīl" data-a="{{pairs.tawassut-taqlil.a.src}}" data-b="{{pairs.tawassut-taqlil.b.src}}">read</button>
-          <button type="button" role="radio" aria-checked="false" aria-label="ṭūl with taqlīl" data-pair="tul-taqlil" data-badal="ṭūl" data-imala="taqlīl" data-a="{{pairs.tul-taqlil.a.src}}" data-b="{{pairs.tul-taqlil.b.src}}">read</button>
+          <span class="no" data-refused="qasr-taqlil"><span>Not read<span class="sr">: qaṣr with taqlīl</span></span></span>
+          <button type="button" role="radio" aria-checked="false" aria-label="tawassuṭ with taqlīl" data-pair="tawassut-taqlil" data-badal="tawassuṭ" data-imala="taqlīl" data-a="{{pairs.tawassut-taqlil.a.src}}" data-b="{{pairs.tawassut-taqlil.b.src}}">Choose</button>
+          <button type="button" role="radio" aria-checked="false" aria-label="ṭūl with taqlīl" data-pair="tul-taqlil" data-badal="ṭūl" data-imala="taqlīl" data-a="{{pairs.tul-taqlil.a.src}}" data-b="{{pairs.tul-taqlil.b.src}}">Choose</button>
         </div>
         <div class="ln">
           <img src="{{pairs.qasr-fath.a.src}}" width="{{pairs.qasr-fath.a.w}}" height="{{pairs.qasr-fath.a.h}}" alt="A line of page 3 with the badal: qaṣr" id="line-a" loading="lazy">
           <img src="{{pairs.qasr-fath.b.src}}" width="{{pairs.qasr-fath.b.w}}" height="{{pairs.qasr-fath.b.h}}" alt="A line of page 3 with the alif from yāʾ: fatḥ" id="line-b" loading="lazy">
         </div>
-        <p class="note">Two lines of page 3 for Warsh, as the app draws them. The lengths and the two ways are in al-Shāṭibiyyah 171–172 and 314; which go together, in al-Budūr al-Zāhirah p. 30.</p>
-      </div>
-    </div>
-  </section>
-  <section class="sec table" aria-labelledby="verse-h">
-    <div class="wrap vs">
-      <figure class="quote">
-        <blockquote class="poem" lang="ar" dir="rtl"><span>{{verse.a}}</span><span class="b2">{{verse.b}}</span></blockquote>
-        <figcaption>al-Shāṭibiyyah 445</figcaption>
-      </figure>
-      <div>
-        <div class="wd">
-          <figure><img src="{{word.warsh.src}}" width="{{word.warsh.w}}" height="{{word.warsh.h}}" alt="The word of 2:9 as Warsh reads it" loading="lazy" style="width:{{word_share.warsh}}"><figcaption><b>Warsh</b></figcaption></figure>
-          <figure class="second"><img src="{{word.hafs.src}}" width="{{word.hafs.w}}" height="{{word.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy" style="width:{{word_share.hafs}}"><figcaption>Ḥafṣ</figcaption></figure>
-        </div>
-        <h2 class="disp" id="verse-h">Tap a word. The verse answers.</h2>
-        <p class="tx">Every ruling shows the verse of the Shāṭibiyyah or the Durrah that gives it. Where no verse does, it gives the page of the book.</p>
+        <p class="note">Warsh’s badal and his alif from yāʾ, on two lines of al-Baqarah</p>
       </div>
     </div>
   </section>
   <section class="sec" aria-labelledby="layouts-h">
-    <div class="wrap">
-      <h2 class="disp" id="layouts-h">The page you already know by heart.</h2>
-      <p class="tx">Three printed layouts, line for line, in the Madinah or the IndoPak script. Or free text, with letters as large as you need.</p>
-      <div class="pg3">
-      <figure>
-        <div class="sheet"><img src="{{pages.madinah15.src}}" width="{{pages.madinah15.w}}" height="{{pages.madinah15.h}}" alt="Page 3 of the 15-line layout" loading="lazy"></div>
-        <figcaption><b>15 lines</b>the Madinah print, 604 pages</figcaption>
-      </figure>
-      <figure>
-        <div class="sheet"><img src="{{pages.indopak13.src}}" width="{{pages.indopak13.w}}" height="{{pages.indopak13.h}}" alt="Page 4 of the 13-line layout" loading="lazy"></div>
-        <figcaption><b>13 lines</b>an Indo-Pak print, 847 pages</figcaption>
-      </figure>
-      <figure>
-        <div class="sheet"><img src="{{pages.indopak16.src}}" width="{{pages.indopak16.w}}" height="{{pages.indopak16.h}}" alt="Page 4 of the 16-line layout" loading="lazy"></div>
-        <figcaption><b>16 lines</b>an Indo-Pak print, 548 pages</figcaption>
-      </figure>
+    <div class="wrap g2">
+      <div>
+        <h2 class="disp" id="layouts-h">Keep the page you memorised from</h2>
+        <p class="tx">15, 13 or 16 lines to a page, in Madinah or IndoPak script, or plain text at any size.</p>
+        <div class="pick" id="layouts" role="radiogroup" aria-label="Lines to a page">
+          <button type="button" role="radio" aria-checked="true" data-src="{{pages.madinah15.src}}">15 lines</button>
+          <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak13.src}}">13 lines</button>
+          <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak16.src}}">16 lines</button>
+        </div>
       </div>
+      <div class="sheet"><img src="{{pages.madinah15.src}}" width="{{sheet.w}}" height="{{sheet.h}}" alt="A page of 15 lines" id="sheet" loading="lazy" style="aspect-ratio:{{sheet.w}}/{{sheet.h}}"></div>
     </div>
   </section>
-  <section class="sec dark" id="sources" aria-labelledby="sources-h">
-    <div class="wrap g2 top">
-      <h2 class="disp" id="sources-h">Read off the books. Checked against the print.</h2>
-      <div class="facts">
-        <p class="fact">3,320 rulings were read off al-Wāfī and al-Īḍāḥ, and each one keeps its page number.</p>
-        <p class="fact">618,810 of 619,400 words agree with the King Fahd Complex’s texts of the eight riwāyāt it prints. The other 590 are explained one by one.</p>
-        <p>What is still open is listed in public, with its pages. If a word looks wrong, press it and choose Report. <a href="https://github.com/eahmed234/al-mushaf/blob/main/STATUS.md#needs-a-ruling">See what is open</a></p>
-        <details id="credits"><summary>Credits and licences</summary><!--credits--></details>
-      </div>
+  <section class="sec last" aria-label="Open the muṣḥaf">
+    <div class="wrap">
+      <p>You can also put two readers side by side. Free, no account, and it works offline.</p>
+      <a class="cta" href="/read/">Open the muṣḥaf</a>
     </div>
   </section>
 </main>
-<footer class="end">
+<footer class="foot">
   <div class="wrap">
-    <div class="g2">
-      <h2 class="disp">Whose reading today?</h2>
-      <div>
-        <a class="cta" href="/read/">Open the muṣḥaf</a>
-        <p>On the web now. Free, with no account. Pages you have opened work offline too.</p>
-      </div>
-    </div>
-    <div class="last">
-      <span class="nm"><svg width="22" height="22" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</span>
-      <a href="#sources">Sources</a>
-      <a href="#credits">Credits and licences</a>
-      <a href="https://github.com/eahmed234/al-mushaf">GitHub</a>
-    </div>
+    <span class="nm"><svg width="24" height="24" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</span>
+    <a href="/about/">About</a>
+    <a href="https://github.com/eahmed234/al-mushaf">GitHub</a>
   </div>
 </footer>
 </body>

@@ -15,7 +15,7 @@ Licences since 2026-12-27: the code MIT, the data and the published readings CC 
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,526 hold, 188 differ with a reason, 7 not built, 599 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,810 of 619,400 agree, the 590 others explained (`data/kfgqpc_explained.yaml`), none open; six against v3.0, Qunbul and al-Dūrī, which have none, against the 2021-22 texts | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 169; Python 1,368 in 60 modules, 3 of them expected failures; web 663; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 169; Python 1,368 in 60 modules, 3 of them expected failures; web 668; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -23,7 +23,7 @@ Licences since 2026-12-27: the code MIT, the data and the published readings CC 
 |---|---|
 | Reading packs | all twenty ruwāt in three page layouts, the Madinah print's 604 pages (1,520 bundles), a 13-line Indo-Pak print's 847 (2,120) and Darussalam's 16-line one's 548 (1,380); each proof reads 80,000 to 100,000 readings back, 0 wrong. Published as one tree, `data/v6/`: the text once for all the ruwāt and layouts, 279 files, 47 MB; every page put together again from it is the build's ([docs/packs.md](docs/packs.md)) |
 | Page, script and pause signs | 15, 13 or 16 lines, Madinah or IndoPak script, the Madinah or the 13-line Indo-Pak print's pause signs, each a setting of the reader (Settings). The script writes the marks by rule and keeps the rasm; Ḥafṣ against an Indo-Pak text: 75,566 words the same, 70 others each with a reason, 1,794 with other letters ([docs/render.md](docs/render.md), "The IndoPak script"). The apps carry all three layouts |
-| Site | al-mushaf.pages.dev: the landing page at `/`, the app at `/read/`, old links sent on, and unlisted at `/decisions/` where the books differ and what is read (`data/reconciled.yaml`, 86 entries) ([docs/deploy.md](docs/deploy.md), "The three pages"); published by CI from `main` once its jobs pass ([docs/deploy.md](docs/deploy.md)); `build.json` on the site names the commit. 370 files, 57 MB (Cloudflare takes 20,000 files a site) |
+| Site | al-mushaf.pages.dev: the landing page at `/`, the app at `/read/`, about it at `/about/`, old links sent on, and unlisted at `/decisions/` where the books differ and what is read (`data/reconciled.yaml`, 86 entries) ([docs/deploy.md](docs/deploy.md), "The pages"); published by CI from `main` once its jobs pass ([docs/deploy.md](docs/deploy.md)); `build.json` on the site names the commit. 372 files, 57 MB (Cloudflare takes 20,000 files a site) |
 | Web app | named Wujūh since 2026-12-27, drawn by [docs/design.md](docs/design.md); the reader's shell in [docs/render.md](docs/render.md): page turn; one margin with every control (a foot line that opens under the page on a phone, a column on a computer): the readers by their letters, the choices of the page or of the rāwī with saved sets, Go to (sūrah, āyah by the rāwī's number and by Ḥafṣ's, words of the text, juzʾ and quarters, bookmarks), the page's settings, everything kept offline, a copy of the bookmarks and saved sets to save and bring in, the credits; a tap on any word opens its card (rulings, stops, share, report a mistake with or without a GitHub account); Compare with the words that differ boxed and listed; stops (one on a tap; or all the āyah ends, or every sign that allows one, by a setting) with a sign under the words a stop changes; by pages or scrolling, free text with letters of any size (pinch) beside the printed layouts, English or Arabic, night and black-and-white pages, offline; an introduction at the first opening. The new controls were tried in a headless browser only: no phone, no screen reader yet. The notice wording is the maintainer's, not started |
 | Signs | madd, lām and rāʾ for all twenty ruwāt, always drawn; the sīn of a sakt, the full diamond (tas-hīl) and the empty one (ishmām, ikhtilās) in every page colour ([docs/decisions.md](docs/decisions.md), "Marks, not bars", "Signs that need no colour"). Not done: a word stopped on keeps its text's ordinary maddah |
 | Shawāhid | each ruling shows its verse of al-Shāṭibiyyah or the Durrah: 2,600 farsh words and 183 uṣūl rules; a rule no verse gives keeps its pages. The card lists the ways to stop by ruling, the verse under the one chosen |
@@ -72,8 +72,7 @@ Four readings, each read today as said here (the pages: `/decisions/`):
 4. 9:19, Ibn Wardān: his own way first today (idah 269, budur 134), the common one first in his print (p. 189).
 
 And the two under "Not ruled" above. By eye, left for the design pass: the page's setting of 2026-12-22 (text width, pitch, spaces); the
-gold sūrah header and the darker mark colours of 2026-12-23; in the IndoPak script the small mīm of iqlāb stands left of the nūn at a
-line's end, where the print has it over the nūn (2:64:3, page 10 of the 16 lines).
+gold sūrah header and the darker mark colours of 2026-12-23.
 
 **Not readings:** which pause signs count as stops ("The page with its stops drawn"); how a book's words are found in a file, and the page
 ledgers as a net ("Public repo", "the page ledgers as a net").
@@ -84,7 +83,7 @@ ledgers as a net ("Public repo", "the page ledgers as a net").
 2. **Engine:** `who` and `explain`; an export of a rāwī's whole reading.
 3. **Rendering and apps:** the render against the printed muṣḥafs; imālah that holds only at a stop is not shown (wafi
    156); the five checks on a real device; the iPhone app: each run on GitHub's Mac tries it in the simulator and keeps an unsigned build for a real iPhone
-   ([mobile/README.md](mobile/README.md), "On an iPhone"); not on a phone yet, and how it is signed is the maintainer's to choose; the signing key (the maintainer's, [mobile/README.md](mobile/README.md), "A release build"); the app's status bar at night. For the landing page: links to the stores, a guide, an Arabic version; a search for the name Wujūh among trademarks.
+   ([mobile/README.md](mobile/README.md), "On an iPhone"); not on a phone yet, and how it is signed is the maintainer's to choose; the signing key (the maintainer's, [mobile/README.md](mobile/README.md), "A release build"). For the landing page: links to the stores, a guide, an Arabic version; a search for the name Wujūh among trademarks.
 4. **The kubrā version** comes after the maintainer's class on the taḥrīrāt.
 
 ## Keeping this file

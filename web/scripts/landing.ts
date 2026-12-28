@@ -9,7 +9,7 @@
  * - two lines of Warsh's page 3 (the badal's and the alif from yāʾ's) for each pair of badal and imālah that the page
  *   offers. The pairs go through src/settle.ts and src/pack.ts: one the data refuses fails this script, and so does a pair
  *   the page calls "not read" that the data takes;
- * - a page of each layout, and the word of 2:9 that Warsh and Ḥafṣ read otherwise;
+ * - the word of 2:9 that Warsh and Ḥafṣ read otherwise, alone and pressed on its page, and a page of each layout;
  * - the picture a link to the site is shown with (og.ts).
  *
  * A picture is cropped round its ink, never inside it, and named by a hash of its content (scripts/landing_html.ts puts
@@ -38,6 +38,7 @@ import type { PageData } from "../src/readings.ts";
 import { settle } from "../src/settle.ts";
 import { MADINA, Shaper } from "../src/shape.ts";
 import { SLICE_STYLE, type Style } from "../src/style.ts";
+import { PAGE_MARKS } from "../src/theme.ts";
 
 export const PUB = fileURLToPath(new URL("../public/", import.meta.url));
 export const OUT = join(PUB, "landing");
@@ -61,14 +62,14 @@ export interface Picture { src: string; w: number; h: number }
 export interface Manifest {
   /** Per rāwī, in the picker's order: his al-Fātiḥah, his name, and who else has the same page. */
   fatihah: Record<string, Picture & { full: string; same: string }>;
-  /** How many different pages those are. */
-  distinct: number;
   /** By `pairId`: the two lines. */
   pairs: Record<string, { a: Picture; b: Picture }>;
   /** The pairs the data refuses. */
   refused: string[];
   pages: Record<string, Picture>;
   word: { warsh: Picture; hafs: Picture };
+  /** Warsh's word in hand: its line and the ones round it. */
+  tap: Picture;
   og: Picture;
 }
 
@@ -152,11 +153,11 @@ export interface Drawn { files: Map<string, string | Buffer>; manifest: Manifest
 const named = (name: string, content: string | Buffer, ext: string) => `${name}.${createHash("sha256").update(content).digest("hex").slice(0, 16)}.${ext}`;
 
 function writer(files: Map<string, string | Buffer>) {
-  return (name: string, dl: DrawList, [x0, y0, x1, y1]: Box): Picture => {
+  return (name: string, dl: DrawList, [x0, y0, x1, y1]: Box, under = ""): Picture => {
     const w = x1 - x0, h = y1 - y0;
     // (the page's own root says where it starts: at y 0; these are cut where their ink is)
     const svg = toSVG(dl, shaper, { background: null }).replace(/^<svg [^>]*>/,
-      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="${x0} ${y0} ${w} ${h}">`);
+      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="${x0} ${y0} ${w} ${h}">${under}`);
     const file = named(name, svg, "svg");
     files.set(file, svg);
     return { src: `/landing/${file}`, w, h };
@@ -247,11 +248,21 @@ export async function pictures(): Promise<Drawn> {
     hafs: write("word-hafs", h.dl, framed([hb[0], top, hb[2], bottom], 2)),
   };
 
+  // that word pressed, as the reader draws it (src/demo.ts `buildSection`), with the line over it and the line under it
+  const { dl: whole } = await page("warsh", 3, "madinah15"), at = whole.words.find((x) => x.slot === slot);
+  if (!at) throw new Error(`Warsh's page 3 has no ${slot}`);
+  const near = whole.lines.filter((l) => Math.abs(l.n - at.line) <= 1), [from, to] = [near[0], near[near.length - 1]];
+  const lines: DrawList = { ...whole, glyphs: whole.glyphs.slice(from.glyphs[0], to.glyphs[1]),
+    decorations: whole.decorations.filter((d) => d.kind === "bar" && d.y >= from.y && d.y < to.y + LINE_PITCH * whole.scale / 2) };
+  const { chosen, line } = PAGE_MARKS.day;
+  const tap = write("tap", lines, framed(inkBox(lines), 3, whole.width),
+    `<rect x="${(at.x0 - 3).toFixed(1)}" y="${(at.y0 + 4).toFixed(1)}" width="${(at.x1 - at.x0 + 6).toFixed(1)}" height="${(at.y1 - at.y0 - 8).toFixed(1)}" rx="6" fill="${chosen}" stroke="${line}" stroke-width="2"/>`);
+
   const png = ogPicture(readFileSync(TEMPLATE, "utf8")), file = named("og", png, "png");
   files.set(file, png);
   const og = { src: `/landing/${file}`, ...OG_SIZE };
 
-  return { files, manifest: { fatihah, distinct: new Set(Object.values(srcs)).size, pairs, refused: pairsOf(cat).refused, pages, word: two, og } };
+  return { files, manifest: { fatihah, pairs, refused: pairsOf(cat).refused, pages, word: two, tap, og } };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -263,7 +274,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(OUT, "pictures.json"), JSON.stringify(manifest, null, 1));
   const groups = new Map<string, string[]>();
   for (const [r, p] of Object.entries(manifest.fatihah)) groups.set(p.src, [...(groups.get(p.src) ?? []), r]);
-  console.log(`al-Fātiḥah: ${manifest.distinct} different pages for ${Object.keys(manifest.fatihah).length} ruwāt: ${[...groups.values()].map((g) => g.join("+")).join(" ")}`);
+  console.log(`al-Fātiḥah: ${groups.size} different pages for ${Object.keys(manifest.fatihah).length} ruwāt: ${[...groups.values()].map((g) => g.join("+")).join(" ")}`);
   console.log(`pairs read: ${Object.keys(manifest.pairs).join(" ")}; refused: ${manifest.refused.join(" ")}`);
   console.log(`${OUT}: ${files.size} pictures, ${[...files.values()].reduce((n, s) => n + s.length, 0)} bytes, ${((performance.now() - t0) / 1000).toFixed(1)} s`);
 }

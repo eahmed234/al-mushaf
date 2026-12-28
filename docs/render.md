@@ -463,7 +463,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | File | Does |
 | --- | --- |
 | `demo.ts` | the reader: loads font, `site.json` and the index of the readings (from a data source), gets its pages from `readings.ts`; the page, the margin (reader, choices, Go to, key and view), page turns, word card, page colour, URL hash, resume ([§7](#the-readers-shell)) |
-| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the Settings tab's way back to the landing page) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with the cause and a Retry (`startupErrorHtml`), never a blank page. `index.html` has a `<noscript>` line |
+| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the Settings tab's link to `/about/`) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with the cause and a Retry (`startupErrorHtml`), never a blank page. `index.html` has a `<noscript>` line |
 | `app.ts` | the app's entry: opens the store of the readings over the build's own copy as the seed (`useSource`), removes what apps before schema 6 stored, starts the background sync and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
 | `store.ts` | the app's store: `ReadingsStore` (the sync of [packs.md](packs.md#syncing) over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests); `dropOld`, `syncLine`, `syncAsks` |
 | `readings.ts` | the published readings: their types, `Readings` (a page's pack, madd places and stops put together from the files) and the steps the publish shares ([packs.md](packs.md#a-page-from-the-files)) |
@@ -501,7 +501,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `ayat.ts` | the āyāt of a drawn page in the rāwī's own numbering (`ayatOf`, `ayahAt`, `wordsOfAyah`), and `runsOf`: a run of words as one box a line |
 | `device.ts`, `backup.ts`, `offline.ts` | the Settings tab's "On this device": everything asked of the service worker to be kept (`keepAll`), and the copy of the bookmarks and sets (`copyOf`, `readCopy`, `withCopy`) |
 | `send.ts` | a text or a file handed to the share sheet: the app's Share plugin, else the browser's |
-| `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, in the Settings tab and on the landing page |
+| `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, in the Settings tab and at `/about/` |
 | `bookmarks.ts`, `sets.ts` | the bookmarks, and the saved sets of choices, as kept in `localStorage`: read back whatever is there, added to, taken from |
 | `search.ts` | the search of the text: `searchText` (written by `assets.mjs`), letters folded to their skeleton, whole words first, then words near them |
 | `hizb.ts` | the 240 quarters of the ḥizb and where each begins; `quarterOn` a page |
@@ -509,7 +509,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `free.ts` | free text: its settings, its geometry, the printed pages' words broken into lines of the reader's own (`pageLines`), and the screens those fill (`screenFrom`, `screenBefore`) |
 | `scroller.ts` | continuous scrolling: which pages are made, where each stands, and what is being read; no DOM |
 | `share.ts` | an āyah as text with a link (`/read/#…`; the old `/#…` still opens), and the form for a mistake; `useLinkSite` gives the apps the site's address |
-| `landing.ts` | the landing page's two choices (`landing.html` reads whole without it) |
+| `landing.ts` | the landing page's three choices (`landing.html` reads whole without it) |
 | `tour.ts`, `tour_view.ts` | the first opening ([§7](#the-readers-shell)): its states and what its third step says of a press, with no DOM; the HTML of each step |
 | `i18n.ts`, `ar.ts`, `ar_terms.ts` | the interface in English or Arabic: `t` and its sentences (`ar.ts`, by their English), `named` for what the data names in both languages, `term` for what it names in English alone (`ar_terms.ts`), `translate` for the markup |
 | `a11y.ts`, `link.ts`, `card.ts` | the screen reader's text layer; the notice for a link naming an unknown rāwī; where the word card says a word is |
@@ -526,7 +526,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | --- | --- |
 | `assets.mjs` | publishes `web/public/` (§7): `data/v6/` from `build/`, `site.json` and the āyah indexes, and last draws `landing/` there |
 | `landing.ts`, `og.ts`, `og_name.ts` | the landing page's pictures and the link-preview picture (`landing.ts`), its painter (`og.ts`) and the name's outlines for it (`og_name.ts`) |
-| `landing_html.ts` | fills `landing.html`'s open places at build |
+| `landing_html.ts` | fills the open places of `landing.html` and `about.html` at build |
 | `shelve_all.ts`, `shelve.ts` | `data/v6/`'s words, stops and pages from the build: the parts, then each layout's page files, every page put together again as a reader gets it and held to the built one ([packs.md](packs.md#checking)) |
 | `pool.ts` | jobs on worker threads (`WEB_JOBS`, at most 7) |
 | `data_tree.ts` | files named by content (`named`, `put`), the folder held to its index (`dataTreeProblems`), its `_headers` lines (`dataHeaders`) |
@@ -579,7 +579,7 @@ every item on each push. Every check has a broken input it must catch.
 | `free.test.ts`, `scroller.test.ts` | free text: no word lost or doubled in the lines or from screen to screen, on and back the same screens; the scroller on a fake view: no gap between pages, nothing being read moved |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts`, `margin.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen and the width a page opens at; the margin's states, taps and cut |
 | `tour.test.ts` | the first opening: its steps, and that its word, its two choices, its count and what step 3 says of each press are what the built data gives |
-| `routes.test.ts`, `landing.test.ts` | the site's two pages: old links, a stored place, an installed app and the addresses; the landing page's pictures, figures and link preview |
+| `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the landing page's pictures and link preview, and that figures, books and names are on `/about/` alone |
 | `letters.test.ts`, `books.test.ts`, `i18n.test.ts` | the imams' letters and seals; every book the published files cite has its name; every sentence of the interface has its Arabic |
 
 Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numbering.py`, `test_ruku.py`, `test_pause_signs.py`,
@@ -862,6 +862,9 @@ the packs know of the script. What was decided is in [decisions.md](decisions.md
   lengths are shown (the madd signs) it has the short one only, so that the sign says the length: that maddah for tawassuṭ, the ṭūl
   sign for ṭūl, as the Key explains them. Before a stop the munfaṣil's is not written; that of a hamzah of the word's own, read as its
   alif at the stop (ٱلسَّمَآ), is (`Around.madd`, from the word as read joined).
+- **The small mīm of iqlāb at a line's end** stands to the left of its word, as within a line. So has the 13-line print: ten of the 54
+  such line ends on its pages were looked at on 2026-12-27 (pp. 19, 34, 36, 44, 51, 84, 105, 113, 138, 180). Darussalam's 16-line
+  print has it over the nūn (2:64:3, p. 10); this script follows the 13-line one.
 - **Not shown by this script, as in its muṣḥafs:** ikhfāʾ against iẓhār, since both have the sukūn. So Abū Jaʿfar's ikhfāʾ at خ and
   غ, which no colour marks, does not show in it (the Madinah script writes the nūn bare). Nor does the alif of أنا that is read at a
   stop alone.
@@ -1256,6 +1259,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Choices tab | the reading choice | `c=key.wajh,…`, what the reader set and nothing else; a farsh wajh is written as its index |
 | Key | the page's marks: a colour and its label per coloured letter, word bar or farsh word; where the page has madd signs, the three lengths drawn from the same outlines as the page's, each named by the catalogue's length name, and the two squares where the page has one | |
 | Page colour (Settings) | Paper, Night, Black and white or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
+| Language (Settings) | English or Arabic | not in the hash: `al-mushaf:lang:v1` |
 | Page (Settings) | 15, 13 or 16 lines, or free; the reader stays at the same words | `l=indopak13`, `l=indopak16`; none for 15 lines. Free is not in the hash: `al-mushaf:edition:v1` `free` |
 | Browsing (Settings) | by pages, or scrolling | not in the hash: `al-mushaf:edition:v1` `flow` |
 | Letter size, Line spacing, Text width, Printed page numbers, Each āyah on a new line (Settings, in free text) | how free text is set | not in the hash: `al-mushaf:edition:v1` `text` |
@@ -1263,7 +1267,6 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Pause signs (Settings) | the Madinah print's or the 13-line Indo-Pak one's | not in the hash: `al-mushaf:edition:v1` `pauses` |
 | Stops (Settings) | none, the āyah ends, or every pause sign that allows one too, with or without صلى, ز, ق and ص | not in the hash: `al-mushaf:edition:v1` `stops`, `light` |
 | Sign the words a stop changes (Settings) | the triangle under them, on by default | not in the hash: `al-mushaf:edition:v1` `stopMarks` |
-| Language (Settings) | English or Arabic | not in the hash: `al-mushaf:lang:v1` |
 | Bookmarks (Go to, the word card) | | not in the hash: `al-mushaf:bookmarks:v1` |
 | Saved sets (Choices) | | not in the hash: `al-mushaf:sets:v1` |
 | Keep everything offline (Settings tab; the site alone) | every file of `data/v6/`, the three layouts' `site.json` and `ayat/`, the IndoPak font, eight at a time; Stop, and it goes on where it was | not kept: what the worker's cache holds is asked each time |
@@ -1284,6 +1287,9 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 
 Example: `#r=warsh&p=19&c=badal.tul,madd_arid.ishba,farsh:10:50:2.1&hl=1`. A field the reader does not know is passed
 over: `madd=0` in links from before 2026-12-24 turned the madd signs off, which are now always drawn.
+
+The Settings tab begins with what is changed most, Page colour and Language; then the page (its lines, browsing, size, script and pause
+signs), what is marked on it, the stops, and what few change, the sajdahs and the rukūʿ marks (`margin.test.ts`).
 
 **Madd signs** have no setting. Their places come with the page (`Readings.page`), so a page is drawn once, with its
 signs; a page whose files cannot be had is not drawn (the error box, with Try again). The highlight and the card read the

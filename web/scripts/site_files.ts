@@ -105,7 +105,7 @@ main{max-width:30em;padding:24px}a{color:inherit}
 }
 
 /** The inputs a published reading depends on; edits to any of them make the stamp `dirty`. */
-export const STAMP_INPUTS = ["data", "mushaf_model", "mushaf_core", "render", "web/src", "web/scripts", "web/index.html", "web/landing.html", "web/decisions.html"];
+export const STAMP_INPUTS = ["data", "mushaf_model", "mushaf_core", "render", "web/src", "web/scripts", "web/index.html", "web/landing.html", "web/about.html", "web/decisions.html"];
 
 type Run = (args: string[]) => { status: number | null; stdout: string };
 const git = (repo: string): Run => (args) => {

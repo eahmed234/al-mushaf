@@ -896,9 +896,10 @@
           </details>
           <section id="settings" aria-labelledby="mtab-settings">
             <div class="sh-b">
-              <label class="row"><span>Marks<small>Letter colours and bars where the reading differs from Ḥafṣ</small></span><input type="checkbox" id="marks" checked></label>
-              <label class="row"><span>Highlight what my choices change<small>Tints the words your options read otherwise</small></span><input type="checkbox" id="highlight"></label>
-              <label class="row"><span>Rukūʿ marks<small>The 13-line Indo-Pak muṣḥaf's: a small ع where a rukūʿ ends, its numbers in the margin</small></span><input type="checkbox" id="ruku"></label>
+              <div class="row flat"><span>Page colour<small>Black and white: a line under each letter that differs, in place of its colour</small></span></div>
+              <div class="pick four" role="group" aria-label="Page colour"><button data-colour="paper" aria-pressed="true">Paper</button><button data-colour="night" aria-pressed="false">Night</button><button data-colour="mono" aria-pressed="false">Black and white</button><button data-colour="auto" aria-pressed="false">As the device</button></div>
+              <div class="row flat pair"><span id="lang-h">Language</span>
+                <div class="pick" role="group" aria-labelledby="lang-h"><button data-lang="en" lang="en" data-no-t aria-pressed="true">English</button><button data-lang="ar" lang="ar" data-no-t aria-pressed="false">العربية</button></div></div>
               <div class="row flat pair" id="layout-row"><span id="layout-h">Page</span>
                 <div class="pick" id="layout-pick" role="group" aria-labelledby="layout-h"><button data-layout="indopak13" aria-pressed="false">13 lines</button><button data-layout="madinah15" aria-pressed="true">15 lines</button><button data-layout="indopak16" aria-pressed="false">16 lines</button><button data-layout="free" aria-pressed="false">Free</button></div></div>
               <div class="row flat pair"><span id="flow-h">Browsing</span>
@@ -918,17 +919,16 @@
                 <div class="pick" role="group" aria-labelledby="script-h"><button data-script="madinah" aria-pressed="true">Madinah</button><button data-script="indopak" aria-pressed="false">IndoPak</button></div></div>
               <div class="row flat pair"><span id="pauses-h">Pause signs</span>
                 <div class="pick" role="group" aria-labelledby="pauses-h"><button data-pauses="madinah" aria-pressed="true">Madinah</button><button data-pauses="indopak" aria-pressed="false">IndoPak</button></div></div>
-              <div class="row flat"><div><span id="sajdahs-h">Sajdahs</span><small id="sajdahs-sub"></small></div></div>
-              <div class="pick five" role="group" aria-labelledby="sajdahs-h" aria-describedby="sajdahs-sub"><button data-sajdahs="print" aria-pressed="true">As each muṣḥaf</button><button data-sajdahs="hanafi" aria-pressed="false">Ḥanafī</button><button data-sajdahs="maliki" aria-pressed="false">Mālikī</button><button data-sajdahs="shafii" aria-pressed="false">Shāfiʿī</button><button data-sajdahs="hanbali" aria-pressed="false">Ḥanbalī</button></div>
+              <p class="note" id="edition-msg" role="status" hidden></p>
+              <label class="row"><span>Marks<small>Letter colours and bars where the reading differs from Ḥafṣ</small></span><input type="checkbox" id="marks" checked></label>
+              <label class="row"><span>Highlight what my choices change<small>Tints the words your options read otherwise</small></span><input type="checkbox" id="highlight"></label>
               <div class="row flat"><div><span id="stops-h">Stops</span><small id="stops-sub"></small></div></div>
               <div class="pick" role="group" aria-labelledby="stops-h"><button data-stops="joined" aria-pressed="true">None</button><button data-stops="ends" aria-pressed="false">Āyah ends</button><button data-stops="signs" aria-pressed="false">All stops</button></div>
               <label class="row" id="stops-light-row" hidden><span id="stops-light-text"></span><input type="checkbox" id="stops-light" checked></label>
               <label class="row"><span>Sign the words a stop changes<small>A small triangle under a word with more than one way to stop, a form of its own there, or an imālah or taqlīl read only at a stop; tap it to see</small></span><input type="checkbox" id="stop-marks" checked></label>
-              <p class="note" id="edition-msg" role="status" hidden></p>
-              <div class="row flat"><span>Page colour<small>Black and white: a line under each letter that differs, in place of its colour</small></span></div>
-              <div class="pick four" role="group" aria-label="Page colour"><button data-colour="paper" aria-pressed="true">Paper</button><button data-colour="night" aria-pressed="false">Night</button><button data-colour="mono" aria-pressed="false">Black and white</button><button data-colour="auto" aria-pressed="false">As the device</button></div>
-              <div class="row flat pair"><span id="lang-h">Language</span>
-                <div class="pick" role="group" aria-labelledby="lang-h"><button data-lang="en" lang="en" data-no-t aria-pressed="true">English</button><button data-lang="ar" lang="ar" data-no-t aria-pressed="false">العربية</button></div></div>
+              <div class="row flat"><div><span id="sajdahs-h">Sajdahs</span><small id="sajdahs-sub"></small></div></div>
+              <div class="pick five" role="group" aria-labelledby="sajdahs-h" aria-describedby="sajdahs-sub"><button data-sajdahs="print" aria-pressed="true">As each muṣḥaf</button><button data-sajdahs="hanafi" aria-pressed="false">Ḥanafī</button><button data-sajdahs="maliki" aria-pressed="false">Mālikī</button><button data-sajdahs="shafii" aria-pressed="false">Shāfiʿī</button><button data-sajdahs="hanbali" aria-pressed="false">Ḥanbalī</button></div>
+              <label class="row"><span>Rukūʿ marks<small>The 13-line Indo-Pak muṣḥaf's: a small ع where a rukūʿ ends, its numbers in the margin</small></span><input type="checkbox" id="ruku"></label>
               <label class="row dev-only">Lines <select id="fit"><option value="justified">Justified</option><option value="digitalkhatt">Justified (DigitalKhatt exact)</option><option value="natural">Natural</option></select></label>
               <label class="row dev-only">Painter <select id="painter"><option value="svg">SVG</option><option value="canvas">Canvas</option></select></label>
               <button id="copy" title="Copy a link to exactly this page, rāwī and choice">Copy link</button>
@@ -952,7 +952,7 @@
             </div>
           </section>
           <details id="credits"><summary>Credits and licences</summary><div id="credits-list"></div></details>
-          <div class="more"><button class="link" id="tour-again">Show the introduction again</button><a id="about-link" href="/?home" hidden>About Wujūh</a></div>
+          <div class="more"><button class="link" id="tour-again">Show the introduction again</button><a id="about-link" href="/about/" hidden>About Wujūh</a></div>
         </section>
         <div id="card" role="dialog" aria-label="Word" hidden></div>
       </div>

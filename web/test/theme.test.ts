@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PAGE_MARKS, readColour, THEME_COLOR, themeOf } from "../src/theme.ts";
+import { barsFor, dressBars, PAGE_MARKS, readColour, THEME_COLOR, themeOf } from "../src/theme.ts";
 import { contrast, nightStyle, PAPER } from "../src/night.ts";
 import { monoStyle, PAPER_MONO } from "../src/mono.ts";
 import { SLICE_STYLE } from "../src/style.ts";
@@ -34,6 +34,17 @@ test("the first script of the page sets the theme as theme.ts would", () => {
   }
   assert.deepEqual(first(null, true), ["day", THEME_COLOR.day], "nothing stored");
   assert.deepEqual(first("{bad", true), ["day", THEME_COLOR.day]);
+});
+
+test("in the app the phone's bars have light icons over the night page, and only where the page is behind them", () => {
+  const android = (v: number) => `Mozilla/5.0 (Linux; Android 16; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/${v}.0.0.0 Mobile Safari/537.36`;
+  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
+  assert.deepEqual([iphone, android(140), android(139)].map((ua) => barsFor("night", ua)), ["DARK", "DARK", "LIGHT"], "a web view before 140 keeps a white strip there");
+  for (const theme of ["day", "mono"] as const) for (const ua of [iphone, android(150)]) assert.equal(barsFor(theme, ua), "LIGHT", theme);
+  const asked: string[] = [], shell = { Plugins: { SystemBars: { setStyle: async (o: { style: string }) => { asked.push(o.style); } } } };
+  for (const theme of ["day", "night", "day"] as const) dressBars(theme, shell, iphone);
+  assert.deepEqual(asked, ["LIGHT", "DARK", "LIGHT"]);
+  assert.doesNotThrow(() => dressBars("night", undefined, iphone), "a browser has no such bars");
 });
 
 const tokens = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8");

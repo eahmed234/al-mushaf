@@ -632,7 +632,7 @@ Which verse gives which ruling. al-Shāṭibiyyah's are for the seven, the Durra
 
 ## `reconciled.yaml`
 
-The entries of the site's page `/decisions/` ([deploy.md](deploy.md#the-three-pages)), in our own words: what each source
+The entries of the site's page `/decisions/` ([deploy.md](deploy.md#the-pages)), in our own words: what each source
 says, what is read, and why. The head of the file gives the fields of an entry. Beside `entries` it has `rules`
 (`{title, text}`, how a place is decided) and `groups` (`{id, title, lead?}`, the page's parts in order). A print is one of
 `qalun`, `warsh`, `ibn_kathir`, `abu_amr`, `ibn_amir`, `asim`, `hamzah`, `kisai`, `abu_jafar`, `yaqub`, `khalaf`,

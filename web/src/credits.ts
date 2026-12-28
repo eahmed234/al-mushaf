@@ -1,4 +1,4 @@
-/** Whose work is in the muṣḥaf, and under what licence: the one list, shown in the Settings tab (`creditsHtml`) and on the landing page
+/** Whose work is in the muṣḥaf, and under what licence: the one list, shown in the Settings tab (`creditsHtml`) and on the page about it
  *  (scripts/landing_html.ts). `text`: the licence's own text as the build publishes it (vite.config.ts `licences`), which the
  *  licences ask to go with every copy. test/credits.test.ts holds every package and font that is published to a line here. */
 import { BOOKS } from "./books.ts";
@@ -24,7 +24,7 @@ const books = (lang: "en" | "ar") => Object.entries(BOOKS).filter(([slug]) => !s
 
 export const CREDITS: readonly Credit[] = [
   { name: { en: "The readings", ar: "القراءات" }, licence: CC_BY, url: "https://github.com/eahmed234/al-mushaf/blob/main/data/LICENSE.md",
-    what: { en: "Read off the books by Eisa and Yusuf, each ruling with its page. Use them freely, with credit.", ar: "استخرجها عيسى ويوسف من الكتب، وكل حكم مع صفحته. استعملها كما تشاء مع نسبتها إلى أصحابها." } },
+    what: { en: "Eisa and Yusuf read them from the books, each ruling with its page. Use them freely, with credit.", ar: "استخرجها عيسى ويوسف من الكتب، وكل حكم مع صفحته. استعملها كما تشاء مع نسبتها إلى أصحابها." } },
   { name: { en: "The books", ar: "الكتب" },
     what: { en: `${books("en")}. Only their page numbers are here.`, ar: `${books("ar")}. وليس هنا منها إلا أرقام صفحاتها.` } },
   { name: { en: "The two poems", ar: "المنظومتان" },

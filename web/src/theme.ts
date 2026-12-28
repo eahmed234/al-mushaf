@@ -12,6 +12,20 @@ export const themeOf = (colour: PageColour, deviceDark: boolean): Theme =>
 /** The browser's own bars (`meta theme-color`): the page's colour (tokens.css `--page`). */
 export const THEME_COLOR: Record<Theme, string> = { day: "#FFFFFF", night: "#171614", mono: "#FFFFFF" };
 
+/** The icons of a phone's status and navigation bars, in the app (the shell's own `SystemBars`; "DARK": light icons, for a dark
+ *  ground). Light ones only where the page is drawn behind the bars: always on an iPhone, on Android from web view 140 on. An
+ *  older one leaves a white strip there (SystemBars.java `shouldPassthroughInsets`), and the icons stay dark. */
+export type Bars = "LIGHT" | "DARK";
+export const barsFor = (theme: Theme, userAgent: string): Bars => {
+  const chrome = /\bChrome\/(\d+)/.exec(userAgent);
+  return theme === "night" && (!chrome || Number(chrome[1]) >= 140) ? "DARK" : "LIGHT";
+};
+interface CapBars { setStyle(o: { style: Bars }): Promise<void> }
+/** Nothing in a browser, which has `meta theme-color`. */
+export function dressBars(theme: Theme, shell = (globalThis as { Capacitor?: { Plugins?: { SystemBars?: CapBars } } }).Capacitor, userAgent = globalThis.navigator?.userAgent ?? ""): void {
+  shell?.Plugins?.SystemBars?.setStyle({ style: barsFor(theme, userAgent) }).catch(() => {});
+}
+
 /** Drawn on the page: the box behind a word the reader's choices change (or that two readings read differently) and behind
  *  the word in hand, both tokens.css `--blush`; the frame of the word in hand (`--madder`); the sign under the words a stop
  *  changes, a sign of the page, in its ink. */

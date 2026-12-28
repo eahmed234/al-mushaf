@@ -415,7 +415,7 @@ A page view's `surah_header` line has `text`, the basmalah, where the print has 
 the 16 lines'; it then has no `basmalah` line). Page files are cut at every 32nd page number, so an Indo-Pak layout's
 first holds pages 2 to 32. A catalogue of one layout is never used with the pages of another. The fonts, the icons, the
 manifest and `404.html` are at the root, once, as are the site's pages: the landing page at
-`/` and the app at `/read/` ([deploy.md](deploy.md#the-three-pages)).
+`/` and the app at `/read/` ([deploy.md](deploy.md#the-pages)).
 
 Every `site.json` lists the layouts (`layouts`) and names its own (`layout`):
 

@@ -1,12 +1,12 @@
 /**
- * web/landing.html is the landing page with places left open, `{{a.b.c}}`, filled here at build time, so that the page
- * reads whole with JavaScript off:
+ * web/landing.html and web/about.html, the landing page and the page about the muṣḥaf, have places left open, `{{a.b.c}}`,
+ * filled here at build time, so that each reads whole with JavaScript off:
  *
  * - the name (src/name.ts) and the mark (src/mark.ts);
  * - the site's address (src/store.ts), which a link's preview needs whole;
  * - the verse of al-Shāṭibiyyah it quotes, read from data/matn/ (the one place the poems' text is kept);
- * - the credits, `<!--credits-->` (src/credits.ts), each licence a link to its text;
- * - the pictures' names, sizes and what is computed of them (`{{fatihah.warsh.same}}`, `{{distinct_words}}`), from
+ * - the credits, `<!--credits-->` (src/credits.ts), on the page about it, each licence a link to its text;
+ * - the pictures' names, sizes and what is computed of them (`{{fatihah.warsh.same}}`), from
  *   web/public/landing/pictures.json (scripts/landing.ts draws them: run it first).
  *
  * vite.config.ts takes `landingPlugin()`.
@@ -30,9 +30,6 @@ export function verse(poem: "shatibiyyah" | "durrah", n: number): { a: string; b
   return { a: m[1], b: m[2] };
 }
 
-const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
-  "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
-
 /** What the places of the page are filled with. */
 export function values(manifest: Manifest) {
   const [x0, y0, x1, y1] = MARK_BOX;
@@ -43,7 +40,8 @@ export function values(manifest: Manifest) {
     name_ar: NAME_AR,
     mark: { d: MARK, box: `${x0 - 1} ${y0 - 1} ${x1 - x0 + 2} ${y1 - y0 + 2}` },
     verse: verse("shatibiyyah", 445),
-    distinct_words: WORDS[manifest.distinct],
+    // the pages of the three layouts are shown in one frame, the tallest one's
+    sheet: Object.values(manifest.pages).reduce((a, p) => (p.h / p.w > a.h / a.w ? p : a)),
     // the two words are set at one scale: each one's width as a share of the wider's
     word_share: Object.fromEntries(Object.entries(manifest.word).map(([k, p]) => [k, `${(100 * p.w / Math.max(manifest.word.warsh.w, manifest.word.hafs.w)).toFixed(1)}%`])),
   };
@@ -61,7 +59,7 @@ export const landingCredits = (): string => `<ul>${CREDITS.filter((c) => !c.app)
 export function fillLanding(html: string, from: object): string {
   return html.replace("<!--credits-->", landingCredits).replace(/\{\{([\w.-]+)\}\}/g, (all, path: string) => {
     const v = path.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" && Object.hasOwn(o, k) ? (o as Record<string, unknown>)[k] : undefined), from);
-    if (typeof v !== "string" && typeof v !== "number") throw new Error(`landing.html: nothing for ${all}`);
+    if (typeof v !== "string" && typeof v !== "number") throw new Error(`nothing for ${all}`);
     return escape(String(v));
   });
 }
@@ -76,6 +74,6 @@ export function landingHtml(html: string): string {
 export function landingPlugin(): Plugin {
   return {
     name: "al-mushaf-landing",
-    transformIndexHtml: { order: "pre", handler: (html, ctx) => (/(^|[\\/])landing\.html$/.test(ctx.filename) ? landingHtml(html) : html) },
+    transformIndexHtml: { order: "pre", handler: (html, ctx) => (/(^|[\\/])(landing|about)\.html$/.test(ctx.filename) ? landingHtml(html) : html) },
   };
 }

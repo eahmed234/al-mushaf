@@ -195,6 +195,14 @@ test("the Settings tab opens on the settings: the key over them is folded to its
   assert.ok(!first(page.replace(">Settings</button>", ">Page</button>")));
 });
 
+test("the settings changed most are first: the page colour and the language, then the page", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const order = (page: string) => [...page.slice(page.indexOf('id="settings"'), page.indexOf('id="copy"')).matchAll(/data-(colour|lang|layout|script)=|id="(marks|stops-h|sajdahs-h|ruku)"/g)].map((m) => m[1] ?? m[2]).filter((k, i, all) => all.indexOf(k) === i);
+  const want = ["colour", "lang", "layout", "script", "marks", "stops-h", "sajdahs-h", "ruku"];
+  assert.deepEqual(order(html), want);
+  assert.notDeepEqual(order(html.replace('id="marks"', 'id="m"').replace('data-colour="paper"', 'id="marks" data-colour="paper"')), want, "broken input");
+});
+
 test("no tab is positioned (a positioned one is a layer of its own over the pane, drawn squashed on one phone)", () => {
   const placed = (html: string) => [...html.matchAll(/^ *(#mtabs button[^{]*)\{([^}]*)\}/gm)].filter((m) => /position:|will-change|::(before|after)/.test(m[1] + m[2])).map((m) => m[1].trim());
   const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");

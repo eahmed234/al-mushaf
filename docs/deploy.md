@@ -4,11 +4,11 @@ The site (al-mushaf.pages.dev, on Cloudflare Pages) is built and published by Gi
 that was pushed. Nobody deploys from a laptop: so the readings always come from the commit, and nothing is published
 that did not pass every check.
 
-## The three pages
+## The pages
 
-The landing page is at `/`, the app at `/read/` and where the books differ at `/decisions/`, built from
-`web/landing.html`, `web/index.html` and `web/decisions.html` (`web/vite.config.ts` writes them there; the app build is
-the app alone, at its root). `/decisions/` is unlisted: no page links to it, it and its `X-Robots-Tag` in `_headers` ask
+The landing page is at `/`, the app at `/read/`, the page about it at `/about/` and where the books differ at `/decisions/`,
+built from `web/landing.html`, `web/index.html`, `web/about.html` and `web/decisions.html` (`web/vite.config.ts` writes them
+there; the app build is the app alone, at its root). `/decisions/` is unlisted: no page links to it, it and its `X-Robots-Tag` in `_headers` ask
 not to be indexed, and the service worker leaves it to the network. It is made of `build/reconciled/reconciled.json`
 (`python3 -m render.reconciled_data build`) and the published readings ([data.md](data.md#reconciledyaml)). The app was at `/` until
 2026-12-27, so the landing page's first script sends on to `/read/`, with its query and hash, a link with a place in it, a
@@ -50,7 +50,7 @@ whole repository, so what is published is what that commit makes.
 The readings of all three page layouts are one tree, `data/v6/` ([packs.md](packs.md#what-is-published)). Each layout
 has its own `site.json` and āyah indexes, the Madinah print's at the root and the 13-line and 16-line Indo-Pak prints' under
 `/indopak13/` and `/indopak16/` ([packs.md](packs.md#the-other-page-layouts)). The fonts, the icons, the manifest, `sw.js`
-and `404.html` are served once, at the root, as are the three pages and the landing page's pictures (`landing/`). 366
+and `404.html` are served once, at the root, as are the four pages and the landing page's pictures (`landing/`). 372
 files, 57 MB (2026-12-27); Cloudflare Pages allows 20,000 files a site and 25 MiB a file.
 
 ## What to do after a change
@@ -76,7 +76,7 @@ The web build ships `sw.js` (`web/src/sw.ts`, built by `web/vite.config.ts`; its
 page and the data it reads stay matched). It lets the site be opened again with no connection. What a deploy means for
 a reader who has it:
 
-- It holds both pages and answers each address with its own. The landing page's pictures are not held: each is kept
+- It holds the landing page, the app and `/about/`, and answers each address with its own. The landing page's pictures are not held: each is kept
   once it has been seen.
 - A visit with a connection gets the new page at once (the page is network first, three seconds' patience). The new
   worker installs beside the old one and takes over at the next launch, when no page of the site is open; an open page

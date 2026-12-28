@@ -23,7 +23,7 @@ test("which requests are whose", () => {
   const of = (p: string) => route(get(p), O);
   assert.equal(route(nav("/"), O), "page");
   assert.equal(route(nav("/?sw=1#r=warsh"), O), "page");
-  for (const p of ["/index.html", "/read/", "/read/?dev", "/read/index.html", "/?home"]) assert.equal(route(nav(p), O), "page", p);
+  for (const p of ["/index.html", "/read/", "/read/?dev", "/read/index.html", "/?home", "/about/", "/about/index.html"]) assert.equal(route(nav(p), O), "page", p);
   for (const p of ["/read", "/reader/", "/read/other.html", "/landing/og.0123456789abcdef.png"]) assert.equal(route(nav(p), O), "pass", p);
   // the landing page's pictures, by their content; the list of them beside them is not one
   for (const p of ["/landing/og.0123456789abcdef.png", "/landing/fatihah.0123456789abcdef.svg"]) assert.equal(of(p), "fixed", p);
@@ -98,7 +98,7 @@ test("a content-named file's bytes are checked against its name", async () => {
 
 test("the shell, another build's page, the cap and the carry-over", () => {
   assert.deepEqual(shellOf(["sw.js", "index.html", "assets/b.js", "assets/a.js", "assets/a.js.map", "hb-madina.otf", "site.json", "icons/i.png", "manifest.webmanifest", "data/v6/index.json"], "abc"),
-    ["/", "/read/", "/assets/a.js", "/assets/b.js", "/hb-madina.otf?v=abc", "/icons/i.png", "/manifest.webmanifest"]);
+    ["/", "/read/", "/about/", "/assets/a.js", "/assets/b.js", "/hb-madina.otf?v=abc", "/icons/i.png", "/manifest.webmanifest"]);
   assert.ok(!shellOf(["index.html", "read/index.html", "landing/og.0123456789abcdef.png", "landing/pictures.json"], null).some((p) => p.includes("landing")), "the pictures are not of the shell");
   const html = '<script type="module" src="/assets/a.js"></script><link rel="modulepreload" href="/assets/b.js">';
   assert.deepEqual(strangers(html, ["/", "/assets/a.js", "/assets/b.js"]), []);
@@ -156,7 +156,7 @@ function rig(files: Record<string, () => Response>, opts: { id?: string; shell?:
   const caches = opts.caches ?? fakeCaches();
   const net = { down: false, hang: false, asked: [] as string[] };
   const w = worker({
-    origin: O, id: opts.id ?? "one", shell: opts.shell ?? ["/", "/read/", "/assets/app-1.js"], caches: caches.storage, timeoutMs: 20,
+    origin: O, id: opts.id ?? "one", shell: opts.shell ?? ["/", "/read/", "/about/", "/assets/app-1.js"], caches: caches.storage, timeoutMs: 20,
     fetch: async (input: any) => {
       const u = new URL(typeof input === "string" ? input : input.url, O);
       net.asked.push(u.pathname);
@@ -175,13 +175,13 @@ function rig(files: Record<string, () => Response>, opts: { id?: string; shell?:
   return { w, caches, net, ask, settle };
 }
 const SHELL_HTML = '<script src="/assets/app-1.js"></script>one';
-const APP_HTML = '<script src="/assets/app-1.js"></script>the app';
-const site = () => ({ "/": () => htm(SHELL_HTML), "/read/": () => htm(APP_HTML), "/assets/app-1.js": () => new Response("code", { headers: { "content-type": "text/javascript" } }) });
+const APP_HTML = '<script src="/assets/app-1.js"></script>the app', ABOUT_HTML = "about it";
+const site = () => ({ "/": () => htm(SHELL_HTML), "/read/": () => htm(APP_HTML), "/about/": () => htm(ABOUT_HTML), "/assets/app-1.js": () => new Response("code", { headers: { "content-type": "text/javascript" } }) });
 
 test("install takes the whole shell or nothing", async () => {
   const good = rig(site());
   await good.w.install();
-  assert.equal(good.caches.all.get(good.w.shellName)!.size, 3);
+  assert.equal(good.caches.all.get(good.w.shellName)!.size, 4);
   const noApp: Record<string, () => Response> = site();
   delete noApp["/read/"];
   await assert.rejects(rig(noApp).w.install(), /\/read\//);
@@ -209,12 +209,13 @@ test("the page: the network's when it answers, else this worker's own shell and 
   assert.equal((await broken.ask(nav("/"))).text, SHELL_HTML, "a server error");
 });
 
-test("each of the two pages is answered by its own, by every address it is asked for", async () => {
+test("each of the pages is answered by its own, by every address it is asked for", async () => {
   const r = rig(site());
   await r.w.install();
   r.net.down = true;
   for (const p of ["/", "/index.html", "/?home"]) assert.equal((await r.ask(nav(p))).text, SHELL_HTML, p);
   for (const p of ["/read/", "/read/index.html", "/read/?dev"]) assert.equal((await r.ask(nav(p))).text, APP_HTML, p);
+  for (const p of ["/about/", "/about/index.html"]) assert.equal((await r.ask(nav(p))).text, ABOUT_HTML, p);
 });
 
 test("a reader whose worker is from when the app was at / comes through", async () => {
@@ -259,12 +260,13 @@ test("a landing page's picture is kept when it is seen, and is there offline", a
   await assert.rejects(r.ask(get("/landing/fatihah.fedcba9876543210.svg")), /Failed to fetch/, "one never seen is not there");
 });
 
-test("the worker of a build is another where either page is another", async () => {
+test("the worker of a build is another where any page is another", async () => {
   const plugin = (viteConfig as any)({ command: "build", mode: "production" }).plugins.find((p: { name: string }) => p.name === "al-mushaf-sw");
-  const built = async (landing: string, app: string) => {
+  const built = async (landing: string, app: string, about = "about") => {
     const dir = mkdtempSync(join(tmpdir(), "al-mushaf-sw-"));
     try {
-      mkdirSync(join(dir, "read"));
+      for (const d of ["read", "about"]) mkdirSync(join(dir, d));
+      writeFileSync(join(dir, "about/index.html"), about);
       writeFileSync(join(dir, "index.html"), landing);
       writeFileSync(join(dir, "read/index.html"), app);
       plugin.configResolved({ root: dir, build: { outDir: "." } });
@@ -274,10 +276,11 @@ test("the worker of a build is another where either page is another", async () =
   };
   const id = (code: string) => code.match(/"([0-9a-f]{12})"/)![1];
   const one = await built("landing", "app");
-  assert.match(one, /"\/",\s*"\/read\/"/, "the shell holds both");
+  assert.match(one, /"\/",\s*"\/read\/",\s*"\/about\/"/, "the shell holds them");
   assert.equal(id(await built("landing", "app")), id(one));
   assert.notEqual(id(await built("landing 2", "app")), id(one));
   assert.notEqual(id(await built("landing", "app 2")), id(one));
+  assert.notEqual(id(await built("landing", "app", "about 2")), id(one));
 });
 
 test("a page from the cache reads the cached index; a page from the network reads the network's", async () => {

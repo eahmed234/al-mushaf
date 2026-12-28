@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About {{name}}</title>
+<meta name="description" content="Where the readings of {{name}} come from, how they are checked, what is not settled, and whose work is in it.">
+<link rel="canonical" href="{{origin}}/about/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/src/tokens.css">
+<link rel="stylesheet" href="/src/landing.css">
+</head>
+<body class="about">
+<header class="wrap">
+  <nav aria-label="Site">
+    <a class="nm" href="/?home"><svg width="36" height="36" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</a>
+    <a class="cta small" href="/read/">Open the muṣḥaf</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1 class="disp">About {{name}}</h1>
+  <p>{{name}} is a muṣḥaf you can read in any of the twenty riwāyāt. The name is Arabic for the ways a place may be read.</p>
+  <p>It is made by Eisa and Yusuf. It is free, and so are its code and its readings, for anyone to use.</p>
+
+  <h2 class="disp">Where the readings come from</h2>
+  <p>The rules are read from printed books, and each is kept with its page number. 3,320 rulings come from two of them: al-Wāfī for the seven readers, and al-Īḍāḥ for the three after them. The rest of the books are listed under Credits.</p>
+
+  <h2 class="disp">How they are checked</h2>
+  <p>The King Fahd Complex prints eight of the twenty riwāyāt. We compared all eight with its texts, word by word. 618,810 of 619,400 words agree, and each of the other 590 has a written explanation.</p>
+
+  <h2 class="disp">What is not settled</h2>
+  <p>In a few places the books differ and we have not decided what to show first. Those places are <a href="https://github.com/eahmed234/al-mushaf/blob/main/STATUS.md#needs-a-ruling">listed with their pages on GitHub</a>.</p>
+  <p>If a word looks wrong to you, tap it in the muṣḥaf and choose Report.</p>
+
+  <h2 class="disp">The page layouts</h2>
+  <ul>
+    <li><b>15 lines</b> the Madinah print, 604 pages</li>
+    <li><b>13 lines</b> an Indo-Pak print, 847 pages</li>
+    <li><b>16 lines</b> an Indo-Pak print, 548 pages</li>
+  </ul>
+
+  <h2 class="disp">The example on the front page</h2>
+  <p>Warsh’s lengths for the badal and his two ways with the alif from yāʾ are in al-Shāṭibiyyah 171–172 and 314. Which of them go together is in al-Budūr al-Zāhirah, p. 30.</p>
+
+  <h2 class="disp" id="credits">Credits and licences</h2>
+  <!--credits-->
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span class="nm"><svg width="24" height="24" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</span>
+    <a href="/?home">Front page</a>
+    <a href="https://github.com/eahmed234/al-mushaf">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

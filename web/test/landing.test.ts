@@ -1,5 +1,6 @@
-/** The landing page (web/landing.html, scripts/landing.ts, scripts/landing_html.ts): what it says of the pictures and of
- *  the data is what they are, its figures are STATUS.md's, and the one book text on it is a verse of data/matn/. The
+/** The landing page and the page about the muṣḥaf (web/landing.html, web/about.html, scripts/landing.ts, scripts/landing_html.ts):
+ *  what they say of the pictures and of the data is what they are, the figures are STATUS.md's and on the page about it alone,
+ *  and the one book text is a verse of data/matn/. The
  *  pictures are drawn here from the published readings (web/public/, `npm run assets`); none need be on disk. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,10 +18,10 @@ import { pageChoice, Refused, resolve } from "../src/pack.ts";
 import { step } from "../src/landing.ts";
 import { NAME } from "../src/name.ts";
 
-const template = readFileSync(join(REPO, "web/landing.html"), "utf8");
+const template = readFileSync(join(REPO, "web/landing.html"), "utf8"), aboutTemplate = readFileSync(join(REPO, "web/about.html"), "utf8");
 const status = readFileSync(join(REPO, "STATUS.md"), "utf8");
 const { files, manifest } = await pictures();
-const html = fillLanding(template, values(manifest));
+const html = fillLanding(template, values(manifest)), about = fillLanding(aboutTemplate, values(manifest));
 const ruwat = site().ruwat;
 
 /** `html` with `from` changed to `to`: a broken input, which must differ. */
@@ -49,11 +50,6 @@ test("every rāwī has a picture, named by its content", () => {
   assert.ok(fileFaults(manifest, new Map([...files, [name, `${svg} `]])).includes(`${name} is not named by its content`));
 });
 
-/** The different drawings of al-Fātiḥah among the twenty, counted from the drawings themselves. */
-const different = () => new Set(ruwat.map((r) => files.get(manifest.fatihah[r.id].src.slice("/landing/".length)))).size;
-const WORDS: Record<string, number> = { eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
-const said = (page: string) => WORDS[page.match(/Twenty riwāyāt, (\w+) different pages/)?.[1] ?? ""];
-
 /** Each rāwī's button: one, with his name, and his picture and sentence as computed. */
 function keyFaults(page: string): string[] {
   return ruwat.flatMap((r) => {
@@ -69,12 +65,29 @@ function keyFaults(page: string): string[] {
   });
 }
 
-test("the page says how many different pages there are, and who shares one, as they are drawn", () => {
-  assert.equal(said(html), different());
-  assert.notEqual(said(broken(/Twenty riwāyāt, \w+ different/, "Twenty riwāyāt, nine different")), different());
+test("a reader's letter says who shares his page, as they are drawn", () => {
   assert.deepEqual(keyFaults(html), []);
   assert.deepEqual(keyFaults(broken('data-rawi="susi"', 'data-rawi="suri"')), ["susi: 0 buttons"]);
   assert.equal(keyFaults(broken(/data-same="The same page for [^"]*"/, 'data-same="No other reader has this page."')).length, 1);
+});
+
+/** The pages of the three layouts: a button for each, that says its lines, and one of them shown. */
+function layoutFaults(page: string): string[] {
+  const at = page.slice(page.indexOf('id="layouts"')), got = [...at.matchAll(/<button [^>]*data-src="([^"]*)">(\d+) lines</g)].map((m) => `${m[2]}: ${m[1]}`);
+  const want = Object.entries(manifest.pages).map(([id, p]) => `${site().layouts.find((l) => l.id === id)!.rows}: ${p.src}`);
+  return [...want.filter((w) => !got.includes(w)), ...(page.includes(`<img src="${manifest.pages.madinah15.src}"`) ? [] : ["no page shown"])];
+}
+
+test("each page layout's button shows a page of as many lines as it says", () => {
+  assert.deepEqual(layoutFaults(html), []);
+  assert.deepEqual(layoutFaults(broken(">13 lines<", ">14 lines<")), [`13: ${manifest.pages.indopak13.src}`]);
+});
+
+test("the word pressed is framed in its line", () => {
+  const svg = String(files.get(manifest.tap.src.slice("/landing/".length)));
+  const frame = svg.match(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="6"/)!.slice(1).map(Number), [, top, w, h] = svg.match(/viewBox="[\d.-]+ ([\d.-]+) ([\d.]+) ([\d.]+)"/)!.map(Number);
+  assert.ok(frame[0] > 0 && frame[0] + frame[2] < w && frame[1] > top + h / 4 && frame[1] + frame[3] < top + h * 3 / 4, "in the middle one of three lines");
+  assert.ok(html.includes(manifest.tap.src));
 });
 
 /** The grid's cells against what the data takes. */
@@ -103,11 +116,12 @@ test("the two pairs the page calls not read are refused by the data, and the fou
   assert.equal(gridFaults(broken(`data-refused="${pairId(NOT_READ[0])}"`, `data-pair="${pairId(NOT_READ[0])}"`), pairsOf(cat).refused).length, 2);
 });
 
-/** The page's words as read: no head, drawing or tag, and no cite of a poem (its verse numbers are not figures). */
+/** A page's words as read: no head, drawing or tag, and no cite of a poem (its verse numbers are not figures). */
 const words = (page: string) => page.replace(/<head>[\s\S]*<\/head>|<svg[\s\S]*?<\/svg>|<!--[\s\S]*?-->/g, " ").replace(/<[^>]*>/g, " ")
   .replace(/al-Shāṭibiyyah [\d–]+(?: and \d+)?/g, " ").replace(/\s+/g, " ");
+const figures = (page: string) => (words(page).match(/\d[\d,]*\d/g) ?? []).filter((n) => Number(n.replaceAll(",", "")) >= 100);
 
-/** What the page says in figures that STATUS.md does not: each claim against its own line there, and no other figure. */
+/** What the page about it says in figures that STATUS.md does not: each claim against its own line there, and no other figure. */
 function figureFaults(page: string): string[] {
   const read = (re: RegExp) => { const m = status.match(re); assert.ok(m, `STATUS.md: ${re}`); return m.slice(1); };
   const [ledger] = read(/\(([\d,]+)\), tested against the engine/);
@@ -115,20 +129,30 @@ function figureFaults(page: string): string[] {
   const [p15] = read(/Madinah print's (\d+) pages/), [p13] = read(/13-line Indo-Pak print's (\d+)/), [p16] = read(/16-line one's (\d+)/);
   const text = words(page);
   const claims: [string, string][] = [
-    ["rulings", `${ledger} rulings were read off`], ["agreement", `${agree} of ${all} words agree`], ["differences", `The other ${others} are explained`],
-    ["15 lines", `the Madinah print, ${p15} pages`], ["13 lines", `an Indo-Pak print, ${p13} pages`], ["16 lines", `an Indo-Pak print, ${p16} pages`],
+    ["rulings", `${ledger} rulings come from`], ["agreement", `${agree} of ${all} words agree`], ["differences", `the other ${others} has a written explanation`],
+    ["15 lines", `15 lines the Madinah print, ${p15} pages`], ["13 lines", `13 lines an Indo-Pak print, ${p13} pages`], ["16 lines", `16 lines an Indo-Pak print, ${p16} pages`],
   ];
   const known = new Set([ledger, agree, all, others, p15, p13, p16]);
   return [...claims.filter(([, c]) => !text.includes(c)).map(([what, c]) => `${what}: not "${c}"`),
-    ...(text.match(/\d[\d,]*\d/g) ?? []).filter((n) => Number(n.replaceAll(",", "")) >= 100 && !known.has(n)).map((n) => `${n} is no figure of STATUS.md`)];
+    ...figures(page).filter((n) => !known.has(n)).map((n) => `${n} is no figure of STATUS.md`)];
 }
 
-test("every figure on the page is STATUS.md's", () => {
-  assert.deepEqual(figureFaults(html), []);
-  assert.equal(figureFaults(broken("3,320 rulings", "3,321 rulings")).length, 2);
-  assert.equal(figureFaults(broken("618,810 of", "618,900 of")).length, 2);
-  assert.equal(figureFaults(broken("other 590", "other 509")).length, 2);
-  assert.equal(figureFaults(broken("604 pages", "640 pages")).length, 2);
+test("every figure on the page about it is STATUS.md's", () => {
+  assert.deepEqual(figureFaults(about), []);
+  assert.equal(figureFaults(broken("3,320 rulings", "3,321 rulings", about)).length, 2);
+  assert.equal(figureFaults(broken("618,810 of", "618,900 of", about)).length, 2);
+  assert.equal(figureFaults(broken("other 590", "other 509", about)).length, 2);
+  assert.equal(figureFaults(broken("604 pages", "640 pages", about)).length, 2);
+});
+
+/** What the landing page leaves to the page about it: figures, the books (but for the two poems) and who made it. */
+const elsewhere = (page: string) => [...figures(page), ...(words(page).match(/al-Wāfī|al-Īḍāḥ|al-Budūr|King Fahd|KFGQPC|Eisa|Yusuf|licen[cs]e/g) ?? [])];
+
+test("the landing page is about what the muṣḥaf does: figures, books and names are on the page about it", () => {
+  assert.deepEqual(elsewhere(html), []);
+  assert.deepEqual(elsewhere(broken("Free, no account", "3,320 rulings from al-Wāfī by Eisa")), ["3,320", "al-Wāfī", "Eisa"]);
+  for (const what of ["3,320", "al-Wāfī", "al-Īḍāḥ", "al-Budūr", "King Fahd", "Eisa", "Yusuf", "licence"]) assert.ok(elsewhere(about).includes(what), what);
+  assert.ok(html.includes('href="/about/"') && about.includes('href="/?home"'), "each leads to the other");
 });
 
 /** The Arabic in a source of the page: there is to be none, so that no book text is kept in it. */
@@ -137,7 +161,7 @@ const arabic = (source: string) => source.match(/\p{Script=Arabic}+/gu) ?? [];
 test("the one book text is al-Shāṭibiyyah 445, read from data/matn/ when the page is built", () => {
   const v = verse("shatibiyyah", 445);
   assert.ok(html.includes(v.a) && html.includes(v.b));
-  for (const f of ["landing.html", "src/landing.ts", "src/landing.css", "scripts/landing.ts", "scripts/landing_html.ts", "scripts/og.ts", "scripts/og_name.ts"]) {
+  for (const f of ["landing.html", "about.html", "src/landing.ts", "src/landing.css", "scripts/landing.ts", "scripts/landing_html.ts", "scripts/og.ts", "scripts/og_name.ts"]) {
     assert.deepEqual(arabic(readFileSync(join(REPO, "web", f), "utf8")), [], f);
   }
   assert.deepEqual(arabic(broken("{{verse.a}}", "وجوه", template)), ["وجوه"]);
@@ -153,11 +177,13 @@ function deadEnds(page: string): string[] {
 }
 
 test("every link and picture leads somewhere, and the name is the one of src/name.ts", () => {
-  assert.deepEqual(deadEnds(html), []);
-  assert.ok(html.includes('href="/read/"'));
-  assert.deepEqual(deadEnds(broken('href="#sources"', 'href="#guide"')), ["#guide"]);
+  for (const page of [html, about]) {
+    assert.deepEqual(deadEnds(page), []);
+    assert.ok(page.includes('href="/read/"') && page.includes(NAME));
+  }
+  assert.deepEqual(deadEnds(broken('href="#top"', 'href="#guide"')), ["#guide"]);
   assert.deepEqual(deadEnds(broken(/data-b="[^"]*"/, 'data-b="/landing/none.svg"')), ["/landing/none.svg"]);
-  assert.ok(html.includes(NAME) && !template.includes(NAME));
+  assert.ok(!template.includes(NAME) && !aboutTemplate.includes(NAME));
   assert.throws(() => fillLanding("{{nothing}}", values(manifest)), /nothing for/);
 });
 

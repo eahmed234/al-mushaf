@@ -53,7 +53,7 @@ import { makeTurner } from "./turner.ts";
 import { drawingKey, Recent } from "./prepared.ts";
 import { backStack } from "./backstack.ts";
 import { monoStyle } from "./mono.ts";
-import { PAGE_MARKS, readColour, THEME_COLOR, themeOf, type PageColour, type Theme } from "./theme.ts";
+import { dressBars, PAGE_MARKS, readColour, THEME_COLOR, themeOf, type PageColour, type Theme } from "./theme.ts";
 import { nightStyle } from "./night.ts";
 import { cardRules, placeLine, wordPlace } from "./card.ts";
 import { browserWake, wakeKeeper } from "./wake.ts";
@@ -338,6 +338,7 @@ function applyTheme() {
   if (theme !== "day") document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
   document.querySelector<HTMLMetaElement>("meta[name=theme-color]")!.content = THEME_COLOR[theme];
+  dressBars(theme);
   PAGE_STYLE = { day: DAY_STYLE, night: NIGHT_STYLE, mono: MONO_STYLE }[theme];
   for (const b of document.querySelectorAll<HTMLElement>("[data-colour]")) b.setAttribute("aria-pressed", String(b.dataset.colour === colour));
 }

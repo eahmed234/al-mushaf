@@ -102,7 +102,7 @@ test("the build stamp: the commit, the day, and a flag for uncommitted inputs", 
   assert.deepEqual(asked.slice(asked.indexOf("--") + 1), STAMP_INPUTS);
   assert.ok(!STAMP_INPUTS.includes("docs") && STAMP_INPUTS.includes("data"));
   // both pages of the site
-  assert.ok(STAMP_INPUTS.includes("web/index.html") && STAMP_INPUTS.includes("web/landing.html"));
+  assert.ok(STAMP_INPUTS.includes("web/index.html") && STAMP_INPUTS.includes("web/landing.html") && STAMP_INPUTS.includes("web/about.html"));
 });
 
 test("published (npm run assets): the index carries its build, and the site has a 404.html and the headers", { skip: built }, () => {

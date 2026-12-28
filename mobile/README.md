@@ -153,8 +153,11 @@ and `ios.mjs` call it; after a `cap add` by hand, run `node scripts/lib/resource
 puts the Back button's lines into `MainActivity.java` (`withBack`): Capacitor's own shell leaves the app at the first
 press. Status and navigation
 bars are the ground colour with dark icons (`styles.xml` on Android; `SystemBars.style` in `capacitor.config.json`, part
-of Capacitor's core, on both), and `backgroundColor` colours the web view. How the icon, splash and bars look on a phone,
-emulator or simulator has not been checked by eye.
+of Capacitor's core, on both), and `backgroundColor` colours the web view. With the page colour Night the page asks for light
+icons (`web/src/theme.ts` `dressBars`), where it is drawn behind the bars: on an iPhone, and on Android from web view 140 on; an
+older one leaves a white strip there, so its icons stay dark. The bars were looked at in the Android emulator on 2026-12-27, by
+day and at night (`adb emu screenrecord screenshot FILE`; `adb screencap` brings the emulator down); the icon and the
+splash, and the bars on an iPhone, have not been checked by eye.
 
 ## What has been run, and what has not
 
@@ -201,7 +204,5 @@ Findings to keep in mind:
 
 No dependency has been added for these:
 
-- status bar control from the page: Capacitor's core `SystemBars` can already show, hide and set the icons' style (not
-  wired); anything more needs the `@capacitor/status-bar` plugin;
 - haptics on a page turn or a stop: the `@capacitor/haptics` plugin;
 - keeping the screen awake beyond the reader's `navigator.wakeLock`: a keep-awake plugin.

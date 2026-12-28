@@ -1,7 +1,7 @@
 /**
- * The landing page's two choices (web/landing.html, which reads whole without this): a reader's letter sets al-Fātiḥah in
- * that reading and says who else shares the page; a cell of the badal and imālah grid sets the two lines of page 3. Every
- * picture is drawn beforehand (scripts/landing.ts) and named in the markup; it is fetched when it is wanted.
+ * The landing page's three choices (web/landing.html, which reads whole without this): a reader's letter sets al-Fātiḥah in
+ * that reading and says who else shares the page; a cell of the badal and imālah grid sets the two lines of page 3; the
+ * lines to a page set the page beside them. Every picture is drawn beforehand (scripts/landing.ts) and named in the markup; it is fetched when it is wanted.
  */
 
 /** Where an arrow key takes the chosen one of `n` radios from `i`, wrapping; null for another key. `rtl`: the radios run
@@ -54,19 +54,12 @@ function start() {
   });
   const a = byId<HTMLImageElement>("line-a"), b = byId<HTMLImageElement>("line-b");
   radios(byId("pairs"), false, (cell) => {
-    for (const c of cell.parentElement!.querySelectorAll<HTMLElement>("[role=radio]")) c.textContent = c === cell ? "shown" : "read";
+    for (const c of cell.parentElement!.querySelectorAll<HTMLElement>("[role=radio]")) c.textContent = c === cell ? "Chosen" : "Choose";
     swap(a, cell.dataset.a!, `A line of page 3 with the badal: ${cell.dataset.badal}`);
     swap(b, cell.dataset.b!, `A line of page 3 with the alif from yāʾ: ${cell.dataset.imala}`);
   });
+  const sheet = byId<HTMLImageElement>("sheet");
+  radios(byId("layouts"), false, (b) => swap(sheet, b.dataset.src!, `A page of ${b.textContent}`));
 }
 
-/** The footer's link to the credits opens them. */
-function openCredits() {
-  const d = document.getElementById("credits") as HTMLDetailsElement;
-  const follow = () => { if (location.hash === "#credits") d.open = true; };
-  addEventListener("hashchange", follow);
-  document.querySelector('a[href="#credits"]')!.addEventListener("click", () => { d.open = true; });
-  follow();
-}
-
-if (typeof document !== "undefined") { start(); openCredits(); }
+if (typeof document !== "undefined") start();

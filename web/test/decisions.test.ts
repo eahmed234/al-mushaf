@@ -40,7 +40,7 @@ test("the service worker leaves it to the network: never another page in its pla
   assert.deepEqual(answered(route), []);
   assert.deepEqual(answered(() => "page"), ["/decisions/", "/decisions", "/decisions/index.html"], "broken input: a worker that answers every page");
   const installed = shellOf(["index.html", "read/index.html", "decisions/index.html"], null);
-  assert.deepEqual(installed, ["/", "/read/"], "it is no part of what is installed");
+  assert.deepEqual(installed, ["/", "/read/", "/about/"], "it is no part of what is installed");
 });
 
 /** A word of Ḥafṣ's first page, as published. */

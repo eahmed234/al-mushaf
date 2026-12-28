@@ -20,24 +20,21 @@ const fontIpV = versionOf("indopak.otf");
  *  worker and its caches; the page registers none. */
 export const SW_OFF = false;
 
-/** The site's three pages (docs/design.md): the landing page (landing.html) at /, the app (index.html) at /read/, and
- *  where the books differ (decisions.html, unlisted) at /decisions/. The sources keep their names; the build writes the
- *  app to read/index.html, the landing page to index.html and the third to decisions/index.html. The app build (--mode
- *  app) has index.html alone and none of this. */
-const SITE_PAGES = { index: fileURLToPath(new URL("./index.html", import.meta.url)), landing: fileURLToPath(new URL("./landing.html", import.meta.url)),
-  decisions: fileURLToPath(new URL("./decisions.html", import.meta.url)) };
+/** The site's pages (docs/design.md) and the source of each: the landing page at /, the app at /read/, about the muṣḥaf at
+ *  /about/, and where the books differ, unlisted, at /decisions/. The sources keep their names; the build writes each to its
+ *  address. The app build (--mode app) has index.html alone and none of this. */
+const PAGES: Readonly<Record<string, string>> = { "/": "landing.html", "/read/": "index.html", "/about/": "about.html", "/decisions/": "decisions.html" };
+const SITE_PAGES = Object.fromEntries(Object.values(PAGES).map((f) => [f.replace(".html", ""), fileURLToPath(new URL(`./${f}`, import.meta.url))]));
 
 /** What an address of `vite dev` (the sources, `dev`) or `vite preview` (the built site) stands for: /read is sent on to
- *  /read/ and /decisions to /decisions/; under dev / is landing.html, /read/ index.html and /decisions/ decisions.html.
- *  Null: as it is. */
+ *  /read/, and so /about and /decisions; under dev each page's address is its source. Null: as it is. */
 export function siteAddress(url: string, dev: boolean): { to: string } | { as: string } | null {
   const q = url.indexOf("?"), path = q < 0 ? url : url.slice(0, q), query = q < 0 ? "" : url.slice(q);
-  if (path === "/read" || path === "/decisions") return { to: `${path}/${query}` };
+  if (Object.hasOwn(PAGES, `${path}/`)) return { to: `${path}/${query}` };
   // (`?html-proxy`: Vite's own requests for what a page holds inline)
   if (!dev || /[?&]html-proxy\b/.test(query)) return null;
-  const as = path === "/" || path === "/index.html" ? "/landing.html" : path === "/read/" || path === "/read/index.html" ? "/index.html"
-    : path === "/decisions/" || path === "/decisions/index.html" ? "/decisions.html" : null;
-  return as ? { as: as + query } : null;
+  const at = path.replace(/\/index\.html$/, "/");
+  return Object.hasOwn(PAGES, at) ? { as: `/${PAGES[at]}${query}` } : null;
 }
 
 function sitePages(): Plugin {
@@ -52,13 +49,11 @@ function sitePages(): Plugin {
     configureServer(s) { s.middlewares.use(serve(true)); },
     configurePreviewServer(s) { s.middlewares.use(serve(false)); },
     generateBundle: {
-      order: "post",   // (after Vite has made the three pages of the sources)
+      order: "post",   // (after Vite has made the pages of the sources)
       handler(_, bundle) {
-        const app = bundle["index.html"], landing = bundle["landing.html"], decisions = bundle["decisions.html"];
-        if (!app || !landing || !decisions) this.error("the site build has not all its pages, index.html, landing.html and decisions.html");
-        app.fileName = "read/index.html";
-        landing.fileName = "index.html";
-        decisions.fileName = "decisions/index.html";
+        const pages = Object.entries(PAGES).map(([at, source]) => [at, bundle[source]] as const);
+        if (pages.some(([, p]) => !p)) this.error(`the site build has not all its pages, ${Object.values(PAGES).join(", ")}`);
+        for (const [at, page] of pages) page.fileName = fileOf(at).slice(1);
       },
     },
   };
@@ -77,7 +72,7 @@ function serviceWorker(): Plugin {
       const files = readdirSync(out, { recursive: true, encoding: "utf8" }).map((f) => f.split("\\").join("/"));
       const shell = shellOf(files, fontV === "none" ? null : fontV);
       const h = createHash("sha256");
-      // assets and the font carry their hash in their URL; the rest (both pages among it) is hashed by its bytes
+      // assets and the font carry their hash in their URL; the rest (the pages among it) is hashed by its bytes
       for (const url of shell) h.update(url).update(url.startsWith("/assets/") || url.includes("?v=") ? "" : readFileSync(join(out, fileOf(url))));
       const src = fileURLToPath(new URL("./src/sw.ts", import.meta.url));
       const { code } = await transformWithEsbuild(readFileSync(src, "utf8"), src, {

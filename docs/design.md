@@ -58,25 +58,26 @@ In `web/src/tokens.css`. The colours of the rules on the page are not among them
 | seven outlined buttons of equal weight above and below the page | one line at the foot: the reader's letter, the choices of this page, go to |
 | bars lie over the first and last lines | nothing lies over the page |
 | a tap opens the card of a marked word only; any other word needs a long press, and nothing says so | a tap opens any word's card; the outer edges still turn the page |
-| five kinds of sheet | one margin with four tabs: reader, choices, go to, page |
+| five kinds of sheet | one margin with four tabs: reader, choices, go to, settings |
 | the device's own font | bundled fonts |
 
 The margin on a computer is a column of 400 px and is always open. How it works is in [render.md](render.md).
 
 ## The landing page
 
-One message per section, each shown by the app's own pages.
+What the muṣḥaf does, in plain words, each part shown by the app's own pages. The one place of colour is the opening.
 
-1. **One muṣḥaf. Twenty riwāyāt.** Twenty letters set al-Fātiḥah again: ten different pages at the default choices.
-2. **Six pairs on paper. Four are read.** Warsh's badal and imālah on page 3, to try.
-3. **Tap a word. The verse answers.** al-Shāṭibiyyah 445.
-4. **The page you already know by heart.** 15, 13 and 16 lines.
-5. **Read off the books. Checked against the print.** Figures from `STATUS.md`, held to it by a test.
-6. **New to the qirāʾāt? Start from Ḥafṣ.** To the guide.
-7. **Whose reading today?** Open it; the store links.
+1. **Read the Qurʾān in any of the twenty riwāyāt.** Twenty letters set al-Fātiḥah again.
+2. **Tap a word to see why it is read that way.** Warsh's word of 2:9 pressed, with its card: al-Shāṭibiyyah 445.
+3. **Choose the way you are learning.** Warsh's badal and imālah on page 3, to try.
+4. **Keep the page you memorised from.** 15, 13 or 16 lines, to switch.
+5. A last line and the way in; the store links, once there are any.
+
+Figures, the books, the licences and who made it are on `/about/`, not here (the maintainer, 2026-12-27; a test holds both:
+the figures there are those of `STATUS.md`). A heading says what the reader can do and takes no full stop.
 
 It is at `/`, and the app at `/read/`. A reader who has been here before goes from `/` straight to the page last read. The
-links to the stores and to the guide are left out until there is something behind them.
+app's Settings tab leads to `/about/`. The link to the guide is left out until it is written.
 
 ## Where the books differ
 

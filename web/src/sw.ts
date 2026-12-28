@@ -3,7 +3,7 @@
  * one file (no imports) into `sw.js` of the web build; the app build and `vite dev` have none.
  *
  * Two caches.
- *   mushaf-shell-{id}   the two pages (the landing page at /, the app at /read/) and everything they need to start (their
+ *   mushaf-shell-{id}   the three pages (the landing page at /, the app at /read/, about it at /about/) and everything they need to start (their
  *                       bundles, the WASM, the font, the manifest and icons), put in all together at install; one per
  *                       build, `{id}` a hash of all of them.
  *   mushaf-data-v2      the readings (/data/v6/): files named by their content (cache first), and what changes under its name
@@ -52,8 +52,9 @@ const FRESH = /^(?:(?:\/indopak1[36])?\/(?:site\.json|ayat\/[^/]+\.json)|\/(?:ma
 const USED_FONT = "/indopak.otf";
 /** The landing page's pictures (scripts/landing.ts), named by their content: kept as they are seen, none of the shell. */
 const LANDING = /^\/landing\/[^/]+\.[0-9a-f]{16}\.(?:svg|png)$/;
-/** The site's two pages by every address they are asked for, and the address each is kept under. */
-const PAGES: Readonly<Record<string, "/" | "/read/">> = { "/": "/", "/index.html": "/", "/read/": "/read/", "/read/index.html": "/read/" };
+/** The site's pages by every address they are asked for, and the address each is kept under. */
+const PAGES: Readonly<Record<string, "/" | "/read/" | "/about/">> = { "/": "/", "/index.html": "/", "/read/": "/read/", "/read/index.html": "/read/",
+  "/about/": "/about/", "/about/index.html": "/about/" };
 const pageOf = (path: string) => (Object.hasOwn(PAGES, path) ? PAGES[path] : null);
 /** The file of the built folder that a page's address answers with. */
 export const fileOf = (url: string) => (url.endsWith("/") ? `${url}index.html` : url);
@@ -84,7 +85,7 @@ export async function rightBytes(path: string, bytes: ArrayBuffer): Promise<bool
   return [...d.slice(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join("") === want;
 }
 
-/** What `html` (one of the two pages) loads from /assets/ that is not in `shell`: any, and it is another build's page. */
+/** What `html` (one of the pages) loads from /assets/ that is not in `shell`: any, and it is another build's page. */
 export function strangers(html: string, shell: readonly string[]): string[] {
   const has = new Set(shell);
   return [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]).filter((a) => !has.has(a));
@@ -119,10 +120,10 @@ export function carryOver(was: unknown, now: unknown, base: string, held: Readon
   return [...namedIn(was, base)].filter(([, file]) => held.has(file)).flatMap(([what]) => next.get(what) ?? []).filter((file) => !held.has(file));
 }
 
-/** The shell's files, from the built folder's paths ("assets/x.js"): "/" is index.html and "/read/" read/index.html. `font`: the `?v=` of the font's
+/** The shell's files, from the built folder's paths ("assets/x.js"): "/" is index.html, "/read/" read/index.html. `font`: the `?v=` of the font's
  *  URL (vite.config.ts `__FONT_V__`), or null without one. */
 export function shellOf(files: readonly string[], font: string | null): string[] {
-  const out = ["/", "/read/"];
+  const out = ["/", "/read/", "/about/"];
   for (const f of [...files].sort()) {
     if ((f.startsWith("assets/") && !f.endsWith(".map")) || f.startsWith("icons/") || f === "manifest.webmanifest" || f === "apple-touch-icon.png") out.push("/" + f);
     if (f === "hb-madina.otf" && font) out.push(`/hb-madina.otf?v=${font}`);
