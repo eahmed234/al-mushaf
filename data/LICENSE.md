@@ -15,6 +15,8 @@ and the labels. It does not cover what is not ours:
   digitalkhatt-js (MIT, `web/licenses/digitalkhatt-js.txt`).
 - **`layout/indopak16.json`** began as QUL's 16-line layout (Quranic Universal Library, Tarteel), CC BY 4.0, and was changed: its
   `source` says how. Credit QUL too where you use it.
+- **The name Wujūh and its logo** are not under this licence, but for the credit it asks for. Work of your own made from the
+  readings needs another name and logo.
 
 The code of the repository is under the MIT licence ([`LICENSE`](../LICENSE)).
 

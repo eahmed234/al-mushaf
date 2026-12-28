@@ -137,3 +137,6 @@ The code is under the [MIT licence](LICENSE). The data, and the readings publish
 [CC BY 4.0](data/LICENSE.md): use them with credit. What is not ours (the fonts, HarfBuzz, DigitalKhatt's line setting,
 KFGQPC's texts, QUL's layout) keeps its own terms: [`web/licenses/`](web/licenses/),
 [`tools/sources.tsv`](tools/sources.tsv), and the table at the end of [docs/render.md](docs/render.md).
+
+**The name Wujūh and its logo** (the wāw, and the icons made from it) are not under these licences. If you publish your own
+version, give it another name and logo. You may name Wujūh to credit it, or to say what your work is made from.
