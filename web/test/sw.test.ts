@@ -23,7 +23,7 @@ test("which requests are whose", () => {
   const of = (p: string) => route(get(p), O);
   assert.equal(route(nav("/"), O), "page");
   assert.equal(route(nav("/?sw=1#r=warsh"), O), "page");
-  for (const p of ["/index.html", "/read/", "/read/?dev", "/read/index.html", "/?home", "/about/", "/about/index.html"]) assert.equal(route(nav(p), O), "page", p);
+  for (const p of ["/index.html", "/read/", "/read/?dev", "/read/index.html", "/?home", "/about/", "/about/index.html", "/ar/", "/ar/about/", "/ar/about/index.html"]) assert.equal(route(nav(p), O), "page", p);
   for (const p of ["/read", "/reader/", "/read/other.html", "/landing/og.0123456789abcdef.png"]) assert.equal(route(nav(p), O), "pass", p);
   // the landing page's pictures, by their content; the list of them beside them is not one
   for (const p of ["/landing/og.0123456789abcdef.png", "/landing/fatihah.0123456789abcdef.svg"]) assert.equal(of(p), "fixed", p);
@@ -98,7 +98,7 @@ test("a content-named file's bytes are checked against its name", async () => {
 
 test("the shell, another build's page, the cap and the carry-over", () => {
   assert.deepEqual(shellOf(["sw.js", "index.html", "assets/b.js", "assets/a.js", "assets/a.js.map", "hb-madina.otf", "site.json", "icons/i.png", "manifest.webmanifest", "data/v6/index.json"], "abc"),
-    ["/", "/read/", "/about/", "/assets/a.js", "/assets/b.js", "/hb-madina.otf?v=abc", "/icons/i.png", "/manifest.webmanifest"]);
+    ["/", "/read/", "/about/", "/ar/", "/ar/about/", "/assets/a.js", "/assets/b.js", "/hb-madina.otf?v=abc", "/icons/i.png", "/manifest.webmanifest"]);
   assert.ok(!shellOf(["index.html", "read/index.html", "landing/og.0123456789abcdef.png", "landing/pictures.json"], null).some((p) => p.includes("landing")), "the pictures are not of the shell");
   const html = '<script type="module" src="/assets/a.js"></script><link rel="modulepreload" href="/assets/b.js">';
   assert.deepEqual(strangers(html, ["/", "/assets/a.js", "/assets/b.js"]), []);
@@ -262,10 +262,11 @@ test("a landing page's picture is kept when it is seen, and is there offline", a
 
 test("the worker of a build is another where any page is another", async () => {
   const plugin = (viteConfig as any)({ command: "build", mode: "production" }).plugins.find((p: { name: string }) => p.name === "al-mushaf-sw");
-  const built = async (landing: string, app: string, about = "about") => {
+  const built = async (landing: string, app: string, about = "about", arabic = "ar") => {
     const dir = mkdtempSync(join(tmpdir(), "al-mushaf-sw-"));
     try {
-      for (const d of ["read", "about"]) mkdirSync(join(dir, d));
+      for (const d of ["read", "about", "ar", "ar/about"]) mkdirSync(join(dir, d));
+      for (const f of ["ar/index.html", "ar/about/index.html"]) writeFileSync(join(dir, f), arabic);
       writeFileSync(join(dir, "about/index.html"), about);
       writeFileSync(join(dir, "index.html"), landing);
       writeFileSync(join(dir, "read/index.html"), app);
@@ -276,11 +277,12 @@ test("the worker of a build is another where any page is another", async () => {
   };
   const id = (code: string) => code.match(/"([0-9a-f]{12})"/)![1];
   const one = await built("landing", "app");
-  assert.match(one, /"\/",\s*"\/read\/",\s*"\/about\/"/, "the shell holds them");
+  assert.match(one, /"\/",\s*"\/read\/",\s*"\/about\/",\s*"\/ar\/",\s*"\/ar\/about\/"/, "the shell holds them");
   assert.equal(id(await built("landing", "app")), id(one));
   assert.notEqual(id(await built("landing 2", "app")), id(one));
   assert.notEqual(id(await built("landing", "app 2")), id(one));
   assert.notEqual(id(await built("landing", "app", "about 2")), id(one));
+  assert.notEqual(id(await built("landing", "app", "about", "ar 2")), id(one));
 });
 
 test("a page from the cache reads the cached index; a page from the network reads the network's", async () => {

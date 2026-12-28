@@ -157,6 +157,20 @@ test("English is unchanged, and in Arabic a number given as a number takes Arabi
   } finally { useLang("en"); }
 });
 
+test("a reader whose name begins with Abū is named as Arabic names him after a preposition, in every sentence", () => {
+  useLang("ar");
+  try {
+    const name = "أبو الحارث";
+    assert.equal(t("Read with {0}", name), AR["Read with {0}"].replace("{0}", "أبي الحارث"));
+    assert.equal(t("{0}’s default reading", name), AR["{0}’s default reading"].replace("{0}", "أبي الحارث"));
+    assert.equal(t("{0} follows your {1}.", name, "x"), AR["{0} follows your {1}."].replace("{0}", name).replace("{1}", "x"), "the subject of a sentence stays as it is");
+    // no sentence of the app leaves him in the nominative after one of these words
+    const left = (say: (en: string) => string) => Object.keys(AR).filter((en) => /\{\d\}/.test(en) && /(?:^|[\s(«])(?:ب?رواية|لـ|عن|مع|عند) ?أبو /.test(say(en)));
+    assert.deepEqual(left((en) => t(en, name, name, name, name)), []);
+    assert.ok(left((en) => AR[en].replace(/\{\d\}/g, name)).includes("Read with {0}"), "broken: the name put in as it is");
+  } finally { useLang("en"); }
+});
+
 // ---- what a module says in English alone, said again by i18n.ts so that it can be said in Arabic --------------------
 
 const VERSES: Shahid[] = [{ poem: "shatibiyyah", verses: [111, 112, 183], agrees: null }, { poem: "durrah", verses: [7], agrees: null },

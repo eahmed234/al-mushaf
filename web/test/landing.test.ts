@@ -12,16 +12,20 @@ import { keysOf, OG_SIZE, ogPixels, polygons } from "../scripts/og.ts";
 import { CUT_FOR } from "../scripts/og_name.ts";
 import { DEFAULT_ORIGIN } from "../src/store.ts";
 import { catalogueOf, NOT_READ, packOf, pairFaults, pairId, pairsOf, pictures, SHOWN, site, type Manifest } from "../scripts/landing.ts";
-import { fillLanding, values, verse } from "../scripts/landing_html.ts";
+import { arabicPage, fillLanding, values, verse } from "../scripts/landing_html.ts";
+import { LANDING_AR } from "../scripts/landing_ar.ts";
 import { REPO } from "../scripts/node.ts";
 import { pageChoice, Refused, resolve } from "../src/pack.ts";
+import { arDigits, saidFull, useLang } from "../src/i18n.ts";
 import { step } from "../src/landing.ts";
-import { NAME } from "../src/name.ts";
+import { kept } from "../src/site_lang.ts";
+import { NAME, NAME_AR } from "../src/name.ts";
 
 const template = readFileSync(join(REPO, "web/landing.html"), "utf8"), aboutTemplate = readFileSync(join(REPO, "web/about.html"), "utf8");
 const status = readFileSync(join(REPO, "STATUS.md"), "utf8");
 const { files, manifest } = await pictures();
 const html = fillLanding(template, values(manifest)), about = fillLanding(aboutTemplate, values(manifest));
+const met = new Set<string>(), ar = fillLanding(arabicPage(template, met), values(manifest, "ar"), "ar"), aboutAr = fillLanding(arabicPage(aboutTemplate, met), values(manifest, "ar"), "ar");
 const ruwat = site().ruwat;
 
 /** `html` with `from` changed to `to`: a broken input, which must differ. */
@@ -168,7 +172,7 @@ const arabic = (source: string) => source.match(/\p{Script=Arabic}+/gu) ?? [];
 test("the one book text is al-Shāṭibiyyah 445, read from data/matn/ when the page is built", () => {
   const v = verse("shatibiyyah", 445);
   assert.ok(html.includes(v.a) && html.includes(v.b));
-  for (const f of ["landing.html", "about.html", "src/landing.ts", "src/landing.css", "scripts/landing.ts", "scripts/landing_html.ts", "scripts/og.ts", "scripts/og_name.ts"]) {
+  for (const f of ["landing.html", "about.html", "src/landing.ts", "src/landing.css", "scripts/landing.ts", "scripts/landing_html.ts", "src/site_lang.ts", "scripts/og.ts", "scripts/og_name.ts"]) {
     assert.deepEqual(arabic(readFileSync(join(REPO, "web", f), "utf8")), [], f);
   }
   assert.deepEqual(arabic(broken("{{verse.a}}", "وجوه", template)), ["وجوه"]);
@@ -184,9 +188,9 @@ function deadEnds(page: string): string[] {
 }
 
 test("every link and picture leads somewhere, and the name is the one of src/name.ts", () => {
-  for (const page of [html, about]) {
+  for (const [page, name] of [[html, NAME], [about, NAME], [ar, NAME_AR], [aboutAr, NAME_AR]]) {
     assert.deepEqual(deadEnds(page), []);
-    assert.ok(page.includes('href="/read/"') && page.includes(NAME));
+    assert.ok(page.includes('href="/read/"') && page.includes(name));
   }
   assert.deepEqual(deadEnds(broken('href="#top"', 'href="#guide"')), ["#guide"]);
   assert.deepEqual(deadEnds(broken(/data-b="[^"]*"/, 'data-b="/landing/none.svg"')), ["/landing/none.svg"]);
@@ -247,6 +251,49 @@ test("the page has a title, a description, its address and the picture for a lin
   assert.equal(previewFaults(broken(/(property="og:image" content="[^"]*)\.png/, "$1.svg")).length, 1);
   assert.deepEqual(previewFaults(broken('property="og:title"', 'property="title"')), ["no og:title"]);
   assert.deepEqual(previewFaults(broken('<link rel="canonical"', '<link rel="alternate"')), ["the address is not said"]);
+});
+
+/** What of an Arabic page is not in Arabic, or leads to the English: Latin words but for names that are written so, a direction, a link. */
+const LATIN = /GitHub|DigitalKhatt|Amine Anane|KFGQPC|QUL|HarfBuzz|Commissioner|SIL OFL|MIT|CC BY|English/g;
+function arabicFaults(page: string): string[] {
+  const read = [words(page), ...[...page.matchAll(/ (?:aria-label|alt|data-same|data-says[-ab]*|data-on|data-off|data-badal|data-imala)="([^"]*)"/g)].map((m) => m[1]),
+    ...[...page.matchAll(/<meta (?:name="description"|property="og:(?:title|description|image:alt)") content="([^"]*)"|<title>([^<]*)</g)].map((m) => m[1] ?? m[2])];
+  return [
+    ...read.flatMap((s) => s.replace(LATIN, " ").match(/[A-Za-zĀ-ſʿʾḀ-ỿ]{2,}/g) ?? []),
+    ...(read.join(" ").replace(LATIN, " ").match(/(?<![\d.{])\d+(?![\d.])/g) ?? []).map((n) => `the figure ${n}`),
+    ...(page.includes('<html lang="ar" dir="rtl">') ? [] : ["it does not run from the right"]),
+    ...[...page.matchAll(/<a (?![^>]*data-lang)[^>]*href="(\/(?!ar\/|read\/)[^"]*(?<!\.txt))"/g)].map((m) => `a way to ${m[1]}`),
+    ...(/<script>/.test(page) ? ["it sends its visitor on"] : []),
+  ];
+}
+
+test("the Arabic pages are the same pages in Arabic: every sentence, digit and way; none of the table is left over", () => {
+  for (const page of [ar, aboutAr]) assert.deepEqual(arabicFaults(page), []);
+  assert.deepEqual(Object.keys(LANDING_AR).filter((k) => !met.has(k) && k !== "The same page for {0}." && k !== "No other reader has this page."), []);
+  // the readers by the data's names, and who shares whose page as the English says it
+  useLang("ar");
+  try { for (const r of ruwat) assert.ok(ar.includes(`aria-label="${saidFull(r as Parameters<typeof saidFull>[0])}" data-rawi="${r.id}"`), r.id); } finally { useLang("en"); }
+  const sharing = (page: string, none: string) => [...page.matchAll(/data-same="([^"]*)"/g)].map((m) => (m[1] === none ? 0 : m[1].split(/, | and | و(?=[^ ]+)/).length));
+  assert.deepEqual(sharing(ar, LANDING_AR["No other reader has this page."]).map((n) => n > 0), sharing(html, "No other reader has this page.").map((n) => n > 0));
+  // the figures are the English page's, in Arabic digits
+  assert.deepEqual((words(aboutAr).match(/[٠-٩]{3}/g) ?? []).slice(0, 3), figures(about).slice(0, 3).map(arDigits));
+  // broken: a sentence with no Arabic; one left in English; a figure; a way to the English page
+  assert.throws(() => arabicPage(broken("Free, no account", "Free, with no account", template)), /no Arabic for "You can also/);
+  assert.deepEqual(arabicFaults(broken(LANDING_AR["Choose the way you are learning"], "Choose yours", ar)), ["Choose", "yours"]);
+  assert.deepEqual(arabicFaults(broken("٦٠٤", "604", aboutAr)), ["the figure 604"]);
+  assert.deepEqual(arabicFaults(broken('class="nm" href="/ar/"', 'class="nm" href="/?home"', aboutAr)), ["a way to /?home"]);
+});
+
+test("each page leads to itself in the other language, says so to a search engine, and a press keeps the language", () => {
+  const faults = (pages: readonly string[]) => [["/ar/", "ar", "/"], ["/?home", "en", "/ar/"], ["/ar/about/", "ar", "/about/"], ["/about/", "en", "/ar/about/"]].flatMap(([to, lang, own], i) => {
+    const alt = (l: string) => pages[i].match(new RegExp(`hreflang="${l}" href="${DEFAULT_ORIGIN}([^"]*)"`))?.[1];
+    return [...(pages[i].includes(` data-lang="${lang}" lang="${lang}" hreflang="${lang}" href="${to}">${lang === "ar" ? "العربية" : "English"}<`) ? [] : [`${own} has no way to ${to}`]),
+      ...(pages[i].includes(`<link rel="canonical" href="${DEFAULT_ORIGIN}${own}">`) && alt("en") === own.replace("/ar", "") && alt("ar") === `/ar${own.replace("/ar", "")}` ? [] : [`${own} is not said to be one of two`])];
+  });
+  assert.deepEqual(faults([html, ar, about, aboutAr]), []);
+  assert.deepEqual(faults([html, ar, about, broken('href="/about/">', 'href="/ar/about/">', aboutAr)]), ["/ar/about/ has no way to /about/"]);
+  assert.deepEqual([kept({ lang: "ar", to: "/ar/" }, "en", null), kept({ lang: "en", to: "/?home" }, "ar", "ar"), kept({ to: "/read/" }, "ar", null), kept({ to: "/read/" }, "ar", "en"), kept({ to: "/read/" }, "en", null), kept({ to: "/ar/about/" }, "ar", null)],
+    ["ar", "en", "ar", null, null, null]);
 });
 
 test("the arrow keys move the choice, the other way round in a row that runs right to left", () => {

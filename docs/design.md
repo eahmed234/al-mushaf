@@ -81,6 +81,10 @@ It is at `/`, and the app at `/read/`. A reader who has been here before goes fr
 app's Settings tab leads to `/about/`, and the app has a way back to the front page: on a wide screen its mark at the margin's head, on a
 phone a line at the foot of Go to. Both go to `/?home`, since `/` opens the app for a reader who has been here. The link to the guide is left out until it is written.
 
+Both pages are in Arabic too, at `/ar/` and `/ar/about/`: the same pages from the same source, turned to run from the right, with Arabic
+digits and the readers' names as the data has them. The other language stands by its own name at the head of each. `/` goes to `/ar/` for whoever
+has chosen Arabic, or whose device has it before English; a language pressed on either page is kept, so the muṣḥaf opens in it.
+
 ## Where the books differ
 
 The page `/decisions/`, unlisted: a document to open beside a teacher or to print, so it reads whole with JavaScript off.

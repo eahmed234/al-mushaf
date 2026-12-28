@@ -7,32 +7,45 @@
    stored place, an installed app. Each is sent on to /read/ with its query and hash before anything is painted, by
    replace, so that Back does not come through here again. /?home is this page, always; so are this page's own anchors
    and a Back to it, but for a link with a place. (web/test/routes.test.ts) */
-function appAddress(address, reader, installed, wentBack) {
+function appAddress(address, reader, installed, wentBack, arabic) {
   var query = new URLSearchParams(address.search);
   if (query.has("home")) return null;
   // every hash the app reads is name=value (src/options.ts, src/edition.ts); this page's own anchors have no "="
   var place = address.hash.indexOf("=") >= 0 || ["rawi", "page", "dev", "sw"].some(function (k) { return query.has(k); });
-  if (!place && (wentBack || address.hash.length > 1 || !(reader || installed))) return null;
+  if (!place && (wentBack || address.hash.length > 1 || !(reader || installed))) return arabic && !wentBack ? "/ar/" + address.search + address.hash : null;
   return "/read/" + address.search + address.hash;
 }
+/* The page in Arabic, /ar/, for whoever reads the muṣḥaf in Arabic: src/lang.ts `readLang`, said again. */
+function inArabic(kept, device) {
+  if (kept === "en" || kept === "ar") return kept === "ar";
+  for (var i = 0; i < device.length; i++) {
+    var lang = /^(en|ar)\b/i.exec(device[i]);
+    if (lang) return lang[1].toLowerCase() === "ar";
+  }
+  return false;
+}
 (function () {
-  var reader = false, installed = false, wentBack = false;
+  var reader = false, installed = false, wentBack = false, kept = null;
+  try { kept = localStorage.getItem("al-mushaf:lang:v1"); } catch (e) {}
   try { reader = localStorage.getItem("al-mushaf:reader:v1") !== null; } catch (e) {}
   try { installed = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; } catch (e) {}
   try { wentBack = performance.getEntriesByType("navigation")[0].type === "back_forward"; } catch (e) {}
-  var to = appAddress(location, reader, installed, wentBack);
+  var to = appAddress(location, reader, installed, wentBack, inArabic(kept, navigator.languages || []));
   if (to) { document.documentElement.hidden = true; location.replace(to); }
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{name}} ({{name_ar}}): read the Qurʾān in any of the twenty riwāyāt</title>
 <meta name="description" content="Pick a reader and every page changes to that reading, laid out like a printed muṣḥaf.">
-<link rel="canonical" href="{{origin}}/">
+<link rel="canonical" href="{{origin}}{{front}}">
+<link rel="alternate" hreflang="en" href="{{origin}}/">
+<link rel="alternate" hreflang="ar" href="{{origin}}/ar/">
+<link rel="alternate" hreflang="x-default" href="{{origin}}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{name}}">
 <meta property="og:title" content="{{name}} ({{name_ar}}): read the Qurʾān in any of the twenty riwāyāt">
 <meta property="og:description" content="Pick a reader and every page changes to that reading, laid out like a printed muṣḥaf.">
-<meta property="og:url" content="{{origin}}/">
+<meta property="og:url" content="{{origin}}{{front}}">
 <meta property="og:image" content="{{origin}}{{og.src}}">
 <meta property="og:image:width" content="{{og.w}}">
 <meta property="og:image:height" content="{{og.h}}">
@@ -69,7 +82,8 @@ function appAddress(address, reader, installed, wentBack) {
   <div class="wrap">
     <nav aria-label="Site">
       <a class="nm" href="#top"><svg width="36" height="36" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</a>
-      <a class="o" href="/about/">About</a>
+      <a class="o" data-lang="{{other.lang}}" lang="{{other.lang}}" hreflang="{{other.lang}}" href="{{other.home}}">{{other.name}}</a>
+      <a class="o about-link" href="{{here.about}}">About</a>
       <a class="cta small" href="/read/">Open the muṣḥaf</a>
     </nav>
     <div class="hg">
@@ -83,7 +97,7 @@ function appAddress(address, reader, installed, wentBack) {
     <div class="cap" aria-live="polite">
       <p><b id="who">Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it</b><span id="same"><span class="js-only">Press a letter to change the reader</span></span></p>
     </div>
-    <div class="keys" id="readers" role="radiogroup" aria-label="Reader">
+    <div class="keys" id="readers" role="radiogroup" aria-label="Reader" data-says="Al-Fātiḥah as {0} reads it">
       <div class="kg" role="presentation"><span aria-hidden="true">Nāfiʿ</span><div class="kp" role="presentation">
         <button type="button" class="key" role="radio" aria-checked="false" aria-label="Qālūn ʿan Nāfiʿ" data-rawi="qalun" data-src="{{fatihah.qalun.src}}" data-same="{{fatihah.qalun.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-ba" width="100%" height="100%"/></svg></span>Qālūn</button>
         <button type="button" class="key" role="radio" aria-checked="true" aria-label="Warsh ʿan Nāfiʿ" data-rawi="warsh" data-src="{{fatihah.warsh.src}}" data-same="{{fatihah.warsh.same}}"><span class="t sq"><svg width="50" height="50" aria-hidden="true"><use href="#l-jim" width="100%" height="100%"/></svg></span>Warsh</button>
@@ -155,7 +169,7 @@ function appAddress(address, reader, installed, wentBack) {
         <p class="tx">Some readers have more than one way to read a rule. Pick yours, and the rules that depend on it change with it.</p>
       </div>
       <div>
-        <div class="mx" id="pairs" role="radiogroup" aria-label="Badal and imālah together">
+        <div class="mx" id="pairs" role="radiogroup" aria-label="Badal and imālah together" data-on="Chosen" data-off="Choose" data-says-a="A line of page 3 with the badal: {0}" data-says-b="A line of page 3 with the alif from yāʾ: {0}">
           <span></span><span class="h"><svg width="5" height="20" viewBox="0 0 4 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/></svg>qaṣr</span><span class="h"><svg width="13.75" height="20" viewBox="0 0 11 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/><path fill="currentColor" d="M7 1.5L11 0L10.4 16H7.6Z"/></svg>tawassuṭ</span><span class="h"><svg width="22.5" height="20" viewBox="0 0 18 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/><path fill="currentColor" d="M7 1.5L11 0L10.4 16H7.6Z"/><path fill="currentColor" d="M14 1.5L18 0L17.4 16H14.6Z"/></svg>ṭūl</span>
           <span class="v">fatḥ</span>
           <button type="button" role="radio" aria-checked="true" aria-label="qaṣr with fatḥ" data-pair="qasr-fath" data-badal="qaṣr" data-imala="fatḥ" data-a="{{pairs.qasr-fath.a.src}}" data-b="{{pairs.qasr-fath.b.src}}">Chosen</button>
@@ -179,7 +193,7 @@ function appAddress(address, reader, installed, wentBack) {
       <div>
         <h2 class="disp" id="layouts-h">Keep the page you memorised from</h2>
         <p class="tx">15, 13 or 16 lines to a page, in Madinah or IndoPak script, or plain text at any size.</p>
-        <div class="pick" id="layouts" role="radiogroup" aria-label="Lines to a page">
+        <div class="pick" id="layouts" role="radiogroup" aria-label="Lines to a page" data-says="A page of {0}">
           <button type="button" role="radio" aria-checked="true" data-src="{{pages.madinah15.src}}">15 lines</button>
           <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak13.src}}">13 lines</button>
           <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak16.src}}">16 lines</button>
@@ -198,7 +212,7 @@ function appAddress(address, reader, installed, wentBack) {
 <footer class="foot">
   <div class="wrap">
     <span class="nm"><svg width="24" height="24" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</span>
-    <a href="/about/">About</a>
+    <a href="{{here.about}}">About</a>
     <a href="https://github.com/eahmed234/al-mushaf">GitHub</a>
   </div>
 </footer>

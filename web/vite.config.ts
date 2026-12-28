@@ -21,9 +21,9 @@ const fontIpV = versionOf("indopak.otf");
 export const SW_OFF = false;
 
 /** The site's pages (docs/design.md) and the source of each: the landing page at /, the app at /read/, about the muṣḥaf at
- *  /about/, and where the books differ, unlisted, at /decisions/. The sources keep their names; the build writes each to its
- *  address. The app build (--mode app) has index.html alone and none of this. */
-const PAGES: Readonly<Record<string, string>> = { "/": "landing.html", "/read/": "index.html", "/about/": "about.html", "/decisions/": "decisions.html" };
+ *  /about/, those two in Arabic under /ar/ (made of the same sources: scripts/landing_html.ts), and where the books differ, unlisted, at
+ *  /decisions/. The sources keep their names; the build writes each to its address. The app build (--mode app) has index.html alone and none of this. */
+const PAGES: Readonly<Record<string, string>> = { "/": "landing.html", "/read/": "index.html", "/about/": "about.html", "/ar/": "landing.ar.html", "/ar/about/": "about.ar.html", "/decisions/": "decisions.html" };
 const SITE_PAGES = Object.fromEntries(Object.values(PAGES).map((f) => [f.replace(".html", ""), fileURLToPath(new URL(`./${f}`, import.meta.url))]));
 
 /** What an address of `vite dev` (the sources, `dev`) or `vite preview` (the built site) stands for: /read is sent on to
@@ -46,6 +46,7 @@ function sitePages(): Plugin {
   };
   return {
     name: "al-mushaf-pages",
+    enforce: "pre",
     configureServer(s) { s.middlewares.use(serve(true)); },
     configurePreviewServer(s) { s.middlewares.use(serve(false)); },
     generateBundle: {
@@ -156,7 +157,7 @@ export default defineConfig(({ command, mode }) => ({
   define: { __FONT_V__: JSON.stringify(fontV), __FONT_IP_V__: JSON.stringify(fontIpV), __SW__: JSON.stringify(command === "build" && mode !== "app" && !SW_OFF) },
   optimizeDeps: { exclude: ["harfbuzzjs"] },
   build: { target: "es2022", ...(mode === "app" ? { outDir: "dist-app" } : { rollupOptions: { input: SITE_PAGES } }) },
-  ...(mode === "app" ? { publicDir: false, plugins: [appBuild(), licences()] } : { plugins: [landingPlugin(), decisionsPlugin(), sitePages(), serviceWorker(), licences()] }),
+  ...(mode === "app" ? { publicDir: false, plugins: [appBuild(), licences()] } : { plugins: [sitePages(), landingPlugin(), decisionsPlugin(), serviceWorker(), licences()] }),
   // (besides web/ itself: the pause signs' tables, src/pause_table.ts and src/pause_print16.ts)
   server: { fs: { strict: true, allow: [".", "../data/layout"] } },
 }));

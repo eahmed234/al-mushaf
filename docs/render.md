@@ -509,7 +509,8 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `free.ts` | free text: its settings, its geometry, the printed pages' words broken into lines of the reader's own (`pageLines`), and the screens those fill (`screenFrom`, `screenBefore`) |
 | `scroller.ts` | continuous scrolling: which pages are made, where each stands, and what is being read; no DOM |
 | `share.ts` | an āyah as text with a link (`/read/#…`; the old `/#…` still opens), and the form for a mistake; `useLinkSite` gives the apps the site's address |
-| `landing.ts` | the landing page's three choices (`landing.html` reads whole without it) |
+| `landing.ts`, `site_lang.ts` | the landing page's three choices (`landing.html` reads whole without it); the language pressed on it or on `/about/`, kept for the app |
+| `lang.ts` | the two languages, which one a visitor gets, and the address of the site's two pages in each |
 | `tour.ts`, `tour_view.ts` | the first opening ([§7](#the-readers-shell)): its states and what its third step says of a press, with no DOM; the HTML of each step |
 | `i18n.ts`, `ar.ts`, `ar_terms.ts` | the interface in English or Arabic: `t` and its sentences (`ar.ts`, by their English), `named` for what the data names in both languages, `term` for what it names in English alone (`ar_terms.ts`), `translate` for the markup |
 | `a11y.ts`, `link.ts`, `card.ts` | the screen reader's text layer; the notice for a link naming an unknown rāwī; where the word card says a word is |
@@ -526,7 +527,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | --- | --- |
 | `assets.mjs` | publishes `web/public/` (§7): `data/v6/` from `build/`, `site.json` and the āyah indexes, and last draws `landing/` there |
 | `landing.ts`, `og.ts`, `og_name.ts` | the landing page's pictures and the link-preview picture (`landing.ts`), its painter (`og.ts`) and the name's outlines for it (`og_name.ts`) |
-| `landing_html.ts` | fills the open places of `landing.html` and `about.html` at build |
+| `landing_html.ts`, `landing_ar.ts` | fills the open places of `landing.html` and `about.html` at build, and makes each in Arabic (`arabicPage`); its sentences, by their English |
 | `shelve_all.ts`, `shelve.ts` | `data/v6/`'s words, stops and pages from the build: the parts, then each layout's page files, every page put together again as a reader gets it and held to the built one ([packs.md](packs.md#checking)) |
 | `pool.ts` | jobs on worker threads (`WEB_JOBS`, at most 7) |
 | `data_tree.ts` | files named by content (`named`, `put`), the folder held to its index (`dataTreeProblems`), its `_headers` lines (`dataHeaders`) |
@@ -579,7 +580,7 @@ every item on each push. Every check has a broken input it must catch.
 | `free.test.ts`, `scroller.test.ts` | free text: no word lost or doubled in the lines or from screen to screen, on and back the same screens; the scroller on a fake view: no gap between pages, nothing being read moved |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts`, `margin.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen and the width a page opens at; the margin's states, taps and cut |
 | `tour.test.ts` | the first opening: its steps, and that its word, its two choices, its count and what step 3 says of each press are what the built data gives |
-| `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the reader's ways to the front page; the landing page's pictures and link preview, that the books and names are on `/about/` alone and no count of rulings on either, and the script of each layout's page |
+| `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the reader's ways to the front page; the landing page's pictures and link preview, that the books and names are on `/about/` alone and no count of rulings on either, and the script of each layout's page; that the Arabic pages are Arabic throughout, and which language `/` opens in |
 | `letters.test.ts`, `books.test.ts`, `i18n.test.ts` | the imams' letters and seals; every book the published files cite has its name; every sentence of the interface has its Arabic |
 
 Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numbering.py`, `test_ruku.py`, `test_pause_signs.py`,

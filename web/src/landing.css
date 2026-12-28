@@ -27,6 +27,12 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 .hero .cta{background:var(--page);color:var(--ink)}
 .hero .cta:hover{background:var(--blush)}
 
+/* in Arabic: no spacing between joined letters, and room for the marks over and under them */
+:root[lang=ar] :is(.disp,.nm,nav .nm){letter-spacing:0}
+:root[lang=ar] .disp{line-height:1.4}
+:root[lang=ar] body{line-height:1.7;word-spacing:normal}
+:root[lang=ar] .key{word-spacing:normal}
+
 /* the opening, the one place of colour */
 .hero{background:var(--madder);color:var(--on-madder)}
 .hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:64px;align-items:center;padding-top:16px}
@@ -136,6 +142,8 @@ main>.sec:first-child{padding-top:96px}
   .about main{padding-block:32px 64px}
 }
 @media (max-width:560px){
+  /* (the way to the page about it is at the foot too; the other language has to be seen at once) */
+  nav .about-link{display:none}
   .keys{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px}
   .kg>span{font-size:14px}
   .key{font-size:14px}

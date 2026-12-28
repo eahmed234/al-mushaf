@@ -1,5 +1,5 @@
-/** The pages of the site and their addresses: the landing page at /, the app at /read/, about it at /about/ and, unlisted,
- *  where the books differ at /decisions/. What comes to / for the app
+/** The pages of the site and their addresses: the landing page at /, the app at /read/, about it at /about/, the first and the last in
+ *  Arabic under /ar/ and, unlisted, where the books differ at /decisions/. What comes to / for the app
  *  (an old link, a reader's stored place, an installed app) is sent on by web/landing.html's first script, which is run
  *  here as it is written; the build and the servers put each page at its address (vite.config.ts). */
 import { test } from "node:test";
@@ -11,6 +11,7 @@ import { REPO } from "../scripts/node.ts";
 import { withLayout } from "../src/edition.ts";
 import { encodeHash } from "../src/options.ts";
 import { ayahLink } from "../src/share.ts";
+import { LANG_STORE, readLang, SITE_PAGES } from "../src/lang.ts";
 
 const read = (f: string) => readFileSync(join(REPO, "web", f), "utf8");
 const page = read("landing.html");
@@ -18,18 +19,18 @@ const script = page.match(/<script>\n([\s\S]*?)<\/script>/)![1];
 /** The key the app keeps the reader's place under (src/demo.ts). */
 const READER = read("src/demo.ts").match(/const READER = "([^"]+)";/)![1];
 
-interface Visit { stored?: boolean; standalone?: boolean; ios?: boolean; back?: boolean; noStorage?: boolean }
+interface Visit { stored?: boolean; standalone?: boolean; ios?: boolean; back?: boolean; noStorage?: boolean; lang?: string; device?: string[] }
 
 /** Where `code`, run on the landing page at `url`, sends the visitor; null: it stays. */
 function arrive(code: string, url: string, v: Visit = {}): string | null {
   let went: string | null = null;
   const { search, hash } = new URL(url, "https://site.test");
   const location = { search, hash, replace: (to: string) => { went = to; }, assign: (to: string) => { went = `a new history entry for ${to}`; } };
-  const localStorage = { getItem: (k: string) => { if (v.noStorage) throw new Error("SecurityError"); return v.stored && k === READER ? "{}" : null; } };
+  const localStorage = { getItem: (k: string) => { if (v.noStorage) throw new Error("SecurityError"); return k === LANG_STORE ? v.lang ?? null : v.stored && k === READER ? "{}" : null; } };
   const matchMedia = (q: string) => ({ matches: !!v.standalone && q === "(display-mode: standalone)" });
   const performance = { getEntriesByType: (t: string) => (t === "navigation" ? [{ type: v.back ? "back_forward" : "navigate" }] : []) };
   new Function("location", "localStorage", "navigator", "matchMedia", "performance", "document", code)(
-    location, localStorage, v.ios ? { standalone: true } : {}, matchMedia, performance, { documentElement: {} });
+    location, localStorage, { languages: v.device ?? ["en-US"], ...(v.ios ? { standalone: true } : {}) }, matchMedia, performance, { documentElement: {} });
   return went;
 }
 
@@ -61,6 +62,17 @@ const VISITS: [string, string, Visit, string | null][] = [
   ["a Back to an old link's entry", "/#r=warsh&p=3", { back: true }, "/read/#r=warsh&p=3"],
   ["no storage", "/", { noStorage: true }, null],
   ["no storage, a link with a place", "/#r=warsh", { noStorage: true }, "/read/#r=warsh"],
+  ["a device in Arabic", "/", { device: ["ar-EG", "en"] }, "/ar/"],
+  ["a device in Arabic and a stranger's query", "/?utm_source=x", { device: ["ar"] }, "/ar/?utm_source=x"],
+  ["Arabic second to a language the site has not", "/", { device: ["fr-FR", "ar"] }, "/ar/"],
+  ["Arabic second to English", "/", { device: ["en-GB", "ar"] }, null],
+  ["Arabic chosen on a device in English", "/", { lang: "ar" }, "/ar/"],
+  ["English chosen on a device in Arabic", "/", { lang: "en", device: ["ar"] }, null],
+  ["?home on a device in Arabic", "/?home", { device: ["ar"] }, null],
+  ["a Back to it on a device in Arabic", "/", { device: ["ar"], back: true }, null],
+  ["a reader with a stored place, in Arabic", "/", { stored: true, lang: "ar" }, "/read/"],
+  ["a link with a place, in Arabic", "/#r=warsh&p=3", { device: ["ar"] }, "/read/#r=warsh&p=3"],
+  ["no storage, in Arabic", "/", { noStorage: true, device: ["ar"] }, "/ar/"],
 ];
 const faults = (code: string) => VISITS.flatMap(([what, url, v, to]) => {
   const got = arrive(code, url, v);
@@ -80,8 +92,10 @@ test("every kind of old link, a stored place and an installed app go to /read/; 
     ["wentBack || ", ""],
     ["address.hash.length > 1 || ", ""],
     ["location.replace(to)", "location.assign(to)"],
-    ["address.search + ", ""],
-    [" + address.hash;", ";"],
+    ['"/read/" + address.search', '"/read/"'], ['"/ar/" + address.search', '"/ar/"'],
+    ["address.search + address.hash;\n}\n/*", "address.search;\n}\n/*"],
+    ["arabic && !wentBack", "arabic"], ["arabic && !wentBack", "!wentBack"], ["al-mushaf:lang:v1", "al-mushaf:lang:v2"],
+    ['kept === "en" || ', ""], ["i < device.length", "i < 1 && i < device.length"], ["if (lang) return", 'if (lang && lang[1] === "ar") return'],
   ];
   for (const [from, to] of broken) {
     const worse = script.replace(from, to);
@@ -89,6 +103,14 @@ test("every kind of old link, a stored place and an installed app go to /read/; 
     // (an anchor of the page's own is the other list's: the next test)
     assert.ok(faults(worse).length || anchorFaults(worse).length, `not caught: ${from} → ${to}`);
   }
+});
+
+test("the first script and the app choose the language alike", () => {
+  const chosen = (code: string) => new Function(`${code.slice(code.indexOf("function inArabic"), code.indexOf("(function () {"))} return inArabic;`)() as (kept: unknown, device: string[]) => boolean;
+  const cases = [null, "en", "ar", "de"].flatMap((kept) => [[], ["en-US"], ["ar"], ["AR-eg"], ["arn", "en"], ["fr", "ar", "en"], ["ur", "en", "ar"], ["fr"]].map((d) => [kept, d] as const));
+  const apart = (code: string) => cases.filter(([kept, d]) => chosen(code)(kept, [...d]) !== (readLang(kept, d) === "ar")).length;
+  assert.equal(apart(script), 0);
+  assert.ok(apart(script.replace("(en|ar)\\b", "(en|ar)")) > 0, "broken: arn taken for Arabic");
 });
 
 /** The landing page's own anchors are its own, for any visitor. */
@@ -106,13 +128,15 @@ test("the landing page's own anchors stay on it", () => {
 
 /** The reader's ways to the front page (web/index.html, src/web.ts): where one would not arrive for a reader with a stored
  *  place, and what the app, which has no such page, would show of them. */
-function wayFaults(html: string, web: string): string[] {
+function wayFaults(html: string, web: string, pages = SITE_PAGES): string[] {
+  // (/ar/ has no first script: whoever is there stays; test/landing.test.ts)
+  const stays = (to: string) => to === "/ar/" || new URL(to, "https://site.test").pathname === "/" && arrive(script, to, { stored: true, lang: "ar" }) === null;
   const ways = [...html.matchAll(/<a id="(goto-home)" href="([^"]+)"( hidden)?>/g)].map((m) => ({ id: m[1], to: m[2], hidden: !!m[3] }));
-  const mark = /mark\.href = "([^"]+)"/.exec(web)?.[1];
+  const given = /\{ home, about \} = SITE_PAGES/.test(web) && web.includes("mark.href = home;");
   return [
-    ...(ways.length === 1 && mark && html.includes('<a id="home"><svg class="waw"') ? [] : ["not both are there"]),
-    ...[...ways, { id: "home", to: mark ?? "", hidden: true }].flatMap((w) => [
-      ...(new URL(w.to, "https://site.test").pathname === "/" && arrive(script, w.to, stored) === null ? [] : [`${w.id} does not stay on the front page`]),
+    ...(ways.length === 1 && given && html.includes('<a id="home"><svg class="waw"') ? [] : ["not both are there"]),
+    ...[...ways, ...(["en", "ar"] as const).map((l) => ({ id: "home", to: pages[l].home, hidden: true }))].flatMap((w) => [
+      ...(stays(w.to) ? [] : [`${w.id} does not stay on the front page`]),
       ...(w.hidden ? [] : [`${w.id} shows in the app`]),
       ...(w.id === "home" || web.includes(`"${w.id}"`) ? [] : [`${w.id} is never shown`])]),
   ];
@@ -120,7 +144,8 @@ function wayFaults(html: string, web: string): string[] {
 test("the reader's ways to the front page reach it, whoever has read before; the app has none", () => {
   const html = read("index.html"), web = read("src/web.ts");
   assert.deepEqual(wayFaults(html, web), []);
-  assert.deepEqual(wayFaults(html, web.replace('mark.href = "/?home"', 'mark.href = "/"')), ["home does not stay on the front page"]);
+  assert.deepEqual(wayFaults(html, web, { ...SITE_PAGES, en: { home: "/", about: "/about/" } }), ["home does not stay on the front page"]);
+  assert.deepEqual(wayFaults(html, web.replace("mark.href = home;", "")), ["not both are there"]);
   assert.deepEqual(wayFaults(html.replace('id="goto-home" href="/?home" hidden', 'id="goto-home" href="/"'), web), ["goto-home does not stay on the front page", "goto-home shows in the app"]);
   assert.deepEqual(wayFaults(html, web.replace('"goto-home", ', "")), ["goto-home is never shown"]);
 });
@@ -155,12 +180,12 @@ test("dev and preview answer /read as /read/; dev answers / with landing.html an
   assert.deepEqual(dev("/index.html"), { as: "/landing.html" });
   assert.deepEqual(dev("/read/?dev"), { as: "/index.html?dev" });
   assert.equal(dev("/index.html?html-proxy&index=0.css"), null, "Vite's own request for what index.html holds inline");
-  for (const p of ["decisions", "about"]) {
+  for (const [p, source] of [["decisions", "decisions"], ["about", "about"], ["ar", "landing.ar"], ["ar/about", "about.ar"]]) {
     for (const at of [dev, preview]) assert.deepEqual(at(`/${p}`), { to: `/${p}/` });
-    assert.deepEqual(dev(`/${p}/`), { as: `/${p}.html` });
+    assert.deepEqual(dev(`/${p}/`), { as: `/${source}.html` });
   }
   // the built files are where they are asked for
-  for (const u of ["/", "/read/", "/index.html", "/about/", "/decisions/"]) assert.equal(preview(u), null, u);
+  for (const u of ["/", "/read/", "/index.html", "/about/", "/ar/", "/ar/about/", "/decisions/"]) assert.equal(preview(u), null, u);
 });
 
 type Plugin = { name: string; generateBundle?: { handler(this: unknown, o: unknown, bundle: Record<string, { fileName: string }>): void } };
@@ -173,8 +198,8 @@ test("the site build writes each page to its address", () => {
     return Object.fromEntries(Object.entries(bundle).map(([k, v]) => [k, v.fileName]));
   };
   const sources = () => ({ "index.html": { fileName: "index.html" }, "landing.html": { fileName: "landing.html" },
-    "about.html": { fileName: "about.html" }, "decisions.html": { fileName: "decisions.html" } });
-  assert.deepEqual(run(sources()), { "index.html": "read/index.html", "landing.html": "index.html", "about.html": "about/index.html", "decisions.html": "decisions/index.html" });
+    "about.html": { fileName: "about.html" }, "landing.ar.html": { fileName: "landing.ar.html" }, "about.ar.html": { fileName: "about.ar.html" }, "decisions.html": { fileName: "decisions.html" } });
+  assert.deepEqual(run(sources()), { "index.html": "read/index.html", "landing.html": "index.html", "about.html": "about/index.html", "landing.ar.html": "ar/index.html", "about.ar.html": "ar/about/index.html", "decisions.html": "decisions/index.html" });
   const { "about.html": _, ...less } = sources();
   assert.throws(() => run(less), /not all its pages/);
 });
@@ -183,5 +208,5 @@ test("the app build is the one page at its root, with nothing of the landing pag
   const landing = (mode: string) => [...Object.keys(config(mode).build.rollupOptions?.input ?? {}).filter((k) => k !== "index"),
     ...config(mode).plugins.map((p) => p.name).filter((n) => ["al-mushaf-pages", "al-mushaf-landing", "al-mushaf-decisions"].includes(n))];
   assert.deepEqual(landing("app"), []);
-  assert.deepEqual(landing("production"), ["landing", "about", "decisions", "al-mushaf-landing", "al-mushaf-decisions", "al-mushaf-pages"]);
+  assert.deepEqual(landing("production"), ["landing", "about", "landing.ar", "about.ar", "decisions", "al-mushaf-pages", "al-mushaf-landing", "al-mushaf-decisions"]);
 });

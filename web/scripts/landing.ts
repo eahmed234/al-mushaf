@@ -78,7 +78,7 @@ export interface Manifest {
   og: Picture;
 }
 
-interface Rawi { id: string; full: string; label: string }
+export interface Rawi { id: string; full: string; label: string; ar: string; qari: string; qariEn: string }
 interface Site { ruwat: Rawi[]; layouts: { id: string; base: string; rows: number }[] }
 
 const need = (path: string): string => {

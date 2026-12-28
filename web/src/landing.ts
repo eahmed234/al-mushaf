@@ -3,6 +3,7 @@
  * that reading and says who else shares the page; a cell of the badal and imālah grid sets the two lines of page 3; the
  * lines to a page set the page beside them. Every picture is drawn beforehand (scripts/landing.ts) and named in the markup; it is fetched when it is wanted.
  */
+import "./site_lang.ts";
 
 /** Where an arrow key takes the chosen one of `n` radios from `i`, wrapping; null for another key. `rtl`: the radios run
  *  right to left, so the left arrow is the next. */
@@ -42,24 +43,28 @@ function swap(img: HTMLImageElement, src: string, alt: string) {
   next.decode().then(put, put);
 }
 
+/** A sentence of the markup (`data-says`), which is in the page's language, with what it is said of. */
+const said = (group: HTMLElement, what: string, of: string) => group.getAttribute(what)!.replace("{0}", of);
+
 function start() {
   const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   document.documentElement.classList.add("js");
   const fatihah = byId<HTMLImageElement>("fatihah"), who = byId("who"), same = byId("same");
-  radios(byId("readers"), true, (b) => {
-    const title = `Al-Fātiḥah as ${b.getAttribute("aria-label")} reads it`;
+  const rtl = document.documentElement.dir === "rtl", readers = byId("readers"), pairs = byId("pairs"), layouts = byId("layouts");
+  radios(readers, true, (b) => {
+    const title = said(readers, "data-says", b.getAttribute("aria-label")!);
     who.textContent = title;
     same.textContent = b.dataset.same!;
     swap(fatihah, b.dataset.src!, title);
   });
   const a = byId<HTMLImageElement>("line-a"), b = byId<HTMLImageElement>("line-b");
-  radios(byId("pairs"), false, (cell) => {
-    for (const c of cell.parentElement!.querySelectorAll<HTMLElement>("[role=radio]")) c.textContent = c === cell ? "Chosen" : "Choose";
-    swap(a, cell.dataset.a!, `A line of page 3 with the badal: ${cell.dataset.badal}`);
-    swap(b, cell.dataset.b!, `A line of page 3 with the alif from yāʾ: ${cell.dataset.imala}`);
+  radios(pairs, rtl, (cell) => {
+    for (const c of pairs.querySelectorAll<HTMLElement>("[role=radio]")) c.textContent = pairs.getAttribute(c === cell ? "data-on" : "data-off");
+    swap(a, cell.dataset.a!, said(pairs, "data-says-a", cell.dataset.badal!));
+    swap(b, cell.dataset.b!, said(pairs, "data-says-b", cell.dataset.imala!));
   });
   const sheet = byId<HTMLImageElement>("sheet");
-  radios(byId("layouts"), false, (b) => swap(sheet, b.dataset.src!, `A page of ${b.textContent}`));
+  radios(layouts, rtl, (b) => swap(sheet, b.dataset.src!, said(layouts, "data-says", b.textContent!)));
 }
 
 if (typeof document !== "undefined") start();

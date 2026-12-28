@@ -73,5 +73,5 @@ test("each face is loaded from src/fonts/, swaps in, and its licence is publishe
   for (const f of fonts) assert.equal(out[`${f}.LICENSE.txt`], licenceOf(f.replace(/\.woff2$/, "")));
   // Vite names them in assets/, which the worker's shell holds whole (src/sw.ts `shellOf`)
   const built = fonts.map((f) => `assets/${f.replace(".woff2", "-0a1b2c3d.woff2")}`);
-  assert.deepEqual(shellOf(["index.html", ...built], null), ["/", "/read/", "/about/", ...built.map((f) => `/${f}`)]);
+  assert.deepEqual(shellOf(["index.html", ...built], null), ["/", "/read/", "/about/", "/ar/", "/ar/about/", ...built.map((f) => `/${f}`)]);
 });

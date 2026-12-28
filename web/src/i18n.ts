@@ -8,15 +8,9 @@
 import { AR } from "./ar.ts";
 import { TERMS } from "./ar_terms.ts";
 import { BOOKS } from "./books.ts";
+import { LANG_NAMES, LANG_STORE, readLang, type Lang } from "./lang.ts";
 
-export type Lang = "en" | "ar";
-/** The localStorage key "al-mushaf:lang:v1": the language chosen, "en" or "ar". */
-export const LANG_STORE = "al-mushaf:lang:v1";
-/** The language kept, else the first of the device's, in its order, that is one of the two; else English. */
-export const readLang = (kept: unknown, device: readonly string[]): Lang =>
-  (kept === "en" || kept === "ar" ? kept : device.map((l) => /^(en|ar)\b/i.exec(l)?.[1].toLowerCase()).find(Boolean) as Lang | undefined ?? "en");
-/** Each language's own name for itself. */
-export const LANG_NAMES: Readonly<Record<Lang, string>> = { en: "English", ar: "العربية" };
+export { LANG_NAMES, LANG_STORE, readLang, type Lang };
 let lang: Lang = "en";
 export const useLang = (l: Lang) => { lang = l; };
 export const isArabic = () => lang === "ar";
@@ -43,8 +37,11 @@ export const iso = (s: string) => (lang === "ar" ? `\u2068${s}\u2069` : s);
  *  is (the caller escapes it for HTML). A sentence with no Arabic yet is shown in English. */
 export function t(en: string, ...args: (string | number)[]): string {
   const s = lang === "ar" ? AR[en] ?? en : en;
-  return args.length ? s.replace(/\{(\d)\}/g, (_, i) => { const a = args[+i]; return typeof a === "number" ? num(a) : a ?? ""; }) : s;
+  const said = args.length ? s.replace(/\{(\d)\}/g, (_, i) => { const a = args[+i]; return typeof a === "number" ? num(a) : a ?? ""; }) : s;
+  return args.length && lang === "ar" ? said.replace(AFTER, "$1أبي ") : said;
 }
+/** A name that begins with "Abū", after a word that governs it: "برواية أبي الحارث". */
+const AFTER = /((?<!\p{L})(?:ب?رواية|قراءة|لـ|عن|مع|عند|من|في|عدّ) ?)أبو /gu;
 /** Of a thing the data names in both languages, its name in the interface's; the other where it has only one. */
 export const named = (x: { ar?: string | null; en?: string | null } | null | undefined): string =>
   (lang === "ar" ? x?.ar || x?.en : x?.en || x?.ar) ?? "";

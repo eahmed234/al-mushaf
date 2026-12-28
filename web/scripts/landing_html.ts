@@ -9,16 +9,23 @@
  * - the pictures' names, sizes and what is computed of them (`{{fatihah.warsh.same}}`), from
  *   web/public/landing/pictures.json (scripts/landing.ts draws them: run it first).
  *
+ * Each is made in Arabic too, at /ar/ and /ar/about/, of the same source: `arabicPage` puts its sentences in Arabic
+ * (scripts/landing_ar.ts) and turns it to run from the right, and `values(…, "ar")` fills it with the Arabic of what is computed.
+ *
  * vite.config.ts takes `landingPlugin()`.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
+import { AR } from "../src/ar.ts";
 import { CREDITS } from "../src/credits.ts";
 import { MARK, MARK_BOX } from "../src/mark.ts";
 import { NAME, NAME_AR } from "../src/name.ts";
 import { DEFAULT_ORIGIN } from "../src/store.ts";
-import type { Manifest } from "./landing.ts";
+import { saidFull, saidQari, useLang } from "../src/i18n.ts";
+import { LANG_NAMES, SITE_PAGES, type Lang } from "../src/lang.ts";
+import { site, type Manifest, type Rawi } from "./landing.ts";
+import { aloneAr, andAr, LANDING_AR } from "./landing_ar.ts";
 
 const MANIFEST = fileURLToPath(new URL("../public/landing/pictures.json", import.meta.url));
 const MATN = fileURLToPath(new URL("../../data/matn/", import.meta.url));
@@ -30,13 +37,63 @@ export function verse(poem: "shatibiyyah" | "durrah", n: number): { a: string; b
   return { a: m[1], b: m[2] };
 }
 
+/** The names of the page in Arabic, by their English: each rāwī's, alone and with his imam's, and each imam's. */
+function namesAr(ruwat: readonly Rawi[]): Map<string, string> {
+  useLang("ar");
+  try {
+    return new Map(ruwat.flatMap((r) => {
+      const imam = saidQari(r.qari, r.qariEn);
+      return [[r.full, saidFull(r)], [r.full.split(" ʿan ")[0], aloneAr(r.ar)], [r.qariEn, imam], [r.qariEn.replace(" al-ʿĀshir", ""), aloneAr(imam)]] as [string, string][];
+    }));
+  } finally { useLang("en"); }
+}
+/** Who else has the rāwī's page of al-Fātiḥah (scripts/landing.ts `sameAs`), in Arabic. */
+export function sameAr(rawi: string, fatihah: Manifest["fatihah"], ruwat: readonly Rawi[]): string {
+  const o = ruwat.filter((r) => r.id !== rawi && fatihah[r.id].src === fatihah[rawi].src).map((r) => r.ar);
+  return o.length ? LANDING_AR["The same page for {0}."].replace("{0}", andAr(o)) : LANDING_AR["No other reader has this page."];
+}
+
+/** The sentence in Arabic; null where it has none. One with nothing to read in it (a mark, a number, a filled place) is itself. */
+const arabicOf = (en: string, names: ReadonlyMap<string, string>): string | null =>
+  (Object.hasOwn(LANDING_AR, en) ? LANDING_AR[en] : names.get(en) ?? (/\p{L}/u.test(en.replace(/\{\{[^}]*\}\}/g, "")) ? null : en));
+/** What of a tag is read out or shown. */
+const READ = /( (?:aria-label|alt|title|data-says(?:-[ab])?|data-on|data-off|data-badal|data-imala)=")([^"]*)(")/g;
+const META = /^<meta (?:name="description"|property="og:(?:title|description|image:alt)") content="/;
+
+/** A page's source in Arabic: its sentences, its direction, and no first script (/ sends an Arabic reader here; from here nobody is
+ *  sent on). `used`: the English of each sentence met. Fails on one that has no Arabic. */
+export function arabicPage(template: string, used: Set<string> = new Set()): string {
+  const names = namesAr(site().ruwat);
+  const say = (s: string): string => {
+    const [, before, text, after] = s.match(/^(\s*)([\s\S]*?)(\s*)$/)!, en = text.replace(/\s+/g, " ");
+    if (!en) return s;
+    const ar = arabicOf(en, names);
+    if (ar === null) throw new Error(`scripts/landing_ar.ts has no Arabic for "${en}"`);
+    used.add(en);
+    return before + ar + after;
+  };
+  return template.replace(/<!--[\s\S]*?-->|<script>[\s\S]*?<\/script>\n?|<svg[\s\S]*?<\/svg>|<a [^>]*data-lang[\s\S]*?<\/a>|<[^>]+>|[^<]+/g, (part) => {
+    if (part.startsWith("<script>")) return "";
+    if (/^<(?:!--|svg|a [^>]*data-lang)/.test(part)) return part;
+    if (part === '<html lang="en">') return '<html lang="ar" dir="rtl">';
+    if (!part.startsWith("<")) return say(part);
+    if (META.test(part)) return part.replace(/( content=")([^"]*)(")/, (_, a: string, s: string, b: string) => a + say(s) + b);
+    return part.replace(READ, (_, a: string, s: string, b: string) => a + say(s) + b);
+  });
+}
+
 /** What the places of the page are filled with. */
-export function values(manifest: Manifest) {
-  const [x0, y0, x1, y1] = MARK_BOX;
+export function values(manifest: Manifest, lang: Lang = "en") {
+  const [x0, y0, x1, y1] = MARK_BOX, other = lang === "ar" ? "en" : "ar", { ruwat } = site();
   return {
     ...manifest,
+    ...(lang === "ar" ? { fatihah: Object.fromEntries(ruwat.map((r) => [r.id, { ...manifest.fatihah[r.id], same: sameAr(r.id, manifest.fatihah, ruwat) }])) } : {}),
+    // the page's own address, those of its two in its language, and the other language's
+    front: lang === "ar" ? "/ar/" : "/",
+    here: SITE_PAGES[lang],
+    other: { lang: other, name: LANG_NAMES[other], ...SITE_PAGES[other] },
     origin: DEFAULT_ORIGIN,
-    name: NAME,
+    name: lang === "ar" ? NAME_AR : NAME,
     name_ar: NAME_AR,
     mark: { d: MARK, box: `${x0 - 1} ${y0 - 1} ${x1 - x0 + 2} ${y1 - y0 + 2}` },
     verse: verse("shatibiyyah", 445),
@@ -50,30 +107,43 @@ export function values(manifest: Manifest) {
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The credits of the site: what is in the phone app alone is left to it. */
-export const landingCredits = (): string => `<ul>${CREDITS.filter((c) => !c.app).map((c) => {
-  const links = [c.licence && (c.text ? `<a href="${escape(c.text)}">${escape(c.licence.en)}</a>` : escape(c.licence.en)), c.url && `<a href="${escape(c.url)}">Its site</a>`].filter(Boolean);
-  return `<li><b>${escape(c.name.en)}</b> ${escape(c.what.en)}${links.length ? ` <span>${links.join(" · ")}</span>` : ""}</li>`;
+export const landingCredits = (lang: Lang = "en"): string => `<ul>${CREDITS.filter((c) => !c.app).map((c) => {
+  const links = [c.licence && (c.text ? `<a href="${escape(c.text)}">${escape(c.licence[lang])}</a>` : escape(c.licence[lang])), c.url && `<a href="${escape(c.url)}">${lang === "ar" ? AR["Its site"] : "Its site"}</a>`].filter(Boolean);
+  return `<li><b>${escape(c.name[lang])}</b> ${escape(c.what[lang])}${links.length ? ` <span>${links.join(" · ")}</span>` : ""}</li>`;
 }).join("")}</ul>`;
 
 /** `html` with every `{{path}}` filled from `from`, and the credits put in; fails on one that names nothing. */
-export function fillLanding(html: string, from: object): string {
-  return html.replace("<!--credits-->", landingCredits).replace(/\{\{([\w.-]+)\}\}/g, (all, path: string) => {
+export function fillLanding(html: string, from: object, lang: Lang = "en"): string {
+  return html.replace("<!--credits-->", () => landingCredits(lang)).replace(/\{\{([\w.-]+)\}\}/g, (all, path: string) => {
     const v = path.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" && Object.hasOwn(o, k) ? (o as Record<string, unknown>)[k] : undefined), from);
     if (typeof v !== "string" && typeof v !== "number") throw new Error(`nothing for ${all}`);
     return escape(String(v));
   });
 }
 
-export function landingHtml(html: string): string {
+export function landingHtml(html: string, lang: Lang = "en"): string {
   let manifest: Manifest;
   try { manifest = JSON.parse(readFileSync(MANIFEST, "utf8")) as Manifest; }
   catch (e) { throw new Error(`${MANIFEST}: draw the landing page's pictures first: node scripts/landing.ts (${(e as Error).message})`); }
-  return fillLanding(html, values(manifest));
+  return fillLanding(html, values(manifest, lang), lang);
 }
 
+/** The Arabic pages have no file: `landing.ar.html` is made of landing.html where it is asked for. */
+const ARABIC = /(^|[\\/])(landing|about)\.ar\.html$/;
+export const arabicSource = (file: string): string => arabicPage(readFileSync(fileURLToPath(new URL(`../${ARABIC.exec(file)![2]}.html`, import.meta.url)), "utf8"));
 export function landingPlugin(): Plugin {
   return {
     name: "al-mushaf-landing",
-    transformIndexHtml: { order: "pre", handler: (html, ctx) => (/(^|[\\/])(landing|about)\.html$/.test(ctx.filename) ? landingHtml(html) : html) },
+    enforce: "pre",
+    resolveId: (id) => (ARABIC.test(id) ? id : null),
+    load: (id) => (ARABIC.test(id) ? arabicSource(id) : null),
+    configureServer(s) {
+      s.middlewares.use((req, res, next) => {
+        const at = (req.url ?? "").split("?")[0];
+        if (!ARABIC.test(at)) { next(); return; }
+        s.transformIndexHtml(at, arabicSource(at)).then((html) => { res.setHeader("content-type", "text/html; charset=utf-8"); res.end(html); }, next);
+      });
+    },
+    transformIndexHtml: { order: "pre", handler: (html, ctx) => (/(^|[\\/])(landing|about)(\.ar)?\.html$/.test(ctx.filename) ? landingHtml(html, ARABIC.test(ctx.filename) ? "ar" : "en") : html) },
   };
 }

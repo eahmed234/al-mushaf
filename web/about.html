@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About {{name}}</title>
 <meta name="description" content="Where the readings of {{name}} come from, how they are checked, what is not settled, and whose work is in it.">
-<link rel="canonical" href="{{origin}}/about/">
+<link rel="canonical" href="{{origin}}{{here.about}}">
+<link rel="alternate" hreflang="en" href="{{origin}}/about/">
+<link rel="alternate" hreflang="ar" href="{{origin}}/ar/about/">
+<link rel="alternate" hreflang="x-default" href="{{origin}}/about/">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -13,11 +16,13 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/src/tokens.css">
 <link rel="stylesheet" href="/src/landing.css">
+<script type="module" src="/src/site_lang.ts"></script>
 </head>
 <body class="about">
 <header class="wrap">
   <nav aria-label="Site">
-    <a class="nm" href="/?home"><svg width="36" height="36" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</a>
+    <a class="nm" href="{{here.home}}"><svg width="36" height="36" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</a>
+    <a class="o" data-lang="{{other.lang}}" lang="{{other.lang}}" hreflang="{{other.lang}}" href="{{other.about}}">{{other.name}}</a>
     <a class="cta small" href="/read/">Open the muṣḥaf</a>
   </nav>
 </header>
@@ -52,7 +57,7 @@
 <footer class="foot">
   <div class="wrap">
     <span class="nm"><svg width="24" height="24" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</span>
-    <a href="/?home">Front page</a>
+    <a href="{{here.home}}">Front page</a>
     <a href="https://github.com/eahmed234/al-mushaf">GitHub</a>
   </div>
 </footer>
