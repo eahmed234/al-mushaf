@@ -19,7 +19,7 @@ test("a test over the limit fails, one that only waits does not; a listed one ha
   try {
     const file = join(dir, "planted.test.mjs");
     writeFileSync(file, `import { test } from "node:test";
-      test("burns", () => { const t = performance.now() + 150; while (performance.now() < t); });
+      test("burns", () => { const t = process.cpuUsage(), used = () => { const u = process.cpuUsage(t); return u.user + u.system; }; while (used() < 150e3); });
       test("waits", () => new Promise((r) => setTimeout(r, 150)));`);
     const { NODE_TEST_CONTEXT: _, ...env } = process.env;   // (a run of its own, not a part of this one)
     const run = (limit: string) => spawnSync(process.execPath, ["--import", join(DIR, "budget_on.ts"), "--test", "--test-reporter=tap", file], { encoding: "utf8", env: { ...env, WEB_TEST_LIMIT: limit, WEB_TEST_CPU: "" } });
