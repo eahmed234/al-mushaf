@@ -54,6 +54,8 @@ the farsh: `.venv/bin/python tools/editor.py`.
   2026-12-25). Yaʿqūb: the ishmām dot on قيل, 7:28, 67:16-17, 72:20 by eye. al-Kisāʾī: the ishmām the print draws (10
   places); the page boundary at 533, 583, 593. Two hamzahs with kasrah across words: Warsh's print adds a small yāʾ to the
   ibdāl. The boxed notes of a stop are not read one by one ([docs/checks.md](docs/checks.md)).
+- **A sign at the page's edge:** in the 16-line layout, the sīn of Khalaf ʿan Ḥamzah's sakt at 16:71:19 and 22:63:11 (2 of his 4,743), each the last
+  word of its line under a pause sign: it stands past the sign, at the edge of the page. The tests draw a fifth of those pages and miss both.
 - **Not ruled:** Shuʿbah's ishmām at 18:2, and 57:24:10
   (decisions.md, "Five places of 18-114 against the prints").
 - **Data:** four case statements leave a rāwī to `default:` (an expected failure of the tests); 34 `tied:` rows have no
