@@ -162,6 +162,12 @@ export const TERMS: Readonly<Record<string, string>> = {
   "Its dhāl is sākin by origin, so rawm is not allowed.": "ذالها ساكنة في الأصل، فلا روم فيها.",
   "Its last vowel only joins it to the next word, so neither ishmām nor rawm is allowed.": "حركتها الأخيرة عارضة لوصلها بما بعدها، فلا إشمام فيها ولا روم.",
 
+  // --- the options of the readings beside the twenty alone
+  "sakt on the mawṣūl": "السكت على الموصول",
+  "sakt on a sākin before a hamzah in the same word, no madd letter": "السكت على ساكن تليه همزة في الكلمة نفسها، وليس حرف مد",
+  "ghunnah of nūn/tanwīn before lām and rāʾ": "غنة النون الساكنة والتنوين عند اللام والراء",
+  "nūn sākinah or tanwīn before the lām or rāʾ of the next word, read joined": "النون الساكنة أو التنوين قبل لام أو راء في الكلمة التالية، وصلًا",
+
   // --- the counts of the āyāt
   "al-Madanī al-awwal": "المدني الأول",
   "al-Madanī al-akhīr": "المدني الأخير",

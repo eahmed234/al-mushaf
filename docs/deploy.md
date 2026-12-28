@@ -53,7 +53,7 @@ has its own `site.json` and āyah indexes, the Madinah print's at the root and t
 `/indopak13/` and `/indopak16/` ([packs.md](packs.md#the-other-page-layouts)). The fonts, the icons, the manifest, `sw.js`
 and `404.html` are served once, at the root, as are the four pages and the landing page's pictures (`landing/`). 374
 files, 57 MB (2026-12-27); Cloudflare Pages allows 20,000 files a site and 25 MiB a file. The readings beside the twenty are
-a second tree, `data/v6-ways/` ([packs.md](packs.md#the-readings-beside-the-twenty)), 220 files and 9 MB more.
+a second tree, `data/v6-ways/` ([packs.md](packs.md#the-readings-beside-the-twenty)), 221 files and 9 MB more.
 
 ## What to do after a change
 
