@@ -393,7 +393,7 @@ idgham_kabir:
     ar: التوسط
     en: tawassuṭ
   - id: ishba
-    ar: المد
+    ar: الطول
     en: madd (ṭūl)
   - id: idgham_ishmam
     ar: الإدغام مع الإشمام
@@ -487,7 +487,7 @@ kabir_ends:
     ar: الإخفاء (الروم) بعد ساكن صحيح
     en: ikhfāʾ (rawm) after a sākin ṣaḥīḥ
   - id: ishba
-    ar: المد
+    ar: الطول
     en: madd, 3 alifs (6 ḥarakāt)
   - id: tawassut
     ar: التوسط
