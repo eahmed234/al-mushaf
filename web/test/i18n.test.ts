@@ -122,7 +122,7 @@ const AWAITING_ARABIC: Readonly<Record<string, string>> = {
   "It is in {0} and {1} more.": "وهو في {0} و{1} غيرها.",
   // a link to such a reading (src/i18n.ts `said`)
   "The link is to an experimental reading, which Settings turns on. Showing {0} instead.": "الرابط لقراءة تجريبية تُفعَّل من الإعدادات. المعروض: {0}.",
-  "The link is to an experimental reading, which did not load. Showing {0} instead.": "الرابط لقراءة تجريبية لم يتم تحميلها. المعروض: {0}.",
+  "The experimental reading did not load. Check the connection. Showing {0} instead.": "لم يتم تحميل القراءة التجريبية. تحقّق من الاتصال. المعروض: {0}.",
   // the options only Ḥafṣ by al-Ṭayyibah has (the catalogue's labels)
   "sakt on the mawṣūl": "السكت على الموصول",
   "sakt on a sākin before a hamzah in the same word, no madd letter": "السكت على ساكن تليه همزة في الكلمة نفسها، وليس حرف مد",
@@ -296,7 +296,7 @@ const INDEXES = [{ schema: 6 }, { schema: 6, build: { commit: "abc", dirty: true
 
 /** The notices of a link to a reading beside the twenty, each with its sentence: among the others once that is in src/ar.ts. */
 const TRIAL_NOTICES: [notice: string, key: string][] = (["off", "failed"] as const).map((why) => [unknownRawiNotice("hafs-tayyibah", (id) => id === "hafs", "حفص", why)!,
-  why === "off" ? "The link is to an experimental reading, which Settings turns on. Showing {0} instead." : "The link is to an experimental reading, which did not load. Showing {0} instead."]);
+  why === "off" ? "The link is to an experimental reading, which Settings turns on. Showing {0} instead." : "The experimental reading did not load. Check the connection. Showing {0} instead."]);
 /** Every such sentence, as its module says it. */
 const theirs = (): string[] => [
   ...VERSES.map(shahidLine), ...PLACES.map(([p, c]) => placeLine(p, c)),
@@ -310,7 +310,7 @@ const latin = (xs: readonly string[]) => xs.filter((x) => /\p{Script=Latin}|\d/u
 
 test("in English, `said` changes no word of what the modules say", () => {
   assert.deepEqual(differ([...theirs(), ...TRIAL_NOTICES.map(([notice]) => notice)], said), []);
-  assert.deepEqual(TRIAL_NOTICES.map(([notice]) => notice.includes("an experimental reading")), [true, true]);
+  assert.deepEqual(TRIAL_NOTICES.map(([notice]) => notice.includes("experimental reading")), [true, true]);
   assert.equal(differ(["a sentence"], (s) => `${s}, changed`).length, 1);
   assert.equal(said("A sentence no module says."), "A sentence no module says.");
   assert.equal(saidCites(citeLine(["wafi 75", "budur 30", "as_hafs"])), "al-Wāfī 75 · al-Budūr al-Zāhirah 30 · as Ḥafṣ");

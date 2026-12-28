@@ -15,12 +15,13 @@ const SHOWN_MAX = 24;
 const shortId = (id: string) => (Array.from(id).length > SHOWN_MAX ? Array.from(id).slice(0, SHOWN_MAX).join("") + "…" : id);
 
 /** The notice's HTML (the id escaped) when the link names a reading the app does not open, else null. `shown` is the name
- *  of the reading opened instead. `ways`: why a reading beside the twenty is not open (they are off, or did not load). */
+ *  of the reading opened instead. `ways`: why a reading beside the twenty is not open (they are off, or did not load:
+ *  said of the place left at too). */
 export function unknownRawiNotice(asked: string | null, has: (id: string) => boolean, shown: string, ways: "off" | "failed" | null = null): string | null {
   if (asked === null || has(asked)) return null;
   if (ways && BESIDE.some((b) => b.id === asked) && has(rawiOf(asked))) {
     return ways === "off" ? `The link is to an experimental reading, which Settings turns on. Showing ${esc(shown)} instead.`
-      : `The link is to an experimental reading, which did not load. Showing ${esc(shown)} instead.`;
+      : `The experimental reading did not load. Check the connection. Showing ${esc(shown)} instead.`;
   }
   return `The link names “${esc(shortId(asked))}”, which is not a rāwī here. Showing ${esc(shown)} instead.`;
 }

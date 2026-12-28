@@ -2,7 +2,7 @@
  *  ways a reading stands in, and a link to one while it is not open. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { besideEntry, makeBeside, ownEntry, readSoHtml, tariqHtml, treeProblem, verseReader } from "../src/beside.ts";
+import { besideEntry, keptAs, makeBeside, ownEntry, readSoHtml, stillParked, tariqHtml, treeProblem, verseReader } from "../src/beside.ts";
 import { unknownRawiNotice } from "../src/link.ts";
 import type { DataIndex } from "../src/readings.ts";
 import { BESIDE } from "../src/ruwat.ts";
@@ -71,10 +71,22 @@ test("read so in: the books by name, the count of ways, and opened every chain w
 test("a link to a reading beside the twenty that is not open says why", () => {
   const has = (id: string) => id === "hafs";
   assert.equal(unknownRawiNotice("hafs-tayyibah", has, "Ḥafṣ", "off"), "The link is to an experimental reading, which Settings turns on. Showing Ḥafṣ instead.");
-  assert.equal(unknownRawiNotice("hafs-tayyibah", has, "Ḥafṣ", "failed"), "The link is to an experimental reading, which did not load. Showing Ḥafṣ instead.");
+  assert.equal(unknownRawiNotice("hafs-tayyibah", has, "Ḥafṣ", "failed"), "The experimental reading did not load. Check the connection. Showing Ḥafṣ instead.");
   // an id that is no reading at all is not promised to Settings
   assert.doesNotMatch(unknownRawiNotice("hafs-zzz", has, "Ḥafṣ", "off") ?? "", /experimental/);
   assert.equal(unknownRawiNotice("hafs-tayyibah", () => true, "Ḥafṣ", "off"), null);
+});
+
+test("the reading beside the twenty that did not open is still the last one read, until another is chosen", () => {
+  const own = "hafs-tayyibah", open = (id: string) => id === own, shut = () => false;
+  // read in its place while it is off or did not load: it is kept. (Broken input, the fault of 2026-12-28: his own kept over it)
+  assert.equal(keptAs("hafs", stillParked(own, "hafs", shut), shut), own);
+  // it is open and he chose his own reading, or went to another rāwī: that is the last one
+  assert.equal(stillParked(own, "hafs", open), null);
+  assert.equal(keptAs("hafs", own, open), "hafs");
+  assert.equal(stillParked(own, "warsh", shut), null);
+  assert.equal(keptAs("warsh", own, shut), "warsh");
+  assert.equal(keptAs("hafs", null, shut), "hafs");
 });
 
 test("a verse stands for what is inherited, and none for an option of the ways", () => {

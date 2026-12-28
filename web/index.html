@@ -780,7 +780,9 @@
       .pane > #notices { position: static; padding: 12px 16px 0; }
       /* the two have one place: the page's own notice first, the app's when there is none */
       body:has(#notices:not(:empty)) #pack-note { display: none; }
-      #error { margin: 8px; }
+      /* (under the clock's strip, as the page is; scrolled, the reader is under it already) */
+      #error { margin: calc(8px + env(safe-area-inset-top)) 8px 8px; }
+      body.flow #error { margin-top: 8px; }
     }
     @media (max-width: 419.98px) {
       #cmp-count .long { display: none; }
@@ -825,7 +827,7 @@
       <div id="rest">
         <footer id="foot">
           <button id="rawi-open" aria-controls="drawer" aria-expanded="false"><span id="foot-seal"></span><span><span id="foot-name"></span><span id="foot-place"></span></span></button>
-          <button id="options-open" aria-controls="drawer" aria-expanded="false"></button>
+          <button id="options-open" aria-controls="drawer" aria-expanded="false">Choices</button>
           <button id="goto-open" class="ib" aria-controls="drawer" aria-expanded="false" aria-label="Go to" title="Go to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
         </footer>
         <div id="cmpbar">

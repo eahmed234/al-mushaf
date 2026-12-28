@@ -102,7 +102,7 @@ const SAID: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
   // link.ts
   [/^The link names “(.*)”, which is not a rāwī here\. Showing (.*) instead\.$/, (m) => t("The link names “{0}”, which is not a rāwī here. Showing {1} instead.", iso(m[1]), m[2])],
   [/^The link is to an experimental reading, which Settings turns on\. Showing (.*) instead\.$/, (m) => t("The link is to an experimental reading, which Settings turns on. Showing {0} instead.", m[1])],
-  [/^The link is to an experimental reading, which did not load\. Showing (.*) instead\.$/, (m) => t("The link is to an experimental reading, which did not load. Showing {0} instead.", m[1])],
+  [/^The experimental reading did not load\. Check the connection\. Showing (.*) instead\.$/, (m) => t("The experimental reading did not load. Check the connection. Showing {0} instead.", m[1])],
   // store.ts: what a sync found, and a stored state it cannot read
   [/^Update failed: (.*)$/s, (m) => t("Update failed: {0}", iso(m[1]))],
   [/^updated: (\d+) files downloaded \((\d+) files in all\)\. Close and reopen the app to use them\.$/, (m) =>

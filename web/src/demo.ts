@@ -46,7 +46,7 @@ import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddShown, squareSlo
 import { chosenValue, composed, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, waysAt, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
 import { stopSet, stopsOf, stopWords, type StopChoice } from "./stopset.ts";
 import { BESIDE, type RawiEntry, rawiOf, readingFor } from "./ruwat.ts";
-import { apartLine, besideEntry, makeBeside, ownEntry, readSoHtml, tariqHtml, verseReader } from "./beside.ts";
+import { apartLine, besideEntry, keptAs, makeBeside, ownEntry, readSoHtml, stillParked, tariqHtml, verseReader } from "./beside.ts";
 import { standing } from "./ways.ts";
 import { eachAlone, stopGroups, type GroupWay, type Name, type StopGroup, type StopSection } from "./stopgroups.ts";
 import { SHAWAHID_SCHEMA, baytsOf, farshShahid, formRules, shahidLine, shahidOf, together, type Shahid, type Shawahid } from "./shawahid.ts";
@@ -382,9 +382,9 @@ back.start();
 
 const wujuhOf = (rawi: string) => (key: string) => catalogues.get(rawi)?.keys.filter((k) => k.key === key).map(linkWujuh)[0];
 
-/** The place left at in a reading beside the twenty while they are off: kept as it was while his own is read in its place, so
- *  that it is there again when they are on. */
-let parked: string | null = !settings.ways && resumed && BESIDE.some((b) => b.id === resumed!.rawi) ? resumed.rawi : null;
+/** The place left at in a reading beside the twenty while that is not open (they are off, or it did not load): kept as it was while
+ *  his own is read in its place, so that it is there again when it opens (src/beside.ts `keptAs`). */
+let parked: string | null = resumed && BESIDE.some((b) => b.id === resumed!.rawi) ? resumed.rawi : null;
 /** The link to a reading beside the twenty that was opened while they were off. */
 let linked: string | null = null;
 /** Their names, and a place in the list of readings, once the tree is open. */
@@ -429,7 +429,8 @@ async function applyHash(hash: string) {
   if (settings.ways && (rawiOf(r0) !== r0 || /(?:^#|&)cmp=[^&]*-/.test(hash))) await besideReady();
   const rawi = here(r0) ?? "warsh";
   // F24: a link naming a rāwī that is not here opens Warsh and says so; one naming ways that are not open, their rāwī's own reading
-  const unknown = unknownRawiNotice(asked, (id) => ruwat.includes(id) || isBeside(id), esc(RAWI.get(rawi)?.full ?? rawi),
+  // (and where the place left at is in one that did not load, the same)
+  const unknown = unknownRawiNotice(asked ?? (beside.failed ? resume?.rawi ?? null : null), (id) => ruwat.includes(id) || isBeside(id), esc(RAWI.get(rawi)?.full ?? rawi),
     !settings.ways ? "off" : beside.failed ? "failed" : null);
   // (turned on while this note stands, the link's reading is opened: `turnOn`)
   linked = !settings.ways && asked !== null && BESIDE.some((b) => b.id === asked) ? hash : null;
@@ -445,6 +446,7 @@ async function applyHash(hash: string) {
   await loadCat(rawi);
   const s = decodeHash(hash, wujuhOf(rawi));
   rawiSel.value = rawi;
+  parked = stillParked(parked, rawi, isBeside);
   pageIn.value = String(await opens);
   sought = word && marksAyah(hash) ? seekWord(+pageIn.value, word) : null;
   // (where the text is not the print's pages, the page read last is opened at the line it was left on)
@@ -486,7 +488,7 @@ function storePlace(page: number) {
   const slot = !own || own.rawi !== rawi || own.page !== page ? undefined : line?.slot ?? wordSlots(own.view)[0];
   try {
     localStorage.setItem(STORE, JSON.stringify({ choices, atStop }));
-    localStorage.setItem(READER, JSON.stringify({ rawi: parked && !settings.ways && rawiOf(parked) === rawi ? parked : rawi, page, layout: layout.id, ...(slot ? { slot } : {}), ...(slot && line ? { down: Math.round(line.down / main.clientHeight * 1e5) / 1e5 } : {}), ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), ...(colour !== "paper" ? { colour } : {}) }));
+    localStorage.setItem(READER, JSON.stringify({ rawi: keptAs(rawi, parked, isBeside), page, layout: layout.id, ...(slot ? { slot } : {}), ...(slot && line ? { down: Math.round(line.down / main.clientHeight * 1e5) / 1e5 } : {}), ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), ...(colour !== "paper" ? { colour } : {}) }));
   } catch { /* private mode: the URL still holds it */ }
 }
 
@@ -568,7 +570,7 @@ async function takeRawi(id: string) {
   turner.cancel();
   rawiSel.value = id;
   if (cmpRawi === id) cmpRawi = was;
-  if (parked && rawiOf(parked) !== rawiOf(id)) parked = null;
+  parked = stillParked(parked, id, isBeside);
   await loadCat(id);
   endStop();
   why = null; selected = null; sought = null; undo = null; naming = null; showLinkNote(null);

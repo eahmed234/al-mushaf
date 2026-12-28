@@ -46,6 +46,14 @@ export function makeBeside(open: () => Promise<DataSource>, layout: string) {
   };
 }
 
+/** The reading kept as the last read, where `rawi` is on screen: `parked`, the one beside the twenty it is read in place of while
+ *  that is not open, or itself. */
+export const keptAs = (rawi: string, parked: string | null, open: (id: string) => boolean): string =>
+  parked && !open(parked) && rawiOf(parked) === rawi ? parked : rawi;
+/** What stays parked once `id` is read: nothing where that reading is open (the reader chose another) or `id` is another rāwī's. */
+export const stillParked = (parked: string | null, id: string, open: (id: string) => boolean): string | null =>
+  parked && !open(parked) && rawiOf(parked) === rawiOf(id) ? parked : null;
+
 /** A reading beside the twenty as the app names it: its rāwī's entry (`of`, in the interface's language), each name followed
  *  by that of the ways. */
 export function besideEntry(of: RawiEntry, b: BesideReading): RawiEntry {
