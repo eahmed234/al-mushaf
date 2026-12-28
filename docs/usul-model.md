@@ -333,14 +333,14 @@ after an alif before the alif of a fatḥ tanwīn (دعاءً) is medial and lef
    (`Mode::lengths`, both in `rules/waqf/derive.rs`). Al-Jaʿbarī's rule (muradi 125) settles the madhhab: a class with no rasmī derivation is both madhhabs'.
    A derivation that recurs carries its pages (muradi 94, 221). A final hamzah after an alif has its ibdāl at three lengths,
    each with a label (wafi 114-115), and so has the rasm's letter there, with sukūn and with ishmām (budur 91-92, 209). The order is the rulings of 2026-12-12 (decisions.md,
-   Reading rulings): after a zāʾid letter (the table's, ها, يا), in يومئذ and حينئذ, and after hamzat al-waṣl, the
-   takhfīf first and the taḥqīq after it; after a zāʾid wāw or yāʾ the idghām first, then the naql; the wāw of رؤيا
+   Reading rulings) and of 2026-12-28: a sākin hamzah after a zāʾid letter or after hamzat al-waṣl has its ibdāl alone; in يومئذ
+   and حينئذ the takhfīf comes first and the taḥqīq after it; after a zāʾid wāw or yāʾ the idghām alone; the wāw of رؤيا
    merged into the yāʾ a second form (`idgham`) after the ibdāl, and رئيا's and تؤوي's like letters the same (wafi 117). After the article the taḥqīq stays first (the
    rulings do not name it); a vowelled hamzah after a zāʾid letter (ruling 3, هؤلاء
    included, and the hamzah of istifhām: 2026-12-26, wafi 123; budur 20) is ordered per rāwī by the statement `waqf_zaid_order` (`data/statements/fixed.yaml`, read by the rule
    `waqf_order` and passed on as the stop's `order`): taḥqīq first for Khalaf, takhfīf first for Khallād and Hishām, as the
-   Ḥamzah print's key has it (p. 615; decisions.md 2026-12-16). يومئذ and hamzat al-waṣl keep the takhfīf first (the
-   print gives them one sign: pp. 4, 49, 72). The qiyās's forms come before the rasm's, but where `waqf_madhhab_order` (the same
+   Ḥamzah print's key has it (p. 615; decisions.md 2026-12-16). يومئذ keeps the takhfīf first (the
+   print gives it one sign: p. 72). The qiyās's forms come before the rasm's, but where `waqf_madhhab_order` (the same
    file; the rule `waqf_madhhab`, passed on as `madhhabs`) says `rasm_first`: Khallād at the eleven places of huzuwan, the wāw and then
    the naql (wafi 204-205; budur 34 has the naql first; the Ḥamzah print divides the two ruwāt, pp. 10, 300), not at 112:4 (p. 604).
 2a. **Write** a stop form keeping the rasm (decisions.md, "Stop forms keep the rasm"): a hamzah changed into its own

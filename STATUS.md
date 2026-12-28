@@ -12,7 +12,7 @@ Licences since 2026-12-27: the code MIT, the data and the published readings CC 
 |---|---|---|
 | Uṣūl | the whole Qurʾān, all twenty ruwāt: `data/statements`, `data/relations`. A change is shown by the record (2,280 rows: every rāwī, every sūrah) | `./mushaf check`; `./mushaf record check` |
 | Farsh | all 114 sūrahs: `data/farsh_books` (what the books say), `data/farsh_text` (the word as each group reads it) | `python3 -m checks.farsh_written` |
-| Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,526 hold, 188 differ with a reason, 7 not built, 599 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
+| Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,527 hold, 189 differ with a reason, 7 not built, 597 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,810 of 619,400 agree, the 590 others explained (`data/kfgqpc_explained.yaml`), none open; six against v3.0, Qunbul and al-Dūrī, which have none, against the 2021-22 texts | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
 | Tests | engine 184; Python 1,371 in 60 modules, 3 of them expected failures; web 702; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
@@ -56,8 +56,6 @@ the farsh: `.venv/bin/python tools/editor.py`.
   ibdāl. The boxed notes of a stop are not read one by one ([docs/checks.md](docs/checks.md)).
 - **A sign at the page's edge:** in the 16-line layout, the sīn of Khalaf ʿan Ḥamzah's sakt at 16:71:19 and 22:63:11 (2 of his 4,743), each the last
   word of its line under a pause sign: it stands past the sign, at the edge of the page. The tests draw a fifth of those pages and miss both.
-- **Not ruled:** Shuʿbah's ishmām at 18:2, and 57:24:10
-  (decisions.md, "Five places of 18-114 against the prints").
 - **Data:** four case statements leave a rāwī to `default:` (an expected failure of the tests); 34 `tied:` rows have no
   cite (no page speaks of them); the idghām ṣaghīr entries 37:2, 51:1, 100:3; 20 statements with `unread` values
   ([docs/data.md](docs/data.md)); the six `wanted` notes left in `data/farsh_text`
@@ -65,17 +63,9 @@ the farsh: `.venv/bin/python tools/editor.py`.
 
 ## Needs a ruling
 
-Four readings of the twenty, each read today as said here (the pages: `/decisions/`):
-
-1. The naql after a zāʾid yāʾ or wāw (9:37 النسيء, بريء, قروء) for Ḥamzah and Hishām, second today: only muradi 100 reports it, as weak;
-   wafi 115, 125 and budur 50, 101, 105, 145 have the idghām alone.
-2. The taḥqīq of a sākin hamzah after a zāʾid (2:23:9 فأتوا; 18:96:16), second today: wafi 123, muradi 155, 159-160 give both; budur 24
-   the ibdāl alone; the editor of dabba 232 calls the taḥqīq shādhdh.
-3. 16:96:8, Ibn Dhakwān: the nūn first today (budur 182, his print), the yāʾ first in wafi 306.
-4. 9:19, Ibn Wardān: his own way first today (idah 269, budur 134), the common one first in his print (p. 189).
-
-And the two under "Not ruled" above. By eye, left for the design pass: the page's setting of 2026-12-22 (text width, pitch, spaces); the
-gold sūrah header and the darker mark colours of 2026-12-23.
+No reading of the twenty (the last five were ruled on 2026-12-28: decisions.md, "The stop on a hamzah" 1 and 4, "Three places left as they
+are"). By eye, left for the design pass: the page's setting of 2026-12-22 (text width, pitch, spaces); the look of the sūrah header; the
+madd bars, several of them close blues.
 
 **Not readings:** which pause signs count as stops ("The page with its stops drawn"); how a book's words are found in a file, and the page
 ledgers as a net ("Public repo", "the page ledgers as a net").
@@ -93,11 +83,11 @@ the head of `data/relations/sources.yaml`, with its pages, and the app says that
 
 ## Next steps
 
-1. The open items above; the questions of "Needs a ruling" first.
+1. The open items above.
 2. **Engine:** `who` and `explain`; an export of a rāwī's whole reading.
 3. **Rendering and apps:** the render against the printed muṣḥafs; imālah that holds only at a stop is not shown (wafi
    156); the five checks on a real device; the iPhone app: each run on GitHub's Mac tries it in the simulator and keeps an unsigned build for a real iPhone
-   ([mobile/README.md](mobile/README.md), "On an iPhone"); not on a phone yet, and how it is signed is the maintainer's to choose; the signing key (the maintainer's, [mobile/README.md](mobile/README.md), "A release build"). For the landing page: links to the stores, a guide; a search for the name Wujūh among trademarks.
+   ([mobile/README.md](mobile/README.md), "On an iPhone"); not on a phone yet, and how it is signed is the maintainer's to choose; the signing key (the maintainer's, [mobile/README.md](mobile/README.md), "A release build"). For the landing page: links to the stores, a guide. The name: a first search of the trademark registers is done ([docs/design.md](docs/design.md), "Name and mark"); those of the Gulf are not searched.
 4. **The kubrā**, in this app as readings beside the twenty (decisions.md, Scope): Ḥafṣ by al-Ṭayyibah is there as an experiment, off until
    Settings turns it on. Next for him: the takbīr, the madd of taʿẓīm, 77:20, the stops of 27:36 and 76:4, a sign for the lengths of 3 and
    5. Then Warsh, whose second way needs a book and a check first ([docs/usul-model.md](docs/usul-model.md) §9, "The readings to come").

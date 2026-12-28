@@ -621,6 +621,22 @@ entries:
   words:
   - {rawi: susi, at: '77:20:2', key: 'idgham_saghir_word@77:20:2', ways: [{value: idgham, text: نَخۡلُقكُّم}]}
   - {rawi: hafs, at: '77:20:2', key: 'idgham_saghir_word@77:20:2', ways: [{value: idgham, text: نَخۡلُقكُّم}, {value: naqis, text: نَخۡلُقكُم}]}
+- id: min-ladunhu
+  group: whose
+  title: Shuʿbah’s min ladunhu
+  readers: [shuba]
+  places: ['18:2:6']
+  question: 'He reads the dāl sākin, with ishmām. May its ḍammah also be shortened, as at 18:76?'
+  sources:
+  - {book: wafi, pages: '311', says: 'The sākin dāl with ishmām.'}
+  - {book: budur, pages: '190', says: 'The same. At 18:76 (p. 195) it adds the ikhtilās; here it does not.'}
+  - {book: ghayth-1, pages: '171', says: 'The same.'}
+  - {print: asim, pages: '293', says: 'Both: the ishmām, then the ikhtilās.'}
+  reading: 'The sākin dāl with ishmām alone.'
+  why: 'No book read names the second way at this place.'
+  ruled: '2026-12-28'
+  words:
+  - {rawi: shuba, at: '18:2:6', ways: [{text: لَّدۡنِهِۦ}]}
 
 # ---- out
 - id: outside-tariq
@@ -940,11 +956,12 @@ entries:
   - {book: budur, pages: '24', says: 'The madd letter alone, here and in all words like it.'}
   - {book: budur, pages: '57, 104, 119, 136, 190', says: 'Give the madd letter and name no other way.'}
   - {book: dabba, pages: '232', says: 'An editor’s note: the kept hamzah is a shādhdh view, not to be taken, and Ibn al-Jazarī faulted it.'}
-  reading: 'The madd letter first, the kept hamzah second.'
-  why: 'Al-Wāfī and al-Murādī give both. The kept hamzah is disputed, so it stands second.'
-  ruled: '2026-12-12'
+  - {print: hamzah, pages: '4, 303', says: 'Marks the madd letter, and no other way.'}
+  reading: 'The madd letter alone.'
+  why: 'Al-Budūr gives it alone everywhere, and so does his print. The kept hamzah is disputed.'
+  ruled: '2026-12-28'
   words:
-  - {rawi: khalaf_an_hamzah, at: '2:23:9', stop: true, key: waqf, ways: [{value: ibdal, text: فَاتُواْ}, {value: tahqiq, text: فَأۡتُواْ}]}
+  - {rawi: khalaf_an_hamzah, at: '2:23:9', stop: true, key: waqf, absent: [tahqiq], ways: [{text: فَاتُواْ}]}
 - id: yawmaidhin
   group: hamz
   title: Yawmaʾidhin and ḥīnaʾidhin
@@ -970,11 +987,12 @@ entries:
   - {book: wafi, pages: '115, 125', says: 'The idghām alone. The naql is for a yāʾ or wāw of the root.'}
   - {book: budur, pages: '50, 101, 105, 145', says: 'The idghām alone in the like words; at 2:228 it says there is no naql.'}
   - {book: muradi, pages: 99-100, says: 'The idghām; it reports the naql as weak.'}
-  reading: 'The idghām first, the naql second.'
+  - {print: hamzah, pages: '193, 618', says: 'The idghām alone, with sukūn, rawm and ishmām.'}
+  reading: 'The idghām alone.'
   why: 'The naql rests only on what al-Murādī reports as weak.'
-  ruled: '2026-12-12'
+  ruled: '2026-12-28'
   words:
-  - {rawi: khalaf_an_hamzah, at: '9:37:2', stop: true, key: waqf, ways: [{value: idgham, text: ٱلنَّسِيّ}, {value: idgham_rawm, text: ٱلنَّسِيُّ}, {value: idgham_ishmam, text: ٱلنَّسِيّ}, {value: naql, text: ٱلنَّسِي}, {value: naql_rawm, text: ٱلنَّسِيُ}, {value: naql_ishmam, text: ٱلنَّسِي}]}
+  - {rawi: khalaf_an_hamzah, at: '9:37:2', stop: true, key: waqf, ways: [{value: idgham, text: ٱلنَّسِيّ}, {value: idgham_rawm, text: ٱلنَّسِيُّ}, {value: idgham_ishmam, text: ٱلنَّسِيّ}]}
 - id: ruya
   group: hamz
   title: The word ruʾyā

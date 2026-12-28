@@ -22,13 +22,13 @@
   hafs: لَّدُنۡهُ
   note: >-
     Shuʿbah's ṣilah of the hāʾ (wafi 311) is written here, since the engine leaves a farsh word's own hāʾ to its text.
+    The ishmām is of the dāl's ḍammah, which the sukūn replaces, so the feature's `of` is the sukūn, as at 18:76:12.
   groups:
   - text: لَّدۡنِهِۦ
     feature: {name: ishmam, at: 1, of: ۡ, into: ُ}
     readers: [shuba]
     from:
     - 'wafi 311: بإسكان ضمة الدال مع إشمامها الضم وبكسر النون والهاء'
-    wanted: 'the ishmām is of the dāl''s ḍammah, which the sukūn replaces; the feature''s `of` must lie in the letter, so the sukūn stands for it: to be decided how the ishmām of a ḍammah on a sākin letter is recorded'
   - text: لَّدُنۡهُ
     readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad,
       abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]

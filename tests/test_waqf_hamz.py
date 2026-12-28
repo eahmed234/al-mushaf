@@ -51,8 +51,8 @@ def _mid_stop(rawi, slot):
 @needs.sources
 class ZaidLetters(unittest.TestCase):
     """Letters of و ف ب ل ك س before a hamzah are zāʾid as far as data/statements/zaid_letters.yaml says (wafi 122-123; a root
-    letter: wafi 122, muradi 74, 144): a hamzah after a root letter has no taḥqīq."""
-    ROOT = ("2:90:1", "2:61:36", "22:45:11", "76:5:5")   # a root letter first; after a zāʾid wāw (1); ك of the root
+    letter: wafi 122, muradi 74, 144): a vowelled hamzah after a root letter has no taḥqīq (a sākin one has none after either)."""
+    ROOT = ("2:61:36", "2:186:2", "2:249:51", "33:14:7")   # س, س, ف of the root; a hamzah with a kasrah after a ḍammah
 
     def test_root_letter_no_tahqiq(self):
         for slot in self.ROOT:
@@ -75,26 +75,26 @@ class ZaidLetters(unittest.TestCase):
 @needs.sources
 class StopForms(unittest.TestCase):
     """The rulings of 2026-12-12 on the stop on a hamzah (decisions.md, Reading rulings): where the books differ the takhfīf
-    is the default, the other reading offered after it."""
+    is the default, the other reading offered after it; but for 1 and 4 the takhfīf alone (2026-12-28)."""
 
     def test_the_forms_in_their_order(self):
         for slot, want in (
-                ("2:23:9", ["ibdal", "tahqiq"]),          # 1. فأتوا (wafi 123; muradi 155)
+                ("2:23:9", ["ibdal"]),                    # 1. فأتوا (budur 24)
                 ("3:167:20", ["tashil", "tahqiq"]),       # 2. يومئذ (wafi 116, 122 n. 1; muradi 144-145)
-                ("9:37:2", ["idgham", "idgham_rawm", "idgham_ishmam", "naql", "naql_rawm", "naql_ishmam"]),   # 4. النسيء (idghām: wafi 115, budur 169; the naql: muradi 100, 2026-12-25)
+                ("9:37:2", ["idgham", "idgham_rawm", "idgham_ishmam"]),   # 4. النسيء (wafi 115, 125; budur 101, 105)
+                ("2:228:5", ["idgham", "idgham_rawm"]),   # 4. قروء (budur 50)
+                ("10:41:9", ["idgham"]),                  # 4. بريئون, medial (wafi 115; budur 145)
                 ("17:60:10", ["ibdal", "idgham"]),        # 5. الرؤيا, the wāw merged into the yāʾ second (wafi 117)
                 ("19:74:9", ["ibdal", "idgham"])):        # 5. رئيا, two like letters merged (wafi 117; budur 201)
             self.assertEqual(forms(KHALAF, slot), want, slot)
         self.assertEqual(forms(KHALAF, "3:174:8")[0], "naql")   # 4. السوء: a root wāw keeps the naql first
 
     def test_1_after_hamzat_al_wasl(self):
-        """The sākin hamzah after hamzat al-waṣl, the word before ending in a vowel: the ibdāl into that vowel's letter, then
-        the taḥqīq (wafi 123; muradi 159-160). A start at the word has the one form of its class."""
+        """The sākin hamzah after hamzat al-waṣl, the word before ending in a vowel: the ibdāl into that vowel's letter alone
+        (budur 57, 104, 119, 136, 190; 2026-12-28). A start at the word has the one form of its class."""
         for slot, letter in (("18:96:16", "\u0670"), ("2:283:16", "\u06e7"), ("9:49:4", "\u08f3")):   # small alif, yāʾ, wāw
-            self.assertEqual(forms(KHALAF, joined(slot)), ["ibdal", "tahqiq"], slot)
-            self.assertIn(letter, text(KHALAF, joined(slot), "ibdal"), slot)
-            self.assertNotIn(letter, text(KHALAF, joined(slot), "tahqiq"), slot)
-            self.assertNotIn("tahqiq", forms(KHALAF, slot), slot)
+            self.assertEqual(forms(KHALAF, joined(slot)), ["ibdal"], slot)
+            self.assertIn(letter, mushaf().read(KHALAF, joined(slot), None, True)[-1].text, slot)
         for slot in ("2:283:16", "18:96:16"):
             self.assertEqual(forms(KHALAF, slot), ["tashil"], slot)
 

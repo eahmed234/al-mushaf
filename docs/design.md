@@ -17,8 +17,15 @@ brand, and every control sits in the margin.
 ## Name and mark
 
 **Wujūh** (وجوه): the ways a place may be read ([decisions.md](decisions.md), 2026-12-27). On that day no App Store
-listing was found by the name, and wujuh.app was free. A trademark search has not been done. The repository, the site's
-address, the app's id and the storage keys keep `al-mushaf`.
+listing was found by the name, and wujuh.app was free. The repository, the site's address, the app's id and the storage
+keys keep `al-mushaf`.
+
+A first look at the trademark registers (2026-12-28; the USPTO's search, and TMview, which holds the registers of the EU, the
+UK, Canada, India, Egypt, Jordan and others) found no mark spelled wujuh or wujooh. **Wojooh, written وجوه in Arabic, is a
+registered mark** of the Chalhoub Group, for its beauty shops: classes 3, 21, 35, 42 and 44, in Egypt, Jordan, Morocco, Tunisia,
+Türkiye, India and others; none in class 9 (apps) or 41 (teaching), and class 42 is research into cosmetics in the two entries
+opened (Jordan 133105, Tunisia TN/E/2013/1893). TMview does not hold the registers of Saudi Arabia, the
+Emirates, Kuwait, Qatar, Bahrain or Oman, which were not searched. This is no lawyer's clearance.
 
 **The mark** (`web/src/mark.ts`) is one wāw with a rhombic eye. It opens the name, and in the Shāṭibiyyah it stands for
 no reader: it parts one ruling from the next (al-Shāṭibiyyah 46; al-Wāfī p. 23).

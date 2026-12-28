@@ -435,10 +435,11 @@ Places:
   end the page and are read at their stop. In the 13-line layout 47:38:29 stands inside page 710, and there the page shows
   it with the ṣilah (four ruwāt).
 - **The stop on a hamzah, Ḥamzah's two ruwāt and Hishām: eight rulings** (the maintainer, 2026-12-12). The rule behind
-  them: where the books differ, both readings are offered and the takhfīf is the default, but as ruling 3 has it.
+  them: where the books differ, both readings are offered and the takhfīf is the default, but as rulings 1, 3 and 4 have it.
   1. A sākin hamzah after a true zāʾid (the فأتوا, وأمر kind) and the sākin hamzah after hamzat al-waṣl when the word
-     before ends in a vowel (18:96:16 and the five of wafi 123): ibdāl first, then taḥqīq (wafi 123, muradi 155,
-     159-160 give both; budur 24, 190, 57, 104, 119, 136 the ibdāl alone).
+     before ends in a vowel (18:96:16 and the five of wafi 123): the ibdāl alone (the maintainer, 2026-12-28; budur 24, 57, 104,
+     119, 136, 190; Ḥamzah's print, pp. 4, 49, 303). The taḥqīq of wafi 123 and muradi 155, 159-160 is not offered: the
+     editor of dabba 232 calls it shādhdh. 47 words.
   2. يومئذ and حينئذ: tas-hīl first, then taḥqīq (wafi 116, 122 with fn. 1; muradi 144-145; budur 72 tas-hīl only).
   3. A vowelled hamzah after a true zāʾid (the وإذ, بإذن, كأنهم kind; هؤلاء too): both, in the order of the Ḥamzah
      print's key (p. 615; the maintainer, 2026-12-16): taḥqīq first for Khalaf, takhfīf first for Khallād (and Hishām)
@@ -446,10 +447,11 @@ Places:
      (`data/statements/fixed.yaml`), not a rāwī in the rule; within each half the equal pairs of ruling 7 stay before
      the unequal ones. This holds for the letters of the table, ها and يا; after the article
      the taḥqīq stays first. The hamzah after that of istifhām (2:6:6 and its like) goes by this ruling too: the taḥqīq first for Khalaf, the tas-hīl first for
-     Khallād, as the key of his print has it (p. 615; wafi 122-123 names both ways; the maintainer, 2026-12-26). Rulings 1 and 2 keep the takhfīf first: the print gives one sign there (فأتوا
-     2:23:9 a single ibdāl circle, p. 4; 2:283:16, p. 49; يومئذ the tas-hīl circle alone, p. 72).
-  4. A hamzah after a zāʾid yāʾ or wāw (النسيء, بريء, قروء): idghām first, then naql (wafi 115, 125 and
-     budur 50, 101, 105, 145 have the idghām alone; the naql is only what muradi 100 reports from some and calls weak).
+     Khallād, as the key of his print has it (p. 615; wafi 122-123 names both ways; the maintainer, 2026-12-26). Ruling 2 keeps the takhfīf first: the print gives one sign
+     there (the tas-hīl circle alone, p. 72).
+  4. A hamzah after a zāʾid yāʾ or wāw (النسيء, بريء, قروء, and medial, as خطيئته and بريئون): the idghām alone (the maintainer,
+     2026-12-28; wafi 115, 125; budur 50, 101, 105, 145; Ḥamzah's print, pp. 193, 618). The naql, which muradi 100 reports from
+     some and calls weak, is not offered. 24 words for Ḥamzah, 11 of them for Hishām too.
   5. The رؤيا kind: the ibdāl first, then the wāw merged into the yāʾ as a second stop form (wafi 117; muradi 118-119,
      186 put it outside the qaṣīd). The taḥqīq of رئيا for the meaning (muradi 119, 186) stays unbuilt. The second
      form has the label `idgham`.
@@ -518,9 +520,13 @@ Places:
   Typing only (2026-12-13): Nāfiʿ's hamzah between the yāʾ and a following letter is typed on the join (tatweel),
   not as a standalone letter, so the word joins as his prints draw it: 19:41:8, 19:51:10, 19:54:11, 19:56:8, 3:80:6,
   4:163:8, as the word already was at 19:30:8 and 3:81:5 (Warsh's print p308, p60).
-  Settled with no change: 69:42 the dhāl; 81:24:5's typing; 80:25 Ruways; 47:7; 46:12 al-Bazzī; 45:6 Ruways. Left
-  unruled there: Shuʿbah's ishmām at 18:2, and 57:24:10. (18:76 and 46:17 are below; 55:56 / 55:74 is settled and
+  Settled with no change: 69:42 the dhāl; 81:24:5's typing; 80:25 Ruways; 47:7; 46:12 al-Bazzī; 45:6 Ruways; 57:24:10, which
+  the six do not read (wafi 368, budur 315; Warsh's print, p. 540). (18:2 is below, and 18:76 and 46:17; 55:56 / 55:74 is settled and
   not built, "The open readings".)
+- **Three places left as they are** (the maintainer, 2026-12-28). 18:2:6 for Shuʿbah: the sākin dāl with ishmām alone (wafi 311; budur 190;
+  ghayth-1 171). ʿĀṣim's print (p. 293) has the ikhtilās of its ḍammah too, as at 18:76, where budur 195 names it; no page read names it here.
+  16:96:8 for Ibn Dhakwān: the nūn first (budur 182; his print, p. 278), though wafi 306 names the yāʾ first. 9:19:2 and
+  9:19:4 for Ibn Wardān: his own way first (idah 269; budur 134), though his print has it second (p. 189).
 - **Idghām ṣaghīr across two words: two defaults** (the maintainer, 2026-12-12). Qālūn at 7:176:20 and 11:42:14:
   idghām first, then iẓhār (wafi 137 and budur 127, 156 give both and name the iẓhār first; ghayth-1 121 calls the idghām the sounder at 7:176; his KFGQPC print merges at both). 69:28-29: both
   wujūh for all who read the hāʾ in waṣl (wafi 135; not Ḥamzah and Yaʿqūb, budur 326), the default as KFGQPC prints for the eight it prints (sakt: Ḥafṣ, Shuʿbah, al-Bazzī,

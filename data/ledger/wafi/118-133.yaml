@@ -241,22 +241,32 @@ rulings:
   places: ["69:19:7"]
 - page: 123
   n: 3
-  state: "not_testable"
-  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  state: "differs"
+  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 6 places"
   data: "agrees"
-  engine: "not_checked"
+  engine: "differs"
   stop: true
   ruling: "Wa-'mur, fa'tina, fa'wu (a sakin hamzah after a za'id letter): two wujuh at a stop, ibdal and tahqiq."
   places: ["7:199:3", "7:70:11", "18:16:7"]
+  engine_checked:
+  - "khalaf_an_hamzah, khallad 7:199:3 stopped on → وَامُرۡ (ibdal)"
+  - "khalaf_an_hamzah, khallad 7:70:11 stopped on → فَاتِنَا (ibdal)"
+  - "khalaf_an_hamzah, khallad 18:16:7 stopped on → فَاوُۥٓاْ (ibdal)"
 - page: 123
   n: 4
-  state: "not_testable"
-  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  state: "differs"
+  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 10 places"
   data: "agrees"
-  engine: "not_checked"
+  engine: "differs"
   stop: true
   ruling: "Joined to the word before them, alladhi 'tumina, ya-salihu 'tina, ila l-huda 'tina, liqa'ana 'ti, yaqulu 'dhan take the same two wujuh at a stop on them, ibdal and tahqiq; some scholars chose tahqiq only in these five."
   places: ["2:283:16", "7:77:9", "6:71:29", "10:15:11", "9:49:4"]
+  engine_checked:
+  - "khalaf_an_hamzah, khallad 2:283:16 stopped on → ٱوۧتُمِنَ (ibdal)"
+  - "khalaf_an_hamzah, khallad 7:77:9 stopped on → ٱىࣳتِنَا (ibdal)"
+  - "khalaf_an_hamzah, khallad 6:71:29 stopped on → ٱىٰتِنَاۗ (ibdal)"
+  - "khalaf_an_hamzah, khallad 10:15:11 stopped on → ٱىٰتِ (ibdal)"
+  - "khalaf_an_hamzah, khallad 9:49:4 stopped on → ٱىࣳذَن (ibdal)"
 - page: 123
   n: 5
   state: "holds"
@@ -282,15 +292,16 @@ rulings:
   - "khalaf_an_hamzah 19:9:14 --stop → شَيَا; choice waqf: [naql, idgham]"
 - page: 124
   n: 2
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine differs); the engine's text is unchanged at its 2 places"
-  data: "differs"
-  engine: "differs"
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
   stop: true
   ruling: "Recap: a final hamzah after a za'id waw (quru') is made a waw and the waw before merged into it; after a za'id ya' (al-nasi') made a ya' and merged. The page gives no naql there."
   places: ["2:228:5", "9:37:2", "4:4:14"]
   engine_checked:
-  - "khalaf_an_hamzah 4:4:14 --stop → مَّرِيَّا (idgham) by default; choice waqf: [idgham, naql]"
+  - "khalaf_an_hamzah, khallad 2:228:5 stopped on → قُرُوّۚ (idgham) | قُرُوِّۚ (idgham_rawm)"
+  - "khalaf_an_hamzah, khallad 9:37:2 stopped on → ٱلنَّسِيّ (idgham) | ٱلنَّسِيُّ (idgham_rawm) | ٱلنَّسِيّ (idgham_ishmam)"
+  - "khalaf_an_hamzah, khallad 4:4:14 stopped on → مَّرِيَّا (idgham)"
 - page: 125
   n: 1
   state: "not_testable"

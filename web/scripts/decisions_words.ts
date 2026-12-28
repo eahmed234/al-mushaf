@@ -60,7 +60,7 @@ async function viewOf(word: Word, value: string | undefined, page: number, pack:
   const stops = stop ? await publishedReadings().stops(pack) : null, row = stops?.page.stops[slot];
   if (!stops || !row) return resolve(pack, asked.choice);
   let form = row.d ?? 0, own = 0;
-  if (key === "waqf") {
+  if (key === "waqf" && value !== undefined) {   // (a stop of one form names none: it is the form read)
     form = row.f.findIndex(([label]) => label === value);
     if (form < 0) throw new Error(`${rawi} at ${slot}: the stop has no form ${value}`);
   } else if (row.o && row.o[0] === key) own = Math.max(0, row.o[1].findIndex(([v]) => v === value));

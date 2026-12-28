@@ -636,9 +636,9 @@ impl<'a> At<'a> {
             }
         }
         if wy && madd_before(self.cls, self.k) && t.madd_zaid(self.cls)? {
-            // after a zāʾid wāw or yāʾ the idghām first, then the naql (wafi 115, 125 and budur 101, 105, 145 have the idghām
-            // alone; muradi 100 reports the naql and calls it weak)
-            out.sort_by_key(|d| d.takhfif != Idgham);
+            // after a zāʾid wāw or yāʾ the idghām alone (wafi 115, 125; budur 50, 101, 105, 145; the naql muradi 100 reports as
+            // weak is not offered: the maintainer, 2026-12-28)
+            out.retain(|d| d.takhfif == Idgham);
         }
         if let Some(seat) = self.wy_seat().filter(|_| !self.is_final) {
             // the rasm: the hamzah read as the letter it is written on (muradi 195-196, the nāẓim's choice; 202). On the wāw
@@ -785,10 +785,12 @@ impl Stop<'_> {
             return Ok(initial(&cls[hz.cl]));
         }
         let at = At::new(&cls, hz, opts);
-        // made medial by a zāʾid letter, the hamzah has its taḥqīq beside the takhfīf of its class
+        // made medial by a zāʾid letter, a vowelled hamzah has its taḥqīq beside the takhfīf of its class; a sākin one is changed
+        // to a madd letter alone (budur 24, 57, 104, 119, 136, 190; the taḥqīq of wafi 123 and muradi 155, 159-160 is not
+        // offered: the maintainer, 2026-12-28)
         let tahqiq = |cite| Derivation { old: Some("tahqiq"), cite, ..Derivation::new(Tahqiq, Both, vec![]) };
         let mut out = self.takhfif(&at)?;
-        if !hz.zaid {
+        if !hz.zaid || (hz.vowel.is_none() && hz.before != Before::Sakin) {
             return Ok(out);
         }
         if hz.before == Before::Sakin {
@@ -796,7 +798,7 @@ impl Stop<'_> {
         } else {
             // by the reader's order, the hamzah of istifhām one of the letters (wafi 122-123 with n. 1; muradi 143-156, 159-160;
             // budur 20, 24, 72)
-            let first = self.order == ZaidOrder::TahqiqFirst && hz.vowel.is_some() && !idh(&cls, hz.cl);
+            let first = self.order == ZaidOrder::TahqiqFirst && !idh(&cls, hz.cl);
             out.insert(if first { 0 } else { out.len() }, tahqiq(if hz.istifham { "wafi 122-123; muradi 232" } else { "wafi 122-123; muradi 143-145, 159" }));
         }
         Ok(out)

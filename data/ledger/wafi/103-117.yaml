@@ -574,9 +574,14 @@ rulings:
   engine: "agrees"
   stop: true
   ruling: "Ḥamzah at a stop, a hamzah after a zāʾid wāw or yāʾ (one that is not fāʾ, ʿayn or lām of the word: qurūʾ; khaṭīʾatuhu, khaṭīʾātikum, hanīʾan marīʾan, barīʾūn; al-nasīʾ, barīʾ, durrīʾ): the hamzah is turned into the letter before and that letter merged into it, medial or final. This sets it apart from the original wāw and yāʾ (naql)."
-  places: ["4:4:14"]
+  places: ["4:4:14", "2:228:5", "2:81:7", "10:41:9", "9:37:2", "6:19:35"]
   engine_checked:
-  - "khalaf_an_hamzah 4:4:14 --stop → مَّرِيَّا; waqf [idgham, naql]"
+  - "khalaf_an_hamzah, khallad 4:4:14 stopped on → مَّرِيَّا (idgham)"
+  - "khalaf_an_hamzah, khallad 2:228:5 stopped on → قُرُوّۚ (idgham) | قُرُوِّۚ (idgham_rawm)"
+  - "khalaf_an_hamzah, khallad 2:81:7 stopped on → خَطِيَّتُهُۥ (idgham)"
+  - "khalaf_an_hamzah, khallad 10:41:9 stopped on → بَرِيُّونَ (idgham)"
+  - "khalaf_an_hamzah, khallad 9:37:2 stopped on → ٱلنَّسِيّ (idgham) | ٱلنَّسِيُّ (idgham_rawm) | ٱلنَّسِيّ (idgham_ishmam)"
+  - "khalaf_an_hamzah, khallad 6:19:35 stopped on → بَرِيّ (idgham) | بَرِيُّ (idgham_rawm) | بَرِيّ (idgham_ishmam)"
 - page: 115
   n: 2
   state: "holds"
@@ -615,7 +620,7 @@ rulings:
   - "khalaf_an_hamzah, hisham 3:5:11 stopped on → ٱلسَّمَآ (ibdal_madd) | ٱلسَّمَآ (ibdal_tawassut) | ٱلسَّمَا (ibdal_qasr) | ٱلسَّمَآـِ۬ (tashil_rawm_madd) | ٱلسَّمَاـِ۬ (tashil_rawm_qasr)"
   - "khalaf_an_hamzah, hisham 6:67:2 stopped on → نَبَا (ibdal) | نَبَاٜ (tashil_rawm)"
   - "khalaf_an_hamzah, hisham 16:5:5 stopped on → دِف (naql) | دِفُ (naql_rawm) | دِف (naql_ishmam)"
-  - "khalaf_an_hamzah, hisham 9:37:2 stopped on → ٱلنَّسِيّ (idgham) | ٱلنَّسِيُّ (idgham_rawm) | ٱلنَّسِيّ (idgham_ishmam) | ٱلنَّسِي (naql) | ٱلنَّسِيُ (naql_rawm) | ٱلنَّسِي (naql_ishmam)"
+  - "khalaf_an_hamzah, hisham 9:37:2 stopped on → ٱلنَّسِيّ (idgham) | ٱلنَّسِيُّ (idgham_rawm) | ٱلنَّسِيّ (idgham_ishmam)"
 - page: 117
   n: 2
   state: "differs"
