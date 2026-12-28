@@ -216,6 +216,14 @@
       await shot("d6_no_index");
       return { status: st, noteShown, page };
     },
+    // g: what the first opening said (`opening`), and the app in that language, its settings open
+    async g() {
+      await waitStatus(60_000);
+      document.getElementById("rawi-open").click();
+      document.getElementById("mtab-settings").click();
+      await shot("g_language");
+      return {};
+    },
     // f: the start only; the host looks at the folders
     async f() { return { status: await waitStatus(60_000) }; },
     // e: what the Filesystem calls CapacitorStorage uses do on iOS (the same list as the Android run, and Documents)
@@ -247,6 +255,9 @@
     await waitFor(() => DRAWN() > 20, 120_000, "the app's first page");
     const firstDrawn = { epochMs: Date.now(), perfMs: Math.round(performance.now()), paint: Object.fromEntries(performance.getEntriesByType("paint").map((e) => [e.name, Math.round(e.startTime)])) };
     if (!fs()) return; // a plain browser: nothing to drive
+    // the language it opened in, and the introduction's own switch as it stands (none: it is not a fresh install)
+    const html = document.documentElement, opening = { lang: html.lang, dir: html.dir, device: [...navigator.languages],
+      pressed: document.querySelector("#tour [data-lang][aria-pressed=true]")?.dataset.lang ?? null, says: document.querySelector("#tour h2")?.textContent ?? "" };
     // a fresh install opens on the introduction (web/src/tour.ts): skipped, and waited out
     if (document.body.dataset.tour) {
       for (const step of ["skip", "finish"]) document.querySelector(`#tour [data-tour=${step}]`)?.click();
@@ -261,6 +272,7 @@
     catch (e) { result = { ok: false, error: text(e) }; }
     result.phase = ph.phase;
     result.firstDrawn = firstDrawn;
+    result.opening = opening;
     result.userAgent = navigator.userAgent;
     result.origin = location.origin;
     result.pageErrors = pageErrors;

@@ -822,6 +822,7 @@ tourEl.addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLElement>("button");
   if (!b || !tour || b.getAttribute("aria-disabled") === "true" && b.dataset.key === undefined) return;
   const again = (of: string) => void showStep(false).then(() => tourEl.querySelector<HTMLElement>(of)?.focus({ preventScroll: true }));
+  if (b.dataset.lang !== undefined) { void switchLang(b.dataset.lang as Lang); return; }
   if (b.dataset.rawi !== undefined) { tour = { ...tour, rawi: b.dataset.rawi }; again(`[data-rawi="${tour.rawi}"]`); return; }
   if (b.dataset.key !== undefined) { void pressTour(b); return; }
   const to = b.dataset.tour;
@@ -4206,21 +4207,30 @@ for (const b of scriptButtons) b.addEventListener("click", () => void setScript(
 for (const b of sajdahButtons) b.addEventListener("click", () => void setSajdahs(b.dataset.sajdahs as SajdahCount));
 for (const b of pauseButtons) b.addEventListener("click", () => void setPauses(b.dataset.pauses as PauseSet));
 
-// --- the interface's language (Settings; src/i18n.ts) --------------------------------------------------------------------
+// --- the interface's language (Settings, and the introduction's first step; src/i18n.ts) ---------------------------------
 
+/** The introduction as it was when its first step changed the language: it opens again in the other. */
+const TOUR_AGAIN = "al-mushaf:tour:v1";
 /** The other language: kept, and the document loaded again in it. The place, the choices and the settings are all kept
  *  already, and the hash holds through the reload. */
-for (const b of document.querySelectorAll<HTMLButtonElement>("[data-lang]")) {
-  b.setAttribute("aria-pressed", String((b.dataset.lang === "ar") === isArabic()));
-  b.addEventListener("click", async () => {
-    if ((b.dataset.lang === "ar") === isArabic()) return;
-    keepLang(b.dataset.lang as Lang);
-    storePlace(+pageIn.value);
+async function switchLang(to: Lang) {
+  if ((to === "ar") === isArabic()) return;
+  keepLang(to);
+  if (tour) {
+    try { sessionStorage.setItem(TOUR_AGAIN, JSON.stringify({ replay: tourKept!.replay, rawi: tour.rawi })); } catch { /* private mode: a first opening is one still */ }
     leaving = true;
-    await leaveSheet();
-    history.replaceState(null, "", `${location.pathname}${location.search}${stateHash}`);
     location.reload();
-  });
+    return;
+  }
+  storePlace(+pageIn.value);
+  leaving = true;
+  await leaveSheet();
+  history.replaceState(null, "", `${location.pathname}${location.search}${stateHash}`);
+  location.reload();
+}
+for (const b of document.querySelectorAll<HTMLButtonElement>("#settings [data-lang]")) {
+  b.setAttribute("aria-pressed", String((b.dataset.lang === "ar") === isArabic()));
+  b.addEventListener("click", () => void switchLang(b.dataset.lang as Lang));
 }
 
 // the page numbers are the layout's
@@ -4234,6 +4244,11 @@ else if (settings.pauses === "indopak" && !pauses) { dim(pauseButtons.find((b) =
 
 showRawi();
 setMargin(margin);
-if (firstRun) enterTour(false);
+let again: { replay: boolean; rawi: string } | null = null;
+try { again = JSON.parse(sessionStorage.getItem(TOUR_AGAIN) ?? "null"); sessionStorage.removeItem(TOUR_AGAIN); } catch { /* none */ }
+if (firstRun || again) {
+  enterTour(again?.replay ?? false);
+  if (again && RAWI.has(again.rawi)) tour = startTour(again.rawi);
+}
 await needPrint();
 if (tour) await showStep(true); else await draw();

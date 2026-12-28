@@ -1,9 +1,9 @@
 // From a built web app to a result, unattended, on a Mac with Xcode (the GitHub-hosted runner in .github/workflows/ios.yml):
-// a web build with the test probe added, `cap add ios`, the simulator build, then checks a-f in the iOS simulator;
+// a web build with the test probe added, `cap add ios`, the simulator build, then checks a-g in the iOS simulator;
 // evidence goes to mobile/report/ios/. The test build's site is a local host (PORT below): nothing listens there (offline),
 // or it serves the readings the app was built with, or a copy of them with a change (lib/datahost.mjs). So what the live site holds, or a deploy
 // while this runs, changes no result; of the live site only `c_live_site_answers` asks anything, and any build answers it.
-//   node scripts/ios.mjs [--no-web] [--no-build] [--only ab,c,d,e,f] [--port 8802] [--keep-sim]
+//   node scripts/ios.mjs [--no-web] [--no-build] [--only ab,c,d,e,f,g] [--port 8802] [--keep-sim]
 // Needs web/public/ (npm run assets, or node web/scripts/assets_from_site.mjs) and mobile/node_modules (npm ci).
 // Exit code 0 only if every check passed. The page is driven by mobile/ios-test/probe.js (TEST BUILDS ONLY), which talks
 // to this script through files in the app's Documents folder: this script writes phase.json, the probe writes
@@ -28,7 +28,7 @@ const build = join(mobile, "build", "ios");
 const args = process.argv.slice(2);
 const flag = (k) => args.includes(k);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const only = new Set(opt("--only", "ab,c,d,e,f").split(","));
+const only = new Set(opt("--only", "ab,c,d,e,f,g").split(","));
 const PORT = +opt("--port", 8802);
 const LOCAL = `http://localhost:${PORT}`;
 const LIVE = "https://al-mushaf.pages.dev";
@@ -160,11 +160,14 @@ function storedOnDisk(data) {
 }
 
 // ---- the checks ----------------------------------------------------------------------------------------------------
+/** What the first opening of check a said of the language, for check g. */
+let opened = null;
 async function checkAB() {
   // nothing listens on the test build's site origin (localhost:PORT): the sync cannot reach a site, as if offline. The
   // simulator shares the Mac's network, so airplane mode cannot be used.
   const { r, launchedAt, shots } = await phase("ab", {}, { fresh: true });
   noteResult("ab", r);
+  opened = r.opening;
   if (!r.ok) throw new Error(r.error);
   check("a", r.a.ok && r.a.glyphPaths > 20 && r.a.rawi === "qalun" && String(r.a.status).startsWith(OFFLINE) && /^ERR/.test(r.siteFetch),
     { how: `offline simulated by an unreachable site origin (the test build's VITE_SITE_ORIGIN=${LOCAL}, nothing listening), not airplane mode`, header: r.a.header, selectedRawi: r.a.rawi, glyphPaths: r.a.glyphPaths, status: r.a.status, siteOriginFromWebView: r.siteFetch, screenshot: shots.find((s) => s.includes("a_qalun")) });
@@ -318,6 +321,24 @@ async function checkF() {
   check("f_old_stores_removed", before.length === old.length + 1 && JSON.stringify(after) === JSON.stringify([other]), { status: p.r.status, plantedBeforeTheStart: before, afterIt: after });
 }
 
+/** The phone in Arabic: a fresh install opens in Arabic by itself. In English (check a's start) it opens in English, or this says
+ *  nothing. The simulator's own language is changed, as a person would, and put back. */
+async function checkG(english) {
+  const spawn = (...a) => xc(["simctl", "spawn", dev.udid, "defaults", ...a], { check: false }).trim();
+  const restart = () => { xc(["simctl", "shutdown", dev.udid]); xc(["simctl", "boot", dev.udid]); xc(["simctl", "bootstatus", dev.udid, "-b"]); };
+  const was = spawn("read", "-g", "AppleLanguages");
+  spawn("write", "-g", "AppleLanguages", "-array", "ar-SA", "en-US");
+  restart();
+  try {
+    const { r, shots } = await phase("g", {}, { fresh: true });
+    noteResult("g", r);
+    if (!r.ok) throw new Error(r.error);
+    const o = r.opening;
+    check("g_opens_in_arabic", o.lang === "ar" && o.dir === "rtl" && o.pressed === "ar" && english?.lang === "en" && english.pressed === "en",
+      { status: `in Arabic: ${o.lang}, ${o.dir}, device ${o.device.join(" ")}; in English: ${english?.lang}`, opening: o, english, screenshot: shots[0] });
+  } finally { if (was) spawn("write", "-g", "AppleLanguages", was.replace(/\s+/g, " ")); }
+}
+
 // ---- main ------------------------------------------------------------------------------------------------------------
 let code = 1;
 let bootedBySelf = false;
@@ -340,6 +361,7 @@ try {
   if (only.has("d")) await guard("d", checkD);
   if (only.has("e")) await guard("e", checkE);
   if (only.has("f")) await guard("f", checkF);
+  if (only.has("g")) await guard("g", () => checkG(opened));   // (the last: it starts the simulator again)
   const dd = dataDir();
   if (dd) result.sizes.appDataFolderBytesAtEnd = dirSize(dd);
   result.pageErrorsCount = result.pageErrors.length;

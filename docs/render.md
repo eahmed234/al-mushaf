@@ -1220,7 +1220,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 - On a phone a page larger than the screen scrolls under a strip of the ground kept behind the clock and the phone's icons
   (`body::before`).
 
-- **The interface's language** (Settings; `i18n.ts`): English or Arabic, by the device's until one is chosen. Arabic sets the whole
+- **The interface's language** (Settings, and the first thing of the first opening's first step; `i18n.ts`): English or Arabic; until one is
+  chosen, the first of the device's languages that is one of the two, else English. Arabic sets the whole
   interface from the right (the column is then on the left); the page, the way it turns and the place of Next and
   Previous are the same. The names of ruwāt,
   sūrahs, rules and ways to stop are the data's own in that language; an option's, which the data has in English alone, is in `ar_terms.ts`, and a book's name in `books.ts`. A change loads the document again at the same place.

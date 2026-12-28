@@ -1,4 +1,4 @@
-// The launcher icon, the splash and the bar colours, and on Android the Back button, put into the generated native project
+// The launcher icon, the splash and the bar colours, on Android the Back button and on iOS the app's languages, put into the generated native project
 // (android/ and ios/ are not committed). The files are tracked in mobile/resources/ (the PNGs are drawn by web/scripts/icons.ts). android.mjs and
 // ios.mjs call this after `cap add` / `cap sync`; by hand: node scripts/lib/resources.mjs android|ios
 // A project that is not the shape expected (a new Capacitor template) fails here rather than keeping the default icon.
@@ -53,8 +53,25 @@ export function withBack(src) {
 /** The launch screen's ground, in the storyboard's own notation (#FFFFFF). */
 const IOS_GROUND = '<color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>';
 
+/** The languages of the interface (web/src/i18n.ts), said in Info.plist: a web view tells the page the phone's language only
+ *  where the app says it has it. */
+const LANGUAGES = `	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ar</string>
+	</array>
+`;
+export function withLanguages(plist) {
+  if (plist.includes(LANGUAGES)) return plist;
+  const end = "</dict>\n</plist>";
+  if (plist.split(end).length !== 2 || plist.includes("CFBundleLocalizations")) throw new Error("resources: Info.plist is not the one expected (the languages are not in)");
+  return plist.replace(end, () => LANGUAGES + end);
+}
+
 export function applyIos(iosDir) {
   const app = join(iosDir, "App", "App");
+  const info = need(join(app, "Info.plist"));
+  writeFileSync(info, withLanguages(readFileSync(info, "utf8")));
   const into = (set, from) => {
     const dir = join(app, "Assets.xcassets", set);
     const names = JSON.parse(readFileSync(need(join(dir, "Contents.json")), "utf8")).images.map((i) => i.filename).filter(Boolean);

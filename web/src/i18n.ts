@@ -12,8 +12,11 @@ import { BOOKS } from "./books.ts";
 export type Lang = "en" | "ar";
 /** The localStorage key "al-mushaf:lang:v1": the language chosen, "en" or "ar". */
 export const LANG_STORE = "al-mushaf:lang:v1";
-/** The language kept, else the device's: Arabic where it says so, else English. */
-export const readLang = (kept: unknown, device: string | undefined): Lang => (kept === "en" || kept === "ar" ? kept : /^ar\b/i.test(device ?? "") ? "ar" : "en");
+/** The language kept, else the first of the device's, in its order, that is one of the two; else English. */
+export const readLang = (kept: unknown, device: readonly string[]): Lang =>
+  (kept === "en" || kept === "ar" ? kept : device.map((l) => /^(en|ar)\b/i.exec(l)?.[1].toLowerCase()).find(Boolean) as Lang | undefined ?? "en");
+/** Each language's own name for itself. */
+export const LANG_NAMES: Readonly<Record<Lang, string>> = { en: "English", ar: "العربية" };
 let lang: Lang = "en";
 export const useLang = (l: Lang) => { lang = l; };
 export const isArabic = () => lang === "ar";
@@ -22,7 +25,7 @@ export const keepLang = (l: Lang) => { try { localStorage.setItem(LANG_STORE, l)
 export function startLang(doc: Document) {
   let kept: string | null = null;
   try { kept = localStorage.getItem(LANG_STORE); } catch { /* private mode: the device's */ }
-  useLang(readLang(kept, navigator.language));
+  useLang(readLang(kept, navigator.languages ?? [navigator.language]));
   doc.documentElement.lang = lang;
   doc.documentElement.dir = isArabic() ? "rtl" : "ltr";
   translate(doc.documentElement);

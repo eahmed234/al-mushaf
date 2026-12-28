@@ -148,6 +148,7 @@ const iosFiles = {
   "App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png": "default",
   "App/App/Assets.xcassets/Splash.imageset/Contents.json": catalog("s.png"),
   "App/App/Assets.xcassets/Splash.imageset/s.png": "default",
+  "App/App/Info.plist": "<plist version=\"1.0\">\n<dict>\n\t<key>CFBundleDevelopmentRegion</key>\n\t<string>en</string>\n</dict>\n</plist>\n",
   "App/App/Base.lproj/LaunchScreen.storyboard": '<imageView><color key="backgroundColor" systemColor="systemBackgroundColor"/></imageView>',
 };
 
@@ -182,6 +183,12 @@ test("the generated projects get the icon, the splash and the colours; one of an
     assert.equal(png(join(i, "App/App/Assets.xcassets/Splash.imageset/s.png")).width, 2732);
     assert.doesNotMatch(readFileSync(join(i, "App/App/Base.lproj/LaunchScreen.storyboard"), "utf8"), /systemBackgroundColor/);
     assert.throws(() => applyIos(make({ ...iosFiles, "App/App/Base.lproj/LaunchScreen.storyboard": "<imageView/>" })), /background colour/);
+    // the languages: once however often they are put in, inside the one dictionary; another file is refused
+    const plist = readFileSync(join(i, "App/App/Info.plist"), "utf8");
+    assert.deepEqual(plist.match(/<key>CFBundleLocalizations<\/key>\s*<array>([\s\S]*?)<\/array>\n<\/dict>/)?.[1].match(/\w+(?=<\/string>)/g), ["en", "ar"]);
+    assert.equal(plist.split("CFBundleLocalizations").length, 2);
+    for (const other of ["<plist/>", iosFiles["App/App/Info.plist"].replace("DevelopmentRegion", "Localizations")])
+      assert.throws(() => applyIos(make({ ...iosFiles, "App/App/Info.plist": other })), /Info\.plist is not the one expected/);
     assert.throws(() => applyIos(make({ ...iosFiles, "App/App/Assets.xcassets/Splash.imageset/Contents.json": catalog() })), /no picture/);
   } finally { for (const d of made) rmSync(d, { recursive: true, force: true }); }
 });

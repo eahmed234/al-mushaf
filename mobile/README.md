@@ -83,7 +83,9 @@ most. That is not a failure of the app; a check that failed is not run again. Th
 `ios-test/probe.js`, which is added to the test app only. Evidence is the run's `ios-report` artifact
 (`report/ios/`).
 
-`scripts/ios.mjs` needs a Mac with Xcode. Flags: `--no-web`, `--no-build`, `--only ab,c,d,e,f`, `--port`, `--keep-sim`.
+`scripts/ios.mjs` needs a Mac with Xcode. Flags: `--no-web`, `--no-build`, `--only ab,c,d,e,f,g`, `--port`, `--keep-sim`.
+Check g sets the simulator's language to Arabic, starts it again and sees that a fresh install opens in Arabic by itself (check a's
+start, in English, is what it is held against), then puts the language back.
 
 WebKit lists none of an app's own files under `performance`'s resources, so the probe counts what the page fetches itself; a
 run in which it counts nothing fails (check b).
@@ -149,7 +151,8 @@ brings the whole system down (`TaskSnapshotPersister`, the `hasReadColorBufferDm
 The app's mark, the wāw, white on madder ([docs/design.md](../docs/design.md)); the splash is the mark on the ground colour.
 `web/scripts/icons.ts` draws the PNGs into `resources/` (tracked, so no build needs the font for them), and
 `scripts/lib/resources.mjs` puts them, with the XML beside them, into the generated `android/` or `ios/`. `android.mjs`
-and `ios.mjs` call it; after a `cap add` by hand, run `node scripts/lib/resources.mjs android|ios`. On Android it also
+and `ios.mjs` call it; after a `cap add` by hand, run `node scripts/lib/resources.mjs android|ios`. On iOS it also names the app's
+languages in `Info.plist` (`CFBundleLocalizations`), on which the language a web view tells its page goes. On Android it also
 puts the Back button's lines into `MainActivity.java` (`withBack`): Capacitor's own shell leaves the app at the first
 press. Status and navigation
 bars are the ground colour with dark icons (`styles.xml` on Android; `SystemBars.style` in `capacitor.config.json`, part

@@ -137,12 +137,12 @@ test("each entry is Arabic and has its key's places", () => {
   assert.deepEqual(wrong({ "{0} of {1}": "{0} من {1}", "{0} ways": "طرق", "Go": "Go", "Page {0}": "صفحة {1}", "{0}, {1}": "{1}، {0}" }), ["{0} ways", "Go", "Page {0}"]);
 });
 
-test("the language: the one kept, else the device's", () => {
-  assert.equal(readLang("ar", "en-US"), "ar");
-  assert.equal(readLang("en", "ar-SA"), "en");
-  assert.equal(readLang(null, "ar-EG"), "ar");
-  assert.equal(readLang(null, "fr-FR"), "en");
-  assert.equal(readLang("de", undefined), "en");
+test("the language: the one kept, else the first of the device's that the app has", () => {
+  const cases: [unknown, string[], string][] = [["ar", ["en-US"], "ar"], ["en", ["ar-SA"], "en"], [null, ["ar-EG"], "ar"], [null, ["fr-FR"], "en"], ["de", [], "en"],
+    [null, ["fr-FR", "ar", "en"], "ar"], [null, ["ur-PK", "en-GB", "ar-SA"], "en"], [null, ["arn", "AR-eg"], "ar"]];
+  const wrong = (of: typeof readLang) => cases.filter(([kept, device, want]) => of(kept, device) !== want).map(([, device]) => device.join());
+  assert.deepEqual(wrong(readLang), []);
+  assert.deepEqual(wrong((kept, device) => readLang(kept, device.slice(0, 1))), ["fr-FR,ar,en", "arn,AR-eg"], "broken: the device's first alone");
 });
 
 test("English is unchanged, and in Arabic a number given as a number takes Arabic digits", () => {

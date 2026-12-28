@@ -1,6 +1,6 @@
 /** What the first opening shows in the margin (src/tour.ts has its states, demo.ts moves it). A button's `data-tour` is
  *  what it does. */
-import { num, t } from "./i18n.ts";
+import { isArabic, LANG_NAMES, num, t } from "./i18n.ts";
 import { stepNumber, type Says, type Step, type Tour, type TourKey } from "./tour.ts";
 
 const cap = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
@@ -16,9 +16,13 @@ function bar(at: Step): string {
 }
 const step = (at: Step, body: string, foot: string) => `${bar(at)}<div class="tbody">${body}</div>${foot}`;
 
+/** The interface's two languages, each by its own name: the first thing of the first step, so that it is found by whoever
+ *  cannot read the rest. */
+const languages = () => `<div class="pick" role="group" aria-label="${t("Language")}">` + (["en", "ar"] as const).map((l) =>
+  `<button data-lang="${l}" lang="${l}" aria-pressed="${isArabic() === (l === "ar")}">${LANG_NAMES[l]}</button>`).join("") + "</div>";
 /** Step 1: `table`, the reader tab's own, and the one he has chosen. */
 export const readerStep = (table: string, name: string, first: string): string =>
-  step("reader", `${heading(t("Whose reading do you read?"))}<p class="sub2">${t("Not sure? Start with {0}.", first)}</p><div class="ttable">${table}</div>`,
+  step("reader", `${languages()}${heading(t("Whose reading do you read?"))}<p class="sub2">${t("Not sure? Start with {0}.", first)}</p><div class="ttable">${table}</div>`,
     next(t("Read with {0}", name)));
 
 /** Step 2: the word ringed on the page. The second button is for the keyboard and a screen reader. */
