@@ -49,8 +49,9 @@ export const PACK_SCHEMA = 5;
 /** A published file: its path relative to the index's folder (its name carries the first 16 hex digits of its
  *  sha256, so a changed file has a new URL), the sha256 of its bytes and their count. */
 export interface IndexFile { file: string; sha256: string; bytes: number }
-/** The commit the published data was built from (`dirty`: the inputs had uncommitted edits) and the day (UTC). */
-export interface BuildStamp { commit: string; date: string; dirty?: true }
+/** The commit the published data was built from (`dirty`: the inputs had uncommitted edits) and the day (UTC). `version`: what the
+ *  deploy numbered it (scripts/readings_version.ts); a build that was not published has none. */
+export interface BuildStamp { commit: string; date: string; dirty?: true; version?: string }
 /** A choice the page refuses. `disallowed`: taḥrīr constraints (pack.rs `Refused::Disallowed`); `no_wajh`: a key of the page
  *  given a wajh the page's key doesn't have (`Refused::NoWajh`). */
 export type Refusal =

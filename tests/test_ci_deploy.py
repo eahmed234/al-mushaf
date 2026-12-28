@@ -50,8 +50,14 @@ def problems(ci: dict) -> list[str]:
     if any(f in cond for f in ("always(", "failure(", "cancelled(", "||")):
         out.append(f"deploy must not run where a job it needs failed: {cond!r}")
     steps = [str(s.get("run", "")) + str(s.get("uses", "")) for s in deploy.get("steps", [])]
-    if not any("wrangler" in s and "pages deploy" in s for s in steps):
+    published = [i for i, s in enumerate(steps) if "wrangler" in s and "pages deploy" in s]
+    if not published:
         out.append("deploy does not run wrangler pages deploy")
+    # the index is numbered before it is published, and the number is tagged after it is seen live
+    at = [i for i, s in enumerate(steps) if "readings_version.ts" in s] + published + [i for i, s in enumerate(steps) if "cmp -s live.json" in s] + [
+        i for i, s in enumerate(steps) if "git tag -a" in s]
+    if len(at) != 4 or at != sorted(at):
+        out.append("deploy does not number the readings, publish them, see them live and tag them, in this order")
     if not any("download-artifact" in s for s in steps):
         out.append("deploy does not publish the artifact of `site`")
     if "CLOUDFLARE_API_TOKEN" not in str(deploy.get("env", {})):
@@ -158,6 +164,11 @@ class DeployGate(unittest.TestCase):
             "a step that may be skipped": step("tests", **{"if": "false"}),
             "a job that may fail": lambda c: c["jobs"]["site"].update({"continue-on-error": True}),
             "a secret outside deploy": step("tests", env={"T": "${{ secrets.CLOUDFLARE_API_TOKEN }}"}),
+            "readings published with no version": lambda c: c["jobs"]["deploy"]["steps"].pop(
+                next(i for i, s in enumerate(c["jobs"]["deploy"]["steps"]) if s.get("id") == "version")),
+            "readings numbered after they are published": lambda c: c["jobs"]["deploy"]["steps"].append(c["jobs"]["deploy"]["steps"].pop(
+                next(i for i, s in enumerate(c["jobs"]["deploy"]["steps"]) if s.get("id") == "version"))),
+            "readings tagged before they are live": lambda c: c["jobs"]["deploy"]["steps"].insert(0, c["jobs"]["deploy"]["steps"].pop()),
             "a site whose artifact is not uploaded": lambda c: c["jobs"]["site"]["steps"].pop(
                 next(i for i, s in enumerate(c["jobs"]["site"]["steps"])
                      if "upload-artifact" in str(s.get("uses", "")) and s["with"]["name"] == "site")),
@@ -230,37 +241,43 @@ class DeployGate(unittest.TestCase):
         # broken input: a step that asks nothing about the files
         self.assertEqual(goes("bbb", moved("web/src/demo.ts"), step["run"].replace("test($documents)", "true")), "go=true")
 
-    def test_the_readings_changed_where_any_file_of_the_index_did(self):
-        """The step itself, with a `curl` that gives the live index."""
-        step = next(s for s in self.ci["jobs"]["deploy"]["steps"] if s.get("id") == "data")
-        index = {"schema": 6, "build": {"commit": "a"}, "parts": [{"text": {"file": "t1"}, "stop": {"file": "s1"}}],
-                 "layouts": {"indopak16": {"pages": [{"file": "p1"}]}}}
+    def test_the_readings_are_numbered_from_the_live_index(self):
+        """The two steps themselves, with a `curl` that gives the live index and a `git` that gives the tags. What changed and what
+        number that makes is web/test/readings_version.test.ts's."""
+        steps = {s["id"]: s["run"] for s in self.ci["jobs"]["deploy"]["steps"] if "id" in s}
+        index = {"schema": 6, "build": {"commit": "a", "date": "2026-12-28"}, "parts": [{"words": 1, "text": {"file": "t1"}, "stop": {"file": "s1"}}],
+                 "layouts": {"indopak16": {"pages": [{"file": "p1"}], "options": {"warsh": {"file": "o1"}}}}, "more": {}}
 
-        def said(live: str | None, commit: str = "aaa", run: str = step["run"]) -> str:
+        def said(live: str | None, commit: str = "aaa") -> str:
             with tempfile.TemporaryDirectory() as d:
                 here = Path(d)
                 (here / "site/data/v6").mkdir(parents=True)
+                (here / "site/data/v6-ways").mkdir()
+                (here / "web").symlink_to(ROOT / "web")
                 (here / "site/build.json").write_text(json.dumps({"commit": commit}))
                 (here / "site/data/v6/index.json").write_text(json.dumps(index))
                 (here / "answer").write_text(live or "")
-                (here / "curl").write_text("#!/bin/sh\n" + ("exit 22" if live is None else 'cat "$ANSWER" > live.json') + "\n")
-                (here / "curl").chmod(0o755)
+                for name, says in (("curl", "exit 22" if live is None else 'cat "$ANSWER" > live.json'), ("git", "printf 'x\\trefs/tags/data-v6.2.0\\n'")):
+                    (here / name).write_text(f"#!/bin/sh\n{says}\n")
+                    (here / name).chmod(0o755)
                 env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "ANSWER": str(here / "answer"), "GITHUB_SHA": "aaa",
                        "GITHUB_OUTPUT": str(here / "out"), "SITE_URL": "x"}
-                r = subprocess.run(["bash", "-e", "-c", run], cwd=d, env=env, capture_output=True)
-                return (here / "out").read_text().split()[-1] if r.returncode == 0 else "failed"
+                for run in (steps["data"], steps["version"].replace("${{ steps.data.outputs.schema }}", "v6")):
+                    if subprocess.run(["bash", "-e", "-c", run], cwd=d, env=env, capture_output=True).returncode:
+                        return "failed"
+                out = dict(ln.split("=", 1) for ln in (here / "out").read_text().splitlines())
+                self.assertEqual(json.loads((here / "site/data/v6/index.json").read_text())["build"]["version"], out["version"])
+                return f"{out['version']} {out['tag']}".strip()
 
-        def but(edit) -> str:
-            x = copy.deepcopy(index)
-            edit(x)
-            return json.dumps(x)
-        self.assertEqual(said(json.dumps(index)), "changed=false")
-        self.assertEqual(said(but(lambda x: x["build"].update(commit="b"))), "changed=false")
-        for what, live in {"a stop": but(lambda x: x["parts"][0]["stop"].update(file="s0")), "a page of another layout": but(lambda x: x["layouts"]["indopak16"]["pages"][0].update(file="p0")),
-                           "no index there": None, "a web page there": "<!doctype html>"}.items():
+        live = copy.deepcopy(index)
+        live["build"]["version"] = "6.2.0"
+        self.assertEqual(said(json.dumps(live)), "6.2.0")
+        live["parts"][0]["stop"]["file"] = "s0"
+        self.assertEqual(said(json.dumps(live)), "6.3.0 data-v6.3.0")
+        for what, answer in {"no index there": None, "a web page there": "<!doctype html>"}.items():
             with self.subTest(what):
-                self.assertEqual(said(live), "changed=true")
-        self.assertEqual(said(json.dumps(index), commit="bbb"), "failed")
+                self.assertEqual(said(answer), "6.3.0 data-v6.3.0")
+        self.assertEqual(said(json.dumps(live), commit="bbb"), "failed")
 
 
 if __name__ == "__main__":

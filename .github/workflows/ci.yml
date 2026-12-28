@@ -243,7 +243,7 @@ jobs:
         if: steps.tip.outputs.go == 'true'
         with:
           node-version: "24"
-      - name: Does the artifact belong to this commit, and did the readings change?
+      - name: Does the artifact belong to this commit?
         id: data
         if: steps.tip.outputs.go == 'true'
         run: |
@@ -254,15 +254,13 @@ jobs:
           [ "$(wc -l <<< "$schema")" = 1 ] || { echo "::error::not one tree of the twenty in the artifact"; exit 1; }
           [ -s "site/data/$schema/index.json" ] || { echo "::error::no index of the readings in the artifact"; exit 1; }
           echo "schema=$schema" >> "$GITHUB_OUTPUT"
-          # the live index, of every page layout, the stops and the signs with them (what answers in a missing file's place may be
-          # HTML, so it must parse as an index). The readings are the same when the files the index names are: its `build` (commit,
-          # date) is new at every build
-          if curl -fsS --retry 3 "$SITE_URL/data/$schema/index.json" -o live.json && jq -e '.parts' live.json > /dev/null \
-             && [ "$(jq -S 'del(.build)' live.json)" = "$(jq -S 'del(.build)' "site/data/$schema/index.json")" ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
+          # the live index, for the step below (what answers in a missing file's place is HTML, which it takes for none)
+          curl -fsS --retry 3 "$SITE_URL/data/$schema/index.json" -o live.json || rm -f live.json
+      # what changed since the live one says which number goes up; the index that is published carries it, so this comes before the deploy
+      - name: Which version are the readings?
+        id: version
+        if: steps.tip.outputs.go == 'true'
+        run: node web/scripts/readings_version.ts "site/data/${{ steps.data.outputs.schema }}/index.json" live.json
       - name: Deploy to Cloudflare Pages
         if: steps.tip.outputs.go == 'true'
         run: |
@@ -281,15 +279,12 @@ jobs:
             sleep 10
           done
           echo "::error::$SITE_URL/data/$schema/index.json is not the index that was deployed"; exit 1
-      # a build whose readings changed is tagged data-vN-DATE, then data-vN-DATE.2, .3, ... for the same day (docs/decisions.md)
-      - name: Tag the build
-        if: steps.tip.outputs.go == 'true' && steps.data.outputs.changed == 'true'
+      # the readings' version is the deploy's to give (web/scripts/readings_version.ts): a build is tagged data-vMAJOR.MINOR.PATCH once
+      - name: Tag the readings
+        if: steps.tip.outputs.go == 'true' && steps.version.outputs.tag != ''
         run: |
           set -eu
-          git fetch --tags --quiet origin
-          base="data-${{ steps.data.outputs.schema }}-$(date -u +%F)"
-          tag=$base; n=1
-          while git rev-parse -q --verify "refs/tags/$tag" > /dev/null; do n=$((n + 1)); tag="$base.$n"; done
+          tag='${{ steps.version.outputs.tag }}'
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$tag" -m "Readings deployed from $GITHUB_SHA by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$GITHUB_SHA"

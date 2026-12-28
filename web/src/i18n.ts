@@ -114,7 +114,7 @@ const SAID: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
   [/^the stored state is unreadable \((.*)\); the stored readings are not used$/s, (m) => t("the stored state is unreadable ({0}); the stored readings are not used", iso(m[1]))],
   // version.ts
   [/^Readings: v(\d+), no build id$/, (m) => t("Readings: v{0}, no build id", +m[1])],
-  [/^Readings: v(\d+) · (.*?)(\+local edits)? · built (.*)$/, (m) => t("Readings: v{0} · {1}{2} · built {3}", +m[1], iso(m[2]), m[3] ? t("+local edits") : "", iso(m[4]))],
+  [/^Readings: v(\d+)(\.\d+\.\d+)? · (.*?)(\+local edits)? · built (.*)$/, (m) => t("Readings: v{0} · {1}{2} · built {3}", num(m[1] + (m[2] ?? "")), iso(m[3]), m[4] ? t("+local edits") : "", iso(m[5]))],
 ];
 /** Pages or verses, "75, 80-82", in Arabic. */
 const pagesOf = (s: string) => num(s).replace(/, /g, "، ");

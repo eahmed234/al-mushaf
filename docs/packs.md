@@ -73,7 +73,7 @@ it on ([render.md](render.md#settings)); the mobile apps read it from the site a
 `data/v6/index.json` (`DataIndex` in `web/src/readings.ts`):
 
 ```json
-{"schema": 6, "build": {"commit": "0000000000", "date": "2026-01-01"},
+{"schema": 6, "build": {"commit": "0000000000", "date": "2026-01-01", "version": "6.0.0"},
  "font": {"file": "hb-madina.otf", "sha256": "…", "map": {"U+0652": "U+06DF", "…": "…"}},
  "ruku": {"set": "indopak13", "file": "ruku_indopak13.json"},
  "alifs": {"qasr": 1, "tawassut": 2, "tul": 3, "ishba": 3},
@@ -89,7 +89,8 @@ it on ([render.md](render.md#settings)); the mobile apps read it from the site a
 ```
 
 - `build` (optional): the commit and the day (UTC) of the publish, and `"dirty": true` when the inputs had uncommitted
-  edits (`web/scripts/site_files.ts buildStamp`). The site shows it in the Settings tab, so a report can name the data
+  edits (`web/scripts/site_files.ts buildStamp`); and `version`, which only a published index has ("The version" below). The
+  site shows it in the Settings tab, so a report can name the data
   the reader saw. A client that compares indexes leaves it out: it changes every day and says nothing about the files.
 - `font`, `ruku`, `alifs` and `ruwat` are what every page view says, so no page file repeats them ([render.md
   §3](render.md#3-the-page-view-schema-5); `alifs` in "Madd data" below).
@@ -285,6 +286,23 @@ it; an app built for 6 keeps reading `data/v6/` for as long as the site publishe
 
 Until the app is stable, an old schema is removed from the site when a new one is published (decisions.md, "An old schema is
 removed"): `pack/v5/`, the one before this, answers 404.
+
+## The version
+
+The published readings have a version of their own, apart from the app's (`version` in `mobile/package.json`), as they reach an
+installed app without a new build of it. It is MAJOR.MINOR.PATCH, in the index (`build.version`), in the Settings tab and in the
+git tag `data-vMAJOR.MINOR.PATCH`:
+
+- **MAJOR** is the schema. An app reads its own and no other, so a new one needs a new build of the app.
+- **MINOR** goes up when a file of the words, the stops or the options changed: what is read, or what may be chosen, may be
+  another. (A name or a page cited in those files raises it too: the files do not tell the two apart.)
+- **PATCH** goes up when only the page layouts, the verses of the poems, the search or the index itself changed.
+
+Nobody writes the number. The `deploy` job compares the index it is about to publish with the live one and takes the next
+number after the highest that is tagged or live (`web/scripts/readings_version.ts`); the same files keep theirs, whatever commit
+built them. A build that is not published has none, and Settings shows its schema and commit alone. The tree of the readings
+beside the twenty has no version yet. A client does not compare versions to know whether there is an update: it compares the
+files ("Syncing").
 
 ## Stop data
 

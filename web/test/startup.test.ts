@@ -119,6 +119,7 @@ test("the site's page starts through the guard, says what to do without JavaScri
 test("the version line names the commit and the day, and says so when there is no build id", () => {
   assert.equal(versionLine({ schema: 5, build: { commit: "3b9d29f0aa", date: "2026-12-17" } }), "Readings: v5 · 3b9d29f0aa · built 2026-12-17");
   assert.match(versionLine({ schema: 5, build: { commit: "3b9d29f0aa", date: "2026-12-17", dirty: true } }), /3b9d29f0aa\+local edits/);
+  assert.equal(versionLine({ schema: 6, build: { commit: "3b9d29f0aa", date: "2026-12-28", version: "6.1.0" } }), "Readings: v6.1.0 · 3b9d29f0aa · built 2026-12-28");
   assert.match(versionLine({ schema: 5 }), /no build id/);
 });
 

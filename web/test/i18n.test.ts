@@ -223,7 +223,7 @@ const PLACES: [WordPlace, string | undefined][] = [
 ];
 const OUTCOMES = [{ error: new Error("disk full") }, ...(["current", "offline", "retired", "failed"] as const).map((status) => ({ status, message: "HTTP 500" })),
   { status: "ok", message: "updated: 3 files downloaded (280 files in all)" }] as (SyncOutcome | { error: unknown })[];
-const INDEXES = [{ schema: 6 }, { schema: 6, build: { commit: "abc", dirty: true, date: "2026-12-25" } }, { schema: 6, build: { commit: "abc", dirty: false, date: "2026-12-25" } }] as Parameters<typeof versionLine>[0][];
+const INDEXES = [{ schema: 6 }, { schema: 6, build: { commit: "abc", dirty: true, date: "2026-12-25" } }, { schema: 6, build: { commit: "abc", dirty: false, date: "2026-12-25" } }, { schema: 6, build: { commit: "abc", date: "2026-12-28", version: "6.1.0" } }] as Parameters<typeof versionLine>[0][];
 
 /** The notices of a link to a reading beside the twenty: not turned on, and not loaded. */
 const TRIAL_NOTICES = (["off", "failed"] as const).map((why) => unknownRawiNotice("hafs-tayyibah", (id) => id === "hafs", "حفص", why)!);

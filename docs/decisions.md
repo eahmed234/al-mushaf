@@ -854,10 +854,10 @@ Places:
   fatḥ first and the default, then imālah, then taqlīl (wafi 295: fatḥ preferred; budur 162: in that order). A choice
   saved as the bare text reads imālah, the first group with it.
 
-- **The published readings are versioned by git tags** (decided 2026-12-10): each build of them that is published is tagged on
-  the commit it was built from, and that is where a version is looked up. The `deploy` job sets the tag,
-  `data-vN-DATE` (then `.2`, `.3` for the same UTC day; `pack-vN-DATE` up to schema 5), on a push to main when the built
-  `data/vN/index.json` differs from the live one (since 2026-12-17, [deploy.md](deploy.md)). No files are attached to a tag.
+- **The published readings have a semantic version, apart from the app's** (the maintainer, 2026-12-28): MAJOR the schema, MINOR a
+  change of the words, stops or options, PATCH any other ([packs.md](packs.md#the-version)). The `deploy` job works it out from the
+  files, writes it into the index and tags the commit `data-vMAJOR.MINOR.PATCH`, with no files attached. It begins at 6.0.0; the
+  builds before it are tagged by date (`data-v6-DATE`, `pack-vN-DATE`).
 
 - **Stack** (decided): HarfBuzz + DigitalKhatt New Madina (`hb-madina.otf`). Rust and Python are build-time only
   (`engine/src/page.rs` → a JSON page view); `web/` (TypeScript, harfbuzzjs) shapes, lays out
