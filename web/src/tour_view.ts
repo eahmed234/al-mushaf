@@ -1,6 +1,7 @@
 /** What the first opening shows in the margin (src/tour.ts has its states, demo.ts moves it). A button's `data-tour` is
  *  what it does. */
 import { isArabic, LANG_NAMES, num, t } from "./i18n.ts";
+import { MARK, MARK_BOX } from "./mark.ts";
 import { stepNumber, type Says, type Step, type Tour, type TourKey } from "./tour.ts";
 
 const cap = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
@@ -77,7 +78,7 @@ export function doneStep(column: boolean): string {
       : ['<path d="M4 5h16v14H4zM4 15h16"/>', t("Tap the line at the foot"), t("reader, choices, go to, page")],
     ['<path d="M12 5v14M5 12h14"/>', t("Compare with another reader"), t("under the readers’ names, in the reader tab")],
   ];
-  return `<div class="tbanner"><svg viewBox="6 11 73 77" aria-hidden="true"><path fill-rule="evenodd" d="M35 33A22 22 0 0 1 79 33C79 64 57 84 12 88L6 72C34 71 53 65 61.5 54.8A22 22 0 0 1 35 33ZM57 23.5L47.5 33L57 42.5L66.5 33Z"/></svg></div>` +
+  return `<div class="tbanner"><svg viewBox="${MARK_BOX.join(" ")}" aria-hidden="true"><path fill-rule="evenodd" d="${MARK}"/></svg></div>` +
     `<div class="tbody">${heading(t("That is all of it."))}<ul class="tips">` +
     rows.map(([d, h, p]) => `<li>${icon(d)}<span><b>${h}</b><span>${p}</span></span></li>`).join("") +
     `</ul></div><div class="tfoot"><button class="tbtn" data-tour="finish">${t("Open the muṣḥaf")}</button></div>`;

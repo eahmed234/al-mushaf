@@ -541,7 +541,8 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `render.ts` | `npm run render`: a view to SVG or PNG with no browser |
 | `indopak_text.ts` | DigitalKhatt's IndoPak text word by word against Ḥafṣ's slots, for the test; run by itself it writes `build/indopak_letters.md`, the words whose letters that text writes in another way |
 | `pause_shapes.ts` | writes `src/pause_shapes.ts`, the outlines of the Indo-Pak pause signs, from the IndoPak script's font |
-| `icons.ts` | draws the site's and the apps' icons and splash (tracked in `web/icons/` and `mobile/resources/`), and a browser tab's, `tab.svg` and `favicon.ico`: a browser keeps that one by its address, so another mark needs another name |
+| `icons.ts` | draws the site's and the apps' icons and splash (tracked in `web/icons/` and `mobile/resources/`), and a browser tab's, `tab-2.svg` and `favicon.ico`: a browser keeps that one by its address, so another mark needs another name |
+| `mark_pen.py` | draws the mark with FontForge's pen and writes `src/mark.ts`; run by hand, when the mark changes, and `icons.ts` after it |
 | `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, or with `--signs tawassut` the ordinary maddah, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`; `--stops ends`, `signs` or `firm` for pages with their stops drawn); exit 1 where a sign touches, or a letter has no square or more than one |
 | `mark_overlaps.ts` | bars, labels and legend entries against each other and the text, over every pack page, with the default choice and a worst case (`--ruwat`, `--list`) |
 | `pause_collisions.ts` | pause signs nearer than half their clearance to another glyph, over every page view (`--list`, `--min UNITS`) |

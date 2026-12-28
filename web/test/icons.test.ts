@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeIco, decodePng, encodeIco, encodePng, ICO_SIZES, mobileIcons, opaque, outsideCircle, PALETTE, type Pixels } from "../scripts/icons.ts";
+import { MARK, MARK_BOX } from "../src/mark.ts";
 
 const ICONS = fileURLToPath(new URL("../icons/", import.meta.url));
 const MOBILE = fileURLToPath(new URL("../../mobile/", import.meta.url));
@@ -73,7 +74,7 @@ test("PNG read and written back; an icon with a hole in it is not made opaque", 
 
 /** What is wrong with the tab's icon of a page, against web/icons/: the .ico, then the SVG, and both files there. */
 function tabProblems(html: string): string[] {
-  const links = [...html.matchAll(/<link rel="icon" href="([^"]+)"/g)].map((m) => m[1]), want = ["/favicon.ico", "/icons/tab.svg"];
+  const links = [...html.matchAll(/<link rel="icon" href="([^"]+)"/g)].map((m) => m[1]), want = ["/favicon.ico", "/icons/tab-2.svg"];
   return [...(links.join() === want.join() ? [] : [`its icons are ${links.join(" ")}`]),
     ...links.filter((l) => !existsSync(join(ICONS, l.replace(/^\/(?:icons\/)?/, "")))).map((l) => `${l}: missing`)];
 }
@@ -81,7 +82,7 @@ test("a browser's tab: every page names the .ico and the SVG, and the .ico holds
   for (const page of ["index", "landing", "about", "decisions"]) {
     const html = readFileSync(fileURLToPath(new URL(`../${page}.html`, import.meta.url)), "utf8");
     assert.deepEqual(tabProblems(html), [], page);
-    assert.equal(tabProblems(html.replace("/icons/tab.svg", "/icons/old.svg")).length, 2, "another name, and no such file");
+    assert.equal(tabProblems(html.replace("/icons/tab-2.svg", "/icons/old.svg")).length, 2, "another name, and no such file");
   }
   const sizes = (b: Buffer) => decodeIco(b).map((f) => decodePng(f).width), ico = readFileSync(join(ICONS, "favicon.ico"));
   assert.deepEqual(sizes(ico), [...ICO_SIZES]);
@@ -92,6 +93,15 @@ test("a browser's tab: every page names the .ico and the SVG, and the .ico holds
   }
   assert.notDeepEqual(sizes(encodeIco(decodeIco(ico).slice(1))), [...ICO_SIZES], "broken: one size short");
   assert.throws(() => decodeIco(readFileSync(join(ICONS, "icon-192.png"))), /not an \.ico/);
+});
+
+/** The marks written out in a page that are not the one of src/mark.ts, in its box. */
+const otherMarks = (html: string) => [...html.matchAll(/<svg class="waw" viewBox="([^"]*)"[^>]*><path fill-rule="evenodd" d="([^"]*)"/g)].filter((m) => m[1] !== MARK_BOX.join(" ") || m[2] !== MARK).length;
+test("the mark written out in the app's page is the one that is drawn", () => {
+  const html = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
+  assert.equal(html.split('class="waw"').length - 1, 2);
+  assert.equal(otherMarks(html), 0);
+  assert.equal(otherMarks(html.replace(MARK, MARK.replace("M", "M1"))), 1, "broken: one of another shape");
 });
 
 /** Pixels that are not transparent outside the circle of radius `r` × side. */

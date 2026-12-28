@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { buildRuwat, type RawiEntry } from "../src/ruwat.ts";
-import { MARK } from "../src/mark.ts";
+import { MARK, MARK_BOX } from "../src/mark.ts";
 import { NAME } from "../src/name.ts";
 import { FEATURE_LABELS } from "../src/labels.ts";
 import { farshFeature, farshText } from "../src/pack.ts";
@@ -197,7 +197,7 @@ export async function fillDecisions(html: string, d: Data = readData()): Promise
 
   const values: Record<string, string> = {
     name: escape(NAME),
-    mark: MARK,
+    mark: MARK, markbox: MARK_BOX.join(" "),
     defs,
     count: String(d.entries.length),
     readers: [...of.values()].filter((r) => inUse.has(r.id)).map((r) => `<option value="${r.id}">${escape(r.label)}</option>`).join(""),

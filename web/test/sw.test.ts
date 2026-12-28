@@ -382,7 +382,7 @@ test("registered in the web build only, and not for a driven browser unless ?sw=
 
 test("the app build drops the site's install tags and keeps the rest of the head", () => {
   const plugin = (viteConfig as any)({ command: "build", mode: "app" }).plugins[0];
-  const html = `<head>\n  <meta name="viewport" content="x">\n  <link rel="manifest" href="/manifest.webmanifest">\n  <link rel="icon" href="/favicon.ico" sizes="32x32">\n  <link rel="icon" href="/icons/tab.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="/apple-touch-icon.png">\n  <meta name="mobile-web-app-capable" content="yes">\n  <meta name="apple-mobile-web-app-title" content="Wujūh">\n  <title>Wujūh</title>\n</head>\n<script type="module" src="/src/web.ts"></script>`;
+  const html = `<head>\n  <meta name="viewport" content="x">\n  <link rel="manifest" href="/manifest.webmanifest">\n  <link rel="icon" href="/favicon.ico" sizes="32x32">\n  <link rel="icon" href="/icons/tab-2.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="/apple-touch-icon.png">\n  <meta name="mobile-web-app-capable" content="yes">\n  <meta name="apple-mobile-web-app-title" content="Wujūh">\n  <title>Wujūh</title>\n</head>\n<script type="module" src="/src/web.ts"></script>`;
   assert.equal(plugin.transformIndexHtml.handler(html), `<head>\n  <meta name="viewport" content="x">\n  <title>Wujūh</title>\n</head>\n<script type="module" src="/src/app.ts"></script>`);
 });
 

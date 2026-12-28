@@ -5,8 +5,8 @@
  *
  * writes, all tracked in git (so no build has to make them again):
  *   web/icons/                  icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png; and for a
- *                               browser's tab tab.svg and favicon.ico, whose mark is larger. A browser keeps a tab's icon
- *                               by its address for weeks: another mark in the tab is another name for tab.svg
+ *                               browser's tab tab-2.svg and favicon.ico, whose mark is larger. A browser keeps a tab's icon
+ *                               by its address for weeks: another mark in the tab is another name for tab-2.svg
  *                               (manifest.webmanifest beside them is written by hand; assets.mjs copies all into public/)
  *   mobile/resources/android/   res/: the launcher icons and the splash's mark (mobile/scripts/lib/resources.mjs puts
  *                               them, and the XML tracked beside them, into the generated project)
@@ -240,12 +240,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const mobile = fileURLToPath(new URL("../../mobile/resources/", import.meta.url));
   mkdirSync(web, { recursive: true });
   writeFileSync(join(web, "icon.svg"), svg(WEB_ICONS["icon-512.png"]));
-  writeFileSync(join(web, "tab.svg"), svg(TAB_ICON));
+  writeFileSync(join(web, "tab-2.svg"), svg(TAB_ICON));
   const dir = mkdtempSync(join(tmpdir(), "al-mushaf-ico-"));
   try {
     writeFileSync(join(web, "favicon.ico"), encodeIco(ICO_SIZES.map((size) => { const f = join(dir, `${size}.png`); rasterise(svg({ ...TAB_ICON, size }), f); return readFileSync(f); })));
   } finally { rmSync(dir, { recursive: true, force: true }); }
   const made = [...write(web, WEB_ICONS), ...write(mobile, mobileIcons())];
   if (values.sheet) sheet(values.sheet);
-  console.log(`icons: icon.svg, tab.svg, favicon.ico + ${made.length} PNGs → web/icons/, mobile/resources/${values.sheet ? `; sheet ${values.sheet}` : ""}`);
+  console.log(`icons: icon.svg, tab-2.svg, favicon.ico + ${made.length} PNGs → web/icons/, mobile/resources/${values.sheet ? `; sheet ${values.sheet}` : ""}`);
 }

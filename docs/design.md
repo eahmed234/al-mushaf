@@ -27,7 +27,8 @@ Türkiye, India and others; none in class 9 (apps) or 41 (teaching), and class 4
 opened (Jordan 133105, Tunisia TN/E/2013/1893). TMview does not hold the registers of Saudi Arabia, the
 Emirates, Kuwait, Qatar, Bahrain or Oman, which were not searched. This is no lawyer's clearance.
 
-**The mark** (`web/src/mark.ts`) is one wāw with a rhombic eye. It opens the name, and in the Shāṭibiyyah it stands for
+**The mark** (`web/src/mark.ts`) is one wāw with a square eye, as a pen writes it: an oval nib held at one angle follows a line, FontForge works out
+the outline, and the eye is held at the nib's angle (`web/scripts/mark_pen.py`; chosen by the maintainer, 2026-12-28, over the one drawn with a compass before it). It opens the name, and in the Shāṭibiyyah it stands for
 no reader: it parts one ruling from the next (al-Shāṭibiyyah 46; al-Wāfī p. 23).
 
 **The readers' letters** are the poems' own: al-Shāṭibiyyah 45 (al-Wāfī p. 23) for the seven and their ruwāt; al-Durrah 8
