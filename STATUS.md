@@ -74,19 +74,22 @@ Four readings of the twenty, each read today as said here (the pages: `/decision
 3. 16:96:8, Ibn Dhakwān: the nūn first today (budur 182, his print), the yāʾ first in wafi 306.
 4. 9:19, Ibn Wardān: his own way first today (idah 269, budur 134), the common one first in his print (p. 189).
 
-And Ḥafṣ by al-Ṭayyibah, each read for now as said in the head of `data/relations/sources.yaml`, with its pages:
-
-5. The qaṣr of al-Kāmil by al-Ḥammāmī and al-Fīl, the sakt of al-Tidhkār, the takbīr of al-Miṣbāḥ by Zarʿān: al-Rawḍ is followed, and has none of
-   the three (rawd 190, 205, 455), against ahsan, ithaf and other pages of its own.
-6. The qaṣr of three ways of Zarʿān; the idghām of 11:42 by ʿAmr's; the sīn or ṣād of 2:245 and 7:69 in two ways of Zarʿān; 12:11 in the
-   Taysīr; 68:1 with 36:1.
-7. How the ghunnah before lām and rāʾ is written: no shaddah on the letter, as before wāw and yāʾ. No print of it was seen.
-
 And the two under "Not ruled" above. By eye, left for the design pass: the page's setting of 2026-12-22 (text width, pitch, spaces); the
 gold sūrah header and the darker mark colours of 2026-12-23.
 
 **Not readings:** which pause signs count as stops ("The page with its stops drawn"); how a book's words are found in a file, and the page
 ledgers as a net ("Public repo", "the page ledgers as a net").
+
+## Unruled in Ḥafṣ by al-Ṭayyibah
+
+Not asked of the maintainer, who rules nothing on the kubrā (decisions.md, Scope): for a teacher of it. Each is read for now as said in
+the head of `data/relations/sources.yaml`, with its pages, and the app says that no teacher has checked it.
+
+- The qaṣr of al-Kāmil by al-Ḥammāmī and al-Fīl, the sakt of al-Tidhkār, the takbīr of al-Miṣbāḥ by Zarʿān: al-Rawḍ is followed, and has
+  none of the three (rawd 190, 205, 455), against ahsan, ithaf and other pages of its own.
+- The qaṣr of three ways of Zarʿān; the idghām of 11:42 by ʿAmr's; the sīn or ṣād of 2:245 and 7:69 in two ways of Zarʿān; 12:11 in the
+  Taysīr; 68:1 with 36:1.
+- How the ghunnah before lām and rāʾ is written: no shaddah on the letter, as before wāw and yāʾ. No print of it was seen.
 
 ## Next steps
 

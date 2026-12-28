@@ -5,8 +5,8 @@ This is the design of the engine (`engine/`): what render, the checks and the to
 
 ## 1. Why
 
-The kubrā (Ṭayyibah) will add ṭuruq, taḥrīrāt and new rules; its data waits until the maintainers have studied the
-book (January to June 2027). The goal is that when it is entered, each addition is data with a small computed diff.
+The kubrā (Ṭayyibah) adds ṭuruq, taḥrīrāt and new rules. Ḥafṣ's are in, as an experiment nobody has ruled on (§9); the others' wait
+until the maintainers have studied the book (January to June 2027). The goal is that each addition is data with a small computed diff.
 
 **The test for this design:** a new ṭarīq, taḥrīr, wajh or rule can be added without re-reading twenty ruwāt over 114
 sūrahs to prove nothing else moved.

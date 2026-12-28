@@ -15,6 +15,8 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   reading wherever nothing else is stated of it. This replaces the `edition` a statement could name, which only Idrīs's sakt used (none
   or sakt on al- and on the mafṣūl, idah 121-123: entered again when his ways are). The ids: [packs.md](packs.md#the-ids-of-readings).
   Ḥafṣ is first, as an experiment: off until the reader turns it on in Settings, under a warning that it is incomplete (asked for the same day).
+  The maintainer rules nothing on the kubrā, not having studied it (2026-12-28): what the books leave open there is read provisionally, by
+  the pages, and kept apart for a teacher of it (STATUS.md, "Unruled in Ḥafṣ by al-Ṭayyibah").
 - **Madd lengths are three** (2026-11-25): qaṣr 1, tawassuṭ 2, ṭūl 3 alifs (al-Shāṭibī's way, budur 18). The
   four-degree way is the kubrā's: `hafs-tayyibah` has 3 and 5 ḥarakāt as values of their own, drawn as the tawassuṭ for now. **Ishbāʿ is ṭūl** (ruled 2026-12-04): the tables keep each book's
   word (`ishba` for munfaṣil, muttaṣil and their like; `tul` for badal and līn), one length, 3 alifs.
