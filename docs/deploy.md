@@ -164,9 +164,11 @@ it starts the run that deploys.
 wujuh.app is a zone of the same Cloudflare account and a custom domain of the Pages project (Workers & Pages → al-mushaf →
 **Custom domains**), which makes its DNS record and its certificate. In the zone:
 
-- **Caching → Configuration → Browser Cache TTL**: **Respect Existing Headers**. The default, four hours, replaces the site's own
-  rule for scripts and icons: `sw.js` came with `max-age=14400` in place of `no-cache` (seen 2026-12-28).
-- `www.wujuh.app` has no record unless it is added as a custom domain too.
+- **Caching → Configuration → Browser Cache TTL** is **Respect Existing Headers** (set 2026-12-28). The default, four hours, replaces the
+  site's own rule for scripts and icons: `sw.js` came with `max-age=14400` in place of `no-cache`.
+- **www.wujuh.app** only sends on to the same page of wujuh.app, so that a reader's place and bookmarks are in one site: a proxied
+  `CNAME` from `www` to `wujuh.app` (DNS → Records), and the redirect rule "www to wujuh.app" (Rules → Redirect Rules), 301 from
+  `http*://www.wujuh.app/*` to `https://wujuh.app/${2}`. It is not a custom domain of the Pages project.
 - **Auto-renew** on, where the name was bought. If it lapses the links stop working, but no app loses its updates.
 
 ### Optional
