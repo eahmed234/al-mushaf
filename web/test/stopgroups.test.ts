@@ -63,7 +63,7 @@ test("35:28 and 2:31 for Khalaf ʿan Ḥamzah: twelve ways of three rulings, fif
   };
   assert.deepEqual(at("p433-440.json", "437", "35:28:13"), [[null, "madd, tawassuṭ, qaṣr", "madd, qaṣr", "madd, tawassuṭ, qaṣr, rawm with qaṣr, ishmām with madd, ishmām with tawassuṭ, ishmām with qaṣr"]]);
   assert.deepEqual(at("p001-008.json", "6", "2:31:12"), [
-    ["the hamzah pronounced as in wasl", "madd, tawassuṭ, qaṣr", "madd, qaṣr"],
+    ["the hamzah pronounced as in waṣl", "madd, tawassuṭ, qaṣr", "madd, qaṣr"],
     ["the hamzah eased", "madd then madd, madd then tawassuṭ, madd then qaṣr, qaṣr then madd, qaṣr then tawassuṭ, qaṣr then qaṣr", "madd then madd, qaṣr then qaṣr, madd then qaṣr, qaṣr then madd"]]);
 });
 
