@@ -122,14 +122,14 @@ fn stop_family(category: &str) -> Option<&'static str> {
     (category == "imala_listed_stop").then_some("imala_listed")
 }
 
-/// The hamzahs of a word in waṣl that its stop form does not keep as written: gone, turned into a letter, or eased. The
-/// two are aligned on their letters.
+/// The hamzahs of a word in waṣl that its stop form does not keep as they are there: gone, turned into a letter, or eased
+/// where waṣl has them full. One eased in both is kept, and so are its rules. The two are aligned on their letters.
 fn changed_hamzahs(before: &[Seg], after: &[Seg]) -> HashSet<usize> {
     let letter = |g: &Seg| if g.hamzah.is_some() { None } else { Some((g.rasm, g.small, g.tatweel)) };
     let of = |w: &[Seg]| w.iter().map(letter).collect::<Vec<_>>();
     let mut out: HashSet<usize> = (0..before.len()).filter(|j| before[*j].hamzah.is_some()).collect();
     for o in diff::opcodes(&of(before), &of(after)).iter().filter(|o| o.tag == Tag::Equal) {
-        out.retain(|j| !(o.a1..o.a2).contains(j) || after[o.b1 + j - o.a1].tashil);
+        out.retain(|j| !(o.a1..o.a2).contains(j) || after[o.b1 + j - o.a1].tashil != before[*j].tashil);
     }
     out
 }
@@ -1407,6 +1407,12 @@ mod tests {
         let mut eased = of("ءبء");
         eased[0].tashil = true;
         assert_eq!(changed_hamzahs(&of("ءبء"), &eased), HashSet::from_iter([0]));
+        // (eased in waṣl: kept by a stop that leaves it so, whatever is done to the other, and changed by one that does not)
+        assert_eq!(changed_hamzahs(&eased, &eased), HashSet::default());
+        let mut both = eased.clone();
+        both[2].tashil = true;
+        assert_eq!(changed_hamzahs(&eased, &both), HashSet::from_iter([2]));
+        assert_eq!(changed_hamzahs(&eased, &of("ءبء")), HashSet::from_iter([0]));
     }
 
     #[test]

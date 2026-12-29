@@ -174,6 +174,20 @@ fn a_changed_hamzah_keeps_no_rule_of_its_wasl() {
     assert!(matches!(form, [f] if f.0.as_deref() == Some("ibdal") && !f.1.is_empty() && f.1 == waqf_pages("ibdal")), "{form:?}");
 }
 
+/// A hamzah eased in waṣl and left so at the stop keeps its rule: Warsh's second hamzah of 2:6:6. The broken input is the
+/// same word stopped on by Khalaf with tas-hīl, which waṣl has not: that one loses it.
+#[test]
+fn a_hamzah_eased_in_wasl_too_keeps_its_rule() {
+    let x = slot("2:6:6");
+    let has = |r: &str, label: Option<&str>| {
+        let (got, v) = (stops(r, 3), view(r, 3));
+        let k = labels(&got.stops[&x]).iter().position(|l| *l == label).unwrap();
+        drawn(&v, &got.stops[&x], k, x).rules.iter().any(|r| r.cat == "hamzatayn")
+    };
+    assert!(has("warsh", None));
+    assert!(has(KHALAF, Some("tahqiq")) && !has(KHALAF, Some("tashil")));
+}
+
 /// One word of each kind of end. A word with named forms has none: they say it themselves. The broken inputs: the last
 /// vowel taken off, and the tāʾ marbūṭah another letter.
 #[test]
