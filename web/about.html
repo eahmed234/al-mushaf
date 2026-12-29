@@ -9,6 +9,16 @@
 <link rel="alternate" hreflang="en" href="{{origin}}/about/">
 <link rel="alternate" hreflang="ar" href="{{origin}}/ar/about/">
 <link rel="alternate" hreflang="x-default" href="{{origin}}/about/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:title" content="About {{name}}">
+<meta property="og:description" content="The books the readings of {{name}} come from, how they are checked, and whose work is in it.">
+<meta property="og:url" content="{{origin}}{{here.about}}">
+<meta property="og:image" content="{{origin}}{{og.src}}">
+<meta property="og:image:width" content="{{og.w}}">
+<meta property="og:image:height" content="{{og.h}}">
+<meta property="og:image:alt" content="{{name}}, with the letters of the twenty readers">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -42,6 +52,7 @@
 
   <h2 class="disp">If you find a mistake</h2>
   <p>If a word looks wrong to you, tap it in the muṣḥaf and choose Report. If you can, name a book and page that has it otherwise.</p>
+  <p>You can also write to <!--email_off--><a href="mailto:{{contact}}">{{contact}}</a><!--/email_off-->.</p>
 
   <h2 class="disp">The page layouts</h2>
   <ul>
@@ -59,6 +70,7 @@
   <div class="wrap">
     <span class="nm"><svg width="24" height="24" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</span>
     <a href="{{here.home}}">Front page</a>
+    <a href="{{here.privacy}}">Privacy</a>
     <a href="https://github.com/eahmed234/al-mushaf">GitHub</a>
   </div>
 </footer>

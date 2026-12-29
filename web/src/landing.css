@@ -1,4 +1,4 @@
-/* The landing page (web/landing.html) and the page about the muṣḥaf (web/about.html). Colours and faces: tokens.css. Lengths
+/* The landing page (web/landing.html), the page about the muṣḥaf (web/about.html) and the privacy page (web/privacy.html). Colours and faces: tokens.css. Lengths
    are multiples of 4 px; one weight for headings and buttons (600), one for labels (500). */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;word-spacing:.05em;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
@@ -24,8 +24,9 @@ nav .o:hover,.foot a:hover{text-decoration:underline;text-underline-offset:4px}
 nav .nm{font-size:24px;letter-spacing:-.01em}
 .cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:8px 28px;border-radius:12px;font-size:18px;font-weight:600;background:var(--ink);color:var(--on);text-align:center}
 .cta.small{min-height:44px;padding:4px 20px;font-size:16px;white-space:nowrap}
+.cta:hover,.cta:focus-visible{background:color-mix(in srgb,var(--ink) 82%,var(--page))}
 .hero .cta{background:var(--page);color:var(--ink)}
-.hero .cta:hover{background:var(--blush)}
+.hero .cta:hover,.hero .cta:focus-visible{background:var(--blush)}
 
 /* in Arabic: no spacing between joined letters, and room for the marks over and under them */
 :root[lang=ar] :is(.disp,.nm,nav .nm){letter-spacing:0}
@@ -212,5 +213,20 @@ main>.sec:first-child{padding-top:96px}
   .about h1+p{margin-top:12px}
   .about h2{font-size:28px}
   .about h2,.about h2+*{margin-top:96px}
+}
+/* an address is not broken at its hyphen */
+.address{white-space:nowrap}
+/* high contrast (forced colours): the pictures of the pages keep their ink and the paper under it; a button keeps its edge, and
+   what is chosen is bordered in the system's own colours, since its fill and its ring are taken away */
+@media (forced-colors:active){
+  .paper,.ln,.app-p img,.sheet img,.wd img{forced-color-adjust:none;background:var(--page);color:var(--ink)}
+  .ln,.wd img{padding:8px;border-radius:4px}
+  .cta{border:2px solid currentColor}
+  .key .t{border:1px solid CanvasText}
+  .key[aria-checked=true] .t{border:5px solid Highlight}
+  .key[aria-checked=true]{text-decoration:underline;text-underline-offset:4px}
+  .mx button{border:1px solid ButtonText}
+  .mx .no{border:1px dashed GrayText;color:GrayText}
+  .mx button[aria-checked=true],.pick button[aria-checked=true]{outline:3px solid Highlight;outline-offset:-3px;text-decoration:underline;text-underline-offset:4px}
 }
 @media (prefers-reduced-motion:no-preference){.key .t,.mx button,.pick button,.cta{transition:background-color .15s}}

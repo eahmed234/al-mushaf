@@ -1,8 +1,8 @@
 /**
- * web/landing.html and web/about.html, the landing page and the page about the muṣḥaf, have places left open, `{{a.b.c}}`,
- * filled here at build time, so that each reads whole with JavaScript off:
+ * web/landing.html, web/about.html and web/privacy.html, the landing page, the page about the muṣḥaf and the privacy page, have
+ * places left open, `{{a.b.c}}`, filled here at build time, so that each reads whole with JavaScript off:
  *
- * - the name (src/name.ts) and the mark (src/mark.ts);
+ * - the name and the contact address (src/name.ts) and the mark (src/mark.ts);
  * - the site's address (src/store.ts), which a link's preview needs whole;
  * - the verse of al-Shāṭibiyyah it quotes, read from data/matn/ (the one place the poems' text is kept);
  * - the bibliography, `<!--books-->` (src/books.ts), and the credits, `<!--credits-->` (src/credits.ts), on the page about it, each
@@ -10,7 +10,9 @@
  * - the pictures' names, sizes and what is computed of them (`{{fatihah.warsh.same}}`), from
  *   web/public/landing/pictures.json (scripts/landing.ts draws them: run it first).
  *
- * Each is made in Arabic too, at /ar/ and /ar/about/, of the same source: `arabicPage` puts its sentences in Arabic
+ * The app's page, web/index.html, has one such part, `<!--preview-->`: what a link to it is shown with.
+ *
+ * Each is made in Arabic too, at /ar/, /ar/about/ and /ar/privacy/, of the same source: `arabicPage` puts its sentences in Arabic
  * (scripts/landing_ar.ts) and turns it to run from the right, and `values(…, "ar")` fills it with the Arabic of what is computed.
  *
  * vite.config.ts takes `landingPlugin()`.
@@ -19,13 +21,13 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { WORKS, workUrl } from "../src/books.ts";
-import { CREDITS } from "../src/credits.ts";
+import { CREDITS, unbroken } from "../src/credits.ts";
 import { MARK, MARK_BOX } from "../src/mark.ts";
-import { NAME, NAME_AR, SITE } from "../src/name.ts";
+import { CONTACT, NAME, NAME_AR, SITE } from "../src/name.ts";
 import { saidFull, saidQari, useLang } from "../src/i18n.ts";
 import { LANG_NAMES, SITE_PAGES, type Lang } from "../src/lang.ts";
 import { site, type Manifest, type Rawi } from "./landing.ts";
-import { aloneAr, andAr, LANDING_AR } from "./landing_ar.ts";
+import { aloneAr, ANALYTICS, andAr, LANDING_AR } from "./landing_ar.ts";
 
 const MANIFEST = fileURLToPath(new URL("../public/landing/pictures.json", import.meta.url));
 const MATN = fileURLToPath(new URL("../../data/matn/", import.meta.url));
@@ -93,6 +95,8 @@ export function values(manifest: Manifest, lang: Lang = "en") {
     here: SITE_PAGES[lang],
     other: { lang: other, name: LANG_NAMES[other], ...SITE_PAGES[other] },
     origin: SITE,
+    contact: CONTACT,
+    analytics: ANALYTICS[lang],
     name: lang === "ar" ? NAME_AR : NAME,
     name_ar: NAME_AR,
     mark: { d: MARK, box: `${x0 - 1} ${y0 - 1} ${x1 - x0 + 2} ${y1 - y0 + 2}` },
@@ -110,13 +114,14 @@ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
  *  then the author and the print. */
 export const landingBooks = (lang: Lang = "en"): string => WORKS.map((g) => `<h3>${escape(g.for[lang])}</h3><ul class="works">${g.works.map((w) =>
   `<li><a href="${escape(workUrl(w, lang))}">${escape(w.title[lang])}</a>${lang === "ar" ? "" : `<span class="ar" lang="ar" dir="rtl">${escape(w.title.ar)}</span>`}` +
-  `<span class="by">${escape(w.author[lang])}. ${escape(w.print[lang])}</span></li>`).join("")}</ul>`).join("");
+  `<span class="by">${escape(w.author[lang])}. ${escape(unbroken(w.print[lang]))}</span></li>`).join("")}</ul>`).join("");
 
 /** The credits of the site: others' work, each name a link to its home. What is in the phone app alone is left to it, what is ours to
  *  the page's own words, and the books to the bibliography. */
 export const landingCredits = (lang: Lang = "en"): string => `<ul class="credits">${CREDITS.filter((c) => !c.app && !c.ours && !c.books).map((c) => {
   const name = `<b>${escape(c.name[lang])}</b>`, licence = c.licence && escape(c.licence[lang]);
-  return `<li><div>${c.url ? `<a href="${escape(c.url)}">${name}</a>` : name} ${escape(c.what[lang])}</div>${licence ? ` <span>${c.text ? `<a href="${escape(c.text)}">${licence}</a>` : licence}</span>` : ""}</li>`;
+  return `<li><div>${c.url ? `<a href="${escape(c.url)}">${name}</a>` : name} ${escape(c.what[lang])}</div>${licence ? ` <span>${c.text ? `<a href="${escape(c.text)}">${licence}</a>` : licence}` +
+    `${c.also ? ` · <a href="${escape(c.also.text)}">${escape(c.also.name[lang])}</a>` : ""}</span>` : ""}</li>`;
 }).join("")}</ul>`;
 
 /** `html` with every `{{path}}` filled from `from`, and the books and the credits put in; fails on one that names nothing. */
@@ -128,15 +133,22 @@ export function fillLanding(html: string, from: object, lang: Lang = "en"): stri
   });
 }
 
-export function landingHtml(html: string, lang: Lang = "en"): string {
-  let manifest: Manifest;
-  try { manifest = JSON.parse(readFileSync(MANIFEST, "utf8")) as Manifest; }
+function pictures(): Manifest {
+  try { return JSON.parse(readFileSync(MANIFEST, "utf8")) as Manifest; }
   catch (e) { throw new Error(`${MANIFEST}: draw the landing page's pictures first: node scripts/landing.ts (${(e as Error).message})`); }
-  return fillLanding(html, values(manifest, lang), lang);
+}
+export function landingHtml(html: string, lang: Lang = "en"): string {
+  return fillLanding(html, values(pictures(), lang), lang);
+}
+/** The part of the app's page that is filled here (web/index.html): its tags for a search engine and a link's preview. */
+export const PREVIEW = /<!--preview-->[\s\S]*?<!--\/preview-->/;
+export function appPageHtml(html: string, manifest: Manifest = pictures()): string {
+  if (!PREVIEW.test(html)) throw new Error("index.html has no <!--preview--> part");
+  return html.replace(PREVIEW, (part) => fillLanding(part, values(manifest)));
 }
 
 /** The Arabic pages have no file: `landing.ar.html` is made of landing.html where it is asked for. */
-const ARABIC = /(^|[\\/])(landing|about)\.ar\.html$/;
+const ARABIC = /(^|[\\/])(landing|about|privacy)\.ar\.html$/;
 export const arabicSource = (file: string): string => arabicPage(readFileSync(fileURLToPath(new URL(`../${ARABIC.exec(file)![2]}.html`, import.meta.url)), "utf8"));
 export function landingPlugin(): Plugin {
   return {
@@ -151,6 +163,10 @@ export function landingPlugin(): Plugin {
         s.transformIndexHtml(at, arabicSource(at)).then((html) => { res.setHeader("content-type", "text/html; charset=utf-8"); res.end(html); }, next);
       });
     },
-    transformIndexHtml: { order: "pre", handler: (html, ctx) => (/(^|[\\/])(landing|about)(\.ar)?\.html$/.test(ctx.filename) ? landingHtml(html, ARABIC.test(ctx.filename) ? "ar" : "en") : html) },
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html, ctx) => (/(^|[\\/])(landing|about|privacy)(\.ar)?\.html$/.test(ctx.filename) ? landingHtml(html, ARABIC.test(ctx.filename) ? "ar" : "en")
+        : /(^|[\\/])index\.html$/.test(ctx.filename) ? appPageHtml(html) : html),
+    },
   };
 }

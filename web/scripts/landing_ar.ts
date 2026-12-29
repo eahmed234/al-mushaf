@@ -1,13 +1,15 @@
-/** The front page and the page about the muṣḥaf in Arabic: every sentence of web/landing.html and web/about.html by its English, as
+/** The front page, the page about the muṣḥaf and the privacy page in Arabic: every sentence of web/landing.html, web/about.html and
+ *  web/privacy.html by its English, as
  *  src/ar.ts has the app's. The readers' names are the data's (scripts/landing_html.ts `arabicPage`, which fails on a sentence that
  *  has none here; test/landing.test.ts on one left over). No book text: the verse is read from data/matn/. */
 export const LANDING_AR: Readonly<Record<string, string>> = {
-  // both pages
+  // all pages
   "Site": "الموقع",
   "Open the muṣḥaf": "افتح المصحف",
   "About": "عن وجوه",
   "Front page": "الصفحة الرئيسة",
   "GitHub": "GitHub",
+  "Privacy": "الخصوصية",
 
   // the front page ({0} is a reader's name in the nominative: "Abū al-Ḥārith" would be another word after a preposition)
   "{{name}} ({{name_ar}}): read the Qurʾān in any of the twenty riwāyāt": "{{name_ar}}: اقرأ القرآن بأي رواية من الروايات العشرين",
@@ -84,7 +86,37 @@ export const LANDING_AR: Readonly<Record<string, string>> = {
   "and the readings are under": "والقراءات تحت",
   "CC BY 4.0": "رخصة CC BY 4.0",
   ", which asks for credit. The name {{name}} and its logo are under neither.": "، وهي تشترط نسبتها إلينا. أما اسم «وجوه» وشعاره فليسا تحت أي منهما.",
+  "You can also write to": "ويمكنك أن تراسلنا على",
+
+  // privacy
+  "{{name}}: privacy": "وجوه: الخصوصية",
+  "What {{name}} keeps on your device, and what leaves it.": "ما يحفظه «وجوه» على جهازك، وما يخرج منه.",
+  "{{name}} has no accounts and no advertising.": "ليس في «وجوه» حسابات ولا إعلانات.",
+  "On your device": "على جهازك",
+  "Your place, your choices, your bookmarks and your settings are kept on your device. They are not sent to us.": "موضع قراءتك وما اخترته من الأوجه وعلاماتك وإعداداتك محفوظة كلها على جهازك، ولا تُرسل إلينا.",
+  "The website": "الموقع",
+  "The site is served by Cloudflare. Like any web host, it sees the address and the browser of each request.": "الموقع تستضيفه شركة Cloudflare، وهي كأي مستضيف ترى في كل طلب عنوان الجهاز على الشبكة ونوع المتصفح.",
+  "The apps": "التطبيقات",
+  "The apps fetch corrected readings from": "تجلب التطبيقات ما صُحِّح من القراءات من",
+  "al-mushaf.pages.dev": "al-mushaf.pages.dev",
+  ", which Cloudflare serves too.": "، وهو أيضًا عند Cloudflare.",
+  "Sharing and reporting": "المشاركة والإبلاغ",
+  "A word is shared, or a mistake reported, only when you choose. It goes through your device’s share sheet, or into a form on GitHub that is filled in for you and that you send or leave.": "لا تُشارَك كلمة ولا يُبلَّغ عن خطأ إلا إذا اخترت ذلك، من قائمة المشاركة في جهازك أو بنموذج في GitHub يُملأ لك، فإن شئت أرسلته وإن شئت تركته.",
+  "A report says the reader, the place, the word, your choices and how the page is set. Opening the form gives GitHub what is filled in, and a report you send there is public.": "في البلاغ اسم الراوي والموضع والكلمة واختياراتك وهيئة الصفحة. وبفتح النموذج يصل ما مُلئ فيه إلى GitHub، والبلاغ الذي ترسله هناك يراه كل أحد.",
+  "Backups": "النسخ الاحتياطي",
+  "On Android, the system’s backup may copy the app’s settings and bookmarks to your own Google account.": "في Android قد يحفظ النسخ الاحتياطي للنظام نسخة من إعدادات التطبيق وعلاماتك في حسابك أنت لدى Google.",
+  "Removing it": "إزالة ما حُفظ",
+  "Uninstalling the app, or clearing the site’s data in your browser, removes all of it from the device. A copy in your phone’s backup, and anything you saved or shared, stays until you delete it.": "إذا أزلت التطبيق، أو مسحت بيانات الموقع من متصفحك، زال ذلك كله من الجهاز. أما ما في النسخة الاحتياطية لهاتفك، وما حفظته أو شاركته، فيبقى حتى تحذفه.",
+  "Contact": "التواصل",
+  "Write to": "راسلنا على",
+  "Last changed 28 December 2026.": "آخر تعديل: ٢٨ ديسمبر ٢٠٢٦.",
 };
+
+/** What the privacy page says of analytics and cookies, in both languages: in this one place. */
+export const ANALYTICS = {
+  en: "The site runs no analytics and sets no cookie.",
+  ar: "ليس في الموقع أدوات لتتبّع الزيارات أو تحليلها، ولا يضع ملفات تعريف الارتباط (كوكيز).",
+} as const;
 /** Names one after another. */
 export const andAr = (names: readonly string[]): string => names.join(" و");
 /** A name without what tells it from another: "al-Dūrī ʿan Abī ʿAmr", "Khalaf al-ʿĀshir". */

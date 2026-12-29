@@ -92,7 +92,7 @@ function inArabic(kept, device) {
         <p class="ld">Pick a reader and every page changes to that reading, laid out like a printed muṣḥaf.</p>
         <a class="cta" href="/read/">Open the muṣḥaf</a>
       </div>
-      <div class="paper"><img src="{{fatihah.warsh.src}}" width="{{fatihah.warsh.w}}" height="{{fatihah.warsh.h}}" alt="Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it" id="fatihah"></div>
+      <div class="paper"><img src="{{fatihah.warsh.src}}" width="{{fatihah.warsh.w}}" height="{{fatihah.warsh.h}}" alt="Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it" id="fatihah" fetchpriority="high"></div>
     </div>
     <div class="cap" aria-live="polite">
       <p><b id="who">Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it</b><span id="same"><span class="js-only">Press a letter to change the reader</span></span></p>
@@ -214,6 +214,7 @@ function inArabic(kept, device) {
   <div class="wrap">
     <span class="nm"><svg width="24" height="24" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</span>
     <a href="{{here.about}}">About</a>
+    <a href="{{here.privacy}}">Privacy</a>
     <a href="https://github.com/eahmed234/al-mushaf">GitHub</a>
   </div>
 </footer>

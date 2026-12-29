@@ -5,3 +5,5 @@ export const NAME_AR = "وجوه";
 /** The site's address as it is given to people: the links the app shares, what a page says is its own. The app does not take its
  *  readings from here (store.ts `DEFAULT_ORIGIN`). */
 export const SITE = "https://wujuh.app";
+/** Where to write: shown on the page about the muṣḥaf, the privacy page and in the app's credits. */
+export const CONTACT = "support@wujuh.app";

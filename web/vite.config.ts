@@ -6,7 +6,7 @@ import { defineConfig, transformWithEsbuild, type Connect, type Plugin } from "v
 import { fileOf, shellOf } from "./src/sw.ts";
 import { landingPlugin } from "./scripts/landing_html.ts";
 import { decisionsPlugin } from "./scripts/decisions_html.ts";
-import { appSiteProblems, baseOf, copySeed, layoutCredit, LAYOUTS } from "./scripts/site_files.ts";
+import { APP_FIELDS, appSiteProblems, baseOf, copyHeaders, copySeed, layoutCredit, LAYOUTS, notFoundPage, pickFields, preloads, robots, scriptHashes, securityHeaders, sitemap } from "./scripts/site_files.ts";
 
 const pub = fileURLToPath(new URL("./public/", import.meta.url));
 /** The font is requested as `hb-madina.otf?v={this}` (src/demo.ts), so that _headers may let a browser keep it for good: a
@@ -21,9 +21,9 @@ const fontIpV = versionOf("indopak.otf");
 export const SW_OFF = false;
 
 /** The site's pages (docs/design.md) and the source of each: the landing page at /, the app at /read/, about the muṣḥaf at
- *  /about/, those two in Arabic under /ar/ (made of the same sources: scripts/landing_html.ts), and where the books differ, unlisted, at
- *  /decisions/. The sources keep their names; the build writes each to its address. The app build (--mode app) has index.html alone and none of this. */
-const PAGES: Readonly<Record<string, string>> = { "/": "landing.html", "/read/": "index.html", "/about/": "about.html", "/ar/": "landing.ar.html", "/ar/about/": "about.ar.html", "/decisions/": "decisions.html" };
+ *  /about/, what is kept of a reader at /privacy/, those three in Arabic under /ar/ (made of the same sources:
+ *  scripts/landing_html.ts), and where the books differ, unlisted, at /decisions/. The sources keep their names; the build writes each to its address. The app build (--mode app) has index.html alone and none of this. */
+const PAGES: Readonly<Record<string, string>> = { "/": "landing.html", "/read/": "index.html", "/about/": "about.html", "/ar/": "landing.ar.html", "/ar/about/": "about.ar.html", "/privacy/": "privacy.html", "/ar/privacy/": "privacy.ar.html", "/decisions/": "decisions.html" };
 const SITE_PAGES = Object.fromEntries(Object.values(PAGES).map((f) => [f.replace(".html", ""), fileURLToPath(new URL(`./${f}`, import.meta.url))]));
 
 /** What an address of `vite dev` (the sources, `dev`) or `vite preview` (the built site) stands for: /read is sent on to
@@ -56,6 +56,52 @@ function sitePages(): Plugin {
         if (pages.some(([, p]) => !p)) this.error(`the site build has not all its pages, ${Object.values(PAGES).join(", ")}`);
         for (const [at, page] of pages) page.fileName = fileOf(at).slice(1);
       },
+    },
+  };
+}
+
+/** The pages a search engine is told of: every page but the unlisted one. */
+export const listed = (): string[] => Object.keys(PAGES).filter((p) => p !== "/decisions/");
+
+/** What the web build adds beside the pages (scripts/site_files.ts): the sitemap and robots.txt; on /read/, what it needs
+ *  first; on the headers, the policy with the hashes of the scripts written out in the pages just made; and the 404 page with
+ *  the site's face. */
+function siteFiles(): Plugin {
+  let out = "";
+  return {
+    name: "al-mushaf-site",
+    apply: "build",
+    configResolved(c) { out = resolve(c.root, c.build.outDir); },
+    transformIndexHtml: {
+      order: "post",
+      handler: (_, ctx) => (ctx.bundle && /(^|[\\/])index\.html$/.test(ctx.filename)
+        ? preloads(Object.keys(ctx.bundle), fontV).map((href) => ({ tag: "link", attrs: { rel: "preload", as: "fetch", crossorigin: true, href }, injectTo: "head" as const }))
+        : undefined),
+    },
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap(listed()) });
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: robots() });
+    },
+    closeBundle() {
+      if (!existsSync(join(out, "index.html"))) return;   // the build failed
+      const files = readdirSync(out, { recursive: true, encoding: "utf8" }).map((f) => f.split("\\").join("/"));
+      const scripts = files.filter((f) => f.endsWith(".html")).sort().flatMap((f) => scriptHashes(readFileSync(join(out, f), "utf8")));
+      const headers = join(out, "_headers");
+      writeFileSync(headers, `${existsSync(headers) ? readFileSync(headers, "utf8") : ""}${securityHeaders(scripts)}${copyHeaders()}`);
+      const face = files.find((f) => /^assets\/commissioner-[\w-]+\.woff2$/.test(f));
+      writeFileSync(join(out, "404.html"), notFoundPage(face ? `/${face}` : null));
+    },
+  };
+}
+
+/** The layouts' data as a bundle carries it: the fields the app reads (scripts/site_files.ts `APP_FIELDS`). */
+function appFields(): Plugin {
+  return {
+    name: "al-mushaf-fields",
+    enforce: "pre",
+    transform(code, id) {
+      const fields = APP_FIELDS[/[\\/]data[\\/]layout[\\/]([\w.]+\.json)$/.exec(id)?.[1] ?? ""];
+      return fields ? { code: pickFields(code, fields), map: null } : null;
     },
   };
 }
@@ -123,7 +169,9 @@ function appBuild(): Plugin {
     apply: "build",
     // the app's entry, and none of the site's install tags (the manifest and icons are not in the app)
     transformIndexHtml: { order: "pre", handler: (html) => html.replace('src="/src/web.ts"', 'src="/src/app.ts"')
-      .replace(/^[ \t]*<(?:link rel="(?:manifest|icon|apple-touch-icon)"|meta name="(?:apple-)?mobile-web-app-[a-z-]+")[^>]*>\r?\n/gm, "") },
+      .replace(/^[ \t]*<(?:link rel="(?:manifest|icon|apple-touch-icon)"|meta name="(?:apple-)?mobile-web-app-[a-z-]+")[^>]*>\r?\n/gm, "")
+      // (nor what a search engine and a link's preview are told)
+      .replace(/^[ \t]*<!--preview-->[\s\S]*?<!--\/preview-->\r?\n/m, "") },
     generateBundle() {
       const need = (f: string) => { if (!existsSync(join(pub, f))) throw new Error(`web/public/${f} is missing: run npm run assets first`); return readFileSync(join(pub, f)); };
       this.emitFile({ type: "asset", fileName: "hb-madina.otf", source: need("hb-madina.otf") });
@@ -156,7 +204,7 @@ export default defineConfig(({ command, mode }) => ({
   define: { __FONT_V__: JSON.stringify(fontV), __FONT_IP_V__: JSON.stringify(fontIpV), __SW__: JSON.stringify(command === "build" && mode !== "app" && !SW_OFF) },
   optimizeDeps: { exclude: ["harfbuzzjs"] },
   build: { target: "es2022", ...(mode === "app" ? { outDir: "dist-app" } : { rollupOptions: { input: SITE_PAGES } }) },
-  ...(mode === "app" ? { publicDir: false, plugins: [appBuild(), licences()] } : { plugins: [sitePages(), landingPlugin(), decisionsPlugin(), serviceWorker(), licences()] }),
+  ...(mode === "app" ? { publicDir: false, plugins: [appBuild(), appFields(), licences()] } : { plugins: [appFields(), sitePages(), landingPlugin(), decisionsPlugin(), siteFiles(), serviceWorker(), licences()] }),
   // (besides web/ itself: the pause signs' tables, src/pause_table.ts and src/pause_print16.ts)
   server: { fs: { strict: true, allow: [".", "../data/layout"] } },
 }));

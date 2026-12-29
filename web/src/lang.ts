@@ -9,5 +9,6 @@ export const readLang = (kept: unknown, device: readonly string[]): Lang =>
   (kept === "en" || kept === "ar" ? kept : device.map((l) => /^(en|ar)\b/i.exec(l)?.[1].toLowerCase()).find(Boolean) as Lang | undefined ?? "en");
 /** Each language's own name for itself. */
 export const LANG_NAMES: Readonly<Record<Lang, string>> = { en: "English", ar: "العربية" };
-/** The addresses of the front page and of the page about the muṣḥaf in each. (/?home: / sends a reader with a stored place on.) */
-export const SITE_PAGES: Readonly<Record<Lang, { home: string; about: string }>> = { en: { home: "/?home", about: "/about/" }, ar: { home: "/ar/", about: "/ar/about/" } };
+/** The addresses of the front page, of the page about the muṣḥaf and of the privacy page in each. (/?home: / sends a reader with a
+ *  stored place on.) */
+export const SITE_PAGES: Readonly<Record<Lang, { home: string; about: string; privacy: string }>> = { en: { home: "/?home", about: "/about/", privacy: "/privacy/" }, ar: { home: "/ar/", about: "/ar/about/", privacy: "/ar/privacy/" } };

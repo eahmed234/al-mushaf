@@ -144,7 +144,7 @@ function wayFaults(html: string, web: string, pages = SITE_PAGES): string[] {
 test("the reader's ways to the front page reach it, whoever has read before; the app has none", () => {
   const html = read("index.html"), web = read("src/web.ts");
   assert.deepEqual(wayFaults(html, web), []);
-  assert.deepEqual(wayFaults(html, web, { ...SITE_PAGES, en: { home: "/", about: "/about/" } }), ["home does not stay on the front page"]);
+  assert.deepEqual(wayFaults(html, web, { ...SITE_PAGES, en: { ...SITE_PAGES.en, home: "/" } }), ["home does not stay on the front page"]);
   assert.deepEqual(wayFaults(html, web.replace("mark.href = home;", "")), ["not both are there"]);
   assert.deepEqual(wayFaults(html.replace('id="goto-home" href="/?home" hidden', 'id="goto-home" href="/"'), web), ["goto-home does not stay on the front page", "goto-home shows in the app"]);
   assert.deepEqual(wayFaults(html, web.replace('"goto-home", ', "")), ["goto-home is never shown"]);
@@ -198,15 +198,16 @@ test("the site build writes each page to its address", () => {
     return Object.fromEntries(Object.entries(bundle).map(([k, v]) => [k, v.fileName]));
   };
   const sources = () => ({ "index.html": { fileName: "index.html" }, "landing.html": { fileName: "landing.html" },
-    "about.html": { fileName: "about.html" }, "landing.ar.html": { fileName: "landing.ar.html" }, "about.ar.html": { fileName: "about.ar.html" }, "decisions.html": { fileName: "decisions.html" } });
-  assert.deepEqual(run(sources()), { "index.html": "read/index.html", "landing.html": "index.html", "about.html": "about/index.html", "landing.ar.html": "ar/index.html", "about.ar.html": "ar/about/index.html", "decisions.html": "decisions/index.html" });
+    "about.html": { fileName: "about.html" }, "landing.ar.html": { fileName: "landing.ar.html" }, "about.ar.html": { fileName: "about.ar.html" }, "privacy.html": { fileName: "privacy.html" },
+    "privacy.ar.html": { fileName: "privacy.ar.html" }, "decisions.html": { fileName: "decisions.html" } });
+  assert.deepEqual(run(sources()), { "index.html": "read/index.html", "landing.html": "index.html", "about.html": "about/index.html", "landing.ar.html": "ar/index.html", "about.ar.html": "ar/about/index.html", "privacy.html": "privacy/index.html", "privacy.ar.html": "ar/privacy/index.html", "decisions.html": "decisions/index.html" });
   const { "about.html": _, ...less } = sources();
   assert.throws(() => run(less), /not all its pages/);
 });
 
 test("the app build is the one page at its root, with nothing of the landing page", () => {
   const landing = (mode: string) => [...Object.keys(config(mode).build.rollupOptions?.input ?? {}).filter((k) => k !== "index"),
-    ...config(mode).plugins.map((p) => p.name).filter((n) => ["al-mushaf-pages", "al-mushaf-landing", "al-mushaf-decisions"].includes(n))];
+    ...config(mode).plugins.map((p) => p.name).filter((n) => ["al-mushaf-pages", "al-mushaf-landing", "al-mushaf-decisions", "al-mushaf-site"].includes(n))];
   assert.deepEqual(landing("app"), []);
-  assert.deepEqual(landing("production"), ["landing", "about", "landing.ar", "about.ar", "decisions", "al-mushaf-pages", "al-mushaf-landing", "al-mushaf-decisions"]);
+  assert.deepEqual(landing("production"), ["landing", "about", "landing.ar", "about.ar", "privacy", "privacy.ar", "decisions", "al-mushaf-pages", "al-mushaf-landing", "al-mushaf-decisions", "al-mushaf-site"]);
 });

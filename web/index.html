@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFFFFF">
   <title>Wujūh</title>
+  <!--preview-->
+  <meta name="description" content="Pick a reader and every page changes to that reading, laid out like a printed muṣḥaf.">
+  <link rel="canonical" href="{{origin}}/read/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{name}}">
+  <meta property="og:title" content="{{name}} ({{name_ar}}): read the Qurʾān in any of the twenty riwāyāt">
+  <meta property="og:description" content="Pick a reader and every page changes to that reading, laid out like a printed muṣḥaf.">
+  <meta property="og:url" content="{{origin}}/read/">
+  <meta property="og:image" content="{{origin}}{{og.src}}">
+  <meta property="og:image:width" content="{{og.w}}">
+  <meta property="og:image:height" content="{{og.h}}">
+  <meta property="og:image:alt" content="{{name}}, with the letters of the twenty readers">
+  <meta name="twitter:card" content="summary_large_image">
+  <!--/preview-->
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/icons/tab-2.svg" type="image/svg+xml">
@@ -147,7 +161,9 @@
 
     /* --- the reading area: the page as large as fits, both ways --- */
     .app { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
-    .reader { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+    .reader { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; overflow: hidden;
+      /* clear of the phone's or tablet's bar and cut corners, at every width (a phone's page takes them as its own padding, below) */
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
     /* The reading area scrolls (both ways) when the page is larger than it; the bar above stays. The pages are centred
        by auto margins, which give way to 0 when a page overflows, so its every edge can be scrolled to. */
     main { flex: 1 1 auto; min-height: 0; display: flex; gap: 24px; padding: 14px 20px 10px; overflow: auto;
@@ -713,6 +729,10 @@
     .credits li { padding: 10px 0 4px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
     .credits b { display: block; font-weight: 600; }
     .credits li > span { display: block; color: var(--mute); }
+    .credits ul { list-style: none; margin: 0; padding: 0; }
+    .credits li li { border: 0; padding: 0; }
+    .credits-end { display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; margin: 0; padding: 0 16px 12px; font-size: 13px; }
+    .credits-end a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
     .works { list-style: none; margin: 6px 0 4px; padding: 0; }
     .credits .works li { padding: 6px 0; border: 0; font-size: 13px; }
     .works a { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
@@ -753,6 +773,12 @@
       .app { flex-direction: row; }
       #margin { width: 400px; display: flex; flex-direction: column; min-height: 0; border-inline-start: 1px solid var(--line); }
       #foot, #mclose { display: none; }
+      /* the column has the edge of the screen on its own side: clear of the bar, the foot and the cut corners there */
+      #margin { width: calc(400px + env(safe-area-inset-right)); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0; }
+      [dir=rtl] #margin { width: calc(400px + env(safe-area-inset-left)); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left); }
+      .reader { padding-right: 0; }
+      [dir=rtl] .reader { padding-right: env(safe-area-inset-right); padding-left: 0; }
+      #footnotes .appnote:last-of-type { padding-bottom: 4px; }
       /* (the column's head and Differences tab say what the foot line and the compare bar do under the page) */
       #rest { display: none; }
       #drawer { display: flex; flex: 1 1 0; }
@@ -768,6 +794,8 @@
       /* the page is the whole screen: no table behind it */
       body, .leaf, .ghost { background: var(--page); }
       .surface { background: none; border: 0; border-radius: 0; }
+      /* (the page's own padding keeps it clear, so that a page scrolled by hand goes under the clock and not under a margin) */
+      .reader { padding: 0; }
       /* scrolled: the text goes under the clock's strip, never behind it */
       body.flow .reader { padding-top: env(safe-area-inset-top); }
       main.flow { padding-top: 0; padding-bottom: 0; }
@@ -811,7 +839,45 @@
       button.rw { gap: 5px; font-size: 13px; }
       button.rw .seal { --seal: 30px; }
     }
+
+    /* --- before the first page: the mark, the name, a line. Unseen for the first moment, so that a quick start shows nothing of
+       it; the empty foot line waits with it (without a script, for good) --- */
+    #opening { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 30em; padding: 16px;
+      text-align: center; animation: opening .25s var(--ease) .35s both; }
+    #opening .waw { width: 56px; height: 56px; fill: var(--madder); }
+    #opening p { margin: 0; line-height: 1.6; }
+    #opening .nm { font-size: 24px; font-weight: 600; font-variation-settings: "FLAR" 100; }
+    #opening .wait { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 16px; color: var(--mute); }
+    @keyframes opening { from { opacity: 0; } }
+    body[data-startup=failed] #opening { display: none; }
+    #foot:has(#foot-name:empty) { visibility: hidden; }
+
+    /* --- high contrast (forced colours): the page keeps its ink and the paper under it; what is chosen is bordered in the
+       system's own colours, since its fill, its ring and its bar are taken away --- */
+    @media (forced-colors: active) {
+      /* the letters keep their ink, so the paper stays under them, where a phone or free text draws none */
+      .surface, body.flow.free .surface { forced-color-adjust: none; background: var(--page); }
+      #home[href] .waw, #goto-home .waw, #opening .waw, .rhead .ribbon, .kinds .sg, #key-stops .sg { fill: CanvasText; }
+      .sw { forced-color-adjust: none; }
+      :is(#cmp-switch, .zfit, .pick) button[aria-pressed=true], #mark-page[aria-pressed=true], .sets .set[aria-pressed=true],
+      .tabs button[aria-selected=true], :is(.seg, .tswitch, #card .forms) button[aria-checked=true],
+      :is(.juz-grid, .quarters, .slist) button[aria-current=true], #card .cfoot [aria-pressed=true] {
+        outline: 3px solid Highlight; outline-offset: -3px; text-decoration: underline; text-underline-offset: 4px; }
+      #mtabs button[aria-selected=true] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+      .seal { border: 1px solid CanvasText; }
+      .seal.on { border: 3px solid Highlight; }
+      #pane-reader[data-mode=compare] button.rw[aria-current=true] .seal { border: 3px double Highlight; }
+      button.rw[aria-current=true] .nm { text-decoration: underline; text-underline-offset: 4px; }
+      button.rw[aria-disabled=true], button[aria-disabled=true] .def { color: GrayText; }
+      .dots .dot { border: 2px solid CanvasText; }
+      .dots [aria-checked=true] > .dot { border: 7px solid Highlight; }
+      :is(.seg, .dots) button[aria-disabled=true]:not([aria-checked=true]) { color: GrayText; outline: 1.5px dashed GrayText; outline-offset: -5px; }
+      .pips i { border: 1px solid CanvasText; }
+      .pips i.on { background: CanvasText; forced-color-adjust: none; }
+      #sizetip, .msg { border: 1px solid CanvasText; }
+    }
   </style>
+  <noscript><style>#opening { animation: none; } #opening .wait, #margin { display: none; }</style></noscript>
 </head>
 <body>
   <label class="sr-only" for="rawi">Rāwī</label><select id="rawi" class="sr-only" tabindex="-1" aria-hidden="true"></select>
@@ -821,7 +887,16 @@
     <div class="reader">
       <div id="notices" aria-live="polite"></div>
       <div id="flowhead" aria-hidden="true" hidden><div id="flownames" hidden></div><div lang="ar" dir="rtl"><span></span><span></span><span></span></div></div>
-      <main id="pages" tabindex="-1"></main>
+      <main id="pages" tabindex="-1">
+        <!-- what stands in the page's place until the first page is drawn: what draws it empties the area (src/demo.ts) -->
+        <div id="opening" data-no-t>
+          <svg class="waw" viewBox="0 0 77 77" aria-hidden="true"><path fill-rule="evenodd" d="M56.69 44.37C46.9 42.64 34.31 29.74 34.31 17.29C34.31 7.86 41.22 0 50.3 0C62.75 0 77 16.1 77 32.73C77 56.33 49.08 77 23.36 77C19.01 77 14.62 76.41 10.26 75.09L0 71.98L2.75 62.89C6.32 63.97 10.2 64.49 14.21 64.49C18.97 64.49 36.22 63.46 51.72 49.5C53.52 47.88 55.19 46.17 56.69 44.37ZM44.5 21.43L54.05 32.03L64.65 22.48L55.11 11.88L44.5 21.43Z"/></svg>
+          <p class="nm">Wujūh</p>
+          <p class="wait"><span>Opening…</span> <span lang="ar" dir="rtl">جارٍ الفتح…</span></p>
+          <noscript><p>Wujūh needs JavaScript to draw the pages. Turn it on for this site and reload.</p>
+            <p lang="ar" dir="rtl">يحتاج «وجوه» إلى JavaScript لرسم الصفحات. فعّلها لهذا الموقع ثم أعد تحميل الصفحة.</p></noscript>
+        </div>
+      </main>
       <output id="sizetip" hidden></output>
       <div id="leaf" class="leaf" aria-hidden="true" inert hidden></div>
     </div>
@@ -998,7 +1073,6 @@
       <div id="footnotes">
         <div id="linknote" class="appnote" role="status" hidden><span id="linknote-text"></span><button id="linknote-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div id="editionnote" class="appnote" role="status" hidden><span id="editionnote-text"></span><button id="editionnote-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        <noscript><div class="appnote"><span>Wujūh needs JavaScript to draw the pages. Turn it on for this site and reload.</span></div></noscript>
       </div>
     </aside>
   </div>

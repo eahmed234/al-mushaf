@@ -35,7 +35,10 @@ test("which requests are whose", () => {
   // not ours: another site, a POST, a page that is not the reader, the font with no hash, the worker itself
   assert.equal(route({ url: "https://other.test/assets/x.js", method: "GET" }, O), "pass");
   assert.equal(route({ ...get("/site.json"), method: "POST" }, O), "pass");
-  assert.equal(route(nav("/hb-madina.otf.LICENSE.txt"), O), "pass");
+  // the licence texts and QUL's credit, read by the app or opened as a page, are kept; another text is not
+  for (const p of ["/hb-madina.otf.LICENSE.txt", "/indopak.otf.LICENSE.txt", "/amiri.woff2.LICENSE.txt", "/licenses/harfbuzz.txt", "/indopak16/CREDIT.txt"])
+    assert.deepEqual([route(nav(p), O), of(p)], ["fixed", "fixed"], p);
+  for (const p of ["/notes.txt", "/robots.txt", "/data/LICENSE.txt", "/licenses/a/b.txt", "/indopak13/notes.txt"]) assert.deepEqual([route(nav(p), O), of(p)], ["pass", "pass"], p);
   for (const p of ["/hb-madina.otf", "/sw.js", "/build.json"]) assert.equal(of(p), "pass", p);
   assert.equal(of("/data/v6/text/00.0123.json"), "pass", "a name that is not a content hash is not kept for good");
   // what an older page still asks for is the browser's business
@@ -49,8 +52,8 @@ test("every layout's files are routed as the first's are, the second font too", 
     for (const p of [`${b}/site.json`, `${b}/ayat/kufi.json`]) assert.equal(of(p), "fresh", p);
   }
   assert.equal(of("/indopak.otf?v=123"), "fixed");
-  // not ours: the font with no hash, its licence, a prefix no layout has, a layout's copy of what is at the root once
-  for (const p of ["/indopak.otf", "/indopak.otf.LICENSE.txt?v=1", "/other13/site.json", "/indopak13/data/v6/index.json", "/indopak13/data/v6/text/00.0123456789abcdef.json", "/indopak13/manifest.webmanifest"])
+  // not ours: the font with no hash, a prefix no layout has, a layout's copy of what is at the root once
+  for (const p of ["/indopak.otf", "/other13/site.json", "/indopak13/data/v6/index.json", "/indopak13/data/v6/text/00.0123456789abcdef.json", "/indopak13/manifest.webmanifest"])
     assert.equal(of(p), "pass", p);
 });
 
@@ -98,7 +101,9 @@ test("a content-named file's bytes are checked against its name", async () => {
 
 test("the shell, another build's page, the cap and the carry-over", () => {
   assert.deepEqual(shellOf(["sw.js", "index.html", "assets/b.js", "assets/a.js", "assets/a.js.map", "hb-madina.otf", "site.json", "icons/i.png", "manifest.webmanifest", "data/v6/index.json"], "abc"),
-    ["/", "/read/", "/about/", "/ar/", "/ar/about/", "/assets/a.js", "/assets/b.js", "/hb-madina.otf?v=abc", "/icons/i.png", "/manifest.webmanifest"]);
+    ["/", "/read/", "/about/", "/ar/", "/ar/about/", "/privacy/", "/ar/privacy/", "/assets/a.js", "/assets/b.js", "/hb-madina.otf?v=abc", "/icons/i.png", "/manifest.webmanifest"]);
+  assert.deepEqual(shellOf(["licenses/wujuh.txt", "indopak.otf.LICENSE.txt", "indopak16/CREDIT.txt", "robots.txt"], null).filter((p) => p.endsWith(".txt")),
+    ["/indopak.otf.LICENSE.txt", "/indopak16/CREDIT.txt", "/licenses/wujuh.txt"], "the licence texts go in with the shell")
   assert.ok(!shellOf(["index.html", "read/index.html", "landing/og.0123456789abcdef.png", "landing/pictures.json"], null).some((p) => p.includes("landing")), "the pictures are not of the shell");
   const html = '<script type="module" src="/assets/a.js"></script><link rel="modulepreload" href="/assets/b.js">';
   assert.deepEqual(strangers(html, ["/", "/assets/a.js", "/assets/b.js"]), []);
@@ -265,8 +270,8 @@ test("the worker of a build is another where any page is another", async () => {
   const built = async (landing: string, app: string, about = "about", arabic = "ar") => {
     const dir = mkdtempSync(join(tmpdir(), "al-mushaf-sw-"));
     try {
-      for (const d of ["read", "about", "ar", "ar/about"]) mkdirSync(join(dir, d));
-      for (const f of ["ar/index.html", "ar/about/index.html"]) writeFileSync(join(dir, f), arabic);
+      for (const d of ["read", "about", "privacy", "ar", "ar/about", "ar/privacy"]) mkdirSync(join(dir, d));
+      for (const f of ["ar/index.html", "ar/about/index.html", "privacy/index.html", "ar/privacy/index.html"]) writeFileSync(join(dir, f), arabic);
       writeFileSync(join(dir, "about/index.html"), about);
       writeFileSync(join(dir, "index.html"), landing);
       writeFileSync(join(dir, "read/index.html"), app);
@@ -277,7 +282,7 @@ test("the worker of a build is another where any page is another", async () => {
   };
   const id = (code: string) => code.match(/"([0-9a-f]{12})"/)![1];
   const one = await built("landing", "app");
-  assert.match(one, /"\/",\s*"\/read\/",\s*"\/about\/",\s*"\/ar\/",\s*"\/ar\/about\/"/, "the shell holds them");
+  assert.match(one, /"\/",\s*"\/read\/",\s*"\/about\/",\s*"\/ar\/",\s*"\/ar\/about\/",\s*"\/privacy\/",\s*"\/ar\/privacy\/"/, "the shell holds them");
   assert.equal(id(await built("landing", "app")), id(one));
   assert.notEqual(id(await built("landing 2", "app")), id(one));
   assert.notEqual(id(await built("landing", "app 2")), id(one));

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}}: privacy</title>
+<meta name="description" content="What {{name}} keeps on your device, and what leaves it.">
+<link rel="canonical" href="{{origin}}{{here.privacy}}">
+<link rel="alternate" hreflang="en" href="{{origin}}/privacy/">
+<link rel="alternate" hreflang="ar" href="{{origin}}/ar/privacy/">
+<link rel="alternate" hreflang="x-default" href="{{origin}}/privacy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:title" content="{{name}}: privacy">
+<meta property="og:description" content="What {{name}} keeps on your device, and what leaves it.">
+<meta property="og:url" content="{{origin}}{{here.privacy}}">
+<meta property="og:image" content="{{origin}}{{og.src}}">
+<meta property="og:image:width" content="{{og.w}}">
+<meta property="og:image:height" content="{{og.h}}">
+<meta property="og:image:alt" content="{{name}}, with the letters of the twenty readers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icons/tab-2.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/src/tokens.css">
+<link rel="stylesheet" href="/src/landing.css">
+<script type="module" src="/src/site_lang.ts"></script>
+</head>
+<body class="about">
+<header class="wrap">
+  <nav aria-label="Site">
+    <a class="nm" href="{{here.home}}"><svg width="36" height="36" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</a>
+    <a class="o" data-lang="{{other.lang}}" lang="{{other.lang}}" hreflang="{{other.lang}}" href="{{other.privacy}}">{{other.name}}</a>
+    <a class="cta small" href="/read/">Open the muṣḥaf</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1 class="disp">Privacy</h1>
+  <p>{{name}} has no accounts and no advertising.</p>
+
+  <h2 class="disp">On your device</h2>
+  <p>Your place, your choices, your bookmarks and your settings are kept on your device. They are not sent to us.</p>
+
+  <h2 class="disp">The website</h2>
+  <p>The site is served by Cloudflare. Like any web host, it sees the address and the browser of each request.</p>
+  <!-- what is said of analytics and cookies is written in one place: ANALYTICS, scripts/landing_ar.ts -->
+  <p>{{analytics}}</p>
+
+  <h2 class="disp">The apps</h2>
+  <p>The apps fetch corrected readings from <span class="address">al-mushaf.pages.dev</span>, which Cloudflare serves too.</p>
+
+  <h2 class="disp">Sharing and reporting</h2>
+  <p>A word is shared, or a mistake reported, only when you choose. It goes through your device’s share sheet, or into a form on GitHub that is filled in for you and that you send or leave.</p>
+  <p>A report says the reader, the place, the word, your choices and how the page is set. Opening the form gives GitHub what is filled in, and a report you send there is public.</p>
+
+  <h2 class="disp">Backups</h2>
+  <p>On Android, the system’s backup may copy the app’s settings and bookmarks to your own Google account.</p>
+
+  <h2 class="disp">Removing it</h2>
+  <p>Uninstalling the app, or clearing the site’s data in your browser, removes all of it from the device. A copy in your phone’s backup, and anything you saved or shared, stays until you delete it.</p>
+
+  <h2 class="disp">Contact</h2>
+  <p>Write to <!--email_off--><a href="mailto:{{contact}}">{{contact}}</a><!--/email_off-->.</p>
+  <p class="note">Last changed 28 December 2026.</p>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span class="nm"><svg width="24" height="24" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</span>
+    <a href="{{here.home}}">Front page</a>
+    <a href="{{here.about}}">About</a>
+    <a href="https://github.com/eahmed234/al-mushaf">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

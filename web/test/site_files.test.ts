@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { MARK } from "../src/mark.ts";
 import { appSiteProblems, assetHeaders, baseOf, buildStamp, juzProblems, layoutCredit, LAYOUTS, notFoundPage, siteLayout, STAMP_INPUTS } from "../scripts/site_files.ts";
 import { dataHeaders } from "../scripts/data_tree.ts";
 import { publishedIndex } from "../scripts/node.ts";
@@ -11,12 +12,25 @@ import { publishedIndex } from "../scripts/node.ts";
 const pub = (f: string) => fileURLToPath(new URL(`../public/${f}`, import.meta.url));
 const built = publishedIndex() ? false : "web/public/ not built: npm run assets";
 
-test("the 404 page is a plain page with no script, so a missing path cannot start the app", () => {
+test("the 404 page is a plain page with no script, in both languages, with a way to the front page and to the muṣḥaf", () => {
   const html = notFoundPage();
   assert.match(html, /<h1>Not found<\/h1>/);
+  assert.match(html, /<div lang="ar" dir="rtl">\s*<h2>/);
   assert.ok(!/<script/i.test(html), "no script");
   assert.ok(!html.includes("/src/") && !html.includes("/assets/"), "it does not load the app");
-  assert.deepEqual([...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]), ["/read/"], "it leads to the app");
+  assert.deepEqual([...html.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]), ["/read/", "/?home", "/read/", "/ar/"]);
+  assert.ok(html.includes(`d="${MARK}"`), "the mark");
+  // the web build gives it the site's face, and nothing else of the build
+  assert.deepEqual(notFoundPage("/assets/commissioner-0a1b.woff2").match(/\/assets\/[^"]+/g), ["/assets/commissioner-0a1b.woff2"]);
+  // its colours are those of tokens.css, by day and by night
+  const tokens = readFileSync(fileURLToPath(new URL("../src/tokens.css", import.meta.url)), "utf8");
+  const block = (css: string, from: string) => Object.fromEntries([...css.slice(css.indexOf(from)).split("}")[0].matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2].toLowerCase()]));
+  const day = block(tokens, ":root {"), night = { ...day, ...block(tokens, ":root[data-theme=night] {") };
+  const off = (page: string) => [[block(page, ":root{"), day], [block(page.slice(page.indexOf("prefers-color-scheme:dark")), ":root{"), night]]
+    .flatMap(([said, want]) => Object.entries(said).filter(([k, v]) => want[k] !== v).map(([k, v]) => `${k} ${v}`));
+  assert.deepEqual(off(html), []);
+  assert.deepEqual(Object.keys(block(html, ":root{")), ["ink", "mute", "line", "page", "on", "madder"]);
+  assert.deepEqual(off(html.replace("--madder:#7d1128", "--madder:#7d1129")), ["madder #7d1129"], "broken input");
 });
 
 test("the headers keep what is named by its content for good: Vite's assets and the font", () => {
@@ -102,7 +116,7 @@ test("the build stamp: the commit, the day, and a flag for uncommitted inputs", 
   assert.deepEqual(asked.slice(asked.indexOf("--") + 1), STAMP_INPUTS);
   assert.ok(!STAMP_INPUTS.includes("docs") && STAMP_INPUTS.includes("data"));
   // both pages of the site
-  assert.ok(STAMP_INPUTS.includes("web/index.html") && STAMP_INPUTS.includes("web/landing.html") && STAMP_INPUTS.includes("web/about.html"));
+  assert.ok(STAMP_INPUTS.includes("web/index.html") && STAMP_INPUTS.includes("web/landing.html") && STAMP_INPUTS.includes("web/about.html") && STAMP_INPUTS.includes("web/privacy.html"));
 });
 
 test("published (npm run assets): the index carries its build, and the site has a 404.html and the headers", { skip: built }, () => {

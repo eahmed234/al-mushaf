@@ -1,6 +1,7 @@
 {
   "name": "Wujūh",
   "short_name": "Wujūh",
+  "description": "Read the Qurʾān in any of the twenty riwāyāt, page by page.",
   "lang": "en",
   "dir": "ltr",
   "id": "/",

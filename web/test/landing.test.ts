@@ -27,6 +27,8 @@ const status = readFileSync(join(REPO, "STATUS.md"), "utf8");
 const { files, manifest } = await pictures();
 const html = fillLanding(template, values(manifest)), about = fillLanding(aboutTemplate, values(manifest));
 const met = new Set<string>(), ar = fillLanding(arabicPage(template, met), values(manifest, "ar"), "ar"), aboutAr = fillLanding(arabicPage(aboutTemplate, met), values(manifest, "ar"), "ar");
+const privacyTemplate = readFileSync(join(REPO, "web/privacy.html"), "utf8");
+const privacy = fillLanding(privacyTemplate, values(manifest)), privacyAr = fillLanding(arabicPage(privacyTemplate, met), values(manifest, "ar"), "ar");
 const ruwat = site().ruwat;
 
 /** `html` with `from` changed to `to`: a broken input, which must differ. */
@@ -193,7 +195,7 @@ const beside = (page: string) => page.replace(/<!--[\s\S]*?-->|<section [^>]*\sh
 test("nothing public names the readings beside the twenty", () => {
   const app = readFileSync(join(REPO, "web/index.html"), "utf8");
   const forms = readdirSync(join(REPO, ".github/ISSUE_TEMPLATE")).map((f) => `.github/ISSUE_TEMPLATE/${f}`);
-  for (const [name, page] of [["/", html], ["/about/", about], ["/ar/", ar], ["/ar/about/", aboutAr], ["the app", app], ["its credits", creditsHtml(true)],
+  for (const [name, page] of [["/", html], ["/about/", about], ["/ar/", ar], ["/ar/about/", aboutAr], ["/privacy/", privacy], ["/ar/privacy/", privacyAr], ["the app", app], ["its credits", creditsHtml(true)],
     ...["CONTRIBUTING.md", ...forms].map((f) => [f, readFileSync(join(REPO, f), "utf8")])]) assert.deepEqual(beside(page), [], name);
   // broken input: the row in Settings left open, and a book of theirs in the bibliography
   assert.ok(beside(broken(/(<section id="experimental"[^>]*) hidden>/, "$1>", app)).length > 0);
@@ -217,7 +219,7 @@ const arabic = (source: string) => source.match(/\p{Script=Arabic}+/gu) ?? [];
 test("the one book text is al-Shāṭibiyyah 445, read from data/matn/ when the page is built", () => {
   const v = verse("shatibiyyah", 445);
   assert.ok(html.includes(v.a) && html.includes(v.b));
-  for (const f of ["landing.html", "about.html", "src/landing.ts", "src/landing.css", "scripts/landing.ts", "scripts/landing_html.ts", "src/site_lang.ts", "scripts/og.ts", "scripts/og_name.ts"]) {
+  for (const f of ["landing.html", "about.html", "src/landing.ts", "src/landing.css", "scripts/landing.ts", "scripts/landing_html.ts", "privacy.html", "src/site_lang.ts", "scripts/og.ts", "scripts/og_name.ts"]) {
     assert.deepEqual(arabic(readFileSync(join(REPO, "web", f), "utf8")), [], f);
   }
   assert.deepEqual(arabic(broken("{{verse.a}}", "وجوه", template)), ["وجوه"]);
@@ -233,7 +235,7 @@ function deadEnds(page: string): string[] {
 }
 
 test("every link and picture leads somewhere, and the name is the one of src/name.ts", () => {
-  for (const [page, name] of [[html, NAME], [about, NAME], [ar, NAME_AR], [aboutAr, NAME_AR]]) {
+  for (const [page, name] of [[html, NAME], [about, NAME], [privacy, NAME], [ar, NAME_AR], [aboutAr, NAME_AR], [privacyAr, NAME_AR]]) {
     assert.deepEqual(deadEnds(page), []);
     assert.ok(page.includes('href="/read/"') && page.includes(name));
   }
@@ -291,6 +293,17 @@ function previewFaults(page: string): string[] {
   ];
 }
 
+test("the page about the muṣḥaf and the privacy page have a link's preview too, each with its own address", () => {
+  const faults = (page: string) => {
+    const tag = (name: string) => page.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
+    const own = page.match(/<link rel="canonical" href="([^"]*)">/)?.[1];
+    return [...["description", "og:title", "og:description", "twitter:card"].filter((n) => !tag(n)).map((n) => `no ${n}`),
+      ...(tag("og:url") === own && own?.startsWith(SITE) ? [] : ["the address is not said"]), ...(tag("og:image") === `${SITE}${manifest.og.src}` ? [] : ["no picture"])];
+  };
+  for (const page of [about, aboutAr, privacy, privacyAr]) assert.deepEqual(faults(page), []);
+  assert.deepEqual(faults(about.replace('property="og:url"', 'property="url"')), ["the address is not said"]);
+});
+
 test("the page has a title, a description, its address and the picture for a link's preview", () => {
   assert.deepEqual(previewFaults(html), []);
   assert.equal(previewFaults(broken(/(property="og:image" content="[^"]*)\.png/, "$1.svg")).length, 1);
@@ -299,7 +312,7 @@ test("the page has a title, a description, its address and the picture for a lin
 });
 
 /** What of an Arabic page is not in Arabic, or leads to the English: Latin words but for names that are written so, a direction, a link. */
-const LATIN = /GitHub|DigitalKhatt|Amine Anane|Claude|KFGQPC|QUL|HarfBuzz|Commissioner|SIL OFL|MIT|CC BY|English/g;
+const LATIN = /al-mushaf\.pages\.dev|support@wujuh\.app|Cloudflare|Google|Android|JavaScript|GitHub|DigitalKhatt|Amine Anane|Claude|KFGQPC|QUL|HarfBuzz|Commissioner|SIL OFL|MIT|CC BY|English/g;
 function arabicFaults(page: string): string[] {
   const read = [words(page), ...[...page.matchAll(/ (?:aria-label|alt|data-same|data-says[-ab]*|data-on|data-off|data-badal|data-imala)="([^"]*)"/g)].map((m) => m[1]),
     ...[...page.matchAll(/<meta (?:name="description"|property="og:(?:title|description|image:alt)") content="([^"]*)"|<title>([^<]*)</g)].map((m) => m[1] ?? m[2])];
@@ -313,7 +326,7 @@ function arabicFaults(page: string): string[] {
 }
 
 test("the Arabic pages are the same pages in Arabic: every sentence, digit and way; none of the table is left over", () => {
-  for (const page of [ar, aboutAr]) assert.deepEqual(arabicFaults(page), []);
+  for (const page of [ar, aboutAr, privacyAr]) assert.deepEqual(arabicFaults(page), []);
   assert.deepEqual(Object.keys(LANDING_AR).filter((k) => !met.has(k) && k !== "The same page for {0}." && k !== "No other reader has this page."), []);
   // the readers by the data's names, and who shares whose page as the English says it
   useLang("ar");
@@ -330,12 +343,12 @@ test("the Arabic pages are the same pages in Arabic: every sentence, digit and w
 });
 
 test("each page leads to itself in the other language, says so to a search engine, and a press keeps the language", () => {
-  const faults = (pages: readonly string[]) => [["/ar/", "ar", "/"], ["/?home", "en", "/ar/"], ["/ar/about/", "ar", "/about/"], ["/about/", "en", "/ar/about/"]].flatMap(([to, lang, own], i) => {
+  const faults = (pages: readonly string[]) => [["/ar/", "ar", "/"], ["/?home", "en", "/ar/"], ["/ar/about/", "ar", "/about/"], ["/about/", "en", "/ar/about/"], ["/ar/privacy/", "ar", "/privacy/"], ["/privacy/", "en", "/ar/privacy/"]].slice(0, pages.length).flatMap(([to, lang, own], i) => {
     const alt = (l: string) => pages[i].match(new RegExp(`hreflang="${l}" href="${SITE}([^"]*)"`))?.[1];
     return [...(pages[i].includes(` data-lang="${lang}" lang="${lang}" hreflang="${lang}" href="${to}">${lang === "ar" ? "العربية" : "English"}<`) ? [] : [`${own} has no way to ${to}`]),
       ...(pages[i].includes(`<link rel="canonical" href="${SITE}${own}">`) && alt("en") === own.replace("/ar", "") && alt("ar") === `/ar${own.replace("/ar", "")}` ? [] : [`${own} is not said to be one of two`])];
   });
-  assert.deepEqual(faults([html, ar, about, aboutAr]), []);
+  assert.deepEqual(faults([html, ar, about, aboutAr, privacy, privacyAr]), []);
   assert.deepEqual(faults([html, ar, about, broken('href="/about/">', 'href="/ar/about/">', aboutAr)]), ["/ar/about/ has no way to /about/"]);
   assert.deepEqual([kept({ lang: "ar", to: "/ar/" }, "en", null), kept({ lang: "en", to: "/?home" }, "ar", "ar"), kept({ to: "/read/" }, "ar", null), kept({ to: "/read/" }, "ar", "en"), kept({ to: "/read/" }, "en", null), kept({ to: "/ar/about/" }, "ar", null)],
     ["ar", "en", "ar", null, null, null]);

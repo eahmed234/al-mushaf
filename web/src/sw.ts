@@ -3,9 +3,10 @@
  * one file (no imports) into `sw.js` of the web build; the app build and `vite dev` have none.
  *
  * Two caches.
- *   mushaf-shell-{id}   the five pages (the landing page at /, the app at /read/, about it at /about/, the first and the last in Arabic under /ar/) and everything they need to start (their
- *                       bundles, the WASM, the font, the manifest and icons), put in all together at install; one per
- *                       build, `{id}` a hash of all of them.
+ *   mushaf-shell-{id}   the seven pages (the landing page at /, the app at /read/, about it at /about/, the privacy page at /privacy/,
+ *                       all but the app in Arabic too under /ar/) and everything they need to start (their bundles, the WASM, the
+ *                       font, the manifest and icons), and the licence texts, so that each opens with no connection; put in all
+ *                       together at install; one per build, `{id}` a hash of all of them.
  *   mushaf-data-v2      the readings (/data/v6/): files named by their content (cache first), and what changes under its name
  *                       (their one index, site.json, ayat/: network first). At most `DATA_MAX` content files, the oldest
  *                       dropped. Also the IndoPak script's font (`USED_FONT`), one version of it.
@@ -52,8 +53,12 @@ const FRESH = /^(?:(?:\/indopak1[356])?\/(?:site\.json|ayat\/[^/]+\.json)|\/(?:m
 const USED_FONT = "/indopak.otf";
 /** The landing page's pictures (scripts/landing.ts), named by their content: kept as they are seen, none of the shell. */
 const LANDING = /^\/landing\/[^/]+\.[0-9a-f]{16}\.(?:svg|png)$/;
-/** The site's pages by every address they are asked for, and the address each is kept under. */
-const PAGES: Readonly<Record<string, string>> = Object.fromEntries(["/", "/read/", "/about/", "/ar/", "/ar/about/"].flatMap((p) => [[p, p], [`${p}index.html`, p]]));
+/** The licence texts and the credit a layout owes (vite.config.ts `licenceFiles`, scripts/site_files.ts `layoutCredit`): in the
+ *  shell, so a credit opens offline, whether read by the app or opened as a page of its own. */
+const LICENCE = /^\/(?:licenses\/[^/]+\.txt|[^/]+\.LICENSE\.txt|indopak1[356]\/CREDIT\.txt)$/;
+/** The site's pages, and by every address they are asked for, the address each is kept under. */
+const SHELL_PAGES = ["/", "/read/", "/about/", "/ar/", "/ar/about/", "/privacy/", "/ar/privacy/"] as const;
+const PAGES: Readonly<Record<string, string>> = Object.fromEntries(SHELL_PAGES.flatMap((p) => [[p, p], [`${p}index.html`, p]]));
 const pageOf = (path: string) => (Object.hasOwn(PAGES, path) ? PAGES[path] : null);
 /** The file of the built folder that a page's address answers with. */
 export const fileOf = (url: string) => (url.endsWith("/") ? `${url}index.html` : url);
@@ -61,8 +66,8 @@ export const fileOf = (url: string) => (url.endsWith("/") ? `${url}index.html` :
 export function route(req: { url: string; method: string; mode?: string }, origin: string): Kind {
   const u = new URL(req.url);
   if (req.method !== "GET" || u.origin !== origin) return "pass";
-  if (req.mode === "navigate") return pageOf(u.pathname) ? "page" : "pass";
-  if (u.pathname.startsWith("/assets/") || CONTENT.test(u.pathname) || LANDING.test(u.pathname)) return "fixed";
+  if (req.mode === "navigate") return pageOf(u.pathname) ? "page" : LICENCE.test(u.pathname) ? "fixed" : "pass";
+  if (u.pathname.startsWith("/assets/") || CONTENT.test(u.pathname) || LANDING.test(u.pathname) || LICENCE.test(u.pathname)) return "fixed";
   if (u.pathname === "/hb-madina.otf" || u.pathname === USED_FONT) return u.searchParams.has("v") ? "fixed" : "pass";
   if (INDEX.test(u.pathname) || FRESH.test(u.pathname)) return "fresh";
   return "pass";
@@ -122,9 +127,9 @@ export function carryOver(was: unknown, now: unknown, base: string, held: Readon
 /** The shell's files, from the built folder's paths ("assets/x.js"): "/" is index.html, "/read/" read/index.html. `font`: the `?v=` of the font's
  *  URL (vite.config.ts `__FONT_V__`), or null without one. */
 export function shellOf(files: readonly string[], font: string | null): string[] {
-  const out = ["/", "/read/", "/about/", "/ar/", "/ar/about/"];
+  const out: string[] = [...SHELL_PAGES];
   for (const f of [...files].sort()) {
-    if ((f.startsWith("assets/") && !f.endsWith(".map")) || f.startsWith("icons/") || f === "manifest.webmanifest" || f === "apple-touch-icon.png") out.push("/" + f);
+    if ((f.startsWith("assets/") && !f.endsWith(".map")) || f.startsWith("icons/") || f === "manifest.webmanifest" || f === "apple-touch-icon.png" || LICENCE.test("/" + f)) out.push("/" + f);
     if (f === "hb-madina.otf" && font) out.push(`/hb-madina.otf?v=${font}`);
   }
   return out;

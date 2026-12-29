@@ -99,7 +99,7 @@ test("a browser's tab: every page names the .ico and the SVG, and the .ico holds
 const otherMarks = (html: string) => [...html.matchAll(/<svg class="waw" viewBox="([^"]*)"[^>]*><path fill-rule="evenodd" d="([^"]*)"/g)].filter((m) => m[1] !== MARK_BOX.join(" ") || m[2] !== MARK).length;
 test("the mark written out in the app's page is the one that is drawn", () => {
   const html = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
-  assert.equal(html.split('class="waw"').length - 1, 2);
+  assert.equal(html.split('class="waw"').length - 1, 3);
   assert.equal(otherMarks(html), 0);
   assert.equal(otherMarks(html.replace(MARK, MARK.replace("M", "M1"))), 1, "broken: one of another shape");
 });
