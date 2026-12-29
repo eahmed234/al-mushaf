@@ -4,6 +4,6 @@
   "description": "What CI's deploy job publishes the site with, pinned with its dependencies (docs/deploy.md)",
   "license": "MIT",
   "devDependencies": {
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   }
 }
