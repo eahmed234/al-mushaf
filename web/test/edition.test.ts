@@ -68,7 +68,7 @@ test("a saved layout the site does not offer, or whose files fail, opens the def
   // the default's own failure is not swallowed
   await assert.rejects(openLayout("madinah15", both, load(["madinah15"])), /404/);
   assert.equal(layoutNotice("indopak13", MADINAH15), "The 13-line page is not available here. Showing 15 lines.");
-  assert.equal(layoutNotice("indopak15", MADINAH15), "The 15-line IndoPak page is not available here. Showing 15 lines.");
+  assert.equal(layoutNotice("indopak15", MADINAH15), "The 15-line Indo-Pak page is not available here. Showing 15 lines.");
   assert.equal(layoutNotice("indopak16", second), "The 16-line page is not available here. Showing 13 lines.");
   assert.equal(layoutNotice("zz", MADINAH15), "That page layout is not available here. Showing 15 lines.");
 });

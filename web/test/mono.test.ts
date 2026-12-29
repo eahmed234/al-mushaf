@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { layoutPage, type DrawGlyph, type DrawList } from "../src/layout.ts";
-import { monoStyle } from "../src/mono.ts";
+import { monoSample, monoStyle } from "../src/mono.ts";
 import { DEFAULT_TEXT_WIDTH, LINE_PITCH } from "../src/justify.ts";
 import { layoutSpaced, LINE_CLEAR, lineNeeds, readerGeometry } from "../src/setting.ts";
 import { toSVG } from "../src/paint.ts";
@@ -65,4 +65,25 @@ test("a letter's line is under its word, clear of the word's bar and of the line
   assert.ok(faults({ ...dl, decorations: dl.decorations.map((d) => (d.kind === "bar" && d.label === "letter" ? { ...d, x1: d.x1 - 900 * dl.scale, x2: d.x2 - 900 * dl.scale } : d)) }).some((x) => /off its word/.test(x)));
   assert.ok(faults({ ...dl, decorations: [...dl.decorations, { ...bar, label: "letter", x1: w.x0, x2: w.x1 }] }).some((x) => /on its bar/.test(x)));
   assert.ok(faults(layoutPage(madina, loadView("khalaf_an_hamzah", 7), { style: MONO, geometry: geom, legend: false })).some((x) => /on the next/.test(x)));
+});
+
+test("the Key's sample of each entry is the line the black and white page draws for it", () => {
+  // (the legend's words are the catalogue's; here the rule's own name, a farsh feature's as labels.ts begins it)
+  const label = (r: { cat: string; wajh: string }) => ({ bar: r.cat, legend: r.cat === "farsh_feature" ? `farsh · ${r.wajh}` : r.cat });
+  type Entry = DrawList["legend"][number];
+  const seen = new Set<string>();
+  const faults = (sample: (e: Entry) => string) => PAGES.flatMap(([r, p]) => {
+    const dl = layoutSpaced(madina, loadView(r, p), { style: MONO, geometry: geom, legend: false, label });
+    const bars = dl.decorations.filter((d) => d.kind === "bar") as ReturnType<typeof lines>;
+    return dl.legend.flatMap((e) => {
+      const drawn = bars.filter((d) => (e.how === "letter" ? d.label === "letter" : d.label !== "letter" && d.name === (e.label === "farsh (word)" ? "farsh" : e.label)));
+      const want = `bar${e.how === "letter" ? " letter" : drawn.some((d) => d.dash) ? " dash" : ""}`;
+      seen.add(want);
+      return drawn.length && sample(e) === want ? [] : [`${r} p${p} ${e.label}: ${sample(e)}, drawn ${drawn.length ? want : "nowhere"}`];
+    });
+  });
+  assert.deepEqual(faults(monoSample), []);
+  assert.ok(seen.has("bar letter") && seen.has("bar"), [...seen].join());
+  // broken input: a letter's entry sampled as a word's bar
+  assert.ok(faults((e) => (e.how === "word bar" && e.label.startsWith("farsh") ? "bar dash" : "bar")).length > 0);
 });

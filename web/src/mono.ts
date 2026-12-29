@@ -3,6 +3,7 @@
  * letter, sign and bar in black on white, and a line under each letter that is coloured on paper (`Style.letterLine`), so
  * nothing on the page is said by colour alone. The signs over and under the letters are the same in every page colour.
  */
+import type { LegendEntry } from "./layout.ts";
 import type { Style } from "./style.ts";
 
 const INK = "#000000";
@@ -17,3 +18,9 @@ export function monoStyle(day: Style): Style {
     ruku: { ...day.ruku, colour: INK },
   };
 }
+
+/** The Key's sample of one of the page's legend entries, as the classes of its `.sw` (index.html): the line this page draws
+ *  for it, all of them black. A short line under a letter, a longer one under a word, and dashed the bar of a farsh word
+ *  with no letter of its own to colour (layout.ts, `farsh (word)`). */
+export const monoSample = (e: Pick<LegendEntry, "label" | "how">): string =>
+  `bar${e.how === "letter" ? " letter" : e.label === "farsh (word)" ? " dash" : ""}`;

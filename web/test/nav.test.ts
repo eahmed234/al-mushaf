@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildRuwat, parseCountNames, parseReadersRuwat, parseRuwatPy, ruwatProblems } from "../src/ruwat.ts";
-import { hafsAyat, hafsOf, ownOf, type HafsAyat, ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, latinMarks, matchSurahs, carriedWord, foldName, noSuchAyah, placeAsked } from "../src/nav.ts";
+import { hafsAyat, hafsOf, ownOf, type HafsAyat, ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, latinMarks, matchSurahs, carriedWord, foldName, noSuchAyah, placeAsked, surahPlaces } from "../src/nav.ts";
 import type { PageView } from "../src/layout.ts";
 import { REPO, VIEWS } from "../scripts/node.ts";
 
@@ -223,4 +223,16 @@ test("the word the place is carried by: there and back between layouts is the sa
   assert.equal(carried.at("160"), "200");
   assert.equal(carried.at("240"), "240");
   assert.equal(carried.at("160"), "160");
+});
+
+test("the choices' filter: a sūrah named in either language is its places; a piece of a name, or of another word, is none", () => {
+  const ss = [
+    { n: 2, name: "البَقَرَة", en: "Al-Baqarah", page: 2 }, { n: 5, name: "المَائدة", en: "Al-Mā’idah", page: 106 },
+    { n: 18, name: "الكَهف", en: "Al-Kahf", page: 293 }, { n: 20, name: "طه", en: "Ṭā-Hā", page: 312 }, { n: 96, name: "العَلَق", en: "Al-‘Alaq", page: 597 },
+  ];
+  for (const [q, want] of [["kahf", ["18"]], ["al kahf", ["18"]], ["الكهف", ["18"]], ["كهف", ["18"]], ["Baq", ["2"]], ["طه", ["20"]], ["kahf 10", ["18:10"]],
+    ["al", []], ["ال", []], ["ah", []], ["قر", []], ["18", []], ["madd", []], ["", []]] as const)
+    assert.deepEqual(surahPlaces(ss, q), want, q);
+  // broken input: the Go to search, which answers any piece of a name, would take these for sūrahs
+  assert.ok(["al", "ال", "ah"].every((q) => matchSurahs(ss, q).length > 0));
 });

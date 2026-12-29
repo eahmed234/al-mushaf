@@ -496,7 +496,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `setting.ts` | the page's setting: `pagePitch`, `readerGeometry`, `lineNeeds`, `lineShifts`, `layoutSpaced` (what the reader calls in place of `layoutPage`) |
 | `paint.ts` | draw list → SVG string (`toSVG`) or Canvas 2D (`toCanvas`) |
 | `style.ts` | `SLICE_STYLE`: colours per category prefix (provisional), bar, overline, header, rukūʿ geometry |
-| `mono.ts` | `monoStyle`: the page in black and white, a line under each letter that has a colour on paper |
+| `mono.ts` | `monoStyle`: the page in black and white, a line under each letter that has a colour on paper; `monoSample`: the Key's sample of each entry there |
 | `night.ts` | `nightStyle`: the marks' colours for a dark page, from the day's (same hue, lighter until 7:1 on the ground); `PAPER`, `contrast` |
 | `theme.ts` | the page colour: the setting, the theme it gives, `theme-color`, the colours of the boxes drawn over the page |
 | `labels.ts`, `labels_said.ts` | `catalogueLabeller`: legend text and bar names (tooltips) from the published catalogue's labels, never an id; `FEATURE_LABELS`. In English, as the checks of every page take it; `labels_said.ts` makes the reader's, in the interface's language, and the words for a farsh form and its feature |
@@ -507,7 +507,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `stopgroups.ts` | the ways to stop on a word in their groups for the card: `stopGroups` (by ruling, `RULE` and `RULING`), `eachAlone` |
 | `shawahid.ts` | the verse of a ruling: `shahidOf` (an uṣūl rule), `farshShahid` (a farsh word), `formRules` (the rules behind a stop's forms), `shahidLine`; the same lookup as `render/shawahid_data.py`, both held to `tests/fixtures/shawahid_cases.json` |
 | `ruwat.ts` | the reader tab's twenty ruwāt from `mushaf_core/ruwat.py` and `data/readers.yaml` (read as text), the Latin names, `ruwatProblems`; run by `assets.mjs` |
-| `nav.ts` | `ayahStarts` (the page each āyah starts on, from page views), `ayahIndexProblems`, `ayahPage`, `noSuchAyah` (an āyah past the count); the sūrah search (`foldName`, `foldArabic`, `matchSurahs`); `placeAsked` (the choices' filter by place); `carriedWord` (the word the place is kept by between layouts) |
+| `nav.ts` | `ayahStarts` (the page each āyah starts on, from page views), `ayahIndexProblems`, `ayahPage`, `noSuchAyah` (an āyah past the count); the sūrah search (`foldName`, `foldArabic`, `matchSurahs`); `placeAsked` and `surahPlaces` (the choices' filter by place, a number's or a named sūrah's); `carriedWord` (the word the place is kept by between layouts) |
 | `publish.ts` | `reduceCite`, `slimCatalogue`, `publicLabel`, `assertNoBookText`, `assertPublic` |
 | `fontlicence.ts` | the font's licence file from its name table |
 | `ayat.ts` | the āyāt of a drawn page in the rāwī's own numbering (`ayatOf`, `ayahAt`, `wordsOfAyah`), and `runsOf`: a run of words as one box a line |
@@ -1049,7 +1049,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   `tokens.css` and `theme-color`; a script in the head sets it before the first paint; the page is drawn with
   `nightStyle`, and the words in the panel and card follow. Black and white is the same with `data-theme="mono"` and
   `monoStyle` (`mono.ts`): black on white, no hue anywhere, and with `Style.letterLine` a line right under each letter
-  that has a colour on paper (`letterSpans`, `LETTER_LINE`; neighbours share one line), the word's bars below it. For a
+  that has a colour on paper (`letterSpans`, `LETTER_LINE`; neighbours share one line), the word's bars below it. The Key
+  shows each entry as that page draws it: a short line for a letter, a longer one for a word (`monoSample`). For a
   screen with no colour and for a reader who does not tell the colours apart. The signs are the same in the four.
 - **Page, Script, Pause signs, Sajdahs, Stops and their sign, Browsing and free text** (Settings; `edition.ts`), settings apart from each
   other, kept in `al-mushaf:edition:v1` `{layout, script, pauses, sajdahs, stops, light, stopMarks, flow, free, text}`.
@@ -1065,11 +1066,11 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
     (the layout's files, the rāwī's options and his page); where those cannot be had the reader stays as he is and a line
     says so. At the start, where the layout asked for is not offered or its files do not load, the default opens with one
     line that says so.
-  - **Script**: Madinah (default) or IndoPak (`indopak.ts`, its own font, fetched only when chosen or saved as chosen).
+  - **Script**: Madinah (default) or Indo-Pak (`indopak.ts`, its own font, fetched only when chosen or saved as chosen).
     It changes in place. It is how the words are drawn, on the page and in the panel and card: the options, stops and
     madd signs work on the engine's text, and the screen reader's text layer is that text. Without the font the script
     stays Madinah, with one line.
-  - **Pause signs**: Madinah (the packs' own, the default) or IndoPak (`pausesigns.ts`), in place like the script. The table is a
+  - **Pause signs**: Madinah (the packs' own, the default) or Indo-Pak (`pausesigns.ts`), in place like the script. The table is a
     file of the build, read only when chosen or saved as chosen, and kept by the service worker with the build's other files;
     without it the signs stay the Madinah ones, with one line. On the 16-line pages the Madinah set is that print's
     ([The 16-line print's pause signs](#the-16-line-prints-pause-signs)).
@@ -1309,7 +1310,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   from the line under the head, until the next change.
 - All choices: three folded groups with their counts (rāwī-wide, places, farsh), a filter over them (a name, a sūrah or
   sūrah:āyah in either numbering, or an Arabic word with vowel marks ignored; a place is matched whole, so `2:3` is not
-  2:30, and lists the page's own choices there too, `placeAsked`); a group's rows are drawn when it opens,
+  2:30, and lists the page's own choices there too, `placeAsked`; a sūrah's name in either language, whole or its first
+  three letters or more, is its place as well, `surahPlaces`); a group's rows are drawn when it opens,
   and a filter with at most 40 matches opens its groups itself. What is open and typed is kept across redraws.
 - A link or stored choice that cannot stand is admitted in part, with one dismissible line naming what was left out. A
   page that still refused the settled choice would be drawn in its default reading with a neutral line.
@@ -1329,10 +1331,10 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Key | the page's marks: a colour and its label per coloured letter, word bar or farsh word; where the page has madd signs, the three lengths drawn from the same outlines as the page's, each named by the catalogue's length name, and the two squares where the page has one | |
 | Page colour (Settings) | Paper, Night, Black and white or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
 | Language (Settings) | English or Arabic | not in the hash: `al-mushaf:lang:v1` |
-| Page (Settings) | 15 lines (Madinah or IndoPak), 13 or 16, or free; the reader stays at the same words | `l=indopak13`, `l=indopak16`, `l=indopak15`; none for the Madinah print. Free is not in the hash: `al-mushaf:edition:v1` `free` |
+| Page (Settings) | 15 lines (Madinah or Indo-Pak), 13 or 16, or free; the reader stays at the same words | `l=indopak13`, `l=indopak16`, `l=indopak15`; none for the Madinah print. Free is not in the hash: `al-mushaf:edition:v1` `free` |
 | Browsing (Settings) | by pages, or scrolling | not in the hash: `al-mushaf:edition:v1` `flow` |
 | Letter size, Line spacing, Text width, Printed page numbers, Each āyah on a new line (Settings, in free text) | how free text is set | not in the hash: `al-mushaf:edition:v1` `text` |
-| Script (Settings) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
+| Script (Settings) | Madinah or Indo-Pak | not in the hash: `al-mushaf:edition:v1` `script` |
 | Pause signs (Settings) | the Madinah print's or the 13-line Indo-Pak one's | not in the hash: `al-mushaf:edition:v1` `pauses` |
 | Stops (Settings) | none, the āyah ends, or every pause sign that allows one too, with or without صلى, ز, ق and ص | not in the hash: `al-mushaf:edition:v1` `stops`, `light` |
 | Sign the words a stop changes (Settings) | the triangle under them, on by default | not in the hash: `al-mushaf:edition:v1` `stopMarks` |

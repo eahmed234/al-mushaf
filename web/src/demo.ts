@@ -28,7 +28,7 @@ import { creditsHtml } from "./credits.ts";
 import { sendText } from "./send.ts";
 import { during, fetchBytes, fetchJson, firstThatLoads, LoadError } from "./load.ts";
 import { versionLine } from "./version.ts";
-import { ayahPage, carriedWord, foldArabic, foldLatin, hafsOf, matchSurahs, noSuchAyah, ownOf, placeAsked, splitQuery, type AyahIndex, type HafsAyat } from "./nav.ts";
+import { ayahPage, carriedWord, foldArabic, foldLatin, hafsOf, matchSurahs, noSuchAyah, ownOf, placeAsked, splitQuery, surahPlaces, type AyahIndex, type HafsAyat } from "./nav.ts";
 import { ayahAt, ayatOf, runsOf, wordsOfAyah, type PageAyah } from "./ayat.ts";
 import { BOOKMARK_STORE, listed, readBookmarks, sameMark, toggled, type Bookmark } from "./bookmarks.ts";
 import { knownChoices, lentChoices, NAME_MAX, readSets, sameChosen, SET_STORE, shownBoxes, suggestedName, withoutSet, withSet, type Chosen } from "./sets.ts";
@@ -56,7 +56,7 @@ import { pageAt, speed, type Turn } from "./turn.ts";
 import { makeTurner } from "./turner.ts";
 import { drawingKey, Recent } from "./prepared.ts";
 import { backStack } from "./backstack.ts";
-import { monoStyle } from "./mono.ts";
+import { monoSample, monoStyle } from "./mono.ts";
 import { dressBars, PAGE_MARKS, readColour, THEME_COLOR, themeOf, type PageColour, type Theme } from "./theme.ts";
 import { nightStyle } from "./night.ts";
 import { cardRules, placeLine, wordPlace } from "./card.ts";
@@ -174,9 +174,9 @@ function theSource() {
   if (!source) { source = openSource(); source.catch(() => { source = null; }); }
   return source;
 }
-/** A layout's files: its site.json, and its pages out of the readings. */
-async function loadLayout(l: Layout) {
-  const [site, { index, json }] = await Promise.all([siteJson(l.base), theSource()]);
+/** A layout's files: its site.json (`got` where it is in hand), and its pages out of the readings. */
+async function loadLayout(l: Layout, got?: Site) {
+  const [site, { index, json }] = await Promise.all([got ?? siteJson(l.base), theSource()]);
   return { site, index, json, readings: new Readings(index, l.id, json) };
 }
 /** The files a change of layout needs before anything is kept: the rāwī's options there, and the page there of the word
@@ -194,7 +194,7 @@ const [madina, opened, ip, ipPauses] = await Promise.all([
   Promise.all([siteJson(""), theSource()]).then(async ([root]) => {
     const layouts = offeredLayouts(root), hash = location.hash;
     const got = await openLayout(linkLayout(hash, location.search) ?? settings.layout, layouts, async (l) => {
-      const files = await loadLayout(l);
+      const files = await loadLayout(l, l.base === "" ? root : undefined);
       if (l !== layouts[0]) {
         const asked = requestedRawi(hash, location.search) ?? resumed?.rawi ?? "warsh";
         await pageThere(l, files, files.index.layouts[l.id]?.options[asked] ? asked : "warsh", linkSlot(hash) ?? resumed?.slot ?? null, resumed?.layout === l.id ? resumed.page : undefined);
@@ -453,7 +453,7 @@ async function besideReady(): Promise<boolean> {
   return !!tree;
 }
 /** Said while a link's choices are read, with the way back to the reader's own. */
-const lentNote = () => `${t("This page is read by the link's choices.")} <button class="link" data-own>${t("Back to mine")}</button>`;
+const lentNote = () => `${t("This page is read by the link’s choices.")} <button class="link" data-own>${t("Back to mine")}</button>`;
 /** The reader is being opened: until the first link is applied. */
 let opening = true;
 /** What the first link had to say among the app's notes, which are not there yet while it is applied. */
@@ -1235,8 +1235,8 @@ $("goto").querySelector(".tabs")!.addEventListener("keydown", (e) => {
 function countNote(rawi: string) {
   const a = numberingOf(rawi), name = NAMES[rawi] ?? rawi;
   $("goto-count").textContent = !a ? "" : a.ruling === false
-    ? t("Āyah numbers follow {0}, Ḥafṣ's count: {1}'s own count has no ruling yet.", term(a.name), name)
-    : t("Āyah numbers follow {0}'s count, {1}.", name, term(a.name));
+    ? t("Āyah numbers follow {0}, Ḥafṣ’s count: {1}’s own count has no ruling yet.", term(a.name), name)
+    : t("Āyah numbers follow {0}’s count, {1}.", name, term(a.name));
 }
 /** The page an āyah starts on in the rāwī's own numbering, once his index is in. */
 const pageOfAyah = (n: number, a: number): number | null => {
@@ -1277,7 +1277,7 @@ function hafsRow(s: Site["surahs"][number], ayah: number): string {
 /** What is said of an āyah the rāwī's count does not have. */
 const countSaid = (s: Site["surahs"][number], total: number) => {
   const who = NAMES[rawiSel.value] ?? rawiSel.value;
-  return t("{0} has {1} āyāt in {2}'s count: choose 1 to {3}.", surahSaid(s), total, who, total);
+  return t("{0} has {1} āyāt in {2}’s count: choose 1 to {3}.", surahSaid(s), total, who, total);
 };
 function renderSurahList() {
   const here = surahAt(+pageIn.value), { ayah } = splitQuery(gq.value);
@@ -1480,7 +1480,7 @@ for (const el of [gq, gAyah]) el.addEventListener("keydown", (e) => {
   const none = gList.querySelector<HTMLElement>("[data-none]");
   if (first) first.click();
   else if (none) void gotoSurah(+none.dataset.none!);
-  else gMsg.textContent = gq.value.trim() ? t("No sūrah matches: try its number or another spelling.") : t("Type a sūrah's name or number.");
+  else gMsg.textContent = gq.value.trim() ? t("No sūrah matches: try its number or another spelling.") : t("Type a sūrah’s name or number.");
 });
 gList.addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>("button");
@@ -3310,9 +3310,10 @@ function renderKey() {
   const ul = $("legend"), empty = $("legend-empty");
   ul.innerHTML = [...seen.values()].map((e) => {
     const bar = e.how === "word bar", dash = bar && (e.label.startsWith("farsh") || e.label.startsWith(t("farsh · {0}", "")));
+    const line = theme === "mono" ? monoSample(e) : bar ? `bar${dash ? " dash" : ""}` : "";
     // (the layout's own words; a rule's are the catalogue's, in the interface's language already: labels.ts)
     const lab = e.label === "farsh" ? t("farsh") : e.label === "farsh (word)" ? t("farsh (word)") : e.label;
-    const sw = bar || theme === "mono" ? `<span class="sw bar${dash ? " dash" : ""}" style="border-color:${e.colour}"></span>` : `<span class="sw" style="background:${e.colour}"></span>`;
+    const sw = line ? `<span class="sw ${line}" style="border-color:${e.colour}"></span>` : `<span class="sw" style="background:${e.colour}"></span>`;
     return `<li><span class="sws" aria-hidden="true">${sw}</span><span class="lab">${esc(lab)}<span class="how">${bar ? t("word bar") : t("letter")}</span></span></li>`;
   }).join("");
   $("key-letter").innerHTML = theme === "mono" ? `<span class="sw bar letter"></span>${t("line under a letter")}` : `<span class="sw"></span>${t("coloured letter")}`;
@@ -3433,7 +3434,7 @@ function renderNotices(r: Reading, all: Reading[] = [r]) {
   } else {
     for (const d of r.dropped) {
       const k = keyOf(r.rawi, d.key);
-      out.push(`<div class="notice info">${t("{0}: this page has only {1}, not your {2}; it is read at the page's default here.", keyText(k), inList(d.has.map((w) => wajhText(k, w))), wajhText(k, d.wajh))}</div>`);
+      out.push(`<div class="notice info">${t("{0}: this page has only {1}, not your {2}; it is read at the page’s default here.", keyText(k), inList(d.has.map((w) => wajhText(k, w))), wajhText(k, d.wajh))}</div>`);
     }
   }
   for (const x of rs) {
@@ -3587,7 +3588,7 @@ function optRow(k: CatKey, pk: PageKey | null, r: Reading): string {
   const notes: string[] = [];
   const at = wuj.indexOf(sel);
   if (follows.length && at >= 0) notes.push(t("{0} follows your {1}.", `<b>${esc(cap(shown[at].name))}</b>`, esc(joined(follows.map((e) => keyName(keyOf(rawi, e)))))));
-  if (k.kind === "waqf" || pk?.stopOnly) notes.push(t("Applies to a sūrah's last word, where the reading stops."));
+  if (k.kind === "waqf" || pk?.stopOnly) notes.push(t("Applies to a sūrah’s last word, where the reading stops."));
   if (pk && pk.slots.length === 0) notes.push(t("Changes nothing on this page by itself."));
   if (!k.switchable) notes.push(t("Only some pages offer a choice here."));
   if (here && chosen !== undefined && !here.includes(chosen)) notes.push(`<span class="warn">${t("Your choice, {0}, is not on this page, so the default is read here.", wajhText(k, chosen))}</span>`);
@@ -3687,10 +3688,19 @@ const FILTER_OPENS = 40;
 
 /** A sūrah, or sūrah:āyah, as typed into the filter. */
 const PLACE_TYPED = /^\d+(:\d*)?$/u;
-/** Does an option match the filter: a sūrah or sūrah:āyah (either numbering), an Arabic word (vowel marks ignored),
- *  else its name. */
+/** The sūrahs named last: every option is held to the one query. */
+let namedFor: [q: string, places: string[]] = ["", []];
+/** The places a filter asks for: the numbers typed, else those of the sūrahs it names. */
+function placesTyped(q: string): string[] {
+  if (PLACE_TYPED.test(q)) return [q];
+  if (namedFor[0] !== q) namedFor = [q, surahPlaces(site.surahs, q)];
+  return namedFor[1];
+}
+/** Does an option match the filter: a sūrah, by number or name, or sūrah:āyah (either numbering), an Arabic word (vowel
+ *  marks ignored), else its name. */
 function matches(k: CatKey, q: string): boolean {
   if (PLACE_TYPED.test(q)) return !!k.slot && placeAsked(q, ayahOf(k.slot), k.verse);
+  if (!!k.slot && placesTyped(q).some((p) => placeAsked(p, ayahOf(k.slot!), k.verse))) return true;
   if (/[\u0600-\u06ff]/u.test(q)) {
     const words = [k.word ?? "", k.label ?? "", k.sublabel ?? "", ...(isArabic() ? [term(k.label ?? ""), term(k.sublabel ?? "")] : []), ...(k.kind === "farsh" ? k.wujuh.map((w) => farshText(w.wajh)) : [])];
     return words.some((w) => foldArabic(w).includes(foldArabic(q)));
@@ -3703,11 +3713,12 @@ function others(r: Reading): CatKey[] {
   const onPage = new Set(r.keys.map((k) => k.cat.key));
   return catalogues.get(r.rawi)!.keys.filter((k) => offered(k) && !onPage.has(k.key));
 }
-/** What the groups under "All choices" hold: the options the page does not have, and for a place typed every one there,
+/** What the groups under "All choices" hold: the options the page does not have, and for a place typed or named every one there,
  *  the page's own among them (one of the whole muṣḥaf is at the words of the page it can change). */
 function listedKeys(r: Reading, q: string): CatKey[] {
-  if (!PLACE_TYPED.test(q)) return others(r).filter((k) => !q || matches(k, q));
-  const here = new Set(r.keys.filter((k) => k.slots.some((slot) => placeAsked(q, ayahOf(slot), verseOf(r.view, slot)))).map((k) => k.cat.key));
+  const places = placesTyped(q);
+  if (!places.length) return others(r).filter((k) => !q || matches(k, q));
+  const here = new Set(r.keys.filter((k) => k.slots.some((slot) => places.some((p) => placeAsked(p, ayahOf(slot), verseOf(r.view, slot))))).map((k) => k.cat.key));
   return catalogues.get(r.rawi)!.keys.filter((k) => offered(k) && (here.has(k.key) || matches(k, q)));
 }
 /** A row of those groups. One of the page's own has its row above already, which keeps the id. */
@@ -4037,7 +4048,7 @@ function openCard(slot: string) {
   card.innerHTML = `<div class="ch"><div class="cw" id="card-words">${cardWords(r, slot, it)}` +
     (DEV ? `<span class="slot">${esc(slot)}</span>` : "") + `</div><button class="x ib" aria-label="${t("Close the word card")}">${CLOSE_ICON}</button></div>` +
     `<div class="cbody">` + placeNote(r, slot) + stopHead.notes + rukuNote(r.view, slot) +
-    (it.text == null ? `<div class="note">${t("No written text for this rāwī here; Ḥafṣ's is drawn in grey.")}</div>` : "") +
+    (it.text == null ? `<div class="note">${t("No written text for this rāwī here; Ḥafṣ’s is drawn in grey.")}</div>` : "") +
     (ch ? `<div class="note"><span class="tag">${t("changed by your choices")}</span></div>` : "") +
     otherReading(r, slot) +
     (items.length ? `<ul>${items.join("")}</ul>` : r.stops?.on.has(slot) ? "" : `<div class="note">${r.stops?.slots.has(slot) ? t("No rule on this word.") : t("No rule on this word in the joined reading.")}</div>`) +
@@ -4207,17 +4218,17 @@ function inEnglish(id: string): string {
 function reportOf(r: Reading, slot: string): Report {
   const it = wordOf(r.view, slot), on = r.stops?.on.get(slot), label = on?.row?.f[on.form]?.[0];
   return {
-    rawi: inEnglish(r.rawi), page: `page ${r.page}, ${layout.rows} lines${layout.id === "indopak15" ? " (IndoPak)" : ""}`, place: `${placeLine(wordPlace(r.view, slot), numberingOf(r.rawi)?.name)} [${slot}]`,
+    rawi: inEnglish(r.rawi), page: `page ${r.page}, ${layout.rows} lines${layout.id === "indopak15" ? " (Indo-Pak)" : ""}`, place: `${placeLine(wordPlace(r.view, slot), numberingOf(r.rawi)?.name)} [${slot}]`,
     word: (it && drawnText(it)) ?? "",
     choices: Object.entries(choices[r.rawi] ?? {}).map(([k, w]) => `${keyName(keyOf(r.rawi, k), true)}: ${wajhName(keyOf(r.rawi, k), w, true)}`),
     stop: on ? (label ? r.stops?.bundle?.labels[label]?.en ?? label : "its plain stop") : null,
-    shown: `${script} script, ${pauses ? "indopak" : print && usesPrint(layout.id, false, settings.free) ? "madinah (16-line print's)" : "madinah"} signs, sajdahs: ${settings.sajdahs}`, version: versionLine(readingsOf(r.rawi).index),
+    shown: `${script} script, ${pauses ? "indopak" : print && usesPrint(layout.id, false, settings.free) ? "madinah (16-line print’s)" : "madinah"} signs, sajdahs: ${settings.sajdahs}`, version: versionLine(readingsOf(r.rawi).index),
   };
 }
 async function actOn(r: Reading, slot: string, act: Act) {
   const say = (html: string) => { const n = card.querySelector(".act-note"); if (n) { n.innerHTML = html; n.scrollIntoView({ block: "nearest" }); } };
   if (act === "report") {
-    say(`<p>${t("Share this word's details with someone who can pass them on, or send them by a form on GitHub, which is public and needs an account. Nothing is sent until you send it.")}</p>` +
+    say(`<p>${t("Share this word’s details with someone who can pass them on, or send them by a form on GitHub, which is public and needs an account. Nothing is sent until you send it.")}</p>` +
       `<div class="acts"><button data-act="send">${t("Share the details")}</button><a class="btn" target="_blank" rel="noopener" href="${esc(reportUrl(reportOf(r, slot)))}">${t("Open the form")}</a><button data-act="copy">${t("Copy the details")}</button></div>`);
     for (const x of ["send", "copy"] as const) card.querySelector<HTMLElement>(`.act-note [data-act=${x}]`)!.addEventListener("click", () => void actOn(r, slot, x));
     return;
@@ -4469,10 +4480,10 @@ const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-stop
 const STOPS_SAID: Record<StopChoice, () => string> = {
   joined: () => t("Every word as it is read into the next"),
   ends: () => t("The last word of each āyah as it is read when you stop on it, and the next as a fresh start"),
-  signs: () => t("At each āyah's end and each pause sign that allows a stop: the word as it is read when you stop on it, and the next as a fresh start"),
+  signs: () => t("At each āyah’s end and each pause sign that allows a stop: the word as it is read when you stop on it, and the next as a fresh start"),
 };
 const SAJDAHS_SAID: Record<SajdahCount, () => string> = {
-  print: () => t("Where each rāwī's own muṣḥaf marks them: 13 for Warsh, 12 for Qālūn, 15 for the others"),
+  print: () => t("Where each rāwī’s own muṣḥaf marks them: 13 for Warsh, 12 for Qālūn, 15 for the others"),
   hanafi: () => t("14 for every rāwī: Ṣād is one of them, the second of al-Ḥajj is not"),
   maliki: () => t("11 for every rāwī: neither the second of al-Ḥajj nor those of the Mufaṣṣal"),
   shafii: () => t("14 for every rāwī: both of al-Ḥajj. Ṣād has an empty sign: a sajdah of thanks, not one of them"),

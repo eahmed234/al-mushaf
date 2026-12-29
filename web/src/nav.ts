@@ -182,10 +182,17 @@ export function matchSurahs<T extends SurahRow>(surahs: T[], query: string): T[]
     const exact = surahs.filter((s) => String(s.n) === q);
     return ayah !== null ? exact : [...exact, ...surahs.filter((s) => String(s.n) !== q && String(s.n).startsWith(q))];
   }
+  const score = nameScore(q);
+  return surahs.map((s) => [s, score(s)] as const).filter(([, k]) => k >= 0).sort((x, y) => x[1] - y[1]).map(([s]) => s);
+}
+
+/** How well a name typed, in either language, fits a sūrah's: 0 it is the name, 1 the name begins with it, 2 the name holds
+ *  it; -1 it does not. */
+function nameScore(q: string): (s: SurahRow) => number {
   const ql = foldName(q), qa = foldArabic(q);
   // (the name with its article answers only a query long enough to hold some of the name: "al" is not every sūrah)
   const long = ql.full.length > 3;
-  const score = (s: T): number => {
+  return (s) => {
     const l = s.en ? foldName(s.en) : null, a = s.name ? foldArabic(s.name) : "", a2 = a.replace(/^ال/, "");
     if ((ql.bare && l?.bare === ql.bare) || (long && l?.full === ql.full) || (qa && (a === qa || a2 === qa))) return 0;
     if (l && ql.bare && (l.bare.startsWith(ql.bare) || (long && l.full.startsWith(ql.full)))) return 1;
@@ -194,5 +201,15 @@ export function matchSurahs<T extends SurahRow>(surahs: T[], query: string): T[]
     if (qa && a.includes(qa)) return 2;
     return -1;
   };
-  return surahs.map((s) => [s, score(s)] as const).filter(([, k]) => k >= 0).sort((x, y) => x[1] - y[1]).map(([s]) => s);
+}
+
+/** The places a filter that names a sūrah asks for, as `placeAsked` takes them: "Kahf" → ["18"], "Kahf 10" → ["18:10"].
+ *  A name is a sūrah's whole name, or three letters or more of its beginning: a piece from inside a name, or "al", names none,
+ *  so that a word typed for something else is not taken for a sūrah. */
+export function surahPlaces(surahs: SurahRow[], query: string): string[] {
+  const { surah: q, ayah } = splitQuery(query);
+  if (!q || /^\d+$/.test(q)) return [];
+  const score = nameScore(q);
+  const begun = Math.max(foldName(q).bare.length, foldArabic(q).replace(/^ال/, "").length) >= 3;
+  return surahs.filter((s) => { const k = score(s); return k === 0 || (k === 1 && begun); }).map((s) => (ayah === null ? String(s.n) : `${s.n}:${ayah}`));
 }

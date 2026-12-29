@@ -9,7 +9,7 @@ export const BOOKS: Readonly<Record<string, { en: string; ar: string }>> = {
   idah: { en: "al-Īḍāḥ", ar: "الإيضاح" },
   budur: { en: "al-Budūr al-Zāhirah", ar: "البدور الزاهرة" },
   dabba: { en: "al-Ḍabbāʿ, Sharḥ Itḥāf al-Bariyyah", ar: "شرح إتحاف البرية للضباع" },
-  muradi: { en: "al-Murādī on Ḥamzah's and Hishām's stop on hamzah", ar: "المرادي: شرح باب وقف حمزة وهشام على الهمز" },
+  muradi: { en: "al-Murādī on Ḥamzah’s and Hishām’s stop on hamzah", ar: "المرادي: شرح باب وقف حمزة وهشام على الهمز" },
   "ghayth-1": { en: "Ghayth al-Nafʿ, part 1", ar: "غيث النفع، ١" },
   "ghayth-2": { en: "al-Ḍabbāʿ, Mukhtaṣar Bulūgh al-Umniyyah", ar: "مختصر بلوغ الأمنية للضباع" },
   rawd: { en: "al-Rawḍ al-Naḍīr", ar: "الروض النضير" },

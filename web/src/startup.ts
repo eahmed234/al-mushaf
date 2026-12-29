@@ -9,7 +9,7 @@ import { esc } from "./a11y.ts";
 /** What a reader is told of a start-up failure: what he can do about it. The cause, with the file's name, is not for him. */
 export const startupSaid = (e: unknown): string =>
   e instanceof LoadError && (e.kind === "network" || e.kind === "timeout") ? t("If you are offline, reconnect and try again.")
-    : e instanceof StorageError ? t("The browser would not open this device's storage. It may be blocked, for instance in a private window.")
+    : e instanceof StorageError ? t("The browser would not open this device’s storage. It may be blocked, for instance in a private window.")
       : t("Something went wrong while opening it. Try again.");
 
 /** The box's contents for a start-up failure. `dev` (?dev): the cause and the stack too. */
