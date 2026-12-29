@@ -6,8 +6,7 @@ Pick a reader and the page changes to his reading. Where he has more than one wa
 
 **[Open the muṣḥaf](https://wujuh.app/read/)** · [Its books and how it is checked](https://wujuh.app/about/)
 
-The Android app is coming to Google Play. The builds under [Releases](https://github.com/eahmed234/al-mushaf/releases) are test
-builds, and the store app will not update them. The repository is named al-mushaf; the app is Wujūh.
+The Android app is coming to Google Play. The repository is named al-mushaf; the app is Wujūh.
 
 ![Warsh's reading of page 3, with one word tapped and its ruling beside the page](.github/reader.png)
 
