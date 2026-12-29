@@ -153,6 +153,34 @@ test("a jump past everything made lands on the page there", async () => {
   assert.throws(() => covered(u.strip(), far, far + H), /bare/);
 });
 
+test("the scrolling has rested only once the pages where the view stopped have arrived", async () => {
+  /** Every page waited for given, until none is. */
+  const giveAll = async (t: ReturnType<typeof world>) => { while (t.w.waiting.size) await t.give([...t.w.waiting.keys()][0]); };
+  // thrown past everything made
+  const t = world();
+  await t.show(1, 0);
+  for (let p = 40; p <= 80; p++) t.w.slow.add(p);
+  await t.scroll(t.place(60));
+  await t.fire();
+  assert.equal(t.w.rested, 0, "told before the page there was made");
+  await giveAll(t);
+  assert.deepEqual([t.w.rested, t.s.reading()], [1, t.s.at(H * READ_AT)!.page]);
+  assert.ok(Math.abs(t.s.reading() - 60) <= 1, `page ${t.s.reading()}`);
+  // the next pages still being made
+  const u = world();
+  await u.show(1, 0);
+  for (let p = u.s.pages().at(-1)! + 1; p <= 20; p++) u.w.slow.add(p);
+  await u.scroll(900);
+  await u.fire();
+  assert.equal(u.w.rested, 0);
+  // broken input: moved again before they came, so it is the later rest that tells, and once
+  await u.scroll(1000);
+  await giveAll(u);
+  assert.equal(u.w.rested, 0);
+  await u.fire();
+  assert.equal(u.w.rested, 1);
+});
+
 test("while a finger is on the view its position is not written and nothing rests", async () => {
   const t = world({ h: (p) => (p < 48 ? 900 : 500) });
   await t.show(50, 0);

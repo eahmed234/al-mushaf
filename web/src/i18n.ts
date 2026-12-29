@@ -56,6 +56,10 @@ export const waySaid = (en: string): string => (lang !== "ar" ? en : Object.hasO
 export const chainSaid = (via: string): string => (lang !== "ar" ? via
   : via.split(" < ").map((step) => step.split(/, | and /).map(waySaid).join(" و")).join(" < "));
 
+/** "n words differ on this page" (`short`: "n differ"), the singular where it is one; `count` as it is to be written. */
+export const differSaid = (n: number, count: string, short = false): string =>
+  short ? (n === 1 ? t("1 differs") : t("{0} differ", count)) : (n === 1 ? t("1 word differs on this page") : t("{0} words differ on this page", count));
+
 // --- the names of the readers ------------------------------------------------------------------------------------------
 
 /** The qurrāʾ in Arabic, by the ids of site.json (data/readers.yaml `qurra`, and `ruwat` for Khalaf al-ʿĀshir). */

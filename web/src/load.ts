@@ -142,6 +142,15 @@ export async function during<T>(what: string, work: Promise<T> | (() => Promise<
   }
 }
 
-/** The cause as one sentence for the error box. */
+/** The first of `wanted` whose files load, each asked for once, with what `load` gave; null where none does. */
+export async function firstThatLoads<T>(wanted: readonly string[], load: (id: string) => Promise<T>): Promise<{ id: string; got: T } | null> {
+  for (const id of new Set(wanted)) {
+    try { return { id, got: await load(id) }; }
+    catch (e) { console.error(e); }
+  }
+  return null;
+}
+
+/** The cause as one sentence, naming the file: for the console and ?dev, not for a reader. */
 export const startupMessage = (e: unknown): string =>
   e instanceof StartupError ? e.message : `unexpected error: ${e instanceof Error ? e.message : String(e)}`;

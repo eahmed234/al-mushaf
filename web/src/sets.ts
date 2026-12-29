@@ -24,6 +24,49 @@ const flat = (r: Record<string, string>) => JSON.stringify(Object.entries(r).sor
 /** The same choices, in whatever order they were made. */
 export const sameChosen = (a: Chosen, b: Chosen): boolean => flat(a.choices) === flat(b.choices) && flat(a.atStop) === flat(b.atStop);
 
+/** A link's choices by what the rāwī's options are (`values`: a key's wujūh, undefined for a key he has not): those
+ *  that name something, and how many do not. */
+export function knownChoices(choice: Record<string, string>, values: (key: string) => readonly string[] | undefined): { choice: Record<string, string>; unknown: number } {
+  const got = Object.entries(choice).filter(([k, w]) => values(k)?.includes(w));
+  return { choice: Object.fromEntries(got), unknown: Object.keys(choice).length - got.length };
+}
+
+/** A link's choices, read for this visit in place of the reader's own for one rāwī: his stay the stored ones until he
+ *  changes a choice himself. `all`: every rāwī's choices, as they are read. */
+export function lentChoices(all: Record<string, Record<string, string>>) {
+  let own: { rawi: string; choices: Record<string, string> | undefined } | null = null;
+  const put = (to: typeof all, { rawi, choices }: NonNullable<typeof own>) => { if (choices) to[rawi] = choices; else delete to[rawi]; };
+  const back = () => { if (own) put(all, own); own = null; };
+  return {
+    lend(rawi: string, theirs: Record<string, string>) {
+      back();
+      const mine = all[rawi];
+      if (flat(mine ?? {}) !== flat(theirs)) own = { rawi, choices: mine };
+      all[rawi] = theirs;
+    },
+    /** His own again. */
+    back,
+    /** He changed a choice of `rawi`: what is shown is his from now. True where it was a link's till then. */
+    keep(rawi: string): boolean {
+      if (own?.rawi !== rawi) return false;
+      own = null;
+      return true;
+    },
+    lentFor: (rawi: string) => own?.rawi === rawi,
+    /** What is to be stored. */
+    stored(): typeof all {
+      if (!own) return all;
+      const out = { ...all };
+      put(out, own);
+      return out;
+    },
+  };
+}
+
+/** The view's three boxes as a link and the reader's own settings give them: what the link names, else what he set. */
+export const shownBoxes = (link: { marks?: boolean; highlight?: boolean; ruku?: boolean }, kept: { marks?: boolean; highlight?: boolean; ruku?: boolean }) =>
+  ({ marks: link.marks ?? kept.marks ?? true, highlight: link.highlight ?? kept.highlight ?? false, ruku: link.ruku ?? kept.ruku ?? false });
+
 /** With the set kept, last; one of that name is replaced where it stands. */
 export function withSet(sets: Sets, rawi: string, set: SavedSet): Sets {
   const list = sets[rawi] ?? [], i = list.findIndex((s) => s.name === set.name);

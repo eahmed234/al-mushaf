@@ -7,7 +7,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { fetchBytes, fetchJson, during, LoadError, StartupError, startupMessage } from "../src/load.ts";
 import { startupErrorHtml } from "../src/startup.ts";
-import { versionLine } from "../src/version.ts";
+import { StorageError } from "../src/store.ts";
+import { versionLine, versionSaid } from "../src/version.ts";
 
 const here = (f: string) => fileURLToPath(new URL(`../${f}`, import.meta.url));
 const reply = (body: string, status = 200, type = "application/json"): typeof fetch =>
@@ -91,14 +92,20 @@ test("a step that is not a fetch is named when it fails; a startup error keeps i
   assert.match(startupMessage(new TypeError("x is not a function")), /^unexpected error: x is not a function/);
 });
 
-test("the start-up error box names the cause, has a Retry button, and is escaped", () => {
-  const html = startupErrorHtml(new LoadError("missing", "the font"));
-  assert.match(html, /The reader could not start\./);
-  assert.match(html, /The font is not on the site/, "a sentence: it starts with a capital");
-  assert.match(html, /<button data-retry>Retry<\/button>/);
-  assert.ok(!html.includes("<pre>"), "no stack for a reader");
-  assert.ok(startupErrorHtml(new Error("boom"), true).includes("<pre>"), "the stack under ?dev");
-  const evil = startupErrorHtml(new StartupError("<img src=x onerror=alert(1)>"));
+test("the start-up box says what to do; the file and the cause are for ?dev", () => {
+  const offline = startupErrorHtml(new LoadError("network", "the font", "Failed to fetch"));
+  assert.match(offline, /The reader could not start\./);
+  assert.match(offline, /If you are offline, reconnect and try again\./);
+  assert.match(offline, /<button data-retry>Try again<\/button>/);
+  assert.match(startupErrorHtml(new StorageError("the browser would not open this device's storage (SecurityError)")), /private window/);
+  // neither a file's name, the browser's words, nor "unexpected error" reaches a reader
+  for (const e of [new LoadError("network", "site.json", "Failed to fetch"), new LoadError("missing", "the font"), new Error("boom")]) {
+    const html = startupErrorHtml(e);
+    assert.doesNotMatch(html, /site\.json|Failed to fetch|the font|unexpected|boom|<pre>/);
+    // broken input: under ?dev they are there, so the check above can see them
+    assert.match(startupErrorHtml(e, true), /<pre>[^<]*(site\.json|the font|unexpected error: boom)/);
+  }
+  const evil = startupErrorHtml(new StartupError("<img src=x onerror=alert(1)>"), true);
   assert.ok(!evil.includes("<img"), "the cause is text, not markup");
 });
 
@@ -116,11 +123,14 @@ test("the site's page starts through the guard, says what to do without JavaScri
   assert.ok(html.includes('id="version"'), "the version line has its place");
 });
 
-test("the version line names the commit and the day, and says so when there is no build id", () => {
+test("the version line names the commit and the day; only a development build says what is wrong with them", () => {
   assert.equal(versionLine({ schema: 5, build: { commit: "3b9d29f0aa", date: "2026-12-17" } }), "Readings: v5 · 3b9d29f0aa · built 2026-12-17");
-  assert.match(versionLine({ schema: 5, build: { commit: "3b9d29f0aa", date: "2026-12-17", dirty: true } }), /3b9d29f0aa\+local edits/);
   assert.equal(versionLine({ schema: 6, build: { commit: "3b9d29f0aa", date: "2026-12-28", version: "6.1.0" } }), "Readings: v6.1.0 · 3b9d29f0aa · built 2026-12-28");
-  assert.match(versionLine({ schema: 5 }), /no build id/);
+  const dirty = { schema: 5, build: { commit: "3b9d29f0aa", date: "2026-12-17", dirty: true as const } };
+  assert.match(versionSaid(dirty, true), /3b9d29f0aa\+local edits/);
+  assert.match(versionSaid({ schema: 5 }, true), /no build id/);
+  // broken input: what a reader is shown says neither
+  for (const line of [versionLine(dirty), versionLine({ schema: 5 })]) assert.doesNotMatch(line, /local edits|no build id/);
 });
 
 test("a response with no body stream cannot hang the loader: it ends as a timeout", async () => {

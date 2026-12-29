@@ -26,19 +26,19 @@ import { offlineFiles } from "./offline.ts";
 import { makeDevice } from "./device.ts";
 import { creditsHtml } from "./credits.ts";
 import { sendText } from "./send.ts";
-import { during, fetchBytes, fetchJson, LoadError } from "./load.ts";
+import { during, fetchBytes, fetchJson, firstThatLoads, LoadError } from "./load.ts";
 import { versionLine } from "./version.ts";
-import { ayahPage, foldArabic, foldLatin, hafsOf, matchSurahs, ownOf, splitQuery, type AyahIndex, type HafsAyat } from "./nav.ts";
+import { ayahPage, carriedWord, foldArabic, foldLatin, hafsOf, matchSurahs, noSuchAyah, ownOf, placeAsked, splitQuery, type AyahIndex, type HafsAyat } from "./nav.ts";
 import { ayahAt, ayatOf, runsOf, wordsOfAyah, type PageAyah } from "./ayat.ts";
 import { BOOKMARK_STORE, listed, readBookmarks, sameMark, toggled, type Bookmark } from "./bookmarks.ts";
-import { NAME_MAX, readSets, sameChosen, SET_STORE, suggestedName, withoutSet, withSet, type Chosen } from "./sets.ts";
+import { knownChoices, lentChoices, NAME_MAX, readSets, sameChosen, SET_STORE, shownBoxes, suggestedName, withoutSet, withSet, type Chosen } from "./sets.ts";
 import { ayahLink, placeLink, marksAyah, reportBody, reportUrl, shareText, type Report } from "./share.ts";
 import { quarter, quarterAr, quarterOn, type Quarters } from "./hizb.ts";
 import { search, searchable, snippet, type SearchText } from "./search.ts";
 import { stopMarks, waysOf, wordsToMark } from "./stopmarks.ts";
 import { asWritten, clampSize, columnOf, DEFAULT_FREE, eased, endsOpen, firstSlot, freeGeometry, joinViews, largeText, lineOf, numbered, ownAyat, pageEm, pageLines, rowsOf, sameLines, screenBefore, screenFrom, SIZE, SPACING, usualSize, WIDTH, type FreeText, type Lines, type Part, type Place } from "./free.ts";
 import { makeScroller, READ_AT, type Made } from "./scroller.ts";
-import { arDigits, isArabic, iso, keepLang, named, num, said, saidCites, saidFull, saidQari, startLang, t, term, type Lang } from "./i18n.ts";
+import { arDigits, differSaid, isArabic, iso, keepLang, named, num, said, saidCites, saidFull, saidQari, startLang, t, term, type Lang } from "./i18n.ts";
 import { announcement, esc, SURAH_WORD, textLayer, textLayerHtml } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
 import { LIGHT_LAM_SLOT, lightLamAt } from "./madd.ts";
@@ -123,6 +123,12 @@ function kept(key: string): string | null {
 /** The reader's settings as stored (src/edition.ts): the page layout, the script and the pause signs. */
 const settings = readSettings(kept(EDITION_STORE));
 const keepSettings = () => { try { localStorage.setItem(EDITION_STORE, JSON.stringify(settings)); } catch { /* private mode: the link holds the layout */ } };
+/** The last rāwī and page read, to resume there when the URL names none (the hash wins). */
+const READER = "al-mushaf:reader:v1";
+type Boxes = { marks?: boolean; highlight?: boolean; ruku?: boolean };
+/** `had`: the rāwīs shown last, to fall back on. `boxes`: the view's boxes as the reader set them. */
+let resumed: (SavedPlace & { rawi: string; zoom?: Zoom; colour?: PageColour; down?: number; had?: string[]; boxes?: Boxes }) | null = null;
+try { resumed = JSON.parse(kept(READER) ?? "null"); } catch { /* bad */ }
 
 const loadMadina = () =>
   // the font's URL carries the hash of its bytes (vite.config.ts), so the browser may keep it for good (_headers)
@@ -168,13 +174,28 @@ async function loadLayout(l: Layout) {
   const [site, { index, json }] = await Promise.all([siteJson(l.base), theSource()]);
   return { site, index, json, readings: new Readings(index, l.id, json) };
 }
+/** The files a change of layout needs before anything is kept: the rāwī's options there, and the page there of the word
+ *  the reader is at (`word`; `page` where he is at no word). */
+async function pageThere(to: Layout, there: Awaited<ReturnType<typeof loadLayout>>, rawi: string, word: string | null, page?: number) {
+  const a = there.site.ayat?.hafs ?? there.site.ayat?.[rawi];
+  const ix = a && word ? (await fetchJson<{ surahs: AyahIndex }>(`${to.base}/${a.file}`, { what: `the āyah index ${a.file}` })).surahs : null;
+  const [s, n] = (word ?? "").split(":").map(Number);
+  await Promise.all([there.readings.catalogue(rawi), there.readings.page(rawi, (ix && ayahPage(ix, s, n)) || page || there.site.surahs[0].page)]);
+}
 // each load names itself: a failure here reaches the start-up error box (src/startup.ts) with the cause, not a blank page
 const [madina, opened, ip, ipPauses] = await Promise.all([
   loadMadina(),
   // the root's site.json lists the layouts; the one asked (by the link, else the setting), else the default
   Promise.all([siteJson(""), theSource()]).then(async ([root]) => {
     const layouts = offeredLayouts(root), hash = location.hash;
-    const got = await openLayout(linkLayout(hash, location.search) ?? settings.layout, layouts, loadLayout);
+    const got = await openLayout(linkLayout(hash, location.search) ?? settings.layout, layouts, async (l) => {
+      const files = await loadLayout(l);
+      if (l !== layouts[0]) {
+        const asked = requestedRawi(hash, location.search) ?? resumed?.rawi ?? "warsh";
+        await pageThere(l, files, files.index.layouts[l.id]?.options[asked] ? asked : "warsh", linkSlot(hash) ?? resumed?.slot ?? null, resumed?.layout === l.id ? resumed.page : undefined);
+      }
+      return files;
+    });
     return { ...got, layouts, hash };
   }),
   // (with the script saved as IndoPak the first page waits for its font; without the font it is drawn in Madinah)
@@ -282,6 +303,10 @@ try { stored = { choices: {}, atStop: {}, ...JSON.parse(localStorage.getItem(STO
 /** Per rāwī: what the reader set, and nothing else (the link and localStorage hold this; src/settle.ts adds what
  *  follows from it). */
 const choices = stored.choices;
+/** A link's choices are read beside the reader's own, which stay stored until he changes one (src/sets.ts). */
+const lent = lentChoices(choices);
+/** The addresses this page wrote while the choices shown were the reader's own: going back to one is no one else's link. */
+const wrote = new Set<string>();
 /** Per rāwī: what the reader chose on a stopped word's card and holds for his other stops (al-Kisāʾī's madhhab of the hāʾ
  *  al-taʾnīth); kept here only, since no page has the key. src/stops.ts `AtStop`. */
 const atStop = stored.atStop;
@@ -320,10 +345,15 @@ let cardFocus: string | null = null;
 const JUST_STOPPED = ".forms [aria-checked=true]";
 let toggleAt: number | null = null;
 let lastToggleMs: number | null = null;
-/** The last rāwī and page read, to resume there when the URL names none (the hash wins). */
-const READER = "al-mushaf:reader:v1";
-let resumed: (SavedPlace & { rawi: string; zoom?: Zoom; colour?: PageColour; down?: number }) | null = null;
-try { resumed = JSON.parse(localStorage.getItem(READER) ?? "null"); } catch { /* storage off or bad */ }
+/** The word the place is carried by between layouts (src/nav.ts). */
+const carried = carriedWord();
+/** The rāwīs whose pages were shown, the last first. */
+let had: string[] = Array.isArray(resumed?.had) ? resumed.had : [];
+/** A rāwī shown because the one asked for could not be loaded: the one asked for stays the stored one. */
+let stoodIn: { asked: string; shown: string } | null = null;
+/** The view's boxes as the reader set them: kept, and read where a link names none. */
+const boxes: Boxes = { ...resumed?.boxes };
+for (const [box, name] of [[marks, "marks"], [hlBox, "highlight"], [rukuBox, "ruku"]] as const) box.addEventListener("change", () => { boxes[name] = box.checked; });
 /** The page size (per device, kept with the reader's place, never in the hash). `null`: nothing chosen, the screen's
  *  default (fitPages: the whole page; on a screen wider than a phone where that page would be narrower than 560 px, a
  *  comfortable 680 px). `scale`: `f` times the fitted page's width. The free layout has a size of its own (`settings.text`). */
@@ -417,8 +447,12 @@ async function besideReady(): Promise<boolean> {
   showWays();
   return !!tree;
 }
+/** Said while a link's choices are read, with the way back to the reader's own. */
+const lentNote = () => `${t("This page is read by the link's choices.")} <button class="link" data-own>${t("Back to mine")}</button>`;
 /** The reader is being opened: until the first link is applied. */
 let opening = true;
+/** What the first link had to say among the app's notes, which are not there yet while it is applied. */
+let startNote: string | null = null;
 async function applyHash(hash: string) {
   const q = new URLSearchParams(location.search);   // the earlier ?rawi=&page= links
   // nothing in the URL: where the reader left off (stored by saveState)
@@ -437,33 +471,78 @@ async function applyHash(hash: string) {
   // (turned on while this note stands, the link's reading is opened: `turnOn`)
   linked = !settings.ways && asked !== null && BESIDE.some((b) => b.id === asked) ? hash : null;
   showWays();
-  showLinkNote(unknown === null ? null : said(unknown));
+  const notes = unknown === null ? [] : [said(unknown)];
   // the page: the word a change of layout names, else the link's, else where the reader left off (by its word, where
   // that was on another layout). It is asked for along with the options, and neither waits for the other
   const place = (resume || foreign) && resumed ? placeIn(resumed, layout.id) : {};
   const word = linkSlot(hash) ?? (foreign ? place.slot : undefined);
   const given = foreign ? undefined : decodeHash(hash, () => undefined).page ?? q.get("page") ?? undefined;
   const at = word ?? (given === undefined && place.page === undefined ? place.slot : undefined);
-  const opens = at ? pageOfSlot(rawi, at) : Promise.resolve(+(given ?? place.page ?? allPages[0]));
-  void opens.then((page) => readingsOf(rawi).page(rawi, page)).catch(() => {});   // (the draw says what would not load)
-  await loadCat(rawi);
-  const s = decodeHash(hash, wujuhOf(rawi));
-  rawiSel.value = rawi;
-  parked = stillParked(parked, rawi, isBeside);
-  pageIn.value = String(await opens);
+  /** A rāwī's options and the page he would be opened at, both in: that page's number. */
+  const both = async (id: string) => {
+    const opens = at ? pageOfSlot(id, at) : Promise.resolve(+(given ?? place.page ?? allPages[0]));
+    const [, page] = await Promise.all([loadCat(id), opens.then(async (p) => { await readingsOf(id).page(id, p); return p; })]);
+    return page;
+  };
+  // Where the rāwī cannot be loaded (no connection): at the start another that can is read, later the reader stays as he is
+  let shown = rawi, page: number;
+  const got = opening || rawi !== rawiSel.value ? await firstThatLoads(opening ? [rawi, ...had.flatMap((id) => here(id) ?? []), "warsh"] : [rawi], both) : null;
+  if (got) {
+    shown = got.id;
+    page = got.got;
+    if (shown !== rawi) {
+      const note = t("{0} could not be opened, so {1} is shown. If you are offline, reconnect and try again.", NAMES[rawi] ?? rawi, NAMES[shown] ?? shown);
+      if (opening) startNote = note; else sayEdition(note);
+    }
+  } else {
+    if (!opening && rawi !== rawiSel.value) {
+      sayCouldNot(t("{0} could not be opened. If you are offline, reconnect and try again.", NAMES[rawi] ?? rawi));
+      stateHash = "";   // (the address is written again, for the page that stays)
+      return;
+    }
+    // (only the page is missing: the draw says so)
+    await loadCat(rawi);
+    page = await (at ? pageOfSlot(rawi, at) : Promise.resolve(+(given ?? place.page ?? allPages[0])));
+  }
+  if (shown !== rawi) stoodIn = { asked: rawi, shown };
+  else if (stoodIn?.shown !== shown) stoodIn = null;
+  const s = decodeHash(hash, wujuhOf(shown));
+  rawiSel.value = shown;
+  parked = stillParked(parked, shown, isBeside);
+  pageIn.value = String(page);
   sought = word && marksAyah(hash) ? seekWord(+pageIn.value, word) : null;
   // (where the text is not the print's pages, the page read last is opened at the line it was left on)
-  const left = opening && resumed && !word && here(resumed.rawi) === rawi && resumed.layout === layout.id && resumed.page === +pageIn.value ? resumed : null;
+  const left = opening && resumed && !word && here(resumed.rawi) === shown && resumed.layout === layout.id && resumed.page === +pageIn.value ? resumed : null;
   goTo = { page: +pageIn.value, slot: word ?? at ?? left?.slot, share: left?.down };
-  if (/(?:^#|&)c=/.test(hash) && r0 === rawi) { choices[rawi] = s.choice; leftOut.delete(rawi); }
+  carried.opened(at ?? (resume?.layout === layout.id ? resume.slot ?? null : null));
+  lent.back();
+  if (/(?:^#|&)c=/.test(hash) && r0 === shown) {
+    const cat = catalogues.get(shown)!;
+    const known = knownChoices(s.choice, (key) => cat.keys.find((k) => k.key === key)?.wujuh.map((w) => w.wajh));
+    if (wrote.has(hash)) choices[shown] = known.choice;
+    else lent.lend(shown, known.choice);
+    leftOut.delete(shown);
+    if (known.unknown) notes.push(t("The link names a choice that {0} does not have. It was left out.", esc(NAMES[shown] ?? shown)));
+  }
   why = null;
-  hlBox.checked = s.highlight ?? false;
-  marks.checked = s.marks ?? true;
+  const view = shownBoxes(s, boxes);
+  hlBox.checked = view.highlight;
+  marks.checked = view.marks;
+  rukuBox.checked = view.ruku;
   fitSel.value = s.fit ?? "justified";
+  const other = /(?:^#|&)cmp=([^&]*)/.exec(hash)?.[1];
+  if (other && !here(other)) notes.push(t("The link names “{0}” to compare with, which is not a rāwī here.", esc(iso(other))));
   const cmp = s.cmp ? here(s.cmp) : null;
-  cmpRawi = cmp !== rawi ? cmp : null;
+  cmpRawi = cmp !== shown ? cmp : null;
   if (!cmpRawi) showCmp = false;
-  rukuBox.checked = s.ruku ?? false;
+  const asks2 = /(?:^#|&)at=([^&]*)/.exec(hash)?.[1];
+  if (asks2 !== undefined) {
+    const slot = linkSlot(hash);
+    const found = !!slot && await loadPack(shown, +pageIn.value).then((p) => wordSlots(p.view).includes(slot), () => null);
+    if (found === false) notes.push(t("The link names a place that is not in the muṣḥaf: {0}.", esc(iso(asks2))));
+  }
+  if (lent.lentFor(shown)) notes.push(lentNote());
+  showLinkNote(notes.length ? notes.join(" ") : null);
   stateHash = hash;
 }
 const away = (hash: string) => leadsAway(hash, location.search, layout, layouts);
@@ -480,6 +559,7 @@ function saveState(page: number) {
   const push = pushNext, next = new URL(h, location.href).hash, moved = next !== stateHash;
   pushNext = false;
   stateHash = next;
+  if (!lent.lentFor(rawi)) wrote.add(next);
   if (moved) back.write(push);
   storePlace(page);
 }
@@ -488,10 +568,12 @@ function saveState(page: number) {
 function storePlace(page: number) {
   if (leaving || tour) return;
   const rawi = rawiSel.value, own = current[0], line = scrolling() ? anchorHere() : null;
-  const slot = !own || own.rawi !== rawi || own.page !== page ? undefined : line?.slot ?? wordSlots(own.view)[0];
+  const first = !own || own.rawi !== rawi || own.page !== page ? undefined : line?.slot ?? wordSlots(own.view)[0];
+  const slot = carried.at(first);
+  if (first !== undefined) had = [rawi, ...had.filter((x) => x !== rawi)].slice(0, 3);   // (a page of his is shown)
   try {
-    localStorage.setItem(STORE, JSON.stringify({ choices, atStop }));
-    localStorage.setItem(READER, JSON.stringify({ rawi: keptAs(rawi, parked, isBeside), page, layout: layout.id, ...(slot ? { slot } : {}), ...(slot && line ? { down: Math.round(line.down / main.clientHeight * 1e5) / 1e5 } : {}), ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), ...(colour !== "paper" ? { colour } : {}) }));
+    localStorage.setItem(STORE, JSON.stringify({ choices: lent.stored(), atStop }));
+    localStorage.setItem(READER, JSON.stringify({ rawi: stoodIn?.shown === rawi ? stoodIn.asked : keptAs(rawi, parked, isBeside), page, layout: layout.id, ...(slot ? { slot } : {}), ...(slot === first && line ? { down: Math.round(line.down / main.clientHeight * 1e5) / 1e5 } : {}), ...(had.length ? { had } : {}), ...(Object.keys(boxes).length ? { boxes } : {}), ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), ...(colour !== "paper" ? { colour } : {}) }));
   } catch { /* private mode: the URL still holds it */ }
 }
 
@@ -526,7 +608,7 @@ function jump(page: number, seek: typeof sought = null, slot?: string) {
 /** Open a word's page in a rāwī's muṣḥaf, with the āyah it is in marked (a bookmark, what a search found). */
 async function openPlace(rawi: string, slot: string, mark: boolean) {
   const page = await pageOfSlot(rawi, slot);
-  if (rawi !== rawiSel.value) await takeRawi(rawi);
+  if (rawi !== rawiSel.value && !await takeRawi(rawi)) return;
   jump(page, mark ? seekWord(page, slot) : null, slot);
 }
 prev.addEventListener("click", () => turnBy(-1));
@@ -563,21 +645,47 @@ addEventListener("keydown", (e) => {
 });
 /** Read another rāwī (the picker, or the hidden select): a history entry. Comparing with him swaps the two. */
 async function setRawi(id: string) {
-  if (id === rawiSel.value) return;
-  await takeRawi(id);
+  if (id === rawiSel.value || !await takeRawi(id)) return;
   pushNext = true;
   draw();
 }
-async function takeRawi(id: string) {
+/** What was last said of files that could not be had, so that a later success takes it away. */
+let couldNot: string | null = null;
+function sayCouldNot(text: string | null) {
+  if (text !== null) sayEdition(text);
+  else if (couldNot !== null && $("editionnote-text").textContent === couldNot) sayEdition(null);
+  couldNot = text;
+}
+/** Whether a rāwī's options and a page of his are to be had: asked before anything is changed to him, and where they are
+ *  not, said, with the reader left as he was. */
+async function canRead(rawi: string, page = +pageIn.value): Promise<boolean> {
+  const at = nearest(page), wait = setTimeout(() => sayCouldNot(t("Opening page {0}…", at)), 400);
+  try { await Promise.all([loadCat(rawi), loadPack(rawi, at)]); }
+  catch (e) {
+    console.error(e);
+    sayCouldNot(e instanceof LoadError && e.kind === "missing" ? t("The site was updated after you opened it. Reload it to read page {0}.", at)
+      : t("{0} could not be opened. If you are offline, reconnect and try again.", NAMES[rawi] ?? rawi));
+    return false;
+  } finally { clearTimeout(wait); }
+  sayCouldNot(null);
+  return true;
+}
+/** The rāwī asked for last: one still loading when another is asked for is not taken. */
+let taking = 0;
+async function takeRawi(id: string): Promise<boolean> {
+  const mine = ++taking;
+  if (!await canRead(id) || mine !== taking) return false;
   const was = rawiSel.value;
+  stoodIn = null;
   turner.cancel();
   rawiSel.value = id;
   if (cmpRawi === id) cmpRawi = was;
   parked = stillParked(parked, id, isBeside);
-  await loadCat(id);
   endStop();
-  why = null; selected = null; sought = null; undo = null; naming = null; showLinkNote(null);
+  why = null; selected = null; sought = null; undo = null; naming = null;
+  showLinkNote(lent.lentFor(id) ? lentNote() : null);
   showRawi();
+  return true;
 }
 rawiSel.addEventListener("change", () => { const id = rawiSel.value; rawiSel.value = current[0]?.rawi ?? id; void setRawi(id); });
 pageIn.addEventListener("change", () => jump(+pageIn.value));
@@ -867,12 +975,14 @@ async function finishTour() {
   const chosen = tour?.rawi, was = tourKept;
   if (!chosen || !was) return;
   leaveTour();
-  rawiSel.value = chosen;
-  if (cmpRawi === chosen) cmpRawi = null;
-  const then = stateHash;
-  await loadCat(chosen);
+  rawiSel.value = was.rawi;
+  const then = stateHash, page = was.replay ? was.page : allPages[0], ok = await canRead(chosen, page);
   if (stateHash !== then) return;   // (a link was followed meanwhile)
-  pageIn.value = String(was.replay ? was.page : allPages[0]);
+  if (ok) {
+    rawiSel.value = chosen;
+    if (cmpRawi === chosen) cmpRawi = null;
+  }
+  pageIn.value = String(page);
   goTo = { page: +pageIn.value };
   showRawi();
   await draw();
@@ -923,6 +1033,14 @@ function showLinkNote(html: string | null) {
   linkNote.hidden = html === null;
 }
 $("linknote-x").addEventListener("click", () => showLinkNote(null));
+linkNote.addEventListener("click", (e) => {
+  if (!(e.target as Element).closest("[data-own]")) return;
+  lent.back();
+  leftOut.delete(rawiSel.value);
+  why = null;
+  showLinkNote(null);
+  void draw();
+});
 
 /** An arrow key as a control laid out in the interface's direction takes it: right to left, ← is onward. The page's own
  *  arrows (a turn) are the muṣḥaf's in both. */
@@ -1033,12 +1151,15 @@ $("rawi-body").addEventListener("click", (e) => {
   if (pickMode === "read") { shut(); void setRawi(id === rawiOf(rawiSel.value) ? rawiSel.value : id).then(() => { if (inMargin() === "reader") fillPicker("read"); }); return; }
   shut();
   fillPicker("read");
-  cmpRawi = id;
-  showCmp = false;
-  showRawi();
-  draw();
-  // (in the column the margin stays: on to what the two read differently)
-  if (column()) { setMargin(mg.openTab(margin, "choices", true)); $("mtab-choices").focus(); }
+  void canRead(id).then((ok) => {
+    if (!ok) return;
+    cmpRawi = id;
+    showCmp = false;
+    showRawi();
+    draw();
+    // (in the column the margin stays: on to what the two read differently)
+    if (column()) { setMargin(mg.openTab(margin, "choices", true)); $("mtab-choices").focus(); }
+  });
 });
 /** Arrow keys move in the table of names (two a row, right to left whatever the interface); Enter or Space chooses (the
  *  button's own click). */
@@ -1132,14 +1253,19 @@ function hafsRow(s: Site["surahs"][number], ayah: number): string {
   return `<li><button data-hit="${slot}" aria-label="${esc(`${name} ${said}, ${t("page {0}", page)}`)}"><span class="no"></span><span class="sa" lang="ar" dir="rtl">${esc(s.name ?? "")}</span>` +
     `<span class="se">${esc(isArabic() ? said : `${name} ${said}`)}</span><span class="sp">${t("p. {0}", page)}</span></button></li>`;
 }
+/** What is said of an āyah the rāwī's count does not have. */
+const countSaid = (s: Site["surahs"][number], total: number) => {
+  const who = NAMES[rawiSel.value] ?? rawiSel.value;
+  return t("{0} has {1} āyāt in {2}'s count: choose 1 to {3}.", surahSaid(s), total, who, total);
+};
 function renderSurahList() {
   const here = surahAt(+pageIn.value), { ayah } = splitQuery(gq.value);
   const ss = matchSurahs(site.surahs, gq.value), hits = hitsHtml(gq.value);
   const near = (s: Site["surahs"][number]) => (ayah !== null && ss.length <= HAFS_ROWS ? hafsRow(s, ayah) : ""), ix = ayahNow.get(numberingOf(rawiSel.value)?.file ?? "");
   gList.innerHTML = ss.map((s) => {
-    // (his count has no āyah of that number, and Ḥafṣ's has: that one alone)
-    const other = near(s);
-    if (other && ix && ayah !== null && ayahPage(ix, s.n, ayah) === null) return other;
+    // his count has no āyah of that number: where Ḥafṣ's has, his is offered alone; else the sūrah's count is said
+    const other = near(s), total = ayah !== null ? noSuchAyah(ix, s.n, ayah) : null;
+    if (total !== null) return other || `<li class="empty" data-none="${s.n}">${esc(countSaid(s, total))}</li>`;
     const page = (ayah !== null && pageOfAyah(s.n, ayah)) || s.page, his = ayah !== null ? hafsOf(hafsHere(), s.n, ayah) : null;
     const asked = ayah !== null ? `${num(ayah)}${his ? ` · ${hafsSaid(his)}` : ""}` : "", name = `${(isArabic() ? s.name : s.en) ?? ""}${asked && ` ${asked}`}`;
     // (in Arabic the name is already there: beside it only the āyah asked for)
@@ -1288,7 +1414,7 @@ async function gotoSurah(n: number) {
   if (!s) return;
   const raw = gAyah.value.trim() || String(splitQuery(gq.value).ayah ?? "");
   if (!raw) { leaveGoto(); jump(s.page, null, `${n}:1:1`); return; }
-  const a = Number(raw), name = surahSaid(s), who = NAMES[rawiSel.value] ?? rawiSel.value;
+  const a = Number(raw);
   let ix: AyahIndex | null = null;
   try { ix = await ayahIndexOf(rawiSel.value); } catch { /* below */ }
   if (!ix) { gMsg.textContent = t("The āyah numbers could not be loaded. Check the connection and try again."); return; }
@@ -1297,7 +1423,7 @@ async function gotoSurah(n: number) {
   if (page === null) {
     // never a silent jump: say what the range is
     gAyah.setAttribute("aria-invalid", "true");
-    gMsg.textContent = t("{0} has {1} āyāt in {2}'s count: choose 1 to {3}.", name, total, who, total);
+    gMsg.textContent = countSaid(s, total);
     gAyah.focus();
     return;
   }
@@ -1311,7 +1437,9 @@ for (const el of [gq, gAyah]) el.addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
   e.preventDefault();
   const first = gList.querySelector<HTMLButtonElement>("button");
+  const none = gList.querySelector<HTMLElement>("[data-none]");
   if (first) first.click();
+  else if (none) void gotoSurah(+none.dataset.none!);
   else gMsg.textContent = gq.value.trim() ? t("No sūrah matches: try its number or another spelling.") : t("Type a sūrah's name or number.");
 });
 gList.addEventListener("click", (e) => {
@@ -1656,6 +1784,7 @@ function showPosition(page: number) {
 function showSurah(page: number, n: number) {
   const s = surahName(n), said = s ? surahSaid(s) : "";
   $("foot-place").textContent = t("{0} · page {1}", said, page);
+  document.title = [said, t("p. {0}", page), NAMES[rawiSel.value] ?? rawiSel.value, t("Wujūh")].filter(Boolean).join(" · ");
   $("goto-at").textContent = t("page {0}", page);
   $("page-sura").textContent = said;
 }
@@ -1783,7 +1912,8 @@ function timed(tl: number, tp: number, ahead: boolean) {
   if (toggleAt !== null) { lastToggleMs = te - toggleAt; toggleAt = null; }
   stats.textContent = `cold start ${coldStart.toFixed(0)} ms · layout ${(tp - tl).toFixed(1)} ms · paint ${(te - tp).toFixed(1)} ms` +
     (lastToggleMs !== null ? ` · last switch → page ${lastToggleMs.toFixed(0)} ms` : "");
-  (window as any).__last = { layout: tp - tl, paint: te - tp, coldStart, toggle: lastToggleMs, changed: [...changed(own)], refusal: own.refusal, warnings: current.flatMap((r) => r.dl!.warnings), ahead };
+  // (for ?dev and the app's device tests: nothing of it on a visit to the site)
+  if (DEV || "Capacitor" in globalThis) (window as any).__last = { layout: tp - tl, paint: te - tp, coldStart, toggle: lastToggleMs, changed: [...changed(own)], refusal: own.refusal, warnings: current.flatMap((r) => r.dl!.warnings), ahead };
 }
 /** F23: a plain sentence and a way out; the stack goes to the console (and on the page under ?dev). A file of the readings that
  *  is gone was named by an index older than the site: the site was updated since, and only a new start reads the new index. */
@@ -3057,7 +3187,7 @@ function renderKey() {
   // (said shorter on the narrowest screens: index.html)
   const either = (long: string, short: string) => `<span class="long">${long}</span><span class="short">${short}</span>`;
   const n = `<b>${num(differs?.size ?? 0)}</b>`;
-  $("cmp-count").innerHTML = !differs || !other ? "" : differs.size ? either(t("{0} words differ on this page", n), t("{0} differ", n)) : either(t("The two read this page the same."), t("No difference"));
+  $("cmp-count").innerHTML = !differs || !other ? "" : differs.size ? either(differSaid(differs.size, n), differSaid(differs.size, n, true)) : either(t("The two read this page the same."), t("No difference"));
   $("key-diff").hidden = !differs || !other;
   if (differs && other) {
     $("key-diff-h").textContent = differs.size ? t("Words they read differently on this page: {0}", differs.size) : t("The two read this page the same.");
@@ -3170,6 +3300,7 @@ function setExplicit(rawi: string, next: Record<string, string>, back: typeof un
   endStop();
   why = null;
   leftOut.delete(rawi);
+  if (!tour && lent.keep(rawi)) showLinkNote(null);
   choices[rawi] = next;
   return draw();
 }
@@ -3317,7 +3448,10 @@ function nameSet(rawi: string) {
 function saveSet(rawi: string) {
   const name = naming?.trim();
   if (!name) { document.getElementById("set-name")?.focus(); return; }
-  keepSets(withSet(sets, rawi, { name, choices: { ...choices[rawi] }, atStop: { ...atStop[rawi] } }));
+  const set = { name, choices: { ...choices[rawi] }, atStop: { ...atStop[rawi] } }, old = sets[rawi]?.find((x) => x.name === name);
+  keepSets(withSet(sets, rawi, set));
+  // one of that name is replaced: with the way back
+  if (old && !sameChosen(old, set)) undo = { rawi, said: t("Replaced the set {0}.", name), back: () => { keepSets(withSet(sets, rawi, old)); renderPanel(current[0]); } };
   naming = null;
   live.textContent = t("Saved: {0}", name);
   renderPanel(current[0]);
@@ -3368,14 +3502,12 @@ let optFilter = "";
 /** A filter with no more matches than this opens its groups by itself. */
 const FILTER_OPENS = 40;
 
+/** A sūrah, or sūrah:āyah, as typed into the filter. */
+const PLACE_TYPED = /^\d+(:\d*)?$/u;
 /** Does an option match the filter: a sūrah or sūrah:āyah (either numbering), an Arabic word (vowel marks ignored),
  *  else its name. */
 function matches(k: CatKey, q: string): boolean {
-  if (/^\d+(:\d*)?$/u.test(q)) {
-    if (!k.slot) return false;
-    const at = ayahOf(k.slot), s = at.split(":")[0];
-    return q.includes(":") ? at.startsWith(q) || (k.verse != null && `${s}:${k.verse}`.startsWith(q)) : s === q;
-  }
+  if (PLACE_TYPED.test(q)) return !!k.slot && placeAsked(q, ayahOf(k.slot), k.verse);
   if (/[\u0600-\u06ff]/u.test(q)) {
     const words = [k.word ?? "", k.label ?? "", k.sublabel ?? "", ...(isArabic() ? [term(k.label ?? ""), term(k.sublabel ?? "")] : []), ...(k.kind === "farsh" ? k.wujuh.map((w) => farshText(w.wajh)) : [])];
     return words.some((w) => foldArabic(w).includes(foldArabic(q)));
@@ -3388,6 +3520,18 @@ function others(r: Reading): CatKey[] {
   const onPage = new Set(r.keys.map((k) => k.cat.key));
   return catalogues.get(r.rawi)!.keys.filter((k) => offered(k) && !onPage.has(k.key));
 }
+/** What the groups under "All choices" hold: the options the page does not have, and for a place typed every one there,
+ *  the page's own among them (one of the whole muṣḥaf is at the words of the page it can change). */
+function listedKeys(r: Reading, q: string): CatKey[] {
+  if (!PLACE_TYPED.test(q)) return others(r).filter((k) => !q || matches(k, q));
+  const here = new Set(r.keys.filter((k) => k.slots.some((slot) => placeAsked(q, ayahOf(slot), verseOf(r.view, slot)))).map((k) => k.cat.key));
+  return catalogues.get(r.rawi)!.keys.filter((k) => offered(k) && (here.has(k.key) || matches(k, q)));
+}
+/** A row of those groups. One of the page's own has its row above already, which keeps the id. */
+const listedRow = (r: Reading, k: CatKey): string => {
+  const pk = r.keys.find((x) => x.cat.key === k.key) ?? null;
+  return pk ? optRow(k, pk, r).replace(` id="opt-`, ` data-row="`) : optRow(k, null, r);
+};
 const GROUPS: [id: string, title: () => string, has: (k: CatKey) => boolean][] = [
   ["rawi", () => t("Through the whole muṣḥaf"), (k) => k.scope !== "place"],
   ["places", () => t("At one place only (uṣūl)"), (k) => k.scope === "place" && k.kind === "usul"],
@@ -3395,14 +3539,14 @@ const GROUPS: [id: string, title: () => string, has: (k: CatKey) => boolean][] =
 ];
 function groupsHtml(r: Reading): string {
   const q = optFilter.trim();
-  const found = others(r).filter((k) => !q || matches(k, q));
+  const found = listedKeys(r, q);
   if (!found.length) return `<div class="empty">${t("No option matches “{0}”.", esc(q))}</div>`;
   return GROUPS.map(([id, title, has]) => {
     const ks = found.filter(has);
     if (!ks.length) return "";
     const isOpen = openGroups.has(id) || (q !== "" && found.length <= FILTER_OPENS);
     return `<details class="grp" data-g="${id}"${isOpen ? " open" : ""}><summary>${title()} (${num(ks.length)})</summary>` +
-      `<div class="rows">${isOpen ? ks.map((k) => optRow(k, null, r)).join("") : ""}</div></details>`;
+      `<div class="rows">${isOpen ? ks.map((k) => listedRow(r, k)).join("") : ""}</div></details>`;
   }).join("");
 }
 
@@ -3483,7 +3627,7 @@ function diffsHtml(): string {
       `<span class="m">${wordSVG(drawnText(a), "qw", false, a.thanks)}</span></button>`];
   }).join("");
   const n = r.differs.size;
-  return `<div class="diffs"><p>${t("{0} words differ on this page", `<b>${num(n)}</b>`)}</p>` +
+  return `<div class="diffs"><p>${differSaid(n, `<b>${num(n)}</b>`)}</p>` +
     (pairs ? `<div class="pairs" dir="rtl">${pairs}</div><p class="note">${t("Press a word to see it on both pages with what rules it.")}</p>` : "") +
     `<div class="nextbar"><button data-next-diff><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>${t("Next page where they differ")}</button>` +
     `<p class="note" id="diff-next-msg" role="status"></p></div></div>` +
@@ -3514,7 +3658,7 @@ panelBody.addEventListener("click", (e) => {
     openGroups.add(g);
     const rows = d.querySelector(".rows")!, r = current[0], q = optFilter.trim();
     const has = GROUPS.find(([id]) => id === g)![2];
-    if (!rows.firstChild) rows.innerHTML = others(r).filter((k) => has(k) && (!q || matches(k, q))).map((k) => optRow(k, null, r)).join("");
+    if (!rows.firstChild) rows.innerHTML = listedKeys(r, q).filter(has).map((k) => listedRow(r, k)).join("");
     return;
   }
   const b = at.closest("button");
@@ -3580,6 +3724,14 @@ panelBody.addEventListener("input", (e) => {
 panelBody.addEventListener("keydown", (e) => {
   const at = e.target as HTMLElement;
   if (e.key === "Enter" && at.id === "set-name") { e.preventDefault(); saveSet(rawiSel.value); return; }
+  if (e.key === "Escape" && at.id === "set-name") {
+    e.preventDefault();
+    e.stopPropagation();   // (the naming is shut, not the margin)
+    naming = null;
+    renderPanel(current[0]);
+    panelBody.querySelector<HTMLElement>("[data-set-new]")?.focus();
+    return;
+  }
   const group = at.closest("[role=radiogroup]");
   const key = across(e.key), d = key === "ArrowDown" || key === "ArrowRight" ? 1 : key === "ArrowUp" || key === "ArrowLeft" ? -1 : 0;
   if (!group || !d) return;
@@ -4203,17 +4355,22 @@ async function changeLayout(id: string) {
   const button = layoutButtons.find((b) => b.dataset.layout === id);
   dim(button, false);
   sayEdition(null);
-  try { await loadLayout(to); }
-  catch (e) {
+  const rawi = rawiSel.value, page = +pageIn.value;
+  let word: string | null = null;
+  try {
+    const there = await loadLayout(to);
+    const shownNow = current[0]?.rawi === rawi && current[0].page === page ? current[0] : await read(rawi, page).catch(() => null);
+    const line = scrolling() ? anchorHere() : null;
+    word = carried.at(line?.slot ?? (shownNow ? wordSlots(shownNow.view)[0] : undefined)) ?? hereNow().slot ?? null;
+    await pageThere(to, there, rawi, word, page);
+  } catch (e) {
     console.error(e);
     dim(button, true);
-    sayEdition(layoutNotice(id, layout));
+    sayCouldNot(e instanceof LoadError && e.kind === "missing" ? layoutNotice(id, layout)
+      : t("That page layout could not be opened. If you are offline, reconnect and try again."));
     return;
   }
   turner.cancel();
-  const rawi = rawiSel.value, page = +pageIn.value;
-  const shownNow = current[0]?.rawi === rawi && current[0].page === page ? current[0] : await read(rawi, page).catch(() => null);
-  const word = hereNow().slot ?? (shownNow ? wordSlots(shownNow.view)[0] ?? null : null);
   storePlace(page);
   leaving = true;
   settings.free = false;
@@ -4330,8 +4487,8 @@ async function turnOn() {
   // the link that was opened while they were off: its reading, on the page in view
   const asked = linked && requestedRawi(linked, ""), id = rawiSel.value;
   if (asked && isBeside(asked) && rawiOf(asked) === id) {
-    await loadCat(asked);
-    if (/(?:^#|&)c=/.test(linked!)) choices[asked] = decodeHash(linked!, wujuhOf(asked)).choice;
+    if (!await canRead(asked)) return;
+    if (/(?:^#|&)c=/.test(linked!)) lent.lend(asked, decodeHash(linked!, wujuhOf(asked)).choice);
     await setRawi(asked);
     return;
   }
@@ -4347,7 +4504,7 @@ async function turnOff() {
   if (rawiOf(id) !== id) {
     parked = id;
     if (margin.card) closeCard();
-    await takeRawi(rawiOf(id));
+    if (!await takeRawi(rawiOf(id))) { settings.ways = true; keepSettings(); showWays(); return; }
   }
   for (const o of [...rawiSel.options]) if (rawiOf(o.value) !== o.value) o.remove();
   showWays();
@@ -4394,6 +4551,7 @@ showEdition();
 if (opened.missing) sayEdition(layoutNotice(opened.missing, layout));
 else if (settings.script === "indopak" && !ip) { dim(scriptButtons.find((b) => b.dataset.script === "indopak"), true); sayEdition(scriptNotice()); }
 else if (settings.pauses === "indopak" && !pauses) { dim(pauseButtons.find((b) => b.dataset.pauses === "indopak"), true); sayEdition(pausesNotice()); }
+if (startNote) sayEdition([$("editionnote-text").textContent, startNote].filter(Boolean).join(" "));
 
 showRawi();
 setMargin(margin);

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildRuwat, parseCountNames, parseReadersRuwat, parseRuwatPy, ruwatProblems } from "../src/ruwat.ts";
-import { hafsAyat, hafsOf, ownOf, type HafsAyat, ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, latinMarks, matchSurahs } from "../src/nav.ts";
+import { hafsAyat, hafsOf, ownOf, type HafsAyat, ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, latinMarks, matchSurahs, carriedWord, foldName, noSuchAyah, placeAsked } from "../src/nav.ts";
 import type { PageView } from "../src/layout.ts";
 import { REPO, VIEWS } from "../scripts/node.ts";
 
@@ -166,4 +166,61 @@ test("sūrah search: number, Latin name without marks or article, Arabic name wi
   assert.deepEqual(matchSurahs(ss, "الكهف").map((s) => s.n), [18]);
   assert.deepEqual(matchSurahs(ss, "zzz"), []);
   assert.equal(matchSurahs(ss, " ").length, 4);
+});
+
+test("sūrah search: a name typed as it is commonly spelt, and a name that is the query before one that only starts with it", () => {
+  const ss = [
+    [3, "Āl-ʿImrān"], [4, "An-Nisāʾ"], [9, "At-Taubah"], [18, "Al-Kahf"], [32, "As-Sajdah"], [36, "Yā-Sīn"], [93, "Aḍ-Ḍuḥā"],
+    [106, "Quraish"], [110, "An-Naṣr"], [114, "An-Nās"],
+  ].map(([n, en]) => ({ n: n as number, name: null, en: en as string, page: 1 }));
+  const found = (q: string) => matchSurahs(ss, q).map((s) => s.n);
+  assert.deepEqual(found("nas"), [114, 110], "An-Nās before An-Naṣr, which only starts so");
+  for (const [q, n] of [["Al Kahf", 18], ["alkahf", 18], ["tawbah", 9], ["at-tawba", 9], ["aal imran", 3], ["ali imran", 3], ["al imran", 3],
+    ["quraysh", 106], ["yaseen", 36], ["assajdah", 32], ["ad duha", 93], ["an nisa", 4]] as const)
+    assert.equal(found(q)[0], n, q);
+  // broken inputs: another name is not found by a near spelling, and the article alone is not every sūrah
+  assert.deepEqual(found("tawbat"), []);
+  assert.ok(!found("al").includes(114));
+  assert.deepEqual(foldName("Āl-ʿImrān"), { bare: "alimran", full: "alimran" }, "Āl is no article");
+  assert.equal(foldName("Aḍ-Ḍuḥā").bare, "duha");
+});
+
+test("Go to: an āyah the count does not have is told with the sūrah's own number of them", () => {
+  const ix = [[1, 1, 2], [2, 3]];
+  assert.equal(noSuchAyah(ix, 2, 999), 2);
+  assert.equal(noSuchAyah(ix, 2, 0), 2);
+  // broken inputs: one that is there, and no index yet
+  assert.equal(noSuchAyah(ix, 2, 2), null);
+  assert.equal(noSuchAyah(undefined, 2, 999), null);
+});
+
+test("the options' filter by a place: an āyah is that one, not those whose number begins with it", () => {
+  assert.ok(placeAsked("2:3", "2:3") && placeAsked("2", "2:3") && placeAsked("2:", "2:30"));
+  assert.ok(placeAsked("2:4", "2:3", 4), "by the rāwī's own number too");
+  // broken inputs
+  assert.ok(!placeAsked("2:3", "2:30") && !placeAsked("2:3", "2:37", 36) && !placeAsked("2", "22:1") && !placeAsked("3:3", "2:3"));
+});
+
+test("the word the place is carried by: there and back between layouts is the same page, until the reader moves", () => {
+  // each layout's pages by their first words: one word is on different pages of the two
+  const fifteen = [1, 100, 200], sixteen = [1, 80, 160, 240];
+  const page = (firsts: number[], word: number) => firsts.filter((f) => f <= word).length;
+  const carried = carriedWord();
+  let slot = String(fifteen[2]);
+  for (const layout of [sixteen, fifteen, sixteen, fifteen]) {
+    carried.opened(slot);
+    const first = String(layout[page(layout, +slot) - 1]);
+    slot = carried.at(undefined) ?? carried.at(first)!;
+    assert.equal(carried.at(first), slot);
+  }
+  assert.equal(page(fifteen, +slot), 3);
+  // broken input: carried by each page's first word, it drifts back
+  let drifted = fifteen[2];
+  for (const layout of [sixteen, fifteen]) drifted = layout[page(layout, drifted) - 1];
+  assert.equal(page(fifteen, drifted), 2);
+  // moved on: the new page's first word, and it stays so
+  carried.opened("200");
+  assert.equal(carried.at("160"), "200");
+  assert.equal(carried.at("240"), "240");
+  assert.equal(carried.at("160"), "160");
 });

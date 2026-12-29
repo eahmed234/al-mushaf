@@ -27,7 +27,7 @@ export interface ScrollerEnv<E> {
   height(px: number): void;
   /** The page being read is another. */
   moved(page: number): void;
-  /** The scrolling has stopped. */
+  /** The scrolling has stopped, and the pages where it stopped have arrived. */
   rested(): void;
   /** A finger is on the view. */
   held?(): boolean;
@@ -46,7 +46,9 @@ export function makeScroller<E>(env: ScrollerEnv<E>) {
   const untimer = env.untimer ?? ((h) => clearTimeout(h as number));
   const on = new Map<number, Made<E> & { top: number }>();
   const known = new Map<number, number>();
-  let seq = 0, reading = 0, resting: unknown = null, busy = false;
+  let seq = 0, reading = 0, resting: unknown = null, rests = 0, busy = false;
+  /** The making of pages under way while `busy`; it ends once they are in. */
+  let job: Promise<void> = Promise.resolve();
 
   /** The height of a page not made: the mean of those that were. */
   const usual = () => { let s = 0; for (const h of known.values()) s += h; return known.size ? s / known.size : env.guess(); };
@@ -73,8 +75,8 @@ export function makeScroller<E>(env: ScrollerEnv<E>) {
   };
 
   /** Pages made on both sides until the view and what is next to it are covered; those far from it taken away. */
-  const extend = async (): Promise<void> => {
-    if (busy) return;
+  const extend = (): Promise<void> => (busy ? job : (job = fill()));
+  const fill = async (): Promise<void> => {
     busy = true;
     const my = seq, failed = new Set<number>();   // (a page that could not be made: asked for again when the view next moves)
     try {
@@ -83,7 +85,7 @@ export function makeScroller<E>(env: ScrollerEnv<E>) {
         const { scrollTop: y, clientHeight: H } = env.view, all = list(), first = all[0], last = all[all.length - 1];
         if (!first) return;
         // thrown or dragged past everything made: the page there, wherever it is
-        if (y > last.top + last.h + H || y + H < first.top - H) { busy = false; void there(); return; }
+        if (y > last.top + last.h + H || y + H < first.top - H) { busy = false; await there(); return; }
         const near = (p: number | undefined) => (p !== undefined && failed.has(p) ? undefined : p);
         const down = last.top + last.h < y + H * (1 + AHEAD) ? near(beside(last.page, 1)) : undefined;
         const up = first.top > y - H * AHEAD ? near(beside(first.page, -1)) : undefined;
@@ -157,8 +159,9 @@ export function makeScroller<E>(env: ScrollerEnv<E>) {
     resting = null;
     if (env.held?.()) { resting = timer(rest, REST_MS); return; }
     settle();
-    void extend();
-    env.rested();
+    // the reader's place is read off the pages, so it is told once those here have been made; a later movement tells its own
+    const mine = ++rests;
+    void extend().then(() => { if (mine === rests && resting === null && on.size) env.rested(); });
   };
 
   return {
@@ -192,6 +195,7 @@ export function makeScroller<E>(env: ScrollerEnv<E>) {
     /** Nothing is shown here any more. */
     clear(): void {
       seq++;
+      rests++;
       busy = false;
       if (resting !== null) { untimer(resting); resting = null; }
       for (const [p, m] of on) env.drop(p, m.el);

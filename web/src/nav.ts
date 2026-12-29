@@ -91,6 +91,36 @@ export function ayahIndexProblems(ix: AyahIndex, lastPage = 604, firstPage = 1):
 
 /** The page an āyah starts on, or null outside the index. */
 export const ayahPage = (ix: AyahIndex, surah: number, ayah: number): number | null => ix[surah - 1]?.[ayah - 1] ?? null;
+/** Of an āyah asked for that the count does not have: how many the sūrah has. Null: it has it, or the index is not in. */
+export const noSuchAyah = (ix: AyahIndex | undefined, surah: number, ayah: number): number | null =>
+  !ix || ayahPage(ix, surah, ayah) !== null ? null : ix[surah - 1]?.length ?? 0;
+
+/** Whether a place typed into the options' filter ("2", "2:", "2:3") is that of an option at `at` (sūrah:āyah as Ḥafṣ
+ *  counts; `verse`: the rāwī's own number there). A sūrah alone is every āyah of it; an āyah is that one, not 30 or 37. */
+export function placeAsked(q: string, at: string, verse: number | string | null = null): boolean {
+  const [s, a = ""] = at.split(":"), [qs, qa] = q.split(":");
+  return s === qs && (!qa || a === qa || (verse !== null && String(verse) === qa));
+}
+
+/** The word the reader's place is carried by. The same word is on another page of another layout, and that page begins
+ *  with an earlier word: carrying the first word of each page shown would drift back a page every time the layout changed
+ *  there and back. So the word the place was opened by is kept until the reader moves: until what is shown begins
+ *  elsewhere. */
+export function carriedWord() {
+  let word: string | null = null, seen: string | null = null;
+  return {
+    /** The place was opened by this word (null: by a page). */
+    opened(slot: string | null) { word = slot; seen = null; },
+    /** What to keep the place by, `first` being where what is shown begins (undefined: not known yet). */
+    at(first: string | undefined): string | undefined {
+      if (word === null || first === undefined) return first;
+      seen ??= first;
+      if (first === seen) return word;
+      word = null;
+      return first;
+    },
+  };
+}
 
 // --- the sūrah search -----------------------------------------------------------------------------------------
 
@@ -106,6 +136,20 @@ export function latinMarks(s: string): string {
 export function foldLatin(s: string): string {
   return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[ʿʾ'’‘`]/g, "")
     .replace(/^a(?:l|n|r|s|t|z|d|sh|dh|th)-(?=.)/, "").replace(/[\s-]+/g, "");
+}
+
+/** The article as it is written before a name: al-, or its lām taken into the next letter (an-, ash-, aḍ-, …). "Āl" (a
+ *  family) is not it: the long mark keeps it from matching. */
+const ARTICLE = /^a(?:l|n|r|s|t|z|d|sh|dh|th)\p{M}*[\s-]+(?=.)/u;
+
+/** A Latin sūrah name, or what is typed for one, as the search compares them, so that the common spellings meet: no marks,
+ *  no spaces or hyphens, a long vowel written once (aa, ee, oo), au and ai for aw and ay. `bare` is without the article,
+ *  `full` with it (for one typed as one word, "alkahf"). */
+export function foldName(s: string): { bare: string; full: string } {
+  const low = s.normalize("NFD").toLowerCase();
+  const fold = (x: string) => x.replace(/\p{M}/gu, "").replace(/[ʿʾ'’‘`]/g, "").replace(/[\s-]+/g, "")
+    .replace(/ee/g, "i").replace(/oo/g, "u").replace(/([aiu])\1+/g, "$1").replace(/aw/g, "au").replace(/ay/g, "ai");
+  return { bare: fold(low.replace(ARTICLE, "")), full: fold(low) };
 }
 
 /** An Arabic name folded for search: no vowel or Qurʾānic marks, no tatweel, the alif forms as bare alif. */
@@ -128,7 +172,8 @@ export function splitQuery(query: string): { surah: string; ayah: number | null 
 export interface SurahRow { n: number; name: string | null; en?: string | null; page: number }
 
 /** The sūrahs a query matches, best first: a number (the sūrah itself, then those whose number starts with it), else
- *  the Latin or Arabic name containing the query (folded), names that start with it first. Empty query: all. An āyah after
+ *  the Latin or Arabic name containing the query (folded): a name that is the query first, then those that start with
+ *  it, then the rest. Empty query: all. An āyah after
  *  the sūrah (`splitQuery`) is not part of its name; with one, a number is that sūrah's alone. */
 export function matchSurahs<T extends SurahRow>(surahs: T[], query: string): T[] {
   const { surah: q, ayah } = splitQuery(query);
@@ -137,13 +182,16 @@ export function matchSurahs<T extends SurahRow>(surahs: T[], query: string): T[]
     const exact = surahs.filter((s) => String(s.n) === q);
     return ayah !== null ? exact : [...exact, ...surahs.filter((s) => String(s.n) !== q && String(s.n).startsWith(q))];
   }
-  const ql = foldLatin(q), qa = foldArabic(q);
+  const ql = foldName(q), qa = foldArabic(q);
+  // (the name with its article answers only a query long enough to hold some of the name: "al" is not every sūrah)
+  const long = ql.full.length > 3;
   const score = (s: T): number => {
-    const l = s.en ? foldLatin(s.en) : "", a = s.name ? foldArabic(s.name) : "", a2 = a.replace(/^ال/, "");
-    if (ql && l.startsWith(ql)) return 0;
-    if (qa && (a.startsWith(qa) || a2.startsWith(qa))) return 0;
-    if (ql && l.includes(ql)) return 1;
-    if (qa && a.includes(qa)) return 1;
+    const l = s.en ? foldName(s.en) : null, a = s.name ? foldArabic(s.name) : "", a2 = a.replace(/^ال/, "");
+    if ((ql.bare && l?.bare === ql.bare) || (long && l?.full === ql.full) || (qa && (a === qa || a2 === qa))) return 0;
+    if (l && ql.bare && (l.bare.startsWith(ql.bare) || (long && l.full.startsWith(ql.full)))) return 1;
+    if (qa && (a.startsWith(qa) || a2.startsWith(qa))) return 1;
+    if (ql.bare && l?.bare.includes(ql.bare)) return 2;
+    if (qa && a.includes(qa)) return 2;
     return -1;
   };
   return surahs.map((s) => [s, score(s)] as const).filter(([, k]) => k >= 0).sort((x, y) => x[1] - y[1]).map(([s]) => s);
