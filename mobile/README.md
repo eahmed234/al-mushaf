@@ -109,12 +109,12 @@ copy" in Settings, and take it up again with "Bring in a copy".
       13 November 2023 has to run a closed test with at least 12 testers opted in for 14 days running before it may publish to
       everyone ([Google's page](https://support.google.com/googleplay/android-developer/answer/14151465), seen through a
       search's summary only). Find the testers before the two weeks are needed.
-- [ ] The listing's assets ([Google's page](https://support.google.com/googleplay/android-developer/answer/9866151), not
+- [ ] The listing's assets, kept in `resources/play/` ([Google's page](https://support.google.com/googleplay/android-developer/answer/9866151), not
       read; confirm each size in the Console):
 
 | Asset | What Play asks | In the repo |
 |---|---|---|
-| App icon | 512×512 PNG, a full square (Play rounds it) | `resources/ios/AppIcon-1024.png`, to be scaled down. Not `web/icons/icon-512.png`: its corners are rounded and clear |
+| App icon | 512×512 PNG, a full square (Play rounds it) | `resources/play/icon-512.png` (`node scripts/play_icon.mjs`, needs `rsvg-convert`). Not `web/icons/icon-512.png`: its corners are rounded and clear |
 | Feature graphic | 1024×500, PNG or JPEG without transparency | none |
 | Phone screenshots | at least 2 | none (the checks' pictures are not committed) |
 | Tablet screenshots | for the 7 and 10 inch listings | none |
@@ -231,9 +231,9 @@ splash, and the bars on an iPhone, have not been checked by eye.
 - **Language**: Android 13 and later offer English or Arabic for this app alone, which the app follows unless the reader
   chose a language in its Settings.
 - **Sharing**: the file provider hands out files of the app's cache alone, where a shared file is written.
-- **Back**: the callback is always on, so Android shows no predictive-back preview as the app is left. Turning it on only
-  while there is a page to go back to means replacing Capacitor's web view client to hear of the history's changes, and
-  keeping it on below Android 12, where the activity would be closed instead; it wants a phone to try it on.
+- **Back**: the callback is on only while the page has a place to go back to, heard of through the web view client (which
+  replaces Capacitor's with one of the same kind), so that with none Android leaves the app itself. Below Android 12 it stays
+  on, or the activity would be closed. Not tried on a phone: `node scripts/back.mjs`.
 
 ## What has been run, and what has not
 
@@ -256,7 +256,8 @@ Changed on 2026-12-28 and **not run on any device, emulator or simulator**: the 
 view, the themed icon, the dark splash, the per-app language, the narrowed file sharing, the release script's refusals in a
 real release, and on iOS the privacy manifest, the encryption answer and the build number. `npm test` covers the scripts' own
 rules; the Android resources were linked with `aapt2` and `MainActivity.java` compiled against stand-ins for Capacitor's
-two classes, with no Gradle build.
+two classes, with no Gradle build. Nor has Back since it came to follow the page's history (`MainActivity.java` compiled
+against Capacitor's built classes, with no Gradle build).
 
 Rough Android emulator numbers (2026-12-27): debug APK 15 MB (web build 54 MB unpacked), first page about 3 s from
 process start; a jump to another page, its files read from the app, 0.06 to 0.2 s. A page turn in the iOS simulator took

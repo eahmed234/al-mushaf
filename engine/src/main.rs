@@ -15,15 +15,15 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 const HELP: &str = "\
-mushaf record check [RAWI …] [--surah 2,18-20] [--show N]   every reading against tests/recorded/model.json
-mushaf record take  [RAWI …] [--surah …] [--accept]         the record written again; --accept: also where a reading moved
-mushaf build [RAWI …] [--out build] [--stop-pages N] [--layout NAME]…
+./mushaf record check [RAWI …] [--surah 2,18-20] [--show N]   every reading against tests/recorded/model.json
+./mushaf record take  [RAWI …] [--surah …] [--accept]         the record written again; --accept: also where a reading moved
+./mushaf build [RAWI …] [--out build] [--stop-pages N] [--layout NAME]…
     the packs, options, vectors, page views, stops and madd data of each layout, and their proof: madinah15's in build/,
     another's in build/NAME/; no --layout: every layout
-mushaf madd check [RAWI …] [--out build] [--layout NAME]…   the madd data of a build held to its packs, every page placed again
-mushaf page RAWI PAGE [KEY=VALUE …] [--layout madinah15]    a page's view
-mushaf read RAWI REF [KEY=VALUE …]                          the words of a passage, such as 2:255 or 18
-mushaf check                                                what is wrong in data/statements and data/relations
+./mushaf madd check [RAWI …] [--out build] [--layout NAME]…   the madd data of a build held to its packs, every page placed again
+./mushaf page RAWI PAGE [KEY=VALUE …] [--layout madinah15]    a page's view
+./mushaf read RAWI REF [KEY=VALUE …]                          the words of a passage, such as 2:255 or 18
+./mushaf check                                                what is wrong in data/statements and data/relations
 
 --root DIR      the repository (default: here or above)
 --sources DIR   the folder of the spine and the fonts (default: ROOT/sources)";
@@ -271,7 +271,7 @@ fn record(a: &mut Args, place: &Place, take: bool, ruwat: &[&str]) -> Res<bool> 
         return Ok(moved.is_empty() && whole);
     }
     if moved.iter().any(|n| n.moved.is_some()) && !accept {
-        println!("nothing written: `mushaf record take --accept` records the readings as they are now");
+        println!("nothing written: `./mushaf record take --accept` records the readings as they are now");
         return Ok(false);
     }
     rec.read(m.e, &now.iter().map(|n| n.row).collect::<Vec<_>>(), true)?;
@@ -284,7 +284,7 @@ fn report(n: &Now, show: usize) {
     let Some(moved) = &n.moved else { return println!("{name}: not in the record") };
     println!("{name}: {} moved", moved.join(", "));
     match &n.words {
-        None => println!("    (the recorded reading is not kept here, so the words are not named: `mushaf record take` keeps it)"),
+        None => println!("    (the recorded reading is not kept here, so the words are not named: `./mushaf record take` keeps it)"),
         Some(w) => {
             w.iter().take(show).for_each(|w| println!("    {w}"));
             if w.len() > show {

@@ -79,24 +79,38 @@ export function applyAndroid(androidDir) {
 
 /** Back, put at the end of the activity's onCreate. Without it Android leaves the app even with a sheet open: the web view
  *  is not asked. Here it goes back through the page's own history, where an open sheet or card is an entry
- *  (web/src/backstack.ts) and so is the place before a jump; with none left the app goes to the background as it is. */
+ *  (web/src/backstack.ts) and so is the place before a jump. The callback is on only while there is such an entry, which the
+ *  web view tells its client of at each change of the history; with none, Android (12 and later) puts the app in the
+ *  background itself and can show that it will. Before 12 it would close the activity, so there the callback stays on. */
+const BACK_MARK = "        // Back (mobile/scripts/lib/resources.mjs)\n";
 const BACK = `
-        // Back (mobile/scripts/lib/resources.mjs)
-        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+${BACK_MARK}        final boolean leavingIsOurs = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S;
+        final androidx.activity.OnBackPressedCallback back = new androidx.activity.OnBackPressedCallback(leavingIsOurs) {
             @Override
             public void handleOnBackPressed() {
                 android.webkit.WebView web = getBridge() == null ? null : getBridge().getWebView();
                 if (web != null && web.canGoBack()) web.goBack();
                 else moveTaskToBack(true);
             }
+        };
+        getOnBackPressedDispatcher().addCallback(this, back);
+        if (getBridge() != null) getBridge().setWebViewClient(new com.getcapacitor.BridgeWebViewClient(getBridge()) {
+            @Override
+            public void doUpdateVisitedHistory(android.webkit.WebView view, String url, boolean isReload) {
+                super.doUpdateVisitedHistory(view, url, isReload);
+                back.setEnabled(leavingIsOurs || view.canGoBack());
+            }
         });
 `;
+/** The block of an android/ made before, whose callback was always on: taken out, for the one above. */
+const BACK_ALWAYS_ON = /\n        \/\/ Back \(mobile\/scripts\/lib\/resources\.mjs\)\n        getOnBackPressedDispatcher\(\)\.addCallback\(this, new [\s\S]*?\n        \}\);\n/;
 export function withBack(src) {
   if (src.includes(BACK)) return src;
+  const bare = src.replace(BACK_ALWAYS_ON, "");
   const end = "        EdgeToEdge.enable(this);\n";
-  if (src.split(end).length !== 2 || !src.includes("extends BridgeActivity") || src.includes("OnBackPressed"))
+  if (bare.split(end).length !== 2 || !bare.includes("extends BridgeActivity") || bare.includes("OnBackPressed"))
     throw new Error("resources: MainActivity.java is not the one expected (Back is not in)");
-  return src.replace(end, () => end + BACK);
+  return bare.replace(end, () => end + BACK);
 }
 
 /** The web view's colour until the page is drawn: the splash's ground, so that the splash of a phone in dark mode is not

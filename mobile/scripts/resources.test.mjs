@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { decodePng } from "../../web/scripts/icons.ts";
 import { LANG_NAMES } from "../../web/src/lang.ts";
 import { sendFile } from "../../web/src/send.ts";
 import { CapacitorStorage } from "../../web/src/store.ts";
@@ -104,9 +105,48 @@ test("the activity gets Back and the launch colour once; another shape is refuse
   const out = withLaunchGround(withBack(ACTIVITY));
   assert.equal(withLaunchGround(withBack(out)), out);
   assert.equal(out.split("setBackgroundColor(getColor(R.color.mushaf_splash_ground))").length, 2);
-  assert.equal(out.split("OnBackPressedCallback(true)").length, 2);
+  assert.equal(out.split("new androidx.activity.OnBackPressedCallback(").length, 2);
   for (const other of [ACTIVITY.replace("EdgeToEdge.enable(this);", ""), ACTIVITY.replace("super.onCreate", "setBackgroundColor(0); super.onCreate")])
     assert.throws(() => withLaunchGround(other), /launch colour is not in/);
+});
+
+/** Whether Back is the app's only while the page has somewhere to go back to (and before Android 12, where leaving closes it). */
+const whileNeeded = (java) => /OnBackPressedCallback\(leavingIsOurs\)/.test(java) && /doUpdateVisitedHistory[\s\S]*?setEnabled\(leavingIsOurs \|\| view\.canGoBack\(\)\)/.test(java);
+
+test("Back follows the page's history; a project made with the always-on callback is brought up to it", () => {
+  const before = ACTIVITY.replace("EdgeToEdge.enable(this);\n", `EdgeToEdge.enable(this);
+
+        // Back (mobile/scripts/lib/resources.mjs)
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                moveTaskToBack(true);
+            }
+        });
+`);
+  assert.ok(!whileNeeded(before));
+  assert.ok(whileNeeded(withBack(ACTIVITY)));
+  const after = withBack(before);
+  assert.ok(whileNeeded(after) && !after.includes("OnBackPressedCallback(true)"), after);
+  assert.equal(after, withBack(ACTIVITY));
+  assert.throws(() => withBack(ACTIVITY.replace("super.onCreate", "OnBackPressed(); super.onCreate")), /Back is not in/);
+});
+
+test("the listing's icon is a full opaque square of 512 with the app's mark", () => {
+  const icon = decodePng(readFileSync(mine("play/icon-512.png"))), big = decodePng(readFileSync(mine("ios/AppIcon-1024.png")));
+  /** How far, on average, a picture is from the 1024 px icon halved. */
+  const off = (p) => {
+    let sum = 0;
+    for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) for (let k = 0; k < 3; k++) {
+      const at = (dx, dy) => big.data[((2 * y + dy) * 1024 + 2 * x + dx) * big.channels + k];
+      sum += Math.abs(p.data[(y * 512 + x) * p.channels + k] - (at(0, 0) + at(1, 0) + at(0, 1) + at(1, 1)) / 4);
+    }
+    return sum / (512 * 512 * 3);
+  };
+  const square = (p) => p.width === 512 && p.height === 512 && p.channels === 3 && off(p) < 2;
+  assert.ok(square(icon), `${icon.width}x${icon.height}, ${icon.channels} channels, ${off(icon)} off`);
+  // the web's own icon has rounded, clear corners
+  assert.ok(!square(decodePng(readFileSync(fileURLToPath(new URL("../../web/icons/icon-512.png", import.meta.url))))));
 });
 
 test("a generated Android project gets all of it, and again without harm", () => {
