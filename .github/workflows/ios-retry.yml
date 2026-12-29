@@ -15,6 +15,7 @@ permissions:
 jobs:
   again:
     if: >-
+      github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.conclusion != 'skipped' &&
       github.event.workflow_run.run_attempt < 5
     runs-on: ubuntu-latest

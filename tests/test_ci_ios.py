@@ -39,6 +39,8 @@ def problems(ios: dict, retry: dict, ci: dict) -> list[str]:
     if retry["on"]["workflow_run"].get("workflows") != [ios["name"]]:
         out.append("the retry does not follow the iOS run")
     again = "\n".join(str(s.get("run", "")) for s in retry["jobs"]["again"]["steps"])
+    if "head_repository.full_name == github.repository" not in str(retry["jobs"]["again"].get("if", "")):
+        out.append("a fork's run would be started again")
     if "run_attempt <" not in str(retry["jobs"]["again"].get("if", "")):
         out.append("the retry has no end")
     if "(.steps | length) == 0" not in again or "not acquired by Runner" not in again \
@@ -76,6 +78,7 @@ class IosApart(unittest.TestCase):
             "some of the checks": line("simulator", "node scripts/ios.mjs", "node scripts/ios.mjs --only ab"),
             "a check that may fail": lambda i, r, c: i["jobs"]["simulator"]["steps"][-3].update({"continue-on-error": True}),
             "a secret": lambda i, r, c: i["jobs"]["simulator"].update(env={"T": "${{ secrets.CLOUDFLARE_API_TOKEN }}"}),
+            "a retry of a fork's run": lambda i, r, c: r["jobs"]["again"].update({"if": "github.event.workflow_run.run_attempt < 5"}),
             "a retry without end": lambda i, r, c: r["jobs"]["again"].update({"if": "true"}),
             "a retry of a failed check": line("again", "(.steps | length) == 0", "true", flow=1),
             "a retry for any reason": line("again", "not acquired by Runner", "", flow=1),

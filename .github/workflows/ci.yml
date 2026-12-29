@@ -25,33 +25,38 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
           cache: pip
-      - run: pip install -e ".[render]"
+      # (the versions of the last green run on 2026-12-28, so a new release changes nothing by itself)
+      - run: pip install -e ".[render]" PyYAML==6.0.5 numpy==2.6.0 pymupdf==1.28.2
       # KFGQPC's texts and fonts and DigitalKhatt (sha256-checked, see tools/sources.tsv); cached until the list changes
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: sources
           key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
+      # the Rust of rust-toolchain.toml
+      - run: rustup toolchain install
       - run: python -I tools/fetch_sources.py
       - run: python tools/build_spine.py
       # the engine's dependencies and its compiled state: the sources' own where nothing of them changed, else the last
       # build with the same dependencies
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cargo
         with:
           path: |
             ~/.cargo/registry
             engine/target
-          key: cargo-tests-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-${{ hashFiles('engine/src/**', 'engine/tests/**', 'engine/examples/**', 'engine/Cargo.toml') }}
-          restore-keys: cargo-tests-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-
+          key: cargo-tests-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'engine/Cargo.lock') }}-${{ hashFiles('engine/src/**', 'engine/tests/**', 'engine/examples/**', 'engine/Cargo.toml') }}
+          restore-keys: cargo-tests-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'engine/Cargo.lock') }}-
       # cargo compiles again what is newer than its last build, and a checkout makes every file new: where the state restored was
       # compiled from these same files (the key is their hash), they are given an old date and nothing is compiled
       - run: '[ "${{ steps.cargo.outputs.cache-hit }}" != true ] || git ls-files -z engine | xargs -0 touch -d 2000-01-01'
-      - run: cargo test --release --manifest-path engine/Cargo.toml
+      - run: cargo test --release --locked --manifest-path engine/Cargo.toml
       - run: ./mushaf check
       # every row of the record (every rāwī, every sūrah) read again
       - run: ./mushaf record check
@@ -68,32 +73,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
           cache: pip
-      - run: pip install -e ".[render]"
-      - uses: actions/cache@v4
+      # (the versions of the last green run on 2026-12-28, so a new release changes nothing by itself)
+      - run: pip install -e ".[render]" PyYAML==6.0.5 numpy==2.6.0 pymupdf==1.28.2
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: sources
           key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
+      # the Rust of rust-toolchain.toml
+      - run: rustup toolchain install
       - run: python -I tools/fetch_sources.py
       - run: python tools/build_spine.py
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cargo
         with:
           path: |
             ~/.cargo/registry
             engine/target
-          key: cargo-site-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-${{ hashFiles('engine/src/**', 'engine/tests/**', 'engine/examples/**', 'engine/Cargo.toml') }}
-          restore-keys: cargo-site-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-
+          key: cargo-site-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'engine/Cargo.lock') }}-${{ hashFiles('engine/src/**', 'engine/tests/**', 'engine/examples/**', 'engine/Cargo.toml') }}
+          restore-keys: cargo-site-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'engine/Cargo.lock') }}-
       - run: '[ "${{ steps.cargo.outputs.cache-hit }}" != true ] || git ls-files -z engine | xargs -0 touch -d 2000-01-01'
       # (the Node the `web` jobs test with)
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26"
-          check-latest: true
+          node-version: "26.15.1"
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
@@ -101,6 +110,8 @@ jobs:
       # the packs, options, vectors, page views, stop data and places of the madd signs of all twenty, for every page layout
       # (madinah15 in build/, the others in folders of their names there), with the proof of the packs and the checks of the stop data and of
       # every page's madd signs; any error fails the job
+      # (`./mushaf` compiles by itself: this stops it first where Cargo.lock does not match Cargo.toml)
+      - run: cargo fetch --locked --manifest-path engine/Cargo.toml
       - run: ./mushaf build
       - run: python -m render.shapes
       # (the tests of the madd data read the packs, so they run here and are on the skip list of the other job)
@@ -117,7 +128,7 @@ jobs:
           npm run bundle
       # the build and the published files the site above is made of, for the `web` jobs (in one file: there are tens of thousands)
       - run: tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: built
           path: built.tar.zst
@@ -130,7 +141,7 @@ jobs:
           printf '{"commit":"%s","built":"%s","run":"%s/%s/actions/runs/%s"}\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" \
             "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > web/dist/build.json
           cat web/dist/build.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
           path: web/dist
@@ -138,7 +149,7 @@ jobs:
           compression-level: 1
           retention-days: 14
       # the proofs (one a page layout), for whoever asks what a deployed build was checked with
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: proof
           path: |
@@ -160,31 +171,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: sources
           key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
       - run: python3 -I tools/fetch_sources.py
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26"
-          check-latest: true
+          node-version: "26.15.1"
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
         working-directory: web
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: built
       - run: tar -I zstd -xf built.tar.zst
       - run: npm test -- --part ${{ matrix.part }}/4
         working-directory: web
+      # the app shells' scripts and resources (mobile/scripts/*.test.mjs): they need no install and take seconds
+      - run: npm test
+        working-directory: mobile
 
   # Publishes the site `site` built, to Cloudflare Pages, on a push to main when every job above passed. Without the two
   # secrets (docs/deploy.md) it does nothing and passes. One deploy at a time; a run for a commit that is no longer main's tip
   # publishes nothing, so a slow run never replaces a newer site; but where main moved on by documents alone it publishes, for
-  # such a push has no run of its own (`paths-ignore` above).
+  # such a push has no run of its own (`paths-ignore` above). The Cloudflare secrets are given to the one step that publishes,
+  # and this job cannot write to the repository: `tag` below does, with no secret.
   deploy:
     needs: [tests, site, web]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -194,17 +210,20 @@ jobs:
       group: deploy
       cancel-in-progress: false
     permissions:
-      contents: write   # the data tag
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       PROJECT: al-mushaf
       SITE_URL: https://al-mushaf.pages.dev
     steps:
       - name: Are the secrets set?
         id: gate
+        env:
+          # (true or false: the secrets themselves are not in this step)
+          HAVE_SECRETS: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
         run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+          if [ "$HAVE_SECRETS" = true ]; then
             echo "go=true" >> "$GITHUB_OUTPUT"
           else
             echo "go=false" >> "$GITHUB_OUTPUT"
@@ -231,19 +250,21 @@ jobs:
             echo "go=false" >> "$GITHUB_OUTPUT"
             echo "::notice title=Not deployed::main is at $tip; the run for that commit publishes the site."
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.tip.outputs.go == 'true'
         with:
+          persist-credentials: false
           fetch-depth: 1
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.tip.outputs.go == 'true'
         with:
           name: site
           path: site
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.tip.outputs.go == 'true'
         with:
-          node-version: "24"
+          node-version: "24.24.0"
+          package-manager-cache: false
       - name: Does the artifact belong to this commit?
         id: data
         if: steps.tip.outputs.go == 'true'
@@ -262,12 +283,20 @@ jobs:
         id: version
         if: steps.tip.outputs.go == 'true'
         run: node web/scripts/readings_version.ts "site/data/${{ steps.data.outputs.schema }}/index.json" live.json
+      # wrangler and what it depends on, as tools/deploy/package-lock.json has them; no secret is in this step
+      - name: Install wrangler
+        if: steps.tip.outputs.go == 'true'
+        run: npm ci
+        working-directory: tools/deploy
       - name: Deploy to Cloudflare Pages
         if: steps.tip.outputs.go == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           # (an ASCII commit message: the header cannot carry Arabic)
           msg=$(git log -1 --pretty=%s | LC_ALL=C tr -cd '[:print:]')
-          npx --yes wrangler@4.176.0 pages deploy site --project-name "$PROJECT" --branch main \
+          tools/deploy/node_modules/.bin/wrangler pages deploy site --project-name "$PROJECT" --branch main \
             --commit-hash "$GITHUB_SHA" --commit-message "${msg:-deploy}" --commit-dirty=true
       - name: Is the live index the built one?
         if: steps.tip.outputs.go == 'true'
@@ -280,14 +309,27 @@ jobs:
             sleep 10
           done
           echo "::error::$SITE_URL/data/$schema/index.json is not the index that was deployed"; exit 1
-      # the readings' version is the deploy's to give (web/scripts/readings_version.ts): a build is tagged data-vMAJOR.MINOR.PATCH once
+
+  # The readings' version is the deploy's to give (web/scripts/readings_version.ts): a build is tagged data-vMAJOR.MINOR.PATCH
+  # once, after `deploy` saw it live. The only job that writes to the repository, so the only one whose checkout keeps the token.
+  tag:
+    needs: deploy
+    if: needs.deploy.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
       - name: Tag the readings
-        if: steps.tip.outputs.go == 'true' && steps.version.outputs.tag != ''
+        env:
+          TAG: ${{ needs.deploy.outputs.tag }}
         run: |
           set -eu
-          tag='${{ steps.version.outputs.tag }}'
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$tag" -m "Readings deployed from $GITHUB_SHA by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$GITHUB_SHA"
-          git push origin "refs/tags/$tag"
-          echo "tag $tag"
+          git tag -a "$TAG" -m "Readings deployed from $GITHUB_SHA by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"
+          echo "tag $TAG"

@@ -18,9 +18,9 @@ CHECKS = {"tests", "site", "web"}
 PROOFS = {"build/pack/proof.json", "build/indopak13/pack/proof.json", "build/indopak16/pack/proof.json", "build/indopak15/pack/proof.json"}
 # the commands of each job that checks, each a line of its own: nothing narrows it and nothing hides that it failed
 RUNS = {
-    "tests": ("cargo test --release --manifest-path engine/Cargo.toml", "./mushaf check", "./mushaf record check",
+    "tests": ("cargo test --release --locked --manifest-path engine/Cargo.toml", "./mushaf check", "./mushaf record check",
               "python tools/test.py -j 4 --strict", "python -m checks.api"),
-    "site": ("./mushaf build", "python -m render.shapes", "python tools/test.py test_madd_data", "python -m render.shawahid_data build",
+    "site": ("cargo fetch --locked --manifest-path engine/Cargo.toml", "./mushaf build", "python -m render.shapes", "python tools/test.py test_madd_data", "python -m render.shawahid_data build",
              "python -m render.reconciled_data build", "npm run assets", "npm run typecheck", "npm run bundle", "tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public"),
     "web": ("tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/4"),
 }
@@ -38,6 +38,42 @@ def uploads(job: dict) -> list[str]:
     return [str(s.get("with", {}).get("name")) for s in ups]
 
 
+def secrets_and_rights(ci: dict) -> list[str]:
+    """Who holds the Cloudflare secrets and who may write to the repository: [] when each has no more than it needs."""
+    jobs, out = ci["jobs"], []
+    deploy, tag = jobs.get("deploy", {}), jobs.get("tag", {})
+    secret = ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")
+    publish = [s for s in deploy.get("steps", []) if "pages deploy" in str(s.get("run", ""))]
+    if len(publish) != 1 or any(publish[0].get("env", {}).get(n) != f"${{{{ secrets.{n} }}}}" for n in secret):
+        out.append("the step that publishes does not read the Cloudflare secrets")
+    # elsewhere a secret is only compared with '', which gives true or false
+    rest = {**deploy, "steps": [s for s in deploy.get("steps", []) if s not in publish]}
+    if "secrets." in re.sub(r"secrets\.\w+ != ''", "", str(rest)):
+        out.append("a Cloudflare secret is given to more than the step that publishes")
+    if "CLOUDFLARE" in str(ci.get("env", {})) or any("secrets." in str(j.get("env", {})) for j in jobs.values()):
+        out.append("a secret is in a whole job's or the workflow's environment")
+    if ci.get("permissions") != {"contents": "read"}:
+        out.append(f"the workflow's permissions are not contents: read: {ci.get('permissions')}")
+    out += [f"`{name}` may write: {j['permissions']}" for name, j in jobs.items()
+            if name != "tag" and "write" in str(j.get("permissions", ""))]
+    if tag.get("permissions") != {"contents": "write"} or "secrets." in str(tag):
+        out.append("`tag` must have contents: write and no secret")
+    if tag.get("needs") != "deploy" or any(f in str(tag.get("if", "")) for f in ("always(", "failure(", "cancelled(", "||")):
+        out.append("`tag` must run only after `deploy` passed")
+    for name, job in jobs.items():
+        for s in job.get("steps", []):
+            uses = str(s.get("uses", ""))
+            if name != "tag" and uses.startswith("actions/checkout@") and s.get("with", {}).get("persist-credentials") is not False:
+                out.append(f"`{name}` keeps the token in its checkout")
+    return out
+
+
+def unpinned(flow: dict) -> list[str]:
+    """The actions of a workflow that are not named by a full commit."""
+    return [u for j in flow["jobs"].values() for s in j.get("steps", []) if (u := str(s.get("uses", "")))
+            and not re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", u)]
+
+
 def problems(ci: dict) -> list[str]:
     """What is wrong with the workflow's deploy gate: [] when it is right."""
     jobs, out = ci["jobs"], []
@@ -53,15 +89,20 @@ def problems(ci: dict) -> list[str]:
     published = [i for i, s in enumerate(steps) if "wrangler" in s and "pages deploy" in s]
     if not published:
         out.append("deploy does not run wrangler pages deploy")
-    # the index is numbered before it is published, and the number is tagged after it is seen live
-    at = [i for i, s in enumerate(steps) if "readings_version.ts" in s] + published + [i for i, s in enumerate(steps) if "cmp -s live.json" in s] + [
-        i for i, s in enumerate(steps) if "git tag -a" in s]
-    if len(at) != 4 or at != sorted(at):
-        out.append("deploy does not number the readings, publish them, see them live and tag them, in this order")
+    elif "tools/deploy/node_modules/.bin/wrangler " not in steps[published[0]] or not any(
+            s.get("run") == "npm ci" and s.get("working-directory") == "tools/deploy" for s in deploy.get("steps", [])):
+        out.append("deploy does not publish with the wrangler of tools/deploy's lockfile")
+    # the index is numbered before it is published, and the number is tagged (by the job that follows) after it is seen live
+    at = [i for i, s in enumerate(steps) if "readings_version.ts" in s] + published + [i for i, s in enumerate(steps) if "cmp -s live.json" in s]
+    if len(at) != 3 or at != sorted(at):
+        out.append("deploy does not number the readings, publish them and see them live, in this order")
+    tag = jobs.get("tag", {})
+    if not any("git tag -a" in ln for ln in lines(tag)) or deploy.get("outputs", {}).get("tag") != "${{ steps.version.outputs.tag }}" \
+            or "needs.deploy.outputs.tag" not in str(tag.get("if", "")):
+        out.append("the number `deploy` gave is not tagged")
+    out += secrets_and_rights(ci)
     if not any("download-artifact" in s for s in steps):
         out.append("deploy does not publish the artifact of `site`")
-    if "CLOUDFLARE_API_TOKEN" not in str(deploy.get("env", {})):
-        out.append("deploy does not read the secret CLOUDFLARE_API_TOKEN")
 
     for name, needed in RUNS.items():
         job = jobs.get(name, {})
@@ -168,7 +209,18 @@ class DeployGate(unittest.TestCase):
                 next(i for i, s in enumerate(c["jobs"]["deploy"]["steps"]) if s.get("id") == "version")),
             "readings numbered after they are published": lambda c: c["jobs"]["deploy"]["steps"].append(c["jobs"]["deploy"]["steps"].pop(
                 next(i for i, s in enumerate(c["jobs"]["deploy"]["steps"]) if s.get("id") == "version"))),
-            "readings tagged before they are live": lambda c: c["jobs"]["deploy"]["steps"].insert(0, c["jobs"]["deploy"]["steps"].pop()),
+            "readings tagged before they are live": lambda c: c["jobs"]["tag"].update(needs="site"),
+            "a tag after a failed deploy": lambda c: c["jobs"]["tag"].update({"if": "always() && needs.deploy.outputs.tag != ''"}),
+            "readings never tagged": lambda c: c["jobs"].pop("tag"),
+            "a number that does not reach the tag": lambda c: c["jobs"]["deploy"].pop("outputs"),
+            "the token in the whole job": lambda c: c["jobs"]["deploy"]["env"].update(T="${{ secrets.CLOUDFLARE_API_TOKEN }}"),
+            "the token in another step": step("deploy", env={"T": "${{ secrets.CLOUDFLARE_API_TOKEN }}"}),
+            "a deploy job that may write": lambda c: c["jobs"]["deploy"]["permissions"].update(contents="write"),
+            "a workflow that may write": lambda c: c["permissions"].update(contents="write"),
+            "a secret in the job that writes": step("tag", env={"T": "${{ secrets.CLOUDFLARE_API_TOKEN }}"}),
+            "a checkout that keeps the token": lambda c: c["jobs"]["site"]["steps"][0]["with"].pop("persist-credentials"),
+            "wrangler resolved afresh": lambda c: next(s for s in c["jobs"]["deploy"]["steps"] if "pages deploy" in s.get("run", "")).update(
+                run="npx --yes wrangler@4.176.0 pages deploy site"),
             "a site whose artifact is not uploaded": lambda c: c["jobs"]["site"]["steps"].pop(
                 next(i for i, s in enumerate(c["jobs"]["site"]["steps"])
                      if "upload-artifact" in str(s.get("uses", "")) and s["with"]["name"] == "site")),
@@ -182,6 +234,12 @@ class DeployGate(unittest.TestCase):
                 broken = copy.deepcopy(self.ci)
                 edit(broken)
                 self.assertTrue(problems(broken), what)
+
+    def test_every_action_is_pinned_to_a_commit(self):
+        for f in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            self.assertEqual(unpinned(yaml.safe_load(f.read_text(encoding="utf-8"))), [], f.name)
+        for bad in ("actions/checkout@v4", "actions/checkout@3d3c42e", "actions/checkout@main"):
+            self.assertEqual(unpinned({"jobs": {"a": {"steps": [{"uses": bad}]}}}), [bad])
 
     def test_a_push_of_documents_only_runs_nothing_and_a_pull_request_everything(self):
         on = self.ci.get("on", self.ci.get(True))   # (YAML reads a bare `on` as True)

@@ -1,0 +1,3 @@
+# The Rust CI builds with, and rustup here (docs/deploy.md). Raise it on purpose: the caches of CI are keyed on this file.
+[toolchain]
+channel = "1.99.1"
