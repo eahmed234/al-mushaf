@@ -1,17 +1,22 @@
 // The signed release build, an APK and an AAB: web build, cap add/sync, assembleRelease and bundleRelease, then
 // apksigner and jarsigner with the key of the four WUJUH_ variables (lib/signing.mjs). No emulator and no checks on one.
-//   node scripts/release.mjs        → build/release/wujuh-<version>.apk and .aab
+//   node scripts/release.mjs [--force]        → build/release/wujuh-<version>.apk and .aab
+// Refused (lib/gates.mjs): a tree that is not clean and pushed, a local address in the app, readings that are not the live
+// site's. `--force` builds all the same and says what it let through.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { run } from "./lib/adb.mjs";
 import { androidDir, appId, checkReleaseConfig, gradle, prepareAndroid, toolDefaults, version } from "./lib/project.mjs";
+import { gate, gitProblems, gitState, liveProblems, localProblems } from "./lib/gates.mjs";
 import { KEY_VARIABLES, aabSignArgs, apkSignArgs, keyFromEnv, redact } from "./lib/signing.mjs";
 
 const out = fileURLToPath(new URL("../build/release/", import.meta.url));
 const say = (s) => console.log(`release: ${s}`);
 
 async function main() {
+  const args = process.argv.slice(2), force = args.includes("--force");
+  if (args.some((a) => a !== "--force")) throw new Error(`release: no such option: ${args.filter((a) => a !== "--force").join(" ")}`);
   const key = keyFromEnv(process.env);   // before anything is built
   // npm, cap and Gradle do not need them, so they never see them
   for (const k of KEY_VARIABLES) delete process.env[k];
@@ -25,8 +30,12 @@ async function main() {
   mkdirSync(out, { recursive: true });
   for (const f of [apk, aab]) rmSync(f, { force: true });   // a failed run leaves no earlier build to be taken for its own
 
+  const skipped = gate(gitProblems(gitState(fileURLToPath(new URL("../../", import.meta.url)))), force, say);
+  delete process.env.VITE_SITE_ORIGIN;   // the app is built for the live site, whatever a test left set
   await prepareAndroid({ say });
-  checkReleaseConfig(JSON.parse(readFileSync(join(androidDir, "app", "src", "main", "assets", "capacitor.config.json"), "utf8")), appId());
+  const assets = join(androidDir, "app", "src", "main", "assets");
+  checkReleaseConfig(JSON.parse(readFileSync(join(assets, "capacitor.config.json"), "utf8")), appId());
+  skipped.push(...gate([...localProblems(assets), ...await liveProblems(join(assets, "public"))], force, say));
   // (clean: built over an older tree the APK keeps the room of files taken out, mobile/README.md)
   const g = await gradle(["clean", "assembleRelease", "bundleRelease"], { say });
   await run("./gradlew", ["--stop"], { cwd: androidDir });
@@ -42,6 +51,7 @@ async function main() {
   await sign(apksigner, apkSignArgs(key, join(built, "apk", "release", "app-release-unsigned.apk"), apk));
   await sign(jarsigner, aabSignArgs(key, join(built, "bundle", "release", "app-release.aab"), aab));
   say(`${appId()} ${version()}, signed:\n  ${apk}\n  ${aab}`);
+  if (skipped.length) say(`built with --force, though:\n  ${skipped.join("\n  ")}`);
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1); });

@@ -1,8 +1,11 @@
 {
-  "appId": "io.github.eahmed234.wujuh",
+  "appId": "app.wujuh",
   "appName": "Wujūh",
   "webDir": "../web/dist-app",
   "backgroundColor": "#FFFFFF",
+  "android": {
+    "minWebViewVersion": 108
+  },
   "ios": {
     "contentInset": "never"
   },

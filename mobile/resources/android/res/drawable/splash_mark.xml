@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The splash's mark in the colour of day or night: the picture's shape, tinted. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/splash_icon"
+    android:tint="@color/mushaf_splash_mark" />

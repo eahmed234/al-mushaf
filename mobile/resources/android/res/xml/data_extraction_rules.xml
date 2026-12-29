@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later: what a backup and a copy to a new phone leave out. The readings synced from the site
+     (files/readings/, web/src/store.ts) are tens of MB and are fetched again; past 25 MB a cloud backup saves nothing,
+     the settings and bookmarks included. Everything else is kept. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="readings/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="readings/" />
+    </device-transfer>
+</data-extraction-rules>

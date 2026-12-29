@@ -34,13 +34,20 @@ export function withVersion(gradle, v) {
   return set(set(gradle, /\bversionCode \d+/g, `versionCode ${versionCode(v)}`), /\bversionName "[^"]*"/g, `versionName "${v}"`);
 }
 
-/** ios/App/App.xcodeproj/project.pbxproj with that version in it, in both its configurations (`cap add` writes 1.0 and 1). */
-export function withIosVersion(pbxproj, v) {
+/** An iPhone build's number (CFBundleVersion), apart from the version: the UTC time it was made, YYYYMMDDHHMM. App Store
+ *  Connect takes a number once, so a build it turns down is uploaded again, at the same version, as a later one. */
+export const buildNumber = (at) => at.toISOString().replace(/\D/g, "").slice(0, 12);
+
+/** ios/App/App.xcodeproj/project.pbxproj with that version and build number in it, in both its configurations (`cap add`
+ *  writes 1.0 and 1). */
+export function withIosVersion(pbxproj, v, build) {
+  versionCode(v);   // refuses another shape of version
+  if (!/^\d{12}$/.test(build)) throw new Error(`the build number "${build}" is not YYYYMMDDHHMM`);
   const set = (src, line, value) => {
     if (src.match(line)?.length !== 2) throw new Error("ios/App/App.xcodeproj is not the one expected (the version is not in)");
     return src.replace(line, () => value);
   };
-  return set(set(pbxproj, /\bMARKETING_VERSION = [^;]*;/g, `MARKETING_VERSION = ${v};`), /\bCURRENT_PROJECT_VERSION = [^;]*;/g, `CURRENT_PROJECT_VERSION = ${versionCode(v)};`);
+  return set(set(pbxproj, /\bMARKETING_VERSION = [^;]*;/g, `MARKETING_VERSION = ${v};`), /\bCURRENT_PROJECT_VERSION = [^;]*;/g, `CURRENT_PROJECT_VERSION = ${build};`);
 }
 
 // where a generated project names its id
@@ -74,19 +81,25 @@ export function checkReleaseConfig(config, id) {
     if (config[p]?.webContentsDebuggingEnabled === true) throw new Error(`release: ${p}.webContentsDebuggingEnabled is on; leave it unset in capacitor.config.json`);
 }
 
+/** The first address of the machine itself in a text, if there is one: what a build made for a test fetches from. */
+export const localAddress = (text) => /\bhttps?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?![\w.-])/.exec(text)?.[0];
+
 /** What is wrong with a built iPhone app that is to be given out, read off the .app itself: another id, name or version, not for the
- *  phone's processor, the test's probe or the test's site in it, or no readings. */
-export function appProblems({ info, archs, config, files, text }, { id, version, code, name }) {
+ *  phone's processor, no privacy manifest or no answer on encryption, the test's probe or the test's site in it, or no
+ *  readings. `privacy`: whether PrivacyInfo.xcprivacy is at the .app's root. */
+export function appProblems({ info, archs, config, files, text, privacy }, { id, version, build, name }) {
   const out = [];
   const same = (what, is, want) => { if (is !== want) out.push(`${what} is ${is}, not ${want}`); };
   same("the id", info.CFBundleIdentifier, id);
   same("the name", info.CFBundleDisplayName, name);
   same("the version", info.CFBundleShortVersionString, version);
-  same("the build number", info.CFBundleVersion, String(code));
+  same("the build number", info.CFBundleVersion, build);
   same("the processor", archs, "arm64");
   try { checkReleaseConfig(config, id); } catch (e) { out.push(e.message); }
   if (files.some((f) => /^ios-(probe\.js|test\.json)$/.test(f)) || text.includes("ios-probe.js")) out.push("the simulator test's probe is in it");
-  if (/http:\/\/localhost:\d/.test(text)) out.push("its site is a local one: a web build of the simulator test");
+  if (!privacy) out.push("the privacy manifest is not in it");
+  if (info.ITSAppUsesNonExemptEncryption !== false) out.push("Info.plist does not say that its encryption is exempt");
+  if (localAddress(text)) out.push("its site is a local one: a web build of the simulator test");
   if (!files.includes("index.html") || !files.some((f) => /^data\/v\d+\/index\.json$/.test(f))) out.push("the page or its readings are not in it");
   return out;
 }
@@ -113,7 +126,7 @@ export async function prepareAndroid({ say, buildWeb = true }) {
   if (missingPackages(json("package.json"), installed).length) await step("npm ci", "npm", ["ci"], mobile);
   if (!existsSync(androidDir)) await step("npx cap add android", "npx", ["cap", "add", "android"], mobile);
   await step("npx cap sync android", "npx", ["cap", "sync", "android"], mobile);
-  applyAndroid(androidDir);   // the icon, the splash and the bar colours (mobile/resources/)
+  applyAndroid(androidDir);   // what is ours (mobile/resources/, lib/resources.mjs)
   const file = join(androidDir, "app", "build.gradle");
   writeFileSync(file, withVersion(readFileSync(file, "utf8"), version()));
 }

@@ -6,7 +6,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { appId, appProblems, checkGenerated, config, version, versionCode, withIosVersion } from "./lib/project.mjs";
+import { appId, appProblems, buildNumber, checkGenerated, config, version, withIosVersion } from "./lib/project.mjs";
 import { applyIos } from "./lib/resources.mjs";
 import { run, san } from "./lib/simctl.mjs";
 
@@ -21,7 +21,7 @@ async function must(what, cmd, args, opts) {
 }
 
 async function main() {
-  const ipa = join(out, `wujuh-${version()}-unsigned.ipa`);
+  const ipa = join(out, `wujuh-${version()}-unsigned.ipa`), number = buildNumber(new Date());
   mkdirSync(out, { recursive: true });
   rmSync(ipa, { force: true });   // a failed run leaves no earlier build to be taken for its own
   rmSync(build, { recursive: true, force: true });
@@ -32,7 +32,7 @@ async function main() {
   await must("npx cap sync ios", "npx", ["cap", "sync", "ios"], { cwd: mobile });   // (it empties public/ first: the test's probe goes)
   applyIos(iosDir);
   const project = join(iosDir, "App", "App.xcodeproj", "project.pbxproj");
-  writeFileSync(project, withIosVersion(readFileSync(project, "utf8"), version()));
+  writeFileSync(project, withIosVersion(readFileSync(project, "utf8"), version(), number));
 
   await must("xcodebuild (iPhone, Release, unsigned)", "xcodebuild", ["-project", join(iosDir, "App", "App.xcodeproj"), "-scheme", "App", "-configuration", "Release",
     "-destination", "generic/platform=iOS", "-derivedDataPath", join(build, "dd"), "CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO", "CODE_SIGN_IDENTITY=", "build"]);
@@ -40,13 +40,13 @@ async function main() {
   const info = JSON.parse(await must("reading the app's Info.plist", "plutil", ["-convert", "json", "-o", "-", join(app, "Info.plist")]));
   const archs = (await must("reading what the program runs on", "lipo", ["-archs", join(app, info.CFBundleExecutable)])).trim();
   const pub = join(app, "public"), files = readdirSync(pub, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => relative(pub, join(e.parentPath, e.name)));
-  const problems = appProblems({ info, archs, config: JSON.parse(readFileSync(join(app, "capacitor.config.json"), "utf8")), files,
-    text: files.filter((f) => /\.(html|js)$/.test(f)).map((f) => readFileSync(join(pub, f), "utf8")).join("\n") }, { id: appId(), version: version(), code: versionCode(version()), name: config().appName });
+  const problems = appProblems({ info, archs, config: JSON.parse(readFileSync(join(app, "capacitor.config.json"), "utf8")), files, privacy: existsSync(join(app, "PrivacyInfo.xcprivacy")),
+    text: files.filter((f) => /\.(html|js)$/.test(f)).map((f) => readFileSync(join(pub, f), "utf8")).join("\n") }, { id: appId(), version: version(), build: number, name: config().appName });
   if (problems.length) throw new Error(`ipa: the app is not one to give out:\n  ${problems.join("\n  ")}`);
 
   cpSync(app, join(build, "Payload", "App.app"), { recursive: true, verbatimSymlinks: true });
   await must("packing", "zip", ["-qry", ipa, "Payload"], { cwd: build });
-  say(`${appId()} ${version()}, unsigned, ${archs}, ${(statSync(ipa).size / 1e6).toFixed(1)} MB:\n  ${san(ipa)}`);
+  say(`${appId()} ${version()} (build ${number}), unsigned, ${archs}, ${(statSync(ipa).size / 1e6).toFixed(1)} MB:\n  ${san(ipa)}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main().catch((e) => { console.error(san(e.message)); process.exit(1); });

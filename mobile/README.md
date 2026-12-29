@@ -5,7 +5,8 @@ The iOS and Android apps are a [Capacitor](https://capacitorjs.com) shell around
 layout with the stops, the madd signs' places, the verses of the rulings and the words to search) that takes corrected
 readings, stops, signs and verses from the site into device storage ([docs/render.md](../docs/render.md#the-app-entry),
 [docs/packs.md](../docs/packs.md)). The app has no design of its own and does not use Ionic. Its id is
-`io.github.eahmed234.wujuh` (`appId` in `capacitor.config.json`); it is the installed app's identity and does not change.
+`app.wujuh` (`appId` in `capacitor.config.json`), after the site's name; it is the installed app's identity and cannot change once a
+store has it.
 A generated `android/` or `ios/` keeps the id it was made with, so the scripts refuse one of another id and say how to
 move it out of the way.
 
@@ -13,7 +14,7 @@ move it out of the way.
 
 Needs Node 24+, JDK 21 (`JAVA_HOME`), the Android SDK (`ANDROID_HOME`, default `~/Android/Sdk`: platform 37,
 build-tools 37, platform-tools, emulator, an AVD named `almushaf`), and `web/node_modules` and `web/public`
-(`npm run assets` in `web/`). Versions: Capacitor 9.1.0, `@capacitor/filesystem` 9.0.0 (pinned; compileSdk 37,
+(`npm run assets` in `web/`). Versions: Capacitor 9.2.1, `@capacitor/filesystem` 9.0.0 (pinned; compileSdk 37,
 AGP 9.4.1, minSdk 26).
 
 ```
@@ -44,8 +45,9 @@ Once, the maintainer makes the signing key, outside the repo. `keytool` asks for
 keytool -genkeypair -v -keystore ~/wujuh-release.jks -alias wujuh -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Wujuh"
 ```
 
-**Back the file and its password up in two places.** Android takes an update only from the same key, so without it nobody
-who has the app can update it.
+**Back the file and its password up in two places**, not both on this computer (the file and the password in a password
+manager, say, and the file on a drive kept elsewhere). Android takes an update only from the same key, so without it nobody
+who has a copy signed with it can update it.
 
 Four variables say where the key is; nothing writes their values down. In bash (in fish, `read -s -x NAME` for the
 passwords), typed so that the password stays out of the shell's history:
@@ -63,14 +65,62 @@ cd mobile && node scripts/release.mjs
 ```
 
 It builds the web app, syncs, runs `clean assembleRelease bundleRelease`, and signs with `apksigner` and `jarsigner`. It
-starts no emulator and runs no checks. The results are `build/release/wujuh-<version>.apk` (to install by hand) and
+starts no emulator and runs no checks. It refuses (`scripts/lib/gates.mjs`):
+
+- a tree that is not clean, or a commit that is on no branch of the remote (as this clone last saw it);
+- a page, script or config in the app with an address of the build machine (`localhost`, `127.0.0.1`);
+- readings in the app that are not the live site's (the app's `data/v6/index.json` against that of al-mushaf.pages.dev, the
+  stamp of the build left out), or a live site that cannot be asked. So a change is pushed and deployed first, and
+  `npm run assets` in `web/` is run from that commit.
+
+`node scripts/release.mjs --force` builds all the same and says, before and after, what it let through. The results are `build/release/wujuh-<version>.apk` (to install by hand) and
 `wujuh-<version>.aab` (for a store). The release build is minified (Capacitor's template) and the checks above run the
 debug build, so open the APK on a phone before giving it out.
 
+### Which key signs what a phone installs
+
+Google Play takes a new app as an `.aab` and signs what phones install itself (Play App Signing; the facts here are from
+[Android's page on app signing](https://developer.android.com/studio/publish/app-signing), read 2026-12-28). **The
+maintainer chooses at the first release, in the Play Console's App signing section:**
+
+- **Google makes the app signing key** (what happens if nothing is chosen). `wujuh-release.jks` is then only the upload key,
+  and a lost one can be reset in the Console. An APK signed with it and handed out (from GitHub, say) and the app from Play
+  have different signatures: neither can update the other, so a reader changes from one to the other only by uninstalling
+  (after "Save a copy").
+- **You give Google your key** (`wujuh-release.jks`) as the app signing key. The APK and the app from Play then update each
+  other. Google does not give the key back, so the file stays yours to keep; a separate upload key can be registered.
+
+Choose before the first upload: a phone takes updates only from the key it installed the app with.
+
 A debug build installed under the old id `dev.almushaf.app` is another app: the new one installs beside it, and its
-bookmarks and saved choices do not come over by themselves. Use "Save a copy" in the old one's Page tab and "Bring in a
-copy" in the new one (a build made before those buttons has neither). A debug build under the new id is signed with
-another key than the release, so it has to be uninstalled first: save a copy there too.
+bookmarks and saved choices do not come over: the builds released under the old id cannot save a copy. A debug build under
+the new id is signed with another key than the release, so it has to be uninstalled first: keep what it holds with "Save a
+copy" in Settings, and take it up again with "Bring in a copy".
+
+## Before the first upload to Play
+
+- [ ] The app id is the one wanted: Play never lets it change.
+- [ ] The key is chosen ("Which key signs what a phone installs") and backed up.
+- [ ] `version` in `package.json` has not been uploaded before (the version code is made from it).
+- [ ] `node scripts/release.mjs` without `--force`, and its APK opened on a phone: in light and in dark mode, the Back
+      button, sharing a word and a copy of the bookmarks.
+- [ ] A privacy policy at a public address, and a contact address.
+- [ ] The account's testing requirement, **to be confirmed in the Play Console**: a personal developer account made after
+      13 November 2023 has to run a closed test with at least 12 testers opted in for 14 days running before it may publish to
+      everyone ([Google's page](https://support.google.com/googleplay/android-developer/answer/14151465), seen through a
+      search's summary only). Find the testers before the two weeks are needed.
+- [ ] The listing's assets ([Google's page](https://support.google.com/googleplay/android-developer/answer/9866151), not
+      read; confirm each size in the Console):
+
+| Asset | What Play asks | In the repo |
+|---|---|---|
+| App icon | 512×512 PNG, a full square (Play rounds it) | `resources/ios/AppIcon-1024.png`, to be scaled down. Not `web/icons/icon-512.png`: its corners are rounded and clear |
+| Feature graphic | 1024×500, PNG or JPEG without transparency | none |
+| Phone screenshots | at least 2 | none (the checks' pictures are not committed) |
+| Tablet screenshots | for the 7 and 10 inch listings | none |
+| Short and full description | at most 80 and 4,000 characters; with "Wujuh" written plainly too, so that a search finds it | none |
+
+The Console also asks its own questions (data safety, content rating, audience), which are the maintainer's to answer.
 
 ## iOS
 
@@ -94,8 +144,14 @@ run in which it counts nothing fails (check b).
 
 The same run then builds the app for a real iPhone (`node scripts/ipa.mjs`, a Release build for the live site, web debugging
 off) and, where every check passed, keeps it as the artifact `wujuh-iphone-unsigned`: `wujuh-<version>-unsigned.ipa`. The
-script reads the built app back and refuses one of another id or version, with the test's probe or the test's site in it, or
-with no readings. The version is `package.json`'s, as on Android.
+script reads the built app back and refuses one of another id, version or build number, without the privacy manifest or
+the answer on encryption, with the test's probe or the test's site in it, or with no readings. The version is
+`package.json`'s, as on Android. The build number (`CFBundleVersion`) is apart from it: the UTC time of the build,
+`YYYYMMDDHHMM`, so a build App Store Connect turns down is made again and uploaded at the same version.
+
+For the store the scripts set (`scripts/lib/resources.mjs`): `PrivacyInfo.xcprivacy` in the app target (no tracking, nothing
+collected; the Filesystem plugin's file times, reason `C617.1`), `ITSAppUsesNonExemptEncryption` false (https alone), and no
+`armv7` among the required capabilities. The app is for iPad too, so the listing needs iPad screenshots as well.
 
 ```
 gh run download RUN -n wujuh-iphone-unsigned
@@ -148,19 +204,35 @@ brings the whole system down (`TaskSnapshotPersister`, the `hasReadColorBufferDm
 
 ## Icon, splash, bar colours and Back
 
-The app's mark, the wāw, white on madder ([docs/design.md](../docs/design.md)); the splash is the mark on the ground colour.
-`web/scripts/icons.ts` draws the PNGs into `resources/` (tracked, so no build needs the font for them), and
-`scripts/lib/resources.mjs` puts them, with the XML beside them, into the generated `android/` or `ios/`. `android.mjs`
-and `ios.mjs` call it; after a `cap add` by hand, run `node scripts/lib/resources.mjs android|ios`. On iOS it also names the app's
+The app's mark, the wāw, white on madder ([docs/design.md](../docs/design.md)); the splash is the mark on the ground colour,
+and on an Android phone in dark mode Night's madder on Night's page. The icon has a monochrome layer for Android's themed
+icons. `web/scripts/icons.ts` draws the PNGs into `resources/` (tracked, so no build needs the font for them), and
+`scripts/lib/resources.mjs` puts them, with the XML beside them, into the generated `android/` or `ios/`. `android.mjs`,
+`release.mjs`, `ios.mjs` and `ipa.mjs` call it; after a `cap add` by hand, run `node scripts/lib/resources.mjs android|ios`. On iOS it also names the app's
 languages in `Info.plist` (`CFBundleLocalizations`), on which the language a web view tells its page goes. On Android it also
 puts the Back button's lines into `MainActivity.java` (`withBack`): Capacitor's own shell leaves the app at the first
 press. Status and navigation
-bars are the ground colour with dark icons (`styles.xml` on Android; `SystemBars.style` in `capacitor.config.json`, part
+bars are the ground colour with dark icons, on a phone in dark mode too once the app is up, as the page opens white unless
+the reader chose otherwise (`styles.xml` on Android; `SystemBars.style` in `capacitor.config.json`, part
 of Capacitor's core, on both), and `backgroundColor` colours the web view. With the page colour Night the page asks for light
 icons (`web/src/theme.ts` `dressBars`), where it is drawn behind the bars: on an iPhone, and on Android from web view 140 on; an
 older one leaves a white strip there, so its icons stay dark. The bars were looked at in the Android emulator on 2026-12-27, by
 day and at night (`adb emu screenrecord screenshot FILE`; `adb screencap` brings the emulator down); the icon and the
 splash, and the bars on an iPhone, have not been checked by eye.
+
+## What else the scripts set on Android
+
+- **Backup**: Android's backup and the copy to a new phone keep the settings and bookmarks and leave out the synced readings
+  (`files/readings/`), which would pass the backup's 25 MB and are fetched again.
+- **An old web view**: below `android.minWebViewVersion` (`capacitor.config.json`, 108: the page's `dvh`) the app shows
+  `resources/android/webview.html`, in English and Arabic, asking for an update. The same page is shown if the app's own page
+  fails to load.
+- **Language**: Android 13 and later offer English or Arabic for this app alone, which the app follows unless the reader
+  chose a language in its Settings.
+- **Sharing**: the file provider hands out files of the app's cache alone, where a shared file is written.
+- **Back**: the callback is always on, so Android shows no predictive-back preview as the app is left. Turning it on only
+  while there is a page to go back to means replacing Capacitor's web view client to hear of the history's changes, and
+  keeping it on below Android 12, where the activity would be closed instead; it wants a phone to try it on.
 
 ## What has been run, and what has not
 
@@ -178,6 +250,12 @@ Arabic interface were opened there, and the stops' data came from the app itself
 2026-12-26 too: free text (pinch, long scroll, by pages) and the three layouts scrolled, with touches sent through devtools. a to f
 were not run on it: they turn airplane mode on, uninstall the app and clear its data, which is why `android.mjs` takes
 an emulator only. Not run: an iOS device, an Android release build, signing, store packaging.
+
+Changed on 2026-12-28 and **not run on any device, emulator or simulator**: the backup rules, the error page for an old web
+view, the themed icon, the dark splash, the per-app language, the narrowed file sharing, the release script's refusals in a
+real release, and on iOS the privacy manifest, the encryption answer and the build number. `npm test` covers the scripts' own
+rules; the Android resources were linked with `aapt2` and `MainActivity.java` compiled against stand-ins for Capacitor's
+two classes, with no Gradle build.
 
 Rough Android emulator numbers (2026-12-27): debug APK 15 MB (web build 54 MB unpacked), first page about 3 s from
 process start; a jump to another page, its files read from the app, 0.06 to 0.2 s. A page turn in the iOS simulator took

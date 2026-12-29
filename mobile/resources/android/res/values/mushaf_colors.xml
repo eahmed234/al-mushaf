@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- behind the page and the bars, by day and at night: the page opens white unless the reader chose otherwise, and
+         the bars' icons are dark on it -->
     <color name="mushaf_ground">#FFFFFF</color>
+    <!-- the launch screen: its ground and the mark on it (values-night/ for a phone in dark mode) -->
+    <color name="mushaf_splash_ground">#FFFFFF</color>
+    <color name="mushaf_splash_mark">#7D1128</color>
 </resources>
