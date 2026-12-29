@@ -386,7 +386,7 @@ inside an āyah is a word reference (`Ref::words` in `span.rs`). The words are p
 the engine keeps there only as writing (`WRITING_AT_STOP`: the munfaṣil, the ṣilah of a hāʾ) are taken out with their
 bars and marks (`writing_only`; docs/render.md, "Stop here"), and so is every rule that speaks of a hamzah the stop form
 changes, as it is read in waṣl (`hamzah_rules`): the form's hamzahs in waṣl and at the stop are compared by their letters
-(`changed_hamzahs`), and a rule goes where its site (`hamzah_site`: on the hamzah, on the letter before it, the word's
+and by whether each is eased (`changed_hamzahs`: one eased in both is kept), and a rule goes where its site (`hamzah_site`: on the hamzah, on the letter before it, the word's
 opening hamzah, a listed word's later hamzah) is a changed one; a hamzah the form keeps keeps its rules. A category the
 engine reads only at a stop is listed under its family's key (`stop_family`: `imala_listed_stop` as `imala_listed`, one
 line where both say the same). A word with one stop form that changes a hamzah carries the engine's name for it

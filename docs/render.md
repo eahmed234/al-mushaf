@@ -522,11 +522,13 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `free.ts` | free text: its settings, its geometry, the printed pages' words broken into lines of the reader's own (`pageLines`), and the screens those fill (`screenFrom`, `screenBefore`) |
 | `scroller.ts` | continuous scrolling: which pages are made, where each stands, and what is being read; no DOM |
 | `share.ts` | an āyah as text with a link (`/read/#…`; the old `/#…` still opens), and the form for a mistake; `useLinkSite` gives the apps the site's address |
+| `standard.ts` | the words in standard Unicode for text that leaves the app (`standardText`): the code points the page's font uses for other marks (`engine/src/layout.rs` `FONT_MAP`) put back where Unicode has them; the line over a sajdah's words, which has no character, left out |
 | `landing.ts`, `site_lang.ts` | the landing page's three choices (`landing.html` reads whole without it); the language pressed on it or on `/about/`, kept for the app |
 | `lang.ts` | the two languages, which one a visitor gets, and the address of the site's two pages in each |
 | `tour.ts`, `tour_view.ts` | the first opening ([§7](#the-readers-shell)): its states and what its third step says of a press, with no DOM; the HTML of each step |
 | `i18n.ts`, `ar.ts`, `ar_terms.ts` | the interface in English or Arabic: `t` and its sentences (`ar.ts`, by their English), `named` for what the data names in both languages, `term` for what it names in English alone (`ar_terms.ts`), `translate` for the markup |
-| `a11y.ts`, `link.ts`, `card.ts` | the screen reader's text layer; the notice for a link naming an unknown rāwī; where the word card says a word is |
+| `a11y.ts`, `link.ts`, `card.ts` | the screen reader's text layer and the words as one tab stop; the notice for a link naming an unknown rāwī; where the word card says a word is |
+| `roving.ts` | one tab stop for a group of controls and the arrow keys within it (`rove`, `stepTo`, `wireToolbars`) |
 | `turn.ts`, `turner.ts`, `prepared.ts` | a turn's arithmetic; the slide of the page and its neighbour, one turn at a time; what a drawn page depends on, as one key, and the three drawn last or ahead |
 | `margin.ts` | the margin's states and rules, with no DOM: which tab or the card shows, what takes the whole height, what a tap on the page does, how far the page is scrolled and where it is cut over an open margin, who takes the arrow keys, Go to's fields under a turn |
 | `letters.ts` | the letter and outline of each imam and rāwī (al-Shāṭibiyyah 45, al-Durrah 8) and the seal drawn from them |
@@ -592,6 +594,7 @@ every item on each push. Every check has a broken input it must catch.
 | `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the white page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script, text contrast and the page's marks against `tokens.css` |
 | `tokens.test.ts` | `index.html` names no colour of its own and no old variable; each face of `tokens.css` is in `src/fonts/` and has its licence |
 | `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `stopgroups.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); every stop's ways each in one group, named as the data names it; the screen reader's text layer; the font's licence; the icons |
+| `standard.test.ts`, `keyboard.test.ts` | every entry of `FONT_MAP` decided, and no letter changed in the words of two sūrahs for every rāwī; the tab stops, the arrow keys and the focus wiring of the reader |
 | `free.test.ts`, `scroller.test.ts` | free text: no word lost or doubled in the lines or from screen to screen, on and back the same screens; the scroller on a fake view: no gap between pages, nothing being read moved |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts`, `margin.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen and the width a page opens at; the margin's states, taps and cut |
 | `tour.test.ts` | the first opening: its steps, and that its word, its two choices, its count and what step 3 says of each press are what the built data gives |
@@ -1253,7 +1256,17 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   words are the view's (`text`, else `hafs`); pause signs (U+06D6-U+06DB) and the ḥizb sign are left out; the sajdah
   sign U+06E9 is kept (a listener should hear that there is a prostration). Compare shows a layer per reading drawn. A
   page turn, a change of rāwī and the phone's A/B switch are said once in `#live` (polite); not the first page, an
-  option toggle or a word tap. Tried in a browser's tree, not with a screen reader.
+  option toggle or a word tap; the two notes are said once in `#note-live`.
+- **By keyboard**: a skip link (`#skip`) leads to the page. The page's words are one tab stop (one for each reading in
+  Compare): the arrow keys move between them in reading order, up and down change line, Home and End go to the line's
+  ends, and an arrow past the page's edge turns it. Enter or Space opens the word's card, which takes focus and gives it
+  back to the word on Escape; a word with choices says so. A frame is drawn on the focused word for keyboard focus
+  alone. The words carry no role, so the page reads on without "button" after each; a click on a word's element, which
+  is what a touch screen reader sends, opens its card. The sheets take focus and give it back, and under a sheet the
+  foot line and the page bar are inert. The segmented controls, tabs and radio groups are each one tab stop with arrow
+  keys (`roving.ts`). `web/test/keyboard.test.ts` holds the markup and the wiring. Tried by keyboard and in a browser's
+  tree, and with axe-core (none found in the reader at rest, with the card, the sheets and Settings, in both languages);
+  not with a screen reader.
 - **An error** drawing a page: a plain sentence and "Try again" in `#error`; the stack goes to the console (and under
   the sentence with `?dev`).
 - **`?dev`**: the margin line numbers, the timing line (`#stats`), the Painter choice, the Lines setting, the slot range
@@ -1337,7 +1350,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Lines: Natural | no justification; font size so the widest line fits 1000 px | `fit=natural` |
 | Painter (SVG / Canvas; only with `?dev`) | `toSVG` or `toCanvas` | not stored |
 | Copy link (Settings) | copies the URL with the hash; in the apps, the site's address | |
-| Share āyah (word card) | the āyah's words as read, its place and a link, to the device's share sheet, else copied | the link: `r=`, `at=` and `ay=1`, which boxes the āyah; none of the sender's choices |
+| Share āyah (word card) | the āyah's words as read, in standard Unicode (`standard.ts`; the eased yāʾ's seat goes out as a yāʾ with U+06EC, which plain text cannot draw as the page does), its place and a link, to the device's share sheet, else copied | the link: `r=`, `at=` and `ay=1`, which boxes the āyah; none of the sender's choices |
 | a word (a tap or click; at a phone's edges a long press on an unmarked one) | the word card (below) | not stored |
 | Stop here (word card) | below | not stored |
 

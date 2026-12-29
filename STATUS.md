@@ -70,6 +70,12 @@ No reading of the twenty (the last five were ruled on 2026-12-28: decisions.md, 
 are"). By eye, left for the design pass: the page's setting of 2026-12-22 (text width, pitch, spaces); the look of the sūrah header; the
 madd bars, several of them close blues.
 
+**A card line that contradicts the word drawn** (found 2026-12-29, not a reading that moved): at 33:4:12, 58:2:12, 65:4:1 and 65:4:12
+Warsh's card lists `hamz_mufrad_listed` as taḥqīq, from the general row (`data/statements/hamz_mufrad.yaml:49-55`, wafi 99), while his
+word is drawn eased as the pages have it (wafi 342-343, budur 253); al-Bazzī and al-Sūsī get the same line there. A place row for him
+respells his word and a rule shown only where it changes the word drops the line elsewhere too, so it waits for an engine change. With
+it: a listed word's rule is dropped at a stop when any later hamzah changes, not its own alone (Hishām 2:264:12, 4:38:4, 8:47:8).
+
 **Not readings:** which pause signs count as stops ("The page with its stops drawn"); how a book's words are found in a file, and the page
 ledgers as a net ("Public repo", "the page ledgers as a net").
 
