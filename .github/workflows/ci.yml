@@ -7,6 +7,9 @@ name: CI
 # laptop (docs/deploy.md).
 on:
   push:
+    # (a branch Dependabot pushes is checked once, as its pull request)
+    branches-ignore:
+      - "dependabot/**"
     # A push that changes only these runs nothing: no build or test reads them (tests/test_ci_deploy.py checks the list):
     # a run would publish the same site again. A pull request still runs everything (docs/deploy.md).
     paths-ignore:

@@ -1,10 +1,14 @@
-# Updates proposed once a week, one pull request for each place; CI runs on each as on any pull request.
+# Updates proposed once a week, one pull request for each place; CI runs on each as on any pull request. A new major version
+# is not proposed (it is taken on purpose, by hand); a fix for a known fault is proposed whatever its version.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       actions:
         patterns: ["*"]
@@ -12,6 +16,9 @@ updates:
     directories: [/web, /mobile, /tools/deploy]
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns: ["*"]
@@ -19,6 +26,9 @@ updates:
     directory: /engine
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       cargo:
         patterns: ["*"]
@@ -26,6 +36,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       pip:
         patterns: ["*"]
