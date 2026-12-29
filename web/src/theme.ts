@@ -1,11 +1,17 @@
-/** The page colour: paper (the key kept for what is now a white page), night, black and white ("mono"), or as the device says (paper or night). Kept per device with the reader's place, never in the link.
+/** The page colour: paper (the key kept for what is now a white page), night, black and white ("mono"), or as the device says (paper or night), which is a new reader's. Kept per device with the reader's place, never in the link.
  *  index.html's first script says the same before the first paint (test/theme.test.ts holds the two together); the
  *  screen's colours are tokens.css's variables, the page's are night.ts's. */
 
 export type PageColour = "paper" | "night" | "mono" | "auto";
 export type Theme = "day" | "night" | "mono";
 
-export const readColour = (v: unknown): PageColour => (v === "night" || v === "mono" || v === "auto" ? v : "paper");
+/** Of the stored reader state (demo.ts `resumed`, parsed): none is a new reader, as the device; a state with no colour is
+ *  from before the colour was always written, when Paper was left out, and keeps the white page. */
+export const readColour = (state: unknown): PageColour => {
+  if (typeof state !== "object" || !state || Array.isArray(state)) return "auto";
+  const c = (state as { colour?: unknown }).colour;
+  return c === "night" || c === "mono" || c === "auto" ? c : "paper";
+};
 export const themeOf = (colour: PageColour, deviceDark: boolean): Theme =>
   (colour === "mono" ? "mono" : colour === "night" || (colour === "auto" && deviceDark) ? "night" : "day");
 

@@ -10,30 +10,40 @@ import { SLICE_STYLE } from "../src/style.ts";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
-test("the white page (\"paper\") unless another is chosen, or the device's night is asked for", () => {
-  assert.deepEqual(["night", "auto", "mono", "paper", "dark", undefined, 1].map(readColour), ["night", "auto", "mono", "paper", "paper", "paper", "paper"]);
+const demo = readFileSync(new URL("../src/demo.ts", import.meta.url), "utf8");
+
+test("a new reader is as the device; a stored state keeps its colour, and with none the white page", () => {
+  assert.deepEqual([null, undefined, 5, "night", []].map(readColour), ["auto", "auto", "auto", "auto", "auto"]);
+  assert.deepEqual([{}, { colour: "x" }, { colour: "paper" }, { colour: "night" }, { colour: "mono" }, { colour: "auto" }].map(readColour), ["paper", "paper", "paper", "night", "mono", "auto"]);
   assert.equal(themeOf("paper", true), "day");
   assert.equal(themeOf("night", false), "night");
   assert.equal(themeOf("auto", false), "day");
   assert.equal(themeOf("auto", true), "night");
   for (const dark of [false, true]) assert.equal(themeOf("mono", dark), "mono");
+  const writes = (src: string) => /setItem\(READER, .*, colour \}\)\);/.test(src);
+  assert.ok(writes(demo), "the colour is always written, or a new reader's state reads as an old one");
+  assert.ok(!writes(demo.replace(", colour }));", ", ...(colour !== \"auto\" ? { colour } : {}) }));")), "broken input: auto left out");
 });
 
 test("the first script of the page sets the theme as theme.ts would", () => {
   const code = /<script>\n([\s\S]*?)<\/script>/.exec(html)![1];
   assert.ok(html.indexOf("<script>") < html.indexOf("<style>"), "before anything is painted");
-  const first = (stored: string | null, dark: boolean) => {
+  const first = (stored: string | null, dark: boolean, script: string) => {
     const attrs: Record<string, string> = {}, meta = { content: THEME_COLOR.day };
     const doc = { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v; } }, querySelector: () => ({ setAttribute: (_: string, v: string) => { meta.content = v; } }) };
-    new Function("localStorage", "matchMedia", "document", code)({ getItem: () => stored }, () => ({ matches: dark }), doc);
+    new Function("localStorage", "matchMedia", "document", script)({ getItem: () => stored }, () => ({ matches: dark }), doc);
     return [attrs["data-theme"] ?? "day", meta.content];
   };
-  for (const colour of ["paper", "night", "mono", "auto", "x"]) for (const dark of [false, true]) {
-    const want = themeOf(readColour(colour), dark);
-    assert.deepEqual(first(JSON.stringify({ colour }), dark), [want, THEME_COLOR[want]], `${colour} ${dark}`);
-  }
-  assert.deepEqual(first(null, true), ["day", THEME_COLOR.day], "nothing stored");
-  assert.deepEqual(first("{bad", true), ["day", THEME_COLOR.day]);
+  /** As demo.ts reads `resumed`. */
+  const parsed = (kept: string | null): unknown => { try { return JSON.parse(kept ?? "null"); } catch { return null; } };
+  const stored = [null, "{bad", "null", "5", "\"night\"", "[]", "{}", ...["paper", "night", "mono", "auto", "x"].map((colour) => JSON.stringify({ colour }))];
+  const differs = (script: string) => stored.flatMap((kept) => [false, true].flatMap((dark) => {
+    const want = themeOf(readColour(parsed(kept)), dark), got = first(kept, dark, script);
+    return got[0] === want && got[1] === THEME_COLOR[want] ? [] : [`${kept} ${dark}`];
+  }));
+  assert.deepEqual(differs(code), []);
+  assert.deepEqual(differs(code.replace(": \"auto\";", ": \"paper\";")), ["null true", "{bad true", "null true", "5 true", "\"night\" true", "[] true"], "broken input: a white flash for a new reader on a dark phone");
+  assert.deepEqual(differs(code.replace("c === \"auto\" &&", "c !== \"paper\" &&")), ["{} true", "{\"colour\":\"x\"} true"], "broken input: night for a reader from before");
 });
 
 test("in the app the phone's bars have light icons over the night page, and only where the page is behind them", () => {

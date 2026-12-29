@@ -212,9 +212,10 @@ icons. `web/scripts/icons.ts` draws the PNGs into `resources/` (tracked, so no b
 languages in `Info.plist` (`CFBundleLocalizations`), on which the language a web view tells its page goes. On Android it also
 puts the Back button's lines into `MainActivity.java` (`withBack`): Capacitor's own shell leaves the app at the first
 press. Status and navigation
-bars are the ground colour with dark icons, on a phone in dark mode too once the app is up, as the page opens white unless
-the reader chose otherwise (`styles.xml` on Android; `SystemBars.style` in `capacitor.config.json`, part
-of Capacitor's core, on both), and `backgroundColor` colours the web view. With the page colour Night the page asks for light
+bars are the ground colour with dark icons (`styles.xml` on Android; `SystemBars.style` in `capacitor.config.json`, part
+of Capacitor's core, on both), and `backgroundColor` colours the web view. A new reader's page colour is the
+device's (`web/src/theme.ts`; one who had the app before keeps the white page), so on a phone in dark mode he goes from the dark splash to the Night page. On Night, chosen or the
+device's, the page asks for light
 icons (`web/src/theme.ts` `dressBars`), where it is drawn behind the bars: on an iPhone, and on Android from web view 140 on; an
 older one leaves a white strip there, so its icons stay dark. The bars were looked at in the Android emulator on 2026-12-27, by
 day and at night (`adb emu screenrecord screenshot FILE`; `adb screencap` brings the emulator down); the icon and the

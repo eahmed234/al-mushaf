@@ -818,6 +818,9 @@ Places:
   reading chosen (2:233:36 with tarqīq has none, wafi 172; 2:200:10 with tarqīq has one, wafi 164). Drawing only: the
   text, the record and the packs are unchanged. A word stopped on shows none yet, as with the madd signs (render.md), but for
   the lām of al-lāt stopped on with hāʾ (above, "The stop on the rasm").
+- **A new reader's page colour is as the device** (the maintainer, 2026-12-29): so that the launch screen, which follows a
+  phone's dark mode, and the first page agree. A reader who had the app before keeps the white page until he chooses, and a
+  colour once chosen is kept (`web/src/theme.ts` `readColour`).
 - **Signs that need no colour, and a black-and-white page** (the maintainer, 2026-12-24): what the letters cannot show has a
   sign over its letter, the same in every page colour. The eased hamzah (tas-hīl) is a **full diamond**; **ishmām and
   ikhtilās an empty one** (until then a colour alone, but at 12:11:6, whose letters write the sign; KFGQPC's texts of Qālūn

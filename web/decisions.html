@@ -9,11 +9,12 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icons/tab-2.svg" type="image/svg+xml">
 <script>
-/* the page colour the reader chose in the app, else the device's day or night (src/tokens.css); paper is always day */
+/* the page colour as the app has it (src/theme.ts `readColour`): a new reader's is the device's day or night, a reader with no colour stored keeps day */
 (function () {
-  var c, root = document.documentElement;
-  try { c = JSON.parse(localStorage.getItem("al-mushaf:reader:v1")).colour; } catch (e) {}
-  var t = c === "mono" || c === "night" ? c : (c === "auto" || !c) && matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "";
+  var s, root = document.documentElement;
+  try { s = JSON.parse(localStorage.getItem("al-mushaf:reader:v1")); } catch (e) {}
+  var c = s && typeof s === "object" && !Array.isArray(s) ? s.colour : "auto";
+  var t = c === "mono" || c === "night" ? c : c === "auto" && matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "";
   var set = function (v) { if (v) root.setAttribute("data-theme", v); else root.removeAttribute("data-theme"); };
   set(t);
   root.className = "js";

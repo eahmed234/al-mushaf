@@ -1043,8 +1043,9 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   build adds preloads of the Madinah font and the shaper's WebAssembly (`preloads`).
 - **The screen's edges:** the page and the column keep clear of the safe-area insets at every width. Under forced colours
   the page keeps its ink and the paper under it, and what is chosen is outlined or underlined in the system's colours.
-- **Page colour** (Settings): Paper (default: a white page), Night, Black and white or As the device (paper or night), kept per
-  device (`al-mushaf:reader:v1` `colour`), never in the link. `data-theme="night"` on `<html>` swaps the colours of
+- **Page colour** (Settings): Paper (a white page), Night, Black and white or As the device (paper or night), kept per
+  device (`al-mushaf:reader:v1` `colour`), never in the link. A new reader is as the device; one who had the
+  app before keeps the white page until he chooses (`readColour`). `data-theme="night"` on `<html>` swaps the colours of
   `tokens.css` and `theme-color`; a script in the head sets it before the first paint; the page is drawn with
   `nightStyle`, and the words in the panel and card follow. Black and white is the same with `data-theme="mono"` and
   `monoStyle` (`mono.ts`): black on white, no hue anywhere, and with `Style.letterLine` a line right under each letter

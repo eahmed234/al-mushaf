@@ -1,6 +1,7 @@
 /** The word card (src/card.ts), over real page views: its rules, and its "where" line, the rāwī's āyah and the word's place in it. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { cardRules, placeLine, wordPlace } from "../src/card.ts";
 import { verseOf, type Item, type PageView } from "../src/layout.ts";
 import { loadView } from "../scripts/node.ts";
@@ -69,4 +70,11 @@ test("the card of a marked word names what its mark stands for, a rule kept on t
   assert.equal(new Set(naql.map((x) => x.id)).size, naql.length);
   assert.equal(at("warsh", 264, "15:33:3").find((x) => x.cat === "naql_word")?.with, null);
   assert.equal(at("bazzi", 3, "2:10:3").find((x) => x.cat === "silah_mim")?.with, "before");
+});
+
+test("the head keeps a gap under its names, where the body scrolled under it is cut off", () => {
+  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const gap = (text: string) => Number(/#card \.ch \{[^}]*padding-block: \d+px (\d+)/.exec(text)?.[1]);
+  assert.ok(gap(css) >= 4, `${gap(css)} px`);
+  assert.equal(gap(css.replace("padding-block: 8px 6px", "padding-block: 8px 0")), 0, "broken input: a line cut off against the names");
 });

@@ -379,7 +379,7 @@ let zoom: Zoom | null = null;
   else if (z?.mode === "scale" && z.v === 2 && Number.isFinite(z.f) && z.f! > 1 && z.f! < 20) zoom = { mode: "scale", f: z.f! };
 }
 /** The page colour: per device, kept like the size. */
-let colour = readColour(resumed?.colour);
+let colour = readColour(resumed);
 const deviceDark = matchMedia("(prefers-color-scheme: dark)");
 let theme: Theme = "day";
 /** The screen's colours (index.html's variables under `data-theme`), the browser's bars and the pages' style. */
@@ -578,7 +578,7 @@ function storePlace(page: number) {
   if (first !== undefined) had = [rawi, ...had.filter((x) => x !== rawi)].slice(0, 3);   // (a page of his is shown)
   try {
     localStorage.setItem(STORE, JSON.stringify({ choices: lent.stored(), atStop }));
-    localStorage.setItem(READER, JSON.stringify({ rawi: stoodIn?.shown === rawi ? stoodIn.asked : keptAs(rawi, parked, isBeside), page, layout: layout.id, ...(slot ? { slot } : {}), ...(slot === first && line ? { down: Math.round(line.down / main.clientHeight * 1e5) / 1e5 } : {}), ...(had.length ? { had } : {}), ...(Object.keys(boxes).length ? { boxes } : {}), ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), ...(colour !== "paper" ? { colour } : {}) }));
+    localStorage.setItem(READER, JSON.stringify({ rawi: stoodIn?.shown === rawi ? stoodIn.asked : keptAs(rawi, parked, isBeside), page, layout: layout.id, ...(slot ? { slot } : {}), ...(slot === first && line ? { down: Math.round(line.down / main.clientHeight * 1e5) / 1e5 } : {}), ...(had.length ? { had } : {}), ...(Object.keys(boxes).length ? { boxes } : {}), ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), colour }));
   } catch { /* private mode: the URL still holds it */ }
 }
 
@@ -1028,7 +1028,7 @@ main.addEventListener("click", (e) => { if (tour?.at === "word" && wordAt(e.clie
 
 // --- the page colour (Settings), and the screen kept awake while reading by touch -----------------------------------
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-colour]")) b.addEventListener("click", () => {
-  colour = readColour(b.dataset.colour);
+  colour = b.dataset.colour as PageColour;
   applyTheme();
   draw();
 });

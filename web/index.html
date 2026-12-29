@@ -28,8 +28,9 @@
   <script>
     // the page colour before the first paint, so that night never flashes white (src/theme.ts says the same)
     (function () {
-      var c;
-      try { c = JSON.parse(localStorage.getItem("al-mushaf:reader:v1")).colour; } catch (e) { return; }
+      var s;
+      try { s = JSON.parse(localStorage.getItem("al-mushaf:reader:v1")); } catch (e) {}
+      var c = s && typeof s === "object" && !Array.isArray(s) ? s.colour : "auto";
       var t = c === "mono" ? "mono" : c === "night" || (c === "auto" && matchMedia("(prefers-color-scheme: dark)").matches) ? "night" : "";
       if (t) {
         document.documentElement.setAttribute("data-theme", t);
@@ -587,7 +588,8 @@
     #card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
     #card[hidden] { display: none; }
     #card:focus-visible { outline-offset: -4px; }
-    #card .ch { flex: none; display: flex; align-items: flex-start; gap: 10px; padding-block: 8px 0; padding-inline: 16px 8px; }
+    /* the head's foot is clear of what scrolls under it: cut off right at the names, a line reads as drawn through them */
+    #card .ch { flex: none; display: flex; align-items: flex-start; gap: 10px; padding-block: 8px 6px; padding-inline: 16px 8px; }
     :is(#card, #tour) .cw { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 18px; }
     :is(#card, #tour) .cw > span:not(.slot) { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
     :is(#card, #tour) .cw small { font-size: 13px; font-weight: 600; }
@@ -598,7 +600,7 @@
     :is(#card, #tour) .cw .slot { color: var(--mute); font-size: 12.5px; font-variant-numeric: tabular-nums; }
     #card .ch button { flex: none; }
     #card .cbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 10px; }
-    #card .where { margin-top: 8px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+    #card .where { margin-top: 2px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
     #card .stopbtn small { font-weight: 500; font-size: 12.5px; color: var(--mute); }
     #card .other { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; }
     #card .other > span { font-weight: 600; }
@@ -1020,7 +1022,7 @@
           <section id="settings" aria-labelledby="mtab-settings">
             <div class="sh-b">
               <div class="row flat"><span>Page colour<small>Black and white: a line under each letter that differs, in place of its colour</small></span></div>
-              <div class="pick four" role="toolbar" aria-label="Page colour"><button data-colour="paper" aria-pressed="true">Paper</button><button data-colour="night" aria-pressed="false">Night</button><button data-colour="mono" aria-pressed="false">Black and white</button><button data-colour="auto" aria-pressed="false">As the device</button></div>
+              <div class="pick four" role="toolbar" aria-label="Page colour"><button data-colour="paper" aria-pressed="false">Paper</button><button data-colour="night" aria-pressed="false">Night</button><button data-colour="mono" aria-pressed="false">Black and white</button><button data-colour="auto" aria-pressed="true">As the device</button></div>
               <div class="row flat pair"><span id="lang-h">Language</span>
                 <div class="pick" role="toolbar" aria-labelledby="lang-h"><button data-lang="en" lang="en" data-no-t aria-pressed="true">English</button><button data-lang="ar" lang="ar" data-no-t aria-pressed="false">العربية</button></div></div>
               <div class="row flat pair" id="layout-row"><span id="layout-h">Page</span>
