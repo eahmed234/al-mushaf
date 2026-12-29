@@ -1,5 +1,7 @@
 /** An āyah shared as text with a link that opens it, and a mistake reported with what is on the page. No DOM; nothing is sent
- *  from here: the reader gets a text to share, and a form on the project's page to look over and send himself. */
+ *  from here: the reader gets a text to share, and a form on the project's page to look over and send himself. The readings'
+ *  words in either are written in standard Unicode (src/standard.ts). */
+import { standardText } from "./standard.ts";
 
 /** The address links are made with: the page's own; in the app the site's (`useLinkSite`), since the app's own opens nowhere else. */
 let site = "";
@@ -16,7 +18,7 @@ export const ayahLink = (origin: string, rawi: string, slot: string): string => 
 export const marksAyah = (hash: string): boolean => /(?:^#|&)ay=1(?:&|$)/.test(hash);
 
 export interface Shared { words: readonly string[]; sign: string | null; place: string; rawi: string; link: string }
-export const shareText = (s: Shared): string => `${s.words.join(" ")}${s.sign ? ` ${s.sign}` : ""}\n${s.place} · ${s.rawi}\n${s.link}`;
+export const shareText = (s: Shared): string => `${standardText(s.words.join(" "))}${s.sign ? ` ${s.sign}` : ""}\n${s.place} · ${s.rawi}\n${s.link}`;
 
 export const ISSUES = "https://github.com/eahmed234/al-mushaf/issues/new";
 export interface Report {
@@ -33,11 +35,12 @@ export interface Report {
   shown: string;
   version: string;
 }
-export const reportBody = (r: Report): string => [
+// (the word, and a farsh choice's words; nothing else of it has a code point that is mapped)
+export const reportBody = (r: Report): string => standardText([
   "What is wrong, and what it should be (a book and page, if you have one):", "", "", "---",
   `Rāwī: ${r.rawi}`, `Place: ${r.place} (${r.page})`, `Word: ${r.word}`,
   `Choices: ${r.choices.join("; ") || "the default reading"}`, ...(r.stop ? [`Stopped on: ${r.stop}`] : []), `Shown in: ${r.shown}`, r.version,
-].join("\n");
+].join("\n"));
 /** The project's form for a mistake, filled in: the reader writes what is wrong, and sends it or does not. */
 export const reportUrl = (r: Report): string =>
   `${ISSUES}?${new URLSearchParams({ title: `${r.rawi}, ${r.place}`, body: reportBody(r) })}`;
