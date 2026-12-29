@@ -213,7 +213,7 @@ ${g.entries.map((e) => entry(e, drawn, of, titles)).join("\n")}</section>`).join
       ...d.others.map((o) => `<li>${prose(o.name)}${o.edition ? `. ${prose(o.edition)}` : ""}</li>`),
     ].join(""),
     prints: prints.length
-      ? `<h3>Printed muṣḥafs</h3><ul>${prints.some((p) => p !== "kfgqpc") ? `<li>The coloured muṣḥafs of the single readers (${prints.filter((p) => p !== "kfgqpc").map((p) => escape(PRINTS[p])).join(", ")}), sixth edition, 2025.</li>` : ""}${prints.includes("kfgqpc") ? "<li>The muṣḥafs of the King Fahd Glorious Qurʾan Printing Complex.</li>" : ""}</ul>`
+      ? `<h3>Printed muṣḥafs</h3><ul>${prints.some((p) => p !== "kfgqpc") ? `<li>The coloured muṣḥafs of the single readers (${prints.filter((p) => p !== "kfgqpc").map((p) => escape(PRINTS[p])).join(", ")}), sixth edition, 2025.</li>` : ""}${prints.includes("kfgqpc") ? "<li>The muṣḥafs of the King Fahd Glorious Qurʾān Printing Complex.</li>" : ""}</ul>`
       : "",
   };
   return html.replace(/\{\{([a-z]+)\}\}/g, (_, k: string) => {

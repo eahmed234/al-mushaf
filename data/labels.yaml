@@ -6,7 +6,7 @@ badal:
   wujuh:
   - id: qasr
     ar: القصر
-    en: qaṣr, 1 alif
+    en: qaṣr, 1 alif (2 ḥarakāt)
   - id: tawassut
     ar: التوسط
     en: tawassuṭ, 2 alifs (4 ḥarakāt)
@@ -112,13 +112,13 @@ hamz_mufrad:
     en: a sākin hamzah in place of the wāw
   - id: tashil_madd
     ar: تسهيل بين بين مع المد
-    en: tashīl between with madd
+    en: tashīl bayna bayna, with madd
   - id: tashil_qasr
     ar: تسهيل بين بين مع القصر
-    en: tashīl between with qaṣr
+    en: tashīl bayna bayna, with qaṣr
   - id: ibdal_ya_sakina
     ar: إبدال ياء ساكنة مع المد المشبع
-    en: turned into a sākin yāʾ with full madd
+    en: the hamzah turned into a sākin yāʾ, with full madd
   - id: hadhf
     ar: حذف الهمزة
     en: the hamzah dropped
@@ -136,7 +136,7 @@ hamz_waqf:
   wujuh:
   - id: tahqiq
     ar: تحقيق الهمزة
-    en: the hamzah pronounced as in wasl
+    en: the hamzah pronounced as in waṣl
   - id: tashil
     ar: تسهيل بين بين
     en: the hamzah eased, between it and the letter of its vowel
@@ -331,7 +331,7 @@ hamzatayn_kalimatayn_muttafiq:
     en: the second hamzah turned into a madd letter matching the vowel of the first
   - id: ibdal_thaniya_ya
     ar: إبدال الثانية ياء مكسورة
-    en: the second hamzah turned into a kasrah yāʾ
+    en: the second hamzah turned into a yāʾ with kasrah
   - id: ibdal_thaniya_ishba
     ar: إبدال الثانية حرف مد مع الإشباع
     en: 'the second hamzah turned into a madd letter with ishbāʿ (an alif after it, جاء آل: both alifs kept)'
@@ -391,7 +391,7 @@ idgham_kabir:
     en: rawm of the mudgham's vowel
   - id: ishmam
     ar: الإشمام
-    en: ishmām of the mudgham's damma
+    en: ishmām of the mudgham's ḍammah
   - id: ikhfa_mim
     ar: إسكان الميم وإخفاؤها
     en: mīm made sākin and ikhfāʾ before bāʾ
@@ -403,7 +403,7 @@ idgham_kabir:
     en: tawassuṭ
   - id: ishba
     ar: الطول
-    en: madd (ṭūl)
+    en: ṭūl
   - id: idgham_ishmam
     ar: الإدغام مع الإشمام
     en: idghām with ishmām
@@ -415,13 +415,13 @@ idgham_saghir:
   wujuh:
   - id: izhar
     ar: إظهار
-    en: izhār (clear pronunciation)
+    en: iẓhār (clear pronunciation)
   - id: idgham
     ar: إدغام
     en: idghām (assimilation)
   - id: raf
     ar: رفع (فلا إدغام ولا إظهار)
-    en: read raised (marfūʿ), so no idghām/izhār of the jazm form
+    en: read raised (marfūʿ), so no idghām/iẓhār of the jazm form
   - id: naqis
     ar: إدغام ناقص مع إبقاء صفة الاستعلاء
     en: incomplete idghām, the qāf's istiʿlāʾ kept
@@ -497,7 +497,7 @@ kabir_ends:
     en: ikhfāʾ (rawm) after a sākin ṣaḥīḥ
   - id: ishba
     ar: الطول
-    en: madd, 3 alifs (6 ḥarakāt)
+    en: ṭūl, 3 alifs (6 ḥarakāt)
   - id: tawassut
     ar: التوسط
     en: tawassuṭ, 2 alifs (4 ḥarakāt)
@@ -509,7 +509,7 @@ lin_hamz:
   wujuh:
   - id: qasr
     ar: القصر
-    en: qaṣr, 1 alif
+    en: qaṣr, 1 alif (2 ḥarakāt)
   - id: tawassut
     ar: التوسط
     en: tawassuṭ, 2 alifs (4 ḥarakāt)
@@ -575,7 +575,7 @@ muttasil:
   wujuh:
   - id: qasr
     ar: القصر
-    en: qaṣr, 1 alif
+    en: qaṣr, 1 alif (2 ḥarakāt)
   - id: tawassut
     ar: التوسط
     en: tawassuṭ, 2 alifs (4 ḥarakāt)

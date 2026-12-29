@@ -52,8 +52,8 @@ WHO = re.compile(r"(?i:\bmaintainer)")     # (the page says "we")
 
 # Every book of tools/books.tsv: (title, author, edition or None, the words of its path there that say the edition).
 BOOK = {
-    "wafi": ("al-Wāfī fī Sharḥ al-Shāṭibiyyah", "al-Qāḍī", "al-Sawādī and al-Dār printing", "ط السوادي والدار"),
-    "idah": ("al-Īḍāḥ li-Matn al-Durrah", "al-Qāḍī", None, None),
+    "wafi": ("al-Wāfī fī sharḥ al-Shāṭibiyyah", "al-Qāḍī", "al-Sawādī and al-Dār printing", "ط السوادي والدار"),
+    "idah": ("al-Īḍāḥ li-matn al-Durrah", "al-Qāḍī", None, None),
     "budur": ("al-Budūr al-Zāhirah", "al-Qāḍī", "al-Kitāb al-ʿArabī printing", "ط الكتاب العربي"),
     "ghayth-1": ("Ghayth al-Nafʿ", "al-Ṣafāqusī", "al-ʿIlmiyyah printing", "ط العلمية"),
     # (the work printed after the Ghayth in that volume, ghayth-2 pp. 1-3: `dabba` in another printing)
@@ -61,14 +61,14 @@ BOOK = {
     "dabba": ("Sharḥ Itḥāf al-Bariyyah", "al-Ḍabbāʿ", "Aḍwāʾ al-Salaf printing", None),
     "buhur": ("al-Buḥūr al-Zākhirah", "al-Qāḍī", None, None),
     "faraid": ("al-Farāʾid al-Ḥisān, with its commentary Nafāʾis al-Bayān", "al-Qāḍī", "al-Dār printing", "ط الدار"),
-    "bayan": ("al-Bayān fī ʿAdd Āy al-Qurʾān", "al-Dānī", "ed. al-Ḥamad, Kuwait", "ت الحمد - ط الكويت"),
-    "murshid": ("Murshid al-Khillān", "ʿAbd al-Razzāq ʿAlī Ibrāhīm Mūsā", None, None),
+    "bayan": ("al-Bayān fī ʿadd āy al-Qurʾān", "al-Dānī", "ed. al-Ḥamad, Kuwait", "ت الحمد - ط الكويت"),
+    "murshid": ("Murshid al-Khillān", "ʿAbd al-Rāziq ʿAlī Ibrāhīm Mūsā", None, None),
     "rawd": ("al-Rawḍ al-Naḍīr", "al-Mutawallī", None, None),
-    "muradi": ("Sharḥ Bāb Waqf Ḥamzah wa-Hishām ʿalā al-Hamz", "al-Murādī", None, None),
+    "muradi": ("Sharḥ bāb waqf Ḥamzah wa-Hishām ʿalā al-Hamz", "al-Murādī", None, None),
     "shatibiyyah": ("al-Shāṭibiyyah", "al-Shāṭibī", "ed. al-Zuʿbī, al-Hudā, 3rd printing", "ت الزعبي - ط الهدى ط3"),
     "durrah": ("al-Durrah al-Muḍiyyah", "Ibn al-Jazarī", "ed. al-Zuʿbī", "ت الزعبي"),
-    "ahsan": ("Aḥsan al-Bayān Sharḥ Ṭuruq al-Ṭayyibah bi-Riwāyat Ḥafṣ b. Sulaymān", "Tawfīq Ibrāhīm Ḍamrah", None, None),
-    "ithaf": ("Itḥāf al-Nufūs al-Ṭayyibah bi-Jamīʿ mā Warada ʿan Ḥafṣ min Ṭarīq al-Ṭayyibah", "ʿAlī Mubārak Sālim al-ʿĀzimī", None, None),
+    "ahsan": ("Aḥsan al-Bayān sharḥ ṭuruq al-Ṭayyibah bi-riwāyat Ḥafṣ b. Sulaymān", "Tawfīq Ibrāhīm Ḍamrah", None, None),
+    "ithaf": ("Itḥāf al-Nufūs al-Ṭayyibah bi-jamīʿ mā warada ʿan Ḥafṣ min ṭarīq al-Ṭayyibah", "ʿAlī Mubārak Sālim al-ʿĀzimī", None, None),
 }
 # The printings of the works a source names as `other` (no book of tools/books.tsv): as the repo cites them.
 OTHERS = {
