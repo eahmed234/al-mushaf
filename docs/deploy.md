@@ -9,20 +9,32 @@ shares, and what the pages say is their own address (`SITE` in `web/src/name.ts`
 gives the Pages project: every installed app takes its readings from it (`DEFAULT_ORIGIN` in `web/src/store.ts`), and `deploy`
 checks the live index there. So the project is never deleted or renamed, and that address is not sent on to the other.
 
-On wujuh.app the `robots.txt` is Cloudflare's managed one, a setting of the zone and not a file of the repository.
+The site publishes its own `robots.txt` (`web/scripts/site_files.ts` `robots`). The zone's managed `robots.txt` setting
+should be off, so that Cloudflare does not put its own text before ours; look at `https://wujuh.app/robots.txt` after a
+deploy. This has not yet been checked on the live site.
 
 ## The pages
 
-The landing page is at `/`, the app at `/read/`, the page about it at `/about/` and where the books differ at `/decisions/`,
-built from `web/landing.html`, `web/index.html`, `web/about.html` and `web/decisions.html` (`web/vite.config.ts` writes them
-there; the app build is the app alone, at its root). The first and the third are written in Arabic too, at `/ar/` and `/ar/about/`, from
-the same two files (`web/scripts/landing_html.ts` `arabicPage`, its sentences in `web/scripts/landing_ar.ts`; the build fails on a sentence with no Arabic). `/decisions/` is unlisted: no page links to it, it and its `X-Robots-Tag` in `_headers` ask
+The landing page is at `/`, the app at `/read/`, the page about it at `/about/`, the privacy page at `/privacy/` and where
+the books differ at `/decisions/`, built from `web/landing.html`, `web/index.html`, `web/about.html`, `web/privacy.html`
+and `web/decisions.html` (`web/vite.config.ts` writes them
+there; the app build is the app alone, at its root). The landing page, the about page and the privacy page are written in
+Arabic too, at `/ar/`, `/ar/about/` and `/ar/privacy/`, from
+the same three files (`web/scripts/landing_html.ts` `arabicPage`, its sentences in `web/scripts/landing_ar.ts`; the build fails on a sentence with no Arabic). `/decisions/` is unlisted: no page links to it, it and its `X-Robots-Tag` in `_headers` ask
 not to be indexed, and the service worker leaves it to the network. It is made of `build/reconciled/reconciled.json`
 (`python3 -m render.reconciled_data build`) and the published readings ([data.md](data.md#reconciledyaml)). The app was at `/` until
 2026-12-27, so the landing page's first script sends on to `/read/`, with its query and hash, a link with a place in it, a
 reader with a stored place and an installed app; `/?home` always shows the landing page
 ([`web/test/routes.test.ts`](../web/test/routes.test.ts)). The manifest's `start_url` is `/read/` and its `id` stays `/`,
 so an app installed before is the same app.
+
+Beside the pages the site has, from the same build:
+
+- `sitemap.xml` (every public page in both languages, not `/decisions/`) and `robots.txt`, which allows all and names it.
+- `404.html`, in English and Arabic.
+- `_headers`, to which the web build adds, for every address, a content security policy (the site's own files,
+  WebAssembly, and the pages' inline scripts by their hashes), `X-Frame-Options: DENY`, a permissions policy and an opener
+  policy. `al-mushaf.pages.dev` and its preview hosts also answer `X-Robots-Tag: noindex`; wujuh.app does not.
 
 ## What happens on a push
 
@@ -32,9 +44,13 @@ so an app installed before is the same app.
 | --- | --- | --- |
 | `tests` | the engine's tests (`cargo test --release`), `./mushaf check`, the whole record (`./mushaf record check`), the Python tests (`tools/test.py -j 4 --strict`), `checks.ledger` (every ruling read off the books against the engine) and `checks.api` (KFGQPC's eight riwāyāt against it) | |
 | `site` | builds from the commit: `./mushaf build` (the packs, options, vectors, page views, stop data and madd data of all twenty for every page layout, with their proof and checks; any error fails the job), `render.shapes`, the verses of the rulings (`render.shawahid_data`), the entries of `/decisions/` (`render.reconciled_data`), then in `web/` the assets (the readings cut into `data/v6/`, every page put together from them again and held to the build, and the landing page's pictures drawn last), `typecheck` and `npm run bundle` (the site from those assets). It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days), the two proofs as `proof` (90 days), and `build/` with the published assets as `built` (1 day), for `web` | |
-| `web` | `npm test` on what `site` built, in four parts at the same time, each on a machine of its own (`npm test -- --part 1/4`; [`web/test/parts.ts`](../web/test/parts.ts) divides them, and its test holds that together they are all of the checks) | `site` |
+| `web` | `npm test` on what `site` built, in four parts at the same time, each on a machine of its own (`npm test -- --part 1/4`; [`web/test/parts.ts`](../web/test/parts.ts) divides them, and its test holds that together they are all of the checks), then the app shells' tests (`npm test` in `mobile/`) | `site` |
 | `deploy` | gives the readings their version ([packs.md](packs.md#the-version)): the live one's where the built index is the same but for its `build` stamp (commit and day, new at every build), else the next. Then publishes the artifact `site` with the `wrangler pages deploy` of [`tools/deploy/`](../tools/deploy/package.json)'s lockfile, and checks that the live `data/vN/index.json` is the one it published. The Cloudflare secrets are given to that one step, and the job cannot write to the repository. The index names every file of the readings, of every page layout, with the stops, signs, options, verses and search, so a change to any of them is tagged; a change to the web code alone is not | `tests`, `site`, `web` |
 | `tag` | tags the commit `data-vMAJOR.MINOR.PATCH` where `deploy` gave a new number. The only job that may write to the repository; it has no secret | `deploy` |
+
+**A push to a `dependabot/**` branch starts no run of its own**: its pull request does. Dependabot
+([`.github/dependabot.yml`](../.github/dependabot.yml)) proposes updates weekly, grouped per ecosystem (GitHub Actions,
+npm, cargo, pip). It proposes no new major version; a fix for a known fault is proposed whatever its version.
 
 **A push that changes only documents runs none of it.** The push trigger has `paths-ignore` for `docs/**`, `README.md`,
 `STATUS.md`, `mobile/*.md` and `.claude/CLAUDE.md`: nothing builds or tests reads them, and a run would only build and publish the same site again. A push that also changes any other file runs everything, and a pull request is not filtered at all, so a documents-only
@@ -59,9 +75,9 @@ whole repository, so what is published is what that commit makes.
 The readings of all four page layouts are one tree, `data/v6/` ([packs.md](packs.md#what-is-published)). Each layout
 has its own `site.json` and āyah indexes, the Madinah print's at the root and the Indo-Pak prints' under
 `/indopak13/`, `/indopak16/` and `/indopak15/` ([packs.md](packs.md#the-other-page-layouts)). The fonts, the icons, the manifest, `sw.js`
-and `404.html` are served once, at the root, as are the four pages and the landing page's pictures (`landing/`). 428
-files, 63 MB (2026-12-28); Cloudflare Pages allows 20,000 files a site and 25 MiB a file. The readings beside the twenty are
-a second tree, `data/v6-ways/` ([packs.md](packs.md#the-readings-beside-the-twenty)), 242 files and 9 MB more.
+and `404.html` are served once, at the root, as are the pages and the landing page's pictures (`landing/`). Some
+hundreds of files and about 63 MB; Cloudflare Pages allows 20,000 files a site and 25 MiB a file. The readings beside the
+twenty are a second tree, `data/v6-ways/` ([packs.md](packs.md#the-readings-beside-the-twenty)), about 9 MB more.
 
 ## What to do after a change
 
@@ -80,14 +96,21 @@ Re-run all jobs. To go back to an earlier site at once: Cloudflare dashboard →
 Deployments → the earlier one → Rollback. That is the only way back that does not go through a commit; the next push to
 `main` publishes its own build again.
 
+**After a deploy that changes the headers**, open `/`, `/read/`, `/about/` and `/privacy/` on wujuh.app: the browser's
+console shows no Content-Security-Policy message. What Cloudflare can inject into or change in a page (analytics, Rocket
+Loader, email obfuscation) would be blocked by the policy or would rewrite the `mailto:` links, so those zone features
+stay off.
+
 ## The service worker and its kill switch
 
 The web build ships `sw.js` (`web/src/sw.ts`, built by `web/vite.config.ts`; its header says what it caches and how a
 page and the data it reads stay matched). It lets the site be opened again with no connection. What a deploy means for
 a reader who has it:
 
-- It holds the landing page, the app and `/about/`, with the Arabic of the first and the last, and answers each address with its own. The landing page's pictures are not held: each is kept
-  once it has been seen.
+- It holds the landing page, the app, `/about/` and `/privacy/`, with the Arabic of all but the app, and answers each address
+  with its own; also what they need to start, and the licence texts, so that a credit opens offline. The landing page's
+  pictures are not held: each is kept once it has been seen. `/decisions/`, `sitemap.xml` and `robots.txt` are left to the
+  network.
 - A visit with a connection gets the new page at once (the page is network first, three seconds' patience). The new
   worker installs beside the old one and takes over at the next launch, when no page of the site is open; an open page
   is never reloaded.

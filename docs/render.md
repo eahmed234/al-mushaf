@@ -47,7 +47,7 @@ web/public/  hb-madina.otf · site.json · ayat/ · _headers · 404.html
              · data/v6/index.json · text/ · stop/ · pages/{layout}/ · options/{layout}/ · more/
         │   vite dev (port 8795) or vite build → web/dist/ → wrangler pages deploy, run by CI (deploy.md)
         ▼
-browser: web/src/web.ts (the guard: a start-up failure shows the error box with its cause and a Retry) → web/src/demo.ts
+browser: web/src/web.ts (the guard: a start-up failure shows the error box with what to do and Try again) → web/src/demo.ts
    fetch hb-madina.otf + site.json + data/v6/index.json → shape.ts Shaper.load (harfbuzzjs WASM)
    per page: its page file and text files → readings.ts (the page's pack, as built) → settle.ts settle
              → options.ts wholeChoice → pack.ts resolve
@@ -473,13 +473,13 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | File | Does |
 | --- | --- |
 | `demo.ts` | the reader: loads font, `site.json` and the index of the readings (from a data source), gets its pages from `readings.ts`; the page, the margin (reader, choices, Go to, key and view), page turns, word card, page colour, URL hash, resume ([§7](#the-readers-shell)) |
-| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the ways to the front page and to `/about/`, which the app has not) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with the cause and a Retry (`startupErrorHtml`), never a blank page. `index.html` has a `<noscript>` line |
+| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the ways to the front page and to `/about/`, which the app has not) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with what the reader can do and Try again (`startupSaid`, `startupErrorHtml`), never a blank page. The cause, with the file's name, goes to the console, and into the box only with `?dev` |
 | `app.ts` | the app's entry: opens the store of the readings over the build's own copy as the seed (`useSource`), removes what apps before schema 6 stored, starts the background sync and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
 | `store.ts` | the app's store: `ReadingsStore` (the sync of [packs.md](packs.md#syncing) over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests); `dropOld`, `syncLine`, `syncAsks` |
 | `readings.ts` | the published readings: their types, `Readings` (a page's pack, madd places and stops put together from the files) and the steps the publish shares ([packs.md](packs.md#a-page-from-the-files)) |
 | `source.ts` | `DataSource {index, json}`: where the reader gets the index and its files (`webSource`: the site's own `data/v6/`; the app names its own with `useSource`; `waysSource`: `data/v6-ways/` on the site) |
 | `ways.ts`, `beside.ts` | the ways of a reading that has them: what a choice can stand with and which ways give it; the tree beside the twenty, opened when it is turned on, its names, the Ṭarīq switch and "Read so in" |
-| `load.ts` | `fetchJson` / `fetchBytes`: a limit on the response beginning and a limit on silence in the body (a slow body that keeps moving is never cut off; a response with no body stream has a total limit of six times that), a retry for a stall or a lost connection, and a `LoadError` that says missing (404), web page where data was asked for (a 200 with the app's HTML), HTTP status, timeout, network or bad file; `during` names a start-up step; `startupMessage` is the cause as a sentence |
+| `load.ts` | `fetchJson` / `fetchBytes`: a limit on the response beginning and a limit on silence in the body (a slow body that keeps moving is never cut off; a response with no body stream has a total limit of six times that), a retry for a stall or a lost connection, and a `LoadError` that says missing (404), web page where data was asked for (a 200 with the app's HTML), HTTP status, timeout, network or bad file; `during` names a start-up step; `firstThatLoads` takes the first rāwī of a list whose files load; `startupMessage` is the cause as a sentence, for the console and `?dev` |
 | `edition.ts` | the settings of the edition: page layout, script, pause signs, sajdahs, stops and their sign, by pages or scrolling, free text ([§7](#the-readers-shell)): their stored values, the layouts a site.json offers, the layout a link names, and finding a word on another layout's pages |
 | `notices.ts` | what the reader is told where a layout, a script or its signs could not be had |
 | `version.ts` | `versionLine`: the data schema, commit and day of the index's `build`, shown at the end of the view settings |
@@ -507,14 +507,15 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `stopgroups.ts` | the ways to stop on a word in their groups for the card: `stopGroups` (by ruling, `RULE` and `RULING`), `eachAlone` |
 | `shawahid.ts` | the verse of a ruling: `shahidOf` (an uṣūl rule), `farshShahid` (a farsh word), `formRules` (the rules behind a stop's forms), `shahidLine`; the same lookup as `render/shawahid_data.py`, both held to `tests/fixtures/shawahid_cases.json` |
 | `ruwat.ts` | the reader tab's twenty ruwāt from `mushaf_core/ruwat.py` and `data/readers.yaml` (read as text), the Latin names, `ruwatProblems`; run by `assets.mjs` |
-| `nav.ts` | `ayahStarts` (the page each āyah starts on, from page views), `ayahIndexProblems`, `ayahPage`; the sūrah search (`foldLatin`, `foldArabic`, `matchSurahs`) |
+| `nav.ts` | `ayahStarts` (the page each āyah starts on, from page views), `ayahIndexProblems`, `ayahPage`, `noSuchAyah` (an āyah past the count); the sūrah search (`foldName`, `foldArabic`, `matchSurahs`); `placeAsked` (the choices' filter by place); `carriedWord` (the word the place is kept by between layouts) |
 | `publish.ts` | `reduceCite`, `slimCatalogue`, `publicLabel`, `assertNoBookText`, `assertPublic` |
 | `fontlicence.ts` | the font's licence file from its name table |
 | `ayat.ts` | the āyāt of a drawn page in the rāwī's own numbering (`ayatOf`, `ayahAt`, `wordsOfAyah`), and `runsOf`: a run of words as one box a line |
 | `device.ts`, `backup.ts`, `offline.ts` | the Settings tab's "On this device": everything asked of the service worker to be kept (`keepAll`), and the copy of the bookmarks and sets (`copyOf`, `readCopy`, `withCopy`) |
 | `send.ts` | a text or a file handed to the share sheet: the app's Share plugin, else the browser's |
-| `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, whole in the Settings tab; at `/about/` without the lines that page says itself (ours, and the books) |
-| `bookmarks.ts`, `sets.ts` | the bookmarks, and the saved sets of choices, as kept in `localStorage`: read back whatever is there, added to, taken from |
+| `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, whole in the Settings tab, with the privacy page and the address to write to under it; at `/about/` without the lines that page says itself (ours, and the books) |
+| `bookmarks.ts`, `sets.ts` | the bookmarks, and the saved sets of choices, as kept in `localStorage`: read back whatever is there, added to, taken from. `sets.ts` also reads a link's choices beside the reader's own (`lentChoices`, `knownChoices`) and says which view boxes are ticked (`shownBoxes`) |
+| `name.ts` | the name in both languages, the site's address (`SITE`) and the address to write to (`CONTACT`) |
 | `search.ts` | the search of the text: `searchText` (written by `assets.mjs`), letters folded to their skeleton, whole words first, then words near them |
 | `hizb.ts` | the 240 quarters of the ḥizb and where each begins; `quarterOn` a page |
 | `stopmarks.ts` | `wordsToMark` (the words whose stop has a name or several ways, or gives an imālah the joined word has not: `imalaAtStop`) and `stopMarks`, the triangle under each, clear of other ink and never reading as the next line's |
@@ -531,7 +532,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `letters.ts` | the letter and outline of each imam and rāwī (al-Shāṭibiyyah 45, al-Durrah 8) and the seal drawn from them |
 | `books.ts` | the name, in both languages, of each book a page is cited from, by the data's slug; and the bibliography of the twenty (`WORKS`), at `/about/` and in the credits |
 | `backstack.ts`, `screen.ts`, `sheetdrag.ts`, `wake.ts` | Back closes the margin or the card; which screen is a phone, and the width a page opens at; the margin dragged down; the screen kept on |
-| `sw.ts`, `sw.register.ts`, `prefetch.ts` | the site offline (the service worker, [deploy.md](deploy.md)); the words of the pages beside the one read, fetched when idle |
+| `sw.ts`, `sw.register.ts`, `prefetch.ts` | the site offline (the service worker, [deploy.md](deploy.md)): its shell is the site's public pages with what they need to start, and the licence texts; the words of the pages beside the one read, fetched when idle |
 
 ### `web/scripts/`
 
@@ -539,12 +540,12 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | --- | --- |
 | `assets.mjs` | publishes `web/public/` (§7): `data/v6/` and `data/v6-ways/` from `build/`, `site.json` and the āyah indexes, and last draws `landing/` there |
 | `landing.ts`, `og.ts`, `og_name.ts` | the landing page's pictures and the link-preview picture (`landing.ts`), its painter (`og.ts`) and the name's outlines for it (`og_name.ts`) |
-| `landing_html.ts`, `landing_ar.ts` | fills the open places of `landing.html` and `about.html` at build, and makes each in Arabic (`arabicPage`); its sentences, by their English |
+| `landing_html.ts`, `landing_ar.ts` | fills the open places of `landing.html`, `about.html`, `privacy.html` and the link-preview part of `index.html` at build, and makes the first three in Arabic (`arabicPage`); its sentences, by their English, and what the privacy page says of analytics and cookies (`ANALYTICS`) |
 | `shelve_all.ts`, `shelve.ts` | `data/v6/`'s words, stops and pages from the build: the parts, then each layout's page files, every page put together again as a reader gets it and held to the built one ([packs.md](packs.md#checking)) |
 | `pool.ts` | jobs on worker threads (`WEB_JOBS`, at most 7) |
 | `data_tree.ts` | files named by content (`named`, `put`), the folder held to its index (`dataTreeProblems`), its `_headers` lines (`dataHeaders`) |
 | `built.ts` | what the publish takes from the build: `cleanBundle` and `cleanStops` (cites reduced to book and page, no book text, no working note), `baseProblems` and `maddBaseProblems` (each page's stops and madd places made against that pack page) |
-| `site_files.ts` | `404.html`, the `_headers` lines of the assets and the unlisted page, the build stamp, the layouts |
+| `site_files.ts` | `404.html`, `sitemap.xml`, `robots.txt`, the `_headers` lines (assets, the unlisted page, the security headers with the hashes of the pages' own scripts, `noindex` on the pages.dev hosts), what `/read/` preloads, the fields of a layout's data a bundle carries (`APP_FIELDS`), the build stamp, the layouts |
 | `assets_from_site.mjs` | takes the data for the app build from a built site: a folder (`--dir`, the iOS run) or the live one (`npm run build:app:site`) |
 | `test.ts` | `npm test`: the corpus checks, then the test files; `--part k/n` |
 | `node.ts` | Node helpers: font, views and shapes from `sources/` and `build/`, the published readings from `web/public/` |
@@ -595,6 +596,8 @@ every item on each push. Every check has a broken input it must catch.
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts`, `margin.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen and the width a page opens at; the margin's states, taps and cut |
 | `tour.test.ts` | the first opening: its steps, and that its word, its two choices, its count and what step 3 says of each press are what the built data gives |
 | `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the reader's ways to the front page; the landing page's pictures and link preview, that the books and names are on `/about/` alone and no count of rulings on either, that the bibliography is whole, that no page links to a working file of the repository or names the readings beside the twenty, and the script of each layout's page; that the Arabic pages are Arabic throughout, and which language `/` opens in |
+| `reader_shell.test.ts` | a link's choices beside the reader's own, the view's boxes, the rāwī read where one cannot be loaded, the singular of "differs", and that the reader is wired to these |
+| `site_pages.test.ts` | `/read/`'s head and preloads, the sitemap, the content policy's hashes, the `noindex` hosts, what stands before the first page, the screen's insets, forced colours, the fields a bundle carries, the privacy page and the address in the credits, the manifest |
 | `letters.test.ts`, `books.test.ts`, `i18n.test.ts` | the imams' letters and seals; every book the published files cite has its name; every sentence of the interface has its Arabic |
 
 Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numbering.py`, `test_ruku.py`, `test_pause_signs.py`,
@@ -947,8 +950,9 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `data/v6/index.json` | generated | every file above with its sha256 and length, what all page views share, and `build: {commit, date, dirty?}` (`DataIndex` in `readings.ts`); the folder is `v{DATA_SCHEMA}`; the publish fails if the folder is not its index (`dataTreeProblems`). The contract for the apps: [packs.md](packs.md) |
 | `data/v6-ways/` | the builds of the readings beside the twenty | a tree of the same form, with its own index ([packs.md](packs.md#the-readings-beside-the-twenty)); no app build carries it (`site_files.ts` `copySeed`) |
 | `manifest.webmanifest`, `apple-touch-icon.png`, `favicon.ico`, `icons/` | `web/icons/` (tracked) | for adding the site to a home screen, and the icon of a browser's tab |
-| `_headers` | `site_files.ts`, `data_tree.ts`, `sw.ts` | Cloudflare Pages: the content-named files are `immutable` for a year (the readings under `data/v6/` and `data/v6-ways/`, Vite's `/assets/*`, the landing pictures, and the fonts, requested as `hb-madina.otf?v={hash}`: `__FONT_V__` in `vite.config.ts`); the index, `site.json` and the page are revalidated; `sw.js` is `no-cache` and `/decisions/` `noindex` |
-| `404.html` | `notFoundPage` | what Pages serves, with status 404, for a path the site does not have. Without it Pages answers 200 with the app's page, so a missing file of the readings reads as a JSON error and a retired schema is never seen. A plain page with no script |
+| `_headers` | `site_files.ts`, `data_tree.ts`, `sw.ts` | Cloudflare Pages: the content-named files are `immutable` for a year (the readings under `data/v6/` and `data/v6-ways/`, Vite's `/assets/*`, the landing pictures, and the fonts, requested as `hb-madina.otf?v={hash}`: `__FONT_V__` in `vite.config.ts`); the index, `site.json` and the page are revalidated; `sw.js` is `no-cache` and `/decisions/` `noindex`. The web build appends, for every address, a content security policy (the site's own files, WebAssembly and the pages' own inline scripts by their hashes), no framing, a permissions policy and an opener policy, and `noindex` for `al-mushaf.pages.dev` and its preview hosts |
+| `404.html` | `notFoundPage` | what Pages serves, with status 404, for a path the site does not have. Without it Pages answers 200 with the app's page, so a missing file of the readings reads as a JSON error and a retired schema is never seen. A plain page in English and Arabic with no script; the web build writes it again with the site's face for Latin letters |
+| `sitemap.xml`, `robots.txt` | `sitemap`, `robots` | written by the web build (`vite.config.ts`), not by `assets.mjs`: every public page in both languages (not `/decisions/`), and a `robots.txt` that allows all and names the sitemap |
 | `site.json` | generated | below |
 | `ayat/{count}.json` | generated | `{schema: 1, count, surahs: [[page per āyah] per sūrah], hafs}`: the page each āyah starts on in that numbering (`ayahStarts` over the built pages' default views: a word belongs to the verse after its sūrah's last āyah end); one file per distinct index. `hafs`: for each sūrah the count divides otherwise than Ḥafṣ's, his first and last āyah in each of its āyāt (`hafsAyat`). The publish fails if an āyah end skips a number, an āyah has no page, or Ḥafṣ's index differs from KFGQPC's `page` at any āyah. `build:app` ships them; the app does not sync them |
 
@@ -987,7 +991,7 @@ cd web && npm run build:app    # → web/dist-app/: index.html, assets/ (rendere
 ```
 
 `vite build --mode app` (`vite.config.ts`) swaps the script of `index.html` for `/src/app.ts`, writes to `dist-app/`
-with no public folder, and copies in the files above from `web/public/`. `dist-app/index.html` is the app's one page: the
+with no public folder, and copies in the files above from `web/public/`. It drops the link-preview part of the head, and of the layouts' data a bundle carries only the fields read (`APP_FIELDS`, the site's build too). `dist-app/index.html` is the app's one page: the
 landing page and `/read/` are the site's alone. It fails (`appSiteProblems`) if a layout's `site.json` is missing or does
 not list them all.
 
@@ -1030,6 +1034,12 @@ on localhost only.
 the word in hand and the words that differ. Commissioner, Marhey (the readers' Arabic names) and Amiri (the poems'
 verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, built into `assets/` and so into the worker's shell. The marks' colours on the page are `style.ts`'s.
 
+- **Before the first page:** `<main id="pages">` holds the mark, the name and "Opening…" in both languages (`#opening`),
+  unseen for the first moment, until the first page is drawn; where scripts are off a `<noscript>` line, in both, says to
+  turn them on. The head of `/read/` has a description, a canonical address and the tags of a link's preview, and the web
+  build adds preloads of the Madinah font and the shaper's WebAssembly (`preloads`).
+- **The screen's edges:** the page and the column keep clear of the safe-area insets at every width. Under forced colours
+  the page keeps its ink and the paper under it, and what is chosen is outlined or underlined in the system's colours.
 - **Page colour** (Settings): Paper (default: a white page), Night, Black and white or As the device (paper or night), kept per
   device (`al-mushaf:reader:v1` `colour`), never in the link. `data-theme="night"` on `<html>` swaps the colours of
   `tokens.css` and `theme-color`; a script in the head sets it before the first paint; the page is drawn with
@@ -1046,14 +1056,17 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
     (`at=sūrah:āyah:word` in the hash, gone once that page is open). The saved place keeps its layout and that word, so
     a page number is never read under another layout. A link names a layout with `l=`; one that gives a page and no
     `l=` is of the 15-line print. One that comes while the reader is still starting is taken whole as well
-    (`startLink`). Where the layout asked for is not offered or its files do not load, the default opens with one line
-    that says so.
+    (`startLink`). The word is carried as it is, not as the first word of the page it lands on, until the reader moves
+    (`carriedWord`), so changing there and back does not drift back a page. A change asks first for what it needs there
+    (the layout's files, the rāwī's options and his page); where those cannot be had the reader stays as he is and a line
+    says so. At the start, where the layout asked for is not offered or its files do not load, the default opens with one
+    line that says so.
   - **Script**: Madinah (default) or IndoPak (`indopak.ts`, its own font, fetched only when chosen or saved as chosen).
     It changes in place. It is how the words are drawn, on the page and in the panel and card: the options, stops and
     madd signs work on the engine's text, and the screen reader's text layer is that text. Without the font the script
     stays Madinah, with one line.
   - **Pause signs**: Madinah (the packs' own, the default) or IndoPak (`pausesigns.ts`), in place like the script. The table is a
-    file of the build (122 kB), read only when chosen or saved as chosen, and kept by the service worker with the build's other files;
+    file of the build, read only when chosen or saved as chosen, and kept by the service worker with the build's other files;
     without it the signs stay the Madinah ones, with one line. On the 16-line pages the Madinah set is that print's
     ([The 16-line print's pause signs](#the-16-line-prints-pause-signs)).
   - **Sajdahs** (`sajdahs.ts`): whose count of the sajdahs is marked, the same for all twenty ruwāt: as each muṣḥaf (the packs' own signs,
@@ -1152,12 +1165,17 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   names are in the button's accessible name). Under "The seven · al-Shāṭibiyyah" and "The three · al-Durrah". The seals
   of the seven are square and of the three round; the one read is filled madder (`aria-current`). Arrow keys move in the
   table as it is drawn (roving tabindex), Enter or Space chooses. `<select id="rawi">` stays in the DOM, visually hidden
-  and out of the tab order, its option texts unchanged (the scripts read it). A rāwī change is a history entry.
+  and out of the tab order, its option texts unchanged (the scripts read it). A rāwī change is a history entry. A rāwī's
+  options and a page of his are asked for before anything changes (`canRead`), for a change of rāwī and for Compare: where
+  they cannot be had, the page, the rāwī and what is stored stay, and a line says so.
 - **Go to** (`#goto`): four tabs (← → between them). Sūrah: a search (the number; sūrah and āyah together, `2:255`, `kahf 10`, in either
-  digits, `splitQuery`; the Latin name without diacritics, ʿ
-  ʾ marks or the article; the Arabic name without vowel marks: `matchSurahs`), each row number, Arabic name, Latin name
+  digits, `splitQuery`; the Latin name by its common spellings, `foldName`: without
+  diacritics, ʿ ʾ marks, spaces, hyphens or the article, a doubled vowel as one, ee and oo as i and u, aw and ay as au and ai;
+  the Arabic name without vowel marks: `matchSurahs`, a name that is the query first, then those that start with it), each row number, Arabic name, Latin name
   and first page, the current one marked "you are here"; an optional Āyah field: with it, the page that āyah starts on
-  in the rāwī's own numbering (`ayat/`, fetched when Go to opens); out of range, a plain line and no jump. A line under
+  in the rāwī's own numbering (`ayat/`, fetched when Go to opens). For an āyah the sūrah has not in that count, the list
+  says how many it has in place of the row (`noSuchAyah`), or offers Ḥafṣ's āyah alone where his count has it, and there is
+  no jump. A line under
   the fields names whose count the numbers follow. Enter in either field takes the first of the list. The āyah gone to is boxed until
   the page is touched or turned. Two Arabic words, or one of three letters or more, are looked for in the text too (`search.ts`, its
   file fetched then): the āyāt are listed under the sūrahs. Where the rāwī's count gives an āyah another number than Ḥafṣ's, the list
@@ -1200,7 +1218,16 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   mark (no letter in a colour other than the ink, no bar) turns the page; a press of 500 ms on any word opens its card.
   Off the words a tap closes the margin or the card where one is open; with nothing open a phone's edges turn the page.
 - **Resume**: the last rāwī and page are kept in `localStorage` (`al-mushaf:reader:v1`) and opened when the URL has no
-  `r=` / `p=` (the hash wins).
+  `r=` / `p=` (the hash wins). Kept with them: the layout and the word the place is carried by, the page colour and size,
+  `had` (the last three rāwīs whose pages were shown) and `boxes` (Marks, Highlight and Rukūʿ marks as the reader set
+  them; what a link names goes before them). At the start, where the rāwī asked for (the link's, else the stored one)
+  cannot be loaded, those of `had` and then Warsh are tried (`firstThatLoads`), a line says which is shown, and the one
+  asked for stays the stored one.
+- **What a link says:** its `c=` is read for the visit (`lentChoices`): where it differs from the reader's own, his stay
+  stored until he changes a choice, and a note says the page is read by the link's choices, with "Back to mine". The same
+  note line says an unknown `cmp=`, a choice in `c=` that the rāwī has not (it is left out), and an `at=` that is not in
+  the muṣḥaf.
+- **The tab's title** is the sūrah, the page, the rāwī and the name.
 - **The first opening** (`tour.ts`, `tour_view.ts`, `#tour`): where nothing is stored and the link names no page and no
   rāwī, four steps in the margin over the app's own page, each done by doing it, with Skip on every one, then a last
   screen; a link with a page never shows it, and the Settings tab's "Show the introduction again" does. Step 1 is the
@@ -1230,7 +1257,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 - **An error** drawing a page: a plain sentence and "Try again" in `#error`; the stack goes to the console (and under
   the sentence with `?dev`).
 - **`?dev`**: the margin line numbers, the timing line (`#stats`), the Painter choice, the Lines setting, the slot range
-  in the heading, "options preview" beside the name.
+  in the heading, "options preview" beside the name. `window.__last` (the last draw's timings and warnings) is set only
+  with `?dev` and in the app.
 - The page's own notes (`#notices`) are at its head. On a phone at rest only those that must be said show, over the page
   (`.always`); with Choices or Page open all of them are at the head of that pane (`placeNotices`), so what is left of the
   page is not covered, and under the other panes and the card they wait.
@@ -1263,10 +1291,11 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 - A choice holds through the whole muṣḥaf, at one place or on one word: the headings say which.
 - Saved sets (`sets.ts`): the choices set now, kept under a name for the rāwī, and put back by a press. A set that has a
   choice the data no longer has is taken in part, as a link is.
-- Reset all, a set put in place of the choices and a set removed can each be undone from the line under the head, until
-  the next change.
+- Reset all, a set put in place of the choices, a set removed and a set replaced by another of its name can each be undone
+  from the line under the head, until the next change.
 - All choices: three folded groups with their counts (rāwī-wide, places, farsh), a filter over them (a name, a sūrah or
-  sūrah:āyah in either numbering, or an Arabic word with vowel marks ignored); a group's rows are drawn when it opens,
+  sūrah:āyah in either numbering, or an Arabic word with vowel marks ignored; a place is matched whole, so `2:3` is not
+  2:30, and lists the page's own choices there too, `placeAsked`); a group's rows are drawn when it opens,
   and a filter with at most 40 matches opens its groups itself. What is open and typed is kept across redraws.
 - A link or stored choice that cannot stand is admitted in part, with one dismissible line naming what was left out. A
   page that still refused the settled choice would be drawn in its default reading with a neutral line.
@@ -1299,7 +1328,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Keep everything offline (Settings tab; the site alone) | every file of `data/v6/`, the four layouts' `site.json` and `ayat/`, the IndoPak font, eight at a time; Stop, and it goes on where it was | not kept: what the worker's cache holds is asked each time |
 | Save a copy, Bring in a copy (Settings tab) | the bookmarks and the saved sets as `wujuh-{day}.json`; a copy is added to what is there and replaces nothing; what is of a rāwī's reading by ways this app does not have is kept | a file of the reader's own |
 | Page size (Settings tab; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px; in free text the size of its letters | not in the hash: `al-mushaf:reader:v1` `zoom` |
-| Marks (Settings) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
+| Marks (Settings) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off; also kept, `al-mushaf:reader:v1` `boxes` (so are Highlight and Rukūʿ marks) |
 | Compare (Reader tab) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
 | Highlight what my choices change (Settings) | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
 | Rukūʿ marks (Settings) | a small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The numbers are drawn at `digitScale` 1.3 and the stack fitted at `frameScale` 1.9 (`SLICE_STYLE.ruku`), so the ع and the āyāt count keep their size and place | `ruku=1` |
@@ -1412,6 +1441,7 @@ Licences in use (the credits, `web/src/credits.ts`, name them to the reader; `we
 | Commissioner, Marhey, Amiri (`web/src/fonts/`, the app's own faces) | OFL-1.1 | `web/licenses/{commissioner,marhey,amiri}-OFL.txt`; the build publishes each as `{font}.woff2.LICENSE.txt` |
 | harfbuzzjs 1.6.4, with HarfBuzz compiled in it | MIT, and HarfBuzz's "Old MIT" | `web/licenses/harfbuzz.txt` |
 | Capacitor and its plugins (the apps alone) | MIT | `web/licenses/capacitor.txt` |
+| AndroidX, the Kotlin standard library and kotlinx.coroutines (the Android app alone) | Apache-2.0 | `web/licenses/android.txt` |
 | Ours: the code; the data | MIT; CC BY 4.0 | `LICENSE`; `data/LICENSE.md` |
 | `indopak.otf` (DigitalKhatt's IndoPak font, digitalkhatt-js d562f16) | OFL-1.1 (the font's own name table) | `tools/sources.tsv`; `assets.mjs` publishes `indopak.otf.LICENSE.txt` beside the font |
 | `web/src/pause_shapes.ts` (the outlines of 13 signs of `indopak.otf`, digitalkhatt-js d562f16) | OFL-1.1, as the font | its own head; `tools/sources.tsv`; `indopak.otf.LICENSE.txt` beside the font |
