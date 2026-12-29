@@ -198,7 +198,7 @@ form, §4).
 | | `farsh` | a farsh place of this rāwī where the reading is marked: some letter differs from Ḥafṣ's (`diff`), the word has no text or is `added`, or the rāwī has a khulf there (a `farsh:` choice). An entry of the books whose reading here is Ḥafṣ's text gets no flag |
 | | `diff` | on a `farsh` word: `[start, end)` code-point ranges of `text` that differ from `hafs`, compared letter by letter (`differing` in `engine/src/page.rs`; the whole word where fewer than half the letters match), less the letters a differing rule colours. Drawn in the farsh colour; a `farsh` word with no `diff` gets the dashed bar |
 | | `marks` | `[{rule, cp: [[start, end), …]}]`: code-point ranges into `text` coloured for rule `rule` |
-| | `bars` | ids of this word's rules that differ from Ḥafṣ but placed no letter: drawn as bars under the word. None for `tarqiq_ra` and `taghliz_lam` (`NO_BAR`: a sound alone, on thousands of Warsh's words; the word card lists them, and the reader's squares are placed by the madd data), nor for the rules the card alone says (`SAID_ONLY`: the ways of al-Sūsī's merged letter, and Abū Jaʿfar's ikhfāʾ before ghayn and khāʾ, `dabt`, idah 138) |
+| | `bars` | ids of this word's rules that differ from Ḥafṣ but placed no letter: drawn as bars under the word. None for `tarqiq_ra` and `taghliz_lam` (`NO_BAR`: a sound alone, on thousands of Warsh's words; the word card lists them, and the reader's squares are placed by the madd data), nor for the rules the card alone says (`SAID_ONLY`: the ways of al-Sūsī's merged letter). Abū Jaʿfar's ikhfāʾ before ghayn and khāʾ (`dabt`, idah 138) marks its nūn or the letter of its tanwīn, in idghām's colour: the Madinah script writes it by the nūn's bare head, and the IndoPak script writes that nūn as any other |
 | | `dot` | `[start, end)` ranges of the standalone tas-hīl dot letter (tatweel + U+06EC), drawn as the eased hamzah's diamond ([Three signs](#three-signs-for-one-dot)) |
 | `empty` | `slot`, `hafs` | a Ḥafṣ slot this rāwī does not read; draws nothing |
 | `hizb` | `slot`, `text` | the ḥizb sign U+06DE, its own run before spine word `slot`, where the rāwī's print has one |
@@ -873,6 +873,11 @@ the packs know of the script. What was decided is in [decisions.md](decisions.md
   `before` and `after` ([packs.md](packs.md)). A word with a stop drawn on it is spelt as stopped on, and the next as begun on (`stops`, `begun`).
 - **Ranges.** `respell` gives, for each code point it writes, those of the source it stands for, and `moved` takes every range of the
   view (the colours, the dots) into the new word.
+- **A pause sign written into a word** (or the sajdah's) is no sign of its letter. The page respells the word and gives it the sign after
+  (`respellWord`); the card and the lists of words write the sign in first (`drawnText`), so `respell` takes it out before its rules read
+  the letter and writes it after all the letter's own. Left among them it parted a maddah from its alif and held a dagger alif on its
+  yāʾ (a stop on أَوۡلِيَآءَ at 11:20 read with the hamzah as an alif; بَلَىٰ with imālah). Every word with such a sign on every page of
+  every rāwī is held to the page's word, stopped on or joined (`signFault` in `web/test/indopak_checks.ts`).
 - **Signs the font lacks** (`StandIn`): imālah, tas-hīl, the small letters of a changed hamzah and the sign قلى. Each is shaped as a
   sign the font has, so the font places it, and drawn from the font's own letters; where it would meet another mark it moves clear.
   So is the small sīn below a ṣād (Ḥafṣ, 52:37), of which the font has only the one above: that sīn, where a kasrah stands.
@@ -886,6 +891,10 @@ the packs know of the script. What was decided is in [decisions.md](decisions.md
 - **The small mīm of iqlāb at a line's end** stands to the left of its word, as within a line. So has the 13-line print: ten of the 54
   such line ends on its pages were looked at on 2026-12-27 (pp. 19, 34, 36, 44, 51, 84, 105, 113, 138, 180). Darussalam's 16-line
   print has it over the nūn (2:64:3, p. 10); this script follows the 13-line one.
+- **A letter that is not read** is bare, as in those muṣḥafs, which keep the small round zero for an alif that would else be read long
+  (18 words of the Indo-Pak text, ثَمُوْدَا۟, لَا۟اِلَى). Where the rāwī does not read a letter that Ḥafṣ reads, nothing in a muṣḥaf of Ḥafṣ says
+  so, and the script writes that zero on it (`unreadOwn`: a round zero among the word's differing letters that Ḥafṣ's word has not; the
+  alif of Abū Jaʿfar's لِإِيلَٰفِ, 68 words over the twenty). Ḥafṣ's own pages have none of these.
 - **Not shown by this script, as in its muṣḥafs:** ikhfāʾ against iẓhār, since both have the sukūn. So Abū Jaʿfar's ikhfāʾ at خ and
   غ, which no colour marks, does not show in it (the Madinah script writes the nūn bare). Nor does the alif of أنا that is read at a
   stop alone.
@@ -1052,12 +1061,14 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   that has a colour on paper (`letterSpans`, `LETTER_LINE`; neighbours share one line), the word's bars below it. The Key
   shows each entry as that page draws it: a short line for a letter, a longer one for a word (`monoSample`). For a
   screen with no colour and for a reader who does not tell the colours apart. The signs are the same in the four.
-- **Page, Script, Pause signs, Sajdahs, Stops and their sign, Browsing and free text** (Settings; `edition.ts`), settings apart from each
-  other, kept in `al-mushaf:edition:v1` `{layout, script, pauses, sajdahs, stops, light, stopMarks, flow, free, text}`.
+- **Page, Script, Pause signs, Sajdahs, Stops and their sign, Browsing and free text** (Settings; `edition.ts`), each set on its own, but
+  that a new page brings its print's script and pause signs; kept in `al-mushaf:edition:v1` `{layout, script, pauses, sajdahs, stops, light, stopMarks, flow, free, text}`.
   - **Page**: 15 lines (the Madinah print, `madinah15`, the default), 13 lines (an Indo-Pak print, `indopak13`,
     pages 2-848), 16 lines (Darussalam's Indo-Pak print, `indopak16`, pages 2-549) or 15 lines again (Qudratullah's Indo-Pak print,
     `indopak15`, pages 2-611; the two of 15 are named by their print under the number). `site.json` lists the layouts and the folder of each; the row is not shown where it lists one.
-    Changing it loads the document again, on the page that holds the first word of the page shown before
+    Changing it sets the script and the pause signs to that print's (`onLayout`: the Madinah ones with the Madinah page, the Indo-Pak
+    ones with the 13 and the 15 lines; with the 16 lines the IndoPak script and the Madinah set, which on those pages is that print's own),
+    and either can be changed after. It loads the document again, on the page that holds the first word of the page shown before
     (`at=sūrah:āyah:word` in the hash, gone once that page is open). The saved place keeps its layout and that word, so
     a page number is never read under another layout. A link names a layout with `l=`; one that gives a page and no
     `l=` is of the 15-line print. One that comes while the reader is still starting is taken whole as well

@@ -195,9 +195,9 @@ const HA_TANITH: [&str; 2] = ["imala_ha_tanith", "imala_ha_tanith_all"];
 /// Rules that only readings beside the twenty have a choice in.
 const OTHER_WAYS: [&str; 2] = ["ghunna_lam_ra", "sakt_mawsul"];
 /// Rules the card says and the page never signs (decisions.md, Rendering, "Stops"): the ways of al-Sūsī's merged letter,
-/// whose merge has its own mark, and Abū Jaʿfar's ikhfāʾ before غ and خ, which the text writes (idah 138).
-const SAID_ONLY: [&str; 8] =
-    ["dabt", "kabir_damm", "kabir_kasr", "kabir_sakin", "kabir_sakin_damm", "kabir_madd", "kabir_madd_kasr", "kabir_madd_damm"];
+/// whose merge has its own mark.
+const SAID_ONLY: [&str; 7] =
+    ["kabir_damm", "kabir_kasr", "kabir_sakin", "kabir_sakin_damm", "kabir_madd", "kabir_madd_kasr", "kabir_madd_damm"];
 
 /// Two rules of one word, each with its value, are one reading of it. The fatḥ is one sound whatever class of imālah a word
 /// is looked up by: 39:56:4 ends in its alif for Ḥafṣ (`imala_ya`) and in an added yāʾ for Abū Jaʿfar's two, where the

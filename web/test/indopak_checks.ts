@@ -2,11 +2,12 @@
  * What the IndoPak script must keep and must have, on every word of a page view (test/corpus_units.ts, unit `indopak`): the
  * rāwī's own letters, no sign of the engine's that the script has another for, no letter with signs the Indo-Pak text never
  * writes together, every sign the font lacks drawn as itself, no drawn-in sign that meets another mark, and no dagger alif on
- * its letter's shaddah.
+ * its letter's shaddah; and a word written with its pause sign in it is the page's word (`signFault`).
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { drawnItem, lineRuns, outlinePolys, type Item, type PageView } from "../src/layout.ts";
+import { drawnItem, drawnText, lineRuns, outlinePolys, type Item, type PageView } from "../src/layout.ts";
+import { respell, respellWord, unreadOwn, type Around } from "../src/indopak.ts";
 import { INDOPAK, type Shaper } from "../src/shape.ts";
 import { linesOf, TEXT } from "../scripts/indopak_text.ts";
 import { loadIndopak } from "../scripts/node.ts";
@@ -79,10 +80,25 @@ export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): 
     const met = meeting(ctx.shaper, it);
     assert.equal(met, null, `${at(it)}: ${met}`);
   }));
+  S.run("signs_after", () => was.forEach((it) => { const not = signFault(it); assert.equal(not, null, `${at(it)}: ${not}`); }));
   S.run("drawn", () => ctx.fresh.splice(0).forEach((it) => { const not = undrawn(ctx.shaper, it); assert.equal(not, null, `${at(it)}: ${not}`); }));
   if (S.fails.length) throw new SectionsFailed(S.fails);
   return out;
 }
+
+/** What is wrong with a word that carries a pause sign or the sajdah's when its text is written with the sign in it, as the card
+ *  and the lists draw a word (`spell` of `drawnText`), or null: it is the page's word, respelt first and given its sign after
+ *  (`respellWord`), whether stopped on or joined, with its own hamzah's madd or not. */
+export function signFault(it: Word, spell: (text: string, around: Around) => string = (t, a) => respell(t, a).text): string | null {
+  if (!it.pause && it.sajdah === undefined) return null;
+  for (const stops of [true, false]) for (const madd of [true, false]) {
+    const around: Around = { before: null, after: stops ? null : "قَالَ", begins: true, stops, madd };
+    const alone = spell(drawnText(it)!, { ...around, zeros: unreadOwn(drawnItem(it)) }), page = drawnText(respellWord(it, around))!;
+    if (alone !== page) return `with its sign written in it is ${hex(alone)}, and the page's word is ${hex(page)}`;
+  }
+  return null;
+}
+const hex = (t: string) => Array.from(t, (c) => c.codePointAt(0)!.toString(16)).join(" ");
 
 /** The signs drawn in, not the font's: `SIGN_GLYPH` (the tas-hīl diamond, the rings) and past them the stand-ins (src/shape.ts). */
 const DRAWN_IN = 0x10000;

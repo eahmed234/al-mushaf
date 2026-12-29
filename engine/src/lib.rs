@@ -7,6 +7,7 @@
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 pub mod api;
+pub mod audit;
 pub mod base;
 pub mod build;
 pub mod canonical;

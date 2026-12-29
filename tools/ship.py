@@ -8,9 +8,10 @@ First the engine is built; then, side by side, `report` (tools/check.py: ./musha
 and each changed word with KFGQPC's verdict) and `ledger` (checks.ledger: every ruling read off a page that held still
 holds). Where a reading moved and --accept was not given, the report and any lost ruling are shown and the run ends with
 status 2. Otherwise the rest runs side by side, each step once those it needs are done, and the first that fails stops
-the run: the record retaken, the engine's tests, ./mushaf check, KFGQPC over every sūrah, no book's words in a tracked
-file, and the Python tests. With --site also the packs with their stops, madd data and proofs, the verses that give the
-rulings, the shaping of every page's text, and web's checks: CI makes and checks these on every push, and publishes nothing where one fails.
+the run: the record retaken, the engine's tests, ./mushaf audit (what the engine says of a word against itself),
+./mushaf check, KFGQPC over every sūrah, no book's words in a tracked file, and the Python tests. With --site also the
+packs with their stops, madd data and proofs, the verses that give the rulings, the shaping of every page's text, and
+web's checks: CI makes and checks these on every push, and publishes nothing where one fails.
 
 Each step's whole output is build/ship/NAME.log. At most CORES cores in all. It commits and deploys nothing: CI checks
 and builds again on the push, and publishes from main.
@@ -205,6 +206,7 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
         return last(out, r"^reconciled:")
 
     steps = {"engine tests": ((), one("engine-tests", ["cargo", "test", "--release"], cwd=ROOT / "engine")),
+             "audit": ((), one("audit", [mushaf, "audit"], r"^\d+ rows audited")),
              "data": ((), one("data", [mushaf, "check"], r".")),
              "kfgqpc": ((), kfgqpc),
              "quotes": ((), one("quotes", [py, "-m", "checks.book_quotes"], r"^book quotes")),

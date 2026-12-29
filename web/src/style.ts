@@ -58,7 +58,7 @@ export const SLICE_STYLE: Style = {
   farsh: "#0b6e4f",
   colours: [
     ["imala_", { imala: "#76923c", taqlil: "#b08006" }],
-    ["ibdal_", "#d62728"], ["naql", "#9467bd"], ["idgham_kabir", "#d244ac"], ["kabir_", "#d244ac"], ["idgham_", "#877d07"], ["ghunna_lam_ra", "#877d07"],
+    ["ibdal_", "#d62728"], ["naql", "#9467bd"], ["idgham_kabir", "#d244ac"], ["kabir_", "#d244ac"], ["idgham_", "#877d07"], ["ghunna_lam_ra", "#877d07"], ["dabt", "#877d07"],
     ["ya_idafa", "#8c564b"], ["silah_", "#008c8f"], ["ha_", "#008c8f"], ["mim_jam", "#008c8f"],
     ["hamzatayn", "#da650b"], ["hamz_", "#da650b"], ["munfasil", "#1f4e9c"], ["muttasil", "#3a7bd5"],
     ["badal", "#4a8ecc"], ["lin_hamz", "#08519c"], ["madd_arid", "#4a90a4"], ["sakt", "#555555"],

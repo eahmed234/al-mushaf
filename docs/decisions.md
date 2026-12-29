@@ -566,8 +566,9 @@ Places:
   the verse (Abū Jaʿfar keeps the yāʾ, open in waṣl, sākin at a stop; budur 265 the same), over idah 156 footnote 2, the editor's general
   note (Abū Jaʿfar and Khalaf drop it in both states in all seventeen). (c) Abū Jaʿfar's ikhfāʾ before ghayn and khāʾ
   (idah 137-138) is written across an āyah's end and at a stop as in waṣl, as every ḍabṭ is (usul-model §5), and as
-  his print draws 56:2 (print p534). (d) The word card names the ikhfāʾ, and the page draws no sign for it, in either script (the maintainer, 2026-12-26); the
-  parameter key `dabt` holds it. `tests/test_hamz.py`, `test_yaat.py`, `test_idgham_saghir.py`.
+  his print draws 56:2 (print p534). (d) The word card names the ikhfāʾ (the maintainer, 2026-12-26), and the page colours its nūn or the letter of its tanwīn as it
+  colours an idghām, in either script (the maintainer, 2026-12-29: the IndoPak script writes that nūn with its sukūn, so nothing on the
+  page said it); the parameter key `dabt` holds it. `tests/test_hamz.py`, `test_yaat.py`, `test_idgham_saghir.py`.
 
 - **The al-Wāfī ledger** (2026-12-21; kept by the maintainer, 2026-12-26): (a) at 18:70:5 the six ruwāt of the three are
   given the kept yāʾ: no al-Īḍāḥ page names the word, and budur 194 has all ten agree on it but Ibn Dhakwān (the seven's
@@ -867,7 +868,17 @@ Places:
 - **Stack** (decided): HarfBuzz + DigitalKhatt New Madina (`hb-madina.otf`). Rust and Python are build-time only
   (`engine/src/page.rs` → a JSON page view); `web/` (TypeScript, harfbuzzjs) shapes, lays out
   to a draw list and paints SVG / Canvas. See [render.md](render.md).
-- **The 13-line pages and the IndoPak script** (the maintainer, 2026-12-23): two settings of the reader, each on its own, for
+- **A page comes in its print's script and with its pause signs** (the maintainer, 2026-12-29): choosing a page layout in Settings sets
+  the script and the pause signs to those of the print whose pages it is; the reader may then change either, and the three stay
+  settings of their own. The Madinah page: the Madinah script and signs. The 13 lines and Qudratullah's 15: the IndoPak script and the
+  Indo-Pak signs (the 13-line print's, below). Darussalam's 16: the IndoPak script and the Madinah set, which on its pages is drawn as
+  that print has it ("The 16-line pages"). Free text is of the pages that are open and changes neither. A reader who has a layout already
+  keeps what he had set. Drawing only.
+- **In the IndoPak script, a letter only this rāwī leaves unread has the small round zero** (the maintainer, 2026-12-29, on Abū Jaʿfar's
+  106:1): the Indo-Pak muṣḥafs leave an unread letter bare and write the zero on 18 words where an alif would else be read long. A letter that
+  Ḥafṣ reads and the rāwī does not had only its colour; it now has that zero, in every page colour. Drawing only (render.md, "The IndoPak
+  script").
+- **The 13-line pages and the IndoPak script** (the maintainer, 2026-12-23): two settings of the reader, for
   all twenty ruwāt. The layout is the 13-line Indo-Pak print's (`data/layout/indopak13.json`, pages 2 to 848, read off the
   scan). The script writes the marks of the Indo-Pak muṣḥafs **by rule** and **keeps each rāwī's rasm**: where those muṣḥafs
   have another letter (an alif that the Madinah rasm writes small, as in الإنسان: 1,794 words of Ḥafṣ, 710 pairs), the app's
@@ -906,7 +917,7 @@ Places:
   225 pages are elsewhere in it. Each of the 404 was then looked at on Qudratullah's own print: 398 are as DigitalKhatt has them. At five the
   print has the break a word away, in both scans of it, and is followed: page 280 row 12, 458 row 14, 461 row 14, 529 row 1, 547 row 1. At
   the last, page 235 row 3, the print divides a word (11:110) between two rows; our page keeps it whole, on the row where it begins. The
-  short last lines of sūrahs are as wide as in the print, measured on its pages. The page and the script stay apart, as for the others; the rukūʿ marks and the Indo-Pak pause signs stay those of the 13-line print.
+  short last lines of sūrahs are as wide as in the print, measured on its pages. Any rāwī's page may be read in either script, as with the others; the rukūʿ marks and the Indo-Pak pause signs stay those of the 13-line print.
 - **Free text and scrolling** (the maintainer, 2026-12-26): beside the printed layouts, a free one with letters of any size, so that
   the words in a line follow from the size. By pages, every screen is filled and the next starts where it ended; the printed page's
   number is still shown. Pages or scrolling is a setting of its own, for every layout: the printed pages stand one under another with
@@ -915,8 +926,8 @@ Places:
   text"; a new reader still gets the 15 lines by pages; a pinch changes the size in free text only; none of it is in a shared
   link. Drawing only: no reading changes. How it is done: [render.md](render.md), "The reader's shell".
 - **Both sets of pause signs** (the maintainer, 2026-12-23): the app's own, the Madinah print's, and those of the 13-line
-  Indo-Pak print, the reader's choice. How it was built, which waits for the maintainer's eye: the choice is apart from the page
-  and the script, and the Madinah set is the default. The second set is that print's as it stands on the scan, at the same words
+  Indo-Pak print, the reader's choice. How it was built, which waits for the maintainer's eye: the choice is a setting of its own, which a new page sets to its print's
+  ("A page comes in its print's script", above), and the Madinah set is a new reader's. The second set is that print's as it stands on the scan, at the same words
   for all twenty ruwāt, though it is a print of Ḥafṣ (as with the rukūʿ marks): `data/layout/pause_indopak13.json`, taken from
   DigitalKhatt's text of a 15-line Indo-Pak print and held to the scan on every line. The two prints differ at 37 places, listed
   in the file with the page of each; there the scan is followed, but at the 15 where it has no sign the other's is taken (the maintainer,

@@ -609,14 +609,19 @@ class IkhfaGhaynKha(unittest.TestCase):
                 self.assertEqual(st.resolve(r, "dabt", s).values, ["hafs"], (r, s))
 
     def test_the_rule_is_named(self):
-        """The word's rules name the ikhfāʾ where it is read joined (ruled 2026-12-26; idah 138), on no letter: the text writes it."""
-        def named(r, s, stop=False, m=None):
+        """The word's rules name the ikhfāʾ where it is read joined (ruled 2026-12-26; idah 138), on the nūn or the letter of the
+        tanwīn (the maintainer, 2026-12-29: the page colours it, as the IndoPak script writes that nūn as any other)."""
+        def named(r, s, stop=False, m=None, marks=False):
             ref = f"{s.rpartition(':')[0]}:1-{s}" if stop else s.rpartition(":")[0]   # (the āyah joined to the next, or stopped on the word)
-            w = next(w for w in (m or mushaf()).read(r, ref, stop=stop) if w.slot == s)
+            w = next(w for w in (m or mushaf()).read(r, ref, stop=stop, marks=marks) if w.slot == s)
             return [(x.chosen, dict(x.wujuh), x.at) for x in w.rules if x.cat == "dabt"]
         for r in ABU_JAFAR:
             for s in ("2:105:13", "56:2:3"):
                 self.assertEqual(named(r, s), [("ikhfa_ghayn_kha", {"ikhfa_ghayn_kha": ["idah 138"]}, [])], (r, s))
+            # the letter it is read on: the nūn of مِن, the lām with its tanwīn in قَوۡلٗا
+            for s, cluster in (("2:105:13", 1), ("2:59:4", 2)):
+                self.assertEqual([at for _, _, at in named(r, s, marks=True)], [[{"slot": s, "clusters": [cluster]}]], (r, s))
+            self.assertEqual(named(r, "2:105:10", marks=True), [], r)                # (a nūn before another letter: Ḥafṣ's ḍabṭ)
             for s in self.EXCEPT + ("2:105:10",):     # iẓhār at the three; a nūn before another letter
                 self.assertEqual(named(r, s), [], (r, s))
             self.assertEqual(named(r, "2:105:13", stop=True), [], r)
@@ -628,6 +633,12 @@ class IkhfaGhaynKha(unittest.TestCase):
             next(x for x in rows if x["rule"] == "dabt" and x["kind"] == "fixed")["values"].pop("ibn_wardan")
         with planted({"statements/fixed.yaml": as_hafs}) as m:
             self.assertEqual(named("ibn_wardan", "2:105:13", m=m), [])
+
+        # broken input: the key's record without its marks names the rule on no letter, and the page has nothing to colour
+        def unmarked(keys):
+            keys["dabt"]["record"]["marks"] = False
+        with planted({"statements/keys.yaml": unmarked}) as m:
+            self.assertEqual([at for _, _, at in named("ibn_wardan", "2:105:13", m=m, marks=True)], [[]])
 
     def test_in_word(self):
         """A nūn with its sukūn before غ or خ inside a word: the spine has only the two excepted words."""

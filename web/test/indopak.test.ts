@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { indopakView, moved, ownHamzah, respell, type Around } from "../src/indopak.ts";
+import { indopakView, moved, ownHamzah, respell, respellWord, unreadOwn, type Around } from "../src/indopak.ts";
 import { layoutPage, lineRuns, naturalWidth, verseOf, type Item, type PageView } from "../src/layout.ts";
 import { madinaGeometry, textWidthOf } from "../src/justify.ts";
 import { INDOPAK, MERGED, Shaper, STACK } from "../src/shape.ts";
@@ -13,7 +13,7 @@ import { SLICE_STYLE } from "../src/style.ts";
 import { align, compare, hafsWords, linesOf, printWords } from "../scripts/indopak_text.ts";
 import { FONT_INDOPAK, loadShaper, loadView, REPO } from "../scripts/node.ts";
 import { noFailures, signsOver, total, usable } from "./corpus.ts";
-import { checkScript, meeting, piecesOf, scriptCtx, undrawn } from "./indopak_checks.ts";
+import { checkScript, meeting, piecesOf, scriptCtx, signFault, undrawn } from "./indopak_checks.ts";
 import { SectionsFailed } from "./sections.ts";
 
 type Word = Extract<Item, { t: "word" }>;
@@ -65,7 +65,7 @@ test("the comparison sees a rule that is left out, and a word out of its place",
 
 test("every page of every rāwī in the IndoPak script: his own letters, signs that the script has, none on another", async (t) => {
   const r = await usable("indopak");
-  noFailures(r, "rasm", "own_signs", "clusters", "meets", "drawn");
+  noFailures(r, "rasm", "own_signs", "clusters", "meets", "drawn", "signs_after");
   t.diagnostic(`${r.items} pages, ${total(r, (c) => c.script.words)} words, ${total(r, (c) => c.script.signs)} of them with a sign of another reading`);
 });
 
@@ -164,6 +164,41 @@ test("a stop on a hamzah read as its alif: the maddah stays with its length, and
     assert.equal(at(long, false), at(short, false));
   // the munfaṣil's hamzah is the next word's: its maddah goes at the stop
   assert.ok(!ownHamzah("قَالُوٓاْ") && !ownHamzah("بِمَآ") && !ownHamzah(undefined));
+});
+
+test("a word written with its pause sign in it keeps its own signs in their places: the card's word is the page's", () => {
+  const card = (t: string, madd = false) => respell(t, { before: null, after: null, begins: true, stops: true, madd }).text;
+  // Hishām's stop on 11:20:14, the hamzah read as an alif with madd, and the sign to stop there after it: the maddah is the alif's
+  assert.match(card("أَوۡلِيَا\u0653\u06d8", true), /\u0627\u089c\u06d8$/u);
+  // a yāʾ read as an alif, tilted (Abū al-Ḥārith's 2:81:1): its dagger alif is over the lām, sign or no sign
+  assert.equal(card("بَلَ\u065cىٰ\u06da"), card("بَلَ\u065cىٰ") + "\u06da");
+  // the sajdah's sign too, and a sign inside the text
+  assert.equal(card("يَسۡجُدُونَ\u06e9"), card("يَسۡجُدُونَ") + "\u06e9");
+  const word = { t: "word", slot: "11:20:14", text: "أَوۡلِيَا\u0653", pause: { mark: "\u06d8", at: 10 } } as Word;
+  assert.equal(signFault(word), null);
+  assert.equal(signFault({ ...word, pause: undefined }), null);
+  // broken input: the sign left among the letter's own, before its maddah (how the card wrote it)
+  const among = (t: string, a: Around) => respell(t, a).text.replace(/([\u0653\u089c])(\u06d8)$/u, "$2$1");
+  assert.match(signFault(word, among) ?? "", /^with its sign written in it is .* 6d8 89c, and the page's word is .* 89c 6d8$/);
+});
+
+test("a letter that the rāwī does not read and Ḥafṣ does has the small zero; one that neither reads stays bare", () => {
+  const joined: Around = { before: null, after: "قُرَيۡشٍ", begins: true, stops: false };
+  // Abū Jaʿfar's 106:1:1: the alif whose hamzah he drops
+  const his = { t: "word", slot: "106:1:1", text: "لِا\u0652يلَٰفِ", hafs: "لِإِيلَٰفِ", farsh: true, diff: [[2, 4]] } as Word;
+  assert.deepEqual(unreadOwn(his), [3]);
+  assert.match(respellWord(his, joined).text!, /^لِا\u06dfي\u0652/u);
+  assert.doesNotMatch(respellWord(his, joined).hafs!, /\u06df/u);
+  // the card writes it from the text alone, with the same word of its zeros
+  assert.equal(respell(his.text!, { ...joined, zeros: unreadOwn(his) }).text, respellWord(his, joined).text);
+  // broken input: no word of which letters differ, and the alif is bare as it was
+  assert.deepEqual(unreadOwn({ ...his, diff: undefined }), []);
+  assert.match(respellWord({ ...his, diff: undefined }, joined).text!, /^لِاي\u0652/u);
+  // an alif that Ḥafṣ leaves unread too, in a word that differs elsewhere (4:135:29: the last letter of both), and a word of his own
+  assert.deepEqual(unreadOwn({ t: "word", slot: "4:135:29", text: "تَلُوٓا\u0652", hafs: "تَلۡوُۥٓا\u0652", farsh: true, diff: [[0, 7]] } as Word), []);
+  assert.deepEqual(unreadOwn({ t: "word", slot: "2:11:8", text: "قَالُوٓا\u0652", hafs: "قَالُوٓا\u0652" } as Word), []);
+  // one he has more of than Ḥafṣ, at the word's end (22:23:19, read with kasr)
+  assert.deepEqual(unreadOwn({ t: "word", slot: "22:23:19", text: "وَلُؤۡلُؤٖا\u0652", hafs: "وَلُؤۡلُؤٗا", farsh: true, diff: [[8, 12]] } as Word), [11]);
 });
 
 test("a word is spelt by what is read beside it", () => {

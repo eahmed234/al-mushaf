@@ -850,7 +850,7 @@ dabt:
   values: null
   order: [0, 23.1]
   only_where: differs
-  record: {table: dabt, case: 0, marks: false}
+  record: {table: dabt, case: 0}
 waqf_hamz:
   table: null
   case: null

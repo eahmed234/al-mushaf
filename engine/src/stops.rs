@@ -86,11 +86,11 @@ fn said(it: &mut WordItem<At>, value: &str) {
 /// munfaṣil, the ṣilah of a hāʾ), but the reader who stops reads neither, both resting on the word after it. The
 /// stopped word lists none of them, with no bar or colour of theirs; its letters and signs stay as written (decided for
 /// the card, 2026-12-17).
-const WRITING_AT_STOP: [&str; 3] = ["munfasil", "silah_ha_mutaharrik", "silah_ha_listed"];
+pub(crate) const WRITING_AT_STOP: [&str; 3] = ["munfasil", "silah_ha_mutaharrik", "silah_ha_listed"];
 
 /// Where the hamzah a rule speaks of stands from the letter the rule is asked at.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Site {
+pub(crate) enum Site {
     /// The hamzah itself.
     At,
     /// The letter before it: a madd, a līn, a sakt, or a naql onto it.
@@ -104,7 +104,7 @@ enum Site {
 /// The rules that speak of a hamzah as it is read in waṣl. Where the stop form changes that hamzah, the rule says what
 /// the stop does not read, so the stopped word lists no such rule, with no bar or colour of its (decided for the card,
 /// 2026-12-17): the form's own name says what the hamzah becomes and, after a madd letter, its length.
-fn hamzah_site(category: &str) -> Option<Site> {
+pub(crate) fn hamzah_site(category: &str) -> Option<Site> {
     Some(match category {
         "badal" | "ibdal_sakin" | "ibdal_sakin_ayn" | "ibdal_sakin_lam" | "hadhf_damm" => Site::At,
         "hamz_mufrad_fa_damm" | "hamzatayn" | "hamzatayn_kal_fath" | "hamzatayn_kal_kasr" => Site::At,
@@ -136,7 +136,7 @@ fn changed_hamzahs(before: &[Seg], after: &[Seg]) -> HashSet<usize> {
 
 /// Of the rules of the word stopped on, by their place among them, those that speak of a hamzah the stop form changed.
 /// A hamzah the form keeps keeps its rules.
-fn hamzah_rules(c: &Choices, r: &Resolved) -> Res<HashSet<usize>> {
+pub(crate) fn hamzah_rules(c: &Choices, r: &Resolved) -> Res<HashSet<usize>> {
     let i = c.span.len() - 1;
     let before = &r.ran.p.words[i];
     let changed = changed_hamzahs(before, &c.stopped(r)?);

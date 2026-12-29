@@ -4,7 +4,7 @@
 //! of switches that meet on a word, and those a refused switch needs), and each āyah stopped on with every stop form. Any
 //! change to what the engine reads, or to what it says of it, moves a hash.
 use crate::canonical;
-use crate::choices::{Choices, Stop};
+use crate::choices::{Choices, Resolved, Stop};
 use crate::data::Res;
 use crate::engine::Engine;
 use crate::rawi::Rawi;
@@ -18,6 +18,26 @@ use indexmap::IndexMap;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
+
+/// Under what a word of a capture is read.
+#[derive(Clone, Copy)]
+pub enum Under<'a> {
+    /// The sūrah read through.
+    Read,
+    /// The same with its end stopped on.
+    End,
+    Switch(&'a Chosen),
+    /// The āyah stopped on, by its default form or by the one of the name.
+    Stop(Option<&'a str>),
+}
+/// Who looks on at a capture: shown each reading with the letters its words are written from ([`crate::audit`]).
+pub trait Watch<'e> {
+    fn see(&mut self, c: &Choices<'e>, under: Under, r: &Resolved, words: &[Word<'e>]);
+}
+/// Nobody.
+impl<'e> Watch<'e> for () {
+    fn see(&mut self, _: &Choices<'e>, _: Under, _: &Resolved, _: &[Word<'e>]) {}
+}
 
 /// Everything a row reads.
 #[derive(Serialize)]
@@ -81,7 +101,12 @@ pub fn digest(x: &(impl Serialize + ?Sized)) -> String {
 
 /// The readings one switch gives, those of a refused switch with one of another key, and those of two switches whose rules
 /// meet on a word.
-fn switches<'e>(c: &Choices<'e>, list: &IndexMap<String, IndexMap<String, Pages>>, plain: &[Word<'e>]) -> Vec<Switch<'e>> {
+fn switches<'e>(
+    c: &Choices<'e>,
+    list: &IndexMap<String, IndexMap<String, Pages>>,
+    plain: &[Word<'e>],
+    watch: &mut impl Watch<'e>,
+) -> Vec<Switch<'e>> {
     let default = by_slot(plain);
     let mut done: HashMap<Vec<(String, String)>, Read> = HashMap::default();
     let mut out = vec![];
@@ -89,7 +114,8 @@ fn switches<'e>(c: &Choices<'e>, list: &IndexMap<String, IndexMap<String, Pages>
         let choice: Chosen = pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
         let mut key: Vec<_> = choice.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
         key.sort();
-        let read = done.entry(key).or_insert_with(|| Read::of(c.read_any(&choice), &default)).clone();
+        let mut one = || c.read_any_seen(&choice, |c, r, words| watch.see(c, Under::Switch(&choice), r, words));
+        let read = done.entry(key).or_insert_with(|| Read::of(one(), &default)).clone();
         let ok = matches!(read, Read::Words(_));
         out.push(Switch { choice, read });
         ok
@@ -152,13 +178,26 @@ fn stop_keys(c: &Choices) -> BTreeSet<&'static str> {
 }
 
 pub fn capture<'e>(e: &'e Engine, r: Rawi, sura: u32) -> Res<Capture<'e>> {
+    capture_seen(e, r, sura, &mut ())
+}
+
+/// A reading of the passage, shown to who looks on.
+fn read<'e>(c: &Choices<'e>, choice: &Chosen, marks: bool, under: Under, watch: &mut impl Watch<'e>) -> Res<Vec<Word<'e>>> {
+    let r = c.resolve(choice, marks)?;
+    let words = c.words(&r, marks)?;
+    watch.see(c, under, &r, &words);
+    Ok(words)
+}
+
+/// The same, with who looks on.
+pub fn capture_seen<'e>(e: &'e Engine, r: Rawi, sura: u32, watch: &mut impl Watch<'e>) -> Res<Capture<'e>> {
     let (whole, none) = (Ref::sura(sura), Chosen::new());
     let c = e.choices(r, whole, Some(false), &none, true)?;
-    let marked = c.read(&none, true)?;
+    let marked = read(&c, &none, true, Under::Read, watch)?;
     let plain = c.read(&none, false)?;
-    let at_end = e.choices(r, whole, None, &none, false)?.read(&none, false)?;
+    let at_end = read(&e.choices(r, whole, None, &none, false)?, &none, false, Under::End, watch)?;
     let choices = c.list();
-    let switches = switches(&c, &choices, &plain);
+    let switches = switches(&c, &choices, &plain, watch);
     let mut candidates: BTreeMap<Slot, BTreeSet<String>> =
         plain.iter().map(|w| (w.slot, w.text.iter().cloned().collect())).collect();
     for s in &switches {
@@ -173,12 +212,13 @@ pub fn capture<'e>(e: &'e Engine, r: Rawi, sura: u32) -> Res<Capture<'e>> {
     let mut stops = vec![];
     for ayah in ayat {
         let c = e.choices(r, Ref::ayah(sura, ayah), None, &none, true)?;
-        let words = c.read(&none, true)?;
+        let words = read(&c, &none, true, Under::Stop(None), watch)?;
         let default = by_slot(&words);
         let mut waqf = BTreeMap::new();
         if c.forms.len() > 1 {
             for (l, _) in &c.forms {
-                let read = Read::of(c.read(&[("waqf".into(), l.clone())].into_iter().collect(), true), &default);
+                let form = [("waqf".into(), l.clone())].into_iter().collect();
+                let read = Read::of(read(&c, &form, true, Under::Stop(Some(l)), watch), &default);
                 waqf.insert(l.clone(), match read {
                     Read::Words(w) => StopForm::Words(w),
                     Read::Error(error) => StopForm::Error { error },

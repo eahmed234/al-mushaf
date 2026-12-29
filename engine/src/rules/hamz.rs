@@ -500,7 +500,7 @@ fn act_hadhf_damm(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
 /// The article's sākin lām before a hamzah: after its hamzat al-waṣl, after the preposition's lām (لِلۡ), or after the
 /// istifhām's hamzah and the alif (ءَآلۡـَٰٔنَ); or first in the word, its hamzat al-waṣl not written (لۡـَٔيۡكَةِ,
 /// 26:176 and 38:13 for those who read the article: wafi 332; budur 232-233).
-fn article_lam(w: &[Seg]) -> Option<usize> {
+pub(crate) fn article_lam(w: &[Seg]) -> Option<usize> {
     (0..w.len().saturating_sub(1)).find(|&j| {
         if !is(&w[j], 'ل') || !w[j].sukun {
             return false;

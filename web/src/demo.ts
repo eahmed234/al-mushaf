@@ -4,12 +4,12 @@
  *  hash. The page knows no qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the
  *  packs'. */
 import { INDOPAK, MADINA, Shaper, SIGN_GLYPH } from "./shape.ts";
-import { indopakView, ownHamzah, respell, respellPhrase } from "./indopak.ts";
+import { indopakView, ownHamzah, respell, respellPhrase, unreadOwn } from "./indopak.ts";
 import { signsShown, usesPrint, type PauseTable, type PrintSigns } from "./pausesigns.ts";
 import { withSajdahs, wordWithSajdah, type SajdahCount } from "./sajdahs.ts";
-import { carryHash, compareSlots, EDITION_STORE, findPage, leadsAway, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
+import { carryHash, compareSlots, EDITION_STORE, findPage, leadsAway, linkLayout, linkSlot, offeredLayouts, onLayout, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
 import { layoutNotice, pausesNotice, printSignsNotice, scriptNotice } from "./notices.ts";
-import { drawnText, thanksSign, verseOf, fitNatural, layoutPage, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Geometry, type Item, type LayoutOptions, type PageView } from "./layout.ts";
+import { drawnItem, drawnText, thanksSign, verseOf, fitNatural, layoutPage, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Geometry, type Item, type LayoutOptions, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina, LINE_PITCH } from "./justify.ts";
 import { LINE_CLEAR, layoutSpaced, lineNeeds, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
 import { prefetchAround } from "./prefetch.ts";
@@ -1531,13 +1531,15 @@ gPage.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDef
 // --- Qurʾān words drawn by the page's shaper (the panel, the card) -------------------------------------
 
 const wordSvgCache = new Map<string, string>();
-/** A word as a small inline SVG, shaped like the page (font map, dot letters as words carry them). `madd`: src/indopak.ts `Around`. */
-function wordSVG(text: string | null | undefined, cls = "qw", madd = false, thanks = false): string {
+/** A word of a page as a small inline SVG: as the page has it, with its signs. */
+const itemSVG = (it: Extract<Item, { t: "word" }>, madd = false): string => wordSVG(drawnText(it), "qw", madd, it.thanks, script === "indopak" ? unreadOwn(drawnItem(it)) : []);
+/** A word as a small inline SVG, shaped like the page (font map, dot letters as words carry them). `madd`, `zeros`: src/indopak.ts `Around`. */
+function wordSVG(text: string | null | undefined, cls = "qw", madd = false, thanks = false, zeros: readonly number[] = []): string {
   if (!text) return "";
-  const key = `${script}\u0000${cls}\u0000${madd}\u0000${thanks}\u0000${text}`;
+  const key = `${script}\u0000${cls}\u0000${madd}\u0000${thanks}\u0000${zeros}\u0000${text}`;
   if (wordSvgCache.has(key)) return wordSvgCache.get(key)!;
   // drawn in the script of the page, the word standing alone; a screen reader still gets the engine's own text
-  const written = script !== "indopak" ? text : text.includes(" ") ? respellPhrase(text) : respell(text, { before: null, after: null, begins: true, stops: true, madd }).text;
+  const written = script !== "indopak" ? text : text.includes(" ") ? respellPhrase(text) : respell(text, { before: null, after: null, begins: true, stops: true, madd, zeros }).text;
   const { pieces: full, advance } = pieces(shaper, written), ps = thanks ? thanksSign(shaper, full) : full;
   let x0 = 0, x1 = advance, y0 = -200, y1 = 900;
   const out: string[] = [];
@@ -3354,7 +3356,7 @@ function renderKey() {
     li.innerHTML = `<span><svg class="sg" viewBox="${(x0 + x1 - h) / 2} ${-(y0 + y1 + h) / 2} ${h} ${h}" aria-hidden="true"><path transform="scale(1 -1)" d="${shaper.glyphPath(thanks)}"/></svg>${t("empty sajdah sign: a sajdah of thanks, not of recitation")}</span>`;
   }
   // comparing: the words the two read differently, and the way to the next page that has one
-  const [mine, other] = current, differs = mine?.differs, wordButton = (r: Reading, s: string, more = "") => { const it = wordOf(r.view, s); return it ? `<li><button data-word="${s}" data-in="${r.rawi}">${wordSVG(drawnText(it), "qw", false, it.thanks)}${more}</button></li>` : ""; };
+  const [mine, other] = current, differs = mine?.differs, wordButton = (r: Reading, s: string, more = "") => { const it = wordOf(r.view, s); return it ? `<li><button data-word="${s}" data-in="${r.rawi}">${itemSVG(it)}${more}</button></li>` : ""; };
   // (said shorter on the narrowest screens: index.html)
   const either = (long: string, short: string) => `<span class="long">${long}</span><span class="short">${short}</span>`;
   const n = `<b>${num(differs?.size ?? 0)}</b>`;
@@ -3362,7 +3364,7 @@ function renderKey() {
   $("key-diff").hidden = !differs || !other;
   if (differs && other) {
     $("key-diff-h").textContent = differs.size ? t("Words they read differently on this page: {0}", differs.size) : t("The two read this page the same.");
-    $("key-diff-list").innerHTML = [...differs].sort(compareSlots).map((s) => { const b = wordOf(other.view, s); return wordButton(mine, s, b ? `<span aria-hidden="true">/</span>${wordSVG(drawnText(b), "qw", false, b.thanks)}` : ""); }).join("");
+    $("key-diff-list").innerHTML = [...differs].sort(compareSlots).map((s) => { const b = wordOf(other.view, s); return wordButton(mine, s, b ? `<span aria-hidden="true">/</span>${itemSVG(b)}` : ""); }).join("");
   }
   // the words a stop changes
   const stops = shown().flatMap((r) => signed(r).sort(compareSlots).map((s) => ({ r, s })));
@@ -3827,8 +3829,8 @@ function diffsHtml(): string {
     const a = wordOf(r.view, slot), b = wordOf(other, slot);
     if (!a || !b) return [];
     const said = t("{0} and {1}", a.text ?? "", b.text ?? "");
-    return [`<button data-diff="${esc(slot)}" aria-label="${esc(said)}"><span class="o">${wordSVG(drawnText(b), "qw", false, b.thanks)}</span>` +
-      `<span class="m">${wordSVG(drawnText(a), "qw", false, a.thanks)}</span></button>`];
+    return [`<button data-diff="${esc(slot)}" aria-label="${esc(said)}"><span class="o">${itemSVG(b)}</span>` +
+      `<span class="m">${itemSVG(a)}</span></button>`];
   }).join("");
   const n = r.differs.size;
   return `<div class="diffs"><p>${differSaid(n, `<b>${num(n)}</b>`)}</p>` +
@@ -4142,7 +4144,7 @@ function cardItems(r: Reading, slot: string, it: Extract<Item, { t: "word" }>, s
 /** A word at the head of its card: as this rāwī has it, and where Ḥafṣ differs, his. */
 function cardWords(r: Reading, slot: string, it: Extract<Item, { t: "word" }>): string {
   const word = (svg: string, whose: string, cls: string) => `<span class="${cls}">${svg}<small>${esc(whose)}</small></span>`;
-  return word(wordSVG(drawnText(it), "qw", ownHamzah(r.stops?.joined.get(slot)), it.thanks), NAMES[r.rawi] ?? r.rawi, "mine") +
+  return word(itemSVG(it, ownHamzah(r.stops?.joined.get(slot))), NAMES[r.rawi] ?? r.rawi, "mine") +
     (it.hafs && it.hafs !== it.text ? word(wordSVG(it.hafs), t("Ḥafṣ"), "hafs") : "");
 }
 
@@ -4154,7 +4156,7 @@ function otherReading(r: Reading, slot: string): string {
   // his rulings on it that this one has not, by name
   const own = new Set(mine ? cardRules(r.view, mine).map((x) => `${x.cat}:${x.wajh}`) : []);
   const names = [...new Set(cardRules(other.view, it).filter((x) => !own.has(`${x.cat}:${x.wajh}`)).map((x) => labelled(x)?.legend).filter((x) => x !== undefined))];
-  return `<div class="other"><span>${esc(NAMES[other.rawi] ?? other.rawi)}</span>${wordSVG(drawnText(it), "qw", false, it.thanks)}` +
+  return `<div class="other"><span>${esc(NAMES[other.rawi] ?? other.rawi)}</span>${itemSVG(it)}` +
     `${mine && drawnText(mine) === drawnText(it) ? `<small>${t("written the same")}</small>` : ""}${names.length ? `<small>${esc(names.join(t("; ")))}</small>` : ""}</div>`;
 }
 
@@ -4593,8 +4595,8 @@ function setText(to: Partial<FreeText>) {
   showEdition();
   if (settings.free) void draw();
 }
-/** Another layout: the document is loaded again on it, at the word the page shown begins with. The free one is of the pages that are
- *  here. */
+/** Another layout: the document is loaded again on it, at the word the page shown begins with, in its print's script and with its
+ *  pause signs (src/edition.ts `onLayout`). The free one is of the pages that are here, and changes neither. */
 async function changeLayout(id: string) {
   if (id === "free") { setReading({ free: true }); return; }
   if (id === layout.id) { setReading({ free: false }); return; }
@@ -4621,8 +4623,8 @@ async function changeLayout(id: string) {
   turner.cancel();
   storePlace(page);
   leaving = true;
-  settings.free = false;
-  settings.layout = id;
+  // (with its print's script and pause signs, which the load that follows draws)
+  Object.assign(settings, onLayout(id));
   keepSettings();
   await leaveSheet();
   const q = new URLSearchParams(location.search);

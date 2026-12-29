@@ -1,0 +1,417 @@
+//! What `./mushaf audit` holds (`engine/src/audit.rs`): each invariant is handed a sound reading, which passes, and the same
+//! one broken, which it names; and the register: a contradiction it lacks fails the run, so does one it has that is gone,
+//! and a register that is not well formed is an error. Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
+use mushaf_engine::api::Mushaf;
+use mushaf_engine::audit::{self, Asks, Did, Fault, Line, Offer, Register, Seen};
+use mushaf_engine::decode::decode;
+use mushaf_engine::rawi::Rawi;
+use mushaf_engine::records;
+use mushaf_engine::seg::{Id, Seg, Word};
+use mushaf_engine::slot::Slot;
+use mushaf_engine::span::{Chosen, Ref};
+use mushaf_engine::vocab::{Key, Val};
+use std::borrow::Cow;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+use std::sync::LazyLock;
+
+fn sources() -> PathBuf {
+    let s = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
+    std::path::absolute(s).unwrap()
+}
+fn load(root: &Path) -> Mushaf {
+    Mushaf::load(root, &sources().join("spine/hafs.jsonl")).unwrap()
+}
+static M: LazyLock<Mushaf> = LazyLock::new(|| load(Path::new("..")));
+
+fn rawi(r: &str) -> Rawi {
+    Rawi::parse(r).unwrap()
+}
+fn slot(s: &str) -> Slot {
+    Slot::parse(s).unwrap()
+}
+fn found(f: impl Fn(&mut Vec<Fault>)) -> Vec<Fault> {
+    let mut out = vec![];
+    f(&mut out);
+    out
+}
+
+// --- a word's letters and its lines ----------------------------------------------------------------------------------
+
+/// A word of the spine, its letters numbered from 1.
+fn letters(s: &str) -> Vec<Seg> {
+    let w = decode(M.e.d.text(slot(s)).unwrap()).unwrap();
+    w.segs.into_iter().zip(1..).map(|(s, n)| Seg { id: Id(n), ..s }).collect()
+}
+fn hamzahs(w: &[Seg]) -> Vec<usize> {
+    (0..w.len()).filter(|j| w[*j].hamzah.is_some()).collect()
+}
+fn line(key: &str, value: &str, letter: usize) -> Line {
+    let (key, value) = (Key::parse(key).unwrap(), Val::parse(value).unwrap());
+    Line { i: 0, word: 0, key, value, letter: Id(letter as u32 + 1), about: vec![], own: vec![], gone: false }
+}
+/// One word with one line. `before`: it is stopped on, and was so before its stop form.
+fn seen(w: &[Seg], l: Line, before: Option<&[Seg]>, f: fn(&Seen, &mut Vec<Fault>)) -> Vec<Fault> {
+    let slots = [slot("2:264:12")];
+    let s = Seen {
+        under: String::new(),
+        slots: &slots,
+        words: Cow::Owned(vec![Word::new(w.to_vec())]),
+        first: &[1],
+        lines: vec![l],
+        unlisted: vec![],
+        stop: before.map(|_| 0),
+        before: before.map(<[Seg]>::to_vec),
+    };
+    found(|out| f(&s, out))
+}
+
+/// 2:264:12, with a hamzah inside and one at its end; a value of each family is broken by the state of its one letter.
+#[test]
+fn a_line_says_what_is_drawn() {
+    let w = letters("2:264:12");
+    let h = hamzahs(&w)[0];
+    let says =
+        |w: &[Seg], key: &str, value: &str, j: usize| seen(w, line(key, value, j), None, audit::line_says_drawn).len();
+    let with = |j: usize, f: fn(&mut Seg)| {
+        let mut x = w.clone();
+        f(&mut x[j]);
+        x
+    };
+    let (eased, gone) = (with(h, |s| s.tashil = true), with(h, |s| s.hamzah = None));
+    // (hamzah: full, eased, none)
+    for (value, right, wrong) in [("tahqiq", &w, &eased), ("tashil", &eased, &gone), ("ibdal", &gone, &w)] {
+        assert_eq!((says(right, "hamzatayn", value, h), says(wrong, "hamzatayn", value, h)), (0, 1), "{value}");
+    }
+    // (a vowel letter: tilted or flat; its vowel; its madd; its sukūn)
+    let tilted = with(0, |s| s.imala = true);
+    assert_eq!((says(&tilted, "imala_nas", "imala", 0), says(&w, "imala_nas", "imala", 0)), (0, 1));
+    assert_eq!((says(&w, "imala_nas", "fath", 0), says(&tilted, "imala_nas", "fath", 0)), (0, 1));
+    let still = with(0, |s| (s.vowel, s.sukun) = (None, true));
+    assert_eq!((says(&w, "idgham_kabir_mim", "izhar", 0), says(&still, "idgham_kabir_mim", "izhar", 0)), (0, 1));
+    assert_eq!((says(&still, "idgham_ra_lam", "izhar", 0), says(&w, "idgham_ra_lam", "izhar", 0)), (0, 1));
+    let (long, short) = (with(1, |s| s.madd = true), with(1, |s| s.madd = false));
+    assert_eq!((says(&long, "munfasil", "tawassut", 1), says(&short, "munfasil", "tawassut", 1)), (0, 1));
+    assert_eq!((says(&w, "silah_ha", "none", 0), says(&w, "silah_ha", "silah", 0)), (0, 1));
+    let sakt = with(0, |s| s.sakt = true);
+    assert_eq!((says(&sakt, "sakt_huruf", "sakt", 0), says(&w, "sakt_huruf", "sakt", 0)), (0, 1));
+    // a listed word's line, asked at the first letter for a hamzah further in
+    let listed = |w: &[Seg]| {
+        let about = vec![Id(h as u32 + 1)];
+        seen(w, Line { about, ..line("hamz_mufrad_listed", "tahqiq", 0) }, None, audit::line_says_drawn)
+    };
+    assert!(listed(&w).is_empty());
+    assert!(
+        matches!(&listed(&eased)[..], [f] if f.check == "line_says_drawn" && f.key == "hamz_mufrad_listed"),
+        "{:?}",
+        listed(&eased)
+    );
+    // a line the stopped word does not list says nothing
+    assert!(seen(&eased, Line { gone: true, ..line("hamzatayn", "tahqiq", h) }, None, audit::line_says_drawn).is_empty());
+}
+
+/// The stop changes the last hamzah: it takes that one's line and leaves the other's.
+#[test]
+fn a_stop_takes_the_line_of_the_hamzah_it_changed_alone() {
+    let w = letters("2:264:12");
+    let [first, last] = hamzahs(&w)[..] else { panic!("two hamzahs") };
+    let mut stopped = w.clone();
+    stopped[last] = Seg { madd: true, ..Seg::small(mushaf_engine::seg::Small::Alif) };
+    let lost = |j: usize, gone: bool| {
+        let about = vec![Id(j as u32 + 1)];
+        seen(&stopped, Line { about, gone, ..line("hamz_mufrad_listed", "tahqiq", 0) }, Some(&w), audit::lost_line)
+    };
+    assert!(lost(last, true).is_empty() && lost(first, false).is_empty());
+    assert!(matches!(&lost(first, true)[..], [f] if f.check == "lost_line"), "{:?}", lost(first, true));
+}
+
+/// A rule that changed a letter that comes through, and has no line.
+#[test]
+fn a_changed_letter_has_a_line() {
+    let w = letters("2:264:12");
+    let slots = [slot("2:264:12")];
+    let of = |id: u32| {
+        let words = Cow::Owned(vec![Word::new(w.clone())]);
+        let unlisted = vec![(0, Key::Badal, vec![Id(id)])];
+        let s = Seen {
+            under: String::new(),
+            slots: &slots,
+            words,
+            first: &[1],
+            lines: vec![],
+            unlisted,
+            stop: None,
+            before: None,
+        };
+        found(|out| audit::lost_line(&s, out)).len()
+    };
+    assert_eq!((of(1), of(99)), (1, 0)); // (99: a letter a later rule took away)
+}
+
+// --- the choices ------------------------------------------------------------------------------------------------------
+
+/// Two words, the first with a hamzah of two ways and a farsh of two texts.
+fn offer() -> Offer {
+    let (a, b) = (slot("10:81:8"), slot("10:81:9"));
+    let two = |x: &str, y: &str| vec![x.to_owned(), y.to_owned()];
+    let did = |choice: &str, value: &str, text: &str| Did {
+        choice: choice.into(),
+        value: value.into(),
+        texts: [(a, Some(text.to_owned()))].into(),
+        feature: String::new(),
+        any: true,
+    };
+    let ways = two("tahqiq", "tashil");
+    Offer {
+        under: String::new(),
+        order: vec![a, b],
+        list: [("hamzatayn".into(), ways.clone()), (format!("farsh:{a}"), two("x", "y"))].into(),
+        apart: Default::default(),
+        lines: vec![Asks { slot: a, key: Some(Key::Hamzatayn), choice: "hamzatayn".into(), ways, chosen: "tahqiq".into() }],
+        reads: vec![did("hamzatayn", "tashil", "eased"), did(&format!("farsh:{a}"), "y", "y")],
+    }
+}
+
+#[test]
+fn a_choice_changes_what_is_read() {
+    let dead = |o: &Offer| found(|out| audit::dead_choice(o, out)).iter().map(|f| f.what.clone()).collect::<Vec<_>>();
+    assert!(dead(&offer()).is_empty());
+    let mut o = offer();
+    o.reads[0] = Did { texts: Default::default(), any: false, ..o.reads[0].clone() };
+    assert_eq!(dead(&o), ["tashil changes nothing", "tahqiq and tashil are written the same"]);
+    // (its line changes, and its word does not)
+    o.reads[0].any = true;
+    assert_eq!(dead(&o), ["tahqiq and tashil are written the same"]);
+    // two texts of a farsh that are one, unless the voice tells them apart
+    let mut o = offer();
+    o.reads[1].texts.clear();
+    assert_eq!(dead(&o), ["x and y are one reading"]);
+    o.reads[1].feature = "ishmam".into();
+    assert!(dead(&o).is_empty());
+}
+
+#[test]
+fn a_reading_is_offered_once() {
+    let twice = |o: &Offer| found(|out| audit::twice_offered(o, out));
+    assert!(twice(&offer()).is_empty());
+    let mut o = offer();
+    o.reads[1].texts = o.reads[0].texts.clone();
+    assert!(matches!(&twice(&o)[..], [f] if f.check == "twice_offered" && f.slot == slot("10:81:8")), "{:?}", twice(&o));
+}
+
+#[test]
+fn the_choices_are_the_lines() {
+    let exact = |o: &Offer| found(|out| audit::choice_exact(o, out)).len();
+    assert_eq!(exact(&offer()), 0);
+    let mut o = offer();
+    o.lines[0].ways.push("ibdal".into());
+    assert_eq!(exact(&o), 1, "offered with other values than its line's");
+    let mut o = offer();
+    o.list.remove("hamzatayn");
+    assert_eq!(exact(&o), 1, "a line of two values that is not offered");
+    o.apart.insert("hamzatayn".into());
+    assert_eq!(exact(&o), 0, "hidden, or tied to another key");
+    // what a line says under a choice
+    let said = |chosen: &str, v: &str| {
+        let lines = [Asks { chosen: chosen.into(), ..offer().lines[0].clone() }];
+        found(|out| audit::choice_said(&lines, &Chosen::from([("hamzatayn".into(), v.into())]), "", out)).len()
+    };
+    assert_eq!((said("tashil", "tashil"), said("tahqiq", "tashil"), said("ibdal", "ibdal")), (0, 1, 1));
+}
+
+// --- the text and the context -----------------------------------------------------------------------------------------
+
+#[test]
+fn a_text_is_its_letters() {
+    let (text, w) = (M.e.d.text(slot("2:264:12")).unwrap(), letters("2:264:12"));
+    assert_eq!(audit::round_trip(text, &w), None);
+    let mut other = w.clone();
+    other[0].vowel = None;
+    assert!(audit::round_trip(text, &other).unwrap().contains("other letters"));
+    let mut other = w.clone();
+    other.iter_mut().for_each(|s| s.madd = false);
+    assert!(audit::round_trip(text, &other).unwrap().contains("maddahs"));
+    assert!(audit::round_trip("\u{64e}", &w).unwrap().contains("does not decode"));
+}
+
+fn read(at: Ref) -> Vec<records::Word<'static>> {
+    M.read(rawi("warsh"), at, Some(false), &Chosen::new(), true).unwrap()
+}
+
+#[test]
+fn a_mark_is_on_a_letter_the_word_has() {
+    let mut words = read(Ref::sura(97));
+    let off = |w: &[records::Word]| {
+        let mut out = vec![];
+        audit::marks_off(w, &mut out);
+        out.len()
+    };
+    assert_eq!(off(&words), 0);
+    let mark = words.iter_mut().flat_map(|w| &mut w.rules).flat_map(|r| &mut r.at).next().unwrap();
+    mark.clusters.push(40);
+    assert_eq!(off(&words), 1);
+}
+
+#[test]
+fn a_word_is_read_with_its_neighbours_alone() {
+    let whole = read(Ref::sura(97));
+    let i = (1..whole.len()).find(|i| !whole[*i].rules.is_empty()).unwrap();
+    let mut near = read(Ref::words(whole[i - 1].slot, whole[i + 1].slot)).remove(1);
+    assert_eq!(audit::neighbours_only(&whole[i], &near), None);
+    let text = near.text.replace("x".into());
+    assert!(audit::neighbours_only(&whole[i], &near).unwrap().contains("another text"));
+    near.text = text;
+    near.rules.pop().unwrap();
+    assert!(audit::neighbours_only(&whole[i], &near).unwrap().contains("lines"));
+}
+
+// --- a run and the register ------------------------------------------------------------------------------------------
+
+/// A folder of the test's own with a copy of the data, gone at the end.
+struct Root(PathBuf);
+impl Root {
+    fn new(name: &str) -> Root {
+        let d = std::env::temp_dir().join(format!("mushaf-audit-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        copy(Path::new("../data"), &d.join("data"));
+        Root(d)
+    }
+    fn register(&self, text: &str) {
+        std::fs::write(self.0.join("data/audit_open.yaml"), text).unwrap();
+    }
+    /// 104:8:3, whose hamzah Warsh turns into a wāw by the general rule, named also as a word of the listed hamzahs: the
+    /// listed line gives him taḥqīq.
+    fn plant(&self) {
+        let file = self.0.join("data/statements/tags.yaml");
+        let text = std::fs::read_to_string(&file).unwrap();
+        let planted = text.replacen("hamz_mufrad_listed: [", "hamz_mufrad_listed: ['104:8:3', ", 1);
+        assert_ne!(text, planted);
+        std::fs::write(&file, planted).unwrap();
+    }
+    fn audit(&self) -> Output {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_mushaf"));
+        let c = c.args(["audit", "warsh", "--surah", "104", "--root"]).arg(&self.0).arg("--sources").arg(sources());
+        c.output().unwrap()
+    }
+}
+impl Drop for Root {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+fn copy(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for f in std::fs::read_dir(from).unwrap().map(|f| f.unwrap()) {
+        if f.path().is_dir() {
+            copy(&f.path(), &to.join(f.file_name()));
+        } else {
+            std::fs::copy(f.path(), to.join(f.file_name())).unwrap();
+        }
+    }
+}
+fn said(o: &Output) -> (Option<i32>, String) {
+    (o.status.code(), String::from_utf8_lossy(&[&o.stdout[..], &o.stderr].concat()).into_owned())
+}
+
+const KNOWN: &str = "- check: line_says_drawn\n  key: hamz_mufrad_listed\n  why: planted\n  under: [default, stop]\n  places: {warsh: ['104:8:3']}\n";
+
+/// A planted statement is found where the engine reads it, and no other rāwī's; the register that has it takes it.
+#[test]
+fn a_planted_statement_is_found() {
+    let root = Root::new("plant");
+    root.plant();
+    let e = load(&root.0).e;
+    let rows = [(rawi("warsh"), 104), (rawi("hafs"), 104)];
+    let found = audit::find(e, &rows).unwrap();
+    root.register("[]");
+    let v = Register::load(&root.0.join("data/audit_open.yaml"), e).unwrap().verdict(&rows, &found);
+    assert!(v.new.iter().all(|l| l.starts_with("line_says_drawn warsh 104:8:3 hamz_mufrad_listed [")), "{v:?}");
+    assert!(!v.new.is_empty() && v.stale.is_empty());
+    root.register(KNOWN);
+    let v = Register::load(&root.0.join("data/audit_open.yaml"), e).unwrap().verdict(&rows, &found);
+    assert!(v.new.is_empty() && v.stale.is_empty() && v.known > 0, "{v:?}");
+}
+
+/// The command: right with nothing found and nothing known; wrong with an entry that is no longer found.
+#[test]
+fn a_stale_entry_fails_the_run() {
+    let root = Root::new("stale");
+    root.register("[]");
+    let (code, out) = said(&root.audit());
+    assert_eq!(code, Some(0), "{out}");
+    root.register(KNOWN);
+    let (code, out) = said(&root.audit());
+    assert!(code == Some(1) && out.contains("no longer so: line_says_drawn hamz_mufrad_listed warsh 104:8:3"), "{out}");
+}
+
+/// And wrong with one the register lacks.
+#[test]
+fn a_contradiction_not_known_fails_the_run() {
+    let root = Root::new("new");
+    root.register("[]");
+    root.plant();
+    let (code, out) = said(&root.audit());
+    assert!(
+        code == Some(1) && out.contains("line_says_drawn warsh 104:8:3 hamz_mufrad_listed [default]: listed as tahqiq"),
+        "{out}"
+    );
+}
+
+#[test]
+fn a_count_and_an_under_are_held_where_the_whole_quran_is_read() {
+    let root = Root::new("count");
+    let path = root.0.join("data/audit_open.yaml");
+    let fault = |s: &str, under: &str| {
+        let (key, what) = ("naql".into(), String::new());
+        (rawi("warsh"), Fault { check: "lost_line", slot: slot(s), key, under: under.into(), what })
+    };
+    let all: Vec<(Rawi, u32)> = (1..=114).map(|s| (rawi("warsh"), s)).collect();
+    root.register("- {check: lost_line, key: naql, why: x, under: ['stop naql*'], counts: {warsh: 2}}\n");
+    let reg = Register::load(&path, M.e).unwrap();
+    let two = [fault("2:4:10", "stop naql"), fault("2:5:1", "stop naql+tashil"), fault("2:5:1", "stop naql")];
+    let v = reg.verdict(&all, &two);
+    assert_eq!((v.new.len(), v.stale.len(), v.known), (0, 0, 3), "{v:?}");
+    let v = reg.verdict(&all, &two[..1]);
+    assert_eq!(v.stale, ["lost_line naql warsh: 1 places, 2 in the register"]);
+    assert!(reg.verdict(&all[..50], &two[..1]).stale.is_empty(), "part of the rāwī's sūrahs");
+    let v = reg.verdict(&all, &[&two[..], &[fault("2:6:1", "stop tashil")]].concat());
+    assert_eq!((v.new.len(), v.stale.len()), (1, 0), "under another form");
+    // an `under` nothing is found under
+    root.register("- {check: lost_line, key: naql, why: x, under: [stop naql, stop rawm], places: {warsh: ['2:4:10']}}\n");
+    let v = Register::load(&path, M.e).unwrap().verdict(&all, &two[..1]);
+    assert_eq!(v.stale, ["lost_line naql under stop rawm"]);
+}
+
+#[test]
+fn a_register_that_is_not_well_formed_is_an_error() {
+    let root = Root::new("shape");
+    let path = root.0.join("data/audit_open.yaml");
+    let bad = |text: &str| {
+        root.register(text);
+        Register::load(&path, M.e).err().unwrap_or_default()
+    };
+    assert_eq!(bad(KNOWN), "");
+    for (was, is, says) in [
+        ("line_says_drawn", "line_says", "no invariant"),
+        ("hamz_mufrad_listed", "hamz_listed", "no key"),
+        ("{warsh:", "{wash:", "no rāwī"),
+        ("{warsh:", "{hafs-tayyibah:", "no rāwī"),
+        ("104:8:3", "104:8:30", "no word of the text"),
+        ("104:8:3", "104:8", "not a slot"),
+        ("['104:8:3']", "['104:8:3', '104:8:3']", "twice"),
+        ("why: planted", "why: ''", "needs a why"),
+        ("why: planted", "wy: planted", "wy"),
+        ("  places: {warsh: ['104:8:3']}\n", "", "places or counts"),
+    ] {
+        assert!(bad(&KNOWN.replacen(was, is, 1)).contains(says), "{says}: {}", bad(&KNOWN.replacen(was, is, 1)));
+    }
+    // and the run stops there
+    root.register("- nothing\n");
+    assert_eq!(said(&root.audit()).0, Some(2));
+}
+
+/// The register of the repository is well formed.
+#[test]
+fn the_register_loads() {
+    Register::load(Path::new("../data/audit_open.yaml"), M.e).unwrap();
+}

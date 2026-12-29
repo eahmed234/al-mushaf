@@ -14,7 +14,7 @@ use crate::rules::{Ctx, Passage, Reader, Rule as RuleFn, Site, Stratum, Touched,
 use crate::seg::{Id, Word as Segs};
 use crate::slot::Slot;
 use crate::span::{Chosen, Farsh};
-use crate::statements::{ChoiceKey, Record};
+use crate::statements::{ChoiceKey, OnlyWhere, Record};
 use crate::text::{self, Cl};
 use crate::vocab::{Key, Val};
 use crate::write;
@@ -111,8 +111,10 @@ pub(crate) fn act(
     }
     let i = ctx.i + site.ask;
     let cat = e.st.category(site.key);
-    // (none: Ḥafṣ's reading has no such site there)
-    let his = hafs.sites.contains(&(all[i], cat)).then(|| {
+    // (none: Ḥafṣ's reading has no such site there; a key whose line is only where the rāwī's way is not Ḥafṣ's is held to
+    // his way for the place wherever the rāwī's word has a site, or a letter of a farsh would be marked with no line to say why)
+    let everywhere = e.st.info(site.key).is_some_and(|k| k.only_where == Some(OnlyWhere::Differs));
+    let his = (everywhere || hafs.sites.contains(&(all[i], cat))).then(|| {
         let tags = ctx.p.words[i].tags();
         e.st.resolve(Rawi::HAFS, cat, all[i], tags).map(|a| a.values[0])
     });
@@ -210,14 +212,23 @@ impl<'e> Choices<'e> {
 
     /// The same for any choice: one with a farsh, a start or a join of its own is another passage.
     pub fn read_any(&self, choice: &Chosen) -> Res<Vec<Word<'e>>> {
+        self.read_any_seen(choice, |_, _, _| ())
+    }
+    /// The same, `see` shown the passage it is a reading of, the reading and its words.
+    pub fn read_any_seen(&self, choice: &Chosen, see: impl FnOnce(&Choices<'e>, &Resolved, &[Word<'e>])) -> Res<Vec<Word<'e>>> {
         let mut choice = choice.clone();
-        if choice.keys().any(|k| is_part(k)) {
-            let c = self.e.choices(self.rawi, self.at, self.stop, &choice, false)?;
-            c.unhide(&mut choice);
-            return c.read(&choice, false);
-        }
-        self.unhide(&mut choice);
-        self.read(&choice, false)
+        let own;
+        let c = if choice.keys().any(|k| is_part(k)) {
+            own = self.e.choices(self.rawi, self.at, self.stop, &choice, false)?;
+            &own
+        } else {
+            self
+        };
+        c.unhide(&mut choice);
+        let r = c.resolve(&choice, false)?;
+        let words = c.words(&r, false)?;
+        see(c, &r, &words);
+        Ok(words)
     }
     /// A choice without the keys that are hidden in the passage.
     pub fn unhide(&self, choice: &mut Chosen) {

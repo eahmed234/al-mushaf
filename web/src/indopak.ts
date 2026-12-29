@@ -8,7 +8,8 @@
  * words read before and after it, and whether the reader stops between.
  *
  * The rules, in the order of the code:
- * - a round zero is not written; hamzat al-waṣl is a bare alif, with its vowel where the word is begun on (`opening`);
+ * - a round zero is not written, as those muṣḥafs leave a letter that is not read bare, but on a letter that the rāwī does not read
+ *   and Ḥafṣ does (`unreadOwn`): there it is the small zero they have on an alif that would else be read; hamzat al-waṣl is a bare alif, with its vowel where the word is begun on (`opening`);
  *   a hamzah on or under an alif is not written, nor is its seat's; over a wāw or a yāʾ it is.
  * - fatḥah and a dagger alif are the dagger alif alone, over the letter before the wāw or yāʾ that carries it; hamzah,
  *   fatḥah and alif are an alif with the dagger alif; the lām of the divine name has one too.
@@ -43,6 +44,9 @@ export interface Around {
   /** The madd the word ends with is read at a stop on it: its hamzah is the word's own, which the stop reads as its alif (`ownHamzah`,
    *  ٱلسَّمَآ). One before the next word's hamzah is not. */
   madd?: boolean;
+  /** The round zeros of the text that are written, by their place in it: on a letter that this rāwī does not read and Ḥafṣ does
+   *  (`unreadOwn`). */
+  zeros?: readonly number[];
 }
 
 /** Whether a hamzah of the word itself follows its last maddah, in the text it has when joined. */
@@ -80,15 +84,20 @@ interface Letter { c: number; i: number; m: Map<number, number> }
 
 const isMark = (c: number) => (c >= 0x064b && c <= 0x065f) || c === DAGGER || (c >= 0x06d6 && c <= 0x06ed) || (c >= 0x08d3 && c <= 0x08ff) || c === LONG_MADDA || c === CGJ;
 
-function letters(text: string): Letter[] {
+function letters(text: string, after?: [number, number][]): Letter[] {
   const out: Letter[] = [];
   Array.from(text).forEach((s, i) => {
     const c = ch(s), l = out[out.length - 1];
-    if (l && isMark(c)) l.m.set(c, i);
+    if (l && after && AFTER_WORD(c)) after.push([c, i]);
+    else if (l && isMark(c)) l.m.set(c, i);
     else out.push({ c, i, m: new Map() });
   });
   return out;
 }
+/** A pause sign of the text, or the sajdah's: no sign of the letter it is written after (src/layout.ts `drawnItem` writes it into the
+ *  word). `respell` takes it out before the rules read the letter and writes it after all the letter's own, as the page does
+ *  (`respellWord`): left among them it parts a maddah from its alif and holds a dagger alif on its yāʾ. */
+const AFTER_WORD = (c: number) => (c >= 0x06d6 && c <= 0x06db) || c === 0x06e9;
 
 /** Whether a word begins with hamzat al-waṣl. */
 const onWasl = (t: string | null) => t !== null && ch(t[0] ?? " ") === WASL;
@@ -139,7 +148,7 @@ const READ = new Set([...VOWELS, ...Object.keys(OPEN).map(Number), SHADDA, K.suk
 const SOUNDED = [K.dot, K.imala, K.imalaHafs, HIGH_WAW];
 
 /** The word's letters as they are written. */
-function written(ls: readonly Letter[], after: string | null, begun: number | null): Written[] {
+function written(ls: readonly Letter[], after: string | null, begun: number | null, zeros: ReadonlySet<number>): Written[] {
   const out: Written[] = [];
   const has = (l: Letter | undefined, ...cs: number[]) => l !== undefined && cs.some((c) => l.m.has(c));
   const vowel = (l: Letter) => [...l.m.keys()].find((c) => VOWELS.has(c) || c in OPEN);
@@ -264,6 +273,8 @@ function written(ls: readonly Letter[], after: string | null, begun: number | nu
     }
     // a letter that is written and not read, which is no letter of madd: the small zero
     if (silent && l.c !== ALIF && l.c !== WAW && l.c !== YA && l.c !== MAQSURA) own.push([SMALL_ZERO, at(K.zero, K.bar)[0]]);
+    // one that Ḥafṣ reads and this rāwī does not: the small zero too, or nothing would say so
+    else if (has(l, K.zero) && zeros.has(l.m.get(K.zero)!) && !own.some(([c]) => c === SMALL_ZERO)) { own.push([SMALL_ZERO, l.m.get(K.zero)!]); if (l.c === ALIF) w.unread = true; }
     // iqlāb: the vowel and a small mīm are the whole tanwīn, with the mīm where it is read
     if (has(l, K.mim, K.lowMim)) {
       if (v === undefined) w.sukun ??= [l.i];
@@ -282,9 +293,12 @@ function vowelsAround(l: Letter, ya: number): [number | undefined, number | unde
 
 /** The word written in the IndoPak way. */
 export function respell(text: string, around: Around = { before: null, after: null, begins: true, stops: true }): Respelt {
-  const ls = letters(text), cps: number[] = [], src: number[][] = [];
+  const signs: [number, number][] = [];
+  const ls = letters(text, signs), cps: number[] = [], src: number[][] = [];
   const put = (c: number, from: readonly number[]) => { cps.push(c); src.push([...from]); };
-  const done = (): Respelt => ({ text: String.fromCodePoint(...cps), src });
+  /** The signs taken out (`AFTER_WORD`) that stood before the source's code point `i`. */
+  const putSigns = (i: number) => { while (signs.length && signs[0][1] < i) { const [c, at] = signs.shift()!; put(c, [at]); } };
+  const done = (): Respelt => { putSigns(Infinity); return { text: String.fromCodePoint(...cps), src }; };
 
   const before = around.begins ? null : around.before, after = around.stops ? null : around.after;
 
@@ -292,6 +306,7 @@ export function respell(text: string, around: Around = { before: null, after: nu
   const plain = new Set([MADDA, SHADDA, K.sin, K.imala, K.imalaHafs, K.dot]);
   if (ls.length && ls.every((l) => l.c !== HAMZA && l.c !== WASL && l.c !== TATWEEL && [...l.m.keys()].every((c) => plain.has(c)))) {
     ls.forEach((l, k) => {
+      putSigns(l.i);
       put(l.c, [l.i]);
       if (l.c === MIM && !around.apart && (ls[k - 1]?.c === LAM || ls[k - 1]?.c === SEEN) && !ls[k - 1].m.has(K.sin)) put(SHADDA, [l.i]);   // (the name before ends in a mīm, or in a nūn merged into it)
       const own = [...l.m].filter(([c]) => c !== SHADDA || k || before !== null), low = (c: number) => c === SHADDA || c === K.imala || c === K.imalaHafs;
@@ -305,7 +320,7 @@ export function respell(text: string, around: Around = { before: null, after: nu
     return done();
   }
 
-  const ws = written(ls, after, ls[0]?.c === WASL && before === null ? opening(text) : null);
+  const ws = written(ls, after, ls[0]?.c === WASL && before === null ? opening(text) : null, new Set(around.zeros));
   const last = ws.length - 1, stop = after === null, wasl = onWasl(after);
   const sakin = (w: Written) => w.vowel === undefined && w.dagger === undefined && w.shadda === undefined;
   /** Nothing of the word is read after this letter: only an alif that is not read may follow it, or the wāw or yāʾ of its dagger alif. */
@@ -352,6 +367,7 @@ export function respell(text: string, around: Around = { before: null, after: nu
   /** An iqlāb mīm that stands after its word's last alif. */
   let late: number[] | null = null;
   ws.forEach((w, k) => {
+    putSigns(w.src[0]);
     put(w.c, w.src);
     if (w.hamzah?.low) put(HAMZA_BELOW, w.hamzah.src);
     else if (w.hamzah) { put(CGJ, []); put(HAMZA_ABOVE, w.hamzah.src); put(CGJ, []); }
@@ -418,10 +434,27 @@ export function moved(ranges: readonly (readonly [number, number])[], src: reado
   return out;
 }
 
+/**
+ * The round zeros of a word's text, by their place in it, on a letter that this rāwī does not read and Ḥafṣ does: one among the
+ * letters that differ from Ḥafṣ's (`diff`, a rule's letters), where Ḥafṣ's word has no such zero on that letter, counted from the
+ * word's start or from its end. The Indo-Pak muṣḥafs are Ḥafṣ's and have no sign for it; the Madinah script writes every such zero.
+ */
+export function unreadOwn(it: Word): number[] {
+  if (it.text == null || it.hafs == null || !it.text.includes("\u0652")) return [];
+  const ranges = [...(it.diff ?? []), ...(it.marks ?? []).flatMap((m) => m.cp)];
+  const mine = letters(it.text), his = letters(it.hafs), zero = (l: Letter | undefined, c: number) => l?.c === c && (l.m.has(K.zero) || l.m.has(K.bar));
+  return mine.flatMap((l, k) => {
+    const at = l.m.get(K.zero);
+    if (at === undefined || !ranges.some(([a, b]) => at >= a && at < b)) return [];
+    return zero(his[k], l.c) || zero(his[his.length - (mine.length - k)], l.c) ? [] : [at];
+  });
+}
+
 /** The word with its text and everything that points into it respelt. */
-export function respellWord(it: Word, around: Around): Word {
+export function respellWord(it: Word, around0: Around): Word {
   const drawn = it.text ?? it.hafs;
   if (drawn == null) return it;
+  const around = { ...around0, zeros: unreadOwn(it) };
   const { text, src } = respell(drawn, around);
   // the place of an index: after every code point that stands for what is before it
   const at = (i: number) => src.reduce((n, s, j) => (s.length && Math.max(...s) < i ? j + 1 : n), 0);
@@ -430,7 +463,7 @@ export function respellWord(it: Word, around: Around): Word {
   if (it.sajdah !== undefined) out.sajdah = at(it.sajdah);
   if (it.text == null) return { ...out, hafs: text };
   out.text = text;
-  if (it.hafs != null) out.hafs = it.hafs === it.text ? text : respell(it.hafs, around).text;
+  if (it.hafs != null) out.hafs = it.hafs === it.text ? text : respell(it.hafs, around0).text;
   if (it.marks) out.marks = it.marks.map((m): Mark => ({ ...m, cp: moved(m.cp, src) }));
   for (const k of ["diff", "dot", "taqlil", "maddB"] as const) if (it[k]) out[k] = moved(it[k]!, src);
   // a square is under a letter: each range apart, and of it the part that begins with its letter (a tanwīn's small mīm may stand

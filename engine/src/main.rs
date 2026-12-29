@@ -1,5 +1,6 @@
 //! `mushaf`: the engine at a terminal. `mushaf help` says what it does.
 use mushaf_engine::api::Mushaf;
+use mushaf_engine::audit;
 use mushaf_engine::build::{self, Build, Found};
 use mushaf_engine::data::Res;
 use mushaf_engine::layout::{LAYOUTS, Layout};
@@ -17,6 +18,8 @@ use std::time::Instant;
 const HELP: &str = "\
 ./mushaf record check [RAWI …] [--surah 2,18-20] [--show N]   every reading against tests/recorded/model.json
 ./mushaf record take  [RAWI …] [--surah …] [--accept]         the record written again; --accept: also where a reading moved
+./mushaf audit [RAWI …] [--surah 2,18-20] [--show N]
+    every word's text, rule lines and choices held against each other; the contradictions known are in data/audit_open.yaml
 ./mushaf build [RAWI …] [--out build] [--stop-pages N] [--layout NAME]…
     the packs, options, vectors, page views, stops and madd data of each layout, and their proof: madinah15's in build/,
     another's in build/NAME/; no --layout: every layout
@@ -116,6 +119,7 @@ fn main() -> ExitCode {
         let words: Vec<String> = a.words.clone();
         match words.iter().map(|w| w.as_str()).collect::<Vec<_>>().as_slice() {
             ["record", what @ ("check" | "take"), ruwat @ ..] => record(&mut a, &place?, *what == "take", ruwat),
+            ["audit", ruwat @ ..] => audit(&mut a, &place?, ruwat),
             ["build", ruwat @ ..] => build(&mut a, &place?, ruwat),
             ["madd", "check", ruwat @ ..] => madd(&mut a, &place?, ruwat),
             ["page", r, page, ..] => {
@@ -277,6 +281,28 @@ fn record(a: &mut Args, place: &Place, take: bool, ruwat: &[&str]) -> Res<bool> 
     rec.read(m.e, &now.iter().map(|n| n.row).collect::<Vec<_>>(), true)?;
     println!("recorded: {} rows in all", rec.take(&now)?);
     Ok(true)
+}
+
+/// What the engine says of a word against itself: exit 1 where it contradicts itself in a way the register does not have, or
+/// no longer does in one it has.
+fn audit(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
+    let surahs = a.take("surah").map(|s| numbers(&s)).transpose()?.unwrap_or_default();
+    let show: usize = a.take("show").map_or(Ok(200), |n| n.parse().map_err(|_| format!("--show {n}")))?;
+    a.done()?;
+    let t = Instant::now();
+    let ruwat: Vec<Rawi> = ruwat.iter().map(|r| rawi(r)).collect::<Res<_>>()?;
+    let rows = recorded::rows(&ruwat, &surahs);
+    let m = place.mushaf()?;
+    let known = audit::Register::load(&place.root.join("data/audit_open.yaml"), m.e)?;
+    let v = known.verdict(&rows, &audit::find(m.e, &rows)?);
+    v.new.iter().take(show).for_each(|l| println!("{l}"));
+    if v.new.len() > show {
+        println!("and {} more (--show N)", v.new.len() - show);
+    }
+    v.stale.iter().for_each(|l| println!("in data/audit_open.yaml, and no longer so: {l}"));
+    let (new, stale, s) = (v.new.len(), v.stale.len(), t.elapsed().as_secs_f64());
+    println!("{} rows audited: {new} contradictions not known, {stale} known no longer found, {} known, in {s:.0} s", rows.len(), v.known);
+    Ok(new == 0 && stale == 0)
 }
 
 fn report(n: &Now, show: usize) {

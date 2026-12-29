@@ -277,7 +277,7 @@ impl<'a> Span<'a> {
         matches!(self.farsh.get(i), Some(Farsh::Text(g)) if self.e.variant(self.all[i], g).is_none())
     }
 
-    fn word(&self, i: usize) -> Res<Vec<Seg>> {
+    pub(crate) fn word(&self, i: usize) -> Res<Vec<Seg>> {
         let s = self.all[i];
         if let Some((_, t)) = self.start_text.iter().find(|x| x.0 == s) {
             return Ok(decode(t)?.segs);

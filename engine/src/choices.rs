@@ -38,6 +38,8 @@ pub struct Asked {
     pub answer: Answer,
     pub value: Val,
     pub seg: usize,
+    /// The letter it was asked at, wherever the later rules leave it in its word.
+    pub letter: Id,
     /// The tags of the letter, and of the word asked for, when it was asked.
     pub seg_tags: Tags,
     pub tags: Tags,
@@ -64,11 +66,13 @@ struct Asking<'a> {
     rawi: Rawi,
     all: &'a [Slot],
     choice: &'a Choice,
-    /// Per site the rule found and has not asked for: the tags of its letter, those it stands on alone, `near`.
-    found: VecDeque<(Tags, Tags, bool)>,
+    /// Per site the rule found and has not asked for: its letter and the letter's tags, those it stands on alone, `near`.
+    found: VecDeque<(Id, Tags, Tags, bool)>,
     asked: Vec<Asked>,
-    /// With marks: what Ḥafṣ asks, and the ids given.
-    marks: Option<(&'a HafsRun, u32)>,
+    /// The ids given.
+    ids: u32,
+    /// With marks: what Ḥafṣ asks.
+    marks: Option<&'a HafsRun>,
 }
 
 impl Reader for Asking<'_> {
@@ -96,15 +100,23 @@ impl Reader for Asking<'_> {
             "dabt_word" => true,
             _ => false,
         };
-        let w = ctx.word();
-        self.found.extend(sites.iter().zip(alone).map(|(s, a)| (w.get(s.seg).map_or(Tags::NONE, |x| x.tags), a, near)));
+        let w = ctx.word_mut();
+        for (s, a) in sites.iter().zip(alone) {
+            // (a letter an earlier rule wrote has no id yet)
+            if let Some(x) = w.get_mut(s.seg).filter(|x| x.id.is_none()) {
+                self.ids += 1;
+                x.id = Id(self.ids);
+            }
+            let (id, tags) = w.get(s.seg).map_or_else(Default::default, |x| (x.id, x.tags));
+            self.found.push_back((id, tags, a, near));
+        }
     }
 
     fn value(&mut self, p: &Passage, s: &Site, i: usize) -> Res<Val> {
         let tags = p.words.get(i).map_or(Tags::NONE, |w| w.tags());
         let answer = self.e.st.resolve(self.rawi, s.key, self.all[i], tags)?;
         let value = self.choice.value(&answer, self.all[i]);
-        let (seg_tags, alone, near) = self.found.pop_front().unwrap_or_default();
+        let (letter, seg_tags, alone, near) = self.found.pop_front().unwrap_or_default();
         self.asked.push(Asked {
             i,
             word: i - s.ask,
@@ -113,6 +125,7 @@ impl Reader for Asking<'_> {
             answer,
             value,
             seg: s.seg,
+            letter,
             seg_tags,
             tags,
             alone,
@@ -124,8 +137,8 @@ impl Reader for Asking<'_> {
     }
 
     fn act(&mut self, ctx: &mut Ctx, rule: &Rule, site: Site, v: Val) -> Option<Touched> {
-        let Some((hafs, ids)) = &mut self.marks else { return (rule.act)(ctx, site, v) };
-        let (touched, marks) = records::act(ctx, rule, site, v, self.all, hafs, ids);
+        let Some(hafs) = self.marks else { return (rule.act)(ctx, site, v) };
+        let (touched, marks) = records::act(ctx, rule, site, v, self.all, hafs, &mut self.ids);
         self.asked.last_mut().unwrap().marks = marks;
         touched
     }
@@ -142,16 +155,20 @@ impl Reader for Asking<'_> {
 pub struct Ran {
     pub p: Passage,
     pub asked: Vec<Asked>,
-    /// The letters have ids and each question its marks.
+    /// Each question has its marks.
     pub marked: bool,
+    /// By word: the id of the first letter it had before the rules, the others' following it.
+    pub first: Vec<u32>,
 }
 
 impl Engine {
     fn run(&self, sp: &Span, choice: &Choice, marks: Option<&HafsRun>) -> Res<Ran> {
         let mut p = sp.passage()?;
         let mut ids = 0;
-        if marks.is_some() {
-            for x in p.words.iter_mut().flat_map(|w| w.iter_mut()) {
+        let mut first = Vec::with_capacity(p.words.len());
+        for w in &mut p.words {
+            first.push(ids + 1);
+            for x in w.iter_mut() {
                 ids += 1;
                 x.id = Id(ids);
             }
@@ -163,12 +180,13 @@ impl Engine {
             choice,
             found: VecDeque::new(),
             asked: Vec::new(),
-            marks: marks.map(|h| (h, ids)),
+            ids,
+            marks,
         };
         for st in BEFORE_STOP {
             run_stratum(self, &mut p, st, &mut r)?;
         }
-        Ok(Ran { p, asked: r.asked, marked: marks.is_some() })
+        Ok(Ran { p, asked: r.asked, marked: marks.is_some(), first })
     }
 
     /// Ḥafṣ's own reading of the passage, read on where the rāwī's `sp` reads on into the next sūrah.

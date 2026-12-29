@@ -1,0 +1,1249 @@
+//! What the engine says of a word against itself: the text it writes, the rule lines it lists with the value of each, and
+//! the choices it offers. Where two of them contradict each other one is wrong, and no book is needed to see it, so it is
+//! looked for everywhere the record reads (`record.rs`): every sūrah through, every switch, every āyah stopped on in every
+//! form; and every word inside an āyah that has a hamzah or a stop of its own, stopped on in each of its forms. (Of a stop
+//! there on any other word nothing is read here.)
+//!
+//! [`CHECKS`] names what is held. Each is a function of its own over what was read, with no engine in it, so that a test
+//! hands it a broken reading. What is found and known is in `data/audit_open.yaml` ([`Register`]); the run fails on what is
+//! not there, and on what is there and no longer found.
+//!
+//! `line_says_drawn` rests on [`claims`]: for a rule's value, the states of letters the rule's `act` leaves. A letter is
+//! followed by its id ([`Id`]). It says nothing of these, whose values name no state of one letter:
+//!
+//! - lengths no sign tells apart: `badal`, `lin_hamz`, `madd_arid`, `madd_lazim*` and the `kabir_*` ways (of these last, that
+//!   the letter is merged); of the other madds only qaṣr (no maddah) against the rest;
+//! - what the text never shows: `tarqiq_ra`, `taghliz_lam`, `iltiqa_sakinayn_tanwin`, a sakt that is not of the opening
+//!   letters (of it, that the hamzah after it is read), and that there is none;
+//! - `dabt`, whose value is a whole rule of writing; `idgham_saghir_word`, whose site is the word; `mim_jam_sakin` where the
+//!   mīm follows the hāʾ, and `muttasil_isqat` where it follows the munfaṣil, each a line of its own; taqlīl against imālah,
+//!   one sign; which hamzah a stop form's own name changes (`stops::checks::contradictions` reads those names);
+//! - a letter tilted that a stop form took away: that some letter of the word is.
+use crate::choices::{Asked, Choices, Resolved, Stop};
+use crate::data::{Res, yaml};
+use crate::decode::decode;
+use crate::engine::Engine;
+use crate::rawi::Rawi;
+use crate::record::{Under, Watch, capture_seen};
+use crate::records::{FARSH_FEATURE, Word};
+use crate::rules::hamz::article_lam;
+use crate::rules::{Ctx, Passage, RULES, Site, waqf};
+use crate::seg::{self, *};
+use crate::slot::Slot;
+use crate::span::{Chosen, Ref};
+use crate::statements::ChoiceKey;
+use crate::stops::{self, WRITING_AT_STOP, hamzah_rules, hamzah_site};
+use crate::vocab::{Key, Val};
+use crate::{diff, text, write};
+use foldhash::{HashMap, HashSet};
+use rayon::prelude::*;
+use serde::Deserialize;
+use std::borrow::Cow;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+/// What is held, by name.
+pub const CHECKS: [(&str, &str); 7] = [
+    ("dead_choice", "a value offered changes what is read, and no two values of a key are one reading"),
+    ("twice_offered", "no two keys offer one reading"),
+    ("lost_line", "a letter a rule decided, and left as it was, has the rule's line"),
+    ("line_says_drawn", "the value a line gives is the state of its letter in the word"),
+    ("choice_exact", "the choices offered are the lines' values, and a line of two values is offered"),
+    ("round_trip", "a word's text is its letters, and a mark is on a letter it has"),
+    ("neighbours_only", "a word is read the same with only the words beside it"),
+];
+
+// --- what was read ---------------------------------------------------------------------------------------------------
+
+/// Something that contradicts something.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Fault {
+    pub check: &'static str,
+    pub slot: Slot,
+    /// The rule or the choice, without its place.
+    pub key: String,
+    /// The choice or the stop form it was read under; empty for the default.
+    pub under: String,
+    pub what: String,
+}
+
+/// A rule line of a word.
+#[derive(Clone, Debug)]
+pub struct Line {
+    /// The word it is of, and the word the rule was on, by their places in the reading.
+    pub i: usize,
+    pub word: usize,
+    pub key: Key,
+    pub value: Val,
+    /// The letter the rule was asked at.
+    pub letter: Id,
+    /// Of a rule asked at its word's first letter for a hamzah inside it: the hamzahs that some value of it at the place
+    /// changes, and the letters this value does (all of the first where it changes no hamzah).
+    pub about: Vec<Id>,
+    pub own: Vec<Id>,
+    /// A stopped word does not list it.
+    pub gone: bool,
+}
+
+/// Some words of a reading with their letters.
+pub struct Seen<'a> {
+    pub under: String,
+    pub slots: &'a [Slot],
+    /// As drawn, the word stopped on in its form.
+    pub words: Cow<'a, [seg::Word]>,
+    /// By word: the id of its first letter before the rules.
+    pub first: &'a [u32],
+    pub lines: Vec<Line>,
+    /// The rules that changed a letter of a word and have no line on it.
+    pub unlisted: Vec<(usize, Key, Vec<Id>)>,
+    /// The word stopped on.
+    pub stop: Option<usize>,
+    /// It before its stop form.
+    pub before: Option<Vec<Seg>>,
+}
+
+impl Seen<'_> {
+    fn fault(&self, check: &'static str, i: usize, key: Key, what: String) -> Fault {
+        Fault { check, slot: self.slots[i], key: key.name().into(), under: self.under.clone(), what }
+    }
+    fn at(&self, i: usize, id: Id) -> Option<usize> {
+        place(self.words.get(i)?, id)
+    }
+    /// The id is of a letter the word had before the rules.
+    fn of_word(&self, i: usize, id: u32) -> Option<Id> {
+        let end = self.first.get(i + 1).copied().unwrap_or(u32::MAX);
+        (self.first[i]..end).contains(&id).then_some(Id(id))
+    }
+}
+fn place(w: &[Seg], id: Id) -> Option<usize> {
+    w.iter().position(|s| s.id.0 == id.0 && !id.is_none())
+}
+
+// --- a value and the letters it leaves -------------------------------------------------------------------------------
+
+/// The state of a letter.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Look {
+    /// A hamzah read as it is; eased; none, the letter gone or another.
+    Full,
+    Eased,
+    NoHamzah,
+    /// An alif put before it, or none.
+    Idkhal,
+    NoIdkhal,
+    Gone,
+    Has(Vowel),
+    Vowelled,
+    NoVowel,
+    Sukun,
+    NoSukun,
+    Doubled,
+    Single,
+    Tilted,
+    Flat,
+    /// The small letter of a ṣilah after it, or none.
+    Silah,
+    NoSilah,
+    Madd,
+    NoMadd,
+    Sakt,
+    NoSakt,
+    Ya,
+    NoYa,
+}
+
+/// Which letter a claim is of.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum At {
+    /// The one the rule was asked at, the one after it, the one before.
+    Letter,
+    After,
+    Before,
+    /// The first of the word after the rule's: the letter that stood there before the rules, and the one that does now.
+    NextWas,
+    Next,
+    /// The hamzah whose vowel moves to the letter: the first of the next word, or the one after it in its own.
+    Moved,
+    /// The last of the line's word.
+    End,
+    /// `Line::about` and `Line::own`.
+    About,
+    Own,
+    /// The hamzah of the verb رءا.
+    RaaHamzah,
+}
+
+/// What a rule's value says of letters, of a word read on or stopped on; empty where it names no state of one (the head of
+/// this file).
+pub fn claims(key: Key, v: Val, stop: bool) -> Vec<(At, Look)> {
+    use At::*;
+    use Look::*;
+    let is = |yes: bool, a: Look, b: Look| if yes { a } else { b };
+    match key {
+        Key::IbdalSakin | Key::IbdalSakinAyn | Key::IbdalSakinLam | Key::HamzMufradFaDamm => {
+            vec![(Letter, is(v == Val::Tahqiq, Full, NoHamzah))]
+        }
+        Key::Hamzatayn | Key::HamzataynMaksurah | Key::HamzataynMadmumah | Key::HamzataynWaqf => {
+            let between = matches!(v, Val::TashilIdkhal | Val::TahqiqIdkhal);
+            let mut out = vec![(
+                Letter,
+                match v {
+                    Val::Tahqiq | Val::TahqiqIdkhal => Full,
+                    Val::Ibdal => NoHamzah,
+                    _ => Eased,
+                },
+            )];
+            if v == Val::IbdalUlaWaw {
+                out.push((Before, NoHamzah));
+            }
+            out.push((Letter, is(between, Idkhal, NoIdkhal)));
+            out
+        }
+        Key::HamzataynWasl => match v {
+            Val::WaslTashil => vec![(Letter, Eased)],
+            Val::WaslIbdalQasr => vec![(Letter, NoHamzah), (Letter, NoMadd)],
+            _ => vec![(Letter, NoHamzah), (Letter, Madd)],
+        },
+        Key::HamzMufradListed | Key::NaqlListed | Key::HadhfDamm => match v {
+            Val::Tahqiq | Val::None => vec![(About, Full)],
+            Val::TashilThaniya | Val::TashilHadhfYa => vec![(Own, Eased)],
+            Val::TahqiqHadhfYa | Val::HamzSakinaForWaw => vec![(Own, Full)],
+            _ => vec![(Own, NoHamzah)],
+        },
+        Key::NaqlWord => vec![(Moved, is(v == Val::Naql, NoHamzah, Full))],
+        Key::Naql => vec![(After, is(v == Val::Naql, NoHamzah, Full))],
+        Key::HamzataynKalFath
+        | Key::HamzataynKalKasr
+        | Key::HamzataynKalD1
+        | Key::HamzataynKalD2
+        | Key::HamzataynKalD3
+        | Key::HamzataynKalD4
+        | Key::HamzataynKalD5 => {
+            let (a, b) = match v {
+                Val::Tahqiq => (Full, Full),
+                Val::IsqatUla | Val::IbdalUlaWawIdgham => (NoHamzah, Full),
+                Val::TashilUla => (Eased, Full),
+                Val::TashilThaniya | Val::TashilYa | Val::TashilWaw => (Full, Eased),
+                _ => (Full, NoHamzah),
+            };
+            vec![(Letter, a), (NextWas, b)]
+        }
+        // (the sakt is before a hamzah that is read)
+        Key::SaktMafsul if v == Val::Sakt => vec![(NextWas, Full)],
+        Key::SaktAl if v == Val::Sakt => vec![(About, Full)],
+        Key::SaktMawsul if v == Val::Sakt => vec![(After, Full)],
+        Key::SaktHuruf => vec![(Letter, is(v == Val::Sakt, Sakt, NoSakt))],
+        Key::ImalaRaa | Key::ImalaRaaPronoun | Key::ImalaRaaSakin => {
+            let both = matches!(v, Val::ImalaBoth | Val::TaqlilBoth);
+            vec![
+                (Letter, is(both || v == Val::ImalaRah, Tilted, Flat)),
+                (RaaHamzah, is(both || v == Val::ImalaHamza, Tilted, Flat)),
+            ]
+        }
+        k if k.name().starts_with("imala_") => match v {
+            Val::Fath => vec![(Letter, Flat)],
+            Val::ImalaBoth => vec![(Letter, Tilted), (Before, Tilted)],
+            _ => vec![(Letter, Tilted)],
+        },
+        Key::IdghamKabir | Key::IdghamKabirMim | Key::IdghamKabirWord => match (v, key) {
+            (Val::Izhar, _) => vec![(Letter, Vowelled)],
+            (_, Key::IdghamKabirMim) => vec![(Letter, NoVowel)],
+            (_, Key::IdghamKabir) => vec![(Letter, NoVowel), (Next, Doubled)],
+            _ => vec![(Letter, NoVowel), (After, Doubled)],
+        },
+        k if k.name().starts_with("kabir_") => vec![(Letter, NoVowel)],
+        Key::IdghamGhunna => vec![(Next, is(v == Val::BilaGhunna, Doubled, Single))],
+        Key::GhunnaLamRa => vec![(Next, is(v == Val::Ghunna, Single, Doubled))],
+        Key::IdghamSaghirWord => vec![],
+        // (the classes of the idghām ṣaghīr)
+        k if k.name().starts_with("idgham_") => match v {
+            Val::Idgham => vec![(Letter, NoSukun), (Next, Doubled)],
+            _ => vec![(Letter, Sukun)],
+        },
+        Key::SilahMim | Key::SilahMimHamza | Key::SilahHa | Key::SilahHaMutaharrik => {
+            vec![(Letter, is(v == Val::Silah, Silah, NoSilah))]
+        }
+        Key::SilahHaListed => match v {
+            Val::Silah | Val::HamzDammSilah | Val::NohamzKasrSilah | Val::NohamzSilah => vec![(Letter, Silah)],
+            Val::Sukun | Val::NohamzSukun => vec![(Letter, NoVowel), (Letter, NoSilah)],
+            _ => vec![(Letter, Vowelled), (Letter, NoSilah)],
+        },
+        Key::YaIdafaFath | Key::YaIdafaKasr | Key::YaIdafaDamm | Key::YaIdafaLam | Key::YaIdafaWasl | Key::YaIdafaOther => {
+            match v {
+                Val::Opened => vec![(Letter, Has(Vowel::A))],
+                Val::Sukun => vec![(Letter, NoVowel)],
+                _ => vec![(Letter, Gone)],
+            }
+        }
+        Key::YaZaidaListed => {
+            let kept =
+                matches!(v, Val::KeptBoth | Val::KeptBothFath) || v == if stop { Val::KeptWaqf } else { Val::KeptWasl };
+            let mut out = vec![(End, is(kept, Ya, NoYa))];
+            if v == Val::KeptBothFath {
+                out.push((End, is(stop, NoVowel, Has(Vowel::A))));
+            }
+            out
+        }
+        Key::HaJamYaa | Key::HaJamYaqub | Key::HaJamDropped | Key::HaJamSakinYaa | Key::HaJamSakinKasra => {
+            vec![(Letter, Has(if v == Val::DammHa { Vowel::U } else { Vowel::I }))]
+        }
+        Key::MimJamSakin if v != Val::Itbaa => {
+            vec![(Letter, Has(if v == Val::DammMim { Vowel::U } else { Vowel::I }))]
+        }
+        Key::IltiqaSakinayn | Key::IltiqaSakinaynAw | Key::IltiqaSakinaynQul | Key::IltiqaSakinaynKasr => {
+            vec![(Letter, Has(if v == Val::Damm { Vowel::U } else { Vowel::I }))]
+        }
+        Key::Munfasil | Key::Muttasil | Key::MuttasilTashil | Key::MuttasilIsqat if v != Val::AsMunfasil => {
+            let mut out = vec![(Letter, is(v == Val::Qasr, NoMadd, Madd))];
+            match key {
+                Key::Muttasil => out.push((After, Full)),
+                Key::MuttasilTashil => out.push((After, Eased)),
+                _ => {}
+            }
+            out
+        }
+        _ => vec![],
+    }
+}
+
+/// The hamzahs a word opens with, by whether each is eased, the alif between two and an alif under one passed over.
+fn opening(w: &[Seg]) -> Vec<bool> {
+    let alif = |s: &&Seg| {
+        s.hamzah.is_some() || matches!((s.rasm, s.small), (Some('ا'), _) | (None, Some(Small::Alif | Small::Waw)))
+    };
+    w.iter().take_while(alif).filter(|s| s.hamzah.is_some()).map(|s| s.tashil).collect()
+}
+/// How a listed word of two hamzahs opens with a value.
+fn opens(v: Val) -> &'static [bool] {
+    match v {
+        Val::Tahqiq | Val::TahqiqIdkhal => &[false, false],
+        Val::Tashil | Val::TashilIdkhal => &[false, true],
+        Val::IbdalUlaWaw => &[true],
+        _ => &[false],
+    }
+}
+
+fn holds(look: Look, w: &[Seg], j: Option<usize>) -> bool {
+    let s = j.map(|j| &w[j]);
+    let is = |f: &dyn Fn(&Seg) -> bool| s.is_some_and(f);
+    let silah = || j.and_then(|j| w.get(j + 1)).is_some_and(|x| matches!(x.small, Some(Small::Waw | Small::Ya)));
+    match look {
+        Look::Full => is(&|s| s.hamzah.is_some() && !s.tashil),
+        // (written on a yāʾ at a stop, it has the dot and no hamzah of its own)
+        Look::Eased => is(&|s| s.tashil),
+        Look::NoHamzah => !is(&|s| s.hamzah.is_some() || s.tashil),
+        Look::Idkhal | Look::NoIdkhal => {
+            let put = j.and_then(|j| w.get(j.checked_sub(1)?)).is_some_and(|x| x.has(tag::IDKHAL));
+            put == (look == Look::Idkhal)
+        }
+        Look::Gone => s.is_none(),
+        Look::Has(v) => is(&|s| s.vowel == Some(v)),
+        Look::Vowelled => is(&|s| s.vowel.is_some()),
+        Look::NoVowel => !is(&|s| s.vowel.is_some()),
+        Look::Sukun => is(&|s| s.sukun),
+        Look::NoSukun => !is(&|s| s.sukun),
+        Look::Doubled => is(&|s| s.shadda),
+        Look::Single => !is(&|s| s.shadda),
+        Look::Tilted => s.map_or_else(|| w.iter().any(|s| s.imala), |s| s.imala),
+        Look::Flat => !is(&|s| s.imala),
+        Look::Silah => silah(),
+        Look::NoSilah => !silah(),
+        Look::Madd => is(&|s| s.madd),
+        Look::NoMadd => !is(&|s| s.madd),
+        Look::Sakt => is(&|s| s.sakt),
+        Look::NoSakt => !is(&|s| s.sakt),
+        Look::Ya | Look::NoYa => is(&|s| s.small == Some(Small::Ya) || s.rasm == Some('ي')) == (look == Look::Ya),
+    }
+}
+
+/// The value a line gives is the state of its letter in the word.
+pub fn line_says_drawn(s: &Seen, out: &mut Vec<Fault>) {
+    for l in s.lines.iter().filter(|l| !l.gone) {
+        let mut bad = |what: String| {
+            out.push(s.fault("line_says_drawn", l.i, l.key, format!("listed as {}, and {what}", l.value.name())))
+        };
+        if l.key == Key::HamzataynListed {
+            let mut want = opens(l.value);
+            // (a naql took the first to the word before)
+            if s.at(l.i, Id(s.first[l.i])).is_none_or(|j| s.words[l.i][j].hamzah.is_none()) && want.first() == Some(&false) {
+                want = &want[1..];
+            }
+            let have = opening(&s.words[l.i]);
+            if have != want {
+                bad(format!("the word opens with hamzahs {have:?} (eased or not), not {want:?}"));
+            }
+            continue;
+        }
+        for (at, look) in claims(l.key, l.value, s.stop == Some(l.i)) {
+            let one = |i: usize, id: Option<Id>| id.map(|id| (i, s.at(i, id)));
+            let letters: Vec<(usize, Option<usize>)> = match at {
+                At::Letter => vec![(l.word, s.at(l.word, l.letter))],
+                At::After => one(l.word, s.of_word(l.word, l.letter.0 + 1)).into_iter().collect(),
+                At::Before => one(l.word, s.of_word(l.word, l.letter.0 - 1)).into_iter().collect(),
+                At::Moved if l.i == l.word => one(l.word, s.of_word(l.word, l.letter.0 + 1)).into_iter().collect(),
+                At::NextWas | At::Moved => {
+                    s.first.get(l.word + 1).map(|id| (l.word + 1, s.at(l.word + 1, Id(*id)))).into_iter().collect()
+                }
+                At::Next => {
+                    s.words.get(l.word + 1).filter(|w| !w.is_empty()).map(|_| (l.word + 1, Some(0))).into_iter().collect()
+                }
+                At::End => vec![(l.i, s.words[l.i].len().checked_sub(1))],
+                At::About => l.about.iter().map(|id| (l.i, s.at(l.i, *id))).collect(),
+                At::Own => l.own.iter().map(|id| (l.i, s.at(l.i, *id))).collect(),
+                At::RaaHamzah => {
+                    let j = s.words[l.word].iter().position(|x| x.has(tag::IMALA_HAMZA));
+                    j.map(|j| (l.word, Some(j))).into_iter().collect()
+                }
+            };
+            if letters.is_empty() && (at, l.value) == (At::About, Val::Tahqiq) {
+                if !s.words[l.i].iter().any(|x| x.hamzah.is_some() && !x.tashil) {
+                    bad("no hamzah of the word is read as it is".into());
+                }
+            }
+            for (i, j) in letters {
+                // (a class that marks no letter)
+                let void = j.is_some_and(|j| s.words[i][j].has(tag::IM_LISTED_VOID));
+                if !holds(look, &s.words[i], j) && !(void && matches!(look, Look::Tilted | Look::Flat)) {
+                    bad(match j {
+                        Some(j) => format!("letter {} of {} is not {look:?}", j + 1, s.slots[i]),
+                        None => format!("the letter is not in {}: not {look:?}", s.slots[i]),
+                    });
+                }
+            }
+        }
+    }
+}
+
+/// The hamzahs a line speaks of, by the letter it was asked at.
+fn hamzahs(s: &Seen, l: &Line) -> Vec<Id> {
+    match hamzah_site(l.key.name()) {
+        Some(stops::Site::After) if l.about.is_empty() => s.of_word(l.word, l.letter.0 + 1).into_iter().collect(),
+        Some(stops::Site::Opening) if l.i != l.word => vec![Id(s.first[l.i])],
+        Some(stops::Site::Opening) => s.of_word(l.word, l.letter.0 + 1).into_iter().collect(),
+        Some(stops::Site::At) if l.about.is_empty() => vec![l.letter],
+        _ => l.about.clone(),
+    }
+}
+
+/// A letter a rule decided and left has the rule's line: a stop takes no line of a hamzah it leaves as it was, and in waṣl a
+/// letter read otherwise than Ḥafṣ reads it is named by the rule that changed it.
+pub fn lost_line(s: &Seen, out: &mut Vec<Fault>) {
+    if let (Some(before), Some(last)) = (&s.before, s.stop) {
+        let after = &s.words[last];
+        let kept = |id: &Id| {
+            let (a, b) = (place(before, *id).map(|j| before[j]), place(after, *id).map(|j| after[j]));
+            a.is_some_and(|a| a.hamzah.is_some() && b.is_some_and(|b| a.untagged() == b.untagged()))
+        };
+        for l in s.lines.iter().filter(|l| l.gone && l.i == last && !WRITING_AT_STOP.contains(&l.key.name())) {
+            let whole = if l.key == Key::HamzataynListed {
+                opening(before) == opening(after)
+            } else {
+                let of = hamzahs(s, l);
+                !of.is_empty() && of.iter().all(kept)
+            };
+            if whole {
+                out.push(s.fault(
+                    "lost_line",
+                    l.i,
+                    l.key,
+                    format!("its line ({}) is not listed at the stop, which leaves its hamzah as it was", l.value.name()),
+                ));
+            }
+        }
+    }
+    for (i, key, ids) in &s.unlisted {
+        if ids.iter().any(|id| s.at(*i, *id).is_some()) {
+            out.push(s.fault("lost_line", *i, *key, "it changed a letter of the word, and has no line".into()));
+        }
+    }
+}
+
+// --- the choices of a passage ----------------------------------------------------------------------------------------
+
+/// A line as far as a choice goes: its word, the choice it is of, and its values with the one read.
+#[derive(Clone, Debug)]
+pub struct Asks {
+    pub slot: Slot,
+    /// None: a farsh feature.
+    pub key: Option<Key>,
+    pub choice: String,
+    pub ways: Vec<String>,
+    pub chosen: String,
+}
+/// The words whose text a choice changes.
+pub type Texts = BTreeMap<Slot, Option<String>>;
+/// What a passage offers, and what each choice of one value does.
+#[derive(Clone, Debug, Default)]
+pub struct Offer {
+    /// What is chosen before: empty for the passage by default.
+    pub under: String,
+    pub order: Vec<Slot>,
+    pub list: BTreeMap<String, Vec<String>>,
+    /// The choices that are not offered: tied to another, or hidden.
+    pub apart: BTreeSet<String>,
+    pub lines: Vec<Asks>,
+    pub reads: Vec<Did>,
+}
+/// What a value of a choice does, chosen alone.
+#[derive(Clone, Debug, Default)]
+pub struct Did {
+    pub choice: String,
+    pub value: String,
+    pub texts: Texts,
+    /// Of a farsh: the value of its word's farsh line, for a way of the voice alone.
+    pub feature: String,
+    /// Something of some word is changed, if only a line.
+    pub any: bool,
+}
+fn bare(choice: &str) -> &str {
+    choice.split(['@', ':']).next().unwrap_or(choice)
+}
+impl Offer {
+    fn fault(&self, check: &'static str, slot: Option<Slot>, choice: &str, what: String) -> Fault {
+        let at = choice.split_once(['@', ':']).and_then(|c| Slot::parse(c.1));
+        let slot = slot.or(at).or(self.lines.iter().find(|l| l.choice == choice).map(|l| l.slot)).unwrap_or(self.order[0]);
+        Fault { check, slot, key: bare(choice).into(), under: self.under.clone(), what }
+    }
+    /// The texts a value changes near a word: of it and of the words beside it.
+    fn near<'t>(&self, texts: &'t Texts, slot: Slot) -> Vec<Option<&'t Option<String>>> {
+        let i = self.order.iter().position(|s| *s == slot).unwrap_or(0);
+        self.order[i.saturating_sub(1)..self.order.len().min(i + 2)].iter().map(|s| texts.get(s)).collect()
+    }
+}
+
+/// A value offered changes something; two texts of a farsh word are two readings; and at each word of a rule two values whose
+/// letters differ ([`claims`]) are not written the same.
+pub fn dead_choice(o: &Offer, out: &mut Vec<Fault>) {
+    for (choice, ways) in &o.list {
+        let farsh = o.lines.iter().find(|l| l.choice == *choice && l.key.is_none());
+        let feature = farsh.map_or(String::new(), |l| l.chosen.clone());
+        let default = Did { choice: choice.clone(), value: ways[0].clone(), feature, any: true, ..Did::default() };
+        let all: Vec<&Did> = std::iter::once(&default).chain(o.reads.iter().filter(|d| d.choice == *choice)).collect();
+        for d in all.iter().filter(|d| !d.any) {
+            out.push(o.fault("dead_choice", None, choice, format!("{} changes nothing", d.value)));
+        }
+        for (n, a) in all.iter().enumerate() {
+            for b in &all[n + 1..] {
+                let one = |x: &str| format!("{} and {} are {x}", a.value, b.value);
+                if choice.starts_with("farsh:") {
+                    if (&a.texts, &a.feature) == (&b.texts, &b.feature) {
+                        out.push(o.fault("dead_choice", None, choice, one("one reading")));
+                    }
+                    continue;
+                }
+                for l in o.lines.iter().filter(|l| l.choice == *choice) {
+                    let look = |v: &str| {
+                        l.key.zip(Val::parse(v)).map_or_else(Vec::new, |(k, v)| match k {
+                            Key::HamzataynListed => {
+                                vec![(At::Letter, if opens(v).len() > 1 { Look::Full } else { Look::NoHamzah })]
+                            }
+                            _ => claims(k, v, false),
+                        })
+                    };
+                    let (x, y) = (look(&a.value), look(&b.value));
+                    if !x.is_empty() && !y.is_empty() && x != y && o.near(&a.texts, l.slot) == o.near(&b.texts, l.slot) {
+                        out.push(o.fault("dead_choice", Some(l.slot), choice, one("written the same")));
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// No two keys offer one reading of a word: a value of each writes it, otherwise than by default, the same. A key that has
+/// the other's length for a value of its own (`as_munfasil`) is no second key.
+pub fn twice_offered(o: &Offer, out: &mut Vec<Fault>) {
+    for slot in &o.order {
+        let farsh = format!("farsh:{slot}");
+        let lines: Vec<&Asks> = o.lines.iter().filter(|l| l.slot == *slot).collect();
+        let of = |c: &str| c == farsh || lines.iter().any(|l| l.choice == c);
+        let follows = |a: &str, b: &str| {
+            let v = format!("as_{}", bare(b));
+            lines.iter().any(|l| l.choice == a && l.ways.contains(&v))
+        };
+        let here: Vec<&Did> = o.reads.iter().filter(|d| d.texts.contains_key(slot) && of(&d.choice)).collect();
+        for (n, x) in here.iter().enumerate() {
+            for y in
+                here[n + 1..].iter().filter(|y| y.choice != x.choice && o.near(&y.texts, *slot) == o.near(&x.texts, *slot))
+            {
+                if !follows(&x.choice, &y.choice) && !follows(&y.choice, &x.choice) {
+                    let what = format!("{}={} is the reading of {}={}", y.choice, y.value, x.choice, x.value);
+                    out.push(o.fault("twice_offered", Some(*slot), &y.choice, what));
+                }
+            }
+        }
+    }
+}
+
+/// A key offered has a line with its values; a line of two values or more is offered, but for
+/// those tied to another key and those `hidden` of `keys.yaml` names.
+pub fn choice_exact(o: &Offer, out: &mut Vec<Fault>) {
+    for (choice, ways) in o.list.iter().filter(|(k, _)| !k.starts_with("farsh:") && *k != "waqf") {
+        if !o.lines.iter().any(|l| l.choice == *choice && l.ways == *ways) {
+            out.push(o.fault(
+                "choice_exact",
+                None,
+                choice,
+                format!("{choice} is offered with {ways:?}, and no line has them"),
+            ));
+        }
+    }
+    for l in &o.lines {
+        if l.ways.len() > 1 && !o.list.contains_key(&l.choice) && !o.apart.contains(&l.choice) {
+            out.push(o.fault(
+                "choice_exact",
+                Some(l.slot),
+                &l.choice,
+                format!("the line has {:?}, and {} is not offered", l.ways, l.choice),
+            ));
+        }
+    }
+}
+
+// --- a word's text ---------------------------------------------------------------------------------------------------
+
+/// Why a text is not the letters it was written from, if it is not. The letters' tags and the order of a cluster's marks are
+/// not in it.
+pub fn round_trip(text: &str, letters: &[Seg]) -> Option<String> {
+    let w = match decode(text) {
+        Ok(w) => w,
+        Err(e) => return Some(format!("its text does not decode: {e:?}")),
+    };
+    if write::write(&w.segs, &w.end).as_deref() != Ok(text) {
+        return Some("its text is written back otherwise".into());
+    }
+    // (an eased hamzah is drawn as a dot on its seat: of its own vowel and of where it stood no sign is left; and the sign
+    // of a tilted letter stands where its fatḥah would)
+    let bare = |s: &Seg| {
+        let s = Seg { order: None, madd: false, ..s.untagged() };
+        let s = if s.imala { Seg { vowel: None, ..s } } else { s };
+        if s.tashil { Seg { vowel: None, hamzah: s.hamzah.map(|_| Hamzah::Above), ..s } } else { s }
+    };
+    let bare = |w: &[Seg]| w.iter().map(bare).collect::<Vec<_>>();
+    let (a, b) = (bare(letters), bare(&w.segs));
+    // (the maddah over a small letter that stands on a seat is one sign over both)
+    let madd = |w: &[Seg]| w.iter().filter(|s| s.madd).count();
+    if madd(letters) != madd(&w.segs) {
+        return Some("its text has not the maddahs of its letters".into());
+    }
+    let n = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+    (a != b).then(|| format!("its text is read as other letters than it was written from, from letter {}", n + 1))
+}
+
+/// The marks that are on no letter of the words read.
+pub fn marks_off(words: &[Word], out: &mut Vec<(Slot, String, String)>) {
+    let mut len: HashMap<Slot, usize> = HashMap::default();
+    for w in words {
+        for r in &w.rules {
+            for m in &r.at {
+                let of = |w: &Word| w.text.as_deref().map_or(0, |t| text::clusters(t).len());
+                let n = *len.entry(m.slot).or_insert_with(|| words.iter().find(|x| x.slot == m.slot).map_or(0, of));
+                if let Some(c) = m.clusters.iter().find(|c| **c >= n) {
+                    out.push((w.slot, r.cat.to_owned(), format!("a mark on letter {} of {}, which has {n}", c + 1, m.slot)));
+                }
+            }
+        }
+    }
+}
+
+/// Where a word differs with only the words beside it: its text, or its lines with their values.
+pub fn neighbours_only(whole: &Word, near: &Word) -> Option<String> {
+    let lines = |w: &Word| w.rules.iter().map(|r| format!("{}={}", r.cat, r.chosen)).collect::<Vec<_>>();
+    if whole.text != near.text {
+        return Some("another text with only the words beside it".into());
+    }
+    let (a, b) = (lines(whole), lines(near));
+    (a != b).then(|| format!("lines {a:?}, and with only the words beside it {b:?}"))
+}
+
+// --- a row read ------------------------------------------------------------------------------------------------------
+
+/// One rāwī's sūrah, looked at as it is read.
+struct Row<'e> {
+    e: &'e Engine,
+    rawi: Rawi,
+    out: Vec<Fault>,
+    /// By word: its text and its lines, by default; of a word read so again nothing new is said.
+    default: HashMap<Slot, (Option<String>, Vec<(&'e str, &'e str)>)>,
+    offer: Offer,
+    texts: HashSet<(Slot, String)>,
+    /// What [`Line::about`] and the values' own are, by the word before the rules: the places of letters.
+    about: HashMap<(Key, Slot, Vec<Seg>), About>,
+}
+type About = (Vec<usize>, Vec<(Val, Vec<usize>)>);
+
+fn read_as<'e>(w: &Word<'e>) -> Vec<(&'e str, &'e str)> {
+    w.rules.iter().map(|r| (r.cat, r.chosen)).collect()
+}
+fn said(c: &Chosen) -> String {
+    c.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(" ")
+}
+
+/// What a line says under a choice: one of its own values, and of the choice's own key the value chosen.
+pub fn choice_said(lines: &[Asks], choice: &Chosen, under: &str, out: &mut Vec<Fault>) {
+    let mut bad = |l: &Asks, what| {
+        out.push(Fault { check: "choice_exact", slot: l.slot, key: bare(&l.choice).into(), under: under.into(), what })
+    };
+    for l in lines.iter().filter(|l| l.key.is_some()) {
+        if !l.ways.contains(&l.chosen) {
+            bad(l, format!("the line says {}, none of its {:?}", l.chosen, l.ways));
+        }
+        if let Some(v) = choice.get(&l.choice).filter(|v| **v != l.chosen) {
+            bad(l, format!("the line says {}, and {v} is chosen", l.chosen));
+        }
+    }
+}
+
+impl<'e> Row<'e> {
+    /// The hamzahs of a listed word that the values of the twenty at its place change, and the letters each value does.
+    fn about(&mut self, c: &Choices, a: &Asked) -> Res<About> {
+        let (slot, word) = (c.span.all[a.i], c.span.word(a.i)?);
+        let key = (a.key, slot, word);
+        if let Some(x) = self.about.get(&key) {
+            return Ok(x.clone());
+        }
+        let word = &key.2;
+        let rule = RULES.iter().flat_map(|r| r.iter()).find(|r| r.name == a.rule).ok_or("a rule of no name")?;
+        let mut values = vec![];
+        for r in Rawi::twenty() {
+            for v in self.e.st.resolve(r, a.key, slot, a.tags)?.values.iter() {
+                if !values.contains(v) {
+                    values.push(*v);
+                }
+            }
+        }
+        let numbered: Vec<Seg> = word.iter().zip(1..).map(|(s, n)| Seg { id: Id(n), ..*s }).collect();
+        let mut by = vec![];
+        for v in values {
+            let words = vec![seg::Word::new(numbered.clone())];
+            let mut p = Passage {
+                words,
+                stops: vec![],
+                ras_ay: Tags::NONE,
+                ha_tanith: false,
+                rasm: vec![],
+                form: String::new(),
+                join: vec![],
+            };
+            (rule.act)(&mut Ctx { e: self.e, p: &mut p, i: 0 }, Site::new(a.key, 0), v);
+            let same = |s: &Seg| place(&p.words[0], s.id).is_some_and(|j| p.words[0][j].untagged() == s.untagged());
+            by.push((v, (0..numbered.len()).filter(|j| !same(&numbered[*j])).collect::<Vec<_>>()));
+        }
+        let all: BTreeSet<usize> =
+            by.iter().flat_map(|x| x.1.iter().copied()).filter(|j| word[*j].hamzah.is_some()).collect();
+        let found = (all.into_iter().collect(), by);
+        self.about.insert(key, found.clone());
+        Ok(found)
+    }
+
+    /// The lines of some words (`of`, by place), as the reading's words have them. `gone`: of the last word's, those a stop
+    /// does not list.
+    fn lines(
+        &mut self,
+        c: &Choices,
+        r: &Resolved,
+        words: &[Word],
+        of: &dyn Fn(usize) -> bool,
+        gone: &HashSet<usize>,
+    ) -> Res<Vec<Line>> {
+        let mut out = vec![];
+        let mut n = vec![0; words.len()];
+        for k in c.recorded(r) {
+            let a = &r.ran.asked[k];
+            let at = n[a.i];
+            n[a.i] += 1;
+            if !of(a.i) {
+                continue;
+            }
+            let Some(value) = Val::parse(words[a.i].rules[at].chosen) else { continue };
+            let last = words[a.i].stop;
+            let mut l = Line {
+                i: a.i,
+                word: a.word,
+                key: a.key,
+                value,
+                letter: a.letter,
+                about: vec![],
+                own: vec![],
+                gone: last && (gone.contains(&at) || WRITING_AT_STOP.contains(&a.key.name())),
+            };
+            if matches!(a.key, Key::HamzMufradListed | Key::NaqlListed | Key::HadhfDamm) {
+                let first = r.ran.first[a.i];
+                let (all, by) = self.about(c, a)?;
+                let id = |j: &usize| Id(first + *j as u32);
+                l.about = all.iter().map(id).collect();
+                let own = by.iter().find(|x| x.0 == value).map_or(&[][..], |x| &x.1);
+                let word = c.span.word(a.i)?;
+                let is = |j: &&usize| value == Val::HamzSakinaForWaw || word[**j].hamzah.is_some();
+                l.own = own.iter().filter(is).map(id).collect();
+                if l.own.is_empty() {
+                    l.own = l.about.clone();
+                }
+            } else if a.key == Key::SaktAl {
+                let lam = article_lam(&c.span.word(a.i)?).map_or(a.letter.0, |j| r.ran.first[a.i] + j as u32);
+                l.about = vec![Id(lam + 1)];
+            }
+            out.push(l);
+        }
+        Ok(out)
+    }
+
+    fn look(&mut self, c: &Choices<'e>, under: Under, r: &Resolved, words: &[Word<'e>]) -> Res<()> {
+        let name = match under {
+            Under::Read => String::new(),
+            Under::End => "end".into(),
+            Under::Switch(x) => said(x),
+            Under::Stop(None) => "stop".into(),
+            Under::Stop(Some(l)) => format!("stop {l}"),
+        };
+        let first = matches!(under, Under::Read);
+        if first {
+            self.default = words.iter().map(|w| (w.slot, (w.text.clone(), read_as(w)))).collect();
+        }
+        if let Under::Switch(x) = under {
+            let keys: Vec<ChoiceKey> = x.keys().filter_map(|k| ChoiceKey::parse(k)).collect();
+            choice_said(&asks(c, words, r, &|a| keys.contains(&a.answer.key)), x, &name, &mut self.out);
+        }
+        let n = words.len();
+        let stopped = words.last().is_some_and(|w| w.stop);
+        // (a word read as by default has the letters it had)
+        let new = |i: usize| {
+            first
+                || words[i].stop
+                || self.default.get(&words[i].slot).is_none_or(|d| d.0 != words[i].text || d.1 != read_as(&words[i]))
+        };
+        // (and the stop form may take its first hamzah from the word before)
+        let before = |i: usize| stopped && i + 2 == n;
+        let new: Vec<bool> = (0..n).map(|i| new(i) || before(i)).collect();
+        if n == 0 || !new.contains(&true) {
+            return Ok(());
+        }
+        let gone = if stopped { hamzah_rules(c, r)? } else { HashSet::default() };
+        let lines = self.lines(c, r, words, &|i| new[i], &gone)?;
+        let mut drawn = Cow::Borrowed(&r.ran.p.words[..]);
+        let mut before = None;
+        if stopped {
+            let last = &mut drawn.to_mut()[n - 1];
+            let was = std::mem::replace(last, c.stopped(r)?).segs;
+            if matches!(r.waqf, Some((_, Stop::Rasm(_)))) {
+                known_again(&was, last);
+            }
+            before = Some(was);
+        }
+        let mut unlisted = vec![];
+        if first {
+            let listed: HashSet<usize> = c.recorded(r).into_iter().collect();
+            // (a letter another line of the word marks is spoken of)
+            let marked = |a: &Asked| {
+                a.marks.iter().filter(|m| m.0 == a.i).filter_map(|m| m.1.map(|id| (a.i, id.0))).collect::<Vec<_>>()
+            };
+            let spoken: HashSet<(usize, u32)> = listed.iter().flat_map(|k| marked(&r.ran.asked[*k])).collect();
+            for (_, a) in r.ran.asked.iter().enumerate().filter(|(k, a)| !listed.contains(k) && a.i < n) {
+                let ids: Vec<Id> = a
+                    .marks
+                    .iter()
+                    .filter(|m| m.0 == a.i)
+                    .filter_map(|m| m.1)
+                    .filter(|id| !spoken.contains(&(a.i, id.0)))
+                    .collect();
+                if !ids.is_empty() {
+                    unlisted.push((a.i, a.key, ids));
+                }
+            }
+        }
+        let seen = Seen {
+            under: name.clone(),
+            slots: &c.span.all,
+            words: drawn,
+            first: &r.ran.first,
+            lines,
+            unlisted,
+            stop: words.iter().position(|w| w.stop),
+            before,
+        };
+        line_says_drawn(&seen, &mut self.out);
+        lost_line(&seen, &mut self.out);
+        choice_said(&asks(c, words, r, &|a| new[a.i]), &Chosen::new(), &name, &mut self.out);
+        for (i, w) in words.iter().enumerate().filter(|(i, _)| new[*i]) {
+            let Some(t) = &w.text else { continue };
+            if self.texts.insert((w.slot, t.clone()))
+                && let Some(what) = round_trip(t, &seen.words[i])
+            {
+                self.out.push(Fault { check: "round_trip", slot: w.slot, key: String::new(), under: name.clone(), what });
+            }
+        }
+        let mut off = vec![];
+        marks_off(words, &mut off);
+        self.out.extend(off.into_iter().map(|(slot, key, what)| Fault {
+            check: "round_trip",
+            slot,
+            key,
+            under: name.clone(),
+            what,
+        }));
+        Ok(())
+    }
+
+    /// What a passage offers with the lines of its default reading, and no choice read yet.
+    fn offer(c: &Choices<'e>, words: &[Word<'e>], r: &Resolved, under: String) -> Offer {
+        let mut list: BTreeMap<String, Vec<String>> =
+            c.list().into_iter().map(|(k, v)| (k, v.into_keys().collect())).collect();
+        // (read on into, the first word of the next passage has its choices listed too: they are held there)
+        let here: HashSet<ChoiceKey> =
+            c.sites.iter().map(|s| &c.ran.asked[*s]).filter(|a| a.i < words.len()).map(|a| a.answer.key).collect();
+        for k in c.offered.0.keys().filter(|k| !here.contains(*k)) {
+            list.remove(&k.to_string());
+        }
+        let mut apart: BTreeSet<String> = c.hidden().iter().map(ChoiceKey::to_string).collect();
+        apart.extend(c.tied.keys().map(ChoiceKey::to_string));
+        let mut lines = asks(c, words, r, &|_| true);
+        for w in words {
+            for l in w.rules.iter().filter(|l| l.cat == FARSH_FEATURE) {
+                let ways = l.wujuh.iter().map(|w| w.0.clone()).collect();
+                lines.push(Asks {
+                    slot: w.slot,
+                    key: None,
+                    choice: format!("farsh:{}", w.slot),
+                    ways,
+                    chosen: l.chosen.into(),
+                });
+            }
+        }
+        Offer { under, order: words.iter().map(|w| w.slot).collect(), list, apart, lines, reads: vec![] }
+    }
+
+    fn offered(&mut self, o: &Offer) {
+        dead_choice(o, &mut self.out);
+        twice_offered(o, &mut self.out);
+        choice_exact(o, &mut self.out);
+    }
+
+    /// The choices left at a farsh word once its other text is chosen.
+    fn within(&mut self, slot: Slot, text: &str) -> Res<()> {
+        let part = Chosen::from([(format!("farsh:{slot}"), text.to_owned())]);
+        let c = self.e.choices(self.rawi, Ref::ayah(slot.surah(), slot.ayah()), Some(false), &part, false)?;
+        let mut asked: Vec<String> = c
+            .sites
+            .iter()
+            .map(|s| &c.ran.asked[*s])
+            .filter(|a| c.span.all[a.i] == slot)
+            .map(|a| a.answer.key.to_string())
+            .collect();
+        asked.dedup();
+        let Ok(r) = c.resolve(&part, false) else { return Ok(()) };
+        let words = c.words(&r, false)?;
+        let mut o = Row::offer(&c, &words, &r, said(&part));
+        o.list.retain(|k, v| asked.contains(k) && v.len() > 1);
+        o.lines.retain(|l| l.slot == slot && l.key.is_some());
+        for (k, ways) in &o.list {
+            for v in &ways[1..] {
+                let mut with = part.clone();
+                with.insert(k.clone(), v.clone());
+                let Ok(ws) = c.read(&with, false) else { continue };
+                let texts = changed(&words, &ws);
+                o.reads.push(Did { choice: k.clone(), value: v.clone(), texts, feature: String::new(), any: ws != words });
+            }
+        }
+        self.offered(&o);
+        Ok(())
+    }
+
+    /// Every word stopped on whose rules or letters a stop may touch otherwise than waṣl has them: one with a hamzah, and one
+    /// whose rasm the books stop on in a way of its own; in every form it has. (An āyah's last word is stopped on by the
+    /// record too.)
+    fn stops(&mut self, words: &[Slot]) -> Res<()> {
+        for (n, x) in words.iter().enumerate() {
+            let alone = self.e.span(self.rawi, Ref::words(*x, *x), Some(true), &Chosen::new())?;
+            if alone.rasm.is_empty() && !alone.word(0)?.iter().any(|s| s.hamzah.is_some()) {
+                continue;
+            }
+            let from = words[n.saturating_sub(2)];
+            let c = self.e.choices(self.rawi, Ref::words(from, *x), Some(true), &Chosen::new(), false)?;
+            let mut read = |choice: &Chosen, form: Option<&str>| {
+                let Ok(r) = c.resolve(choice, false) else { return Ok(()) };
+                self.look(&c, Under::Stop(form), &r, &c.words(&r, false)?)
+            };
+            read(&Chosen::new(), None)?;
+            if c.forms.len() > 1 {
+                for (l, _) in &c.forms {
+                    read(&Chosen::from([("waqf".into(), l.clone())]), Some(l))?;
+                }
+            }
+            self.names(&c)?;
+        }
+        Ok(())
+    }
+
+    /// No two names of a stop's forms are one reading: the same letters, stop mode and length.
+    fn names(&mut self, c: &Choices) -> Res<()> {
+        let Some(w) = c.ran.p.words.get(c.span.len() - 1).filter(|_| c.forms.len() > 1) else { return Ok(()) };
+        let mut by: Vec<(Vec<Seg>, Vec<(Option<waqf::Mode>, Option<waqf::Length>)>, &str)> = vec![];
+        for (l, f) in &c.forms {
+            let Stop::Hamzah(combo) = f else { continue };
+            let segs: Vec<Seg> = waqf::apply(w, combo).iter().map(|s| s.untagged()).collect();
+            let how: Vec<_> = combo.iter().map(|(_, d)| (d.mode, d.length)).collect();
+            if let Some(o) = by.iter().find(|o| o.0 == segs && o.1 == how) {
+                let what = format!("the stops {} and {l} are one reading", o.2);
+                let slot = c.span.all[c.span.len() - 1];
+                self.out.push(Fault { check: "dead_choice", slot, key: "waqf".into(), under: "stop".into(), what });
+            }
+            by.push((segs, how, l));
+        }
+        Ok(())
+    }
+
+    /// Every word read with the one before it and the one after.
+    fn context(&mut self, whole: &[Word<'e>]) -> Res<()> {
+        for i in 1..whole.len().saturating_sub(1) {
+            let at = Ref::words(whole[i - 1].slot, whole[i + 1].slot);
+            let near = self.e.choices(self.rawi, at, Some(false), &Chosen::new(), false)?.read(&Chosen::new(), false)?;
+            if let Some(what) = near.get(1).and_then(|w| neighbours_only(&whole[i], w)) {
+                self.out.push(Fault {
+                    check: "neighbours_only",
+                    slot: whole[i].slot,
+                    key: String::new(),
+                    under: String::new(),
+                    what,
+                });
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The words of a reading whose text is not the first's.
+fn changed(a: &[Word], b: &[Word]) -> Texts {
+    let was: HashMap<Slot, &Option<String>> = a.iter().map(|w| (w.slot, &w.text)).collect();
+    b.iter().filter(|w| was.get(&w.slot) != Some(&&w.text)).map(|w| (w.slot, w.text.clone())).collect()
+}
+
+/// A stop the books state for the word is written of new letters: each that stands where one of the word stood is that one.
+fn known_again(was: &[Seg], now: &mut [Seg]) {
+    let of = |w: &[Seg]| {
+        w.iter().map(|s| if s.hamzah.is_some() || s.tashil { None } else { Some((s.rasm, s.small)) }).collect::<Vec<_>>()
+    };
+    for o in diff::opcodes(&of(was), &of(now)).iter().filter(|o| o.tag == diff::Tag::Equal) {
+        for (a, b) in (o.a1..o.a2).zip(o.b1..) {
+            now[b].id = was[a].id;
+        }
+    }
+}
+
+/// The lines of some words as a choice has them.
+fn asks(c: &Choices, words: &[Word], r: &Resolved, of: &dyn Fn(&Asked) -> bool) -> Vec<Asks> {
+    let ways = |r: &crate::records::Rule| r.wujuh.iter().map(|w| w.0.clone()).collect::<Vec<_>>();
+    let mut n = vec![0; words.len()];
+    let mut lines = vec![];
+    for k in c.recorded(r) {
+        let a = &r.ran.asked[k];
+        let at = n[a.i];
+        n[a.i] += 1;
+        if of(a) {
+            let l = &words[a.i].rules[at];
+            let choice = a.answer.key.to_string();
+            lines.push(Asks { slot: words[a.i].slot, key: Some(a.key), choice, ways: ways(l), chosen: l.chosen.into() });
+        }
+    }
+    lines
+}
+
+struct Looking<'e> {
+    row: Row<'e>,
+    failed: Option<String>,
+}
+impl<'e> Watch<'e> for Looking<'e> {
+    fn see(&mut self, c: &Choices<'e>, under: Under, r: &Resolved, words: &[Word<'e>]) {
+        if matches!(under, Under::Read) {
+            self.row.offer = Row::offer(c, words, r, String::new());
+        }
+        if let Err(e) = self.row.look(c, under, r, words) {
+            self.failed.get_or_insert(e);
+        }
+    }
+}
+
+/// What is found in a rāwī's sūrah.
+pub fn row(e: &Engine, rawi: Rawi, sura: u32) -> Res<Vec<Fault>> {
+    let (default, texts, about, offer) = Default::default();
+    let row = Row { e, rawi, out: vec![], default, offer, texts, about };
+    let mut l = Looking { row, failed: None };
+    let c = capture_seen(e, rawi, sura, &mut l)?;
+    if let Some(e) = l.failed {
+        return Err(format!("{} {sura}: {e}", rawi.name()));
+    }
+    let mut row = l.row;
+    let mut o = std::mem::take(&mut row.offer);
+    for s in c.switches.iter().filter(|s| s.choice.len() == 1) {
+        let (k, v) = s.choice.first().expect("a switch is of a key");
+        let crate::record::Read::Words(ws) = &s.read else { continue };
+        let was = |w: &&Word| row.default.get(&w.slot).map(|d| &d.0) != Some(&w.text);
+        let texts = ws.values().filter(was).map(|w| (w.slot, w.text.clone())).collect();
+        let slot = k.strip_prefix("farsh:").and_then(Slot::parse);
+        let line = |w: &Word| w.rules.iter().find(|l| l.cat == FARSH_FEATURE).map(|l| l.chosen.to_string());
+        let feature = slot.and_then(|s| ws.get(&s)).and_then(line).unwrap_or_default();
+        o.reads.push(Did { choice: k.clone(), value: v.clone(), texts, feature, any: !ws.is_empty() });
+        if let Some(slot) = slot {
+            row.within(slot, v)?;
+        }
+    }
+    row.offered(&o);
+    row.stops(&o.order)?;
+    row.context(&e.choices(rawi, Ref::sura(sura), Some(false), &Chosen::new(), false)?.read(&Chosen::new(), false)?)?;
+    Ok(row.out)
+}
+
+/// The faults of rāwī and sūrah, by rāwī, in the order of the rows.
+pub fn find(e: &Engine, rows: &[(Rawi, u32)]) -> Res<Vec<(Rawi, Fault)>> {
+    let len = |s: u32| e.d.spine.iter().filter(|w| w.slot.surah() == s).count();
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    order.sort_by_cached_key(|i| std::cmp::Reverse(len(rows[*i].1)));
+    let mut all: Vec<(usize, Vec<Fault>)> =
+        order.into_par_iter().with_max_len(1).map(|i| row(e, rows[i].0, rows[i].1).map(|f| (i, f))).collect::<Res<_>>()?;
+    all.sort_by_key(|x| x.0);
+    Ok(all.into_iter().flat_map(|(i, f)| f.into_iter().map(move |f| (rows[i].0, f))).collect())
+}
+
+// --- what is known ----------------------------------------------------------------------------------------------------
+
+/// `data/audit_open.yaml`: the faults that are found and not yet mended, in groups of one cause.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(transparent)]
+pub struct Register(Vec<Known>);
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Known {
+    check: String,
+    /// The rule or choice of the faults; none for `round_trip`'s and `neighbours_only`'s.
+    #[serde(default)]
+    key: String,
+    /// What is wrong, in a line.
+    why: String,
+    /// Under what they are found ([`Fault::said_under`]), each found at some place; a last `*` is any ending.
+    #[serde(default = "by_default")]
+    under: Vec<String>,
+    /// By rāwī, each found.
+    #[serde(default)]
+    places: BTreeMap<String, Vec<Slot>>,
+    /// By rāwī, of a fault of every word of a kind: how many places it is found at.
+    #[serde(default)]
+    counts: BTreeMap<String, usize>,
+}
+fn by_default() -> Vec<String> {
+    vec!["default".into()]
+}
+
+impl Fault {
+    /// The stop form, or the keys chosen without their places and values.
+    pub fn said_under(&self) -> String {
+        if self.under.is_empty() {
+            return "default".into();
+        }
+        if self.under == "end" || self.under.starts_with("stop") {
+            return self.under.clone();
+        }
+        self.under.split(' ').filter_map(|c| c.split_once('=')).map(|c| bare(c.0)).collect::<Vec<_>>().join(" ")
+    }
+    pub fn line(&self, r: Rawi) -> String {
+        let key = if self.key.is_empty() { String::new() } else { format!(" {}", self.key) };
+        let under = if self.under.is_empty() { "default" } else { &self.under };
+        format!("{} {} {}{key} [{under}]: {}", self.check, r.name(), self.slot, self.what)
+    }
+}
+
+/// What a run found beside what is known.
+#[derive(Debug, Default)]
+pub struct Verdict {
+    pub new: Vec<String>,
+    /// The entries, or places of one, that are found no longer.
+    pub stale: Vec<String>,
+    pub known: usize,
+}
+
+impl Known {
+    fn takes(pattern: &str, under: &str) -> bool {
+        pattern.strip_suffix('*').map_or(pattern == under, |p| under.starts_with(p))
+    }
+    fn has(&self, r: Rawi, f: &Fault) -> bool {
+        let under = f.said_under();
+        let here = self.places.get(r.name()).is_some_and(|s| s.contains(&f.slot)) || self.counts.contains_key(r.name());
+        self.check == f.check && self.key == f.key && here && self.under.iter().any(|p| Known::takes(p, &under))
+    }
+    fn name(&self) -> String {
+        [&*self.check, &*self.key].join(" ").trim_end().to_owned()
+    }
+}
+
+impl Register {
+    pub fn load(path: &Path, e: &Engine) -> Res<Register> {
+        let reg: Register = yaml(path)?;
+        let word = |s: &Slot| e.d.at(*s).is_some() || e.d.farsh.iter().any(|f| *f.0 == *s);
+        for (n, k) in reg.0.iter().enumerate() {
+            let bad = |what: String| Err(format!("{}: entry {} ({}): {what}", path.display(), n + 1, k.name()));
+            if !CHECKS.iter().any(|c| c.0 == k.check) {
+                return bad(format!("no invariant {:?}", k.check));
+            }
+            if !k.key.is_empty() && k.key != "farsh" && k.key != "waqf" && Key::parse(&k.key).is_none() {
+                return bad(format!("no key {:?}", k.key));
+            }
+            if k.why.trim().is_empty() || k.under.is_empty() || (k.places.is_empty() && k.counts.is_empty()) {
+                return bad("it needs a why, an under and places or counts".into());
+            }
+            let twenty = |r: &&String| Rawi::parse(r).is_some_and(|r| Rawi::twenty().any(|t| t == r));
+            if let Some(r) = k.places.keys().chain(k.counts.keys()).find(|r| !twenty(r)) {
+                return bad(format!("no rāwī {r:?} of the twenty"));
+            }
+            if let Some(r) = k.places.keys().find(|r| k.counts.contains_key(*r)) {
+                return bad(format!("both places and a count for {r}"));
+            }
+            for (r, slots) in &k.places {
+                let mut seen = HashSet::default();
+                if let Some(s) = slots.iter().find(|s| !word(s) || !seen.insert(**s)) {
+                    return bad(format!("{r}: {s} is no word of the text, or is there twice"));
+                }
+                if slots.is_empty() {
+                    return bad(format!("{r}: no places"));
+                }
+            }
+        }
+        Ok(reg)
+    }
+
+    /// The faults of some rows held to the register: of the entries, the places in those rows; a count and an `under` only
+    /// where every sūrah of the rāwī was read.
+    pub fn verdict(&self, rows: &[(Rawi, u32)], found: &[(Rawi, Fault)]) -> Verdict {
+        let mut out = Verdict::default();
+        let mut hit: Vec<Vec<&(Rawi, Fault)>> = vec![vec![]; self.0.len()];
+        for x in found {
+            let mut any = false;
+            for (_, hit) in self.0.iter().zip(&mut hit).filter(|(k, _)| k.has(x.0, &x.1)) {
+                hit.push(x);
+                any = true;
+            }
+            if any { out.known += 1 } else { out.new.push(x.1.line(x.0)) }
+        }
+        let rows: HashSet<(&str, u32)> = rows.iter().map(|r| (r.0.name(), r.1)).collect();
+        let whole = |r: &str| (1..=114).all(|s| rows.contains(&(r, s)));
+        for (k, hit) in self.0.iter().zip(&hit) {
+            let at: HashSet<(&str, Slot)> = hit.iter().map(|x| (x.0.name(), x.1.slot)).collect();
+            for (r, slots) in &k.places {
+                for s in slots.iter().filter(|s| rows.contains(&(r.as_str(), s.surah())) && !at.contains(&(r.as_str(), **s)))
+                {
+                    out.stale.push(format!("{} {r} {s}", k.name()));
+                }
+            }
+            for (r, n) in k.counts.iter().filter(|c| whole(c.0)) {
+                let now = at.iter().filter(|x| x.0 == r).count();
+                if now != *n {
+                    out.stale.push(format!("{} {r}: {now} places, {n} in the register", k.name()));
+                }
+            }
+            if k.places.keys().chain(k.counts.keys()).all(|r| whole(r)) {
+                for p in k.under.iter().filter(|p| !hit.iter().any(|x| Known::takes(p, &x.1.said_under()))) {
+                    out.stale.push(format!("{} under {p}", k.name()));
+                }
+            }
+        }
+        out
+    }
+}

@@ -4,10 +4,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { layoutNotice } from "../src/notices.ts";
-import { carryHash, compareSlots, findPage, leadsAway, linkLayout, linkSlot, MADINAH15, offeredLayouts, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type Layout } from "../src/edition.ts";
+import { carryHash, compareSlots, findPage, leadsAway, linkLayout, linkSlot, MADINAH15, offeredLayouts, onLayout, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type Layout } from "../src/edition.ts";
 import { decodeHash, encodeHash } from "../src/options.ts";
 import { DEFAULT_FREE } from "../src/free.ts";
 import { textWidthOf } from "../src/justify.ts";
+import { usesPrint } from "../src/pausesigns.ts";
 
 const second: Layout = { id: "indopak13", base: "/indopak13", first: 2, last: 848, rows: 13 };
 const both = offeredLayouts({ layouts: [MADINAH15, second] });
@@ -36,6 +37,23 @@ test("turned or scrolled, and the free text's own settings", () => {
   // saved before there was either (and with large text, which was kept with the size, not here: demo.ts): the print's pages, turned
   const old = readSettings(`{"layout":"indopak13","script":"indopak","light":false}`);
   assert.deepEqual([old.layout, old.light, old.flow, old.free, old.text], ["indopak13", false, "pages", false, DEFAULT_FREE]);
+});
+
+test("a new page layout brings its print's script and pause signs, and the reader's other settings stay", () => {
+  // (the 16-line print has the Madinah muṣḥaf's signs: its own are drawn by that set on its pages)
+  const prints = { madinah15: ["madinah", "madinah"], indopak15: ["indopak", "indopak"], indopak13: ["indopak", "indopak"], indopak16: ["indopak", "madinah"] };
+  for (const [id, [script, pauses]] of Object.entries(prints)) assert.deepEqual(onLayout(id), { layout: id, free: false, script, pauses }, id);
+  assert.equal(usesPrint("indopak16", onLayout("indopak16").pauses === "indopak", false), true);
+  // every layout the reader can set (a text width is known for it) has a print here
+  for (const id of Object.keys(prints)) assert.ok(offeredLayouts({ layouts: [{ id, base: "/x", first: 1, last: 2, rows: 1 }] }).some((l) => l.id === id), id);
+  const mine = readSettings(`{"layout":"madinah15","script":"madinah","pauses":"madinah","sajdahs":"hanafi","stops":"ends","flow":"scroll","free":true}`);
+  const there = { ...mine, ...onLayout("indopak13") };
+  assert.deepEqual([there.layout, there.script, there.pauses, there.free], ["indopak13", "indopak", "indopak", false]);
+  assert.deepEqual([there.sajdahs, there.stops, there.flow], ["hanafi", "ends", "scroll"]);
+  // and back: the Madinah print's own
+  assert.deepEqual({ ...there, ...onLayout("madinah15") }, { ...mine, free: false });
+  // broken input: a layout of no print known here changes neither, and no name of an object's own is one (`__proto__`)
+  for (const id of ["kufi12", "__proto__", "toString"]) assert.deepEqual(onLayout(id), { layout: id, free: false }, id);
 });
 
 test("the two settings are independent: the width is the layout's alone", () => {

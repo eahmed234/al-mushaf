@@ -16,6 +16,9 @@ Read [`STATUS.md`](../STATUS.md) (short: state, open questions, next steps) and 
   the pages cannot answer, neutrally, with the page numbers.
 - **Anything judged by eye is shown as an image**: the print beside the output.
 - **Every check needs a broken input it catches.**
+- **An engine fault found by eye is first an invariant of `./mushaf audit`** (new or widened), which shows every place of
+  its kind; then it is mended, and its entry leaves `data/audit_open.yaml`, which only shrinks
+  ([`docs/checks.md`](../docs/checks.md#the-engine-against-itself-mushaf-audit)).
 - **A new test takes under a second**; what must cover every page or rāwī goes in Rust or in the pass over the pages that is
   there ([`docs/checks.md`](../docs/checks.md#what-a-new-test-may-cost)). The runs fail one over five.
 - **A test that states a reading is never edited to make a change pass.** Where it fails the change is wrong, or the
@@ -40,7 +43,7 @@ Read [`STATUS.md`](../STATUS.md) (short: state, open questions, next steps) and 
   hand**: on a push to `main` with every job green, CI publishes that build ([`docs/deploy.md`](../docs/deploy.md)).
   Settings and secrets of the repository and of Cloudflare are the maintainer's.
 - Between edits: `./mushaf record check` (what moved), the test modules of what you changed (`python3 tools/test.py NAME`) and,
-  after an engine edit, `cargo test --release` in `engine/`. Nothing else.
+  after an engine edit, `cargo test --release` in `engine/` and `./mushaf audit`. Nothing else.
 - Docs only: no checks.
 - Update `STATUS.md` by replacing lines, not appending. Fix any doc your change made wrong.
 - A delegated agent leaves commits to whoever briefed it.

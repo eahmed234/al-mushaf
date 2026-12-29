@@ -1,5 +1,5 @@
 /**
- * The reader's settings of the page (the Settings tab), independent of each other: the page layout, as a print sets its pages, the
+ * The reader's settings of the page (the Settings tab), each set on its own (but that a new page layout brings its print's script and pause signs, `onLayout`): the page layout, as a print sets its pages, the
  * script the words are drawn in, whose pause signs stand between them, whose count of the sajdahs is marked (src/sajdahs.ts), and which of the stops are drawn unasked
  * (src/stopset.ts), and whether the words a stop changes are signed (src/stopmarks.ts). Here: their values and how they are kept, the layouts a site offers, how a link names a layout, and how the same words are found again on another layout's pages (a page number means nothing there). No DOM.
  */
@@ -20,6 +20,21 @@ export const DEFAULT_PAUSES: PauseSet = "madinah";
 export interface Layout { id: string; base: string; first: number; last: number; rows: number }
 /** The default layout, the Madinah print, its files at the site's root: also what a site that lists none has. */
 export const MADINAH15: Layout = { id: "madinah15", base: "", first: 1, last: 604, rows: 15 };
+
+/** The script and the pause signs of the print whose pages a layout is. Choosing a layout sets both to its print's (`onLayout`), and
+ *  each stays a setting of its own after that. The 16-line print has the Madinah muṣḥaf's signs where the others have the Indo-Pak
+ *  ones, and on its pages the Madinah set is drawn as that print has it (src/pausesigns.ts `usesPrint`). */
+const PRINTS: Readonly<Record<string, { script: Script; pauses: PauseSet }>> = {
+  madinah15: { script: "madinah", pauses: "madinah" },
+  indopak15: { script: "indopak", pauses: "indopak" },
+  indopak13: { script: "indopak", pauses: "indopak" },
+  indopak16: { script: "indopak", pauses: "madinah" },
+};
+/** What a change to the layout `id` sets: the layout, printed and not free, and its print's script and pause signs; a layout of
+ *  no print known here leaves those two as they are. */
+export function onLayout(id: string): Pick<Settings, "layout" | "free"> & Partial<Pick<Settings, "script" | "pauses">> {
+  return { layout: id, free: false, ...(Object.hasOwn(PRINTS, id) ? PRINTS[id] : {}) };
+}
 
 /** The text width a page of `layout` is set at, the same in both scripts (`dk`: the dev option of DigitalKhatt's own). */
 export const textWidth = (layout: string, dk = false): number => (dk ? fitWidth(true) : textWidthOf(layout));

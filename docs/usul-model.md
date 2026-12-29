@@ -420,6 +420,10 @@ The record, KFGQPC, the validator and the tests prove the model.
 - **The tests** (`engine/tests/`, `tests/`): each stratum with broken inputs that must fail, the decoder and writer
   round trip, and the pack and page tests on top ([checks.md](checks.md)).
 
+The record shows that a reading moved, not that it was right. `./mushaf audit` holds what the engine says of a word (its
+text, its rule lines, its choices) against itself, with the contradictions still to mend in `data/audit_open.yaml`
+([checks.md](checks.md#the-engine-against-itself-mushaf-audit)).
+
 **A switched reading.** A passage's choices keep the run of its default reading. A choice that gives every site the
 value already read reuses that run; any other choice runs the rules over the passage again (`resolve` in `choices.rs`).
 `Mushaf.switches` reads this way. A choice with `farsh:`, `start:` or join keys is another passage (`is_part`), and the

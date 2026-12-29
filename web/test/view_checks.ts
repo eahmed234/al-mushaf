@@ -19,7 +19,7 @@ import { sections, SectionsFailed } from "./sections.ts";
 export const textLines = (v: PageView) => v.lines.filter((l): l is Extract<ViewLine, { type: "text" }> => l.type === "text");
 /** The rules the word card lists and the page draws nothing for, not even a bar: engine/src/page.rs `SAID_ONLY` and `NO_BAR`
  *  (engine/tests/page_keys.rs holds the lists equal). */
-export const NO_BAR = new Set(["dabt", "kabir_damm", "kabir_kasr", "kabir_madd", "kabir_madd_damm", "kabir_madd_kasr", "kabir_sakin",
+export const NO_BAR = new Set(["kabir_damm", "kabir_kasr", "kabir_madd", "kabir_madd_damm", "kabir_madd_kasr", "kabir_sakin",
   "kabir_sakin_damm", "taghliz_lam", "tarqiq_ra"]);
 /** Ḥamzah's sakt before a hamzah, read with it: drawn as the small sīn (layout.ts `overSigns`). */
 const isSakt = (r: Pick<PageView["rules"][number], "cat" | "wajh">): boolean => (r.cat === "sakt_al" || r.cat === "sakt_mafsul") && r.wajh === "sakt";

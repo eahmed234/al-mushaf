@@ -35,6 +35,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`layout/sajdahs.json`](#layoutsajdahsjson) | the sajdahs each of the four madhhabs counts, and after which word | by hand | `web/src/sajdahs.ts` |
 | [`layout/hizb_quarters.yaml`](#layouthizb_quartersyaml) | the 41 quarters of the ḥizb that begin with a sūrah | by hand | `web/src/hizb.ts` |
 | [`layout/ruku_indopak13.json`](#layoutruku_indopak13json) | rukūʿ places of a 13-line Indo-Pak print | by hand | `engine/src/layout.rs`, `render/ruku.py` |
+| [`layout/juz_quarters_indopak13.json`](#layoutjuz_quarters_indopak13json) | where the same print begins each juzʾ and each quarter of one | by hand | `render/juz_quarters.py` |
 | [`layout/pause_indopak13.json`](#layoutpause_indopak13json) | the pause signs of the same print, by name | by hand | `web/src/pause_table.ts`, `render/pause_signs.py` |
 | [`layout/pause_darussalam16.json`](#layoutpause_darussalam16json) | where Darussalam's 16-line print has another pause sign than the text | by hand | `web/src/pause_print16.ts`, `engine/src/layout.rs`, `render/pause_signs.py` |
 
@@ -452,6 +453,20 @@ The 558 rukūʿ places of a 13-line Indo-Pak print. The file is the source, edit
 
 `surahs[].other_number` is stored as printed and not interpreted; three `ruku[]` entries carry `text_sign: false`, which
 no code reads.
+
+### `layout/juz_quarters_indopak13.json`
+
+The 13-line print has no ḥizb: its margin names each juzʾ and the three quarters inside it, by four words (`words`). `marks`: 120 entries
+in Qurʾān order, each with its `juz`, the `mark` (an id of `words`), the scan's `page` and the `line` it stands beside, and `at`, the āyah
+that begins the new part (the āyah after the āyah end on that line). `alternative` and a `confidence` under high: the five quarters where
+the line has two āyah ends or none (juzʾ 2, 7, 19, 23 and 25; scan pp. 42, 190, 518, 633, 688), which wait for the maintainer.
+`differs_from_kfgqpc`: the six juzʾ the print begins at another āyah than KFGQPC's table (1, 7, 14, 20, 21, 23). Read by eye off the margins
+of every page of the scan; no text or image of it is stored.
+
+`render/juz_quarters.py` checks the file (every juzʾ, the marks in order and inside their juzʾ, each `at` an āyah that begins on the stated
+page and line by `indopak13.json`) and holds it to the 16-line print, read apart from it: `margin_indopak16.json` has a tab at 88 of the 90
+quarters, and at the other two one āyah on (2:203 for 2:202, 26:119 for 26:118), which are two of the five above. Nothing reads the file
+yet but the checker.
 
 ### `layout/pause_indopak13.json`
 

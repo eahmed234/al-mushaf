@@ -25,8 +25,9 @@ function alike(s: Style): string[] {
 
 test("every mark is readable on the white page", () => {
   assert.deepEqual(faint(SLICE_STYLE), []);
-  // broken input: idghām's yellow before 2026-12-23, 1.9:1 (the ghunnah before lām and rāʾ has the same colour)
-  assert.deepEqual(faint(recolour(SLICE_STYLE, "#877d07", "#bcbd22")), ["idgham_", "ghunna_lam_ra"]);
+  // broken input: idghām's yellow before 2026-12-23, 1.9:1 (the ghunnah before lām and rāʾ and Abū Jaʿfar's ikhfāʾ, `dabt`, have the
+  // same colour: the nūn sākinah's)
+  assert.deepEqual(faint(recolour(SLICE_STYLE, "#877d07", "#bcbd22")), ["idgham_", "ghunna_lam_ra", "dabt"]);
 });
 
 test("no two marks look alike", () => {

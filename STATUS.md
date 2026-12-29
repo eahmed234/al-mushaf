@@ -14,6 +14,7 @@ Licences since 2026-12-27: the code MIT, the data and the published readings CC 
 | Farsh | all 114 sūrahs: `data/farsh_books` (what the books say), `data/farsh_text` (the word as each group reads it) | `.venv/bin/python -m checks.farsh_written` |
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,527 hold, 189 differ with a reason, 7 not built, 597 not testable | `.venv/bin/python -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,810 of 619,400 agree, the 590 others explained (`data/kfgqpc_explained.yaml`), none open; six against v3.0, Qunbul and al-Dūrī, which have none, against the 2021-22 texts | `.venv/bin/python -m checks.api --surah $(seq 1 114)`; `.venv/bin/python -m checks.usul_debt` |
+| Audit | what the engine says of a word against itself (text, rule lines, choices), seven invariants; the contradictions not yet mended are in `data/audit_open.yaml`; run by ship and CI ([docs/checks.md](docs/checks.md#the-engine-against-itself-mushaf-audit)) | `./mushaf audit` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems and the words a farsh cite names a reading by | `.venv/bin/python -m checks.mudgham`; `.venv/bin/python -m checks.counts`; `.venv/bin/python -m checks.book_quotes` |
 | Tests | the engine's, the Python ones (some are expected failures, each an open item) and the web's; none fails | `cargo test --release` in `engine/`; `.venv/bin/python tools/test.py`; `npm test` in `web/` |
 
@@ -22,7 +23,7 @@ Licences since 2026-12-27: the code MIT, the data and the published readings CC 
 | What | State |
 |---|---|
 | Reading packs | all twenty ruwāt in four page layouts, the Madinah print's 604 pages (1,520 bundles), a 13-line Indo-Pak print's 847 (2,120), Darussalam's 16-line one's 548 (1,380) and Qudratullah's 15-line one's 610 (1,540); each proof reads 80,000 to 100,000 readings back, 0 wrong. Published as one tree, `data/v6/`: the text once for all the ruwāt and layouts, 319 files, 51 MB; every page put together again from it is the build's ([docs/packs.md](docs/packs.md)) |
-| Page, script and pause signs | 15 lines (the Madinah print's or an Indo-Pak one's), 13 or 16, Madinah or IndoPak script, the Madinah or the 13-line Indo-Pak print's pause signs, each a setting of the reader (Settings). The script writes the marks by rule and keeps the rasm; Ḥafṣ against an Indo-Pak text: 75,566 words the same, 70 others each with a reason, 1,794 with other letters ([docs/render.md](docs/render.md), "The IndoPak script"). The apps carry all four layouts |
+| Page, script and pause signs | 15 lines (the Madinah print's or an Indo-Pak one's), 13 or 16, Madinah or IndoPak script, the Madinah or the 13-line Indo-Pak print's pause signs, each a setting of the reader (Settings); a new page brings its print's script and signs. The script writes the marks by rule and keeps the rasm; Ḥafṣ against an Indo-Pak text: 75,566 words the same, 70 others each with a reason, 1,794 with other letters ([docs/render.md](docs/render.md), "The IndoPak script"). The apps carry all four layouts |
 | Site | wujuh.app since 2026-12-28, and al-mushaf.pages.dev, from which the apps take their readings: the landing page at `/`, the app at `/read/`, about it at `/about/`, privacy at `/privacy/`, all but the app in Arabic under `/ar/`, old links sent on, and unlisted at `/decisions/` where the books differ and what is read (`data/reconciled.yaml`, 87 entries) ([docs/deploy.md](docs/deploy.md), "The pages"); published by CI from `main` once its jobs pass ([docs/deploy.md](docs/deploy.md)); `build.json` on the site names the commit. The address to write to is support@wujuh.app. The build writes `sitemap.xml`, `robots.txt` and the security headers; the pages.dev copy answers `noindex` |
 | Web app | named Wujūh since 2026-12-27, drawn by [docs/design.md](docs/design.md); the reader's shell in [docs/render.md](docs/render.md): page turn; one margin with every control (a foot line that opens under the page on a phone, a column on a computer): the readers by their letters, the choices of the page or of the rāwī with saved sets, Go to (sūrah, āyah by the rāwī's number and by Ḥafṣ's, words of the text, juzʾ and quarters, bookmarks), the page's settings, everything kept offline, a copy of the bookmarks and saved sets to save and bring in, the credits; a tap on any word opens its card (rulings, stops, share, report a mistake with or without a GitHub account); Compare with the words that differ boxed and listed; stops (one on a tap; or all the āyah ends, or every sign that allows one, by a setting) with a sign under the words a stop changes; by pages or scrolling, free text with letters of any size (pinch) beside the printed layouts, English or Arabic, night and black-and-white pages; offline, the site's pages, the licence texts and what was read open again; a rāwī or layout that cannot be loaded leaves the reader where he was; an introduction at the first opening. The new controls were tried in a headless browser only: no phone, no screen reader yet. The notice wording is the maintainer's, not started |
 | Beside the twenty | Ḥafṣ by al-Ṭayyibah, `hafs-tayyibah`, experimental: 46 ways, 23 options (`data/relations/sources.yaml`), a choice judged by the ways; a tree of its own, `data/v6-ways/` (9 MB), read from the site and never kept; not in the record, not checked by a teacher; named nowhere public, and its row in Settings hidden (`/read/?dev` shows it) |
@@ -50,11 +51,17 @@ the farsh: `.venv/bin/python tools/editor.py`.
 - **Left by the ledger:** the bare pronoun places cited to wafi 202 and idah 192-193
   (unpinning them reorders about 210 places).
 - **Open in the engine:** 55:56:5 and 55:74:2, both ways at each for al-Kisāʾī's two, never the same at both
-  (decisions.md, "The open readings"): a farsh word cannot be tied to another yet. 10:81:8 lists its two ways twice, as
-  the farsh and as `hamzatayn_wasl`; with the farsh's tashīl chosen the second does nothing. The build's stop sample
+  (decisions.md, "The open readings"): a farsh word cannot be tied to another yet. The build's stop sample
   leaves out pages 164 and 368: `next_word_rules` (`engine/src/stops/checks.rs`) reads the word with nothing after it. Stops inside an āyah are not in
   the record or the packs; the unplaced آذانهم، آذاننا، البارى، هداى are not read; the rasm branches of رأى and نأى are
   not taken (muradi 109, 213-220).
+- **Contradictions the audit holds**, to mend (`data/audit_open.yaml`, 3,631 places, one for each rāwī's word in an entry):
+  - a rule line that is not what is drawn, 3,620: the line of a sakt at a stop by naql (Khalaf, 3,516, held by count);
+    ṣilah on a merged hāʾ (44); taḥqīq on a hamzah read otherwise or gone (31, among them Warsh 33:4:12); a second line
+    of the hāʾ saying kasrah (18); the line of no naql at a stop (5); the madd of the alif at a stop (4); the yāʾ said
+    to be dropped (2);
+  - one reading offered by two keys, 4 (10:81:8); a text that does not decode back to its letters, 4; a line lost at a
+    stop, 3 (Hishām 2:264:12).
 - **Against the prints, left:** Khalaf: stop-on-hamzah differences at 9 places (about 88 before the stops of
   2026-12-25). Yaʿqūb: the ishmām dot on قيل, 7:28, 67:16-17, 72:20 by eye. al-Kisāʾī: the ishmām the print draws (10
   places); the page boundary at 533, 583, 593. Two hamzahs with kasrah across words: Warsh's print adds a small yāʾ to the
@@ -71,12 +78,6 @@ the farsh: `.venv/bin/python tools/editor.py`.
 No reading of the twenty (the last five were ruled on 2026-12-28: decisions.md, "The stop on a hamzah" 1 and 4, "Three places left as they
 are"). By eye, left for the design pass: the page's setting of 2026-12-22 (text width, pitch, spaces); the look of the sūrah header; the
 madd bars, several of them close blues.
-
-**A card line that contradicts the word drawn** (found 2026-12-29, not a reading that moved): at 33:4:12, 58:2:12, 65:4:1 and 65:4:12
-Warsh's card lists `hamz_mufrad_listed` as taḥqīq, from the general row (`data/statements/hamz_mufrad.yaml:49-55`, wafi 99), while his
-word is drawn eased as the pages have it (wafi 342-343, budur 253); al-Bazzī and al-Sūsī get the same line there. A place row for him
-respells his word and a rule shown only where it changes the word drops the line elsewhere too, so it waits for an engine change. With
-it: a listed word's rule is dropped at a stop when any later hamzah changes, not its own alone (Hishām 2:264:12, 4:38:4, 8:47:8).
 
 **Not readings:** which pause signs count as stops ("The page with its stops drawn"); how a book's words are found in a file, and the page
 ledgers as a net ("Public repo", "the page ledgers as a net").

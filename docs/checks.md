@@ -48,6 +48,8 @@ seconds of processor time, which a busy machine changes less than the clock's.
 - **A test takes under a second.** It reads a few pages or words chosen for what they show, and plants its error in one of them.
 - **What must cover every page, sūrah or rāwī is not a test of its own.**
   - A reading or data: a check in `engine/`, run by `./mushaf` (`record check`, `build`, `madd check`), in Rust and on every core.
+  - What the engine says of a word against itself: an invariant of `./mushaf audit`, or a widening of one
+    ([below](#the-engine-against-itself-mushaf-audit)).
   - What is drawn: a section of the pass over every page that is there (`web/test/view_checks.ts`, `corpus_units.ts`), which draws a page once
     for all the sections of a unit. That pass imports no sentence of the interface, so that a changed wording checks no page again.
 - **Work that several tests need is done once** (`tests/shared.py`, or the top of the file).
@@ -73,7 +75,7 @@ the page views, the render extras (section 5), the DigitalKhatt source. A run wi
 you report it.
 
 **On GitHub** (`.github/workflows/ci.yml`), the `tests` job runs `cargo test`, `./mushaf check`, `./mushaf record
-check`, `python tools/test.py -j 4 --strict`, `checks.ledger` and `checks.api`. `sources/` is fetched there and `books/`
+check`, `./mushaf audit`, `python tools/test.py -j 4 --strict`, `checks.ledger` and `checks.api`. `sources/` is fetched there and `books/`
 and `build/` are absent, so `tests/ci_skips.txt` lists exactly the tests that skip, one `module.Class.test` per line,
 under a comment naming the missing input. A skipped test that is not listed fails the run: a new skip is a decision.
 
@@ -137,6 +139,7 @@ KFGQPC), `B` = `books/`.
 | `python3 -m checks.farsh --surah N [--show N] [--report]` | `data/farsh_books` against KFGQPC: farsh differences KFGQPC shows that the table lacks, and the reverse; one sūrah a run | S | farsh |
 | `./mushaf check` (or `python3 -m mushaf_model.validate`) | `data/statements` and `data/relations` are well formed ([data.md](data.md#statements)) | S | statements, relations |
 | `./mushaf record check` | the engine's own output against its record (below) | S | rules, statements, farsh |
+| `./mushaf audit [RAWI …] [--surah LIST] [--show N]` | what the engine says of a word against itself (below) | S | engine, statements, farsh |
 | `python3 -m checks.book_quotes [--base REV] [--history] [--show]` | no book's words in a tracked file (below) | S, B | any file with Arabic in it |
 | `python3 -m checks.counts [--surah N …]` | `data/counts.yaml`: arithmetic against the spine, each count's verse ends against KFGQPC's prints, and the engine's `ras_ay:<count>` tags against it; `build/counts.md` | S | counts, tags or spine |
 | `python3 -m checks.spine [--show]` | KFGQPC's eight riwāyāt align with the spine's projections without gaps | S | spine |
@@ -199,6 +202,52 @@ on disk (`build/recorded/`, written by `take`), the words: slot, field, before �
 anything judged by eye), then `take --accept`. `take` without `--accept` writes nothing where a reading moved. Commit the
 new `tests/recorded/model.json` with the change that moved it.
 
+### The engine against itself (`./mushaf audit`)
+
+The engine writes a word's text, lists its rule lines with a value each, and offers choices. Where two of these
+contradict each other one is wrong, and no book is needed to see it. The audit (`engine/src/audit.rs`) reads what the
+record reads, for every rāwī and sūrah, and also each word inside an āyah that has a hamzah or a stop of its own, stopped
+on in each of its forms. It holds seven invariants (`CHECKS`):
+
+- `dead_choice`: a value offered changes what is read, and no two values of a key are one reading;
+- `twice_offered`: no two keys offer one reading;
+- `lost_line`: a letter a rule decided, and left as it was, has the rule's line;
+- `line_says_drawn`: the value a line gives is the state of its letter in the word;
+- `choice_exact`: the choices offered are the lines' values, and a line of two values is offered;
+- `round_trip`: a word's text is its letters, and a mark is on a letter it has;
+- `neighbours_only`: a word is read the same with only the words beside it.
+
+```bash
+./mushaf audit                           # every rāwī and sūrah
+./mushaf audit warsh --surah 33          # one rāwī or sūrah (several rāwīs; --surah takes lists and ranges)
+./mushaf audit hisham --show 500         # print more than the first 200 new contradictions
+```
+
+**The register.** `data/audit_open.yaml` holds the contradictions that are known and not yet mended: the invariant, the
+rule's key, `why`, under what it is read, and the words by rāwī, or their count where the fault is of every word of a
+kind. The run exits 1 on a contradiction that is not listed, and on a listed one that is no longer found. A partial run
+holds only the listed places it read; a count and an `under` are held only where every sūrah of the rāwī was read.
+
+**Not covered.** Of a stop inside an āyah on a word with no hamzah and no stop of its own, nothing is read.
+`line_says_drawn` says nothing where a value names no state of one letter:
+
+- lengths that no sign tells apart (`badal`, `lin_hamz`, `madd_arid`, `madd_lazim*`, the `kabir_*` ways, of which only
+  the merge is held); of the other madds only qaṣr against the rest;
+- what the text never shows (`tarqiq_ra`, `taghliz_lam`, `iltiqa_sakinayn_tanwin`, a sakt that is not of the opening
+  letters beyond the reading of the hamzah after it, and that there is none);
+- `dabt` and `idgham_saghir_word`; `mim_jam_sakin` where the mīm follows the hāʾ and `muttasil_isqat` where it follows
+  the munfaṣil; taqlīl against imālah; which hamzah a stop form's name changes (`stops::checks::contradictions` reads
+  those names);
+- of a letter tilted that a stop form took away, it holds only that some letter of the word is.
+
+`engine/tests/audit.rs` plants a broken input for each invariant and for the register. `tools/ship.py` (its step
+`audit`) and CI run it.
+
+**The working rule.** An engine fault found by eye is first stated as an invariant the audit holds, or as a widening of
+one, so that the run shows every place of its kind. Then it is mended, and its entry leaves the register with the fault.
+The register only shrinks: nothing is added to it to make a run pass. The one exception is a fault the audit newly finds
+when an invariant is added or widened, which goes in with its `why`.
+
 ### Where the headline numbers print
 
 Do not copy numbers into docs; run the command.
@@ -241,7 +290,7 @@ python3 tools/ship.py --site     # the packs and the web app too, for a change t
 
 Steps that do not need each other run side by side, and the first failure stops the rest. First the engine is built, then
 the report (`tools/check.py`) and the page ledger (`checks.ledger`); where a reading moved, the run stops here and shows
-the words. Then: the record retaken (with `--accept`), the engine's tests, `./mushaf check`, KFGQPC over every sūrah
+the words. Then: the record retaken (with `--accept`), the engine's tests, `./mushaf audit`, `./mushaf check`, KFGQPC over every sūrah
 (`checks.usul_debt`), `checks.book_quotes`, and the Python tests. With `--site` also `./mushaf build`, the
 verses of the rulings, `python -m render.shapes`, and web's typecheck, assets and tests. Each step's whole output is
 `build/ship/NAME.log`.
@@ -292,7 +341,7 @@ lists (with `--site` for `engine/`, `render/` and `web/`), so do not run it agai
 | Farsh (`data/farsh_books`, `data/farsh_text`) | `python3 tools/check.py`; `python3 tools/test.py`; `python3 -m checks.ledger` | `checks.api --surah` and `checks.farsh --surah N` on the sūrahs touched |
 | Statements and relations (`data/statements`, `data/relations`) | `./mushaf check`; `python3 tools/check.py`; `checks.usul_debt`; `checks.ledger`; `python3 tools/test.py` | |
 | The explained register | `python3 tools/test.py`; `checks.usul_debt` | the entry is reviewed |
-| Engine (`engine/`; its Python face `mushaf_model/`; the shared base `mushaf_core/`) | `cargo test --release --manifest-path engine/Cargo.toml`; `python3 tools/test.py`; `./mushaf record check`; `checks.usul_debt`; `checks.ledger`; `./mushaf check` | meant to change no reading: the record stays as it is; an intended change: `./mushaf record take --accept` |
+| Engine (`engine/`; its Python face `mushaf_model/`; the shared base `mushaf_core/`) | `cargo test --release --manifest-path engine/Cargo.toml`; `python3 tools/test.py`; `./mushaf record check`; `./mushaf audit`; `checks.usul_debt`; `checks.ledger`; `./mushaf check` | meant to change no reading: the record stays as it is; an intended change: `./mushaf record take --accept` |
 | A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on what it covers |
 | Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | the packs: `./mushaf build` (it proves them; [render.md](render.md)); anything judged by eye: a print sheet (§6) of the pages it touches |
 
