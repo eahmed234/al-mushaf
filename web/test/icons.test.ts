@@ -145,6 +145,11 @@ public class MainActivity extends BridgeActivity {
 }
 `;
 const androidFiles = {
+  "app/src/main/AndroidManifest.xml": '<manifest>\n  <application\n    android:allowBackup="true">\n    <provider><meta-data android:resource="@xml/file_paths"/></provider>\n  </application>\n</manifest>\n',
+  "app/src/main/assets/capacitor.config.json": JSON.stringify({ appId: "an.app", android: { minWebViewVersion: 108 } }),
+  "app/src/main/assets/public/index.html": "",
+  [`${RES}/xml/file_paths.xml`]: "<paths/>",
+  [`${RES}/mipmap-anydpi-v26/ic_launcher_round.xml`]: "<adaptive-icon/>",
   [`${RES}/values/styles.xml`]: "<resources/>",
   [`${RES}/values/ic_launcher_background.xml`]: "#FFFFFF",
   [`${RES}/mipmap-anydpi-v26/ic_launcher.xml`]: '<background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/>',
@@ -160,6 +165,8 @@ const iosFiles = {
   "App/App/Assets.xcassets/Splash.imageset/s.png": "default",
   "App/App/Info.plist": "<plist version=\"1.0\">\n<dict>\n\t<key>CFBundleDevelopmentRegion</key>\n\t<string>en</string>\n</dict>\n</plist>\n",
   "App/App/Base.lproj/LaunchScreen.storyboard": '<imageView><color key="backgroundColor" systemColor="systemBackgroundColor"/></imageView>',
+  // (what the privacy manifest is put after: mobile/scripts/resources.test.mjs holds how)
+  "App/App.xcodeproj/project.pbxproj": "/* End PBXBuildFile section */\n/* End PBXFileReference section */\n\t\t\t\t504EC3131FED79650016851F /* Info.plist */,\n\t\t\t\t50B271D11FEDC1A000F3C39B /* public in Resources */,\n",
 };
 
 test("the generated projects get the icon, the splash and the colours; one of another shape is refused", async () => {
@@ -195,7 +202,7 @@ test("the generated projects get the icon, the splash and the colours; one of an
     assert.throws(() => applyIos(make({ ...iosFiles, "App/App/Base.lproj/LaunchScreen.storyboard": "<imageView/>" })), /background colour/);
     // the languages: once however often they are put in, inside the one dictionary; another file is refused
     const plist = readFileSync(join(i, "App/App/Info.plist"), "utf8");
-    assert.deepEqual(plist.match(/<key>CFBundleLocalizations<\/key>\s*<array>([\s\S]*?)<\/array>\n<\/dict>/)?.[1].match(/\w+(?=<\/string>)/g), ["en", "ar"]);
+    assert.deepEqual(plist.match(/<key>CFBundleLocalizations<\/key>\s*<array>([\s\S]*?)<\/array>(?:(?!<\/dict>)[\s\S])*<\/dict>\n<\/plist>/)?.[1].match(/\w+(?=<\/string>)/g), ["en", "ar"]);
     assert.equal(plist.split("CFBundleLocalizations").length, 2);
     for (const other of ["<plist/>", iosFiles["App/App/Info.plist"].replace("DevelopmentRegion", "Localizations")])
       assert.throws(() => applyIos(make({ ...iosFiles, "App/App/Info.plist": other })), /Info\.plist is not the one expected/);
