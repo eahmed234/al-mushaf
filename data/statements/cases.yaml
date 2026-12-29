@@ -25,13 +25,13 @@ hamzatayn:
   2: two hamzahs in one word, the second maḍmūmah (أؤنبئكم, أؤنزل, أؤلقي)
   4: hamzat al-waṣl of the article between lām and the istifhām hamzah (آلذكرين, آلان, آلله أذن, آلله خير)
 hamzatayn_kalimatayn_mukhtalif:
-  0: 'darb 1: first maftūḥah, second maksūrah (الأولى مفتوحة والثانية مكسورة)'
-  1: 'darb 2: first maftūḥah, second maḍmūmah (الأولى مفتوحة والثانية مضمومة)'
-  2: 'darb 3: first maḍmūmah, second maftūḥah (الأولى مضمومة والثانية مفتوحة)'
-  3: 'darb 4: first maksūrah, second maftūḥah (الأولى مكسورة والثانية مفتوحة)'
-  4: 'darb 5: first maḍmūmah, second maksūrah (الأولى مضمومة والثانية مكسورة)'
+  0: 'ḍarb 1: first maftūḥah, second maksūrah (الأولى مفتوحة والثانية مكسورة)'
+  1: 'ḍarb 2: first maftūḥah, second maḍmūmah (الأولى مفتوحة والثانية مضمومة)'
+  2: 'ḍarb 3: first maḍmūmah, second maftūḥah (الأولى مضمومة والثانية مفتوحة)'
+  3: 'ḍarb 4: first maksūrah, second maftūḥah (الأولى مكسورة والثانية مفتوحة)'
+  4: 'ḍarb 5: first maḍmūmah, second maksūrah (الأولى مضمومة والثانية مكسورة)'
 hamzatayn_kalimatayn_muttafiq:
-  0: both hamzahs maftūḥah (after a wasl)
+  0: both hamzahs maftūḥah (after a waṣl)
   1: both hamzahs maksūrah, or both maḍmūmah
 ibdal_sakin:
   0: sākin hamzah as fāʾ al-kalimah (يؤمن)
@@ -97,7 +97,7 @@ imala:
   5: 'imala_jaa_shaa: جاء وشاء'
   6: 'imala_zad: زاد'
   7: 'imala_fiil: the past thulāthī verb with alif as ʿayn (خاب خاف طاب ضاقت حاق)'
-  8: 'imala_duri_kisai: words al-Dūrī ʿan al-Kisāʾī alone imāles'
+  8: 'imala_duri_kisai: words that al-Dūrī ʿan al-Kisāʾī alone reads with imālah'
   9: 'imala_alif_tanith: the alif of taʾnīth on fuʿlā/faʿlā/fiʿlā, not after a rāʾ'
   10: 'imala_ras_ay: the verse-end alifs of the eleven sūrahs (طه النجم الشمس الأعلى الليل الضحى العلق النازعات عبس القيامة
     المعارج), yāʾ and wāw'
@@ -138,7 +138,7 @@ naql:
 sakt_al:
   0: lām al-taʿrīf before a hamzat qaṭʿ (الأولى, الآخرة, الإنسان), in waṣl
 sakt_huruf:
-  0: sakt on the letters of the surah openings
+  0: sakt on the letters of the sūrah openings
 sakt_mafsul:
   0: sakt on a sākin at the end of a word before a hamzah beginning the next (من آمن, عذاب أليم)
 sakt_mawsul:
