@@ -37,8 +37,9 @@ the farsh: `.venv/bin/python tools/editor.py`.
 
 - **Not yet tried:** the reader with a real screen reader (TalkBack, VoiceOver, NVDA: the keyboard path and axe-core only,
   [docs/render.md](docs/render.md), "By keyboard"); on a device, the debug build of 2026-12-29 (`app.wujuh`) was opened
-  and read on an Android 14 phone, but not the share sheet, the launch screen at night, the themed icon, Back, a release
-  build, or anything on iOS.
+  and read on an Android 14 phone, and Back tried there (a sheet closes, then the app goes to the background); not the
+  share sheet, the launch screen at night, the themed icon, the system's preview of Back, Back before Android 12, a
+  release build, or anything on iOS.
 - **The rule on `main`** that requires the checks before a merge is not set (the maintainer's, [docs/deploy.md](docs/deploy.md)).
 - **Not built**, 7 rulings: the muttaṣil of three ḥarakāt (idah 81, an editor's note); a sakt for Ḥamzah at the four
   sūrahs (wafi 47, set aside by 48); al-Sūsī's rawm in the meetings of bāʾ and mīm (wafi 66); al-Kisāʾī's stop on the
