@@ -21,7 +21,7 @@
     "harfbuzzjs": "1.6.4"
   },
   "devDependencies": {
-    "@types/node": "24.9.1",
+    "@types/node": "24.19.5",
     "typescript": "5.9.3",
     "vite": "7.3.8"
   }
