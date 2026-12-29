@@ -24,7 +24,7 @@ test("which requests are whose", () => {
   assert.equal(route(nav("/"), O), "page");
   assert.equal(route(nav("/?sw=1#r=warsh"), O), "page");
   for (const p of ["/index.html", "/read/", "/read/?dev", "/read/index.html", "/?home", "/about/", "/about/index.html", "/ar/", "/ar/about/", "/ar/about/index.html"]) assert.equal(route(nav(p), O), "page", p);
-  for (const p of ["/read", "/reader/", "/read/other.html", "/landing/og.0123456789abcdef.png"]) assert.equal(route(nav(p), O), "pass", p);
+  for (const p of ["/reader", "/reader/", "/read/other.html", "/landing/og.0123456789abcdef.png"]) assert.equal(route(nav(p), O), "pass", p);
   // the landing page's pictures, by their content; the list of them beside them is not one
   for (const p of ["/landing/og.0123456789abcdef.png", "/landing/fatihah.0123456789abcdef.svg"]) assert.equal(of(p), "fixed", p);
   for (const p of ["/landing/pictures.json", "/landing/og.png", "/landing/og.0123.png"]) assert.equal(of(p), "pass", p);
@@ -100,7 +100,7 @@ test("a content-named file's bytes are checked against its name", async () => {
 });
 
 test("the shell, another build's page, the cap and the carry-over", () => {
-  assert.deepEqual(shellOf(["sw.js", "index.html", "assets/b.js", "assets/a.js", "assets/a.js.map", "hb-madina.otf", "site.json", "icons/i.png", "manifest.webmanifest", "data/v6/index.json"], "abc"),
+  assert.deepEqual(shellOf(["sw.js", "index.html", "assets/b.js", "assets/a.js", "assets/a.js.map", "hb-madina.otf", "site.json", "icons/i.png", "icons/screenshot-wide.webp", "manifest.webmanifest", "data/v6/index.json"], "abc"),
     ["/", "/read/", "/about/", "/ar/", "/ar/about/", "/privacy/", "/ar/privacy/", "/assets/a.js", "/assets/b.js", "/hb-madina.otf?v=abc", "/icons/i.png", "/manifest.webmanifest"]);
   assert.deepEqual(shellOf(["licenses/wujuh.txt", "indopak.otf.LICENSE.txt", "indopak16/CREDIT.txt", "robots.txt"], null).filter((p) => p.endsWith(".txt")),
     ["/indopak.otf.LICENSE.txt", "/indopak16/CREDIT.txt", "/licenses/wujuh.txt"], "the licence texts go in with the shell")
@@ -221,6 +221,23 @@ test("each of the pages is answered by its own, by every address it is asked for
   for (const p of ["/", "/index.html", "/?home"]) assert.equal((await r.ask(nav(p))).text, SHELL_HTML, p);
   for (const p of ["/read/", "/read/index.html", "/read/?dev"]) assert.equal((await r.ask(nav(p))).text, APP_HTML, p);
   for (const p of ["/about/", "/about/index.html"]) assert.equal((await r.ask(nav(p))).text, ABOUT_HTML, p);
+});
+
+test("offline, a page asked for without its last slash is sent on to the page's own address", async () => {
+  const r = rig(site());
+  await r.w.install();
+  const sent = async (p: string) => {
+    const a = (await r.w.respond(nav(p), "c", "c", () => {}))!;
+    return [a.status, a.headers.get("location")];
+  };
+  r.net.down = true;
+  // (left to the network, `respond` gives null and the browser shows its own error)
+  for (const [p, to] of [["/read", "/read/"], ["/about", "/about/"], ["/read?dev", "/read/?dev"]]) assert.deepEqual(await sent(p), [308, O + to], p);
+  assert.equal(route(nav("/reader"), O), "pass", "not one of the pages");
+  // online the site's own redirect stands: a navigation's redirect reaches the worker unread, as "opaqueredirect"
+  const theirs = { ok: false, type: "opaqueredirect" } as Response;
+  const online = rig({ ...site(), "/read": () => theirs }, { caches: r.caches });
+  assert.equal(await online.w.respond(nav("/read"), "c", "c", () => {}), theirs);
 });
 
 test("a reader whose worker is from when the app was at / comes through", async () => {

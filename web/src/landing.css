@@ -216,6 +216,12 @@ main>.sec:first-child{padding-top:96px}
 }
 /* an address is not broken at its hyphen */
 .address{white-space:nowrap}
+/* with no script a reader's letter and a cell of the ways can change nothing: not shown (the lines to a page are shown only
+   once the script runs, `.js .pick`); the ways to the app stand */
+@media (scripting:none){
+  .keys,.mx{display:none}
+  .cap{padding-bottom:48px}
+}
 /* high contrast (forced colours): the pictures of the pages keep their ink and the paper under it; a button keeps its edge, and
    what is chosen is bordered in the system's own colours, since its fill and its ring are taken away */
 @media (forced-colors:active){

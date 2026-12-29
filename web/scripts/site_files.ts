@@ -42,12 +42,18 @@ export function scriptHashes(html: string): string[] {
   return out;
 }
 
+/** Where an app, at its own origin, reads from the site: the readings (src/store.ts, src/source.ts), and `/pack/`, where an
+ *  older app asks and has to be able to read that nothing is there. */
+export const APPS_READ = ["/data/*", "/pack/*"] as const;
+
 /** What the site asks of a browser, on every answer. `scripts`: the hashes of the pages' own scripts (`scriptHashes`).
  *  Everything a page loads is the site's own (the readings too: src/source.ts); the shaper is WebAssembly; a page's styles are
  *  written in it. No other site may put it in a frame or keep a hand on its window. Of the browser's features the pages use
  *  the share sheet, the wake lock and writing to the clipboard (src/send.ts, src/wake.ts, src/demo.ts), and the others named
  *  are refused. The share sheet's feature is not named: a browser with no share sheet calls the name unknown, and left
- *  unnamed it is the site's own already. The apps read these files from another origin: none of this is asked of a `fetch`. */
+ *  unnamed it is the site's own already. The apps read these files from another origin: none of this is asked of a `fetch`.
+ *  Cloudflare Pages lets any site read every answer (`Access-Control-Allow-Origin: *`): that is taken away (`!`), and given
+ *  back where the apps fetch (`APPS_READ`), in that order, since the rules apply as they are written. */
 export function securityHeaders(scripts: readonly string[]): string {
   const policy = [
     "default-src 'self'",
@@ -61,7 +67,8 @@ export function securityHeaders(scripts: readonly string[]): string {
   const refused = ["accelerometer", "autoplay", "camera", "display-capture", "encrypted-media", "fullscreen", "geolocation", "gyroscope", "magnetometer",
     "microphone", "midi", "payment", "picture-in-picture", "publickey-credentials-get", "serial", "usb", "xr-spatial-tracking"];
   const features = [...refused.map((f) => `${f}=()`), ...["clipboard-write", "screen-wake-lock"].map((f) => `${f}=(self)`)].join(", ");
-  return `/*\n  Content-Security-Policy: ${policy}\n  X-Frame-Options: DENY\n  Permissions-Policy: ${features}\n  Cross-Origin-Opener-Policy: same-origin\n`;
+  const apps = APPS_READ.map((p) => `${p}\n  Access-Control-Allow-Origin: *\n`).join("");
+  return `/*\n  ! Access-Control-Allow-Origin\n  Content-Security-Policy: ${policy}\n  X-Frame-Options: DENY\n  Permissions-Policy: ${features}\n  Cross-Origin-Opener-Policy: same-origin\n${apps}`;
 }
 
 /** The same files are published at the address Cloudflare gives the project, and at one for each preview (the apps read there:

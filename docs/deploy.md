@@ -34,7 +34,8 @@ Beside the pages the site has, from the same build:
 - `404.html`, in English and Arabic.
 - `_headers`, to which the web build adds, for every address, a content security policy (the site's own files,
   WebAssembly, and the pages' inline scripts by their hashes), `X-Frame-Options: DENY`, a permissions policy and an opener
-  policy. `al-mushaf.pages.dev` and its preview hosts also answer `X-Robots-Tag: noindex`; wujuh.app does not.
+  policy. Cloudflare's own `Access-Control-Allow-Origin: *` is taken away but on `/data/` and `/pack/`, where the apps
+  fetch. `al-mushaf.pages.dev` and its preview hosts also answer `X-Robots-Tag: noindex`; wujuh.app does not.
 
 ## What happens on a push
 

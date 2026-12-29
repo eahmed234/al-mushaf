@@ -15,5 +15,9 @@
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "screenshots": [
+    { "src": "/icons/screenshot-narrow.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Warsh ʿan Nāfiʿ" },
+    { "src": "/icons/screenshot-wide.webp", "sizes": "1440x900", "type": "image/webp", "form_factor": "wide", "label": "Warsh ʿan Nāfiʿ" }
   ]
 }

@@ -54,6 +54,43 @@ test("the manifest opens like an app, in the reader's colours, with icons that a
   assert.deepEqual([apple.width, apple.height, apple.channels], [180, 180, 3]);
 });
 
+/** A WebP file's width and height, from the header of its picture chunk. */
+function webpSize(b: Buffer): string {
+  const kind = b.toString("latin1", 8, 16);
+  if (kind === "WEBPVP8 ") return `${b.readUInt16LE(26) & 0x3fff}x${b.readUInt16LE(28) & 0x3fff}`;
+  if (kind === "WEBPVP8L") { const n = b.readUInt32LE(21); return `${(n & 0x3fff) + 1}x${((n >> 14) & 0x3fff) + 1}`; }
+  if (kind === "WEBPVP8X") return `${b.readUIntLE(24, 3) + 1}x${b.readUIntLE(27, 3) + 1}`;
+  throw new Error("not a WebP");
+}
+
+/** What is wrong with a manifest's screenshots: a browser's install sheet takes sides of 320 to 3840 px, neither over 2.3
+ *  times the other, and wants them for a narrow screen and for a wide one; each file is what is said of it, and small. */
+function screenshotProblems(m: typeof manifest): string[] {
+  const out: string[] = [];
+  for (const i of m.screenshots ?? []) {
+    const f = join(ICONS, i.src.replace(/^\/icons\//, ""));
+    if (!existsSync(f)) { out.push(`${i.src}: missing`); continue; }
+    const b = readFileSync(f), size = webpSize(b), [w, h] = size.split("x").map(Number);
+    if (i.type !== "image/webp") out.push(`${i.src}: a WebP, the manifest says ${i.type}`);
+    if (size !== i.sizes) out.push(`${i.src}: ${size}, the manifest says ${i.sizes}`);
+    if (Math.min(w, h) < 320 || Math.max(w, h) > 3840 || Math.max(w, h) > 2.3 * Math.min(w, h)) out.push(`${i.src}: ${size} is not shown`);
+    if ((i.form_factor === "wide") !== w > h) out.push(`${i.src}: ${size} is not ${i.form_factor}`);
+    if (b.length > 150 * 1024) out.push(`${i.src}: ${b.length} bytes`);
+  }
+  for (const form of ["narrow", "wide"]) if (!(m.screenshots ?? []).some((i: any) => i.form_factor === form)) out.push(`no ${form} screenshot`);
+  return out;
+}
+
+test("the manifest has a screenshot of the reader for a narrow screen and a wide one, as it says they are", () => {
+  assert.deepEqual(screenshotProblems(manifest), []);
+  assert.deepEqual(screenshotProblems({ ...manifest, screenshots: undefined }), ["no narrow screenshot", "no wide screenshot"]);
+  const broken = structuredClone(manifest);
+  broken.screenshots[0].sizes = "390x844";
+  broken.screenshots[0].type = "image/png";
+  broken.screenshots[1].form_factor = "narrow";
+  assert.equal(screenshotProblems(broken).length, 4, "a wrong size, a wrong type, the wrong form, and so no wide one");
+});
+
 test("maskable: nothing but the ground colour outside the safe circle (40% of the side)", () => {
   const p = png(join(ICONS, "icon-maskable-512.png"));
   assert.equal(outsideCircle(p, 0.4, PALETTE.red), 0);
@@ -186,7 +223,10 @@ test("the generated projects get the icon, the splash and the colours; one of an
     assert.throws(() => applyAndroid(make({ ...androidFiles, [`${RES}/mipmap-anydpi-v26/ic_launcher.xml`]: "<vector/>" })), /adaptive icon/);
     // Back: inside onCreate, once however often it is put in, the rest of the activity as it was; another activity is refused
     const java = "app/src/main/java/an/app/MainActivity.java", main = readFileSync(join(a, java), "utf8");
-    assert.equal(main.split("OnBackPressedCallback(true)").length, 2);
+    assert.equal(main.split("new androidx.activity.OnBackPressedCallback(").length, 2);
+    // on only while the web view can go back, always before Android 12 (never always on: the system's own Back is then lost)
+    assert.doesNotMatch(main, /OnBackPressedCallback\(true\)/);
+    assert.match(main, /back\.setEnabled\(leavingIsOurs \|\| view\.canGoBack\(\)\)/);
     const [top, end] = ACTIVITY.split("EdgeToEdge.enable(this);\n");
     assert.ok(main.startsWith(`${top}EdgeToEdge.enable(this);\n`) && main.endsWith(end), main);
     const { [java]: __, ...noActivity } = androidFiles as Record<string, string>;

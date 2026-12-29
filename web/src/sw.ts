@@ -58,7 +58,7 @@ const LANDING = /^\/landing\/[^/]+\.[0-9a-f]{16}\.(?:svg|png)$/;
 const LICENCE = /^\/(?:licenses\/[^/]+\.txt|[^/]+\.LICENSE\.txt|indopak1[356]\/CREDIT\.txt)$/;
 /** The site's pages, and by every address they are asked for, the address each is kept under. */
 const SHELL_PAGES = ["/", "/read/", "/about/", "/ar/", "/ar/about/", "/privacy/", "/ar/privacy/"] as const;
-const PAGES: Readonly<Record<string, string>> = Object.fromEntries(SHELL_PAGES.flatMap((p) => [[p, p], [`${p}index.html`, p]]));
+const PAGES: Readonly<Record<string, string>> = Object.fromEntries(SHELL_PAGES.flatMap((p) => [[p, p], [`${p}index.html`, p], ...(p === "/" ? [] : [[p.slice(0, -1), p]])]));
 const pageOf = (path: string) => (Object.hasOwn(PAGES, path) ? PAGES[path] : null);
 /** The file of the built folder that a page's address answers with. */
 export const fileOf = (url: string) => (url.endsWith("/") ? `${url}index.html` : url);
@@ -129,7 +129,7 @@ export function carryOver(was: unknown, now: unknown, base: string, held: Readon
 export function shellOf(files: readonly string[], font: string | null): string[] {
   const out: string[] = [...SHELL_PAGES];
   for (const f of [...files].sort()) {
-    if ((f.startsWith("assets/") && !f.endsWith(".map")) || f.startsWith("icons/") || f === "manifest.webmanifest" || f === "apple-touch-icon.png" || LICENCE.test("/" + f)) out.push("/" + f);
+    if ((f.startsWith("assets/") && !f.endsWith(".map")) || (f.startsWith("icons/") && !f.startsWith("icons/screenshot-")) || f === "manifest.webmanifest" || f === "apple-touch-icon.png" || LICENCE.test("/" + f)) out.push("/" + f);
     if (f === "hb-madina.otf" && font) out.push(`/hb-madina.otf?v=${font}`);
   }
   return out;
@@ -209,13 +209,16 @@ export function worker(env: WorkerEnv) {
 
   async function page(req: WorkerRequest, resulting: string): Promise<Response> {
     // this worker's own shell only: a newer worker's page must not answer beside this one's bundles
-    const cached = await (await env.caches.open(SHELL)).match(abs(pageOf(new URL(req.url).pathname)!), match);
+    const u = new URL(req.url), at = pageOf(u.pathname)!;
+    const cached = await (await env.caches.open(SHELL)).match(abs(at), match);
     const net = env.fetch(req);
     if (!cached) return net;
     try {
       const r = await within(net);
       if (r.ok || r.type === "opaqueredirect") return r;
     } catch { net.catch(() => {}); }
+    // /read, without its slash: sent on to /read/, as the site does, so that the page stands at its own address
+    if (`${u.pathname}/` === at) return Response.redirect(abs(at + u.search), 308);
     offlinePages.add(resulting);
     if (offlinePages.size > 50) offlinePages.delete(offlinePages.values().next().value!);
     return cached;

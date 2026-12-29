@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { MARK } from "../src/mark.ts";
-import { appSiteProblems, assetHeaders, baseOf, buildStamp, juzProblems, layoutCredit, LAYOUTS, notFoundPage, siteLayout, STAMP_INPUTS } from "../scripts/site_files.ts";
+import { appSiteProblems, assetHeaders, baseOf, buildStamp, juzProblems, layoutCredit, LAYOUTS, notFoundPage, securityHeaders, siteLayout, STAMP_INPUTS } from "../scripts/site_files.ts";
 import { dataHeaders } from "../scripts/data_tree.ts";
 import { publishedIndex } from "../scripts/node.ts";
 
@@ -139,4 +139,26 @@ test("published (npm run assets): a site.json a layout, each listing all", { ski
     for (const a of Object.values(s.ayat) as { file: string }[]) assert.ok(existsSync(pub(`${base.slice(1)}/${a.file}`)), `${s.layout} ${a.file}`);
   }
   for (const f of ["indopak.otf", "indopak.otf.LICENSE.txt"]) assert.ok(existsSync(pub(f)), f);
+});
+
+/** What is wrong with who may read an answer from another site: `_headers` read as Cloudflare Pages reads it, rules in the
+ *  order written, starting from its own `Access-Control-Allow-Origin: *`; `!` takes it away. */
+function originProblems(headers: string): string[] {
+  const rules = headers.split(/\n(?=\S)/).map((block) => block.split("\n"));
+  const allowed = (path: string) => rules.reduce((got, [pattern, ...lines]) => {
+    if (!new RegExp(`^${pattern.replace(/\./g, "\\.").replace(/\*/g, ".*")}$`).test(path)) return got;
+    return lines.reduce((g, l) => (l.trim() === "! Access-Control-Allow-Origin" ? false : /^\s+Access-Control-Allow-Origin: \*$/.test(l) ? true : g), got);
+  }, true);
+  const apps = ["/data/v6/index.json", "/data/v6/text/00.0123456789abcdef.json", "/data/v6-ways/index.json", "/pack/v5/index.json"];
+  return [...apps.filter((p) => !allowed(p)).map((p) => `an app cannot read ${p}`),
+    ...["/", "/read/", "/ar/about/", "/decisions/", "/site.json"].filter(allowed).map((p) => `any site can read ${p}`)];
+}
+
+test("only where the apps fetch may another site read an answer", () => {
+  const headers = securityHeaders([]);
+  assert.deepEqual(originProblems(headers), []);
+  const from = headers.indexOf("/data/*"), apps = headers.slice(from), all = headers.slice(0, from);
+  assert.equal(originProblems(all).length, 4, "without the rules for the apps");
+  assert.equal(originProblems(apps + all).length, 4, "the rules before what takes the header away");
+  assert.equal(originProblems(headers.replace("  ! Access-Control-Allow-Origin\n", "")).length, 5, "nothing taken away");
 });

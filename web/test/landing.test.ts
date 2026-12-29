@@ -359,3 +359,19 @@ test("the arrow keys move the choice, the other way round in a row that runs rig
   assert.deepEqual(["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].map((k) => step(k, 0, 20, true)), [19, 1, 1, 19]);
   assert.equal(step("a", 0, 4), null);
 });
+
+/** Each group of choices the landing page draws does nothing with no script: its class is one the styles then do not show. */
+function noScriptFaults(page: string, css: string): string[] {
+  const media = /@media \(scripting:none\)\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+  const hidden = (c: string) => new RegExp(`(^|\\n)\\s*([^{}\\n]*,)?\\.${c}(,[^{}\\n]*)?\\{display:none`).test(media) || new RegExp(`(^|\\n)\\.${c}\\{display:none`).test(css);
+  return [...page.matchAll(/<div class="([\w-]+)"[^>]*role="radiogroup"/g)].map((m) => m[1]).filter((c) => !hidden(c)).map((c) => `.${c} is shown with no script`);
+}
+
+test("with no script no choice that does nothing is shown, and the way to the app is", () => {
+  const css = readFileSync(join(REPO, "web/src/landing.css"), "utf8");
+  for (const page of [html, ar]) {
+    assert.deepEqual(noScriptFaults(page, css), []);
+    assert.match(page, /<a class="cta" href="\/read\/">/);
+  }
+  assert.deepEqual(noScriptFaults(html, css.replace(".keys,.mx{display:none}", "")), [".keys is shown with no script", ".mx is shown with no script"]);
+});
