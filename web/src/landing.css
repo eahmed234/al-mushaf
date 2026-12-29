@@ -168,4 +168,49 @@ main>.sec:first-child{padding-top:96px}
   .mx{grid-template-columns:48px repeat(3,minmax(0,1fr));gap:4px;font-size:14px}
   .pick button{padding:0 12px}
 }
+/* a laptop and wider: a column that grows with the window to 1,360 px, and room around each part. The page of the opening takes the height
+   that is left (its width is 1.23 of its height), so that the letters that change it are in sight with it from 740 px of height */
+@media (min-width:1240px){
+  .wrap{max-width:1504px;padding:0 clamp(60px,10vw - 64px,72px)}
+  h1{font-size:clamp(60px,min(4.6vw,10vh),80px)}
+  h2{font-size:clamp(40px,3.2vw,56px)}
+  nav{min-height:clamp(80px,20vh - 60px,104px);gap:40px}
+  .hg{grid-template-columns:minmax(0,1fr) auto;gap:clamp(80px,7vw,112px);padding-top:clamp(16px,12vh - 80px,64px)}
+  .paper{width:clamp(500px,(100vh - 373px)*1.23,min(640px,40vw));padding:40px 48px 36px}
+  .ld{font-size:22px;margin-top:28px}
+  .hg .cta{margin-top:40px}
+  .cap{padding:clamp(32px,8vh - 32px,64px) 0 24px}
+  .keys{gap:clamp(12px,5vw - 52px,28px);padding-bottom:clamp(40px,10vh - 36px,80px)}
+  .kp{gap:clamp(4px,2.4vw - 26px,10px)}
+  .key .t{width:52px}
+  .sec{padding:clamp(72px,6vw,104px) 0}
+  main>.sec:first-child{padding-top:clamp(112px,9vw,160px)}
+  .tx{font-size:20px;margin-top:20px}
+  .g2{gap:clamp(88px,8vw,136px)}
+  .app{margin-top:56px}
+  .app-p,.app-c{padding:clamp(48px,4vw,72px)}
+  .app-p img{padding:32px 28px}
+  .app-c{gap:40px}
+  .wd{grid-template-columns:repeat(2,minmax(0,176px));gap:40px}
+  .poem{font-size:clamp(26px,2vw,32px)}
+  .mx{gap:12px}
+  .mx button,.mx .no{min-height:72px}
+  .ln{gap:16px;margin-top:36px;padding:20px 0}
+  .note{margin-top:16px}
+  .pick{margin-top:40px}
+  .sheet{padding:56px}
+  .sheet img{max-width:460px;padding:24px 28px}
+  .last{padding:clamp(72px,6vw,104px) 0 clamp(112px,9vw,160px)}
+  .last p{font-size:22px}
+  .foot .wrap{padding-block:32px}
+  /* about: a part's heading beside its text, under the same bar as the front page */
+  .about header,.about main,.about .foot .wrap{max-width:1504px}
+  .about main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,720px);column-gap:72px;align-items:start;padding-block:72px 144px}
+  .about main>*{grid-column:2}
+  .about main>:is(h1,h2){grid-column:1;grid-row:span 2}
+  .about h1{font-size:60px}
+  .about h1+p{margin-top:12px}
+  .about h2{font-size:28px}
+  .about h2,.about h2+*{margin-top:96px}
+}
 @media (prefers-reduced-motion:no-preference){.key .t,.mx button,.pick button,.cta{transition:background-color .15s}}

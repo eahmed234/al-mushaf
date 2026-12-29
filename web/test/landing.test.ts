@@ -324,7 +324,7 @@ test("the Arabic pages are the same pages in Arabic: every sentence, digit and w
   assert.deepEqual((words(unlisted(aboutAr)).replace(/الشاطبية [٠-٩–]+(?: و[٠-٩]+)?/g, " ").match(/[٠-٩]{3}/g) ?? []).slice(0, 3), figures(unlisted(about)).slice(0, 3).map(arDigits));
   // broken: a sentence with no Arabic; one left in English; a figure; a way to the English page
   assert.throws(() => arabicPage(broken("Free, no account", "Free, with no account", template)), /no Arabic for "You can also/);
-  assert.deepEqual(arabicFaults(broken(LANDING_AR["Choose the way you are learning"], "Choose yours", ar)), ["Choose", "yours"]);
+  assert.deepEqual(arabicFaults(broken(LANDING_AR["See which wujūh go together"], "Choose yours", ar)), ["Choose", "yours"]);
   assert.deepEqual(arabicFaults(broken("٦٠٤", "604", aboutAr)), ["the figure 604"]);
   assert.deepEqual(arabicFaults(broken('class="nm" href="/ar/"', 'class="nm" href="/?home"', aboutAr)), ["a way to /?home"]);
 });
