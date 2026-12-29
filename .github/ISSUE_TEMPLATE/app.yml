@@ -1,5 +1,6 @@
 name: A problem with the site or the app
 description: Something does not open, looks broken or does the wrong thing
+labels: [bug]
 body:
   - type: textarea
     id: what
@@ -11,3 +12,9 @@ body:
     id: device
     attributes:
       label: Phone or computer, and browser
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The last line of Settings, which begins with "Readings:". On the site, wujuh.app/build.json names the build too.
+      placeholder: "Readings: v6.…"

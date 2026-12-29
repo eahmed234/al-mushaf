@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use the readings or the code, please credit Wujūh and link to https://wujuh.app."
+title: "Wujūh"
+type: software
+authors:
+  - given-names: "Eisa"
+  - given-names: "Yusuf"
+url: "https://wujuh.app"
+repository-code: "https://github.com/eahmed234/al-mushaf"
+license:
+  - MIT
+  - CC-BY-4.0

@@ -72,7 +72,7 @@ checks them ([data.md](data.md#statements)).
 ## Two rules that shape everything
 
 - **The repo is public and book text is never committed.** `data/` holds page cites, not
-  quotations; `checks.book_quotes` looks for a book's words in every tracked file, and the web build fails if Arabic is left in a published cite. The one exception is the text of al-Shāṭibiyyah and the Durrah
+  quotations, but for the few words in which a book names a farsh reading, kept with the cite; `checks.book_quotes` looks for a book's words in every tracked file, and the web build fails if Arabic is left in a published cite. The one exception is the text of al-Shāṭibiyyah and the Durrah
   (`data/matn/`; [decisions.md](decisions.md), "The two poems").
 - **A change to a reading is shown, then accepted.** `./mushaf record check` holds the engine's output against its
   record (which rāwī and sūrah moved), `checks.api` compares it with KFGQPC's prints, and the pages decide. See

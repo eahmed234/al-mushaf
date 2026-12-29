@@ -1,5 +1,6 @@
 name: A mistake in a reading
 description: A word, a sign or a stop that is not what the reader reads
+labels: [bug]
 body:
   - type: input
     id: reader

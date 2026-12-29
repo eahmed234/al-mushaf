@@ -5,7 +5,7 @@
 #   .venv/bin/pip install -e ".[render]"     # or just -e . for the checks and the tests
 
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -13,6 +13,7 @@ name = "al-mushaf"
 version = "0.1.0"
 description = "A muṣḥaf for the twenty riwāyāt: data, engine and renderer"
 requires-python = ">=3.12"
+license = "MIT"
 dependencies = [
     "PyYAML>=6.0",          # data/ (mushaf_core/yamlio.py)
 ]

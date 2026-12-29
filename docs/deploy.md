@@ -9,6 +9,9 @@ shares, and what the pages say is their own address (`SITE` in `web/src/name.ts`
 gives the Pages project: every installed app takes its readings from it (`DEFAULT_ORIGIN` in `web/src/store.ts`), and `deploy`
 checks the live index there. So the project is never deleted or renamed, and that address is not sent on to the other.
 
+Two things on wujuh.app come from the Cloudflare zone and are not in the repository: its `robots.txt` is Cloudflare's managed
+one, and the Web Analytics beacon on its pages is a setting of the zone.
+
 ## The pages
 
 The landing page is at `/`, the app at `/read/`, the page about it at `/about/` and where the books differ at `/decisions/`,
@@ -24,14 +27,15 @@ so an app installed before is the same app.
 
 ## What happens on a push
 
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) has four jobs:
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) has five jobs:
 
 | Job | Does | Needs |
 | --- | --- | --- |
 | `tests` | the engine's tests (`cargo test --release`), `./mushaf check`, the whole record (`./mushaf record check`), the Python tests (`tools/test.py -j 4 --strict`), `checks.ledger` (every ruling read off the books against the engine) and `checks.api` (KFGQPC's eight riwāyāt against it) | |
 | `site` | builds from the commit: `./mushaf build` (the packs, options, vectors, page views, stop data and madd data of all twenty for every page layout, with their proof and checks; any error fails the job), `render.shapes`, the verses of the rulings (`render.shawahid_data`), the entries of `/decisions/` (`render.reconciled_data`), then in `web/` the assets (the readings cut into `data/v6/`, every page put together from them again and held to the build, and the landing page's pictures drawn last), `typecheck` and `npm run bundle` (the site from those assets). It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days), the two proofs as `proof` (90 days), and `build/` with the published assets as `built` (1 day), for `web` | |
 | `web` | `npm test` on what `site` built, in four parts at the same time, each on a machine of its own (`npm test -- --part 1/4`; [`web/test/parts.ts`](../web/test/parts.ts) divides them, and its test holds that together they are all of the checks) | `site` |
-| `deploy` | gives the readings their version ([packs.md](packs.md#the-version)): the live one's where the built index is the same but for its `build` stamp (commit and day, new at every build), else the next. Then publishes the artifact `site` with `wrangler pages deploy`, checks that the live `data/vN/index.json` is the one it published, and tags the commit `data-vMAJOR.MINOR.PATCH` where that number is new. The index names every file of the readings, of every page layout, with the stops, signs, options, verses and search, so a change to any of them is tagged; a change to the web code alone is not | `tests`, `site`, `web` |
+| `deploy` | gives the readings their version ([packs.md](packs.md#the-version)): the live one's where the built index is the same but for its `build` stamp (commit and day, new at every build), else the next. Then publishes the artifact `site` with the `wrangler pages deploy` of [`tools/deploy/`](../tools/deploy/package.json)'s lockfile, and checks that the live `data/vN/index.json` is the one it published. The Cloudflare secrets are given to that one step, and the job cannot write to the repository. The index names every file of the readings, of every page layout, with the stops, signs, options, verses and search, so a change to any of them is tagged; a change to the web code alone is not | `tests`, `site`, `web` |
+| `tag` | tags the commit `data-vMAJOR.MINOR.PATCH` where `deploy` gave a new number. The only job that may write to the repository; it has no secret | `deploy` |
 
 **A push that changes only documents runs none of it.** The push trigger has `paths-ignore` for `docs/**`, `README.md`,
 `STATUS.md`, `mobile/*.md` and `.claude/CLAUDE.md`: nothing builds or tests reads them, and a run would only build and publish the same site again. A push that also changes any other file runs everything, and a pull request is not filtered at all, so a documents-only
@@ -47,9 +51,9 @@ publishes nothing, and passes, when:
 - `main` has moved on since the commit by more than documents (the run of the newer commit deploys; a slow run never replaces a newer site);
 - the artifact's `build.json` is not of this commit (that one fails).
 
-`tests` and `site` run side by side, then the `web` jobs, then the deploy. A change to the engine is live about six minutes after
-the push (`tests` and `site` three and a half each, `web` two, the deploy half a minute); one that leaves the engine as it is compiles
-nothing; a changed `engine/Cargo.lock` compiles every dependency again, two minutes more. Deploys run one at a time. Between runs
+`tests` and `site` run side by side, then the `web` jobs, then the deploy. A change is live about ten minutes after the push;
+one that leaves the engine as it is compiles nothing, and a changed `engine/Cargo.lock` compiles every dependency again, which
+takes longer. Deploys run one at a time. Between runs
 only `sources/` and the engine's dependencies and compiled state are cached, never `build/`: every job reads and builds the
 whole repository, so what is published is what that commit makes.
 
@@ -69,7 +73,7 @@ git push                         # a branch; GitHub reads it all and builds the 
 ```
 
 If `main` is not protected yet (below) a push straight to `main` does the same: the run on that push deploys it when it
-passes. Read the run: Actions → CI → the run → `deploy` → the line "tag data-v6.…" or the notice saying why it did not
+passes. Read the run: Actions → CI → the run → `tag` → the line "tag data-v6.…", or in `deploy` the notice saying why it did not
 deploy.
 
 To redeploy a commit (after adding the secrets, or when Cloudflare failed): Actions → CI → the latest run on `main` →
@@ -146,7 +150,7 @@ Add branch protection rule** with the same fields):
 2. **Target branches** → Add target → **Include default branch**.
 3. Tick **Restrict deletions** and **Block force pushes**.
 4. Tick **Require status checks to pass**, then **Add checks** and add exactly these (they are in the list once a run
-   has finished; `deploy` is not one of them, it must not be required):
+   has finished; `deploy` and `tag` are not among them, they must not be required):
    `tests`, `site`, `web (1)`, `web (2)`, `web (3)` and `web (4)`.
 5. Leave **Require branches to be up to date before merging** off for now (the run on `main` builds the merged commit
    anyway, and `deploy` runs only if that passes).
@@ -170,6 +174,9 @@ wujuh.app is a zone of the same Cloudflare account and a custom domain of the Pa
   `CNAME` from `www` to `wujuh.app` (DNS → Records), and the redirect rule "www to wujuh.app" (Rules → Redirect Rules), 301 from
   `http*://www.wujuh.app/*` to `https://wujuh.app/${2}`. It is not a custom domain of the Pages project.
 - **Auto-renew** on, where the name was bought. If it lapses the links stop working, but no app loses its updates.
+- **Email Routing** is on (set 2026-12-28): `support@wujuh.app`, the address the site, the apps and the store listings give, is
+  sent on to the maintainer's own mailbox by a routing rule (Email → Email Routing → Routing rules), and the zone has the
+  `MX` and SPF records Cloudflare adds for it. It only receives. `npx wrangler email routing rules list wujuh.app` shows the rule.
 
 ### Optional
 

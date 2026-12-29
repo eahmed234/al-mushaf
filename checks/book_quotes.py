@@ -229,15 +229,19 @@ def book_texts() -> list[str]:
     return [f.read_text(encoding="utf-8", errors="replace") for f in sorted(BOOKS.glob("*.txt"))]
 
 
-def quran_texts() -> list[str]:
-    """Ḥafṣ's words from the spine, and each KFGQPC text."""
-    out = []
+def hafs_text() -> str:
+    """Ḥafṣ's words from the spine."""
     ws = []
     for ln in SPINE.read_text(encoding="utf-8").splitlines():
         d = json.loads(ln)
         if d.get("kind") == "word":
             ws.append("".join(chr(int(x[2:], 16)) for c in d["clusters"] for x in c["cps"].split()))
-    out.append(" ".join(ws))
+    return " ".join(ws)
+
+
+def quran_texts() -> list[str]:
+    """Ḥafṣ's words from the spine, and each KFGQPC text."""
+    out = [hafs_text()]
     for f in kfgqpc_files():
         out.append("\n".join(a["aya_text"] for a in load(f)) if f.suffix == ".zip" else f.read_text(encoding="utf-8"))
     return out
@@ -261,20 +265,31 @@ CACHE = ROOT / "build" / "book_quotes.pkl"
 VERSION = 2   # of the Corpus layout and the normalisation: bump it when either changes
 
 
-def corpus() -> Corpus:
-    """The Corpus of the books and the Qurʾān's texts here, read from build/ when they and this module's VERSION are as they
-    were when it was built (the build takes about ten seconds)."""
+def cache_key() -> tuple:
+    """What the kept Corpus was built from: this module's VERSION and each input's size and time."""
     srcs = sorted(BOOKS.glob("*.txt")) + [SPINE] + kfgqpc_files()
-    key = (VERSION, LEAST, [(str(f.relative_to(ROOT)), f.stat().st_size, f.stat().st_mtime_ns) for f in srcs])
+    return (VERSION, LEAST, [(str(f.relative_to(ROOT)), f.stat().st_size, f.stat().st_mtime_ns) for f in srcs])
+
+
+def cached() -> Corpus | None:
+    """The Corpus kept in build/, when the inputs and this module's VERSION are as they were when it was built."""
     try:
         with CACHE.open("rb") as f:
             k, state = pickle.load(f)
-        if k == key:
-            c = Corpus.__new__(Corpus)   # (plain data is kept, not the class: it would be pickled under `__main__` by `-m`)
-            c.__dict__.update(state)
-            return c
+        if k != cache_key():
+            return None
     except (OSError, pickle.PickleError, EOFError, ValueError, AttributeError):
-        pass
+        return None
+    c = Corpus.__new__(Corpus)   # (plain data is kept, not the class: it would be pickled under `__main__` by `-m`)
+    c.__dict__.update(state)
+    return c
+
+
+def corpus() -> Corpus:
+    """The Corpus of the books and the Qurʾān's texts here: `cached()`, else built (about fifteen seconds) and kept."""
+    if (c := cached()) is not None:
+        return c
+    key = cache_key()
     c = Corpus(book_texts(), quran_texts())
     try:
         CACHE.parent.mkdir(exist_ok=True)
@@ -285,9 +300,12 @@ def corpus() -> Corpus:
     return c
 
 
-def detector() -> Detector:
-    return Detector(corpus(), [(ROOT / p).read_text(encoding="utf-8") for p in TERMS if (ROOT / p).exists()],
-                    reader_names())
+def term_texts() -> list[str]:
+    return [(ROOT / p).read_text(encoding="utf-8") for p in TERMS if (ROOT / p).exists()]
+
+
+def detector(c: Corpus | None = None) -> Detector:
+    return Detector(c or corpus(), term_texts(), reader_names())
 
 
 def load_allow() -> list[dict]:

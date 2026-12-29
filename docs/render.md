@@ -89,20 +89,28 @@ the repo root.
 ### From a clean checkout to the reader
 
 ```bash
-python3 -I tools/fetch_sources.py
-python3 tools/build_spine.py
+python3 -m venv .venv && .venv/bin/pip install -e ".[render]"
+.venv/bin/python -I tools/fetch_sources.py
+.venv/bin/python tools/build_spine.py
 
-# the packs, options, vectors, page views, stop data and madd data of all twenty ruwāt, with their proof (about a minute on 7 threads)
+# the packs, options, vectors, page views, stop data and madd data of all twenty ruwāt, with their proof
 ./mushaf build
-$PY -m render.shapes                # build/page/shapes.json, needed by the web tests
-$PY -m render.shawahid_data build   # the verses of the rulings (`npm run assets` stops without it)
+.venv/bin/python -m render.shapes                    # build/page/shapes.json, needed by the web tests
+.venv/bin/python -m render.shawahid_data build       # the verses of the rulings (`npm run assets` stops without it)
+.venv/bin/python -m render.reconciled_data build     # the entries of /decisions/ (`npm run build` stops without it)
 
 cd web
 npm ci
 npm run dev                         # predev runs scripts/assets.mjs; http://127.0.0.1:8795 the landing page, /read/ the app
 ```
 
-`assets.mjs` stops with a message if a font, the packs, the stop or madd data or the verses are missing.
+`assets.mjs` stops with a message if a font, the packs, the stop or madd data or the verses are missing. Without
+`render.reconciled_data build`, `npm run build` stops and `npm run dev` cannot serve `/decisions/`.
+
+It is not quick the first time. `./mushaf build` takes a few minutes. `build/` then holds about 2.4 GB, and `engine/target`
+about 1 GB, which grows as the engine is changed. `npm run dev` first cuts the readings into `data/v6/`, puts every page
+together again to check it and draws the landing page's pictures, so it is a few minutes before it serves. The first
+`npm test` checks every page and takes several minutes more; later runs skip the pages that have not changed.
 
 ### Build and deploy
 

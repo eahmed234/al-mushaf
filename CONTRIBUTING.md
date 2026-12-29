@@ -9,18 +9,19 @@ page. You do not need to know the code. Eisa and Yusuf decide on readings, and e
 ## Rules for the data
 
 - Every fact cites a book and page, and is read from that page. Nothing is written from memory.
-- No text of the books goes in the repository, only page numbers. The one exception is the two poems, in `data/matn/`.
+- No text of the books goes in the repository, only page numbers. The exceptions are the two poems, in `data/matn/`, and the
+  few words in which a book names a reading, kept with the page in the farsh files ([docs/decisions.md](docs/decisions.md)).
 - al-Wāfī decides for the seven readers, al-Īḍāḥ for the three. The King Fahd Complex's texts are what the result is checked against,
   not where it comes from. [docs/sources.md](docs/sources.md) lists every book and what it is used for.
 
 ## Set up
 
 Follow "Run it" in the [README](README.md). To read the pages that the data cites, fetch the books too (they go in `books/`, which
-git ignores):
+git ignores; about 100 MB):
 
 ```bash
-python3 -I tools/fetch_books.py
-python3 tools/book.py wafi 74
+.venv/bin/python -I tools/fetch_books.py
+.venv/bin/python tools/book.py wafi 74
 ```
 
 ## Correct a word
@@ -38,8 +39,8 @@ The general rules, in `data/statements/` and `data/relations/`, are edited by ha
 ## Check a change
 
 ```bash
-python3 tools/check.py               # the files you changed, and what moved in every reader's reading
-python3 tools/ship.py                # everything, before a push; add --site for engine/, render/ or web/
+.venv/bin/python tools/check.py      # the files you changed, and what moved in every reader's reading
+.venv/bin/python tools/ship.py       # everything, before a push; add --site for engine/, render/ or web/
 ```
 
 A change that moves a reading lists the words that moved. Put that list in the pull request.

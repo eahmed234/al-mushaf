@@ -66,7 +66,7 @@ search, which is the twenty's) and
 
 `of`: the rāwī whose numbering, sajdahs, ḥizb quarters and seal it takes; `name`: the ways; `base`: what his own reading is
 by. The list is `BESIDE` in `web/src/ruwat.ts`, held equal to the engine's (`engine/src/rawi.rs`); the publish fails on a
-build that lacks one of them or has another. 241 files, 9 MB (2026-12-28). The web app reads it only for a reader who turns
+build that lacks one of them or has another. About 9 MB. The web app reads it only for a reader who turns
 it on ([render.md](render.md#settings)); the mobile apps read it from the site and store nothing of it.
 
 ## The index

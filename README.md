@@ -1,9 +1,13 @@
 # Wujūh
 
-Wujūh is a muṣḥaf you can read in any of the twenty riwāyāt of the ten qurrāʾ, by the way of al-Shāṭibiyyah and al-Durrah.
+Wujūh is a muṣḥaf (a copy of the Qurʾān, page by page) that you can read in any of the twenty riwāyāt (transmissions) of the ten
+qurrāʾ (readers), by the way of al-Shāṭibiyyah and al-Durrah.
 Pick a reader and the page changes to his reading. Where he has more than one way to read a rule, you choose which.
 
-**[Open the muṣḥaf](https://wujuh.app/read/)** · [Android app](https://github.com/eahmed234/al-mushaf/releases/latest) · [Its books and how it is checked](https://wujuh.app/about/)
+**[Open the muṣḥaf](https://wujuh.app/read/)** · [Its books and how it is checked](https://wujuh.app/about/)
+
+The Android app is coming to Google Play. The builds under [Releases](https://github.com/eahmed234/al-mushaf/releases) are test
+builds, and the store app will not update them. The repository is named al-mushaf; the app is Wujūh.
 
 ![Warsh's reading of page 3, with one word tapped and its ruling beside the page](.github/reader.png)
 
@@ -18,7 +22,8 @@ Tap the word in the muṣḥaf and choose Report, or [open an issue](https://git
 
 The site publishes every page of every rāwī as JSON. [docs/packs.md](docs/packs.md) has the files and how to keep them up to date.
 
-From Python, the engine gives the text of a passage word by word, with the rules behind each word:
+From Python, the engine gives the text of a passage word by word, with the rules behind each word. After the steps under
+"Run it", start `.venv/bin/python` in the repository's root folder:
 
 ```python
 from mushaf_model.api import Mushaf
@@ -40,13 +45,14 @@ for w in m.read("warsh", "2:9"):
 
 ## Run it
 
-You need Python 3.12 or later, a stable [Rust](https://rustup.rs) toolchain, and Node 22 or later for the web app.
+You need Python 3.12 or later, a stable [Rust](https://rustup.rs) toolchain, and Node 22.18 or later for the web app
+(building the phone apps needs Node 24).
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e ".[render]"
-python3 -I tools/fetch_sources.py    # the King Fahd Complex's texts and the fonts, checked by sha256
-python3 tools/build_spine.py         # the words of Ḥafṣ, which everything is keyed by
-./mushaf read warsh 1:1-3            # builds the engine the first time
+.venv/bin/python -I tools/fetch_sources.py    # the King Fahd Complex's texts and the fonts, checked by sha256
+.venv/bin/python tools/build_spine.py         # the words of Ḥafṣ, which everything is keyed by
+./mushaf read warsh 1:1-3                     # prints JSON; the first run builds the engine, a minute or two
 ```
 
 [docs/render.md](docs/render.md) says how to build the pages and open the web app.

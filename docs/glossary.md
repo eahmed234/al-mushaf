@@ -15,7 +15,7 @@ books are the reference for what they mean in the science itself.
 | khulf | a rāwī has more than one wajh at a place or for a rule |
 | ikhtilāf | disagreement between the ṭuruq of one rāwī; shown in the app as an option, the book's preferred wajh first |
 | taḥrīr | which wujūh of different rules may be read together; stored as constraints |
-| ṭarīq / ṭuruq | the chain a riwāyah comes through. The Shāṭibiyyah and the Durrah fix theirs ("ṣughrā"); a later "kubrā" version would add the Ṭayyibah's |
+| ṭarīq / ṭuruq | the chain a riwāyah comes through. The Shāṭibiyyah and the Durrah fix theirs ("ṣughrā"); the "kubrā", by the Ṭayyibah, has more ([decisions.md](decisions.md), Scope) |
 | waqf / waṣl | stopping on a word / joining it to the next |
 | ruʾūs al-āy | verse ends; they differ between the counts (Kūfī, Madanī, Baṣrī, …), and some rules depend on them |
 | rukūʿ | a section mark of the Indo-Pak prints, shown as an optional mark on the page |

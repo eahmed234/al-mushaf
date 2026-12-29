@@ -243,36 +243,52 @@ class Skips(unittest.TestCase):
 @needs.books
 @needs.sources
 class RealBooks(unittest.TestCase):
-    """A run cut from the real books, planted here at run time; the tracked tree holds none."""
+    """A run cut from the real books, planted here at run time; the tracked tree holds none. The planted runs are looked
+    for in the opening of every book, against Ḥafṣ's words alone: the whole corpus takes too long to build in a test."""
 
     @classmethod
     def setUpClass(cls):
-        cls.det = B.detector()
+        cls.openings = {f.name: f.read_text(encoding="utf-8", errors="replace")[:20000].rsplit(None, 1)[0]
+                        for f in sorted(B.BOOKS.glob("*.txt"))}
+        cls.det = B.detector(B.Corpus(list(cls.openings.values()), [B.hafs_text()]))
+        # a title, a label or a list of readers' names is allowed, so no run to be found is cut from one
+        cls.terms = " | ".join(" ".join(B.norm(ln)) for t in B.term_texts() for ln in t.split("\n"))
+        cls.names = {w for n in B.reader_names() for w in B.norm(n)}
 
-    def book_run(self, n: int, quranic: bool) -> str:
-        """n consecutive words of a book that are (not) a stretch of the Qurʾān, found by looking."""
-        for f in sorted(B.BOOKS.glob("*.txt")):
-            w = B.norm(f.read_text(encoding="utf-8", errors="replace"))
-            for i in range(0, len(w) - n, 7):
-                piece = w[i:i + n]
-                inq = all(h in self.det.quran for h in B.windows(piece))
-                if inq == quranic and all(x in self.det.vocab for x in piece) == quranic:
-                    return " ".join(piece)
-        self.fail("no such run in the books")
+    def book_run(self, text: str, n: int, quranic: bool) -> str | None:
+        """n consecutive words of a book's text that are (not) a stretch of the Qurʾān, found by looking."""
+        w = B.norm(text)
+        for i in range(0, len(w) - n, 7):
+            piece = w[i:i + n]
+            run = " ".join(piece)
+            if not quranic and (run in self.terms or set(piece) <= self.names):
+                continue
+            inq = all(h in self.det.quran for h in B.windows(piece))
+            if inq == quranic and all(x in self.det.vocab for x in piece) == quranic:
+                return run
+        return None
 
     def test_a_run_cut_from_a_book_is_found(self):
-        run = self.book_run(9, quranic=False)
-        hits = self.det.find("# " + run + "\n", "docs/planted.md")
-        self.assertEqual([h.words for h in hits], [9])
+        for name, text in self.openings.items():
+            with self.subTest(book=name):
+                run = self.book_run(text, 9, quranic=False)
+                self.assertIsNotNone(run)
+                hits = self.det.find("# " + run + "\n", "docs/planted.md")
+                self.assertEqual([h.words for h in hits], [9])
 
     def test_a_stretch_of_the_quran_cut_from_a_book_is_not_found(self):
-        run = self.book_run(9, quranic=True)
+        run = next(filter(None, (self.book_run(t, 9, quranic=True) for t in self.openings.values())), None)
+        self.assertIsNotNone(run)
         self.assertEqual(self.det.find(run, "docs/planted.md"), [])
 
     def test_the_tracked_tree_holds_no_quote_outside_the_allowlist(self):
+        corpus = B.cached()
+        if corpus is None:   # (tools/ship.py runs the same check as its `quotes` step, which builds it)
+            self.skipTest("the books' corpus is not built: python3 -m checks.book_quotes")
+        det = B.detector(corpus)
         allow = B.load_allow()
         used: set = set()
-        bad = [f"{h.path}:{h.line} ({h.words} words)" for h in B.scan_tree(self.det) if not B.allowed(h, allow, used)]
+        bad = [f"{h.path}:{h.line} ({h.words} words)" for h in B.scan_tree(det) if not B.allowed(h, allow, used)]
         self.assertEqual(bad, [])
         self.assertEqual([e["path"] for i, e in enumerate(allow) if i not in used], [])
 

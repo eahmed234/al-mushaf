@@ -48,8 +48,8 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
 - **This repo stands alone**: it depends on no other project.
 - **Licences** (the maintainer, 2026-12-27): the code MIT, the data and the published readings CC BY 4.0, both in the names of
   Eisa and Yusuf ([../LICENSE](../LICENSE), [../data/LICENSE.md](../data/LICENSE.md)).
-- **The app's id** is `io.github.eahmed234.wujuh` (the maintainer, 2026-12-27). It does not change: another id is another app on
-  the phone.
+- **The app's id** is `app.wujuh`, after the site's name (the maintainer, 2026-12-28, before any store had the app). It does not
+  change once a store has it: another id is another app on the phone.
 - **A mistake is reported without an account** by sharing its details (the maintainer, 2026-12-27): no address of ours is
   published, and the GitHub form stays beside it.
 
@@ -281,9 +281,9 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   page. Nothing rebuilds them. `python3 tools/check.py` shows what an edit changes.
 - **The farsh editor** (decided 2026-12-06; the requirement: no hand-editing of YAML, a form interface): a local page,
   `tools/editor.py`, writes the farsh files from forms beside the book page and checks each edit as it is typed. The
-  YAML files stay the record, so an agent edits the same files and either can continue the other's work. The editor
-  complements agents' corrections and does not replace them (decided 2026-12-07): an agent that finds a fault the
-  pages settle fixes it itself, citing the page, and reports it.
+  YAML files stay the record, so a tool that edits the files works on the same ones and either can continue the other's
+  work. The editor complements corrections made that way and does not replace them (decided 2026-12-07): a fault the
+  pages settle is fixed in the files, citing the page, and reported.
 - **The repo for a human engineer** (decided 2026-12-05): a `pyproject.toml` and the repo's own `.venv`; CI on every
   push that changes more than documents (`.github/workflows/ci.yml`); commit subjects of 72 characters at most, details in the body; `data/statements/`
   is the edited source; dead code is deleted, not archived; tests are named for the behaviour; `render/` uses only the

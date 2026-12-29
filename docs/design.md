@@ -20,12 +20,8 @@ brand, and every control sits in the margin.
 listing was found by the name. The site is at wujuh.app since 2026-12-28. The repository and the storage keys
 keep `al-mushaf`.
 
-A first look at the trademark registers (2026-12-28; the USPTO's search, and TMview, which holds the registers of the EU, the
-UK, Canada, India, Egypt, Jordan and others) found no mark spelled wujuh or wujooh. **Wojooh, written وجوه in Arabic, is a
-registered mark** of the Chalhoub Group, for its beauty shops: classes 3, 21, 35, 42 and 44, in Egypt, Jordan, Morocco, Tunisia,
-Türkiye, India and others; none in class 9 (apps) or 41 (teaching), and class 42 is research into cosmetics in the two entries
-opened (Jordan 133105, Tunisia TN/E/2013/1893). TMview does not hold the registers of Saudi Arabia, the
-Emirates, Kuwait, Qatar, Bahrain or Oman, which were not searched. This is no lawyer's clearance.
+A first look at the trademark registers was made on 2026-12-28; those of the Gulf were not searched. It is no lawyer's
+clearance.
 
 **The mark** (`web/src/mark.ts`) is one wāw with a square eye, as a pen writes it: an oval nib held at one angle follows a line, FontForge works out
 the outline, and the eye is held at the nib's angle (`web/scripts/mark_pen.py`; chosen by the maintainer, 2026-12-28, over the one drawn with a compass before it). It opens the name, and in the Shāṭibiyyah it stands for
@@ -61,13 +57,11 @@ In `web/src/tokens.css`. The colours of the rules on the page are not among them
 
 ## The app
 
-| Before | Now |
-|---|---|
-| seven outlined buttons of equal weight above and below the page | one line at the foot: the reader's letter, the choices of this page, go to |
-| bars lie over the first and last lines | nothing lies over the page |
-| a tap opens the card of a marked word only; any other word needs a long press, and nothing says so | a tap opens any word's card; the outer edges still turn the page |
-| five kinds of sheet | one margin with four tabs: reader, choices, go to, settings |
-| the device's own font | bundled fonts |
+- One line at the foot: the reader's letter, the choices of this page, go to.
+- Nothing lies over the page.
+- A tap opens any word's card. The outer edges turn the page.
+- One margin with four tabs: reader, choices, go to, settings.
+- The fonts are bundled.
 
 The margin on a computer is a column of 400 px and is always open. How it works is in [render.md](render.md).
 
@@ -134,17 +128,7 @@ opened again from the Settings tab.
 | 6. Two readers side by side | Compare | none needed |
 | 7. Where it comes from | a verse and its page | `docs/sources.md`, `STATUS.md` |
 
-## What was looked at
+## Why it looks unlike other Qurʾān apps
 
-| App or site | What it does | What we take, or avoid |
-|---|---|---|
-| [Quran.com](https://quran.com) | blue and white; Study Mode has held qirāʾāt material since January 2026 ([changelog](https://feedback.quran.com/changelog)) | avoid: a donation notice over the reading page |
-| [Nuqayah](https://nuqayah.com), [tafsir.app](https://tafsir.app) | a dense list of works with no boxes | take: type and rows in place of cards |
-| [Ayah](https://ayahapp.com) | almost nothing but the page | take: a page left alone |
-| [Tarteel](https://tarteel.ai) | black, white, one green; argues that a fixed layout serves memory ([blog](https://tarteel.ai/blog/from-page-to-screen-rethinking-quran-rendering-for-the-digital-age/)) | take: lines never move |
-| [nquran.com](https://www.nquran.com) | five menus for each āyah | avoid: many menus where one would do |
-| al-Jāmiʿ lil-Qirāʾāt al-ʿAshr, Taḥbīr al-Qirāʾāt, Aswaat, Maṣāḥif al-Qirāʾāt (App Store) | page images or a Ḥafṣ text with notes | none was seen to show the readers' letters or to keep choices to valid ones |
-| [awesome-design-md](https://github.com/voltagent/awesome-design-md): Apple, Sanity, Mercury | the product on a bare ground; one type family for all; one solid button in a group | take all three |
-
-Green, gold and cream are the colours of most of these apps, and an open book or lettering in a ring is the usual icon.
+Green, gold and cream are the colours of most Qurʾān apps, and an open book or lettering in a ring is the usual icon.
 That is why this design uses neither.
