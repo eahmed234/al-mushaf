@@ -70,8 +70,7 @@ export const AR: Readonly<Record<string, string>> = {
   "Previous page": "الصفحة السابقة",
   "Previous page (→ key)": "الصفحة السابقة (مفتاح →)",
   "Go to": "انتقال",
-  "Options: {0}": "الخيارات: {0}",
-  "{0} on this page": "في هذه الصفحة: {0}",
+  "{0} on this page": "{0} في هذه الصفحة",
   "{0} set": "المختار منها: {0}",
   "Key": "المفتاح",
   "Settings": "الإعدادات",
@@ -80,6 +79,9 @@ export const AR: Readonly<Record<string, string>> = {
   "page {0}": "صفحة {0}",
   "Comparing {0} with {1}": "مقارنة {0} مع {1}",
   "Rāwī: {0}. Change": "الراوي: {0}. تغيير",
+  "Skip to the page": "الانتقال إلى الصفحة",
+  "The page’s words. Arrow keys move between them; Enter opens a word’s card.": "كلمات الصفحة. تنتقل الأسهم بينها، ويفتح مفتاح الإدخال بطاقة الكلمة.",
+  "has choices": "فيها خيارات",
 
   // --- the page size
   "Page size": "حجم الصفحة",

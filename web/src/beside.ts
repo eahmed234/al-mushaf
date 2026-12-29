@@ -71,7 +71,7 @@ export function ownEntry(of: RawiEntry, b: BesideReading): RawiEntry {
 export function tariqHtml(current: string, besides: readonly BesideReading[]): string {
   const of = rawiOf(current), others = besides.filter((b) => b.of === of);
   if (!others.length) return "";
-  const button = (id: string, name: string) => `<button role="radio" data-tariq="${esc(id)}" aria-checked="${id === current}"><span class="t">${esc(name)}</span></button>`;
+  const button = (id: string, name: string) => `<button role="radio" data-tariq="${esc(id)}" aria-checked="${id === current}" tabindex="${id === current ? 0 : -1}"><span class="t">${esc(name)}</span></button>`;
   return `<div class="opt tariq"><div class="opt-h"><h4><span class="kl">${t("Ṭarīq")}</span></h4></div>` +
     `<div class="seg" role="radiogroup" aria-label="${t("Ṭarīq")}">${button(of, named(others[0].base))}${others.map((b) => button(b.id, named(b.name))).join("")}</div>` +
     (current !== of ? `<p class="trial">${t("Experimental and unfinished: do not learn or recite from it.")}</p>` : "") + `</div>`;

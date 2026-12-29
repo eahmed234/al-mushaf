@@ -62,13 +62,39 @@ export function textLayer(v: Pick<PageView, "lines">, surahName: (n: number) => 
 export const layerWords = (parts: readonly TextPart[]): string[] => parts.flatMap((p) => (p.kind === "ayah" ? p.words : []));
 
 /** The layer as HTML: a heading for a sūrah, a paragraph for the basmalah and for each āyah or part of one (the
- *  āyah end's sign and number last). The element is `lang="ar" dir="rtl"` and visually hidden by its caller. */
-export function textLayerHtml(parts: readonly TextPart[]): string {
+ *  āyah end's sign and number last). The element is `lang="ar" dir="rtl"` and visually hidden by its caller.
+ *
+ *  `words`: each word of an āyah is an element of its own, which the keys and a screen reader go to and press (the card of
+ *  the word); one that a choice can change (`choices`: slots) is described by the element `hint`. No role on them: a page
+ *  read through is its words and nothing between them. */
+export function textLayerHtml(parts: readonly TextPart[], words?: { choices: ReadonlySet<string>; hint: string }): string {
+  const word = (text: string, slot: string) => (words
+    ? `<span data-word="${esc(slot)}" tabindex="-1"${words.choices.has(slot) ? ` aria-describedby="${words.hint}"` : ""}>${esc(text)}</span>`
+    : esc(text));
   return parts.map((p) => {
     if (p.kind === "surah") return `<h3>${p.name ? `${SURAH_WORD} ${esc(p.name)}` : SURAH_WORD}</h3>`;
     if (p.kind === "basmalah") return `<p>${esc(p.text)}</p>`;
-    return `<p>${[...p.words, ...(p.end ? [p.end.sign] : [])].map(esc).join(" ")}</p>`;
+    return `<p>${[...p.words.map((w, i) => word(w, p.slots[i])), ...(p.end ? [esc(p.end.sign)] : [])].join(" ")}</p>`;
   }).join("");
+}
+
+/** Where a key moves the word in hand, among a page's words in reading order (`line`: the word's; `mid`: its middle
+ *  across the page): another of them; past the page's first or last (`back`, `on`); null: not a key of the words. A
+ *  muṣḥaf is read right to left, whatever the interface's language: ← is the next word. ↑ and ↓ go to the nearest word of
+ *  the line above or below, Home and End to the line's first and last. */
+export function wordMove(words: readonly { line: number; mid: number }[], i: number, key: string): number | "back" | "on" | null {
+  if (key === "ArrowLeft") return i + 1 < words.length ? i + 1 : "on";
+  if (key === "ArrowRight") return i > 0 ? i - 1 : "back";
+  const at = words[i];
+  if (!at || !["ArrowUp", "ArrowDown", "Home", "End"].includes(key)) return null;
+  if (key === "Home") return words.findIndex((w) => w.line === at.line);
+  if (key === "End") return words.findLastIndex((w) => w.line === at.line);
+  const lines = words.map((w) => w.line).filter((n) => (key === "ArrowDown" ? n > at.line : n < at.line));
+  if (!lines.length) return i;
+  const line = key === "ArrowDown" ? Math.min(...lines) : Math.max(...lines);
+  let best = i, off = Infinity;
+  words.forEach((w, j) => { if (w.line === line && Math.abs(w.mid - at.mid) < off) { off = Math.abs(w.mid - at.mid); best = j; } });
+  return best;
 }
 
 /** "A, B and C". */

@@ -39,7 +39,7 @@ import { stopMarks, waysOf, wordsToMark } from "./stopmarks.ts";
 import { asWritten, clampSize, columnOf, DEFAULT_FREE, eased, endsOpen, firstSlot, freeGeometry, joinViews, largeText, lineOf, numbered, ownAyat, pageEm, pageLines, rowsOf, sameLines, screenBefore, screenFrom, SIZE, SPACING, usualSize, WIDTH, type FreeText, type Lines, type Part, type Place } from "./free.ts";
 import { makeScroller, READ_AT, type Made } from "./scroller.ts";
 import { arDigits, differSaid, isArabic, iso, keepLang, named, num, said, saidCites, saidFull, saidQari, startLang, t, term, type Lang } from "./i18n.ts";
-import { announcement, esc, SURAH_WORD, textLayer, textLayerHtml } from "./a11y.ts";
+import { announcement, esc, SURAH_WORD, textLayer, textLayerHtml, wordMove } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
 import { LIGHT_LAM_SLOT, lightLamAt } from "./madd.ts";
 import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddShown, squareSlots, type MaddShown } from "./madd_reader.ts";
@@ -66,6 +66,7 @@ import * as mg from "./margin.ts";
 import { choose, firstOpening, move, says, startTour, TOUR_FIRST, TOUR_KEYS, TOUR_RAWI, TOUR_RULE, TOUR_WORD, type Move, type Says, type Tour, type TourKey } from "./tour.ts";
 import { answerStep, choiceStep, doneStep, readerStep, saysText, twoStep, wordStep } from "./tour_view.ts";
 import { glyph, IMAMS, seal } from "./letters.ts";
+import { wireToolbars } from "./roving.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const rawiSel = $<HTMLSelectElement>("rawi"), pageIn = $<HTMLInputElement>("page");
@@ -78,6 +79,9 @@ const card = $("card"), errorBox = $("error");
 const optBtn = $<HTMLButtonElement>("options-open"), gotoBtn = $<HTMLButtonElement>("goto-open"), rawiBtn = $<HTMLButtonElement>("rawi-open");
 const tourEl = $("tour"), keyEl = $("key"), gotoEl = $("goto"), marginEl = $("margin"), drawer = $("drawer"), reader = main.parentElement!;
 const linkNote = $("linknote"), editionNote = $("editionnote"), live = $("live");
+/** A note come up over the foot line (and the Settings tab's own copy of it) is said here, once: the notes themselves are
+ *  shown and hidden, which a screen reader does not reliably hear. */
+const noteLive = $("note-live");
 const cmpBtn = $<HTMLButtonElement>("cmp-open"), cmpDone = $<HTMLButtonElement>("cmp-done"), cmpA = $<HTMLButtonElement>("cmp-a"), cmpB = $<HTMLButtonElement>("cmp-b");
 /** `?dev`: the margin line numbers, the timing line, the Painter choice, the slot range in the heading, an error's stack. */
 const DEV = new URLSearchParams(location.search).has("dev");
@@ -91,6 +95,7 @@ let PAGE_STYLE = DAY_STYLE;
 const phone = () => matchMedia(PHONE).matches;
 // the interface's language (Settings, "Language"): set, and the markup put in it, before anything is drawn (src/i18n.ts)
 startLang(document);
+wireToolbars(document);
 const icon = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const CLOSE_ICON = icon("M6 6l12 12M18 6L6 18");
 const STOP_ICON = icon("M6 9l6 6 6-6"), MARK_ICON = icon("M7 4h10v16l-5-4-5 4z"), SHARE_ICON = icon("M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"),
@@ -757,8 +762,11 @@ function setMargin(to: mg.Margin) {
   placeNotices(now);
   // (mobile/scripts read the class)
   panel.classList.toggle("open", now === "choices");
-  // the page is out of sight under a pane of the whole height: nor to the Tab key or a screen reader
-  reader.inert = $("mhead").inert = $("rest").inert = mg.whole(margin, column(), short());
+  // the page is out of sight under a pane of the whole height, the page bar and the foot line under any sheet: nor are
+  // they to the Tab key or a screen reader
+  reader.inert = mg.whole(margin, column(), short());
+  $("mhead").inert = $("rest").inert = !column() && now !== null;
+  $("skip").hidden = reader.inert;
   rawiBtn.setAttribute("aria-expanded", String(now === "reader"));
   optBtn.setAttribute("aria-expanded", String(now === "choices"));
   for (const b of [gotoBtn, $("cmp-menu")]) b.setAttribute("aria-expanded", String(now === "goto"));
@@ -783,9 +791,10 @@ function placeNotices(now: mg.Tab | "card" | null) {
 }
 /** The margin shut (a column only puts its card away); the focus goes back to what opened it. */
 function shut() {
-  const had = drawer.contains(document.activeElement);
+  const inCard = cardHolds(), had = drawer.contains(document.activeElement);
   setMargin(mg.close(margin));
-  if (had && inMargin() === null && opener?.isConnected && opener.offsetParent !== null) opener.focus({ preventScroll: true });
+  if (inCard) fromCard(inCard);
+  else if (had && inMargin() === null && opener?.isConnected && opener.offsetParent !== null) opener.focus({ preventScroll: true });
 }
 
 /** The lines' bottoms on the pages as drawn, px from the reading area's top, which the word in hand is on (the selected
@@ -902,6 +911,7 @@ function renderTour() {
   document.body.dataset.tour = at;
   // (the page answers in step 2 only)
   reader.inert = at !== "word";
+  $("skip").hidden = reader.inert;
   $("rest").inert = true;   // (the foot line lies under the step)
   let html: string, hand: string | undefined;
   if (at === "reader") html = readerStep(readerTable("read", tour.rawi, tour.rawi), esc(who(tour.rawi)), esc(who(TOUR_FIRST)));
@@ -916,7 +926,8 @@ function renderTour() {
     const rows = r ? TOUR_KEYS.map((key) => {
       const pk = r.keys.find((x) => x.cat.key === key) ?? null;
       // (a second row of the panel's own: its id stays the panel's)
-      return optRow(pk?.cat ?? keyOf(TOUR_RAWI, key)!, pk, r).replace(` id="opt-`, ` data-row="`);
+      // (the step's heading is a second-level one: the rows' are the next)
+      return optRow(pk?.cat ?? keyOf(TOUR_RAWI, key)!, pk, r).replace(` id="opt-`, ` data-row="`).replace(/<(\/?)h4>/g, "<$1h3>");
     }).join("") : "";
     const ask = r ? name(TOUR_KEYS[0], keyOf(TOUR_RAWI, TOUR_KEYS[0])!.wujuh[1].wajh) : "";
     html = choiceStep(saysText(tourSays, name, who(TOUR_RAWI), ask), rows, tour);
@@ -1029,10 +1040,15 @@ document.addEventListener("visibilitychange", () => wake.visibility());
 // the app's own notes (F24's, the pages shown): over the foot line, or at the column's foot (index.html #footnotes)
 /** F24: the sentence (HTML, escaped) naming the reading shown in place of the one a link asked for; null clears it. */
 function showLinkNote(html: string | null) {
+  const was = linkNote.hidden ? "" : $("linknote-text").textContent;
   $("linknote-text").innerHTML = html ?? "";
   linkNote.hidden = html === null;
+  const now = html === null ? "" : $("linknote-text").textContent!;
+  if (now !== was) noteLive.textContent = now;
 }
-$("linknote-x").addEventListener("click", () => showLinkNote(null));
+/** A note dismissed by the keys: the focus to the page's words. */
+function noteGone(e: Event) { if ((e.currentTarget as HTMLElement).matches(":focus-visible")) (wordStops() ?? main).focus({ preventScroll: true }); }
+$("linknote-x").addEventListener("click", (e) => { noteGone(e); showLinkNote(null); });
 linkNote.addEventListener("click", (e) => {
   if (!(e.target as Element).closest("[data-own]")) return;
   lent.back();
@@ -1061,7 +1077,7 @@ function showRawi() {
   $("foot-seal").innerHTML = $("mtab-seal").innerHTML = seal(id, true);
   $("foot-name").textContent = own;
   $("mtab-name").textContent = RAWI.get(rawiOf(id))?.label ?? own;   // (the tabs are narrow, and the switch in the choices says the rest)
-  rawiBtn.setAttribute("aria-label", t("Rāwī: {0}. Change", full));
+  nameRawiButton();
   $("who-seals").innerHTML = seal(id, true) + (c ? seal(c.id, false) : "");
   $("who-name").textContent = c ? t("{0} and {1}", own, c.label) : full;
   $("who-ar").textContent = r?.ar ?? "";
@@ -1074,12 +1090,17 @@ function showRawi() {
   const short = !!r && !!c && r.en !== c.en;
   for (const [b, x, on] of [[cmpA, r, !showCmp], [cmpB, c, showCmp]] as const) {
     b.innerHTML = x ? `${seal(x.id, on)}<span class="nm">${esc(twin ? named(x.id === twin.of ? twin.base : twin.name) : short ? x.en : x.label)}</span>` : "";
-    b.setAttribute("aria-label", x?.full ?? "");
+    const seen = b.querySelector(".nm")?.textContent ?? "", full = x?.full ?? "";
+    b.setAttribute("aria-label", full.includes(seen) ? full : `${seen}${t(", ")}${full}`);
     b.setAttribute("aria-pressed", String(on));
   }
   const k = $("key-cmp");
   k.hidden = !c;
   if (c) k.textContent = t("Comparing {0} with {1}: the words the two read differently are shaded. The other marks show where each differs from Ḥafṣ.", r?.label ?? "", c.label);
+}
+/** The foot line's rāwī button is named by what it shows, then by what it does. */
+function nameRawiButton() {
+  rawiBtn.setAttribute("aria-label", t("Rāwī: {0}. Change", ["foot-name", "foot-place"].map((id) => $(id).textContent).filter(Boolean).join(" ")));
 }
 /** The other rāwī of the same qāriʾ. */
 const sibling = (id: string) => site.ruwat.find((x) => x.qari === RAWI.get(id)?.qari && x.id !== rawiOf(id))?.id ?? null;
@@ -1250,7 +1271,7 @@ function hafsRow(s: Site["surahs"][number], ayah: number): string {
   const own = ownOf(hafsHere(), s.n, ayah), slot = `${s.n}:${ayah}:1`, page = pageNear(slot);
   if (own === null || own === ayah || page === null) return "";
   const name = isArabic() ? s.name ?? "" : s.en ?? "", said = `${num(own)} · ${hafsSaid([ayah, ayah])}`;
-  return `<li><button data-hit="${slot}" aria-label="${esc(`${name} ${said}, ${t("page {0}", page)}`)}"><span class="no"></span><span class="sa" lang="ar" dir="rtl">${esc(s.name ?? "")}</span>` +
+  return `<li><button data-hit="${slot}"><span class="no"></span><span class="sa" lang="ar" dir="rtl">${esc(s.name ?? "")}</span>` +
     `<span class="se">${esc(isArabic() ? said : `${name} ${said}`)}</span><span class="sp">${t("p. {0}", page)}</span></button></li>`;
 }
 /** What is said of an āyah the rāwī's count does not have. */
@@ -1270,7 +1291,7 @@ function renderSurahList() {
     const asked = ayah !== null ? `${num(ayah)}${his ? ` · ${hafsSaid(his)}` : ""}` : "", name = `${(isArabic() ? s.name : s.en) ?? ""}${asked && ` ${asked}`}`;
     // (in Arabic the name is already there: beside it only the āyah asked for)
     const beside = isArabic() ? asked : name;
-    return `<li><button data-surah="${s.n}"${s.n === here ? ` aria-current="true"` : ""} aria-label="${esc(`${num(s.n)} ${name}, ${t("page {0}", page)}${s.n === here ? `, ${t("you are here")}` : ""}`)}">` +
+    return `<li><button data-surah="${s.n}"${s.n === here ? ` aria-current="true"` : ""}>` +
       `<span class="no">${num(s.n)}</span><span class="sa" lang="ar" dir="rtl">${esc(s.name ?? "")}</span>` +
       `<span class="se">${esc(beside)}${s.n === here && ayah === null ? ` <span class="here">${t("you are here")}</span>` : ""}</span><span class="sp">${t("p. {0}", page)}</span></button></li>${other}`;
   }).join("") + hits || `<li class="empty">${t("No sūrah matches “{0}”.", esc(gq.value.trim()))}</li>`;
@@ -1365,11 +1386,30 @@ function renderMarks() {
 }
 $("mark-page").addEventListener("click", () => { const p = pageMark(); marksUndo = null; if (p) setBookmarks(toggled(bookmarks, p)); });
 $("marks-whose").addEventListener("click", (e) => { const b = (e.target as Element).closest<HTMLElement>("[data-whose]"); if (b) { marksOf = b.dataset.whose as typeof marksOf; renderMarks(); } });
-$("marks-msg").addEventListener("click", (e) => { if ((e.target as Element).closest("[data-marks-undo]") && marksUndo) { const was = marksUndo; marksUndo = null; setBookmarks(was); } });
+/** A list's `i`th control after one was taken from it or put back: that one, else the last, else `other`. */
+function focusAt(box: HTMLElement, selector: string, i: number, other: string) {
+  const all = box.querySelectorAll<HTMLElement>(selector);
+  (all[i] ?? all[all.length - 1] ?? box.querySelector<HTMLElement>(other))?.focus({ preventScroll: true });
+}
+/** Where in the list the bookmark last removed stood. */
+let removedAt = 0;
+$("marks-msg").addEventListener("click", (e) => {
+  if (!(e.target as Element).closest("[data-marks-undo]") || !marksUndo) return;
+  const was = marksUndo;
+  marksUndo = null;
+  setBookmarks(was);
+  focusAt($("gp-marks"), "#marks-list [data-bm]", removedAt, "#mark-page");
+});
 $("marks-list").addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>("button"), i = +(b?.dataset.bm ?? b?.dataset.bmX ?? -1), m = marksShown[i];
   if (!b || !m) return;
-  if (b.dataset.bmX !== undefined) { marksUndo = bookmarks; setBookmarks(bookmarks.filter((x) => !sameMark(x, m))); return; }
+  if (b.dataset.bmX !== undefined) {
+    marksUndo = bookmarks;
+    setBookmarks(bookmarks.filter((x) => !sameMark(x, m)));
+    removedAt = i;
+    focusAt($("gp-marks"), "#marks-list [data-bm-x]", i, "#mark-page");
+    return;
+  }
   leaveGoto();
   const of = here(m.rawi);
   if (of) void openPlace(of, m.slot, m.of === "ayah");
@@ -1511,7 +1551,7 @@ function wordSVG(text: string | null | undefined, cls = "qw", madd = false, than
   }
   const pad = 40, w = x1 - x0 + 2 * pad, h = y1 - y0 + 2 * pad;
   const svg = `<svg class="${cls}" viewBox="${(x0 - pad).toFixed(0)} ${(-y1 - pad).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" ` +
-    `style="aspect-ratio:${(w / h).toFixed(3)}" role="img" aria-label="${esc(text)}" fill="currentColor">${out.join("")}</svg>`;
+    `style="aspect-ratio:${(w / h).toFixed(3)}" role="img" lang="ar" aria-label="${esc(text)}" fill="currentColor">${out.join("")}</svg>`;
   wordSvgCache.set(key, svg);
   return svg;
 }
@@ -1785,6 +1825,8 @@ function showSurah(page: number, n: number) {
   const s = surahName(n), said = s ? surahSaid(s) : "";
   $("foot-place").textContent = t("{0} · page {1}", said, page);
   document.title = [said, t("p. {0}", page), NAMES[rawiSel.value] ?? rawiSel.value, t("Wujūh")].filter(Boolean).join(" · ");
+  $("page-h").textContent = document.title;
+  nameRawiButton();
   $("goto-at").textContent = t("page {0}", page);
   $("page-sura").textContent = said;
 }
@@ -1905,6 +1947,7 @@ function showBeside(turning: boolean) {
   if (!selected) closeCard();
   else openCard(selected);
   if (inMargin() === "goto") followGoto(turning);
+  if (scrolling()) wordStops();
 }
 /** The dev line: how long the layout (`tl` to `tp`) and the painting took. */
 function timed(tl: number, tp: number, ahead: boolean) {
@@ -2454,15 +2497,30 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
 /** F22: the drawing is a picture to assistive technology; the page's words are a hidden text layer (a11y.ts), from the
  *  same view, so a changed option changes it too. Each reading shown has its own. */
 function putText({ el, r }: Section) {
-  const text = document.createElement("div");
-  text.className = "sr-only text-layer";
-  text.lang = "ar"; text.dir = "rtl";
-  text.innerHTML = textLayerHtml(textLayer(withSajdahs(r.madd.view, settings.sajdahs), (n) => surahName(n)?.name ?? undefined));
-  el.querySelector(".surface")!.before(text);
+  const layer = document.createElement("div");
+  layer.className = "sr-only text-layer";
+  layer.setAttribute("role", "group");
+  layer.setAttribute("aria-label", t("The page’s words. Arrow keys move between them; Enter opens a word’s card."));
+  layer.dataset.rawi = r.rawi;
+  layer.dataset.page = String(r.page);
+  const hint = `word-choices-${++hints}`, said = document.createElement("span"), words = document.createElement("div");
+  said.id = hint;
+  said.hidden = true;
+  said.textContent = t("has choices");
+  words.lang = "ar"; words.dir = "rtl";
+  words.innerHTML = textLayerHtml(textLayer(withSajdahs(r.madd.view, settings.sajdahs), (n) => surahName(n)?.name ?? undefined),
+    { choices: new Set(r.keys.flatMap((k) => k.slots)), hint });
+  layer.append(said, words);
+  el.querySelector(".surface")!.before(layer);
 }
+/** Each text layer's description of a word with choices has its own id. */
+let hints = 0;
 
 /** The pages on screen. `come`: how a page turned to comes in; `ahead`: its elements, built before the turn. */
 function paint(turning = false, come = "", ahead?: Section[]) {
+  keepWords(() => paintNow(turning, come, ahead));
+}
+function paintNow(turning: boolean, come: string, ahead?: Section[]) {
   if (scrolling()) { for (const row of rows.values()) if (row.el.isConnected) dressRow(row); return; }
   if (scroller.pages().length) scroller.clear();   // (it was scrolled until now)
   // the same page drawn again (a toggle, a word chosen): it keeps its place in a page larger than the screen
@@ -2759,6 +2817,7 @@ function restHere() {
   saveState(page);
   for (const [p, row] of rows) if (row.el.parentElement !== strip) { row.el.remove(); rows.delete(p); }
   bench.replaceChildren();
+  wordStops();   // (the Tab stop goes with the page read)
   if (restedOn === current) return;
   restedOn = current;
   prefetchAround(readings, page);
@@ -3049,6 +3108,7 @@ if (DEV) (globalThis as { wordRect?: unknown }).wordRect = (slot: string) => {
   return null;
 };
 function showWord(hit: { slot: string; r: Reading } | null) {
+  cardBack = null;
   sought = null;
   selected = hit?.slot ?? null;
   cardRawi = hit?.r.rawi ?? rawiSel.value;
@@ -3056,11 +3116,120 @@ function showWord(hit: { slot: string; r: Reading } | null) {
   if (selected) openCard(selected); else closeCard();
 }
 
+// --- the page's words, by the keys and by a screen reader (the hidden text, a11y.ts) ----------------------------------
+
+/** The word the keys were last on. */
+let cursor: { rawi: string; slot: string } | null = null;
+/** Past a page's edge by an arrow: the page is turned, and its first or last word taken. `was`: the text left. */
+let pastEdge: { rawi: string; was: string; last: boolean } | null = null;
+const layerOf = (w: Element) => w.closest<HTMLElement>(".text-layer")!;
+const layersNow = () => [...main.querySelectorAll<HTMLElement>(".text-layer")].filter((x) => !x.closest(".ghost"));
+const wordsOf = (layer: Element) => [...layer.querySelectorAll<HTMLElement>("[data-word]")];
+const wordEl = (rawi: string, slot: string) =>
+  layersNow().filter((x) => x.dataset.rawi === rawi).flatMap(wordsOf).find((w) => w.dataset.word === slot) ?? null;
+const readingAt = (w: Element) => surfaces().find((x) => x.el.closest(".page") === w.closest(".page"))?.r ?? null;
+const inView = (el: Element) => {
+  const b = el.closest(".page")!.getBoundingClientRect(), m = main.getBoundingClientRect();
+  return b.bottom > m.top && b.top < m.bottom;
+};
+/** The words are one Tab stop (two with two readings side by side): the word last in hand where it is on the page read,
+ *  else the page's first. The rest are reached by the arrows. Returns the one of the reading last in hand. */
+function wordStops(): HTMLElement | null {
+  const layers = layersNow();
+  let here = layers.filter((x) => x.dataset.page === pageIn.value && inView(x));
+  if (!here.length) here = layers.filter(inView).slice(0, 1);
+  if (!here.length) here = layers.slice(0, 1);
+  const stops = new Map<string, HTMLElement>();
+  for (const layer of here) {
+    const rawi = layer.dataset.rawi!, words = wordsOf(layer), at = words.find((w) => cursor?.rawi === rawi && cursor.slot === w.dataset.word) ?? words[0];
+    if (at && !stops.has(rawi)) stops.set(rawi, at);
+  }
+  const all = new Set(stops.values());
+  for (const layer of layers) for (const w of wordsOf(layer)) w.tabIndex = all.has(w) ? 0 : -1;
+  return stops.get(cursor?.rawi ?? "") ?? stops.values().next().value ?? null;
+}
+/** The drawings are to be built again: the keys stay on their word, or go on to the page turned to. */
+function keepWords(redraw: () => void) {
+  const at = document.activeElement?.closest?.<HTMLElement>(".text-layer [data-word]") ?? null;
+  if (at) cursor = { rawi: layerOf(at).dataset.rawi!, slot: at.dataset.word! };
+  redraw();
+  const stop = wordStops();
+  const away = document.activeElement;
+  if (pastEdge && away && away !== document.body && !away.closest(".text-layer")) pastEdge = null;   // (he has gone elsewhere)
+  if (pastEdge) {
+    const layer = layersNow().find((x) => x.dataset.rawi === pastEdge!.rawi), words = layer ? wordsOf(layer) : [];
+    if (words.length && layer!.textContent !== pastEdge.was) {
+      const to = words[pastEdge.last ? words.length - 1 : 0];
+      pastEdge = null;
+      to.focus({ preventScroll: true });
+    }
+  } else if (at && !at.isConnected) (wordEl(cursor!.rawi, cursor!.slot) ?? stop)?.focus({ preventScroll: true });
+}
+/** A frame round the word the keys are on, on the drawing: the words themselves are not seen. */
+function frameWord(w: HTMLElement | null) {
+  for (const x of main.querySelectorAll(".wfocus")) x.remove();
+  if (!w || !w.matches(":focus-visible")) return;
+  const box = readingAt(w)?.dl?.words.find((x) => x.slot === w.dataset.word), svg = w.closest(".page")!.querySelector(".surface > svg");
+  if (!box || !svg) return;
+  const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  for (const [k, v] of Object.entries({ class: "wfocus", x: box.x0 - 3, y: box.y0 + 4, width: box.x1 - box.x0 + 6, height: box.y1 - box.y0 - 8, rx: 6 })) rect.setAttribute(k, String(v));
+  svg.append(rect);
+  rect.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+/** A word of the text pressed (Enter, Space, a screen reader's own press): its card. */
+function openWord(w: HTMLElement) {
+  const r = readingAt(w), slot = w.dataset.word!;
+  if (!r) return;
+  // (the first opening: its one word, ringed, answers)
+  if (tour) { if (tour.at === "word" && r.rawi === TOUR_RAWI && slot === TOUR_WORD) tourMove("word"); return; }
+  cursor = { rawi: r.rawi, slot };
+  cardFrom(() => wordEl(r.rawi, slot), { slot, r });
+}
+/** An arrow past the page's last word or before its first: the page turned, as the arrows do elsewhere. */
+function pastPage(w: HTMLElement, d: 1 | -1) {
+  if (tour) return;
+  const layer = layerOf(w), rawi = layer.dataset.rawi!;
+  if (scrolling()) {
+    // the next page's words are there already; else it is scrolled to
+    const layers = layersNow().filter((x) => x.dataset.rawi === rawi).sort((a, b) => Number(a.dataset.page) - Number(b.dataset.page));
+    const next = layers[layers.indexOf(layer) + d];
+    if (next) wordsOf(next).at(d > 0 ? 0 : -1)?.focus({ preventScroll: true });
+    else flowBy(d);
+    return;
+  }
+  if (!neighbour(d)) return;
+  pastEdge = { rawi, was: layer.textContent!, last: d < 0 };
+  turnBy(d);
+}
+main.addEventListener("keydown", (e) => {
+  const w = (e.target as Element).closest?.<HTMLElement>(".text-layer [data-word]");
+  if (!w || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openWord(w); return; }
+  const words = wordsOf(layerOf(w)), boxes = new Map(readingAt(w)?.dl?.words.map((x) => [x.slot, x]));
+  const to = wordMove(words.map((el) => { const b = boxes.get(el.dataset.word!); return { line: b?.line ?? 0, mid: b ? (b.x0 + b.x1) / 2 : 0 }; }), words.indexOf(w), e.key);
+  if (to === null) return;
+  e.preventDefault();
+  e.stopPropagation();   // (the word's own arrows: no page is turned by them inside it)
+  if (typeof to === "number") words[to].focus({ preventScroll: true });
+  else pastPage(w, to === "on" ? 1 : -1);
+});
+main.addEventListener("click", (e) => { const w = (e.target as Element).closest<HTMLElement>(".text-layer [data-word]"); if (w) openWord(w); });
+main.addEventListener("focusin", (e) => {
+  const w = (e.target as Element).closest<HTMLElement>(".text-layer [data-word]");
+  if (!w) return;
+  cursor = { rawi: layerOf(w).dataset.rawi!, slot: w.dataset.word! };
+  for (const x of wordsOf(layerOf(w))) x.tabIndex = x === w ? 0 : -1;
+  frameWord(w);
+});
+main.addEventListener("focusout", () => frameWord(null));
+$("skip").addEventListener("click", (e) => { e.preventDefault(); (wordStops() ?? main).focus(); });   // (no #pages in the address: that is the reader's place)
+
 const LONG_PRESS = 500, SLOP = 10;
 /** `axis`: which way a touch went first; sideways, the page is dragged from `from` on. */
 let gesture: { id: number; x: number; y: number; dx: number; dy: number; long: boolean; timer: number; touch: boolean; axis: "" | "x" | "y"; from: number; at: number; samples: [number, number][] } | null = null;
 main.addEventListener("pointerdown", (e) => {
-  if (e.button !== 0 || tour) return;
+  // (a screen reader's press on a word of the text is a click alone, not a tap where its coordinates fall)
+  if (e.button !== 0 || tour || (e.target as Element).closest(".text-layer")) return;
   // a second finger (a pinch): neither a turn nor a tap
   if (gesture && e.pointerId !== gesture.id && !e.isPrimary) { dropGesture(); return; }
   dropGesture();   // a gesture whose pointerup went elsewhere
@@ -3206,7 +3375,9 @@ keyEl.addEventListener("click", (e) => {
   const b = (e.target as Element).closest<HTMLElement>("[data-word]"), r = b && current.find((x) => x.rawi === b.dataset.in);
   if (!b || !r) return;
   shut();
-  showWord({ slot: b.dataset.word!, r });
+  // (the list is in the tab that was shut under the page: back to the word on the page)
+  const slot = b.dataset.word!, id = r.rawi;
+  cardFrom(() => (b.getClientRects().length ? b : wordEl(id, slot)), { slot, r });
 });
 /** Turn to the next page the two compared read differently. */
 let seeking = 0;
@@ -3275,21 +3446,32 @@ function renderNotices(r: Reading, all: Reading[] = [r]) {
   for (const x of rs) {
     // (shown without the bars too: the page has not what the reader asked of it, and nothing on it says so)
     if (x.stops?.none && settings.stops !== "joined" && !joinedKnown) {
-      out.push(`<div class="notice info always" role="status"><span>${t("The stops could not be loaded, so the page is shown joined. If you are offline, reconnect and turn to it again.")}</span>` +
+      out.push(`<div class="notice info always"><span>${t("The stops could not be loaded, so the page is shown joined. If you are offline, reconnect and turn to it again.")}</span>` +
         `<button class="x" data-joined-x aria-label="${t("Dismiss this note")}">${CLOSE_ICON}</button></div>`);
       break;
     }
     const left = [...x.stops?.left.values() ?? []].filter((k) => k.length);
     if (left.length) {
       const by = inList(changing(x, left.flat()));
-      out.push(`<div class="notice info" role="status">${left.length === 1 ? t("One stop is left joined on this page: stops are drawn for the default options only, and you changed {0}.", by) : t("{0} stops are left joined on this page: stops are drawn for the default options only, and you changed {1}.", left.length, by)}</div>`);
+      out.push(`<div class="notice info">${left.length === 1 ? t("One stop is left joined on this page: stops are drawn for the default options only, and you changed {0}.", by) : t("{0} stops are left joined on this page: stops are drawn for the default options only, and you changed {1}.", left.length, by)}</div>`);
     }
   }
-  notices.innerHTML = [...new Set(out)].join("");
+  // (the area is a live one: what stands there already is not written again, to be said again)
+  const html = [...new Set(out)].join("");
+  if (html !== noticesShown) notices.innerHTML = noticesShown = html;
+  noticesOf = [r, all];
   if (rs.every((x) => x.stops && !x.stops.none)) joinedKnown = false;
-  notices.querySelector<HTMLButtonElement>("[data-joined-x]")?.addEventListener("click", () => { joinedKnown = true; renderNotices(r, all); fitMargin(); });
-  notices.querySelector<HTMLButtonElement>("[data-leftout-x]")?.addEventListener("click", () => { leftOut.clear(); renderNotices(r, all); fitMargin(); });
 }
+let noticesShown = "", noticesOf: [Reading, Reading[]] | null = null;
+notices.addEventListener("click", (e) => {
+  const b = (e.target as Element).closest<HTMLElement>("[data-joined-x], [data-leftout-x]");
+  if (!b || !noticesOf) return;
+  if (b.dataset.joinedX !== undefined) joinedKnown = true; else leftOut.clear();
+  const had = b === document.activeElement;
+  renderNotices(...noticesOf);
+  fitMargin();
+  if (had) (notices.querySelector<HTMLElement>("button") ?? wordStops() ?? main).focus({ preventScroll: true });
+});
 
 // --- the options panel ----------------------------------------------------------------------------------------
 
@@ -3392,7 +3574,8 @@ function optRow(k: CatKey, pk: PageKey | null, r: Reading): string {
     // (said only where it is news: what is pressed is not the default, or the page's default is its own)
     const def = !isDef ? "" : here && here[0] !== k.wujuh[0].wajh ? t("default on this page") : sel !== w ? t("default") : "";
     return `<button role="radio" aria-checked="${w === sel}" data-key="${esc(k.key)}" data-w="${i}"${off ? ` aria-disabled="true"` : ""}` +
-      ` aria-label="${esc(def ? `${shown[i].said}${t(", ")}${def}` : shown[i].said)}">` +
+      // (the group is one Tab stop, on the way that is read)
+      ` tabindex="${w === sel || (!wuj.includes(sel) && i === 0) ? 0 : -1}" aria-label="${esc(def ? `${shown[i].said}${t(", ")}${def}` : shown[i].said)}">` +
       `${seg ? "" : `<span class="dot" aria-hidden="true"></span>`}${shown[i].html}${def ? `<span class="def">${def}</span>` : ""}</button>`;
   }).join("");
   let line = "";
@@ -3561,6 +3744,7 @@ function panelFocus(): string | null {
   if (a.dataset.reset !== undefined) return `[data-key="${q(a.dataset.reset)}"][aria-checked="true"]`;
   if (a.dataset.set !== undefined) return `[data-set="${a.dataset.set}"]`;
   if (a.dataset.tariq !== undefined) return `[data-tariq="${q(a.dataset.tariq)}"]`;
+  if (a.dataset.undo !== undefined) return "[data-undo]";
   if (a.tagName === "SUMMARY" && a.parentElement!.classList.contains("readso")) return "details.readso > summary";
   const g = a.closest<HTMLElement>("details.grp")?.dataset.g;
   if (a.tagName === "SUMMARY") return g ? `details[data-g="${g}"] > summary` : "details.all > summary";
@@ -3595,7 +3779,8 @@ function renderPanel(r: Reading) {
     (r.keys.length ? "" : `<div class="empty">${t("No option of {0} on this page.", esc(name))}</div>`) +
     (rk.length ? `<div class="sub sr-only">${t("Through the whole muṣḥaf")}</div>` : "") + rk.map((k) => optRow(k.cat, k, r)).join("") +
     (pl.length ? `<div class="sub">${t("At one place only")}</div>` : "") + pl.map((k) => optRow(k.cat, k, r)).join("") + `</div>`;
-  const focus = panelFocus();
+  const focus = panelFocus(), had = panelBody.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+  const setting = !!had && (had.id === "set-name" || had.dataset.setSave !== undefined || had.dataset.setCancel !== undefined);
   const field = document.activeElement, caret = field instanceof HTMLInputElement && panelBody.contains(field) ? field.selectionStart : null;
   const scroll = panel.scrollTop;
   panelBody.innerHTML = diffsHtml() + tariqOf(r) + head + body + setsHtml(rawi) + (rest ? all : "");
@@ -3605,12 +3790,19 @@ function renderPanel(r: Reading) {
     el?.focus({ preventScroll: true });
     if (el instanceof HTMLInputElement && caret !== null) el.setSelectionRange(caret, caret);
   }
+  // the control pressed is gone, or shut: its nearest (never the document's body)
+  if (had && !panelBody.contains(document.activeElement)) {
+    for (const sel of [...(setting ? ["[data-set-new]", `.set[aria-pressed="true"]`] : []), "[data-undo]", "[data-reset-all]:not([disabled])", `.opt [aria-checked="true"]`, "[data-set-new]"]) {
+      const el = panelBody.querySelector<HTMLElement>(sel);
+      if (el) { el.focus({ preventScroll: true }); break; }
+    }
+  }
   // how many choices this page has: the foot line's button and the tab; comparing, the tab is the differences'
   const n = r.keys.length, differs = cmpRawi ? current[0]?.differs?.size ?? 0 : null;
   $("mtab-label").textContent = differs === null ? t("Choices") : t("Differences");
   $("mtab-n").textContent = differs !== null ? num(differs) : n ? num(n) : "";
   optBtn.textContent = !n ? t("Choices") : n === 1 ? t("1 choice") : t("{0} choices", n);
-  optBtn.setAttribute("aria-label", `${t("Options: {0}", t("{0} on this page", n))}${nSet ? `${t(", ")}${t("{0} set", nSet)}` : ""}`);
+  optBtn.setAttribute("aria-label", `${t("{0} on this page", optBtn.textContent!)}${nSet ? `${t(", ")}${t("{0} set", nSet)}` : ""}`);
   fitMargin();
 }
 /** Comparing: the words of this page the two read differently, each as the two write it (the other's first, muted), over
@@ -3663,7 +3855,10 @@ panelBody.addEventListener("click", (e) => {
   }
   const b = at.closest("button");
   if (!b) { if (!at.closest(".why")) closeWhy(); return; }
-  if (b.dataset.diff !== undefined) showWord({ slot: b.dataset.diff, r: current[0] });
+  if (b.dataset.diff !== undefined) {
+    const slot = b.dataset.diff;
+    cardFrom(() => panelBody.querySelector<HTMLElement>(`[data-diff="${CSS.escape(slot)}"]`), { slot, r: current[0] });
+  }
   else if (b.dataset.nextDiff !== undefined) void nextDiffering();
   else if (b.dataset.tariq !== undefined) void setRawi(b.dataset.tariq);   // (the page stays)
   else if (b.dataset.key !== undefined) {
@@ -3705,8 +3900,10 @@ panelBody.addEventListener("click", (e) => {
     const was = sets, s = sets[rawi]?.[+b.dataset.setX];
     if (!s) return;
     keepSets(withoutSet(sets, rawi, s.name));
-    undo = { rawi, said: t("Removed the set {0}.", s.name), back: () => { keepSets(was); renderPanel(current[0]); } };
+    const i = +b.dataset.setX;
+    undo = { rawi, said: t("Removed the set {0}.", s.name), back: () => { keepSets(was); renderPanel(current[0]); focusAt(panelBody, "[data-set]", i, "[data-set-new]"); } };
     renderPanel(current[0]);
+    focusAt(panelBody, "[data-set-x]", i, "[data-set-new]");
   } else if (b.dataset.go !== undefined) {
     const key = b.closest(".opt")!.id.slice(4);
     jump(+b.dataset.go);
@@ -3747,8 +3944,9 @@ document.addEventListener("click", (e) => { if (!e.composedPath().includes(panel
 function flash(key: string) {
   const el = document.getElementById(`opt-${key}`);
   if (!el) return;
-  const word = margin.card ? selected : null;
+  const word = margin.card ? selected : null, asked = cardHolds();
   setMargin(mg.openTab(margin, "choices", column()));
+  if (asked) { cardBack = null; el.querySelector<HTMLElement>(`[aria-checked="true"], button`)?.focus({ preventScroll: true }); }
   if (word) { held = { page: current[0].page, slot: word }; fitMargin(); }
   // scroll the pane only (scrollIntoView would move the page too)
   panel.scrollTo({ top: panel.scrollTop + el.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight / 3, behavior: "smooth" });
@@ -3784,12 +3982,45 @@ function rukuNote(v: PageView, slot: string): string {
 
 /** Whose word the card is of: comparing, the page it was tapped on. */
 let cardRawi: string | null = null;
-function closeCard() { if (margin.card) setMargin(mg.closeCard(margin)); if (selected) { selected = null; paint(); } }
+/** What asked for the card, found again (it may have been drawn anew meanwhile); null: a tap or a press on the drawing. */
+let cardBack: (() => HTMLElement | null) | null = null;
+/** A card asked for by a control, or by a word of the text: the focus goes into it, and back when it shuts. */
+function cardFrom(back: () => HTMLElement | null, hit: { slot: string; r: Reading }) {
+  showWord(hit);
+  if (!margin.card) return;
+  cardBack = back;
+  card.focus({ preventScroll: true });
+}
+/** Whether the focus is in the card, and shows as the keys' (asked while it is there). */
+const cardHolds = () => (card.contains(document.activeElement) ? { keys: document.activeElement!.matches(":focus-visible") } : null);
+/** The card is gone and had the focus: to what asked for it, else, for the keys, to the page's words. */
+function fromCard({ keys }: { keys: boolean }) {
+  const to = cardBack?.() ?? null, asked = cardBack !== null;
+  cardBack = null;
+  if (to && to.getClientRects().length && !to.closest("[inert]")) to.focus({ preventScroll: true });
+  else if (asked || keys) (wordStops() ?? main).focus({ preventScroll: true });
+}
+/** The card's control `a` as a selector that finds it again when the card is drawn anew. */
+function cardControl(a: HTMLElement): string | null {
+  for (const k of ["act", "opt", "stop", "readon", "form", "start", "value"]) {
+    const v = a.dataset[k];
+    if (v !== undefined) return v ? `[data-${k}="${CSS.escape(v)}"]` : `[data-${k}]`;
+  }
+  if (a.matches(".ch .x")) return ".ch .x";
+  const v = a.tagName === "SUMMARY" ? a.parentElement!.dataset.v : undefined;
+  return v === undefined ? null : `details[data-v="${CSS.escape(v)}"] > summary`;
+}
+function closeCard() {
+  const had = cardHolds();
+  if (margin.card) setMargin(mg.closeCard(margin));
+  if (selected) { selected = null; paint(); }
+  if (had) fromCard(had);
+}
 function openCard(slot: string) {
   const whose = cardRawi ?? rawiSel.value, near = [...surfaces().map((x) => x.r), ...current].filter((x) => x.rawi === whose);
   const r = readingOf(near.find((x) => holds(x.view, slot)) ?? near[0] ?? current[0], slot);
   const it = wordOf(r.view, slot);
-  if (!it) { if (margin.card) setMargin(mg.closeCard(margin)); return; }
+  if (!it) { const had = cardHolds(); if (margin.card) setMargin(mg.closeCard(margin)); if (had) fromCard(had); return; }
   needShawahid();
   const shown = new Set<string>();   // the verses this card has: one that gives two of its rulings is written once
   // (a word redrawn by the stop is not changed by a choice: the stop says so itself)
@@ -3798,9 +4029,12 @@ function openCard(slot: string) {
   const was = cardFocus && !card.hidden && card.dataset.slot === slot ? card.querySelector(cardFocus)?.getBoundingClientRect().top : undefined;
   // (drawn again for the same word, its body stays where it was scrolled to)
   const scrolled = card.dataset.slot === slot && !card.hidden ? card.querySelector(".cbody")?.scrollTop ?? 0 : 0;
+  // (drawn again, the focus in the card stays on its control; for another word it is the card's own)
+  const had = card.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+  const keptAt = had && had !== card && card.dataset.slot === slot ? cardControl(had) : null;
   card.dataset.slot = slot;
   const stopHead = stopControl(r, slot);
-  card.innerHTML = `<div class="ch"><div class="cw">${cardWords(r, slot, it)}` +
+  card.innerHTML = `<div class="ch"><div class="cw" id="card-words">${cardWords(r, slot, it)}` +
     (DEV ? `<span class="slot">${esc(slot)}</span>` : "") + `</div><button class="x ib" aria-label="${t("Close the word card")}">${CLOSE_ICON}</button></div>` +
     `<div class="cbody">` + placeNote(r, slot) + stopHead.notes + rukuNote(r.view, slot) +
     (it.text == null ? `<div class="note">${t("No written text for this rāwī here; Ḥafṣ's is drawn in grey.")}</div>` : "") +
@@ -3842,6 +4076,7 @@ function openCard(slot: string) {
     (to?.closest(".way") ?? to)?.scrollIntoView({ block: "nearest" });
     cardFocus = null;
   }
+  if (had && !card.contains(document.activeElement)) ((keptAt && card.querySelector<HTMLElement>(keptAt)) || card).focus({ preventScroll: true });
 }
 
 /** What rules a word, as the card lists it: what differs from Ḥafṣ first. The verses written are added to `shown`, so that
@@ -4304,12 +4539,13 @@ function showEdition() {
  *  of the page; null clears it. */
 function sayEdition(text: string | null) {
   const msg = $("edition-msg");
+  if ((text ?? "") !== msg.textContent) noteLive.textContent = text ?? "";
   msg.textContent = text ?? "";
   msg.hidden = text === null;
   $("editionnote-text").textContent = text ?? "";
   editionNote.hidden = text === null || inMargin() === "settings";
 }
-$("editionnote-x").addEventListener("click", () => sayEdition(null));
+$("editionnote-x").addEventListener("click", (e) => { noteGone(e); sayEdition(null); });
 
 /** A sheet's history entry (a phone) popped, so that the next load starts on the reading's own. */
 async function leaveSheet() {
