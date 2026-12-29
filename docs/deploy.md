@@ -9,8 +9,7 @@ shares, and what the pages say is their own address (`SITE` in `web/src/name.ts`
 gives the Pages project: every installed app takes its readings from it (`DEFAULT_ORIGIN` in `web/src/store.ts`), and `deploy`
 checks the live index there. So the project is never deleted or renamed, and that address is not sent on to the other.
 
-Two things on wujuh.app come from the Cloudflare zone and are not in the repository: its `robots.txt` is Cloudflare's managed
-one, and the Web Analytics beacon on its pages is a setting of the zone.
+On wujuh.app the `robots.txt` is Cloudflare's managed one, a setting of the zone and not a file of the repository.
 
 ## The pages
 
@@ -174,6 +173,9 @@ wujuh.app is a zone of the same Cloudflare account and a custom domain of the Pa
   `CNAME` from `www` to `wujuh.app` (DNS → Records), and the redirect rule "www to wujuh.app" (Rules → Redirect Rules), 301 from
   `http*://www.wujuh.app/*` to `https://wujuh.app/${2}`. It is not a custom domain of the Pages project.
 - **Auto-renew** on, where the name was bought. If it lapses the links stop working, but no app loses its updates.
+- **Real user monitoring is off** (Speed → Real user monitoring → "Disable completely", set 2026-12-28). A new zone has it on, and
+  it puts Cloudflare's analytics script (`static.cloudflareinsights.com/beacon.min.js`) into every page; the site says it runs
+  no analytics, so it stays off. A page opened in a browser must ask no host but the site's own.
 - **Email Routing** is on (set 2026-12-28): `support@wujuh.app`, the address the site, the apps and the store listings give, is
   sent on to the maintainer's own mailbox by a routing rule (Email → Email Routing → Routing rules), and the zone has the
   `MX` and SPF records Cloudflare adds for it. It only receives. `npx wrangler email routing rules list wujuh.app` shows the rule.
