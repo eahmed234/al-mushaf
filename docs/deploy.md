@@ -53,12 +53,12 @@ nothing; a changed `engine/Cargo.lock` compiles every dependency again, two minu
 only `sources/` and the engine's dependencies and compiled state are cached, never `build/`: every job reads and builds the
 whole repository, so what is published is what that commit makes.
 
-The readings of all three page layouts are one tree, `data/v6/` ([packs.md](packs.md#what-is-published)). Each layout
-has its own `site.json` and āyah indexes, the Madinah print's at the root and the 13-line and 16-line Indo-Pak prints' under
-`/indopak13/` and `/indopak16/` ([packs.md](packs.md#the-other-page-layouts)). The fonts, the icons, the manifest, `sw.js`
-and `404.html` are served once, at the root, as are the four pages and the landing page's pictures (`landing/`). 374
-files, 57 MB (2026-12-27); Cloudflare Pages allows 20,000 files a site and 25 MiB a file. The readings beside the twenty are
-a second tree, `data/v6-ways/` ([packs.md](packs.md#the-readings-beside-the-twenty)), 221 files and 9 MB more.
+The readings of all four page layouts are one tree, `data/v6/` ([packs.md](packs.md#what-is-published)). Each layout
+has its own `site.json` and āyah indexes, the Madinah print's at the root and the Indo-Pak prints' under
+`/indopak13/`, `/indopak16/` and `/indopak15/` ([packs.md](packs.md#the-other-page-layouts)). The fonts, the icons, the manifest, `sw.js`
+and `404.html` are served once, at the root, as are the four pages and the landing page's pictures (`landing/`). 428
+files, 63 MB (2026-12-28); Cloudflare Pages allows 20,000 files a site and 25 MiB a file. The readings beside the twenty are
+a second tree, `data/v6-ways/` ([packs.md](packs.md#the-readings-beside-the-twenty)), 242 files and 9 MB more.
 
 ## What to do after a change
 

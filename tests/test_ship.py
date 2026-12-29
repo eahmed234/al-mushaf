@@ -107,14 +107,16 @@ class Build(unittest.TestCase):
                          [[f"{name}:", f"{k}:"] for name in S.LAYOUTS for k in ("proof", "stops", "madd")])
 
     def test_any_layout_stops_the_run(self):
-        good = self.output("madinah15") + self.output("indopak16")
+        rest = self.output("indopak15")
+        good = self.output("madinah15") + self.output("indopak16") + rest
         for code, out, said in (
                 (1, good + self.output("indopak13", wrong=1, detail=["  warsh p9: wrong"]), "indopak13: proof:"),
-                (1, self.output("madinah15", faults=3) + self.output("indopak13") + self.output("indopak16"), "madinah15: stops:"),
-                (1, self.output("madinah15", madd=2) + self.output("indopak13") + self.output("indopak16"), "madinah15: madd: 12080 pages placed again, 2 problems"),
+                (1, self.output("madinah15", faults=3) + self.output("indopak13") + self.output("indopak16") + rest, "madinah15: stops:"),
+                (1, self.output("madinah15", madd=2) + self.output("indopak13") + self.output("indopak16") + rest, "madinah15: madd: 12080 pages placed again, 2 problems"),
                 (0, good + self.output("indopak13").replace("madd:", "map:"), "indopak13: no madd: line"),
                 (0, good, "indopak13: no proof: line"),
-                (0, self.output("madinah15") + self.output("indopak13"), "indopak16: no proof: line"),
+                (0, self.output("madinah15") + self.output("indopak13") + rest, "indopak16: no proof: line"),
+                (0, self.output("madinah15") + self.output("indopak13") + self.output("indopak16"), "indopak15: no proof: line"),
                 (0, good + "indopak13: 20 ruwāt, 847 pages each, in 90 s\n", "indopak13: no stops: line"),
                 (1, good + self.output("indopak13") + "panicked\n", "status 1")):
             why, _ = S.build_verdict(code, out)

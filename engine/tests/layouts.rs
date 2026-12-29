@@ -12,7 +12,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-static X: LazyLock<[Render; 3]> = LazyLock::new(|| {
+static X: LazyLock<[Render; 4]> = LazyLock::new(|| {
     let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
     let e = Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap().e;
     LAYOUTS.map(|name| Render { m: Mushaf::new(e), l: Layout::load(Path::new(".."), &sources, e, name).unwrap() })
@@ -31,7 +31,7 @@ fn page(x: &Render, r: Rawi, n: u32) -> View<u32> {
 
 #[test]
 fn the_pages_there_are() {
-    for (x, (name, a, b)) in X.iter().zip([("madinah15", 1, 604), ("indopak13", 2, 848), ("indopak16", 2, 549)]) {
+    for (x, (name, a, b)) in X.iter().zip([("madinah15", 1, 604), ("indopak13", 2, 848), ("indopak16", 2, 549), ("indopak15", 2, 611)]) {
         assert_eq!((x.l.name, x.l.numbers()), (name, a..=b));
         assert_eq!([a - 1, b + 1].map(|n| x.l.page(n).unwrap_err()), [a - 1, b + 1].map(|n| format!("{name}: page {n} not in {a}-{b}")));
     }
@@ -41,7 +41,7 @@ fn the_pages_there_are() {
 }
 
 /// A header the print has the basmalah in carries it as its text, and no other does: al-Baqarah's has it on the line below
-/// in every layout, Āl ʿImrān's only in the 15 and the 13 lines (the 16-line print's page 46, row 4).
+/// in every layout, Āl ʿImrān's in all but the 16 lines (that print's page 46, row 4).
 #[test]
 fn a_basmalah_in_the_header() {
     let heads = |k: usize, n: u32| -> Vec<_> {
@@ -50,11 +50,11 @@ fn a_basmalah_in_the_header() {
     };
     let (head, line) = (|s, t| ("surah_header".to_owned(), Some(s), t), |s| ("basmalah".to_owned(), Some(s), true));
     assert_eq!(heads(2, 46), [head(3, true)]);
-    assert_eq!([heads(0, 50), heads(1, 68)], [[head(3, false), line(3)], [head(3, false), line(3)]]);
+    assert_eq!([heads(0, 50), heads(1, 68), heads(3, 51)], [(); 3].map(|_| [head(3, false), line(3)]));
     assert_eq!(heads(2, 3), [head(2, false), line(2)]);
     assert_eq!(heads(2, 169), [head(9, false)]);
     let all = |k: usize| X[k].l.numbers().flat_map(|n| heads(k, n)).filter(|h| h.2).count();
-    assert_eq!([0, 1, 2].map(all), [112; 3]);
+    assert_eq!([0, 1, 2, 3].map(all), [112; 4]);
 }
 
 /// The word items of a page, their rules by content. A rule between two words that a page's edge parts is on both pages: on
@@ -152,7 +152,7 @@ fn wrong(x: &Render, p: &Pack) -> Vec<&'static str> {
 #[test]
 fn the_words_beside_a_page() {
     LazyLock::force(&X);
-    let every = [1, 2].into_iter().flat_map(|l| RUWAT.iter().flat_map(move |r| X[l].l.numbers().step_by(29).map(move |n| (l, *r, n))));
+    let every = [1, 2, 3].into_iter().flat_map(|l| RUWAT.iter().flat_map(move |r| X[l].l.numbers().step_by(29).map(move |n| (l, *r, n))));
     let some = every.chain([(1, "khalaf_an_hamzah", 23), (0, "susi", 354), (0, "susi", 355)]);
     let some: Vec<(&Render, Rawi, u32)> = some.map(|(l, r, n)| (&X[l], rawi(r), n)).collect();
     let packs: Vec<Pack> = some.par_iter().map(|(x, r, n)| pack::build(x, *r, *n).unwrap().0).collect();

@@ -319,7 +319,7 @@ const reading: Unit = {
 
 /** The līn words read with ṭūl: allowed only with the badal's ṭūl (dabba 201-202), its own option at 10:51:7 too. */
 const LIN_TUL = { badal: "tul", "badal@10:51:7": "tul", lin_hamz: "tul" };
-const INDOPAK13 = { layout: "indopak13", script: "indopak", pauses: "indopak" } as const, INDOPAK16 = { ...INDOPAK13, layout: "indopak16" } as const;
+const INDOPAK13 = { layout: "indopak13", script: "indopak", pauses: "indopak" } as const, INDOPAK16 = { ...INDOPAK13, layout: "indopak16" } as const, INDOPAK15 = { ...INDOPAK13, layout: "indopak15" } as const;
 /** A reading beside the twenty (its id has a hyphen: src/ruwat.ts). Where the twenty's pages are sampled or shared out, it
  *  takes no place among them, so that theirs stay what they were. */
 const beside = (rawi: string) => rawiOf(rawi) !== rawi;
@@ -336,6 +336,7 @@ export const SWEEPS = {
   others: { ruwat: "others", kinds: ["tul", "tawassut"], what: {} },
   others13_indopak: { ruwat: "others", kinds: ["tul", "tawassut"], what: INDOPAK13 },
   others16_indopak: { ruwat: "others", kinds: ["tul", "tawassut"], what: INDOPAK16 },
+  others15_indopak: { ruwat: "others", kinds: ["tul", "tawassut"], what: INDOPAK15 },
 } satisfies Record<string, Sweep>;
 const madd: Unit = {
   id: "madd",
@@ -365,8 +366,9 @@ export const sweepOf = (contrib: Record<string, ByKind>, name: keyof typeof SWEE
 
 const indopak = pairUnit("indopak", "madinah15", true, 185), lines13 = pairUnit("lines13", "indopak13", false, 55), lines13_indopak = pairUnit("lines13_indopak", "indopak13", true, 50);
 const lines16 = pairUnit("lines16", "indopak16", false, 40), lines16_indopak = pairUnit("lines16_indopak", "indopak16", true, 35);
-const pauses = pairUnit("pauses", "madinah15", false, 95, true), pauses13_indopak = pairUnit("pauses13_indopak", "indopak13", true, 90, true), pauses16_indopak = pairUnit("pauses16_indopak", "indopak16", true, 65, true);
-export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, lines16, lines16_indopak, pauses, pauses13_indopak, pauses16_indopak, madd, shapes, global, reading };
+const lines15 = pairUnit("lines15", "indopak15", false, 40), lines15_indopak = pairUnit("lines15_indopak", "indopak15", true, 38);
+const pauses = pairUnit("pauses", "madinah15", false, 95, true), pauses13_indopak = pairUnit("pauses13_indopak", "indopak13", true, 90, true), pauses16_indopak = pairUnit("pauses16_indopak", "indopak16", true, 65, true), pauses15_indopak = pairUnit("pauses15_indopak", "indopak15", true, 70, true);
+export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, lines16, lines16_indopak, lines15, lines15_indopak, pauses, pauses13_indopak, pauses16_indopak, pauses15_indopak, madd, shapes, global, reading };
 
 // --- one job: what a worker (or the main thread, inline) does ---------------------------------------------------------------
 

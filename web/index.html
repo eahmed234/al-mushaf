@@ -300,6 +300,11 @@
     /* four do not fit in one row of the panel, which is 360 px on the widest screen: two by two */
     .pick.four, .pick.five { display: grid; grid-template-columns: 1fr 1fr; }
     .pick.five button:first-child { grid-column: 1 / -1; }
+    /* the pages: the two of 15 lines side by side, the free text under them all */
+    #layout-pick.five button:first-child { grid-column: auto; }
+    #layout-pick.five button:last-child { grid-column: 1 / -1; }
+    #layout-pick button { flex-direction: column; gap: 0; line-height: 17px; }
+    #layout-pick small { color: inherit; }
     .zfit button, .pick button { flex: 1 1 auto; min-height: 44px; border: 0; border-radius: 9px; background: none; white-space: nowrap; }
     .zfit button { flex-basis: 0; }
     .zfit button[aria-pressed=true], .pick button[aria-pressed=true] { background: var(--ink); color: var(--on); font-weight: 600; }
@@ -927,7 +932,7 @@
               <div class="row flat pair"><span id="lang-h">Language</span>
                 <div class="pick" role="group" aria-labelledby="lang-h"><button data-lang="en" lang="en" data-no-t aria-pressed="true">English</button><button data-lang="ar" lang="ar" data-no-t aria-pressed="false">العربية</button></div></div>
               <div class="row flat pair" id="layout-row"><span id="layout-h">Page</span>
-                <div class="pick" id="layout-pick" role="group" aria-labelledby="layout-h"><button data-layout="indopak13" aria-pressed="false">13 lines</button><button data-layout="madinah15" aria-pressed="true">15 lines</button><button data-layout="indopak16" aria-pressed="false">16 lines</button><button data-layout="free" aria-pressed="false">Free</button></div></div>
+                <div class="pick" id="layout-pick" role="group" aria-labelledby="layout-h"><button data-layout="madinah15" aria-pressed="true">15 lines <small>Madinah</small></button><button data-layout="indopak15" aria-pressed="false">15 lines <small>IndoPak</small></button><button data-layout="indopak13" aria-pressed="false">13 lines</button><button data-layout="indopak16" aria-pressed="false">16 lines</button><button data-layout="free" aria-pressed="false">Free</button></div></div>
               <div class="row flat pair"><span id="flow-h">Browsing</span>
                 <div class="pick" role="group" aria-labelledby="flow-h"><button data-flow="pages" aria-pressed="true">By pages</button><button data-flow="scroll" aria-pressed="false">Scrolling</button></div></div>
               <div class="row zrow"><span>Page size<small id="zoom-sub">Fit page shows the whole page</small></span>
@@ -973,7 +978,7 @@
             <div class="sh-h"><h2 id="device-h">On this device</h2></div>
             <div class="sh-b">
               <div id="offline-row" hidden>
-                <div class="row"><span>Offline<small>Pages you have opened are kept already. All of them, for every reader in every page layout, are about 6 MB to download and take 55 MB on the device</small></span></div>
+                <div class="row"><span>Offline<small>Pages you have opened are kept already. All of them, for every reader in every page layout, are about 7 MB to download and take 58 MB on the device</small></span></div>
                 <button id="offline-go">Keep everything offline</button>
                 <progress id="offline-bar" aria-label="Files kept" hidden></progress>
                 <p class="note" id="offline-said" role="status"></p>

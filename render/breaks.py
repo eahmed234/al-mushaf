@@ -1,5 +1,5 @@
 """The checks every page layout answers to (data/layout/): the pages and their rows, the words once and in order, the sūrah
-openings, the narrow lines. A layout's own checks are in its module (render/lines13.py, render/lines16.py)."""
+openings, the narrow lines. A layout's own checks are in its module (render/lines13.py, render/lines15.py, render/lines16.py)."""
 from __future__ import annotations
 
 from mushaf_core.spine import wid, words

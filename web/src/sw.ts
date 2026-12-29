@@ -10,7 +10,7 @@
  *                       (their one index, site.json, ayat/: network first). At most `DATA_MAX` content files, the oldest
  *                       dropped. Also the IndoPak script's font (`USED_FONT`), one version of it.
  *
- * The other page layouts' site.json and ayat/ are the same ones under /indopak13/ and /indopak16/ (scripts/site_files.ts
+ * The other page layouts' site.json and ayat/ are the same ones under /indopak13/, /indopak16/ and /indopak15/ (scripts/site_files.ts
  * `LAYOUTS`): they and its font are cached when they are used, none of them is in the shell.
  *
  * The page and the index it reads must match, with a deploy possible between any two visits:
@@ -34,9 +34,9 @@
 
 export const SHELL_PREFIX = "mushaf-shell-";
 export const DATA_CACHE = "mushaf-data-v2";
-/** Content files kept: the whole muṣḥaf of all the ruwāt in every layout is about 280 of them, and two builds of it are here
+/** Content files kept: the whole muṣḥaf of all the ruwāt in every layout is about 320 of them, and two builds of it are here
  *  while a page still reads the one before. */
-export const DATA_MAX = 600;
+export const DATA_MAX = 700;
 /** How long the network has to start answering before the cached copy is used. */
 export const NET_TIMEOUT_MS = 3000;
 
@@ -47,7 +47,7 @@ export type Kind = "page" | "fixed" | "fresh" | "pass";
 const CONTENT = /^\/data\/v\d+\/.+\.([0-9a-f]{16})\.json$/;
 const INDEX = /^\/data\/v\d+\/index\.json$/;
 // (no imports here, so the layout's prefix is written out: web/test/sw.test.ts holds it to site_files.ts `LAYOUTS`)
-const FRESH = /^(?:(?:\/indopak1[36])?\/(?:site\.json|ayat\/[^/]+\.json)|\/(?:manifest\.webmanifest|apple-touch-icon\.png|icons\/[^/]+))$/;
+const FRESH = /^(?:(?:\/indopak1[356])?\/(?:site\.json|ayat\/[^/]+\.json)|\/(?:manifest\.webmanifest|apple-touch-icon\.png|icons\/[^/]+))$/;
 /** The IndoPak script's font: not of the shell, so it is kept in the data cache, which a new build's worker leaves. */
 const USED_FONT = "/indopak.otf";
 /** The landing page's pictures (scripts/landing.ts), named by their content: kept as they are seen, none of the shell. */

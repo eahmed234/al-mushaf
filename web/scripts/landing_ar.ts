@@ -55,7 +55,9 @@ export const LANDING_AR: Readonly<Record<string, string>> = {
   "13 lines": "١٣ سطرًا",
   "16 lines": "١٦ سطرًا",
   "A page of {0}": "صفحة من {0}",
-  "A page of 15 lines": "صفحة من ١٥ سطرًا",
+  "15 lines, Madinah": "١٥ سطرًا، المدينة",
+  "15 lines, IndoPak": "١٥ سطرًا، الهندي",
+  "A page of 15 lines, Madinah": "صفحة من ١٥ سطرًا، المدينة",
   "You can also put two readers side by side. Free, no account, and it works offline.": "ويمكنك أن تقارن بين روايتين جنبًا إلى جنب. وهو مجاني، بلا حساب، ويعمل بلا اتصال.",
 
   // about
@@ -72,6 +74,7 @@ export const LANDING_AR: Readonly<Record<string, string>> = {
   "If a word looks wrong to you, tap it in the muṣḥaf and choose Report. If you can, name a book and page that has it otherwise.": "إن رأيت كلمة تظن فيها خطأ، فالمسها في المصحف واختر «إبلاغ». وإن استطعت فاذكر كتابًا وصفحة فيهما خلاف ما عندنا.",
   "The page layouts": "تخطيط الصفحات",
   "the Madinah print, 604 pages": "مصحف المدينة، ٦٠٤ صفحات",
+  "an Indo-Pak print, 610 pages": "مصحف هندي باكستاني، ٦١٠ صفحات",
   "an Indo-Pak print, 847 pages": "مصحف هندي باكستاني، ٨٤٧ صفحة",
   "an Indo-Pak print, 548 pages": "مصحف هندي باكستاني، ٥٤٨ صفحة",
   "Warsh’s lengths for the badal and his two ways with the alif from yāʾ, the example on the front page, are in al-Shāṭibiyyah 171–172 and 314. Which of them go together is in al-Budūr al-Zāhirah, p. 30.": "مقادير البدل لورش ووجهاه في ذوات الياء، وهو المثال الذي في الصفحة الرئيسة، في الشاطبية ١٧١–١٧٢ و٣١٤. وما يجتمع منها في البدور الزاهرة، ص ٣٠.",

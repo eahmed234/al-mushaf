@@ -117,7 +117,7 @@ test("published (npm run assets): a site.json a layout, each listing all", { ski
   const sites = LAYOUTS.map((id) => JSON.parse(readFileSync(pub(`${baseOf(id).slice(1)}/site.json`), "utf8")));
   assert.deepEqual(sites.map((s) => s.layout), [...LAYOUTS]);
   for (const s of sites) assert.deepEqual(s.layouts, sites[0].layouts, s.layout);
-  assert.deepEqual(sites[0].layouts, [{ id: "madinah15", base: "", first: 1, last: 604, rows: 15 }, { id: "indopak13", base: "/indopak13", first: 2, last: 848, rows: 13 }, { id: "indopak16", base: "/indopak16", first: 2, last: 549, rows: 16 }]);
+  assert.deepEqual(sites[0].layouts, [{ id: "madinah15", base: "", first: 1, last: 604, rows: 15 }, { id: "indopak13", base: "/indopak13", first: 2, last: 848, rows: 13 }, { id: "indopak16", base: "/indopak16", first: 2, last: 549, rows: 16 }, { id: "indopak15", base: "/indopak15", first: 2, last: 611, rows: 15 }]);
   for (const [i, s] of sites.entries()) {
     const { first, last, base } = sites[0].layouts[i];
     assert.equal(s.surahs.length, 114, s.layout);

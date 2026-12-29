@@ -29,7 +29,7 @@ test("the lām: the second of al-lāt with a hāʾ, in either script's spelling;
 
 /** A layout's page with 53:19, and the folder of its packs under build/. */
 const PAGES: Record<string, number> = {};
-for (const layout of ["madinah15", "indopak13", "indopak16"]) {
+for (const layout of ["madinah15", "indopak13", "indopak16", "indopak15"]) {
   for (let p = 400; p <= 850 && !(layout in PAGES); p++) {
     const root = packRoot(layout);
     if (!existsSync(root)) break;
@@ -39,7 +39,7 @@ for (const layout of ["madinah15", "indopak13", "indopak16"]) {
   }
 }
 
-const built = Object.keys(PAGES).length === 3 && ["duri_kisai", "abul_harith", "bazzi"].every((r) => Object.entries(PAGES).every(([layout, p]) => loadStops(r, p, layout)));
+const built = Object.keys(PAGES).length === 4 && ["duri_kisai", "abul_harith", "bazzi"].every((r) => Object.entries(PAGES).every(([layout, p]) => loadStops(r, p, layout)));
 test("on the page: the square under that lām, at the stop with hāʾ alone", { skip: !built && "no packs or stop data (./mushaf build)" }, async () => {
   const shapers: [string, Shaper][] = [["madinah", await loadShaper()], ["indopak", await loadIndopak()]];
   let drawn = 0;
@@ -49,7 +49,7 @@ test("on the page: the square under that lām, at the stop with hāʾ alone", { 
     const joined = resolve(pack, {}), stopped = stoppedView(pack, {}, stops, row, row.d ?? 0);
     for (const [script, shaper] of shapers) {
       const draw = (v: PageView) => layoutSpaced(shaper, script === "indopak" ? indopakView(v, {}) : v,
-        { style: SLICE_STYLE, geometry: readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH, layout === "madinah15" ? 15 : layout === "indopak13" ? 13 : 16), legend: false });
+        { style: SLICE_STYLE, geometry: readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH, layout === "indopak13" ? 13 : layout === "indopak16" ? 16 : 15), legend: false });
       const squares = (dl: DrawList) => dl.glyphs.filter((g) => g.mark === "sound" && g.slot === LIGHT_LAM_SLOT);
       const at = `${layout} ${rawi} ${script}`, dl = draw(stopped);
       // (broken inputs: read joined, and al-Bazzī's stop with its tāʾ, have none)

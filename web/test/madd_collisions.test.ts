@@ -63,7 +63,7 @@ test("all 604 of Khallād's, whose muttaṣil and munfaṣil are ṭūl: no sign
 
 /** The ṭūl signs and the ordinary maddahs of the pages the other nineteen share (an ordinary maddah stays where the font sets it
  *  unless nearer than 10). */
-async function bothSigns(sweep: "others" | "others13_indopak" | "others16_indopak", pages: number): Promise<void> {
+async function bothSigns(sweep: "others" | "others13_indopak" | "others16_indopak" | "others15_indopak", pages: number): Promise<void> {
   const got = await swept(sweep);
   for (const [signs, least, clear] of [["tul", 600, 20], ["tawassut", 2000, 9]] as const) {
     const c = got[signs]!;
@@ -90,6 +90,10 @@ test("the same on the 13-line pages, in the IndoPak script with the IndoPak paus
 
 test("the same on the 16-line pages", { skip: skip || (!builtMadd("hafs", "indopak16") && BUILT_WHY), timeout: 600_000 }, async () => {
   await bothSigns("others16_indopak", 548);
+});
+
+test("the same on the Indo-Pak print's 15-line pages", { skip: skip || (!builtMadd("hafs", "indopak15") && BUILT_WHY), timeout: 600_000 }, async () => {
+  await bothSigns("others15_indopak", 610);
 });
 
 test("a maddah over a sukūn that the IndoPak font places itself stays there (3:49:11), clear of the shaddah", { skip: skip || (!builtMadd("hafs", "indopak13") && BUILT_WHY), timeout: 600_000 }, async () => {

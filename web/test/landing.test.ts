@@ -76,16 +76,18 @@ test("a reader's letter says who shares his page, as they are drawn", () => {
   assert.equal(keyFaults(broken(/data-same="The same page for [^"]*"/, 'data-same="No other reader has this page."')).length, 1);
 });
 
-/** The pages of the three layouts: a button for each, that says its lines, and one of them shown. */
+/** The pages of the layouts: a button for each, that says its lines (and the print, where two have as many), and one of them shown. */
 function layoutFaults(page: string): string[] {
-  const at = page.slice(page.indexOf('id="layouts"')), got = [...at.matchAll(/<button [^>]*data-src="([^"]*)">(\d+) lines</g)].map((m) => `${m[2]}: ${m[1]}`);
-  const want = Object.entries(manifest.pages).map(([id, p]) => `${site().layouts.find((l) => l.id === id)!.rows}: ${p.src}`);
+  const at = page.slice(page.indexOf('id="layouts"')), got = [...at.matchAll(/<button [^>]*data-src="([^"]*)">(\d+) lines(, \w+)?</g)].map((m) => `${m[2]}${m[3] ?? ""}: ${m[1]}`);
+  const PRINT: Record<string, string> = { madinah15: ", Madinah", indopak15: ", IndoPak" };
+  const want = Object.entries(manifest.pages).map(([id, p]) => `${site().layouts.find((l) => l.id === id)!.rows}${PRINT[id] ?? ""}: ${p.src}`);
   return [...want.filter((w) => !got.includes(w)), ...(page.includes(`<img src="${manifest.pages.madinah15.src}"`) ? [] : ["no page shown"])];
 }
 
 test("each page layout's button shows a page of as many lines as it says", () => {
   assert.deepEqual(layoutFaults(html), []);
   assert.deepEqual(layoutFaults(broken(">13 lines<", ">14 lines<")), [`13: ${manifest.pages.indopak13.src}`]);
+  assert.deepEqual(layoutFaults(broken(">15 lines, IndoPak<", ">15 lines, Madinah<")), [`15, IndoPak: ${manifest.pages.indopak15.src}`]);
 });
 
 /** The share of the letters' outlines of one picture that another has too: none of another font's. */
@@ -95,12 +97,12 @@ function shared(a: string, b: string): number {
   assert.ok(x.size > 20 && y.size > 20, "letters to compare");
   return [...x].filter((d) => y.has(d)).length / x.size;
 }
-test("the 13 and the 16 lines are shown in the IndoPak script, the 15 in the Madinah one, as their prints are", () => {
-  const { madinah15, indopak13, indopak16 } = manifest.pages, madinah = manifest.fatihah.hafs.src;
-  const faults = (m: typeof manifest.pages) => [...["indopak13", "indopak16"].filter((l) => shared(m[l].src, madinah) > 0), ...(shared(m.madinah15.src, madinah) > 0.2 ? [] : ["madinah15"])];
+test("the pages of the three Indo-Pak prints are shown in the IndoPak script, the Madinah print's in its own", () => {
+  const { madinah15, indopak13, indopak16, indopak15 } = manifest.pages, madinah = manifest.fatihah.hafs.src;
+  const faults = (m: typeof manifest.pages) => [...["indopak13", "indopak16", "indopak15"].filter((l) => shared(m[l].src, madinah) > 0), ...(shared(m.madinah15.src, madinah) > 0.2 ? [] : ["madinah15"])];
   assert.deepEqual(faults(manifest.pages), []);
   assert.ok(shared(indopak13.src, indopak16.src) > 0.2, "one font for both");
-  assert.deepEqual(faults({ madinah15: indopak13, indopak13: madinah15, indopak16 }), ["indopak13", "madinah15"], "broken: the scripts changed over");
+  assert.deepEqual(faults({ madinah15: indopak13, indopak13: madinah15, indopak16, indopak15 }), ["indopak13", "madinah15"], "broken: the scripts changed over");
 });
 
 test("the word pressed is framed in its line", () => {
@@ -151,10 +153,10 @@ const YEARS = WORKS.flatMap((g) => g.works).flatMap((w) => w.print.en.match(/\d{
 function figureFaults(whole: string): string[] {
   const page = unlisted(whole), listed = figures((whole.match(BOOKS_LISTED) ?? []).join(" "));
   const read = (re: RegExp) => { const m = status.match(re); assert.ok(m, `STATUS.md: ${re}`); return m[1]; };
-  const p15 = read(/Madinah print's (\d+) pages/), p13 = read(/13-line Indo-Pak print's (\d+)/), p16 = read(/16-line one's (\d+)/);
-  const text = words(page), claims = [`15 lines the Madinah print, ${p15} pages`, `13 lines an Indo-Pak print, ${p13} pages`, `16 lines an Indo-Pak print, ${p16} pages`];
+  const p15 = read(/Madinah print's (\d+) pages/), p13 = read(/13-line Indo-Pak print's (\d+)/), p16 = read(/16-line one's (\d+)/), p15i = read(/15-line one's (\d+)/);
+  const text = words(page), claims = [`15 lines the Madinah print, ${p15} pages`, `15 lines an Indo-Pak print, ${p15i} pages`, `13 lines an Indo-Pak print, ${p13} pages`, `16 lines an Indo-Pak print, ${p16} pages`];
   return [...listed.filter((n) => !YEARS.includes(n)).map((n) => `${n} is no year of a book`), ...claims.filter((c) => !text.includes(c)).map((c) => `not "${c}"`),
-    ...figures(page).filter((n) => ![p15, p13, p16].includes(n)).map((n) => `${n} is none of the layouts' pages`)];
+    ...figures(page).filter((n) => ![p15, p13, p16, p15i].includes(n)).map((n) => `${n} is none of the layouts' pages`)];
 }
 
 test("the only figures on the page about it are the layouts' pages, as STATUS.md has them, and the years of the books", () => {

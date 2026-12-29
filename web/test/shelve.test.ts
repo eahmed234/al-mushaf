@@ -39,12 +39,12 @@ test("a page put together from what is written is the page built, and a fault in
   assert.deepEqual([heads.map((h) => h.page), Object.keys(lines).length], [[1, 2, 3, 4, 5, 6, 7, 8], 20]);
 
   const read = <T>(file: string): T => JSON.parse(readFileSync(join(out, file), "utf8"));
-  const written = (): Made => ({ text: read(part.text.file), stop: read(part.stop.file), page: read(entry.file) });
-  /** What is said of one page. */
+  const written = (file = entry.file): Made => ({ text: read(part.text.file), stop: read(part.stop.file), page: read(file) });
+  /** What is said of one page of the layout. */
   const wrong = (m: Made, rawi: string, page: number): string | null => {
-    const { at: [n, w], words } = m.page.pages[page], at = Array.from({ length: words }, (_, i): [number, number] => [n, w + i]);
+    const { layout } = m.page, { at: [n, w], words } = m.page.pages[page], at = Array.from({ length: words }, (_, i): [number, number] => [n, w + i]);
     const parts = new Map([[0, { file: m.text, slots: slotsOf(m.text), stop: m.stop, ends: new Map(), hizb: new Map() }]]);
-    return pageProblems(index, m.page, page, rawi, at, parts, loadPack(rawi, page), maddSide(rawi, page).places, loadStops(rawi, page)!);
+    return pageProblems(index, m.page, page, rawi, at, parts, loadPack(rawi, page, layout), maddSide(rawi, page, layout).places, loadStops(rawi, page, layout)!);
   };
   const everywhere = jobs.ruwat.flatMap((r) => heads.map((h): [string, number] => [r, h.page])), whole = written();
   assert.deepEqual(everywhere.map(([r, p]) => wrong(whole, r, p)).filter(Boolean), []);
@@ -76,9 +76,11 @@ test("a page put together from what is written is the page built, and a fault in
   assert.equal(broken(...two, (m) => { twoOf(m, ...two)!.reverse(); }), "its var is not as built", "a word's options in another order");
   assert.equal(broken("warsh", 3, (m) => { m.page.pages[3].ruwat.warsh[0].reverse(); }), "its keys is not as built", "a page's options in another order");
 
-  // what a page has of its own, left out
-  const own = everywhere.find(([r, p]) => whole.page.pages[p].ruwat[r][2]?.fix);
-  assert.ok(own, "no page of the first eight has a word of its own");
-  assert.match(broken(...own, (m) => { delete m.page.pages[own[1]].ruwat[own[0]][2]!.fix; })!, /not as built$/, "a page's own word");
+  // what a page has of its own, left out: a word is kept as most of the layouts' pages have it, so this page is of another layout
+  const other = written(makePages({ ...job, layout: "indopak13", pages: [7, 7] }).file), own = jobs.ruwat.find((r) => other.page.pages[7].ruwat[r][2]?.fix);
+  assert.ok(own, "the 13-line page 7 has no word of its own");
+  assert.equal(wrong(other, own, 7), null);
+  delete other.page.pages[7].ruwat[own][2]!.fix;
+  assert.match(wrong(other, own, 7)!, /not as built$/, "a page's own word");
   assert.equal(broken("warsh", 3, (m) => { m.text.madds.reverse(); }), "its madd places are not as built", "the signs' lengths");
 });

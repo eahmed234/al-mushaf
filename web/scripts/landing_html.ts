@@ -97,7 +97,7 @@ export function values(manifest: Manifest, lang: Lang = "en") {
     name_ar: NAME_AR,
     mark: { d: MARK, box: `${x0 - 1} ${y0 - 1} ${x1 - x0 + 2} ${y1 - y0 + 2}` },
     verse: verse("shatibiyyah", 445),
-    // the pages of the three layouts are shown in one frame, the tallest one's
+    // the pages of the layouts are shown in one frame, the tallest one's
     sheet: Object.values(manifest.pages).reduce((a, p) => (p.h / p.w > a.h / a.w ? p : a)),
     // the two words are set at one scale: each one's width as a share of the wider's
     word_share: Object.fromEntries(Object.entries(manifest.word).map(([k, p]) => [k, `${(100 * p.w / Math.max(manifest.word.warsh.w, manifest.word.hafs.w)).toFixed(1)}%`])),

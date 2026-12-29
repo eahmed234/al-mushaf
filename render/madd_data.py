@@ -9,7 +9,7 @@ from mushaf_core.paths import ROOT
 from mushaf_model.api import madd as _ask
 
 SCHEMA = 1          # engine/src/madd_data.rs
-LAYOUTS = ("madinah15", "indopak13", "indopak16")   # the page layouts, the default first (engine/src/layout.rs LAYOUTS)
+LAYOUTS = ("madinah15", "indopak13", "indopak16", "indopak15")   # the page layouts, the default first (engine/src/layout.rs LAYOUTS)
 
 
 def build_of(layout: str) -> Path:

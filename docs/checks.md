@@ -141,7 +141,7 @@ KFGQPC), `B` = `books/`.
 | `python3 -m checks.counts [--surah N …]` | `data/counts.yaml`: arithmetic against the spine, each count's verse ends against KFGQPC's prints, and the engine's `ras_ay:<count>` tags against it; `build/counts.md` | S | counts, tags or spine |
 | `python3 -m checks.spine [--show]` | KFGQPC's eight riwāyāt align with the spine's projections without gaps | S | spine |
 | `python3 -m checks.mudgham [--surah N …] [--show N]` | al-Sūsī's idghām kabīr as the engine merges it against al-Budūr's per-rubʿ lists (`checks/budur_lists.py`); `build/mudgham_check.md` quotes the book and is not tracked; a few minutes | S, B | idghām kabīr data or rule |
-| `python3 -m render.lines check`, `render.lines13 check`, `render.lines16 check`, `render.numbering check`, `render.marks check`, `render.ruku check`, `render.pause_signs check` | the files of `data/layout` against their sources or their own counts ([data.md](data.md#layout)) | S | layout data |
+| `python3 -m render.lines check`, `render.lines13 check`, `render.lines15 check`, `render.lines16 check`, `render.numbering check`, `render.marks check`, `render.ruku check`, `render.pause_signs check` | the files of `data/layout` against their sources or their own counts ([data.md](data.md#layout)) | S | layout data |
 
 `checks/kfgqpc.py` holds KFGQPC's texts and the key a word is compared by.
 

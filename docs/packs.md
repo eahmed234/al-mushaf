@@ -25,7 +25,7 @@ data/v6/more/shawahid.{hash16}.json              the verses that give the ruling
 data/v6/more/search.{hash16}.json                the words to search
 ```
 
-A layout is `madinah15` (the Madinah print, 604 pages), `indopak13` or `indopak16` ("The other page layouts", below). A
+A layout is `madinah15` (the Madinah print, 604 pages), `indopak13`, `indopak16` or `indopak15` ("The other page layouts", below). A
 part is the words of eight pages of the Madinah print: there are 76.
 
 A word is read the same whatever page it is printed on, and most words are read the same by most of the twenty. So the
@@ -33,7 +33,7 @@ words are published once, for every layout and every rāwī together: each diffe
 each rāwī has a number into them for every word. A layout adds only where its lines break and what its page edges
 change. The files are cut by stretches of text, so more wujūh make files bigger, not more numerous.
 
-The tree is 279 files, 47 MB, under 6 MB compressed (2026-12-27), and the index about 15 KB compressed. Cloudflare Pages
+The tree is 319 files, 51 MB, under 6 MB compressed (2026-12-28), and the index about 15 KB compressed. Cloudflare Pages
 allows 20,000 files a site and 25 MiB a file (its limits page, read 2026-12-22).
 
 `hash16` is the first 16 hex digits of the file's sha256. A file whose bytes change gets a new name; a file whose bytes
@@ -66,7 +66,7 @@ search, which is the twenty's) and
 
 `of`: the rāwī whose numbering, sajdahs, ḥizb quarters and seal it takes; `name`: the ways; `base`: what his own reading is
 by. The list is `BESIDE` in `web/src/ruwat.ts`, held equal to the engine's (`engine/src/rawi.rs`); the publish fails on a
-build that lacks one of them or has another. 220 files, 9 MB (2026-12-28). The web app reads it only for a reader who turns
+build that lacks one of them or has another. 241 files, 9 MB (2026-12-28). The web app reads it only for a reader who turns
 it on ([render.md](render.md#settings)); the mobile apps read it from the site and store nothing of it.
 
 ## The index
@@ -451,7 +451,7 @@ text (`null` where the rule has no letter: nothing is drawn). An item with no te
 
 All twenty ruwāt are built and published.
 `./mushaf build` writes it (`engine/src/madd_data.rs`): each bundle from the text of the pack bundle it has just made, into
-the layout's `madd_data/` (`build/madd_data/`, `build/indopak13/madd_data/`, `build/indopak16/madd_data/`). A build of some ruwāt keeps the others' bundles and
+the layout's `madd_data/` (`build/madd_data/`, `build/indopak13/madd_data/` and so on). A build of some ruwāt keeps the others' bundles and
 index entries, as the stop data's does, where their packs are still there. The same run holds the files as written to the
 packs beside them and prints `madd: 12080 pages placed again, 0 problems`; a problem fails the build. It checks the index
 (schema, layout, the ruwāt listed, an entry for every pack bundle, no file besides), each file (bytes, sha256, pages, rāwī, name,
@@ -461,17 +461,19 @@ for its sign and no maddah without a length, and every page placed again from th
 
 ## The other page layouts
 
-The site serves three page layouts (`LAYOUTS` in `engine/src/layout.rs`, `web/scripts/site_files.ts` and
+The site serves four page layouts (`LAYOUTS` in `engine/src/layout.rs`, `web/scripts/site_files.ts` and
 `render/madd_data.py`): `madinah15`, the Madinah print; `indopak13`, a 13-line Indo-Pak print with pages numbered 2 to
-848 (no page 1); and `indopak16`, Darussalam's 16-line one, pages 2 to 549. The words are published once for all three. A
+848 (no page 1); `indopak16`, Darussalam's 16-line one, pages 2 to 549; and `indopak15`, Qudratullah's 15-line one, pages 2 to
+611. The words are published once for all four. A
 layout has its own page files and options catalogues in the tree (`pages/{layout}/`, `options/{layout}/`), and its own
 `site.json` and āyah indexes, the Madinah print's at the root and another's under its prefix:
 
 ```
-data/v6/                                                   the readings of all three
+data/v6/                                                   the readings of all four
 site.json               ayat/                              madinah15
 indopak13/site.json     indopak13/ayat/
 indopak16/site.json     indopak16/ayat/     indopak16/CREDIT.txt (whose data its line breaks began as, and the licence)
+indopak15/site.json     indopak15/ayat/
 ```
 
 A page view's `surah_header` line has `text`, the basmalah, where the print has it in the header (80 of
@@ -485,7 +487,8 @@ Every `site.json` lists the layouts (`layouts`) and names its own (`layout`):
 ```json
 {"layouts": [{"id": "madinah15", "base": "", "first": 1, "last": 604, "rows": 15},
              {"id": "indopak13", "base": "/indopak13", "first": 2, "last": 848, "rows": 13},
-             {"id": "indopak16", "base": "/indopak16", "first": 2, "last": 549, "rows": 16}],
+             {"id": "indopak16", "base": "/indopak16", "first": 2, "last": 549, "rows": 16},
+             {"id": "indopak15", "base": "/indopak15", "first": 2, "last": 611, "rows": 15}],
  "layout": "indopak13"}
 ```
 

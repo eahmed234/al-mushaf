@@ -54,7 +54,8 @@ test("each page layout has its text width; an unknown layout has none", () => {
   assert.equal(textWidthOf("madinah15"), DEFAULT_TEXT_WIDTH);
   assert.ok(textWidthOf("indopak13") < DEFAULT_TEXT_WIDTH);   // thirteen lines, fewer letters in each
   assert.ok(textWidthOf("indopak16") > DEFAULT_TEXT_WIDTH);   // sixteen, more in each
-  assert.throws(() => textWidthOf("indopak15"), /no text width/);
+  assert.equal(textWidthOf("indopak15"), DEFAULT_TEXT_WIDTH);   // fifteen again, and as many letters in each
+  assert.throws(() => textWidthOf("indopak14"), /no text width/);
 });
 
 test("every text line ends within ±0.5 font units of its target; headers and basmalahs as before", (t) => {

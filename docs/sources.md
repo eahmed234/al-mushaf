@@ -24,6 +24,7 @@ files are in [data.md](data.md), the checks in [checks.md](checks.md).
 | KFGQPC's eight riwāyāt | `sources/kfgqpc/` | **check only**, word by word; its Ḥafṣ text is the source of the spine |
 | 13-line Indo-Pak scan | `sources/indopak13/` | record for rukūʿ marks, the 13-line pages and the Indo-Pak pause signs |
 | Darussalam's 16-line Indo-Pak muṣḥaf (page images) | not kept here | record for the 16-line pages |
+| Qudratullah's 15-line Indo-Pak muṣḥaf, by DigitalKhatt's per-line text | `sources/digitalkhatt/` | record for the 15-line Indo-Pak pages; a scan of the print is compared with it |
 | QUL's layout of the Taj Company's 16 lines | not kept here | the first draft of the 16-line pages; where it differs from the images they are followed |
 
 ## Which governs whom
@@ -84,3 +85,7 @@ line data is QUL's (Quranic Universal Library, Tarteel), under CC BY 4.0: credit
 they were changed. The repository with Darussalam's images names no licence. Nothing of the build needs either; to compare a page
 with the print, take its image from there (file n is page n + 1). A scan of the Taj Company's print, which the file was also
 compared with: `AlQuranAlKareem16LinesTajCompany` at archive.org (page n is page n + 1 of the PDF).
+
+Two scans of Qudratullah's 15 lines are at archive.org: `AlQuran15LinesQudratullah`, in black and white, with the publisher's name on
+page 611 (page n is image n - 1), on which the widths were measured, and the file in `QuranCollection_201602` whose name ends in "Qudrat
+Ullah Company", with tajwīd colours (page n is image n + 7). The site's own reader shows both without a download. `quran-indo-pak-15-lines` there is not that print but the Islamic Academy's, whose lines differ.

@@ -68,6 +68,7 @@ test("a saved layout the site does not offer, or whose files fail, opens the def
   // the default's own failure is not swallowed
   await assert.rejects(openLayout("madinah15", both, load(["madinah15"])), /404/);
   assert.equal(layoutNotice("indopak13", MADINAH15), "The 13-line page is not available here. Showing 15 lines.");
+  assert.equal(layoutNotice("indopak15", MADINAH15), "The 15-line IndoPak page is not available here. Showing 15 lines.");
   assert.equal(layoutNotice("indopak16", second), "The 16-line page is not available here. Showing 13 lines.");
   assert.equal(layoutNotice("zz", MADINAH15), "That page layout is not available here. Showing 15 lines.");
 });
@@ -147,6 +148,6 @@ test("a page view's word slots are its words', in order", () => {
 
 test("index.html has a button for each choice", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  for (const [attr, value] of [["layout", "madinah15"], ["layout", "indopak13"], ["layout", "indopak16"], ["script", "madinah"], ["script", "indopak"], ["pauses", "madinah"], ["pauses", "indopak"], ["flow", "pages"], ["flow", "scroll"]])
+  for (const [attr, value] of [["layout", "madinah15"], ["layout", "indopak13"], ["layout", "indopak16"], ["layout", "indopak15"], ["script", "madinah"], ["script", "indopak"], ["pauses", "madinah"], ["pauses", "indopak"], ["flow", "pages"], ["flow", "scroll"]])
     assert.equal(html.split(`data-${attr}="${value}"`).length, 2, value);
 });

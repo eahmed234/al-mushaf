@@ -123,7 +123,7 @@ test("the published folder is its index, and holds every page layout and every r
   assert.deepEqual(dataTreeProblems(PUBLISHED), []);
   assert.deepEqual(Object.keys(published!.layouts), [...LAYOUTS]);
   assert.equal(Object.keys(published!.ruwat).length, 20);
-  assert.deepEqual(Object.values(published!.layouts).map((l) => [l.pages[0].pages[0], l.pages.at(-1)!.pages[1]]), [[1, 604], [2, 848], [2, 549]]);
+  assert.deepEqual(Object.values(published!.layouts).map((l) => [l.pages[0].pages[0], l.pages.at(-1)!.pages[1]]), [[1, 604], [2, 848], [2, 549], [2, 611]]);
   assert.deepEqual(readdirSync(join(PUBLISHED, "..")), [`v${DATA_SCHEMA}`, `v${DATA_SCHEMA}-ways`], "no other schema beside them");
   const ways = join(PUBLISHED, "..", `v${DATA_SCHEMA}-ways`), index = JSON.parse(readFileSync(join(ways, "index.json"), "utf8")) as DataIndex;
   assert.deepEqual(dataTreeProblems(ways), []);

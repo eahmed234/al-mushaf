@@ -78,8 +78,8 @@ What the muṣḥaf does, in plain words, each part shown by the app's own pages
 1. **Read the Qurʾān in any of the twenty riwāyāt.** Twenty letters set al-Fātiḥah again.
 2. **Tap a word to see why it is read that way.** Warsh's word of 2:9 pressed, with its card: al-Shāṭibiyyah 445.
 3. **Choose the way you are learning.** Warsh's badal and imālah on page 3, to try.
-4. **Keep the page you memorised from.** 15, 13 or 16 lines, to switch, each as its print has it: the 15 in the Madinah script, the 13
-   and the 16 in the IndoPak one.
+4. **Keep the page you memorised from.** 15, 13 or 16 lines, to switch, each as its print has it: the Madinah print's 15 in the
+   Madinah script, the Indo-Pak prints' 15, 13 and 16 in the IndoPak one.
 5. A last line and the way in; the store links, once there are any.
 
 The books, the licences and who made it are on `/about/`, not here, and neither page counts rulings or words that agree (the

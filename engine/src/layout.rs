@@ -13,7 +13,7 @@ use std::ops::RangeInclusive;
 use std::path::Path;
 
 /// The layouts there are (`data/layout/{name}.json`), the default first.
-pub const LAYOUTS: [&str; 3] = ["madinah15", "indopak13", "indopak16"];
+pub const LAYOUTS: [&str; 4] = ["madinah15", "indopak13", "indopak16", "indopak15"];
 
 /// A line of a page.
 #[derive(Clone, Debug, PartialEq)]

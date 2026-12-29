@@ -194,12 +194,13 @@ function inArabic(kept, device) {
         <h2 class="disp" id="layouts-h">Keep the page you memorised from</h2>
         <p class="tx">15, 13 or 16 lines to a page, in Madinah or IndoPak script, or plain text at any size.</p>
         <div class="pick" id="layouts" role="radiogroup" aria-label="Lines to a page" data-says="A page of {0}">
-          <button type="button" role="radio" aria-checked="true" data-src="{{pages.madinah15.src}}">15 lines</button>
+          <button type="button" role="radio" aria-checked="true" data-src="{{pages.madinah15.src}}">15 lines, Madinah</button>
+          <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak15.src}}">15 lines, IndoPak</button>
           <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak13.src}}">13 lines</button>
           <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak16.src}}">16 lines</button>
         </div>
       </div>
-      <div class="sheet"><img src="{{pages.madinah15.src}}" width="{{sheet.w}}" height="{{sheet.h}}" alt="A page of 15 lines" id="sheet" loading="lazy" style="aspect-ratio:{{sheet.w}}/{{sheet.h}}"></div>
+      <div class="sheet"><img src="{{pages.madinah15.src}}" width="{{sheet.w}}" height="{{sheet.h}}" alt="A page of 15 lines, Madinah" id="sheet" loading="lazy" style="aspect-ratio:{{sheet.w}}/{{sheet.h}}"></div>
     </div>
   </section>
   <section class="sec last" aria-label="Open the muṣḥaf">

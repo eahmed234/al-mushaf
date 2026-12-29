@@ -19,6 +19,7 @@ Two rules hold on the whole path:
    │     data/layout/madinah15.json       line breaks (spine word ids)
    │     data/layout/indopak13.json       the 13-line layout's: the same outputs under build/indopak13/
    │     data/layout/indopak16.json       the 16-line layout's, the same way
+   │     data/layout/indopak15.json       the Indo-Pak 15-line layout's, the same way
    │     data/layout/numbering.yaml       āyah ends and numbers per rāwī (+ data/counts.yaml)
    │     data/layout/signs.json           ḥizb, sajdah, overline places per print
    │     data/layout/ruku_indopak13.json  rukūʿ mark set (same for every rāwī)
@@ -110,7 +111,7 @@ npm run dev                         # predev runs scripts/assets.mjs; http://127
 | `npm run assets` | refreshes `web/public/` from `build/` and `sources/` |
 | `npm run build` | `prebuild` (assets), `tsc --noEmit`, `vite build` → `web/dist/` |
 | `npm run bundle` | `vite build` alone, from the assets as they are: CI's, which has published and checked them |
-| `npm run build:app` | `prebuild:app` (assets), `tsc --noEmit`, `vite build --mode app` → `web/dist-app/` (about 54 MB with the seed; [The app entry](#the-app-entry)); never deployed |
+| `npm run build:app` | `prebuild:app` (assets), `tsc --noEmit`, `vite build --mode app` → `web/dist-app/` (about 59 MB with the seed; [The app entry](#the-app-entry)); never deployed |
 | `npm run build:app:site` | the same, with the data taken from the live site (`scripts/assets_from_site.mjs`; `--dir` takes a built site in a folder), for a machine with no `build/` or `sources/` |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | `node scripts/test.ts` (`WEB_NO_CACHE=1`: every page again; `-- --part 2/4`: one of four parts, which together are all of it); reads `build/page/` (with `shapes.json`), `build/pack/`, `web/public/data/v6/` and `sources/`, so run `./mushaf build`, `render.shapes` and `npm run assets` first |
@@ -129,7 +130,7 @@ sheets), `editor` (`tools/editor.py`, 8765).
 | Command | Writes | Needs |
 | --- | --- | --- |
 | `python3 -m render.lines build` / `check` | `data/layout/madinah15.json`, `build/lines_proof.json` | `sources/digitalkhatt/digitalkhatt-js-be4e771/` |
-| `python3 -m render.lines13 check`, `python3 -m render.lines16 check` | nothing: `data/layout/indopak13.json` and `indopak16.json` are edited by hand | the spine only |
+| `python3 -m render.lines13 check`, and `lines15`, `lines16` | nothing: `data/layout/indopak13.json`, `indopak15.json` and `indopak16.json` are edited by hand | the spine only |
 | `python3 -m render.numbering check` / `derive` | `build/numbering_check.md` (proves the data file; does not write it) | KFGQPC prints in `sources/kfgqpc/` |
 | `python3 -m render.marks build` / `check` | `data/layout/signs.json`, `build/signs_proof.json` | KFGQPC prints |
 | `python3 -m render.ruku check` | nothing: `data/layout/ruku_indopak13.json` is edited by hand | the spine only |
@@ -148,8 +149,8 @@ form, §4).
 | --- | --- | --- |
 | `schema` | int | 5 |
 | `rawi` | str | rāwī id (`hafs`, `warsh`, …) |
-| `layout` | str | `madinah15`, `indopak13` or `indopak16` (`LAYOUTS` in `engine/src/layout.rs`) |
-| `page` | int | the print's own number: 1-604, 2-848 or 2-549 |
+| `layout` | str | `madinah15`, `indopak13`, `indopak16` or `indopak15` (`LAYOUTS` in `engine/src/layout.rs`) |
+| `page` | int | the print's own number: 1-604, 2-848, 2-549 or 2-611 |
 | `ref` | str | first and last spine (Ḥafṣ) word id on the page, `"2:6:1-2:16:11"` |
 | `ayah_count` | str | the count ([ʿadd al-āy](glossary.md)) whose ends and numbers the `ayah` items carry: `kufi`, `madani2`, `makki`, … (`render.numbering`) |
 | `choice` | object | the choice passed to the engine; `{}` is the default reading |
@@ -419,6 +420,7 @@ Field tables: [data.md](data.md). All are keyed by spine word id and hold no tex
 | --- | --- | --- | --- |
 | `madinah15.json` | 604 pages of rows: `text` (`first`, `last` slot, optional `width`), `surah_header`, `basmalah` | `render.lines build` | DigitalKhatt's `quran_text_madina.ts` and `qurantext.service.ts` widths, pinned at be4e771, parsed as text. Three spine words DigitalKhatt splits are joined back (`TOKEN_RULES`) |
 | `indopak13.json`, `indopak16.json` | the rows of the 13-line and the 16-line print, in the same form; `basmalah` on a header that holds it | edited by hand; checked by `render.lines13 check`, `render.lines16 check` | the prints' page images ([data.md](data.md#layout)); the 16 lines began as QUL's layout |
+| `indopak15.json` | the rows of Qudratullah's 15-line print, in the same form | DigitalKhatt's lines, then by hand; checked by `render.lines15 check` | `quran_text_indopak_15.ts`, compared with scans of the print ([data.md](data.md#layoutindopak15json)) |
 | `margin_indopak16.json` | the rows of the 16-line print with a tab in the margin, to hold the breaks to its rukūʿ | measured off its images | the same images |
 | `sajdahs.json`, `hizb_quarters.yaml` | the sajdahs each madhhab counts; the quarters of the ḥizb that begin with a sūrah | edited by hand | the pages they cite ([data.md](data.md#layout)) |
 | `numbering.yaml` | per rāwī: `count`, the KFGQPC `source` it was derived from, `overrides` at khulf places; the twelve without a print have `pages` for it | written by hand, proven by `render.numbering check` | KFGQPC's eight prints, `data/counts.yaml` |
@@ -443,7 +445,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `marks.py` | `signs(rawi)`, `source(rawi)` from `signs.json`; `build` and `check` |
 | `ruku.py` | checks `ruku_indopak13.json` |
 | `pause_signs.py` | checks `pause_indopak13.json` and `pause_darussalam16.json` |
-| `breaks.py`, `lines13.py`, `lines16.py` | check the line breaks of `indopak13.json` and `indopak16.json`: what both share, then each print's own |
+| `breaks.py`, `lines13.py`, `lines15.py`, `lines16.py` | check the line breaks of the three Indo-Pak prints: what both share, then each print's own |
 | `ruku_marks.py` | `report`: the rukūʿ ends against each rāwī's āyah ends |
 | `shapes.py` | HarfBuzz's shapes of every text the views draw → `build/page/shapes.json`, the parity test's reference (`font_text`, `kashida_alif`, `hamzah_join`, `drawn`) |
 
@@ -564,8 +566,8 @@ every item on each push. Every check has a broken input it must catch.
 | `budget.test.ts` | what a test may cost (`budget.ts`, `slow.txt`; [checks.md](checks.md#what-a-new-test-may-cost)) |
 | `parity.test.ts` | harfbuzzjs against Python HarfBuzz's shapes of every view text, glyph for glyph; the font's sha256 |
 | `layout.test.ts` | layout invariants over every exported view (a differing rule is drawn, or lies under a later rule's colour: `undrawn` names them); the tas-hīl dot against the committed reference `dot_reference.json` |
-| `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another. The 13-line and the 16-line pages in both scripts: every page of Ḥafṣ and, of the other nineteen, each page in a fifth of them |
-| `pause_signs.test.ts` (+ `pause_checks.ts`) | the Indo-Pak pause signs: every page of Ḥafṣ and a fifth of the other nineteen's, on the 15 lines in the Madinah script and on the 13 and the 16 lines in the IndoPak one: the table's signs, each once and in its place, on no letter, the lines full; Ḥafṣ's words written with them as the Indo-Pak text writes them; the outlines against the font; the 16-line print's signs on its pages, at each place of their table and no other |
+| `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another. The pages of the three Indo-Pak prints in both scripts: every page of Ḥafṣ and, of the other nineteen, each page in a fifth of them |
+| `pause_signs.test.ts` (+ `pause_checks.ts`) | the Indo-Pak pause signs: every page of Ḥafṣ and a fifth of the other nineteen's, on the Madinah print's pages in the Madinah script and on the three Indo-Pak prints' in the IndoPak one: the table's signs, each once and in its place, on no letter, the lines full; Ḥafṣ's words written with them as the Indo-Pak text writes them; the outlines against the font; the 16-line print's signs on its pages, at each place of their table and no other |
 | `justify.test.ts` | justification invariants on a fixed sample |
 | `setting.test.ts` | the pitch of real screens, word spaces even from line to line, and over every page view no line nearer to the next than `LINE_CLEAR` |
 | `pause_gap.test.ts`, `marks_layout.test.ts` | pause signs in the gap, clear of other ink; bars, labels and legend cells without overlap. On a sample of pages, not all |
@@ -836,7 +838,7 @@ Nothing here decides a reading: the places are the view's own rules and the lett
   off the drawn word, in either script, so it is drawn with or without the madd data; no setting turns the squares off.
   The word card says it is a light lām (`web/test/light_lam.test.ts`).
 - `web/test/madd_collisions.test.ts` measures every page of Warsh and of Khallād, and every page once among the other nineteen
-  ruwāt on the 15 lines and again on the 13 and on the 16 lines in the IndoPak script: no ṭūl sign, ordinary maddah, līn sign or square touches
+  ruwāt on the Madinah print's pages and again on each Indo-Pak print's in the IndoPak script: no ṭūl sign, ordinary maddah, līn sign or square touches
   other ink, and each letter that should have a square has one. `node web/scripts/madd_collisions.ts --rawi all` does every page of all twenty.
 
 ### The IndoPak script
@@ -894,7 +896,7 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 
 - **The text width** (`textWidthOf`) is the layout's, the same in both scripts: 14,500 units for the 13-line pages, whose lines hold
   fewer letters, so that a line is as full there as here (the median line fills 0.89 of it, one in ten is narrowed), 18,000 for the 16-line pages, whose lines hold more (0.90), and for the
-  Madinah print `DEFAULT_TEXT_WIDTH` 17,500 units, against DigitalKhatt's `MADINA_TEXT_WIDTH` 15,437.65: at
+  15-line pages of both prints `DEFAULT_TEXT_WIDTH` 17,500 units (0.90 and 0.89), against DigitalKhatt's `MADINA_TEXT_WIDTH` 15,437.65: at
   DigitalKhatt's width this font is too wide for the Madinah line breaks and many full lines would be scaled.
   `fitDigitalKhatt` is drawn at DigitalKhatt's own (`fitWidth`).
 - Some lines are still narrowed at 17,500, a few by more than 5%. The font's shrink features (`shr2`, `sch1`) had no
@@ -929,7 +931,7 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `indopak.otf`, `indopak.otf.LICENSE.txt` | `sources/digitalkhatt/digitalkhatt-js-d562f16/indopak.otf` | the IndoPak script's font; the licence is the one its own name table holds |
 | `{font}.woff2.LICENSE.txt` | `web/licenses/{font}-OFL.txt` | the app's own faces, written by the build (`vite.config.ts` `licences`), not by `assets.mjs` |
 | `licenses/{name}.txt` | `web/licenses/{name}.txt`, and `LICENSE` as `wujuh.txt` | the licences of the code in the build that is not ours, and of ours; the credits link to them (`web/src/credits.ts`) |
-| `indopak13/`, `indopak16/` | `build/indopak13/`, `build/indopak16/` | the other two layouts' `site.json` and `ayat/`; `indopak16/CREDIT.txt` too ([packs.md](packs.md#the-other-page-layouts)) |
+| `indopak13/`, `indopak16/`, `indopak15/` | the same under `build/` | the other three layouts' `site.json` and `ayat/`; `indopak16/CREDIT.txt` too ([packs.md](packs.md#the-other-page-layouts)) |
 | `data/v6/text/`, `stop/`, `pages/{layout}/` | every layout's `pack/`, `stop/` and `madd_data/` under `build/` | the words, stops and pages cut again (`shelve_all.ts`), compact JSON, each file named by the first 16 hex digits of its sha256; the publish fails unless every page of every rāwī, put together from them, is the built one ([packs.md](packs.md#what-is-published)) |
 | `data/v6/options/{layout}/{rawi}.{sha16}.json` | every layout's `build/…/pack/options/` | `slimCatalogue`; named the same way |
 | `data/v6/more/shawahid.{sha16}.json` | `build/shawahid/shawahid.json` | the verses of the rulings, one file; the publish fails without it or on a verse the poem does not have ([packs.md](packs.md#the-shawāhid-file)) |
@@ -972,7 +974,7 @@ through `src/app.ts`. The readings beside the twenty are not in the shell: it re
 ```
 cd web && npm run build:app    # → web/dist-app/: index.html, assets/ (renderer, harfbuzz wasm), hb-madina.otf and its
                                #   licence, indopak.otf and its licence, site.json, ayat/, data/v6/ (the seed); and
-                               #   indopak13/ and indopak16/, each with its own site.json and ayat/ (indopak16/ its
+                               #   indopak13/, indopak16/ and indopak15/, each with its own site.json and ayat/ (indopak16/ its
                                #   CREDIT.txt too)
 ```
 
@@ -1030,7 +1032,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 - **Page, Script, Pause signs, Sajdahs, Stops and their sign, Browsing and free text** (Settings; `edition.ts`), settings apart from each
   other, kept in `al-mushaf:edition:v1` `{layout, script, pauses, sajdahs, stops, light, stopMarks, flow, free, text}`.
   - **Page**: 15 lines (the Madinah print, `madinah15`, the default), 13 lines (an Indo-Pak print, `indopak13`,
-    pages 2-848) or 16 lines (Darussalam's Indo-Pak print, `indopak16`, pages 2-549). `site.json` lists the layouts and the folder of each; the row is not shown where it lists one.
+    pages 2-848), 16 lines (Darussalam's Indo-Pak print, `indopak16`, pages 2-549) or 15 lines again (Qudratullah's Indo-Pak print,
+    `indopak15`, pages 2-611; the two of 15 are named by their print under the number). `site.json` lists the layouts and the folder of each; the row is not shown where it lists one.
     Changing it loads the document again, on the page that holds the first word of the page shown before
     (`at=sūrah:āyah:word` in the hash, gone once that page is open). The saved place keeps its layout and that word, so
     a page number is never read under another layout. A link names a layout with `l=`; one that gives a page and no
@@ -1098,7 +1101,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
     the whole screen, 760 px (`COLUMN`) where nothing is set; the printed page numbers, a small number in the margin at the line in which each page of
     the print begins; each āyah on a new line. One button takes all of it back.
   - **By pages**, each screen is filled and the next begins with the word after its last, as in an e-reader. The page number is that of
-    the layout last used (15, 13 or 16 lines). In Compare the second reading's lines are broken where the first's are (`sameLines`).
+    the layout last used. In Compare the second reading's lines are broken where the first's are (`sameLines`).
   - A reader who had the earlier "large text" is given free text, scrolled, with letters of the same size.
 - **By pages or scrolling** (Browsing in Settings), for every layout. Scrolled, the printed pages stand one under another with their own lines, and free
   text runs on as one text with one running head over it. `scroller.ts` makes the pages about one and a half screens ahead and takes away those far
@@ -1275,7 +1278,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Key | the page's marks: a colour and its label per coloured letter, word bar or farsh word; where the page has madd signs, the three lengths drawn from the same outlines as the page's, each named by the catalogue's length name, and the two squares where the page has one | |
 | Page colour (Settings) | Paper, Night, Black and white or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
 | Language (Settings) | English or Arabic | not in the hash: `al-mushaf:lang:v1` |
-| Page (Settings) | 15, 13 or 16 lines, or free; the reader stays at the same words | `l=indopak13`, `l=indopak16`; none for 15 lines. Free is not in the hash: `al-mushaf:edition:v1` `free` |
+| Page (Settings) | 15 lines (Madinah or IndoPak), 13 or 16, or free; the reader stays at the same words | `l=indopak13`, `l=indopak16`, `l=indopak15`; none for the Madinah print. Free is not in the hash: `al-mushaf:edition:v1` `free` |
 | Browsing (Settings) | by pages, or scrolling | not in the hash: `al-mushaf:edition:v1` `flow` |
 | Letter size, Line spacing, Text width, Printed page numbers, Each āyah on a new line (Settings, in free text) | how free text is set | not in the hash: `al-mushaf:edition:v1` `text` |
 | Script (Settings) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
@@ -1285,7 +1288,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Bookmarks (Go to, the word card) | | not in the hash: `al-mushaf:bookmarks:v1` |
 | Saved sets (Choices) | | not in the hash: `al-mushaf:sets:v1` |
 | Other ways of Ḥafṣ (Settings, "Experimental") | off unless turned on, with a warning that it is unfinished. The row itself is hidden but for who has it on, followed a link to such a reading, or opened the app with `?dev`. On: `data/v6-ways/` is read (nothing of it before), the Ṭarīq switch appears, and Compare can set the two readings side by side. A link, place, bookmark or set of such a reading opens the rāwī's own while off, with a line for a link, and is kept; one that does not load (no connection) does the same, says so on the page, and is still the last reading next time | `r=hafs-tayyibah`, `cmp=hafs-tayyibah`; the setting: `al-mushaf:edition:v1` `ways` |
-| Keep everything offline (Settings tab; the site alone) | every file of `data/v6/`, the three layouts' `site.json` and `ayat/`, the IndoPak font, eight at a time; Stop, and it goes on where it was | not kept: what the worker's cache holds is asked each time |
+| Keep everything offline (Settings tab; the site alone) | every file of `data/v6/`, the four layouts' `site.json` and `ayat/`, the IndoPak font, eight at a time; Stop, and it goes on where it was | not kept: what the worker's cache holds is asked each time |
 | Save a copy, Bring in a copy (Settings tab) | the bookmarks and the saved sets as `wujuh-{day}.json`; a copy is added to what is there and replaces nothing; what is of a rāwī's reading by ways this app does not have is kept | a file of the reader's own |
 | Page size (Settings tab; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px; in free text the size of its letters | not in the hash: `al-mushaf:reader:v1` `zoom` |
 | Marks (Settings) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
@@ -1357,7 +1360,7 @@ card is the same, a way chosen there makes it the reader's own stop, and Read on
 
 | Item | State |
 | --- | --- |
-| Pack coverage | Every page of the three layouts, all twenty ruwāt, published in `data/v6/` for the site and the apps ([packs.md](packs.md)); an older schema is removed until the app is stable ([decisions.md](decisions.md), "An old schema is removed") |
+| Pack coverage | Every page of the four layouts, all twenty ruwāt, published in `data/v6/` for the site and the apps ([packs.md](packs.md)); an older schema is removed until the app is stable ([decisions.md](decisions.md), "An old schema is removed") |
 | Basmalah between sūrahs | the line is drawn for everyone, whatever the way chosen (`bayn_suratayn` in Options, on a page with a sūrah's end or start; the default is no connection). Waṣl redraws the last word and the first; the basmalah joined, the last word of al-Sūsī's two (13:43, 14:52); the other ways nothing |
 | Margin | ḥizb and juzʾ names are not drawn in the margin; only the rukūʿ margin exists. The quarters are not shown for Warsh, Qālūn, al-Dūrī ʿan Abī ʿAmr and al-Sūsī, whose prints divide the ḥizb in eighths. The juzʾ each page begins in is in the running head (from KFGQPC's Ḥafṣ data, the same for every rāwī; on p121 and p502 a juzʾ starts mid-page and the head names the earlier one) |
 | Free text and scrolling | tried in a headless browser at phone and desktop sizes, and on one Android phone (Android 14, 2026-12-26) with touches sent through its devtools: the pinch both ways, a long scroll with no blank between pages, a screen on and back, the place kept over a reload, each printed layout scrolled; not by hand, nor on an iPhone. With the processor slowed four times, a printed page coming in while scrolling holds the page's own work up for 0.2 to 0.5 s (the scrolling itself goes on), and on a desktop scrolled at three screens a second the next page came up to 1 s late, the place blank until then; laying pages out on a worker would take that away |
@@ -1406,4 +1409,5 @@ Licences in use (the credits, `web/src/credits.ts`, name them to the reader; `we
 | `web/src/pause_shapes.ts` (the outlines of 13 signs of `indopak.otf`, digitalkhatt-js d562f16) | OFL-1.1, as the font | its own head; `tools/sources.tsv`; `indopak.otf.LICENSE.txt` beside the font |
 | Indo-Pak 13-line scan (rukūʿ places, line breaks, pause signs) | not in `tools/sources.tsv`; only places, numbers and the signs' names are committed | `render/ruku.py`, `render/lines13.py`, `render/pause_signs.py` |
 | QUL's layout of the Taj Company's 16 lines (Quranic Universal Library, Tarteel), the first draft of `indopak16.json` | CC BY 4.0: credit, the licence's name and that it was changed | `source.first_draft` in `data/layout/indopak16.json`; published as `indopak16/CREDIT.txt` (`layoutCredit`), linked from the credits |
+| DigitalKhatt's lines of Qudratullah's 15-line print (`quran_text_indopak_15.ts`, digitalkhatt-js d562f16) | MIT | `tools/sources.tsv`; `source` in `data/layout/indopak15.json`; its credit is in the credits |
 | Darussalam's 16-line page images | none named; only slot ids and row numbers are committed, no image and no text | `source` in `data/layout/indopak16.json`, `render/lines16.py` |

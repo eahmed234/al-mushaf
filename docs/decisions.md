@@ -896,9 +896,17 @@ Places:
   muṣḥaf's**, the jīm, ṣalā, qalā, mīm and three dots, with none of the Indo-Pak ṭāʾ, lā or zāy found; they differ from those of the app's text at
   229 places (`data/layout/pause_darussalam16.json`), at ten of which the print has no sign and the text has one; there too the print is followed. So on these pages the reader's Madinah set follows this print, and the Indo-Pak set stays the 13-line print's (the
   maintainer, 2026-12-26).
+- **The 15-line Indo-Pak pages** (asked for by the maintainer and seen beside the print, 2026-12-28): a fourth page layout, for all
+  twenty ruwāt in either script. Two settings of fifteen lines are common in Indo-Pak script, Qudratullah's of Lahore and the King Fahd
+  Complex's; the maintainer chose **Qudratullah's** (2026-12-28). Its lines began as DigitalKhatt's (`data/layout/indopak15.json`). They were compared
+  by machine with a colour-coded scan by the Islamic Academy of Plano, in the same hand, which is **another setting**: of 8,284 breaks, 404 on
+  225 pages are elsewhere in it. Each of the 404 was then looked at on Qudratullah's own print: 398 are as DigitalKhatt has them. At five the
+  print has the break a word away, in both scans of it, and is followed: page 280 row 12, 458 row 14, 461 row 14, 529 row 1, 547 row 1. At
+  the last, page 235 row 3, the print divides a word (11:110) between two rows; our page keeps it whole, on the row where it begins. The
+  short last lines of sūrahs are as wide as in the print, measured on its pages. The page and the script stay apart, as for the others; the rukūʿ marks and the Indo-Pak pause signs stay those of the 13-line print.
 - **Free text and scrolling** (the maintainer, 2026-12-26): beside the printed layouts, a free one with letters of any size, so that
   the words in a line follow from the size. By pages, every screen is filled and the next starts where it ended; the printed page's
-  number is still shown. Pages or scrolling is a setting of its own, for every layout: the 13, 15 and 16-line pages stand one under another with
+  number is still shown. Pages or scrolling is a setting of its own, for every layout: the printed pages stand one under another with
   their printed lines, the free text runs on as one. The reader may set the line spacing, the width of the text, the printed page numbers in
   the margin and each āyah on a new line. How it was built, which waits for the maintainer's eye: it takes the place of the earlier "large
   text"; a new reader still gets the 15 lines by pages; a pinch changes the size in free text only; none of it is in a shared
@@ -989,7 +997,7 @@ Places:
 - **The app ships with the readings of all twenty ruwāt inside, and syncs for updates** (decided 2026-12-07): the readings
   as built when the app was are the starting copy, so every rāwī reads offline from the first launch; a sync
   against the site's index then replaces whatever has changed since. Every page layout is inside (the maintainer asked for
-  the 13 lines in the app, 2026-12-24; the 16 lines follow the same rule). There is one index for all of it, the stops, the signs
+  the 13 lines in the app, 2026-12-24; the 16 lines and the Indo-Pak 15 follow the same rule). There is one index for all of it, the stops, the signs
   and the verses of the rulings with it, and the app goes over to a new one whole or not at all: how, in
   [render.md](render.md#the-app-entry). A page keeps what it was opened with until the app is reopened. A change of the renderer
   still needs a new app.

@@ -3820,7 +3820,7 @@ function inEnglish(id: string): string {
 function reportOf(r: Reading, slot: string): Report {
   const it = wordOf(r.view, slot), on = r.stops?.on.get(slot), label = on?.row?.f[on.form]?.[0];
   return {
-    rawi: inEnglish(r.rawi), page: `page ${r.page}, ${layout.rows} lines`, place: `${placeLine(wordPlace(r.view, slot), numberingOf(r.rawi)?.name)} [${slot}]`,
+    rawi: inEnglish(r.rawi), page: `page ${r.page}, ${layout.rows} lines${layout.id === "indopak15" ? " (IndoPak)" : ""}`, place: `${placeLine(wordPlace(r.view, slot), numberingOf(r.rawi)?.name)} [${slot}]`,
     word: (it && drawnText(it)) ?? "",
     choices: Object.entries(choices[r.rawi] ?? {}).map(([k, w]) => `${keyName(keyOf(r.rawi, k), true)}: ${wajhName(keyOf(r.rawi, k), w, true)}`),
     stop: on ? (label ? r.stops?.bundle?.labels[label]?.en ?? label : "its plain stop") : null,
@@ -4132,7 +4132,9 @@ function showEdition() {
     b.hidden = !free && !layouts.some((l) => l.id === b.dataset.layout);
     b.setAttribute(b.hasAttribute("role") ? "aria-checked" : "aria-pressed", String(free ? settings.free : !settings.free && b.dataset.layout === layout.id));
   }
-  $("layout-pick").classList.toggle("four", layoutButtons.filter((b) => !b.hidden).length > 3);
+  const offered = layoutButtons.filter((b) => !b.hidden).length;
+  $("layout-pick").classList.toggle("four", offered === 4);
+  $("layout-pick").classList.toggle("five", offered > 4);
   for (const b of flowButtons) b.setAttribute("aria-pressed", String(b.dataset.flow === settings.flow));
   showText();
   for (const b of scriptButtons) b.setAttribute("aria-pressed", String(b.dataset.script === script));

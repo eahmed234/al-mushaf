@@ -106,7 +106,7 @@ test("the files to keep are there, are ones the worker keeps, and are of the siz
   const index = JSON.parse(readFileSync(at, "utf8")) as DataIndex, site = (b: string) => JSON.parse(readFileSync(join(pub, b, "site.json"), "utf8"));
   const bases = (site("").layouts as { base: string }[]).map(({ base }) => ({ base, ayat: Object.values(site(base).ayat as Record<string, { file: string }>).map((a) => a.file) }));
   const files = offlineFiles(index, `/${dataPath()}`, bases, ["/indopak.otf?v=1"]);
-  assert.equal(bases.length, 3);
+  assert.equal(bases.length, 4);
   assert.equal(new Set(files).size, files.length);
   const missed = (fs: string[]) => fs.filter((f) => !existsSync(join(pub, f.split("?")[0])) || !["fixed", "fresh"].includes(route({ url: `https://a.test${f}`, method: "GET" }, "https://a.test")));
   assert.deepEqual(missed(files), []);

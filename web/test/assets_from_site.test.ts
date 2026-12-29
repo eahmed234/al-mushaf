@@ -46,7 +46,7 @@ test("a site with no readings, or whose readings are not what the index says, is
     ["a file's bytes changed", (i) => put(DATA + i.layouts.indopak13.pages[0].file, '{"a":2}'), /files differ from their index/],
     ["another schema", spoilt((i) => { i.schema++; }), new RegExp(`index is schema ${DATA_SCHEMA + 1}; this build reads ${DATA_SCHEMA}`)],
     ["a page layout listed and not there", () => rmSync(join(site, OTHER), { recursive: true }), /indopak13\/site\.json: ENOENT/],
-    ["readings without a page layout of the site", spoilt((i) => { delete i.layouts.indopak16; }), /the index looks wrong: 20 ruwāt, the page layouts madinah15 indopak13; site\.json lists madinah15 indopak13 indopak16/],
+    ["readings without a page layout of the site", spoilt((i) => { delete i.layouts.indopak16; }), /the index looks wrong: 20 ruwāt, the page layouts madinah15 indopak13 indopak15; site\.json lists madinah15 indopak13 indopak16 indopak15/],
     ["readings without a rāwī", spoilt((i) => { delete i.ruwat.r7; }), /the index looks wrong: 19 ruwāt/],
     ["pages left out", spoilt((i) => { i.layouts.madinah15.pages[1].pages = [35, 40]; }), /is not a whole one:\n {2}madinah15: pages 35-40 after 1-32/],
     ["a name that leads out of the folder", spoilt((i) => { i.more.shawahid.file = `../${i.more.shawahid.file}`; }), /names an odd file: \.\.\//],

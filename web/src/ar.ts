@@ -235,7 +235,7 @@ export const AR: Readonly<Record<string, string>> = {
   // --- on this device, the credits
   "On this device": "في هذا الجهاز",
   "Offline": "بلا اتصال",
-  "Pages you have opened are kept already. All of them, for every reader in every page layout, are about 6 MB to download and take 55 MB on the device": "الصفحات التي فتحتها محفوظة أصلًا. والصفحات كلها، لكل القراء وفي كل أشكال الصفحة، تنزيلها نحو ٦ م.ب، وتشغل ٥٥ م.ب من الجهاز",
+  "Pages you have opened are kept already. All of them, for every reader in every page layout, are about 7 MB to download and take 58 MB on the device": "الصفحات التي فتحتها محفوظة أصلًا. والصفحات كلها، لكل القراء وفي كل أشكال الصفحة، تنزيلها نحو ٧ م.ب، وتشغل ٥٨ م.ب من الجهاز",
   "Keep everything offline": "احفظ الكل للقراءة بلا اتصال",
   "Files kept": "الملفات المحفوظة",
   "Files kept: {0} of {1}": "الملفات المحفوظة: {0} من {1}",
@@ -343,6 +343,7 @@ export const AR: Readonly<Record<string, string>> = {
   "Copy link": "نسخ الرابط",
   "Copy a link to exactly this page, rāwī and choice": "نسخ رابط لهذه الصفحة والراوي والاختيارات",
   "The 15-line page is not available here. Showing {0} lines.": "صفحة ١٥ سطرًا غير متاحة هنا. تُعرض صفحة عدد أسطرها {0}.",
+  "The 15-line IndoPak page is not available here. Showing {0} lines.": "صفحة ١٥ سطرًا الهندية غير متاحة هنا. تُعرض صفحة عدد أسطرها {0}.",
   "The 13-line page is not available here. Showing {0} lines.": "صفحة ١٣ سطرًا غير متاحة هنا. تُعرض صفحة عدد أسطرها {0}.",
   "The 16-line page is not available here. Showing {0} lines.": "صفحة ١٦ سطرًا غير متاحة هنا. تُعرض صفحة عدد أسطرها {0}.",
   "That page layout is not available here. Showing {0} lines.": "تخطيط الصفحة هذا غير متاح هنا. تُعرض صفحة عدد أسطرها {0}.",

@@ -37,7 +37,7 @@ export const CREDITS: readonly Credit[] = [
     what: { en: "The two fonts of the page, by Amine Anane, Tarteel and the DigitalKhatt contributors.", ar: "خطّا الصفحة، من عمل Amine Anane وترتيل والمساهمين في DigitalKhatt." } },
   { name: { en: "DigitalKhatt: how a line is set", ar: "DigitalKhatt: ضبط السطر" }, licence: MIT, text: "/licenses/digitalkhatt-js.txt", url: "https://github.com/DigitalKhatt/digitalkhatt-js",
     of: ["digitalkhatt-js.txt"],
-    what: { en: "The lines of the 15-line page and the way they are filled come from its code.", ar: "أسطر صفحة الخمسة عشر سطرًا وطريقة ملئها مأخوذة من شفرته." } },
+    what: { en: "The lines of the two 15-line pages and the way they are filled come from its code.", ar: "أسطر صفحتي الخمسة عشر سطرًا وطريقة ملئها مأخوذة من شفرته." } },
   { name: { en: "QUL (Quranic Universal Library), Tarteel", ar: "مكتبة QUL القرآنية، ترتيل" }, licence: CC_BY, text: "/indopak16/CREDIT.txt", url: "https://qul.tarteel.ai/resources/mushaf-layout/indopak-16-lines-layout-taj-company",
     what: { en: "The first draft of the 16-line pages. Changed since to follow Darussalam's print.", ar: "المسوّدة الأولى لصفحات الستة عشر سطرًا، ثم عُدّلت على طبعة دار السلام." } },
   { name: { en: "HarfBuzz", ar: "HarfBuzz" }, licence: { en: "MIT licences", ar: "رخص MIT" }, text: "/licenses/harfbuzz.txt", url: "https://github.com/harfbuzz/harfbuzzjs",

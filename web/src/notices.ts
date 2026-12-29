@@ -7,6 +7,7 @@ import { t } from "./i18n.ts";
 export const layoutNotice = (missing: string, shown: Layout): string =>
   missing === "madinah15" ? t("The 15-line page is not available here. Showing {0} lines.", shown.rows)
     : missing === "indopak13" ? t("The 13-line page is not available here. Showing {0} lines.", shown.rows)
+    : missing === "indopak15" ? t("The 15-line IndoPak page is not available here. Showing {0} lines.", shown.rows)
     : missing === "indopak16" ? t("The 16-line page is not available here. Showing {0} lines.", shown.rows)
       : t("That page layout is not available here. Showing {0} lines.", shown.rows);
 export const scriptNotice = () => t("The IndoPak script could not be loaded. Showing Madinah.");

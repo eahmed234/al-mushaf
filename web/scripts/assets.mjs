@@ -26,7 +26,7 @@
 //   404.html                               what Pages serves, with status 404, for a path the site does not have
 //                                          (without it Pages answers 200 with the app)
 // and for each page layout (scripts/site_files.ts `LAYOUTS`), the Madinah print's (madinah15, read from build/) at the root and the
-// 13-line and 16-line IndoPak prints' (indopak13, indopak16, read from build/{id}/) under /{id}/:
+// IndoPak prints' of 13, 16 and 15 lines (indopak13, indopak16, indopak15, read from build/{id}/) under /{id}/:
 //   site.json                              the sūrahs (name and first page, from the Ḥafṣ pages' surah_header lines); each
 //                                          sūrah's Latin name (`en`) and the juzʾ each page begins in (`juz`, page 1 first),
 //                                          from KFGQPC's Ḥafṣ data (sources/kfgqpc/mirror/hafs/hafsData_v18.json: `jozz`,

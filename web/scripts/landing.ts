@@ -61,7 +61,7 @@ export const pairId = ([badal, imala]: readonly [string, string]) => `${badal}-$
 const LINES = { a: 4, b: 15 } as const;
 /** A page of each layout: its page number, and the script of its print. */
 export const PAGES: Readonly<Record<string, { page: number; script: Script }>> = {
-  madinah15: { page: 3, script: "madinah" }, indopak13: { page: 4, script: "indopak" }, indopak16: { page: 4, script: "indopak" } };
+  madinah15: { page: 3, script: "madinah" }, indopak13: { page: 4, script: "indopak" }, indopak16: { page: 4, script: "indopak" }, indopak15: { page: 4, script: "indopak" } };
 
 export interface Picture { src: string; w: number; h: number }
 export interface Manifest {
@@ -109,12 +109,12 @@ async function page(rawi: string, n: number, layout: string, choice: Record<stri
 }
 
 /** The draw list of `view`, a resolved view of `pack`'s page (or that page with a stop drawn), as the reader dresses it
- *  (src/demo.ts `dressed`). In the IndoPak script the 13 lines have their print's pause signs; the 16 have theirs in either. */
+ *  (src/demo.ts `dressed`). In the IndoPak script the 13 and the 15 lines have the Indo-Pak pause signs; the 16 have their print's in either. */
 export async function drawn(rawi: string, pack: Pack, view: PageView, layout = "madinah15", style: Style = STYLE, marks = true, script: Script = "madinah") {
   const shaper = SHAPERS[script];
   const cat = await catalogueOf(rawi, layout), madd = maddShown(view, (await pageOf(rawi, pack.page, layout)).side);
   const own = withSajdahs(madd.view, "print");
-  const signs = signsShown(layout, script === "indopak" && layout === "indopak13" ? pauses13 : null, print16, false), signed = signs ? signs.put(own) : own;
+  const signs = signsShown(layout, script === "indopak" && (layout === "indopak13" || layout === "indopak15") ? pauses13 : null, print16, false), signed = signs ? signs.put(own) : own;
   const written = script === "indopak" ? indopakView(signed, { before: pack.before, after: pack.after, beforeSigns: signs?.before(signed), lengths: true }) : signed;
   const l = site().layouts.find((x) => x.id === layout)!;
   const geometry = readerGeometry(shaper.upem, textWidth(layout), LINE_PITCH, l.rows);

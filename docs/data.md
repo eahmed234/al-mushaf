@@ -28,6 +28,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`layout/madinah15.json`](#layoutmadinah15json) | line breaks of the 15-line Madinah muṣḥaf, as slot ranges | `python3 -m render.lines build` | `engine/src/layout.rs`, `render/lines.py` |
 | [`layout/indopak13.json`](#layoutindopak13json) | line breaks of a 13-line Indo-Pak muṣḥaf, as slot ranges | by hand | `engine/src/layout.rs`, `render/lines13.py` |
 | [`layout/indopak16.json`](#layoutindopak16json) | line breaks of Darussalam's 16-line Indo-Pak muṣḥaf, as slot ranges | by hand | `engine/src/layout.rs`, `render/lines16.py` |
+| [`layout/indopak15.json`](#layoutindopak15json) | line breaks of Qudratullah's 15-line Indo-Pak muṣḥaf, as slot ranges | DigitalKhatt's lines, then by hand | `engine/src/layout.rs`, `render/lines15.py` |
 | [`layout/margin_indopak16.json`](#layoutindopak16json) | the rows of that print with a tab in the margin | measured off its images | `render/lines16.py` |
 | [`layout/numbering.yaml`](#layoutnumberingyaml) | each rāwī's āyah numbering count and overrides | by hand | `engine/src/layout.rs`, `render/numbering.py` |
 | [`layout/signs.json`](#layoutsignsjson) | ḥizb and sajdah sign places per KFGQPC print | `python3 -m render.marks build` | `engine/src/layout.rs`, `render/marks.py` |
@@ -361,6 +362,19 @@ the images' digest; neither is fetched by a tool, and no text or image is stored
 pages 2 and 3, 10 on the last), and each rukūʿ's end on a row that has a tab in the outer margin. Those rows are
 `margin_indopak16.json`'s (`pages`: `[{page, rows}]`), measured by the tab's colour apart from the words; a tab may also be a
 sajdah's, a named stop's or a part of a juzʾ, so the check is that no rukūʿ ends where there is none.
+
+### `layout/indopak15.json`
+
+The line breaks of Qudratullah's 15-line Indo-Pak muṣḥaf (Lahore), pages 2 to 611 as the print numbers them (page 1 is its title),
+9,131 lines. The breaks began as those of DigitalKhatt's per-line text (`quran_text_indopak_15.ts`, MIT; `source` names the commit),
+whose page n is the print's n + 1; five that the print has a word away follow the print. The print ends every page on an āyah and
+gives each sūrah's header and basmalah a row of their own; it divides one word between two rows (page 235, rows 3 and 4), which
+stands whole here on the first. No text is stored. The keys are `madinah15.json`'s; the 57 widths, measured on the print, are of the
+ornate pages 2 and 3 (14) and of the last lines of 43 sūrahs that are centred and short.
+
+`python3 -m render.lines15 check` checks it with only the spine: every word once and in order, 15 lines a page (8 on pages 2 and 3,
+10 on the last), and an āyah's end at the foot of every page. What it was compared with: [decisions.md](decisions.md), "The
+15-line Indo-Pak pages".
 
 ### `layout/numbering.yaml`
 
