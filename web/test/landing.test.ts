@@ -80,8 +80,8 @@ test("a reader's letter says who shares his page, as they are drawn", () => {
 
 /** The pages of the layouts: a button for each, that says its lines (and the print, where two have as many), and one of them shown. */
 function layoutFaults(page: string): string[] {
-  const at = page.slice(page.indexOf('id="layouts"')), got = [...at.matchAll(/<button [^>]*data-src="([^"]*)">(\d+) lines(, \w+)?</g)].map((m) => `${m[2]}${m[3] ?? ""}: ${m[1]}`);
-  const PRINT: Record<string, string> = { madinah15: ", Madinah", indopak15: ", IndoPak" };
+  const at = page.slice(page.indexOf('id="layouts"')), got = [...at.matchAll(/<button [^>]*data-src="([^"]*)">(\d+) lines(, [\w-]+)?</g)].map((m) => `${m[2]}${m[3] ?? ""}: ${m[1]}`);
+  const PRINT: Record<string, string> = { madinah15: ", Madinah", indopak15: ", Indo-Pak" };
   const want = Object.entries(manifest.pages).map(([id, p]) => `${site().layouts.find((l) => l.id === id)!.rows}${PRINT[id] ?? ""}: ${p.src}`);
   return [...want.filter((w) => !got.includes(w)), ...(page.includes(`<img src="${manifest.pages.madinah15.src}"`) ? [] : ["no page shown"])];
 }
@@ -89,7 +89,7 @@ function layoutFaults(page: string): string[] {
 test("each page layout's button shows a page of as many lines as it says", () => {
   assert.deepEqual(layoutFaults(html), []);
   assert.deepEqual(layoutFaults(broken(">13 lines<", ">14 lines<")), [`13: ${manifest.pages.indopak13.src}`]);
-  assert.deepEqual(layoutFaults(broken(">15 lines, IndoPak<", ">15 lines, Madinah<")), [`15, IndoPak: ${manifest.pages.indopak15.src}`]);
+  assert.deepEqual(layoutFaults(broken(">15 lines, Indo-Pak<", ">15 lines, Madinah<")), [`15, Indo-Pak: ${manifest.pages.indopak15.src}`]);
 });
 
 /** The share of the letters' outlines of one picture that another has too: none of another font's. */
@@ -99,12 +99,25 @@ function shared(a: string, b: string): number {
   assert.ok(x.size > 20 && y.size > 20, "letters to compare");
   return [...x].filter((d) => y.has(d)).length / x.size;
 }
-test("the pages of the three Indo-Pak prints are shown in the IndoPak script, the Madinah print's in its own", () => {
+test("the pages of the three Indo-Pak prints are shown in the Indo-Pak script, the Madinah print's in its own", () => {
   const { madinah15, indopak13, indopak16, indopak15 } = manifest.pages, madinah = manifest.fatihah.hafs.src;
   const faults = (m: typeof manifest.pages) => [...["indopak13", "indopak16", "indopak15"].filter((l) => shared(m[l].src, madinah) > 0), ...(shared(m.madinah15.src, madinah) > 0.2 ? [] : ["madinah15"])];
   assert.deepEqual(faults(manifest.pages), []);
   assert.ok(shared(indopak13.src, indopak16.src) > 0.2, "one font for both");
   assert.deepEqual(faults({ madinah15: indopak13, indopak13: madinah15, indopak16, indopak15 }), ["indopak13", "madinah15"], "broken: the scripts changed over");
+});
+
+/** The skip link: the first thing Tab reaches, to the page's main content. */
+function skipFaults(page: string, said: string): string[] {
+  const first = page.slice(page.indexOf("<body")).match(/<(a|button|input|select|textarea)[\s>][^<]*/)?.[0] ?? "";
+  const to = first.match(/^<a class="skip" href="#([\w-]+)">/)?.[1];
+  return [...(to && first.endsWith(`>${said}`) ? [] : ["no skip link first"]), ...(to && new RegExp(`<main [^>]*id="${to}"`).test(page) ? [] : ["it does not lead to the main content"])];
+}
+test("the first thing Tab reaches on each page leads to its main content, in both languages", () => {
+  for (const page of [html, about, privacy]) assert.deepEqual(skipFaults(page, "Skip to the content"), []);
+  for (const page of [ar, aboutAr, privacyAr]) assert.deepEqual(skipFaults(page, LANDING_AR["Skip to the content"]), []);
+  assert.deepEqual(skipFaults(broken('<a class="skip" href="#main">Skip to the content</a>', ""), "Skip to the content"), ["no skip link first", "it does not lead to the main content"]);
+  assert.deepEqual(skipFaults(broken('<main id="main"', "<main"), "Skip to the content"), ["it does not lead to the main content"]);
 });
 
 test("the word pressed is framed in its line", () => {

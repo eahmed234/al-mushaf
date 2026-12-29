@@ -1518,7 +1518,7 @@ function gotoPage() {
   const p = Number(gPage.value), last = +gPage.max;
   if (!Number.isInteger(p) || p < layout.first || p > last) {
     gPage.setAttribute("aria-invalid", "true");
-    $("goto-page-msg").textContent = gPage.value.trim() ? t("There is no page {0}: choose {1} to {2}.", gPage.value.trim(), layout.first, last) : t("There is no page there: choose {0} to {1}.", layout.first, last);
+    $("goto-page-msg").textContent = gPage.value.trim() ? t("There is no page {0}: choose {1} to {2}.", num(gPage.value.trim()), layout.first, last) : t("There is no page there: choose {0} to {1}.", layout.first, last);
     gPage.focus();
     return;
   }
@@ -1817,7 +1817,8 @@ function showPosition(page: number) {
   next.disabled = settings.free && !scrolling() ? !!spot && !spot.next : page === last;
   const j = juzOf(page);
   showSurah(page, surahAt(page));
-  pageInfo.textContent = `${t("of {0}", last)}${j ? ` · ${t("Juzʾ {0}", j)}` : ""}`;
+  // (Western digits in Arabic too, as the box beside it has them: a string is not converted)
+  pageInfo.textContent = `${t("of {0}", String(last))}${j ? ` · ${t("Juzʾ {0}", String(j))}` : ""}`;
 }
 
 /** The sūrah named beside the page: in the foot line with the page, and over the column's pager. */
@@ -4228,7 +4229,7 @@ function reportOf(r: Reading, slot: string): Report {
 async function actOn(r: Reading, slot: string, act: Act) {
   const say = (html: string) => { const n = card.querySelector(".act-note"); if (n) { n.innerHTML = html; n.scrollIntoView({ block: "nearest" }); } };
   if (act === "report") {
-    say(`<p>${t("Share this word’s details with someone who can pass them on, or send them by a form on GitHub, which is public and needs an account. Nothing is sent until you send it.")}</p>` +
+    say(`<p>${t("Share this word’s details with someone who can pass them on to us, or send them by a form on GitHub, which is public and needs an account. Nothing is sent until you send it.")}</p>` +
       `<div class="acts"><button data-act="send">${t("Share the details")}</button><a class="btn" target="_blank" rel="noopener" href="${esc(reportUrl(reportOf(r, slot)))}">${t("Open the form")}</a><button data-act="copy">${t("Copy the details")}</button></div>`);
     for (const x of ["send", "copy"] as const) card.querySelector<HTMLElement>(`.act-note [data-act=${x}]`)!.addEventListener("click", () => void actOn(r, slot, x));
     return;

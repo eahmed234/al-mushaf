@@ -236,7 +236,7 @@ const theirs = (): string[] => [
 ];
 const differ = (xs: readonly string[], again: (s: string) => string) => xs.filter((x) => again(x) !== x);
 /** Arabic text with what is left in Latin letters, but data kept apart (`iso`) and markup: a sentence `said` does not know. */
-const latin = (xs: readonly string[]) => xs.filter((x) => /\p{Script=Latin}|\d/u.test(x.replace(/\u2068[^\u2069]*\u2069|<[^>]*>|&\w+;/g, "").replace(/\bv(?=[٠-٩])/g, "")));
+const latin = (xs: readonly string[]) => xs.filter((x) => /\p{Script=Latin}|\d/u.test(x.replace(/\u2068[^\u2069]*\u2069|<[^>]*>|&\w+;/g, "").replace(/(?<=القراءات: )v\d+(\.\d+\.\d+)?/g, "")));
 
 test("in English, `said` changes no word of what the modules say", () => {
   assert.deepEqual(differ(theirs(), said), []);
@@ -250,6 +250,10 @@ test("in Arabic, nothing of them is left in English but what is data's", () => {
   useLang("ar");
   try {
     assert.deepEqual(latin([...theirs().map(said), saidCites(citeLine(["wafi 75", "as_hafs"]))]), []);
+    // the version line is an identifier: Western digits, with a build id and without one
+    const arabicVersion = (xs: readonly string[]) => xs.filter((x) => !/: v[\d.]+(?!\d)/.test(x) || /[٠-٩]/.test(x));
+    assert.deepEqual(arabicVersion([...INDEXES.map(versionLine).filter(Boolean), "Readings: v5, no build id"].map(said)), []);
+    assert.equal(arabicVersion(["القراءات: v٦، بلا رقم بناء"]).length, 1, "broken: its digits converted");
     assert.deepEqual(latin(["A sentence no module says.", "صفحة 4"].map(said)), ["A sentence no module says.", "صفحة 4"]);
     assert.equal(latin([`صفحة ${t("A sentence with no Arabic")}`]).length, 1);
   } finally { useLang("en"); }

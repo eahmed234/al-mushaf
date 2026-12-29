@@ -116,9 +116,9 @@ const SAID: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
   [/^Offline or too slow: using the readings already in the app\. \((.*)\)$/s, (m) => t("Offline or too slow: using the readings already in the app. ({0})", iso(m[1]))],
   [/^This version of the app is too old: update it\. The built-in readings still work\.$/, () => t("This version of the app is too old: update it. The built-in readings still work.")],
   [/^the stored state is unreadable \((.*)\); the stored readings are not used$/s, (m) => t("the stored state is unreadable ({0}); the stored readings are not used", iso(m[1]))],
-  // version.ts
-  [/^Readings: v(\d+), no build id$/, (m) => t("Readings: v{0}, no build id", +m[1])],
-  [/^Readings: v(\d+)(\.\d+\.\d+)? · (.*?)(\+local edits)? · built (.*)$/, (m) => t("Readings: v{0} · {1}{2} · built {3}", num(m[1] + (m[2] ?? "")), iso(m[3]), m[4] ? t("+local edits") : "", iso(m[5]))],
+  // version.ts (an identifier: its digits stay Western)
+  [/^Readings: v(\d+), no build id$/, (m) => t("Readings: v{0}, no build id", m[1])],
+  [/^Readings: v(\d+)(\.\d+\.\d+)? · (.*?)(\+local edits)? · built (.*)$/, (m) => t("Readings: v{0} · {1}{2} · built {3}", m[1] + (m[2] ?? ""), iso(m[3]), m[4] ? t("+local edits") : "", iso(m[5]))],
 ];
 /** Pages or verses, "75, 80-82", in Arabic. */
 const pagesOf = (s: string) => num(s).replace(/, /g, "، ");

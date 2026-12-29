@@ -61,6 +61,7 @@ function inArabic(kept, device) {
 <script type="module" src="/src/landing.ts"></script>
 </head>
 <body id="top">
+<a class="skip" href="#main">Skip to the content</a>
 <!-- the readers' letters (al-Shāṭibiyyah 45: al-Wāfī p. 23; al-Durrah 8: al-Īḍāḥ pp. 7, 40), outlines cut from Marhey (SIL OFL) -->
 <svg class="defs" aria-hidden="true">
   <symbol id="l-ba" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M61 99Q1 99 -62 89Q-124 79 -185 54Q-246 29 -301 -15Q-356 -59 -400 -128L-184 -258Q-167 -193 -140 -146Q-113 -99 -80 -68Q-46 -38 -9 -23Q28 -8 64 -8Q113 -8 140 -34Q167 -59 167 -99Q167 -130 158 -162Q149 -194 132 -237L381 -318Q390 -282 395 -247Q400 -212 400 -177Q400 -101 365 -38Q330 24 255 62Q180 99 61 99ZM63 318Q34 299 6 276Q-23 253 -43 228L48 130Q73 158 98 180Q123 202 155 224Z"/></symbol>
@@ -141,7 +142,7 @@ function inArabic(kept, device) {
     </div>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <section class="sec" aria-labelledby="word-h">
     <div class="wrap">
       <h2 class="disp" id="word-h">Tap a word to see why it is read that way</h2>
@@ -192,10 +193,10 @@ function inArabic(kept, device) {
     <div class="wrap g2">
       <div>
         <h2 class="disp" id="layouts-h">Keep the page you memorised from</h2>
-        <p class="tx">15, 13 or 16 lines to a page, in Madinah or IndoPak script, or plain text at any size.</p>
+        <p class="tx">15, 13 or 16 lines to a page, in Madinah or Indo-Pak script, or plain text at any size.</p>
         <div class="pick" id="layouts" role="radiogroup" aria-label="Lines to a page" data-says="A page of {0}">
           <button type="button" role="radio" aria-checked="true" data-src="{{pages.madinah15.src}}">15 lines, Madinah</button>
-          <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak15.src}}">15 lines, IndoPak</button>
+          <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak15.src}}">15 lines, Indo-Pak</button>
           <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak13.src}}">13 lines</button>
           <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak16.src}}">16 lines</button>
         </div>

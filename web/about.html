@@ -29,6 +29,7 @@
 <script type="module" src="/src/site_lang.ts"></script>
 </head>
 <body class="about">
+<a class="skip" href="#main">Skip to the content</a>
 <header class="wrap">
   <nav aria-label="Site">
     <a class="nm" href="{{here.home}}"><svg width="36" height="36" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</a>
@@ -36,7 +37,7 @@
     <a class="cta small" href="/read/">Open the muṣḥaf</a>
   </nav>
 </header>
-<main class="wrap">
+<main class="wrap" id="main" tabindex="-1">
   <h1 class="disp">About {{name}}</h1>
   <p>{{name}} is a muṣḥaf you can read in any of the twenty riwāyāt. The name is Arabic for the ways a place may be read.</p>
   <p>It is made by Eisa and Yusuf, and its code was written by Claude. It is free, and so are its code and its readings, for anyone to use.</p>
