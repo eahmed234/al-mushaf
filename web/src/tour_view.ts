@@ -74,8 +74,8 @@ export function doneStep(column: boolean): string {
     ['<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 3"/>', t("Tap a word"), t("its reading, its rules and their verse")],
     column ? ['<path d="M20 12H4M9 7l-5 5 5 5"/>', t("Press an arrow key"), t("turn the page")]
       : ['<path d="M20 12H4M9 7l-5 5 5 5"/>', t("Swipe the page"), t("or tap its edge, to turn it")],
-    column ? ['<path d="M4 5h16v14H4zM15 5v14"/>', t("Use the tabs beside the page"), t("reader, choices, go to, page")]
-      : ['<path d="M4 5h16v14H4zM4 15h16"/>', t("Tap the line at the foot"), t("reader, choices, go to, page")],
+    column ? ['<path d="M4 5h16v14H4zM15 5v14"/>', t("Use the tabs beside the page"), t("reader, choices, go to, settings")]
+      : ['<path d="M4 5h16v14H4zM4 15h16"/>', t("Tap the line at the foot"), t("reader, choices, go to, settings")],
     ['<path d="M12 5v14M5 12h14"/>', t("Compare with another reader"), t("under the readers’ names, in the reader tab")],
   ];
   return `<div class="tbanner"><svg viewBox="${MARK_BOX.join(" ")}" aria-hidden="true"><path fill-rule="evenodd" d="${MARK}"/></svg></div>` +

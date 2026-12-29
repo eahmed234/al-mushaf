@@ -172,7 +172,7 @@ export const AR: Readonly<Record<string, string>> = {
   "or tap its edge, to turn it": "أو المس حافتها لتقليبها",
   "Use the tabs beside the page": "استعمل الألسنة بجانب الصفحة",
   "Tap the line at the foot": "المس السطر في أسفل الشاشة",
-  "reader, choices, go to, page": "الراوي، الخيارات، الانتقال، الصفحة",
+  "reader, choices, go to, settings": "الراوي، الخيارات، الانتقال، الإعدادات",
   "under the readers’ names, in the reader tab": "تحت أسماء الرواة، في لسان الراوي",
   "Open the muṣḥaf": "افتح المصحف",
 
