@@ -20,6 +20,7 @@ import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import { FONT, FONT_INDOPAK, REPO } from "../scripts/node.ts";
 import { onWorkers, workerCount } from "../scripts/pool.ts";
+import { uncharged } from "./budget.ts";
 import { runJob, UNITS, type ItemResult, type Job, type Unit } from "./corpus_units.ts";
 
 const WEB = join(REPO, "web");
@@ -192,7 +193,7 @@ export function corpus(unit: string): Promise<UnitResult> {
     return r ? Promise.resolve(r) : Promise.reject(new Error(`corpus: the unit ${unit} is not in this run: a test file that reads it is one of its \`tests\` (corpus_units.ts)`));
   }
   let p = own.get(unit);
-  if (!p) own.set(unit, (p = runUnits([unit]).then((r) => r[unit])));
+  if (!p) own.set(unit, (p = uncharged(() => runUnits([unit])).then((r) => r[unit])));
   return p;
 }
 

@@ -27,6 +27,7 @@ and the expected failures by name. Exit status 1 if a module failed, and also if
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import sys
@@ -36,6 +37,7 @@ import time
 import traceback
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 TIMES = ROOT / "build" / "test_times.json"    # module → its seconds last time (gitignored): the order of the run
@@ -78,14 +80,18 @@ def warm() -> None:
     sūrah and their verses). Build the engine's library, so that no two modules build it at once; do not load it."""
     sys.path.insert(0, str(ROOT))
     try:
-        from mushaf_core import spine
+        from mushaf_core import kfgqpc, spine
         spine.words()
+        from checks import spine as prints
         from checks.kfgqpc import FILES
-        from checks.spine import kwords
-        from render.numbering import kfgqpc_verses
-        for rawi in FILES:
-            kwords(rawi)
-            kfgqpc_verses(rawi)
+        from render import numbering
+        # the words and the verses are two readings of the same eight files (some of them Word files, slow to take apart):
+        # each file is loaded once for both
+        load = functools.cache(kfgqpc.load)
+        with mock.patch.object(prints, "load", load), mock.patch.object(numbering, "load", load):
+            for rawi in FILES:
+                prints.kwords(rawi)
+                numbering.kfgqpc_verses(rawi)
         from mushaf_model import api
         api.build()
     except (ImportError, OSError, ValueError, KeyError, RuntimeError):

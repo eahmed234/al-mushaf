@@ -89,9 +89,11 @@ test("schema 5, the font block matches the font the shaper has", async () => {
   noFailures(await usable("views"), "schema5");
 });
 
-test("āyah ends are drawn from the view's text; every line type is laid out", async (t) => {
+test("āyah ends are drawn from the view's text; every line type is laid out; no pause sign stands before one", async (t) => {
   const r = await usable("views");
   noFailures(r, "ayah");
+  // (the places where a rāwī's āyah ends on a word with a sign of the Kūfī count's: not one of the check's places missing)
+  assert.ok(total(r, (c) => c.views.unsigned) > 200);
   const kinds: Record<string, number> = {};
   for (const c of Object.values(r.contrib)) for (const [k, n] of Object.entries(c.views.kinds as Record<string, number>)) kinds[k] = (kinds[k] ?? 0) + n;
   t.diagnostic(JSON.stringify(kinds));

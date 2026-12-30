@@ -55,7 +55,11 @@ const licenceOf = (name: string) => (existsSync(new URL(`../licenses/${name}-OFL
 
 /** Where the page's Arabic is not in the naskh: the sūrahs' names in the lists, and the running head and the number of a page. */
 const NASKH = [".slist .sa", ".rhead", ".folio", ".pmark", "#flowhead > [lang=ar]"];
-const notNaskh = (css: string) => NASKH.filter((s) => ![...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].some((m) => m[1].split(",").some((x) => x.trim() === s) && /font-family: var\(--poem\)/.test(m[2])));
+const notNaskh = (css: string) => {
+  // a rule's selector begins after a brace (tried from every character, the page's body costs its length squared)
+  const rules = [...css.matchAll(/(?<![^{}])([^{}]+)\{([^{}]*)\}/g)];
+  return NASKH.filter((s) => !rules.some((m) => m[1].split(",").some((x) => x.trim() === s) && /font-family: var\(--poem\)/.test(m[2])));
+};
 test("the sūrahs' names and the page's head are in the naskh, not in the readers' face", () => {
   assert.deepEqual(notNaskh(read("index.html")), []);
   assert.deepEqual(notNaskh(read("index.html").replace(".slist .sa { font-family: var(--poem);", ".slist .sa {")), [".slist .sa"], "broken input");

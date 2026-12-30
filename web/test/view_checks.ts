@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict";
 import { outlineDist } from "../src/outline.ts";
-import { drawnItem, layoutPage as realLayout, lineRuns, pastPause, QUARTER, quarterColumnFor, RUKU_BESIDE, verseOf, sliceGeometry, type DrawList, type Fit, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
+import { drawnItem, layoutPage as realLayout, letterIndex, lineRuns, overSigns, overFont, pastPause, QUARTER, quarterColumnFor, RUKU_BESIDE, verseOf, sliceGeometry, type DrawList, type Fit, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import { fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { LINE_CLEAR, lineNeeds, lineShifts } from "../src/setting.ts";
@@ -79,6 +79,8 @@ export interface ViewContribution {
   overWords: number;
   /** `over` section: the signs over letters that the text does not write */
   over: number;
+  /** `ayah` section: the words with a pause sign of the text's that the rāwī's āyah ends on, which is not drawn */
+  unsigned: number;
 }
 
 const MAP = (shaper: Shaper) =>
@@ -111,10 +113,17 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   const { shaper, geom } = ctx;
   const layoutPage = ctx.layout ?? realLayout;
   const S = sections();
-  const out: ViewContribution = { words: 0, ranges: 0, shadowed: [], kinds: {}, hizb: 0, shifted: 0, sajdah: 0, rules: 0, overWords: 0, over: 0 };
+  const out: ViewContribution = { words: 0, ranges: 0, shadowed: [], kinds: {}, hizb: 0, shifted: 0, sajdah: 0, rules: 0, overWords: 0, over: 0, unsigned: 0 };
 
+  // each line's last run as it was fitted, and the line's horizontal scale (a sakt's letter is found in it)
+  const ends = new Map<number, { run: Run; xs: number }>();
+  const spied: FitLine = Object.assign((runs: Run[], c: FitContext) => {
+    const f = fitLine(runs, c);
+    if (c.line) ends.set(c.line.n, { run: f.runs[f.runs.length - 1], xs: f.xScale ?? 1 });
+    return f;
+  }, { pause: fitLine.pause });
   // the two layouts every test on these options shares: the default marks, and marks off
-  const dl = S.run("layout", () => layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, fitLine }));
+  const dl = S.run("layout", () => layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, fitLine: spied }));
   const off = S.run("layout", () => layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, marks: false, fitLine }));
 
   // layout.test.ts "every word item yields glyphs; every cp mark range colours a glyph"
@@ -168,7 +177,8 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   });
   // over_signs.test.ts: every sakt before a hamzah has the small sīn, every ishmām and ikhtilās the empty diamond, every
   // ḍammah of a tanwīn the small ḍammah, once, over its own word, its middle inside the text and not past the word's pause
-  // sign, and clear of all ink of its line; no other word has one
+  // sign, and clear of all ink of its line; no other word has one. On a line's last word with a pause sign, a sakt's sīn is
+  // over its letter, the sign is not over it (it follows the word: layout.ts `saktUnderPause`), and neither is past the edge
   if (dl) S.run("over", () => {
     const words = new Set(items(v).flatMap((i) => (i.t === "word" && i.text != null ? [i.slot] : []))), at = `${v.rawi} p${v.page}`, damm = isDamm(v);
     const want = v.rules.filter((r) => words.has(r.slot) && !r.off_page && (isSakt(r) || damm(r) || (r.cat === "farsh_feature" && /^(ishmam|ikhtilas)$/.test(r.wajh) && r.slot !== "12:11:6")));
@@ -183,6 +193,20 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
       assert.ok(x >= geom.marginLeft && x <= geom.width - geom.marginRight, `${at} ${g.slot}: its sign is out at the page's edge`);
       const pause = dl.glyphs.slice(...l.glyphs).find((o) => o.mark === "pause" && o.slot === g.slot);
       assert.ok(!pause || !pastPause(shaper, g, pause), `${at} ${g.slot}: its sign is past the pause sign`);
+      const end = ends.get(l.n);
+      if (pause && g.g === sin && end?.run.item.t === "word" && end.run.item.slot === g.slot) {
+        const across = (o: typeof g) => { const [x0, , x1] = shaper.inkBounds(o.g), k = o.scale * (o.sx ?? 1); return [o.x + x0 * k, o.x + x1 * k]; };
+        const [sl, sr] = across(g), [pl, pr] = across(pause);
+        assert.ok(pr <= sl || pl >= sr, `${at} ${g.slot}: the pause sign is over its sīn`);
+        // (the edge, or the word's own ink where a tail of it hangs past: a sign over the word's end is level with that. The
+        // Indo-Pak set's sign, which follows every word, is held by its room, not here: on a stretched line it hangs some 11
+        // units past the edge)
+        const own = !(end.run.item as Extract<Item, { t: "word" }>).pause?.set;
+        const edge = Math.min(geom.marginLeft, ...dl.glyphs.slice(...l.glyphs).filter((o) => o.slot === g.slot && !o.mark).map((o) => across(o)[0]));
+        assert.ok(Math.min(sl, own ? pl : sl) >= edge - 0.5, `${at} ${g.slot}: the sīn or the pause sign is past the text's edge`);
+        const onIt = onSinLetter(shaper, v.rules, end.run, dl.words.find((q) => q.slot === g.slot && q.line === l.n)!.x0, dl.scale, end.xs, x);
+        assert.ok(onIt, `${at} ${g.slot}: its sīn is not over its letter`);
+      }
       const others = dl.glyphs.slice(...l.glyphs).filter((o) => o !== g).flatMap((o) => drawnPolys(shaper, o));
       assert.ok(clearOf(drawnPolys(shaper, g).flatMap((p) => outlinePoints([p], 10 * dl.scale)), others, OVER_CLEAR * dl.scale, [[0, 0]]), `${at} ${g.slot}: its sign touches other ink`);
     }
@@ -195,8 +219,18 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
     assert.equal(off.glyphs.length, dl.glyphs.length);
   });
 
-  // layout.test.ts "āyah ends are drawn from the view's text; every line type is laid out"
+  // layout.test.ts "āyah ends are drawn from the view's text; every line type is laid out; no pause sign before one"
   if (off) S.run("ayah", () => {
+    // no pause sign on a word the rāwī's āyah ends on, and no room kept for one in the gap before the circle
+    const row = textLines(v).flatMap((l) => l.items.map((it) => ({ it, l }))).filter(({ it }) => it.t !== "empty" && !(it.t === "word" && (it.text ?? it.hafs) == null));
+    for (let k = 0; k + 1 < row.length; k++) {
+      const { it, l } = row[k];
+      if (it.t !== "word" || !it.pause || row[k + 1].it.t !== "ayah") continue;
+      out.unsigned++;
+      assert.ok(!off.glyphs.some((g) => g.mark === "pause" && g.slot === it.slot), `${v.rawi} p${v.page} ${it.slot}: a pause sign before the āyah end`);
+      // (an Indo-Pak row over the circle may widen the gap for itself)
+      if (!(row[k + 1].it as Extract<Item, { t: "ayah" }>).pause) assert.equal(lineRuns(shaper, l).find((r) => r.item.t === "word" && r.item.slot === it.slot)!.gapMin, undefined, `${v.rawi} p${v.page} ${it.slot}: the gap before the āyah end`);
+    }
     assert.equal(off.lines.length, v.lines.length);
     for (const ln of v.lines) out.kinds[ln.type] = (out.kinds[ln.type] ?? 0) + 1;
     for (const ln of textLines(v)) for (const it of ln.items) {
@@ -412,4 +446,17 @@ export function checkDump(ctx: ViewCtx, d: Pick<Shapes, "font" | "font_map" | "w
   });
   if (S.fails.length) throw new SectionsFailed(S.fails);
   return { words, glyphs };
+}
+
+/** Whether page `x` is within the ink of a letter that a sakt's sīn stands on, in the run of a word as fitted: the run's left
+ *  edge at `x0` px, `scale` px per font unit, the line's horizontal scale `xs`. */
+export function onSinLetter(shaper: Shaper, rules: PageView["rules"], run: Run, x0: number, scale: number, xs: number, x: number): boolean {
+  const it = run.item as Extract<Item, { t: "word" }>, font = overFont(shaper), letters = letterIndex(Array.from(run.text));
+  return overSigns(font, run.text, it.marks ?? [], rules.filter((r) => r.slot === it.slot)).some((q) => {
+    const ink = run.pieces.filter((p) => p.letter === letters[q.at]).flatMap((p) => {
+      const [a, , c] = shaper.inkBounds(p.g);
+      return c > a ? [x0 + (p.x + a * p.scale) * scale * xs, x0 + (p.x + c * p.scale) * scale * xs] : [];
+    });
+    return q.g === font.sin && x >= Math.min(...ink) - 0.5 && x <= Math.max(...ink) + 0.5;
+  });
 }

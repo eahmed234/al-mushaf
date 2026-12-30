@@ -113,6 +113,8 @@ test("every rāwī, every layout: a count's signs and lines are its own, and the
 
 test("drawn: one sign after each word of the count, in either script, no line where none is counted; the page read aloud has it too", async (t) => {
   const madinah = await loadShaper(), indopak = await loadIndopak();
+  // (the same words on every count's page and most rāwīs': each placed once, as the pages' own pass does; corpus.test.ts holds it)
+  madinah.placed = new Map(); indopak.placed = new Map();
   let drawn = 0;
   for (const [id, dir] of LAYOUTS) for (const rawi of ["hafs", "warsh", "qalun", "duri_kisai", "ibn_wardan"]) for (const p of pages[id]) for (const c of COUNTS) {
     const v = withSajdahs(view(dir, rawi, p), c), want = signed(v), at = `${id} ${rawi} p${p} ${c}`;

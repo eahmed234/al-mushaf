@@ -161,8 +161,8 @@ pub fn form_rules(labels: &[Option<&str>]) -> Vec<Vec<String>> {
     };
     parts.iter().map(|ps| ps.iter().map(|p| name(p)).collect()).collect()
 }
-/// The name of a row of the relation without its numbers: `badal_tul_2_1` is `badal_tul`.
-fn bare(id: &str) -> &str {
+/// The name of a row of the relation without its numbers: `badal_tul_2_1` is `badal_tul`. (public for `tests/unit.rs` alone)
+pub fn bare(id: &str) -> &str {
     let cut = id.trim_end_matches(|c: char| c.is_ascii_digit());
     match cut.strip_suffix('_') {
         Some(x) if cut.len() < id.len() => bare(x),
@@ -345,16 +345,5 @@ impl Question {
             Question::Farsh => serde_json::to_value([farsh("farsh_books")?, farsh("farsh_text")?]),
         };
         v.map_err(|e| e.to_string())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_row_is_named_without_its_numbers() {
-        let names = ["badal_tul_2_1", "badal_tul", "a_12", "a12", "a_1b", "_3"];
-        assert_eq!(names.map(bare), ["badal_tul", "badal_tul", "a", "a12", "a_1b", ""]);
     }
 }

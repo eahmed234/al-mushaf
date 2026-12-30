@@ -176,8 +176,18 @@ impl<'a, 'r> Whole<'a, 'r> {
     }
 }
 
-/// The words of a page from one stop to the next, each passage read whole, and of each stop the rules it does not read.
-type Passages = (Words, Vec<(Slot, Unread)>);
+/// The words of a page from one stop to the next: each stop with the passage it ends, read whole, and the words after the last.
+#[derive(Default)]
+struct Passages {
+    stops: Vec<(Slot, Rc<Passage>)>,
+    rest: Option<Rc<Words>>,
+}
+impl Passages {
+    /// Its words, to put in the page.
+    fn words(&self) -> Put<'_> {
+        self.stops.iter().flat_map(|(_, p)| &p.0).chain(self.rest.iter().flat_map(|w| w.iter())).map(|w| (w.slot, w)).collect()
+    }
+}
 
 impl Whole<'_, '_> {
     /// The page read with a stop on each of these words: from its beginning to the first of them, from the word after it to
@@ -185,22 +195,20 @@ impl Whole<'_, '_> {
     fn passages(&self, r: &Reads, words: &Words, on: &[Slot]) -> Res<Passages> {
         let (Some(first), Some(last)) = (words.first(), words.last()) else { return Err("a page with no word".into()) };
         let (mut from, mut begun) = (Some(first.slot), false);
-        let (mut out, mut gone) = (vec![], vec![]);
+        let mut out = Passages::default();
         for x in on.iter().filter(|x| r.has(**x)) {
             // (the page is read from an āyah before it, so the word before it is read too)
             let y = from.ok_or_else(|| format!("{x}: no word to start on"))?;
-            let (w, g) = r.passage(y, *x, begun)?;
-            out.extend(w);
-            gone.push((*x, g));
+            out.stops.push((*x, r.passage(y, *x, begun)?));
             // (after a sūrah's last word the next sūrah goes on as the page has it)
             begun = r.next(*x).is_some();
             from = r.at(*x).and_then(|i| r.order.get(i + 1)).copied();
         }
         if let Some(y) = from.filter(|y| *y <= last.slot) {
             let at = Read { at: Ref::words(y, last.slot), stop: self.canvas.read.stop };
-            out.extend((if begun { r.read_begun(at) } else { r.read(at) })?.iter().cloned());
+            out.rest = Some(if begun { r.read_begun(at) } else { r.read(at) }?);
         }
-        Ok((out, gone))
+        Ok(out)
     }
 
     /// The faults of the page's stops drawn together: on each āyah's end, and on every word with a sign as well, both also
@@ -224,10 +232,10 @@ impl Whole<'_, '_> {
         for of in [ends, signed] {
             let mut on: Vec<Slot> = page.base.iter().map(|w| w.slot).filter(|s| of.contains(s) && goes_on(s)).collect();
             on.splice(0..0, before);
-            let (mine, gone) = self.passages(self.own, &page.words, &on)?;
-            let (his, _) = self.passages(self.hafs, &page.hafs, &on)?;
-            let mut want = page.with(&by_slot([Some(&mine), None]), &by_slot([Some(&his), None]))?;
-            gone.iter().for_each(|(x, g)| writing_only(&mut want, *x, g));
+            let mine = self.passages(self.own, &page.words, &on)?;
+            let his = self.passages(self.hafs, &page.hafs, &on)?;
+            let mut want = page.with(&mine.words(), &his.words())?;
+            mine.stops.iter().for_each(|(x, p)| writing_only(&mut want, *x, &p.1));
             match got.together(&page.base, &on) {
                 Err(why) => out.push(Fault::Unsaid(why)),
                 Ok(have) => {
@@ -413,9 +421,11 @@ pub fn unlabelled_rules(b: &Bundle, c: &Catalogue) -> Res<BTreeSet<(String, Stri
 }
 
 /// What every check finds in a rāwī's bundle, a line each. `views`: its pack pages. `deep`: the pages also read again
-/// from whole passages, which takes far longer than making them.
+/// from whole passages, which takes far longer than making them. `own` and `hafs`: his reads and Ḥafṣ's, of the checks
+/// alone, not those the bundle was made with; they hold what another layout's bundle or another rāwī's asked of them before.
 pub fn of_bundle(
     x: &Render,
+    (own, hafs): (&Reads, &Reads),
     l: &Labels,
     b: &Bundle,
     c: &Catalogue,
@@ -427,86 +437,20 @@ pub fn of_bundle(
     let bases: HashMap<u32, Rc<Base>> = bases.collect::<Res<_>>()?;
     let mut out = vec![];
     let mut add = |what: &str, found: &dyn fmt::Display| out.push(format!("{} {what}: {found}", b.rawi.name()));
-    let (own, hafs) = (Reads::new(x.m.e, b.rawi), Reads::new(x.m.e, Rawi::HAFS));
     for p in b.pages.keys() {
         let got = b.page(*p)?.expect("it has the page");
-        let found = Whole::new(x, &own, &hafs, *p)?.check_together(&got)?;
+        let found = Whole::new(x, own, hafs, *p)?.check_together(&got)?;
         found.iter().for_each(|f| add(&format!("p{p}"), f));
     }
     for p in deep.iter().filter(|p| b.pages.contains_key(*p)) {
         let got = b.page(*p)?.expect("it has the page");
-        let found = Whole::new(x, &own, &hafs, *p)?.check(&got, view(*p)?, None)?;
+        let found = Whole::new(x, own, hafs, *p)?.check(&got, view(*p)?, None)?;
         found.iter().for_each(|f| add(&format!("p{p}, not as whole passages read it"), f));
-        let found = next_word_rules(&own, &got, &bases[p])?;
+        let found = next_word_rules(own, &got, &bases[p])?;
         found.iter().for_each(|f| add("a rule that rests on the next word", f));
     }
     unlabelled(b, l).iter().for_each(|n| add("no name in data/labels.yaml", n));
     contradictions(b, |p| Ok(bases[&p].clone()))?.iter().for_each(|f| add("a rule its form contradicts", f));
     unlabelled_rules(b, c)?.iter().for_each(|(k, w)| add("a rule the card cannot name", &format!("{k} {w}")));
     Ok(out)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::super::tests::{rule, word};
-    use super::*;
-    use std::path::Path;
-
-    const X: Slot = Slot::new(2, 2, 2);
-
-    /// A bundle of one page with one stop, of this form, that leaves the word with this text and these rules.
-    fn bundle(label: &str, base: &WordItem<At>, text: &str, rules: Vec<Own>) -> Bundle {
-        let drawn = Drawn::from([(X, 0)]);
-        let forms = vec![Form(Some(label.into()), vec![], Some(drawn))];
-        let row = StopRow { forms, default: 0, keys: vec![], still: vec![], end: None, ways: vec![], lengths: None, again: vec![], starts: vec![], by: None, joined: false };
-        Bundle {
-            schema: SCHEMA,
-            rawi: Rawi::HAFS,
-            layout: "madinah15".into(),
-            bundle: bundle_name(1),
-            pack: pack::SCHEMA,
-            labels: BTreeMap::new(),
-            rule_names: BTreeMap::new(),
-            starts: BTreeMap::new(),
-            by_names: BTreeMap::new(),
-            ends: BTreeMap::new(),
-            ways: IndexSet::new(),
-            way_labels: WayLabels::default(),
-            why: BTreeMap::new(),
-            items: IndexSet::from([Delta::of(base, &word(X, text, rules))]),
-            keys: IndexSet::new(),
-            pages: IndexMap::from([(1, PageRow { base: String::new(), stops: IndexMap::from([(X, row)]), before: None, near: vec![] })]),
-        }
-    }
-
-    #[test]
-    fn a_form_that_contradicts_a_rule() {
-        let wasl = word(X, "بء", vec![]);
-        let found = |label, text, rules| {
-            let base = Rc::new(Base::from_iter([(X, wasl.clone())]));
-            let got = contradictions(&bundle(label, &wasl, text, rules), |_| Ok(base.clone())).unwrap();
-            got.into_iter().map(|c| c.against).collect::<Vec<_>>()
-        };
-        assert_eq!(found("ibdal", "با", vec![rule("hamzatayn", "tahqiq")]), [Against::Pronounced]);
-        assert_eq!(found("ibdal_madd", "با", vec![rule("muttasil", "ishba")]), [Against::Length]);
-        assert_eq!(found("ibdal_tawassut", "با", vec![rule("muttasil", "ishba")]), [Against::Length]);
-        assert_eq!(found("naql+tahqiq", "بء", vec![rule("ibdal_sakin", "ibdal")]), [Against::Tahqiq]);
-        assert_eq!(found("ibdal", "با", vec![rule("muttasil", "ishba"), rule("badal", "qasr")]), []);
-        assert_eq!(found("tahqiq", "بء", vec![rule("hamzatayn", "tahqiq")]), []);
-    }
-
-    #[test]
-    fn a_name_that_is_missing() {
-        let l = Labels::load(Path::new("..")).unwrap();
-        let wasl = word(X, "ب", vec![]);
-        let of = |label| unlabelled(&bundle(label, &wasl, "ب", vec![]), &l).into_iter().collect::<Vec<_>>();
-        assert_eq!(of("no_such_form"), ["no_such_form"]);
-        assert_eq!(of("tahqiq"), <[&str; 0]>::default());
-
-        let c = r#"{"keys": [{"key": "badal@9:9:9", "category": "badal", "labels": {"qasr": {"en": "x"}}}]}"#;
-        let c: Catalogue = serde_json::from_str(c).unwrap();
-        let of = |wajh| bundle("tahqiq", &wasl, "ب", vec![rule("badal", wajh)]);
-        let rules = |wajh| unlabelled_rules(&of(wajh), &c).unwrap().len();
-        assert_eq!((rules("no_such_wajh"), rules("qasr")), (1, 0));
-    }
 }

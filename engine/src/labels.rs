@@ -31,7 +31,8 @@ pub struct Table {
     pub wujuh: Vec<Named>,
 }
 
-pub struct Labels(BTreeMap<String, Table>);
+/// (its tables are public for `tests/unit.rs` alone)
+pub struct Labels(pub BTreeMap<String, Table>);
 
 impl Labels {
     pub fn load(root: &Path) -> Res<Labels> {
@@ -115,21 +116,4 @@ pub fn waqf_pages(label: &str) -> Vec<&'static str> {
         pages.iter().for_each(|p| if !out.contains(p) { out.push(*p) });
     }
     out
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn names() {
-        let l = Labels::load(Path::new("..")).unwrap();
-        let (own, from) = l.of("tashil", Some("hamzatayn")).unwrap();
-        assert_eq!((from.as_str(), own.en.is_some()), ("hamzatayn", true));
-        assert_eq!(l.of("tashil", None).unwrap().1, *l.0.iter().find(|t| t.1.wujuh.iter().any(|w| w.id == "tashil")).unwrap().0);
-        let two = l.of("tashil+naql", Some(WAQF)).unwrap();
-        assert_eq!(two.0.en.unwrap().split(" + ").count(), 2);
-        assert!(l.of("no such value", Some(WAQF)).is_none() && l.of("tashil+no such value", Some(WAQF)).is_none());
-        assert_eq!(waqf_pages("tashil+tashil"), ["wafi 116"]);
-    }
 }

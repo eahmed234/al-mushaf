@@ -7,8 +7,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { indopakView, stopsAt } from "../src/indopak.ts";
-import { layoutPage, lineRuns, pauseCollisions, tailRoom, type DrawList, type Item, type PageView, type Pause } from "../src/layout.ts";
-import { madinaGeometry, textWidthOf } from "../src/justify.ts";
+import { END_SIGNS, layoutPage, lineRuns, pauseCollisions, tailRoom, type DrawList, type Item, type PageView, type Pause } from "../src/layout.ts";
+import { DEFAULT_TEXT_WIDTH, LINE_PITCH, madinaGeometry, textWidthOf } from "../src/justify.ts";
+import { readerGeometry } from "../src/setting.ts";
 import { PAUSE_SHAPES, PAUSE_SIGN_NAMES } from "../src/pause_shapes.ts";
 import { table } from "../src/pause_table.ts";
 import { table as print } from "../src/pause_print16.ts";
@@ -18,6 +19,7 @@ import { SLICE_STYLE } from "../src/style.ts";
 import { compare, hafsWords, letters, plain, printWords } from "../scripts/indopak_text.ts";
 import { fileText, shapesOf } from "../scripts/pause_shapes.ts";
 import { loadIndopak, loadShaper, loadView, REPO } from "../scripts/node.ts";
+import { checkView } from "./view_checks.ts";
 import { signsOver, total, usable } from "./corpus.ts";
 import { checkPauses } from "./pause_checks.ts";
 import { SectionsFailed } from "./sections.ts";
@@ -117,6 +119,40 @@ test("the page checks see a sign left out, one in another's place, one on a lett
   assert.ok(failsOf(good, short).includes("full"));
 });
 
+test("no pause sign stands on a word the rāwī's āyah ends on: the text's, the print's, over two lines; before a ḥizb sign it stays", () => {
+  const geom = { ...readerGeometry(madina.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH), rows: 15 }, ctx = { shaper: madina, geom, fontSha: madina.config.sha256! };
+  const drawn = (v: PageView, slot: string) => layoutPage(madina, v, { style: SLICE_STYLE, geometry: geom }).glyphs.filter((g) => g.mark === "pause" && g.slot === slot).length;
+  const fails = (v: PageView) => { try { checkView(ctx, v); return []; } catch (e) { assert.ok(e instanceof SectionsFailed); return e.fails.filter((f) => f.startsWith("ayah:")); } };
+  const bazzi = signsShown("indopak16", null, print, false)!.put(JSON.parse(readFileSync(join(REPO, "build/indopak16/page/indopak16/bazzi_p530.json"), "utf8")) as PageView);
+  // the Kūfī count's sign where the count of Warsh (2:255, p. 42) and of Qunbul (2:219, p. 34) ends an āyah, and the 16-line
+  // print's at 78:40 (al-Bazzī)
+  for (const [v, slot] of [[loadView("warsh", 42), "2:255:7"], [loadView("qunbul", 34), "2:219:17"], [bazzi, "78:40:4"]] as const) {
+    assert.ok(wordAt(v, slot).pause && circleAfter(v, slot) !== null, slot);
+    assert.equal(drawn(v, slot), 0, slot);
+    assert.deepEqual(fails(v), [], slot);
+    // the same with the circle at the head of the next line
+    const over: PageView = { ...v, lines: v.lines.flatMap((l) => {
+      const k = l.type === "text" ? l.items.findIndex((i) => i.t === "word" && i.slot === slot) : -1;
+      return l.type !== "text" || k < 0 ? [l] : [{ ...l, items: l.items.slice(0, k + 1) }, { ...l, items: l.items.slice(k + 1) }];
+    }) };
+    assert.equal(drawn(over, slot), 0, `${slot} over two lines`);
+    // broken input: the sign kept
+    END_SIGNS.dropped = false;
+    try {
+      assert.equal(drawn(v, slot), 1, slot);
+      assert.match(fails(v).join("\n"), /a pause sign before the āyah end/, slot);
+      // and the gap before the circle keeps the sign's room, which the check reads from the line's runs
+      const line = v.lines.find((l) => l.type === "text" && l.items.some((i) => i.t === "word" && i.slot === slot))!;
+      assert.ok(lineRuns(madina, line).find((r) => r.item.t === "word" && r.item.slot === slot)!.gapMin! > 0, `${slot}: the gap`);
+    } finally { END_SIGNS.dropped = true; }
+  }
+  // the Indo-Pak set has its signs over the circle there, none before it
+  const warsh = withPauseSigns(loadView("warsh", 42), table);
+  assert.equal(wordAt(warsh, "2:255:7").pause, undefined);
+  // a ḥizb sign with no āyah end before it (2:196, Warsh p. 30)
+  assert.equal(drawn(loadView("warsh", 30), "2:196:44"), 1);
+});
+
 test("a sign after a line's last word has room in the line; the app's own stands over the word", () => {
   const geometry = madinaGeometry(1040, madina.upem, textWidthOf("madinah15")), v = withPauseSigns(loadView("hafs", 42), table);
   const dl = layoutPage(madina, v, { style: SLICE_STYLE, geometry });
@@ -162,13 +198,18 @@ test("which signs are ones to stop at: the last says, the three dots apart", () 
   assert.equal(stopsAt(undefined), false);
 });
 
-/** Ḥafṣ's words that the reader's own pages spell as the Indo-Pak text does, or not, with the signs `signs` puts in. */
-function spelt(signs: (v: PageView) => PageView, before: (v: PageView) => Pick<Pause, "mark"> | null | undefined) {
+/** Ḥafṣ's words, the text's, where the two differ whatever the signs, and his 604 pages: read once for both tables of signs. */
+function read() {
   const words = hafsWords(), print = printWords(words), slots = [...words.keys()], at = new Map(slots.map((s, i) => [s, i]));
-  const c = compare(words, print), known = new Set([...c.marks, ...c.letters].map((m) => m.slot)), verse = (s: string | undefined) => s?.slice(0, s.lastIndexOf(":"));
+  const c = compare(words, print), known = new Set([...c.marks, ...c.letters].map((m) => m.slot));
+  return { words, print, slots, at, known, pages: Array.from({ length: 604 }, (_, i) => loadView("hafs", i + 1)) };
+}
+/** Ḥafṣ's words that the reader's own pages spell as the Indo-Pak text does, or not, with the signs `signs` puts in. */
+function spelt({ words, print, slots, at, known, pages }: ReturnType<typeof read>, signs: (v: PageView) => PageView, before: (v: PageView) => Pick<Pause, "mark"> | null | undefined) {
+  const verse = (s: string | undefined) => s?.slice(0, s.lastIndexOf(":"));
   const inside: string[] = [], edge: string[] = [];
-  for (let p = 1; p <= 604; p++) {
-    const v = signs(loadView("hafs", p)), ws = wordsOf(v), a = at.get(ws[0].slot)!, b = at.get(ws.at(-1)!.slot)!;
+  for (const page of pages) {
+    const v = signs(page), ws = wordsOf(v), a = at.get(ws[0].slot)!, b = at.get(ws.at(-1)!.slot)!;
     const near = (i: number, j: number) => (verse(slots[i]) === verse(slots[j]) ? words.get(slots[i]) : undefined);
     const d = indopakView(v, { before: near(a - 1, a), after: near(b + 1, b), beforeSigns: before(v) });
     for (const w of wordsOf(d)) {
@@ -179,7 +220,8 @@ function spelt(signs: (v: PageView) => PageView, before: (v: PageView) => Pick<P
   return { inside, edge };
 }
 test("with these signs Ḥafṣ's pages are written as the Indo-Pak text writes them", (t) => {
-  const { inside, edge } = spelt((v) => withPauseSigns(v, table), (v) => signsBefore(v, table));
+  const hafs = read();
+  const { inside, edge } = spelt(hafs, (v) => withPauseSigns(v, table), (v) => signsBefore(v, table));
   // the one place where the scan has another sign than the text and a word is written by it (p. 682): the maddah of a word read
   // on, with a sign it stops at everywhere else (p. 412, p. 561). (11:76:4, p. 320, takes the text's sign: the scan has none.)
   assert.deepEqual(inside, ["43:45:7"]);
@@ -187,7 +229,7 @@ test("with these signs Ḥafṣ's pages are written as the Indo-Pak text writes 
   assert.ok(edge.length > 0 && edge.length < 20, edge.join(" "));
   t.diagnostic(`${edge.length} words at a page's edge written as after a stop`);
   // broken input: the app's own signs, which stop at other places
-  const own = spelt((v) => v, () => undefined);
+  const own = spelt(hafs, (v) => v, () => undefined);
   assert.ok(own.inside.length > 100, `${own.inside.length}`);
 });
 
@@ -225,7 +267,7 @@ test("on the 16-line pages the Madinah set is that print's: every place of its t
   assert.notDeepEqual([...onPrint({ ...print, words: { ...print.words, "28:35:11": "mim" } })].sort(), wanted);
 });
 
-test("the print's mīm stands over the circle, or after the word where the count ends none; a sign after a word stays there where the count ends an āyah", () => {
+test("the print's mīm stands over the circle, or after the word where the count ends none; the view keeps a sign after a word where the count ends an āyah (the layout draws none)", () => {
   // 2:274 (16-line p. 43)
   const own = view16("hafs", 43), drawn = withPrintSigns(own, print), mim = signOf("mim");
   assert.deepEqual(circleAfter(drawn, "2:274:17"), { mark: mim, at: 0 });

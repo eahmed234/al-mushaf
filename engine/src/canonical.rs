@@ -3,29 +3,46 @@
 //! and compares the hash.
 use crate::data::Res;
 use serde::Serialize;
+use serde_json::Value;
 
 pub fn json(x: &(impl Serialize + ?Sized)) -> Res<String> {
-    let mut v = serde_json::to_value(x).map_err(|e| e.to_string())?;
-    v.sort_all_objects();
-    Ok(v.to_string())
+    of_value(&serde_json::to_value(x).map_err(|e| e.to_string())?)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::json;
-    use serde_json::json;
+/// The same of what is JSON already.
+pub fn of_value(v: &Value) -> Res<String> {
+    let mut out = vec![];
+    write(v, &mut out).map_err(|e| e.to_string())?;
+    String::from_utf8(out).map_err(|e| e.to_string())
+}
 
-    #[test]
-    fn the_keys_are_sorted_at_every_depth() {
-        let v = json!({"b": [1, {"z": null, "a": true}], "a": {"ي": 1, "ا": 2, "Z": 3, "\u{1f4d6}": 4, "\u{ffff}": 5}, "": []});
-        let want = "{\"\":[],\"a\":{\"Z\":3,\"ا\":2,\"ي\":1,\"\u{ffff}\":5,\"\u{1f4d6}\":4},\"b\":[1,{\"a\":true,\"z\":null}]}";
-        assert_eq!(json(&v).unwrap(), want);
-        assert_eq!(json(&json!({"y": 1, "x": 2})), json(&json!({"x": 2, "y": 1})));
-        assert_ne!(json(&json!({"y": 1, "x": 2})), json(&json!({"x": 1, "y": 2})));
+fn write(v: &Value, out: &mut Vec<u8>) -> serde_json::Result<()> {
+    match v {
+        Value::Object(o) => {
+            let mut all: Vec<_> = o.iter().collect();
+            all.sort_unstable_by_key(|x| x.0);
+            out.push(b'{');
+            for (i, (k, v)) in all.into_iter().enumerate() {
+                if i > 0 {
+                    out.push(b',');
+                }
+                serde_json::to_writer(&mut *out, k)?;
+                out.push(b':');
+                write(v, out)?;
+            }
+            out.push(b'}');
+        }
+        Value::Array(a) => {
+            out.push(b'[');
+            for (i, v) in a.iter().enumerate() {
+                if i > 0 {
+                    out.push(b',');
+                }
+                write(v, out)?;
+            }
+            out.push(b']');
+        }
+        _ => serde_json::to_writer(out, v)?,
     }
-
-    #[test]
-    fn only_what_must_be_is_escaped() {
-        assert_eq!(json("ءَ\u{200f}/\"\\\n\u{1}").unwrap(), "\"ءَ\u{200f}/\\\"\\\\\\n\\u0001\"");
-    }
+    Ok(())
 }

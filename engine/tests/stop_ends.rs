@@ -87,12 +87,13 @@ const SEATS: [&str; 1] = ["4:23:9"];
 fn the_lengths_of_a_stop_are_of_the_letter_written_before_its_last() {
     let mut wrong: BTreeMap<String, BTreeSet<&str>> = BTreeMap::new();
     let mut seen = [0, 0];
+    LazyLock::force(&M); // (it loads on every thread: not from one of them)
     for r in Rawi::all() {
         // a word written the same is stopped on the same, but for what goes before a hamzat waṣl
         let mut words: HashMap<(String, String), (Slot, Slot, bool)> = HashMap::new();
         let mut prev = None;
         let surah = |n: u32| M.read(r, Ref::parse(&n.to_string()).unwrap(), Some(false), &Chosen::new(), false).unwrap();
-        for w in (1..=114).flat_map(surah) {
+        for w in (1..=114).into_par_iter().flat_map_iter(surah).collect::<Vec<_>>() {
             let Some(text) = w.text else { continue };
             let joined = prev.filter(|p| w.slot.same_ayah(*p) && text.starts_with('ٱ'));
             let own = joined.map_or(String::new(), |_| w.slot.to_string());

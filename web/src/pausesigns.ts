@@ -98,9 +98,9 @@ export function signsBefore(view: Pick<PageView, "rawi" | "lines">, t: PauseTabl
 /** The print's sign of that name; "" for none. */
 const signOf = (t: PrintSigns, name: string): string => (name ? String.fromCodePoint(parseInt(t.signs[name].slice(2), 16)) : "");
 
-/** The view with the 16-line print's signs where they are other than its own. A sign of `words` stays after its word
- *  whether or not the rāwī's count ends an āyah there, as the text's own does; one of `ends` stands over the circle, or
- *  after the word where his count has none. */
+/** The view with the 16-line print's signs where they are other than its own. A sign of `words` is put after its word,
+ *  as the text's own are, and is not drawn where the rāwī's āyah ends there (src/layout.ts `withoutEndSigns`); one of
+ *  `ends` stands over the circle, or after the word where his count has none. */
 export function withPrintSigns<V extends PageView>(view: V, t: PrintSigns): V {
   const { last, circled } = places(view);
   let word: string | null = null;

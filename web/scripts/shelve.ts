@@ -6,6 +6,9 @@
  *   pages   the pages of a file of one layout: put together by the client's own code (src/readings.ts), held against the pages
  *           built, and what differs written with the page. Then put together again and compared whole: a page that is not the
  *           page built, for any rāwī, fails the publish.
+ *
+ * A job whose code and inputs are those of a run that passed is not run again (scripts/shelve_cache.ts): it reads the build
+ * only through `inputsOf`, and takes nothing that is not in the job itself.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -62,16 +65,35 @@ const most = <T>(xs: readonly T[]): T => {
   return xs[key.indexOf([...n].reduce((a, b) => (b[1] > a[1] ? b : a))[0])];
 };
 
+/** The files of the build a job reads, by what each is: the bundles of its pages (a part's, of every layout; a pages job's, of
+ *  its own), of every rāwī. They are its inputs to the publish's cache, and `built` reads no other. */
+export function inputsOf(job: PartJob | PagesJob): ReadonlyMap<string, string> {
+  let m = inputs.get(job);
+  if (m) return m;
+  inputs.set(job, (m = new Map()));
+  const ranges: [string, [number, number]][] = "index" in job ? [[job.layout, job.pages]] : Object.entries(job.pages);
+  for (const [layout, [from, to]] of ranges) {
+    const bundles = new Set(Array.from({ length: to - from + 1 }, (_, i) => bundleOf(from + i)));
+    for (const rawi of job.ruwat) for (const b of bundles) for (const kind of ["packs", "stops", "madds"] as const)
+      m.set(`${layout}/${kind}/${rawi}/${b}`, join(job.dirs[layout][kind], rawi, `${b}.json`));
+  }
+  return m;
+}
+const inputs = new WeakMap<object, Map<string, string>>();
+
 /** A bundle of the build, with its stops and its madd data, their cites cut to book and page and each held to the others. */
 interface Built { pack: Bundle; stop: StopBundle; madd: Json }
 const kept = new Map<string, Built>();
-function built(job: PartJob | PagesJob, layout: string, rawi: string, page: number): Built {
-  const { dirs } = job;
+export function built(job: PartJob | PagesJob, layout: string, rawi: string, page: number): Built {
   const name = `${rawi}/${bundleOf(page)}`, id = `${layout}/${name}`;
   const got = kept.get(id);
   if (got) return got;
-  const read = (dir: string) => JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8"));
-  const d = dirs[layout], pack = cleanBundle(read(d.packs), id) as Bundle, stop = cleanStops(read(d.stops), id), madd = read(d.madds);
+  const read = (kind: keyof Dirs) => {
+    const f = inputsOf(job).get(`${layout}/${kind}/${name}`);
+    if (!f) throw new Error(`${layout}/${kind}/${name} is read, and is not among the job's inputs`);
+    return JSON.parse(readFileSync(f, "utf8"));
+  };
+  const pack = cleanBundle(read("packs"), id) as Bundle, stop = cleanStops(read("stops"), id), madd = read("madds");
   // (each once: every page has a word of some part, so the first round comes to the first page of every bundle)
   const first = Math.min(...Object.keys(pack.pages).map(Number)), wrong = "index" in job || first < job.pages[layout][0] ? [] : [...schemaProblems({ pack, stop, madd }, layout, id), ...baseProblems(stop, pack, `stop ${id}`), ...maddBaseProblems(madd, pack, `madd ${id}`)];
   if (wrong.length) throw new Error(`the build does not hold together (build it again: ./mushaf build):\n  ${wrong.slice(0, 20).join("\n  ")}`);

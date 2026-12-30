@@ -172,7 +172,8 @@ impl Layout {
 }
 
 /// The first page's number, where a file is of the layout asked for and its pages are numbered without a gap.
-fn first_page(name: &str, layout: &str, numbers: &[u32]) -> Res<u32> {
+/// (public for `tests/unit.rs` alone)
+pub fn first_page(name: &str, layout: &str, numbers: &[u32]) -> Res<u32> {
     if layout != name {
         return Err(format!("the layout is {layout}, not {name}"));
     }
@@ -354,17 +355,4 @@ fn counts(root: &Path, e: &Engine) -> Res<Vec<Count>> {
         Ok(Count { name: x.count.clone(), ends })
     };
     Rawi::all().map(of).collect()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_pages_of_a_file() {
-        assert_eq!(first_page("a", "a", &[2, 3, 4]), Ok(2));
-        for (layout, numbers) in [("b", &[1, 2][..]), ("a", &[1, 3]), ("a", &[1, 1]), ("a", &[2, 1]), ("a", &[0, 1]), ("a", &[])] {
-            assert!(first_page("a", layout, numbers).is_err(), "{layout} {numbers:?}");
-        }
-    }
 }

@@ -123,10 +123,10 @@ struct Where {
     tag: Option<Vec<String>>,
 }
 
-/// A row of a statements file, as it is written.
+/// A row of a statements file, as it is written. (public for `tests/unit.rs` alone)
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Row {
+pub struct Row {
     id: String,
     rule: String,
     kind: String,
@@ -318,7 +318,8 @@ impl Statements {
         self.keys.iter().filter(|(_, i)| i.cat.is_some()).map(|(k, _)| *k)
     }
 
-    fn new(rows: Vec<Row>, keys: IndexMap<Key, KeyInfo, foldhash::fast::RandomState>, lemmas: IndexMap<String, Vec<Slot>>) -> Res<Statements> {
+    /// (public for `tests/unit.rs` alone)
+    pub fn new(rows: Vec<Row>, keys: IndexMap<Key, KeyInfo, foldhash::fast::RandomState>, lemmas: IndexMap<String, Vec<Slot>>) -> Res<Statements> {
         let n = Key::ALL.len();
         let mut s = Statements {
             list: Vec::new(),
@@ -557,62 +558,5 @@ impl Choice {
             own(a.key)
         };
         v.unwrap_or(a.values[0])
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn st(rows: &str) -> Statements {
-        let keys = r#"{"badal": {"table": "badal", "case": null, "listed": "badal", "values": ["qasr", "tawassut", "ishba"]},
-                       "munfasil": {"table": "munfasil", "case": null, "listed": null, "values": ["qasr", "tawassut"]}}"#;
-        let lemmas = r#"{"w": ["2:1:2", "2:1:3"]}"#;
-        let j = |s: &str| serde_json::from_str::<serde_json::Value>(s).unwrap();
-        Statements::new(
-            serde_json::from_value(j(rows)).unwrap(),
-            serde_json::from_value(j(keys)).unwrap(),
-            serde_json::from_value(j(lemmas)).unwrap(),
-        )
-        .unwrap()
-    }
-    const ANY: &str = r#"{"id": "badal", "rule": "badal", "kind": "case", "values": {"warsh": ["qasr", "ishba"], "default": ["qasr"]}}"#;
-
-    fn ask(s: &Statements, slot: &str) -> Res<(Vec<Val>, String)> {
-        let a = s.resolve(Rawi::parse("warsh").unwrap(), Key::Badal, Slot::parse(slot).unwrap(), Tags::default())?;
-        Ok((a.values.to_vec(), a.key.to_string()))
-    }
-
-    #[test]
-    fn the_most_specific_wins() {
-        let s = st(&format!(
-            r#"[{ANY},
-            {{"id": "{{key}}@{{place}}", "rule": "table:badal", "kind": "listed", "where": {{"lemma": ["w"]}}, "values": {{"warsh": ["qasr"]}}}},
-            {{"id": "{{key}}@{{place}}", "rule": "table:badal", "kind": "listed", "where": {{"place": ["2:1:3"]}}, "values": {{"warsh": ["ishba", "qasr"]}}}}]"#
-        ));
-        assert_eq!(ask(&s, "2:1:1").unwrap(), (vec![Val::Qasr, Val::Ishba], "badal".into()));
-        assert_eq!(ask(&s, "2:1:2").unwrap(), (vec![Val::Qasr], "badal@2:1:2".into()));
-        // (the place's values are the lemma's no longer: its own choice)
-        assert_eq!(ask(&s, "2:1:3").unwrap(), (vec![Val::Ishba, Val::Qasr], "badal@2:1:3".into()));
-    }
-
-    #[test]
-    fn two_statements_of_one_rank_and_no_statement_are_refused() {
-        let two = r#"{"id": "b", "rule": "badal", "kind": "case", "values": {"warsh": ["ishba"]}}"#;
-        assert!(ask(&st(&format!("[{ANY}, {two}]")), "2:1:1").unwrap_err().contains("one rank"));
-        assert!(ask(&st("[]"), "2:1:1").unwrap_err().contains("none has a default"));
-    }
-
-    #[test]
-    fn a_choice_reaches_its_place_before_its_key_and_only_with_a_value_he_has() {
-        let s = st(&format!("[{ANY}]"));
-        let slot = Slot::parse("2:1:1").unwrap();
-        let a = s.resolve(Rawi::parse("warsh").unwrap(), Key::Badal, slot, Tags::default()).unwrap();
-        let v = |c: &[(&str, &str)]| Choice::new(c.iter().copied()).value(&a, slot);
-        assert_eq!(v(&[]), Val::Qasr);
-        assert_eq!(v(&[("badal", "ishba")]), Val::Ishba);
-        assert_eq!(v(&[("badal", "tawassut")]), Val::Qasr);
-        assert_eq!(v(&[("badal", "ishba"), ("badal@2:1:1", "qasr")]), Val::Qasr);
-        assert_eq!(v(&[("start:badal@2:1:1", "tawassut"), ("badal", "ishba")]), Val::Tawassut);
     }
 }

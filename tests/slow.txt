@@ -28,8 +28,7 @@
 4 test_madd.MaddKeySites.test_planted_the_letter_after_the_waw
 9 test_madd.Named.test_no_sign_without_a_name
 4 test_madd_place.SoundPlace.test_a_lam_after_an_alif_needs_the_alif_passed_over
-27 test_marks.Signs.setUpClass
-27 test_marks.Signs.test_planted_sign_of_a_print_left_off_the_page
+14 test_marks.Signs.setUpClass
 9 test_model.AgainstKFGQPC.test_al_fatihah_and_al_baqarah
 4 test_model.Copies.test_loaders
 5 test_model.Slots.test_the_slots_of_a_reference
@@ -42,7 +41,7 @@
 3 test_reconciled_data.Held.test_a_key_the_engine_does_not_offer
 4 test_rulings.OutsideTheTariq.test_a_way_put_back_is_seen
 4 test_rulings.Rulings20261227.test_warsh_does_not_stop_with_the_ibdal_of_araayta
-36 test_runner_checks.Warm.test_warm_does_not_load_the_engine
+12 test_runner_checks.Warm.test_warm_does_not_load_the_engine
 8 test_sakinayn.DammAgainstKFGQPC.test_iltiqa_sakinayn_damm_before_hamzat_wasl
 10 test_sakinayn.DammAgainstKFGQPC.test_planted_twins
 5 test_sakinayn.EveryReading.test_kept

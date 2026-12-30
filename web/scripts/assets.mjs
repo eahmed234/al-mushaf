@@ -49,7 +49,8 @@
 // Book text is never published but for the two poems of the shawāhid file (docs/decisions.md, "The two poems"): every cite is
 // reduced to book and page, and this script fails if an Arabic letter is left in any published cite. Of the catalogues' free text only labels are published (src/publish.ts `assertPublic`).
 // Fails too if the font or a page of the build is missing, if a page the reader puts together from the published files is not the
-// page that was built, or if the published folder is not what its index says.
+// page that was built, or if the published folder is not what its index says. web/public/ is made anew each time; the parts and
+// pages of data/ whose code and bundles have not changed are taken from the run that passed them (scripts/shelve_cache.ts).
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -59,7 +60,7 @@ import { PACK_SCHEMA } from "../src/pack.ts";
 import { dataPath, waysPath } from "../src/readings.ts";
 import { BESIDE, readingProblems } from "./beside.ts";
 import { dataHeaders, dataTreeProblems, filesOf, put } from "./data_tree.ts";
-import { shelve } from "./shelve_all.ts";
+import { publishCache, shelve } from "./shelve_all.ts";
 import { assetHeaders, baseOf, buildStamp, juzProblems, layoutCredit, LAYOUTS, notFoundPage, siteLayout, unlistedHeaders } from "./site_files.ts";
 import { fontLicence, fontNames } from "../src/fontlicence.ts";
 import { SW_HEADERS } from "../src/sw.ts";
@@ -251,11 +252,13 @@ for (const id of LAYOUTS) {
 // which build this is, so that a bug report can name the data the reader saw (src/version.ts shows it)
 const stamp = buildStamp(repo);
 const dirs = Object.fromEntries(LAYOUTS.map((id) => [id, folders(id)]));
+// a part or a file of pages whose code and bundles are those of a run that passed is not made again (scripts/shelve_cache.ts)
+const cache = publishCache();
 /** A tree under `into`: its files and its index.json, and every file of it read again. `rest`: what its index says beside. */
 async function publishTree(into, readings, more, rest = {}) {
   let made;
   try {
-    made = await shelve(into, dirs, readings, Object.fromEntries(LAYOUTS.map((id) => [id, publishOptions(id, into, readings)])), more);
+    made = await shelve(into, dirs, readings, Object.fromEntries(LAYOUTS.map((id) => [id, publishOptions(id, into, readings)])), more, cache);
   } catch (e) { fail(e.message); }
   for (const l of layouts) {
     const at = made.index.layouts[l.id].pages;
@@ -271,6 +274,7 @@ const { index, pages, own } = await publishTree(data, twenty, more);
 // the readings beside the twenty, apart (scripts/beside.ts); the verses with them, so that the tree is whole by itself
 const ways = join(pub, waysPath());
 const beside = await publishTree(ways, besideIds, { shawahid: put(ways, "more/shawahid", verseText) }, { readings: BESIDE });
+cache?.prune();   // (both trees are whole: what neither asked for is of an older build)
 const notes = layouts.map((l) => publishLayout(l, pages[l.id], index));
 writeFileSync(join(pub, "_headers"), dataHeaders() + unlistedHeaders() + assetHeaders() + SW_HEADERS);
 // a path the site does not have answers 404, not 200 with the app (site_files.ts notFoundPage)
@@ -279,6 +283,7 @@ console.log(`assets: two fonts and their licences + the shawāhid (${(verseText.
 const listed = filesOf(index).map(([, f]) => f.bytes), besideListed = filesOf(beside.index).map(([, f]) => f.bytes);
 console.log(`assets: ${dataPath()}: ${listed.length} files, ${(listed.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB, the options cut from ${(sizes[0] / 1e6).toFixed(2)} to ${(sizes[1] / 1e6).toFixed(2)} MB; every page of every rāwī as built`);
 console.log(`assets: ${waysPath()}: ${besideIds.join(", ")}: ${besideListed.length} files, ${(besideListed.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB; every page as built`);
+if (cache) console.log(`assets: ${cache.tally.put} parts and files of pages made, ${cache.tally.taken} as a run that passed left them (build/cache/web/assets/; WEB_NO_CACHE=1: all made)`);
 console.log(`assets: written with a page and not with its part: ${Object.entries(own).map(([k, n]) => `${k} ${n}`).join(", ")}`);
 for (const n of notes) console.log(`assets: ${n}`);
 // the landing page's pictures, drawn from what was just published (the site build reads them: vite.config.ts)

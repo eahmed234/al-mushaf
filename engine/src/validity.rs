@@ -17,6 +17,7 @@ use crate::statements::ChoiceKey;
 use crate::vocab::Val;
 use crate::ways::{Over, Ways};
 use indexmap::{IndexMap, IndexSet};
+use rayon::prelude::*;
 use serde::Serialize;
 use std::sync::Arc;
 
@@ -70,8 +71,8 @@ pub struct WaysCases {
 }
 
 /// Seeded choices of four kinds, as many of each: all that one way gives, its defaults left out half the time; the same with up
-/// to three options changed; every option at random, set half the time; three options at most.
-fn ways_cases(w: &Ways) -> WaysCases {
+/// to three options changed; every option at random, set half the time; three options at most. (public for `tests/ways.rs` alone)
+pub fn ways_cases(w: &Ways) -> WaysCases {
     let mut rng = Random::new(&w.id());
     let case = |n: usize| {
         let mut c = Chosen::new();
@@ -202,21 +203,26 @@ pub fn vectors(x: &Render, r: Rawi, cat: &Catalogue) -> Res<Option<Validity>> {
 
     let (mut refused, mut named_rows, mut accepted) = (String::new(), IndexMap::new(), vec![]);
     let at: Vec<Option<&String>> = std::iter::once(None).chain(labels.iter().flatten().map(Some)).collect();
-    let mut n = 0;
-    for ix in product(&full.iter().map(|k| k.1.len()).collect::<Vec<_>>()) {
-        let sel: Chosen = full.iter().zip(&ix).map(|(k, i)| (k.0.clone(), k.1[*i].clone())).collect();
-        for l in &at {
+    let every: Vec<_> = product(&full.iter().map(|k| k.1.len()).collect::<Vec<_>>()).collect();
+    let judged = every.par_iter().flat_map_iter(|ix| {
+        let sel: Chosen = full.iter().zip(ix).map(|(k, i)| (k.0.clone(), k.1[*i].clone())).collect();
+        let (left, judge) = (&left, &judge);
+        at.iter().map(move |l| {
             let mut choice = sel.clone();
             choice.extend(l.map(|l| ("waqf".to_owned(), l.clone())));
             let rows = judge.refusing(&choice);
-            refused.push(if rows.is_empty() { '0' } else { '1' });
-            if !left.is_empty() && rows.is_empty() && l.is_none() {
-                accepted.push(choice);
-            }
-            if n % SAMPLE == 0 {
-                named_rows.insert(n.to_string(), rows);
-            }
-            n += 1;
+            let accepted = !left.is_empty() && rows.is_empty() && l.is_none();
+            (rows, accepted.then_some(choice))
+        })
+    });
+    // (in the order of the product)
+    let judged: Vec<_> = judged.collect();
+    let n = judged.len();
+    for (i, (rows, choice)) in judged.into_iter().enumerate() {
+        refused.push(if rows.is_empty() { '0' } else { '1' });
+        accepted.extend(choice);
+        if i % SAMPLE == 0 {
+            named_rows.insert(i.to_string(), rows);
         }
     }
 
@@ -263,27 +269,4 @@ fn left_choices(left: &[Named], keys: &[Named], rows: &[&Implication], accepted:
         }
     }
     out
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::engine::Engine;
-    use std::path::{Path, PathBuf};
-
-    /// A client's judge is held to both verdicts: each is a quarter of the cases at least. Needs the built sources.
-    #[test]
-    fn the_ways_cases_have_both_verdicts() {
-        let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-        let e = Engine::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap();
-        let ways = &e.ways[0];
-        let cases = ways_cases(ways).cases;
-        let share = |cases: &[(Chosen, Vec<String>)]| cases.iter().filter(|c| c.1.is_empty()).count() * 100 / cases.len();
-        assert!((25..=75).contains(&share(&cases)), "{} in 100 stand", share(&cases));
-        assert_eq!(cases, ways_cases(ways).cases, "not the same twice");
-        // broken input: a way that gives everything leaves no choice refused
-        let mut free = ways.clone();
-        free.ways[0].gives = free.over.iter().map(|o| (o.values.clone(), vec!["rawd 1".to_owned()])).collect();
-        assert_eq!(share(&ways_cases(&free).cases), 100);
-    }
 }

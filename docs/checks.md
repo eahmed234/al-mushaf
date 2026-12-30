@@ -20,6 +20,9 @@ python3 -m unittest                       # the same tests in one process (slowe
 cargo test --release --manifest-path engine/Cargo.toml   # the engine's own tests (engine/tests/)
 ```
 
+Every test of the engine is under `engine/tests/` (`unit.rs` for a part by itself): the crate is not built as a test of
+itself, and `unit.rs` fails where a test is written under `engine/src/`.
+
 `tools/test.py` reads the Ḥafṣ spine and KFGQPC's eight prints once, builds the engine's library, and forks each
 module's process from there, the slowest of last time first (`build/test_times.json`). It prints one line per module,
 the output of any failed module, a total, the skipped tests by reason and the expected failures by name. Exit status 1 if
@@ -83,12 +86,18 @@ under a comment naming the missing input. A skipped test that is not listed fail
 
 ```bash
 cd web && npm test          # layout, justification, packs, labels …; a page unchanged since it passed is not checked again (WEB_NO_CACHE=1: all)
-cd web && npm run typecheck # tsc --noEmit
+cd web && npm run typecheck # tsc --noEmit; what it found in an unchanged file is kept (build/cache/tsc/)
 ```
 
 The web tests read what is built: run `./mushaf build`, `python3 -m render.shawahid_data build`,
 `python3 -m render.reconciled_data build`, `python3 -m render.shapes` and `npm run assets` first
 ([render.md §2](render.md#2-commands)). CI runs them in its four `web` jobs, a part each (`npm test -- --part 2/4`), on Node 26 ([deploy.md](deploy.md)).
+
+`npm run assets` proves every page it writes, and keeps a pass cache of its own (`build/cache/web/assets/`,
+`web/scripts/shelve_cache.ts`). It writes `data/` in jobs: a part of the text, for every rāwī and layout, or a file of one
+layout's pages. A job is not run again where the code its worker runs and every byte of the build it reads are those of a
+run in which it passed; an entry whose files are not their bytes is not taken. `WEB_NO_CACHE=1` runs every job, and CI keeps no
+cache. The published folder is held to its index on every run.
 
 ### Where the books differ
 

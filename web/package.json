@@ -16,7 +16,7 @@
     "build:app": "tsc --noEmit && vite build --mode app",
     "build:app:site": "node scripts/assets_from_site.mjs && tsc --noEmit && vite build --mode app",
     "prebuild:app": "node scripts/assets.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile ../build/cache/tsc/web.tsbuildinfo",
     "test": "node scripts/test.ts",
     "render": "node scripts/render.ts"
   },

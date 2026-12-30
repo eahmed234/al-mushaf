@@ -47,7 +47,8 @@ const LETTER_BITS: u128 = {
     }
     bits
 };
-fn is_rasm_letter(c: char) -> bool {
+/// (public for `tests/unit.rs` alone)
+pub fn is_rasm_letter(c: char) -> bool {
     (c as u32).checked_sub(0x600).is_some_and(|i| i < 128 && LETTER_BITS >> i & 1 == 1)
 }
 
@@ -366,14 +367,3 @@ impl std::ops::DerefMut for Word {
 }
 
 const _: () = assert!(TAG_NAMES.len() <= 128);
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_letters_as_bits() {
-        let wrong = (0..=char::MAX as u32).filter_map(char::from_u32).find(|c| is_rasm_letter(*c) != LETTERS.contains(*c));
-        assert_eq!(wrong, None);
-    }
-}

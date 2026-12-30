@@ -21,6 +21,7 @@ use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::borrow::{Borrow, Cow};
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 pub const SCHEMA: u32 = 5;
 const HIZB: &str = "\u{6de}";
@@ -292,8 +293,8 @@ fn dots(t: &str) -> Vec<Range> {
 
 /// The ranges of a text that differ from Ḥafṣ's, letter by letter with its marks. A letter Ḥafṣ has and the text lacks
 /// colours the one before the gap (the first where the gap opens the word). The whole word where fewer than half of the
-/// longer word's letters match.
-fn differing(t: &str, hafs: &str) -> Vec<Range> {
+/// longer word's letters match. (public for `tests/unit.rs` alone)
+pub fn differing(t: &str, hafs: &str) -> Vec<Range> {
     let (a, b) = (text::clusters(t), text::clusters(hafs));
     let at = offsets(&a);
     let ops = diff::opcodes(&a, &b);
@@ -386,8 +387,8 @@ impl Render {
     }
 
     /// Ḥafṣ's words as a page read so has them.
-    pub fn hafs(&self, read: Read) -> Res<Vec<Word<'static>>> {
-        self.m.read(Rawi::HAFS, read.at, read.stop, &Chosen::new(), false)
+    pub fn hafs(&self, read: Read) -> Res<Arc<Vec<Word<'static>>>> {
+        self.m.hafs(read.at, read.stop)
     }
 
     pub fn page(&self, r: Rawi, page: u32, choice: &Chosen) -> Res<View<u32>> {
@@ -616,7 +617,8 @@ impl Render {
 /// On the word of a farsh place: what is marked is its difference from Ḥafṣ, not the books' entry. The ranges that differ,
 /// less the letters a differing rule already colours; and the flag, where there are any, where the word is one Ḥafṣ does
 /// not read or has no text, or where the rāwī has a khulf in it.
-fn mark_farsh(it: &mut WordItem<u32>, khulf: bool, differs: impl Fn(u32) -> bool) {
+/// (public for `tests/unit.rs` alone)
+pub fn mark_farsh(it: &mut WordItem<u32>, khulf: bool, differs: impl Fn(u32) -> bool) {
     if let Some(t) = &it.text {
         let n = t.chars().count();
         let rs = match &it.hafs {
@@ -716,43 +718,5 @@ impl<R> WordItem<R> {
             t.insert(k + n, c);
         }
         Some(t.into_iter().collect())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const THEIRS: &str = "تَرۡجِعُونَ";
-    const HIS: &str = "تُرۡجَعُونَ";
-
-    /// The tāʾ and the jīm differ by a vowel; a letter Ḥafṣ has and the text lacks is the letter before the gap; the whole word
-    /// where fewer than half the letters match.
-    #[test]
-    fn the_letters_that_differ() {
-        assert_eq!(differing(THEIRS, HIS), [[0, 2], [4, 6]]);
-        assert_eq!(differing("وَهُوَ", "وَهُوَ"), <[Range; 0]>::default());
-        assert_eq!(differing("مَلِكِ", "مَٰلِكِ"), [[0, 2]]);
-        assert_eq!(differing("قُلۡ", "قَالُوا"), [[0, 4]]);
-    }
-
-    #[test]
-    fn a_farsh_place_is_marked_where_it_differs() {
-        let mark = |text: Option<&str>, hafs: Option<&str>, khulf, on: Option<(Range, bool)>| {
-            let marks: Vec<_> = on.iter().map(|(r, _)| serde_json::json!({"rule": 7, "cp": [r]})).collect();
-            let it = serde_json::json!({"slot": "2:29:16", "text": text, "hafs": hafs, "marks": marks});
-            let mut it: WordItem<u32> = serde_json::from_value(it).unwrap();
-            mark_farsh(&mut it, khulf, |_| on.is_some_and(|(_, differs)| differs));
-            (it.farsh, it.diff)
-        };
-        let (theirs, his) = (Some(THEIRS), Some(HIS));
-        assert_eq!(mark(Some("وَهُوَ"), None, false, None), (false, vec![]));
-        assert_eq!(mark(Some("وَهُوَ"), None, true, None), (true, vec![]));
-        assert_eq!(mark(None, Some("وَهُوَ"), false, None), (true, vec![]));
-        assert_eq!(mark(theirs, his, false, None), (true, vec![[0, 2], [4, 6]]));
-        // the letters a differing rule colours are the rule's; all of them so: no farsh mark
-        assert_eq!(mark(theirs, his, false, Some(([0, 2], true))), (true, vec![[4, 6]]));
-        assert_eq!(mark(theirs, his, false, Some(([0, 6], true))), (false, vec![]));
-        assert_eq!(mark(theirs, his, false, Some(([0, 6], false))), (true, vec![[0, 2], [4, 6]]));
     }
 }

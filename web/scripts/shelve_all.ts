@@ -2,10 +2,12 @@
  *  the twenty, `data/v{schema}-ways/` for those beside them: scripts/beside.ts) and its index. */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { bundleOf, type Bundle } from "../src/pack.ts";
 import { DATA_SCHEMA, type DataIndex, type LayoutEntry } from "../src/readings.ts";
 import { onWorkers, workerCount } from "./pool.ts";
-import type { Common, Dirs, Head, PagesJob, PagesMade, PartJob, PartMade } from "./shelve.ts";
+import { inputsOf, type Common, type Dirs, type Head, type PagesJob, type PagesMade, type PartJob, type PartMade } from "./shelve.ts";
+import { codeFiles, jobCache, type JobCache } from "./shelve_cache.ts";
 
 /** Pages of a layout in a file. */
 const PAGES = 32;
@@ -64,18 +66,41 @@ export function plan(out: string, dirs: Record<string, Dirs>, ids: readonly stri
     const all = pagesOf(layout), from = [...new Set(all.map((p) => Math.floor((p - 1) / PAGES)))];
     return from.map((k) => { const on = all.filter((p) => Math.floor((p - 1) / PAGES) === k); const last = on[on.length - 1], next = all[all.indexOf(last) + 1];
       const of = (i: number) => starts.findLastIndex((x) => x <= i);
-      return { ...common, layout, index, pages: [on[0], last] as [number, number], parts: [of(place(layout, on[0])), of(next === undefined ? order.size - 1 : place(layout, next) - 1)] as [number, number] }; });
+      const held: [number, number] = [of(place(layout, on[0])), of(next === undefined ? order.size - 1 : place(layout, next) - 1)];
+      // the index a job is given names its own parts alone (to read another is an error): so a changed part makes again the
+      // pages that are put together from it, and no others (scripts/shelve_cache.ts)
+      const mine = { ...index, parts: index.parts.map((e, i) => (i >= held[0] && i <= held[1] ? e : null!)) };
+      return { ...common, layout, index: mine, pages: [on[0], last] as [number, number], parts: held }; });
   });
   return { ruwat, parts: partJobs, index, pages };
 }
 
+const WORKER = new URL("./shelve.ts", import.meta.url);
+/** The publish's pass cache (scripts/shelve_cache.ts), or null with WEB_NO_CACHE, or on CI, which keeps none. */
+export function publishCache(): JobCache<PartJob | PagesJob> | null {
+  if (process.env.WEB_NO_CACHE || process.env.CI) return null;
+  const dir = join(process.env.WEB_CACHE_DIR ?? fileURLToPath(new URL("../../build/cache/web", import.meta.url)), "assets");
+  return jobCache(dir, codeFiles([fileURLToPath(WORKER), fileURLToPath(import.meta.url)]), inputsOf);
+}
+
+/** The answers to the jobs, in their order: from the cache where it has a job, else from `n` workers, whose answers it keeps. */
+async function answered<J extends PartJob | PagesJob, A>(jobs: J[], n: number, cache: JobCache<PartJob | PagesJob> | null): Promise<A[]> {
+  const got = jobs.map((j) => cache?.take<A>(j)), todo = jobs.filter((_, i) => got[i] === undefined);
+  const made = await onWorkers<J, A>(WORKER, todo, n);
+  made.forEach((a, i) => cache?.put(todo[i], a));
+  let next = 0;
+  return got.map((x) => x ?? made[next++]);
+}
+
 /** `options`: by layout, each rāwī's catalogue as published. Gives the index, which the caller stamps and writes, what each
  *  layout's pages say (`pages`), and how many places of each kind are written with a page and not with its part (`own`). */
-export async function shelve(out: string, dirs: Record<string, Dirs>, ids: readonly string[], options: Record<string, LayoutEntry["options"]>, more: DataIndex["more"]):
+export async function shelve(out: string, dirs: Record<string, Dirs>, ids: readonly string[], options: Record<string, LayoutEntry["options"]>, more: DataIndex["more"], cache: JobCache<PartJob | PagesJob> | null = null):
   Promise<{ index: DataIndex; pages: Record<string, Shelved>; own: Record<string, number> }> {
-  const file = new URL("./shelve.ts", import.meta.url), n = Math.max(1, workerCount()), { ruwat, ...jobs } = plan(out, dirs, ids);
-  const index = jobs.index(await onWorkers<PartJob, PartMade>(file, jobs.parts, n), options, more), pageJobs = jobs.pages(index);
-  const made = await onWorkers<PagesJob, PagesMade>(file, pageJobs, n), own: Record<string, number> = {};
+  const n = Math.max(1, workerCount()), { ruwat, ...jobs } = plan(out, dirs, ids);
+  const index = jobs.index(await answered<PartJob, PartMade>(jobs.parts, n, cache), options, more);
+  // (the pages are put together from the parts: what else the index says is no part of a page's job)
+  const pageJobs = jobs.pages({ ...index, layouts: {}, more: {} as DataIndex["more"] });
+  const made = await answered<PagesJob, PagesMade>(pageJobs, n, cache), own: Record<string, number> = {};
   const pages: Record<string, Shelved> = Object.fromEntries(Object.keys(dirs).map((l) => [l, { lines: Object.fromEntries(ruwat.map((r) => [r, []])), heads: [] }]));
   made.forEach(({ own: o, lines, heads, ...e }, i) => {
     index.layouts[pageJobs[i].layout].pages.push(e);

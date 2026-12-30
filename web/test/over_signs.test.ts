@@ -7,17 +7,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layoutPage, letterIndex, overFont, overSigns, pastPause, PAUSE_LIFTED, pauseCollisions, saktLetter, type DrawList, type PageView } from "../src/layout.ts";
+import { layoutPage, letterIndex, overFont, overSigns, PAUSE_SIGN, pauseCollisions, SAKT_PAUSE, saktLetter, type DrawList, type FitLine, type PageView, type Run } from "../src/layout.ts";
 import { bundleOf, resolve } from "../src/pack.ts";
 import { indopakView } from "../src/indopak.ts";
 import { withPauseSigns } from "../src/pausesigns.ts";
 import { table } from "../src/pause_table.ts";
-import { DEFAULT_TEXT_WIDTH, LINE_PITCH } from "../src/justify.ts";
+import { DEFAULT_TEXT_WIDTH, fitMadina, LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { stoppedView, type StopBundle } from "../src/stops.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadIndopak, loadShaper, loadView, REPO, viewFiles } from "../scripts/node.ts";
+import { PAGES } from "../scripts/madd_collisions.ts";
 import { loadPack } from "./packs.ts";
+import { SectionsFailed } from "./sections.ts";
+import { checkView, onSinLetter } from "./view_checks.ts";
 
 const shaper = await loadShaper(), FONT = overFont(shaper), SIN = FONT.sin!;
 const opt = { style: SLICE_STYLE, legend: false, geometry: readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH) };
@@ -141,7 +144,10 @@ function dammFaults(sh: typeof shaper, v: PageView, dl: DrawList, bare: DrawList
 }
 test("the small ḍammah is on the tanwīn's upper stroke, over the letter or under it, at each of the 134 places in both scripts", async () => {
   const none = (v: PageView) => ({ ...v, rules: v.rules.filter((r) => !isDamm(r)), lines: v.lines.map((l) => (l.type !== "text" ? l : { ...l, items: l.items.map((i) => (i.t === "word" ? { ...i, bars: undefined } : i)) })) }) as PageView;
-  for (const [ip, sh, want] of [[false, shaper, { fath: 44, kasr: 90 }], [true, await loadIndopak(), { fath: 44, kasr: 78 }]] as const) {
+  // shapers of this test's own, which place each word once (no test here changes how a word is drawn; corpus.test.ts holds it)
+  const madinah = await loadShaper(), indopak = await loadIndopak();
+  madinah.placed = new Map(); indopak.placed = new Map();
+  for (const [ip, sh, want] of [[false, madinah, { fath: 44, kasr: 90 }], [true, indopak, { fath: 44, kasr: 78 }]] as const) {
     const seen = { fath: 0, kasr: 0 };
     let broken = 0, last: [PageView, DrawList, DrawList] | null = null;
     for (const rawi of new Set(viewFiles().map((f) => f.rawi))) for (const page of TANWINS) {
@@ -187,23 +193,47 @@ test("beside an Indo-Pak pause sign the sīn keeps clear of its whole box (Khala
   assert.ok(caught >= 3, `${caught} of 5 pages`);
 });
 
-test("at a line's end the sīn is not sent past the pause sign: it stays on its letter and the pause sign goes up over it", () => {
-  const v = loadView("khalaf_an_hamzah", 406), slot = "30:21:14";
-  const of = () => {
-    const dl = layoutPage(shaper, v, opt), at = (mark: string) => dl.glyphs.find((g) => g.slot === slot && g.mark === mark)!;
-    return { sin: at("over"), pause: at("pause") };
-  };
-  const foot = (g: DrawList["glyphs"][number], edge: 1 | 3) => g.y - shaper.inkBounds(g.g)[edge] * g.scale;
-  const now = of();
-  assert.ok(!pastPause(shaper, now.sin, now.pause));
-  assert.ok(foot(now.pause, 1) < foot(now.sin, 3), "the pause sign over the sīn");
-  // broken input: the pause sign left where it was, and the sīn goes past it
-  PAUSE_LIFTED.on = false;
-  try {
-    const was = of();
-    assert.ok(pastPause(shaper, was.sin, was.pause));
-    assert.ok(was.pause.y > now.pause.y);
-  } finally { PAUSE_LIFTED.on = true; }
+/** The places where the sign over the word's end would be on the sīn or send it past: layout, script, page, word. */
+const AT_END = [["madinah15", "madinah", 406, "30:21:14"], ["madinah15", "madinah", 100, "4:140:25"], ["indopak16", "madinah", 248, "16:71:19"],
+  ["indopak16", "indopak", 293, "21:30:16"]] as const;
+test("at a line's end a pause sign follows its word and is not on a sakt's sīn: the sīn on its letter, nothing past the edge", async () => {
+  const indopak = await loadIndopak();
+  for (const [layout, script, page, slot] of AT_END) {
+    const sh = script === "indopak" ? indopak : shaper, at = `${layout} ${script} p${page} ${slot}`;
+    const read = layout === "madinah15" ? loadView("khalaf_an_hamzah", page)
+      : (JSON.parse(readFileSync(join(REPO, `build/${layout}/page/${layout}/khalaf_an_hamzah_p${String(page).padStart(3, "0")}.json`), "utf8")) as PageView);
+    const v = script === "indopak" ? indopakView(read) : read;
+    const geom = { ...readerGeometry(sh.upem, textWidthOf(layout), LINE_PITCH), rows: PAGES[layout].rows };
+    const dl = layoutPage(sh, v, { ...opt, geometry: geom }), of = (mark: string) => dl.glyphs.find((g) => g.slot === slot && g.mark === mark)!;
+    const box = (g: DrawList["glyphs"][number]) => { const [a, b, c] = sh.inkBounds(g.g); return { l: g.x + a * g.scale * (g.sx ?? 1), r: g.x + c * g.scale * (g.sx ?? 1), foot: g.y - b * g.scale }; };
+    const sin = box(of("over")), pause = box(of("pause")), line = dl.lines.find((l) => dl.glyphs.slice(...l.glyphs).includes(of("pause")))!;
+    assert.ok(pause.r <= sin.l, `${at}: the sign after the sīn`);
+    assert.ok(Math.abs((line.y - pause.foot) / dl.scale - PAUSE_SIGN.foot) < 1, `${at}: at its usual height`);
+    assert.ok(line.tail! > 0 && pause.l >= geom.marginLeft - 0.5, `${at}: in room kept for it`);
+    // the check itself (every such page is the corpus's, `saktMeetsPause`), and its broken inputs
+    if (page !== 406 && page !== 100) continue;
+    const ctx = { shaper: sh, geom, fontSha: sh.config.sha256! };
+    const fails = () => {
+      try { checkView(ctx, v); return []; } catch (e) { assert.ok(e instanceof SectionsFailed); return e.fails.filter((f) => f.startsWith("over:")); }
+    };
+    // the sign over the word's end (on the sīn, or sending it out), and after the word with no room kept for it
+    for (const [flag, want] of page === 100 ? [["after", /the pause sign is over its sīn/]] as const : [["after", /out at the page's edge/], ["room", /past the text's edge/]] as const) {
+      SAKT_PAUSE[flag] = false;
+      try { assert.match(fails().join("\n"), want, `${at}: ${flag}`); } finally { SAKT_PAUSE[flag] = true; }
+    }
+    if (page !== 406) continue;
+    assert.deepEqual(fails(), [], at);
+    // and a sīn off its letter: the letter is under the sīn, not under the pause sign after the word
+    let fitted: { run: Run; xs: number } | undefined;
+    const spy: FitLine = Object.assign((...a: Parameters<FitLine>) => {
+      const f = fitMadina(...a);
+      if (a[1].line?.n === line.n) fitted = { run: f.runs[f.runs.length - 1], xs: f.xScale ?? 1 };
+      return f;
+    }, { pause: fitMadina.pause });
+    layoutPage(sh, v, { ...opt, geometry: geom, fitLine: spy });
+    const x0 = dl.words.find((w) => w.slot === slot)!.x0, on = (b: { l: number; r: number }) => onSinLetter(sh, v.rules, fitted!.run, x0, dl.scale, fitted!.xs, (b.l + b.r) / 2);
+    assert.ok(on(sin) && !on(pause), `${at}: the sīn's letter`);
+  }
 });
 
 test("the letters are where they are without the signs", () => {

@@ -9,10 +9,13 @@ publish = false
 [lib]
 name = "mushaf_engine"
 crate-type = ["rlib", "cdylib"]
+# (every test is in tests/, so the crate is not compiled again as a test of itself: a #[test] under src/ would not run)
+test = false
 
 [[bin]]
 name = "mushaf"
 path = "src/main.rs"
+test = false
 
 [dependencies]
 regex = "1"

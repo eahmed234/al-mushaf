@@ -321,19 +321,3 @@ impl<'a> Span<'a> {
         })
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_passage_cut_inside_its_ayahs() {
-        let slot = |s| Slot::parse(s).unwrap();
-        let at = Ref::words(slot("2:5:3"), slot("2:6:1"));
-        assert_eq!(Ref::parse("2:5:3-2:6:1"), Ok(at));
-        assert_eq!(Ref::parse("2:5:3"), Ok(Ref::words(slot("2:5:3"), slot("2:5:3"))));
-        assert_ne!(at, at.alone());
-        assert!(Ref::parse("2:5:3-2:6").is_err() && Ref::parse("2:5:3-2:5:4-2:5:5").is_err());
-        assert_eq!(Ref::parse("2:5@2:5:3"), Ok(Ref::from_word(slot("2:5:3"))));
-    }
-}

@@ -545,6 +545,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `landing.ts`, `og.ts`, `og_name.ts` | the landing page's pictures and the link-preview picture (`landing.ts`), its painter (`og.ts`) and the name's outlines for it (`og_name.ts`) |
 | `landing_html.ts`, `landing_ar.ts` | fills the open places of `landing.html`, `about.html`, `privacy.html` and the link-preview part of `index.html` at build, and makes the first three in Arabic (`arabicPage`); its sentences, by their English, and what the privacy page says of analytics and cookies (`ANALYTICS`) |
 | `shelve_all.ts`, `shelve.ts` | `data/v6/`'s words, stops and pages from the build: the parts, then each layout's page files, every page put together again as a reader gets it and held to the built one ([packs.md](packs.md#checking)) |
+| `shelve_cache.ts` | the publish's pass kept between runs (`build/cache/web/assets/`): a job whose inputs, runtime modules and node version are as they were is not done again; off with `WEB_NO_CACHE` or on CI |
 | `pool.ts` | jobs on worker threads (`WEB_JOBS`, at most 7) |
 | `data_tree.ts` | files named by content (`named`, `put`), the folder held to its index (`dataTreeProblems`), its `_headers` lines (`dataHeaders`) |
 | `built.ts` | what the publish takes from the build: `cleanBundle` and `cleanStops` (cites reduced to book and page, no book text, no working note), `baseProblems` and `maddBaseProblems` (each page's stops and madd places made against that pack page) |
@@ -586,6 +587,7 @@ every item on each push. Every check has a broken input it must catch.
 | `pause_gap.test.ts`, `marks_layout.test.ts` | pause signs in the gap, clear of other ink; bars, labels and legend cells without overlap. On a sample of pages, not all |
 | `pack.test.ts` (+ `packs.ts`) | `resolve` against every rāwī's vectors |
 | `global.test.ts`, `settle.test.ts`, `reading.test.ts` | the whole-muṣḥaf choice, the settled choice and the whole-reading relations (§4) |
+| `shelve_cache.test.ts` | the publish's cache: a changed input, a changed module and a damaged entry are each done again |
 | `data_tree.test.ts`, `shelve.test.ts`, `source.test.ts`, `store.test.ts`, `assets_from_site.test.ts`, `startup.test.ts`, `site_files.test.ts`, `sw.test.ts`, `prefetch.test.ts` | the published folder against its index, names by content, `_headers`; the publish's proof with faults put in; a page put together from the files, a failed fetch tried again; the app's store against an in-memory storage, a fake site and a fake seed (wrong bytes, cut-off and stalled downloads, no network, a changed index, a new seed); the app build's data taken from a site; load errors and the error box; `404.html`, the build stamp; the service worker and prefetch |
 | `round_zero.test.ts`, `eased_ya.test.ts`, `waw_dot.test.ts`, `seat.test.ts`, `seat_small.test.ts`, `stop_signs.test.ts`, `sign_forms.test.ts`, `sign_values.test.ts` | the zeros, the tas-hīl dot on each kind of seat, the small letters on a kept seat, imālah, taqlīl and diamond signs ([How each sign is placed](#how-each-sign-is-placed)) |
 | `sajdahs.test.ts` | whose sajdahs are marked: the data against the prints and the schools' numbers, every rāwī on every layout under each count, the signs drawn in both scripts, and the empty sign |
@@ -649,7 +651,8 @@ tooltip.
 
 #### Pause signs
 
-The sign stands between the words, not on the last letter. `PAUSE_SIGN`, `pauseFloor`, `placePause`.
+The sign follows its word, between the words: it is not on the last letter and does not belong to it (the maintainer,
+2026-12-30). `PAUSE_SIGN`, `pauseFloor`, `placePause`.
 
 - **Where.** Its own glyph at the font's size, its foot `foot` 850 units up (the alif is 783 high; the font and the
   prints raise the sign about there over the last letter), centred between the two words' ink over the baseline, and
@@ -661,8 +664,17 @@ The sign stands between the words, not on the last letter. `PAUSE_SIGN`, `pauseF
   floor too. Before an āyah end or a ḥizb sign the same holds (the āyah end is tall: its gap widens).
 - **A line's end.** No gap: the sign stands over the word's end, its left ink edge at the word's leftmost ink, its foot
   `clear` over the ink under it, as the prints set it there.
+- **A line's end over a sakt's sīn.** Where the sīn's own place (centred over its letter) comes within 25 units of the sign over
+  the word's end, the sign follows the word instead: at its usual height, `clear` sideways from the word's ink and from the
+  sīn, and the line is fitted to its width less that room (`saktUnderPause`, `sinLeft`, `tailRoom`; `SAKT_PAUSE`), so nothing
+  is past the text's edge. The sīn stays over its letter and does not move back toward the sign. Khalaf's, as at 30:21:14
+  (Madinah p. 406) and 16:71:19 (16-line p. 248). Other lines are as they were.
+- **No sign before an āyah end.** The text's signs are those of the Kūfī count's print. Where the rāwī's own count ends an
+  āyah on the word, none is drawn there and the gap before the circle is the ordinary one (`withoutEndSigns`; `END_SIGNS`):
+  Warsh's 2:255:7 (p. 42), Qunbul's 2:219:17 (p. 34). So also for the 16-line print's signs. A sign before a ḥizb sign with
+  no āyah end stays. The Indo-Pak set's sign there stands over the circle ([below](#the-indo-pak-pause-signs)).
 - **Ṣilah, sakt.** al-Bazzī's sign before his ṣilah (`at` before U+06E6) goes after the whole word; the ṣilah pad and
-  the floor are one gap (the larger). The sakt sīn stays in the word; the pause sign keeps `clear` from it sideways.
+  the floor are one gap (the larger). The sakt sīn stays in the word; in a gap the pause sign keeps `clear` from it sideways.
 - **DigitalKhatt's fit** keeps the sign in the word (`fitDigitalKhatt.pause` "word": its text writes it there, and its
   gaps stay one width); so does a custom `--fit` without `"pauseGap": true`. `LayoutOptions.pause` or `npm run render --
   --pause word` force either. The shaping parity test shapes the view's words with the sign in them.
@@ -691,7 +703,7 @@ The reader's second set (`Pause.set`; `INDOPAK_PAUSE`, `tailRoom`, `rowOver`), a
 
 On the 16-line pages the Madinah set is Darussalam's print's ([decisions.md](decisions.md), "The 16-line pages").
 `withPrintSigns` changes only the places of `pause_darussalam16.json`: a sign after a word is the app's own and stands as the
-text's do, also where the rāwī's count ends an āyah there; a mīm of `ends` stands over the circle as the Indo-Pak signs do, in the
+text's do, so none is drawn where the rāwī's count ends an āyah on the word; a mīm of `ends` stands over the circle as the Indo-Pak signs do, in the
 app's own glyph, or after the word where the count has no circle. The stops at the signs, the IndoPak spelling (`printBefore` for the
 word before the page) and the stop forms go by them. Not in free text, which is no print's page, nor with the IndoPak set, which
 stays the 13-line print's. The table is read when such a page is first shown with the Madinah set; without it the page has the
@@ -795,10 +807,8 @@ letter. The text, the view and the packs are as they were; the sign is a glyph o
 - **Place.** After the line's ink is laid: centred over the letter's highest mark, `gap` 40 above it; from there the least way up or
   aside (`reach` 400) that is 40 units clear of the line's ink by its outline, else 25, else 12, and 25 from the whole box of an
   Indo-Pak pause sign. The letters are not moved for it. No clear place is a warning of the layout, which no page gives.
-- **Under a pause sign at a line's end.** The pause sign stands over the word's end there, and could leave the sīn or the
-  diamond no place but past it, out at the page's edge (Khalaf's 30:21:14, Madinah p. 406; 16:71:19, 16-line p. 248). Then
-  the sign takes its place over its letter as if the pause sign were not there, and the pause sign goes up over it
-  (`pastPause`, `PAUSE_LIFTED`).
+- **A pause sign at a line's end** that would stand on the sīn follows the word instead, and the sīn keeps its letter
+  ([Pause signs](#pause-signs), "A line's end over a sakt's sīn").
 - **The small ḍammah** (`TANWIN_DAMM`) is on the tanwīn's upper stroke, `gap` 24 from it by the outlines, at 0.85 of the font's ḍammah
   (a little larger than the prints', to be seen in black and white on a screen 600 pixels wide). Over the letter the strokes
   stay where they are. Under it the ḍammah is between the letter and the strokes, and the two go down together the least way
@@ -806,7 +816,8 @@ letter. The text, the view and the packs are as they were; the sign is a glyph o
 - **Bar.** The sign stands for the bar its rule had under the word. The sīn is in ink; the diamond and the small ḍammah have their
   rule's colour.
 - **Check.** `view_checks.ts` `over`, on every page of the corpus: each sign once, over its own word, its middle inside the text
-  and not past the word's pause sign, clear of its line's ink. Where the other layouts are drawn a fifth at a time, every page of
+  and not past the word's pause sign, clear of its line's ink; on a line's last word, the sīn over its letter, the pause
+  sign not over it, neither past the text's edge. Where the other layouts are drawn a fifth at a time, every page of
   Khalaf's where such a word ends a line is drawn besides (`corpus_units.ts` `saktMeetsPause`).
   `web/test/over_signs.test.ts`: the letter, the forms of a stop, the pause signs, the small ḍammah at each of its places.
 

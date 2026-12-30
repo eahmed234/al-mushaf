@@ -217,6 +217,14 @@ pub struct Begun<'e> {
 impl Engine {
     /// A passage read by each way he starts on its first word, his default first.
     pub fn begun(&self, r: Rawi, at: Ref, stop: Option<bool>) -> Res<Vec<Begun<'_>>> {
+        self.begun_by(r, at, stop, usize::MAX)
+    }
+    /// The same by his default way alone.
+    pub fn begun_first(&self, r: Rawi, at: Ref, stop: Option<bool>) -> Res<Begun<'_>> {
+        self.begun_by(r, at, stop, 1)?.pop().ok_or_else(|| format!("{}: no way to start on the word", r.name()))
+    }
+    /// By the first `ways` of them.
+    fn begun_by(&self, r: Rawi, at: Ref, stop: Option<bool>, ways: usize) -> Res<Vec<Begun<'_>>> {
         let none = Chosen::new();
         let passage = self.choices(r, at, stop, &none, true)?;
         let words = passage.read(&none, true)?;
@@ -232,7 +240,7 @@ impl Engine {
             words.insert(0, first);
             Ok(Begun { form: f.clone(), cites: who.cite.clone(), passage, words })
         };
-        who.forms.iter().map(start).collect()
+        who.forms.iter().take(ways).map(start).collect()
     }
 
     /// Every start on the word, the default first; one with no label where he starts on it as he reads it. The passage read

@@ -131,7 +131,8 @@ fn stop_family(category: &str) -> Option<&'static str> {
 
 /// The hamzahs of a word in waṣl that its stop form does not keep as they are there: gone, turned into a letter, or eased
 /// where waṣl has them full. One eased in both is kept, and so are its rules. The two are aligned on their letters.
-fn changed_hamzahs(before: &[Seg], after: &[Seg]) -> HashSet<usize> {
+/// (public for `tests/unit.rs` alone)
+pub fn changed_hamzahs(before: &[Seg], after: &[Seg]) -> HashSet<usize> {
     let letter = |g: &Seg| if g.hamzah.is_some() { None } else { Some((g.rasm, g.small, g.tatweel)) };
     let of = |w: &[Seg]| w.iter().map(letter).collect::<Vec<_>>();
     let mut out: HashSet<usize> = (0..before.len()).filter(|j| before[*j].hamzah.is_some()).collect();
@@ -142,9 +143,9 @@ fn changed_hamzahs(before: &[Seg], after: &[Seg]) -> HashSet<usize> {
 }
 
 /// The rules a stop form does not read, by their place among their word's own: the stopped word's, and those of the word
-/// before it.
+/// before it. (public for `tests/unit.rs` alone)
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
-pub(crate) struct Unread {
+pub struct Unread {
     pub own: HashSet<usize>,
     pub before: HashSet<usize>,
 }
@@ -215,7 +216,8 @@ pub(crate) fn hamzah_rules(c: &Choices, r: &Resolved) -> Res<Unread> {
 
 /// The items of a stop on `x` with the rules taken out that the stop does not read: of x's, the ones of writing only and
 /// `gone`'s; and of the word before it, `gone`'s; and every mark and bar that names a rule of the two given its new place.
-fn writing_only(items: &mut [WordItem<At>], x: Slot, gone: &Unread) {
+/// (public for `tests/unit.rs` alone)
+pub fn writing_only(items: &mut [WordItem<At>], x: Slot, gone: &Unread) {
     let Some(i) = items.iter().position(|i| i.slot == x) else { return };
     without_rules(items, x, i, |n, cat| gone.own.contains(&n) || WRITING_AT_STOP.contains(&cat), stop_family);
     if let Some(i) = i.checked_sub(1).filter(|_| !gone.before.is_empty()) {
@@ -508,10 +510,14 @@ pub struct Reads {
     order: &'static [Slot],
     stops: Kept<Slot, StopRead>,
     starts: Kept<(Slot, bool), StartRead>,
+    start_moved: Kept<(Slot, bool, ChoiceKey), HashSet<Slot>>,
     /// Whole passages, for the pages and the checks.
     pages: Kept<Read, Words>,
     begun: Kept<Read, Words>,
+    passages: Kept<(Slot, Slot, bool), Passage>,
 }
+/// The words of a passage that stops, and the rules of the word stopped on that the stop does not read.
+type Passage = (Words, Unread);
 
 /// A choice of the stop's form.
 fn waqf(label: &str) -> Chosen {
@@ -530,8 +536,8 @@ fn once<K: Copy + Eq + Hash, V>(kept: &Kept<K, V>, k: K, make: impl FnOnce() -> 
 
 impl Reads {
     pub fn new(e: &'static Engine, rawi: Rawi) -> Reads {
-        let (stops, starts, pages, begun) = Default::default();
-        Reads { e, rawi, order: &e.reads[rawi.index()], stops, starts, pages, begun }
+        let (stops, starts, start_moved, pages, begun, passages) = Default::default();
+        Reads { e, rawi, order: &e.reads[rawi.index()], stops, starts, start_moved, pages, begun, passages }
     }
     fn at(&self, s: Slot) -> Option<usize> {
         self.order.binary_search(&s).ok()
@@ -566,15 +572,18 @@ impl Reads {
     }
     /// The same of one that begins with a fresh start, by his default way.
     fn read_begun(&self, at: Read) -> Res<Rc<Words>> {
-        once(&self.begun, at, || Ok(self.e.begun(self.rawi, at.at, at.stop)?.swap_remove(0).words))
+        once(&self.begun, at, || Ok(self.e.begun_first(self.rawi, at.at, at.stop)?.words))
     }
 
     /// The words from `y` to a stop on `x`, by the default forms, `y` a fresh start (`begun`) or the first of a longer
     /// passage; and the rules of `x` the stop does not read.
-    fn passage(&self, y: Slot, x: Slot, begun: bool) -> Res<(Words, Unread)> {
+    fn passage(&self, y: Slot, x: Slot, begun: bool) -> Res<Rc<Passage>> {
+        once(&self.passages, (y, x, begun), || self.read_passage(y, x, begun))
+    }
+    fn read_passage(&self, y: Slot, x: Slot, begun: bool) -> Res<Passage> {
         let (e, at) = (self.e, Ref::words(y, x));
         if begun {
-            let b = e.begun(self.rawi, at, Some(true))?.swap_remove(0);
+            let b = e.begun_first(self.rawi, at, Some(true))?;
             let gone = hamzah_rules(&b.passage, &b.passage.resolve(&b.form.choice(y), true)?)?;
             return Ok((b.words, gone));
         }
@@ -668,7 +677,10 @@ impl Reads {
     }
 
     /// The words of a start on `y` that an option moves, by any of the ways to start, read by every value of it (`start`).
-    fn start_moved(&self, y: Slot, on: bool, key: ChoiceKey) -> Res<HashSet<Slot>> {
+    fn start_moved(&self, y: Slot, on: bool, key: ChoiceKey) -> Res<Rc<HashSet<Slot>>> {
+        once(&self.start_moved, (y, on, key), || self.read_start_moved(y, on, key))
+    }
+    fn read_start_moved(&self, y: Slot, on: bool, key: ChoiceKey) -> Res<HashSet<Slot>> {
         let i = self.e.place(self.rawi, y)?;
         let near = self.order[i..self.order.len().min(i + AFTER + 1)].iter().take_while(|s| s.surah() == y.surah());
         let forms = self.e.begun(self.rawi, Ref::words(y, *near.last().unwrap_or(&y)), Some(!on))?;
@@ -941,12 +953,14 @@ impl PageStops {
 
 /// The first 16 hex digits of the sha256 of a view's canonical JSON.
 pub fn base_hash(v: &View<At>) -> Res<String> {
-    view_hash(&serde_json::to_value(v).map_err(|e| e.to_string())?)
+    Ok(short_sha(&canonical::json(v)?))
 }
 /// The same of a view as a file has it.
 pub fn view_hash(v: &serde_json::Value) -> Res<String> {
-    let json = canonical::json(v)?;
-    Ok(Sha256::digest(json.as_bytes())[..8].iter().map(|b| format!("{b:02x}")).collect())
+    Ok(short_sha(&canonical::of_value(v)?))
+}
+fn short_sha(json: &str) -> String {
+    Sha256::digest(json.as_bytes())[..8].iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// The items of the words of a view, in order.
@@ -1038,24 +1052,25 @@ impl Plan {
             return Ok(None);
         }
         let (own, hafs) = reads;
-        let between = |r: &Reads| -> Res<(Words, Unread)> {
+        let between = |r: &Reads| -> Res<Rc<Passage>> {
             let y = r.next(self.x).filter(|y| r.has(b.x) && *y <= b.x);
             Ok(y.map(|y| r.passage(y, b.x, true)).transpose()?.unwrap_or_default())
         };
-        let ((mid, gone), (his_mid, _)) = (between(own)?, between(hafs)?);
+        let (between, his_between) = (between(own)?, between(hafs)?);
+        let ((mid, gone), (his_mid, _)) = (&*between, &*his_between);
         let [(mut mine, mut his), (from, his_from)] = <[(Put, Put); 2]>::default();
         let (mut mine2, mut his2) = (from, his_from);
         if !self.put(self.stop.default, reads, &mut mine, &mut his) || !b.put(k, reads, &mut mine2, &mut his2) {
             return Ok(None);
         }
-        for (put, mid, after) in [(&mut mine, &mid, mine2), (&mut his, &his_mid, his2)] {
+        for (put, mid, after) in [(&mut mine, mid, mine2), (&mut his, his_mid, his2)] {
             put.retain(|s, _| *s <= self.x);
             put.extend(mid.iter().map(|w| (w.slot, w)));
             put.extend(after.into_iter().filter(|(s, _)| *s > b.x));
         }
         let mut items = page.with(&mine, &his)?;
         writing_only(&mut items, self.x, &first.gone);
-        writing_only(&mut items, b.x, &gone);
+        writing_only(&mut items, b.x, gone);
         Ok(Some(items))
     }
     /// The options on a word the stop redraws, in its reading; `drawn`: by form (its place), the words it redraws. One whose
@@ -1558,94 +1573,4 @@ pub fn bundles(l: &Labels, own: &Reads, hafs: &Reads, of: &[(&Render, &[u32])]) 
         Ok(Bundle::new(x, l, own.rawi, bundle_name(pages[0]), stops.collect::<Res<_>>()?))
     });
     made.collect()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const X: Slot = Slot::new(2, 2, 2);
-
-    pub fn rule(cat: &'static str, wajh: &'static str) -> Own {
-        let (cat, wajh) = (cat.into(), wajh.into());
-        Own { cat, wajh, slot: None, differs: true, text_visible: true, placed: true, off_page: false }
-    }
-    pub fn word(slot: Slot, text: &str, rules: Vec<Own>) -> WordItem<At> {
-        WordItem {
-            slot,
-            text: Some(text.into()),
-            pause: None,
-            added: false,
-            hafs: None,
-            marks: vec![],
-            bars: vec![],
-            dot: vec![],
-            overline: false,
-            sajdah: None,
-            farsh: false,
-            diff: vec![],
-            rules,
-            notes: vec![],
-        }
-    }
-
-    #[test]
-    fn a_delta_gives_the_item_back() {
-        let base = WordItem { farsh: true, bars: vec![At(X, 0)], ..word(X, "ب", vec![rule("badal", "qasr")]) };
-        let item = WordItem { sajdah: Some(0), ..word(X, "ت", vec![]) };
-        let d = Delta::of(&base, &item);
-        assert_eq!(d.on(&base), item);
-        let json = serde_json::to_string(&d).unwrap();
-        assert_eq!(json, r#"{"text":"ت","sajdah":0,"bars":null,"farsh":null,"rules":null}"#);
-        assert_eq!(serde_json::from_str::<Delta>(&json).unwrap(), d);
-        assert_eq!(Delta::of(&base, &base), Delta::default());
-        assert!(serde_json::from_str::<Delta>(r#"{"other":1}"#).is_err());
-    }
-
-    #[test]
-    fn a_stopped_word_lists_what_the_stop_reads() {
-        let y = Slot::new(2, 2, 3);
-        let rules = ["munfasil", "imala_listed", "badal", "imala_listed_stop", "madd_arid"];
-        let rules = rules.map(|c| rule(c, "w")).to_vec();
-        let bars = vec![At(X, 3), At(X, 1), At(X, 0), At(y, 0)];
-        let near = WordItem { bars, ..word(y, "ب", vec![rule("munfasil", "w")]) };
-        let marks = [2, 4].map(|k| Mark { rule: At(X, k), cp: vec![[0, 1]] }).to_vec();
-        let mut its = [WordItem { marks, ..word(X, "ب", rules) }, near];
-        writing_only(&mut its, X, &Unread { own: HashSet::from_iter([2]), ..Unread::default() });
-        let left: Vec<&str> = its[0].rules.iter().map(|r| &*r.cat).collect();
-        assert_eq!(left, ["imala_listed", "madd_arid"]);
-        assert_eq!(its[0].marks, [Mark { rule: At(X, 1), cp: vec![[0, 1]] }]);
-        // (the listed imālah of the stop is the word's own: one line)
-        assert_eq!(its[1].bars, [At(X, 0), At(y, 0)]);
-        assert_eq!(its[1].rules.len(), 1);
-    }
-
-    #[test]
-    fn hamzahs_changed_at_the_stop() {
-        let of = |t: &str| decode(t).unwrap().segs;
-        assert_eq!(changed_hamzahs(&of("ءبء"), &of("ءبا")), HashSet::from_iter([2]));
-        assert_eq!(changed_hamzahs(&of("ءبء"), &of("ءبء")), HashSet::default());
-        let mut eased = of("ءبء");
-        eased[0].tashil = true;
-        assert_eq!(changed_hamzahs(&of("ءبء"), &eased), HashSet::from_iter([0]));
-        // (eased in waṣl: kept by a stop that leaves it so, whatever is done to the other, and changed by one that does not)
-        assert_eq!(changed_hamzahs(&eased, &eased), HashSet::default());
-        let mut both = eased.clone();
-        both[2].tashil = true;
-        assert_eq!(changed_hamzahs(&eased, &both), HashSet::from_iter([2]));
-        assert_eq!(changed_hamzahs(&eased, &of("ءبء")), HashSet::from_iter([0]));
-    }
-
-    #[test]
-    fn ends() {
-        let of = |t| End::of(Some(t));
-        assert_eq!([of("بَة"), of("بٌ"), of("بُ")], [End::Taa, End::Tanwin, End::Vowel]);
-        assert_eq!([of("بً"), of("بًا")], [End::TanwinFath; 2]);
-        assert_eq!([of("ب"), of("بُو"), End::of(None)], [End::Sakin, End::Same, End::Same]);
-    }
-
-    #[test]
-    fn names_of_bundles() {
-        assert_eq!([1, 8, 9, 604].map(bundle_name), ["p001-008", "p001-008", "p009-016", "p601-608"]);
-    }
 }

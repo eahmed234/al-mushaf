@@ -135,18 +135,20 @@ fn stops(layouts: &[Build], ruwat: &[Rawi], catalogues: &[Vec<checks::Catalogue>
     let of = |run: Vec<(usize, Vec<u32>)>| -> Res<Vec<(usize, String, Bundle, Vec<String>)>> {
         let (e, names) = (layouts[0].x.m.e, &layouts[0].names);
         let parts: Vec<(&Render, &[u32])> = run.iter().map(|(i, pages)| (layouts[*i].x, &pages[..])).collect();
-        let hafs = Reads::new(e, Rawi::HAFS);
+        // (the checks read for themselves: nothing kept from the making is what it is held to)
+        let (hafs, hafs_checked) = (Reads::new(e, Rawi::HAFS), Reads::new(e, Rawi::HAFS));
         let mut out = vec![];
         for (n, r) in ruwat.iter().enumerate() {
             // (on his own pages Ḥafṣ is beside himself)
             let own = if *r == Rawi::HAFS { &hafs } else { &Reads::new(e, *r) };
+            let checked = (&Reads::new(e, *r), &hafs_checked);
             for (b, (i, pages)) in stops::bundles(names, own, &hafs, &parts)?.into_iter().zip(&run) {
                 let (l, p) = (&layouts[*i], &catalogues[*i][n]);
                 let text = b.json()?;
                 let name = format!("{}/{}", b.rawi.name(), b.bundle);
                 write(&l.stops.join(l.x.l.name).join(format!("{name}.json")), &text)?;
                 let views = l.views_of(&name)?;
-                let found = checks::of_bundle(l.x, names, &b, p, &views, &deep[*i][n])?;
+                let found = checks::of_bundle(l.x, checked, names, &b, p, &views, &deep[*i][n])?;
                 let files = vec![sha(&text)[..16].to_owned()];
                 out.push((*i, name, Bundle { pages: pages.clone(), widen: 0, bytes: text.len() as u64, files }, found));
             }
@@ -196,6 +198,8 @@ impl Build<'_> {
         // (from the packs, so that another build draws other readings)
         let seed = sha(&index);
         let pages: Vec<&Pack> = made.iter().flat_map(|m| &m.packs).collect();
+        // (the proof reads for itself, Ḥafṣ's words too)
+        self.x.m.forget();
         let proofs = pages.par_iter().map(|p| {
             let mut rng = Random::new(&format!("{seed}:{}:{}", p.rawi.name(), p.page));
             let views = prove::page(self.x, p, DRAWS, &mut rng)?;

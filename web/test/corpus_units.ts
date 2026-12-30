@@ -195,7 +195,7 @@ function pairUnit(id: string, layout: keyof typeof PAGES, indopak: boolean, cost
       if (layout === "madinah15" && !pauses) return all;
       const ruwat = [...new Set(all.map((x) => x.slice(0, -5)))].filter((r) => !beside(r));
       // (a fifth of each rāwī's pages, and of each reading beside the twenty's; and, without a pause table, every page of Khalaf's
-      // where a sakt's sīn meets a pause sign at a line's end, to be kept off the page's edge: view_checks.ts `over`)
+      // where a line ends on a word with a sakt and a pause sign, the sign not to stand on the sīn: view_checks.ts `over`)
       return all.filter((x) => x.startsWith("hafs_") || (Math.max(0, ruwat.indexOf(x.slice(0, -5))) + +pageOf(x)) % 5 === 0
         || (!pauses && x.startsWith("khalaf_an_hamzah_") && saktMeetsPause(JSON.parse(readFileSync(join(dir(), `${x}.json`), "utf8")))));
     },

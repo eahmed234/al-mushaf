@@ -20,7 +20,11 @@ test("a test over the limit fails, one that only waits does not; a listed one ha
     const file = join(dir, "planted.test.mjs");
     writeFileSync(file, `import { test } from "node:test";
       test("burns", () => { const t = process.cpuUsage(), used = () => { const u = process.cpuUsage(t); return u.user + u.system; }; while (used() < 150e3); });
-      test("waits", () => new Promise((r) => setTimeout(r, 150)));`);
+      test("waits", () => new Promise((r) => setTimeout(r, 150)));
+      import { uncharged } from ${JSON.stringify(join(DIR, "budget.ts"))};
+      const burn = () => { const t = process.cpuUsage(); for (let u = process.cpuUsage(t); u.user + u.system < 150e3; u = process.cpuUsage(t)); };
+      test("makes the pass over the pages", () => uncharged(async () => burn()));
+      test("makes it and burns", async () => { await uncharged(async () => burn()); burn(); });`);
     const { NODE_TEST_CONTEXT: _, ...env } = process.env;   // (a run of its own, not a part of this one)
     const run = (limit: string) => spawnSync(process.execPath, ["--import", join(DIR, "budget_on.ts"), "--test", "--test-reporter=tap", file], { encoding: "utf8", env: { ...env, WEB_TEST_LIMIT: limit, WEB_TEST_CPU: "" } });
     const r = run("0.075");
@@ -28,6 +32,9 @@ test("a test over the limit fails, one that only waits does not; a listed one ha
     assert.match(r.stdout, /^not ok 1 - burns$/m);
     assert.match(r.stdout, /TOO SLOW/);
     assert.match(r.stdout, /^ok 2 - waits$/m);
+    // the pass over the pages made inside a test is not that test's; what it burns itself still is
+    assert.match(r.stdout, /^ok 3 - makes the pass over the pages$/m);
+    assert.match(r.stdout, /^not ok 4 - makes it and burns$/m);
     assert.equal(run("5").status, 0);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

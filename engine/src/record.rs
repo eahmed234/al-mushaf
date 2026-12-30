@@ -178,7 +178,8 @@ fn stop_keys(c: &Choices) -> BTreeSet<&'static str> {
 }
 
 pub fn capture<'e>(e: &'e Engine, r: Rawi, sura: u32) -> Res<Capture<'e>> {
-    capture_seen(e, r, sura, &mut ())
+    let (c, plain) = capture_seen(e, r, sura, &mut ())?;
+    Ok(Capture { plain_sha: digest(&plain), ..c })
 }
 
 /// A reading of the passage, shown to who looks on.
@@ -189,8 +190,8 @@ fn read<'e>(c: &Choices<'e>, choice: &Chosen, marks: bool, under: Under, watch: 
     Ok(words)
 }
 
-/// The same, with who looks on.
-pub fn capture_seen<'e>(e: &'e Engine, r: Rawi, sura: u32, watch: &mut impl Watch<'e>) -> Res<Capture<'e>> {
+/// The same with who looks on, and the sūrah read without marks: the words themselves in place of their hash, which is empty.
+pub fn capture_seen<'e>(e: &'e Engine, r: Rawi, sura: u32, watch: &mut impl Watch<'e>) -> Res<(Capture<'e>, Vec<Word<'e>>)> {
     let (whole, none) = (Ref::sura(sura), Chosen::new());
     let c = e.choices(r, whole, Some(false), &none, true)?;
     let marked = read(&c, &none, true, Under::Read, watch)?;
@@ -228,7 +229,7 @@ pub fn capture_seen<'e>(e: &'e Engine, r: Rawi, sura: u32, watch: &mut impl Watc
         let keys = stop_keys(&c);
         stops.push(AyahStop { ayah, words, waqf, keys });
     }
-    Ok(Capture { marked, plain_sha: digest(&plain), at_end, choices, candidates, switches, stops })
+    Ok((Capture { marked, plain_sha: String::new(), at_end, choices, candidates, switches, stops }, plain))
 }
 
 /// The row: the default reading, every other reading, every stop.

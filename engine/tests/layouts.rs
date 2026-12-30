@@ -46,6 +46,7 @@ fn the_pages_there_are() {
 /// in every layout, Āl ʿImrān's in all but the 16 lines (that print's page 46, row 4).
 #[test]
 fn a_basmalah_in_the_header() {
+    LazyLock::force(&X); // (it loads on every thread: not from one of them)
     let heads = |k: usize, n: u32| -> Vec<_> {
         let of = page(&X[k], rawi("hafs"), n).lines.into_iter().filter(|l| l.kind == "surah_header" || l.kind == "basmalah");
         of.map(|l| (l.kind.to_string(), l.surah, l.text.is_some())).collect()
@@ -55,7 +56,7 @@ fn a_basmalah_in_the_header() {
     assert_eq!([heads(0, 50), heads(1, 68), heads(3, 51)], [(); 3].map(|_| [head(3, false), line(3)]));
     assert_eq!(heads(2, 3), [head(2, false), line(2)]);
     assert_eq!(heads(2, 169), [head(9, false)]);
-    let all = |k: usize| X[k].l.numbers().flat_map(|n| heads(k, n)).filter(|h| h.2).count();
+    let all = |k: usize| X[k].l.numbers().into_par_iter().flat_map_iter(|n| heads(k, n)).filter(|h| h.2).count();
     assert_eq!([0, 1, 2, 3].map(all), [112; 4]);
 }
 
@@ -135,20 +136,23 @@ fn ends(x: &Render) -> HashSet<Slot> {
 /// (docs/decisions.md, "A page end on a verse end is read joined"). So it differs where it ends a page of one layout alone.
 #[test]
 fn a_word_is_read_alike_in_every_layout() {
-    LazyLock::force(&X); // (it loads on every thread: not from one of them)
+    LazyLock::force(&X);
     let ends = X.each_ref().map(ends);
-    for (r, k) in RUWAT.map(rawi).into_iter().flat_map(|r| (1..X.len()).map(move |k| (r, k))) {
-        let edge: HashSet<Slot> = ends[0].symmetric_difference(&ends[k]).copied().collect();
-        let [a, mut b] = [&X[0], &X[k]].map(|x| words(x, r));
-        let of = differing(&a, &b);
-        assert!(a.len() > 77_000 && !of.is_empty());
-        let mut other: Vec<_> = of.difference(&edge).collect();
-        other.sort();
-        assert!(other.is_empty(), "{} {}: {other:?}", X[k].l.name, r.name());
-        // the broken input: a rule of another reading, on a word inside a page
-        let s = *a.keys().find(|s| !edge.contains(s) && !a[s].rules.is_empty()).unwrap();
-        b.get_mut(&s).unwrap().rules[0].wajh = "another".into();
-        assert!(differing(&a, &b).contains(&s));
+    for r in RUWAT.map(rawi) {
+        let a = words(&X[0], r);
+        for k in 1..X.len() {
+            let edge: HashSet<Slot> = ends[0].symmetric_difference(&ends[k]).copied().collect();
+            let mut b = words(&X[k], r);
+            let of = differing(&a, &b);
+            assert!(a.len() > 77_000 && !of.is_empty());
+            let mut other: Vec<_> = of.difference(&edge).collect();
+            other.sort();
+            assert!(other.is_empty(), "{} {}: {other:?}", X[k].l.name, r.name());
+            // the broken input: a rule of another reading, on a word inside a page
+            let s = *a.keys().find(|s| !edge.contains(s) && !a[s].rules.is_empty()).unwrap();
+            b.get_mut(&s).unwrap().rules[0].wajh = "another".into();
+            assert!(differing(&a, &b).contains(&s));
+        }
     }
 }
 

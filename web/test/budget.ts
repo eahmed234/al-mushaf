@@ -1,8 +1,8 @@
 /**
  * What a web test may cost (docs/checks.md, "What a new test may cost"). `npm test` loads this before each test file: a test that
  * takes more processor time than LIMIT, or than its line in test/slow.txt allows, fails, and says by how much. The time is the
- * processor's and not the clock's: waiting costs nothing, and a busy machine changes it less. A program that a test starts is not counted. The work of every page (corpus.ts) is no test's: it is
- * done before them. `WEB_TEST_CPU`: a file that gets a line for each test, "seconds file: name".
+ * processor's and not the clock's: waiting costs nothing, and a busy machine changes it less. A program that a test starts is not counted. The work of every page (corpus.ts) is no test's: `npm test` does
+ * it before them, and where a test file run by itself has to, it is not counted (`uncharged`). `WEB_TEST_CPU`: a file that gets a line for each test, "seconds file: name".
  */
 import { afterEach, beforeEach, type TestContext } from "node:test";
 import { appendFileSync, readFileSync } from "node:fs";
@@ -31,12 +31,20 @@ export function tooSlow(id: string, seconds: number, slow: ReadonlyMap<string, n
 
 export const SLOW_FILE = join(import.meta.dirname, "slow.txt");
 
+let passed = 0;   // (µs of processor time `uncharged` has taken out)
+/** `work` is the pass over every page, which is no test's, made inside one (corpus.ts `corpus`: a test file run by itself,
+ *  with pages the cache does not have): its processor time is taken out of that test's. */
+export async function uncharged<T>(work: () => Promise<T>): Promise<T> {
+  const began = process.cpuUsage();
+  try { return await work(); } finally { const u = process.cpuUsage(began); passed += u.user + u.system; }
+}
+
 /** The two hooks of a test file's process. */
 export function hold(slow = readSlow(readFileSync(SLOW_FILE, "utf8")), limit = LIMIT, log = process.env.WEB_TEST_CPU) {
-  const began: NodeJS.CpuUsage[] = [];   // (a subtest runs inside its test)
-  beforeEach(() => { began.push(process.cpuUsage()); });
+  const began: [NodeJS.CpuUsage, number][] = [];   // (a subtest runs inside its test)
+  beforeEach(() => { began.push([process.cpuUsage(), passed]); });
   afterEach((c) => {
-    const t = c as TestContext, used = process.cpuUsage(began.pop()), seconds = (used.user + used.system) / 1e6;
+    const [at, was] = began.pop()!, t = c as TestContext, used = process.cpuUsage(at), seconds = (used.user + used.system - (passed - was)) / 1e6;
     const id = `${basename(t.filePath ?? "")}: ${t.name}`;
     if (log && seconds >= 0.05) appendFileSync(log, `${seconds.toFixed(2)} ${id}\n`);
     const wrong = tooSlow(id, seconds, slow, limit);

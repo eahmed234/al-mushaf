@@ -1,4 +1,6 @@
 """The ḥizb and sajdah places per rāwī (render/marks.py, data/layout/signs.json), from KFGQPC's prints."""
+import copy
+import functools
 import json
 import unittest
 from unittest import mock
@@ -10,11 +12,16 @@ from render import marks as M
 from .needs import sources
 
 
+# each print is read from its zip and aligned once; the planted build below is handed copies of what the first one found
+DERIVE = functools.cache(M.derive)
+
+
 @sources
 class Signs(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data, cls.proof = M.build()
+        with mock.patch.object(M, "derive", DERIVE):
+            cls.data, cls.proof = M.build()
 
     def test_file_is_a_fresh_build(self):
         self.assertEqual(json.loads(M.OUT.read_text(encoding="utf-8")), self.data)
@@ -36,10 +43,8 @@ class Signs(unittest.TestCase):
         self.assertEqual(mufassal, {"warsh": ["84:21:6", "96:19:5"], "qalun": ["53:62:3"], "hafs": ["53:62:3", "84:21:6", "96:19:5"]})
 
     def test_planted_sign_of_a_print_left_off_the_page(self):
-        derive = M.derive
-
         def short(file):
-            d = derive(file)
+            d = copy.deepcopy(DERIVE(file))
             if file.endswith("warsh-3.0.zip"):
                 d["sajdah"].remove("96:19:5")
             return d

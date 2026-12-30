@@ -4,6 +4,7 @@
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::span::Chosen;
 use mushaf_engine::rawi::Rawi;
+use mushaf_engine::validity::ways_cases;
 use mushaf_engine::ways::{self, Over, Way, Ways};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -294,4 +295,18 @@ fn a_fault_in_the_file_is_named() {
     }
     assert!(faults(&good.replace("hafs-tayyibah", "hafs-nowhere")).is_err());
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// A client's judge is held to both verdicts: each is a quarter of the cases at least.
+#[test]
+fn the_ways_cases_have_both_verdicts() {
+    let ways = &M.e.ways[0];
+    let cases = ways_cases(ways).cases;
+    let share = |cases: &[(Chosen, Vec<String>)]| cases.iter().filter(|c| c.1.is_empty()).count() * 100 / cases.len();
+    assert!((25..=75).contains(&share(&cases)), "{} in 100 stand", share(&cases));
+    assert_eq!(cases, ways_cases(ways).cases, "not the same twice");
+    // broken input: a way that gives everything leaves no choice refused
+    let mut free = ways.clone();
+    free.ways[0].gives = free.over.iter().map(|o| (o.values.clone(), vec!["rawd 1".to_owned()])).collect();
+    assert_eq!(share(&ways_cases(&free).cases), 100);
 }

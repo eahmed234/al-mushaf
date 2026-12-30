@@ -20,7 +20,7 @@ use foldhash::HashSet;
 use indexmap::IndexMap;
 use std::borrow::Cow;
 use std::collections::VecDeque;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// The strata of a reading before the stop form.
 const BEFORE_STOP: [Stratum; 6] = [Stratum::A, Stratum::B, Stratum::B2, Stratum::C, Stratum::D, Stratum::E];
@@ -264,6 +264,7 @@ impl Engine {
             avail: ByKey::default(),
             tied: ByKey::default(),
             forms: vec![],
+            hides: OnceLock::new(),
         };
         c.sites = c.kept(&c.ran, |a| a.i < c.span.all.len());
         for s in &c.sites {
@@ -356,6 +357,8 @@ pub struct Choices<'e> {
     pub tied: ByKey<ChoiceKey>,
     /// The stop forms of the word stopped on, by label.
     pub forms: Vec<(String, Stop)>,
+    /// [`Choices::hidden`], once it is asked for.
+    hides: OnceLock<Vec<ChoiceKey>>,
 }
 
 /// A choice as it is read.
@@ -631,7 +634,10 @@ impl<'e> Choices<'e> {
 
     /// The keys with two values or more that are no choice after all: every site of theirs is one `hidden` of `keys.yaml`
     /// names.
-    pub fn hidden(&self) -> Vec<ChoiceKey> {
+    pub fn hidden(&self) -> &[ChoiceKey] {
+        self.hides.get_or_init(|| self.find_hidden())
+    }
+    fn find_hidden(&self) -> Vec<ChoiceKey> {
         let mut out: ByKey<bool> = ByKey::default();
         for s in &self.sites {
             let a = &self.ran.asked[*s];

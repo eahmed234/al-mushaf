@@ -1138,7 +1138,7 @@ pub fn row(e: &Engine, rawi: Rawi, sura: u32) -> Res<Vec<Fault>> {
     let (default, texts, about, offer) = Default::default();
     let row = Row { e, rawi, out: vec![], default, offer, texts, about };
     let mut l = Looking { row, failed: None };
-    let c = capture_seen(e, rawi, sura, &mut l)?;
+    let (c, plain) = capture_seen(e, rawi, sura, &mut l)?;
     if let Some(e) = l.failed {
         return Err(format!("{} {sura}: {e}", rawi.name()));
     }
@@ -1160,7 +1160,7 @@ pub fn row(e: &Engine, rawi: Rawi, sura: u32) -> Res<Vec<Fault>> {
     row.offered(&o);
     row.stops(&o.order)?;
     row.ties(sura)?;
-    row.context(&e.choices(rawi, Ref::sura(sura), Some(false), &Chosen::new(), false)?.read(&Chosen::new(), false)?)?;
+    row.context(&plain)?;
     Ok(row.out)
 }
 

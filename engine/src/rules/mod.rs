@@ -24,6 +24,7 @@ use crate::seg::*;
 use crate::text::Cl;
 use crate::vocab::{Key, Val};
 use crate::write;
+use std::sync::LazyLock;
 
 /// How a sūrah's last word is read on.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -229,11 +230,15 @@ pub trait Reader {
     fn hit(&mut self, _hit: Hit) {}
 }
 
+/// The rules of each stratum, in their order.
+static BY_STRATUM: LazyLock<[Vec<&Rule>; 7]> = LazyLock::new(|| {
+    Stratum::ALL.map(|st| RULES.iter().flat_map(|x| x.iter()).filter(|x| x.stratum == st).collect())
+});
+
 /// One stratum over the passage, word by word.
 pub fn run_stratum(e: &Engine, p: &mut Passage, st: Stratum, r: &mut impl Reader) -> Res<()> {
-    let rules: Vec<&Rule> = RULES.iter().flat_map(|x| x.iter()).filter(|x| x.stratum == st).collect();
     for i in 0..p.words.len() {
-        for rule in &rules {
+        for rule in &BY_STRATUM[st as usize] {
             let ctx = &mut Ctx { e, p, i };
             let sites = (rule.find)(ctx);
             if !sites.is_empty() {

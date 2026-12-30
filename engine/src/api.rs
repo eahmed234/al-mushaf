@@ -16,6 +16,7 @@ use crate::span::{Chosen, Ref};
 use crate::statements::{ChoiceKey, NOWHERE, Pages};
 use crate::vocab::{Key, Val};
 use crate::write;
+use foldhash::HashMap;
 use indexmap::IndexMap;
 use std::collections::{BTreeMap, VecDeque};
 use std::path::Path;
@@ -27,9 +28,13 @@ pub struct Mushaf {
     pub e: &'static Engine,
     /// The passages read last.
     kept: Mutex<VecDeque<(Asked, Arc<Choices<'static>>)>>,
+    /// Ḥafṣ's words of the passages asked for ([`Mushaf::hafs`]).
+    hafs: Mutex<HashMap<(Ref, Option<bool>), Arc<Vec<Word<'static>>>>>,
 }
 
 const KEPT: usize = 16;
+/// Passages of Ḥafṣ's: more than a layout has pages, each read in a few ways.
+const HAFS_KEPT: usize = 1 << 11;
 
 impl Mushaf {
     /// The engine of the data under `root`, for the program's life. The spine is private, so it may lie elsewhere.
@@ -37,7 +42,7 @@ impl Mushaf {
         Ok(Mushaf::new(Box::leak(Box::new(Engine::load(root, spine)?))))
     }
     pub fn new(e: &'static Engine) -> Mushaf {
-        Mushaf { e, kept: Mutex::default() }
+        Mushaf { e, kept: Mutex::default(), hafs: Mutex::default() }
     }
 
     /// The passage and what may be chosen in it, read with the farsh, the start and the joins of `choice`.
@@ -62,6 +67,26 @@ impl Mushaf {
         let mut choice = choice.clone();
         c.unhide(&mut choice);
         c.read(&choice, marks)
+    }
+
+    /// Ḥafṣ's own reading of a passage, by his defaults and without marks: what every rāwī's page is compared with, so kept.
+    pub fn hafs(&self, at: Ref, stop: Option<bool>) -> Res<Arc<Vec<Word<'static>>>> {
+        if let Some(w) = self.hafs.lock().unwrap().get(&(at, stop)) {
+            return Ok(w.clone());
+        }
+        let none = Chosen::new();
+        let words = Arc::new(self.e.choices(Rawi::HAFS, at, stop, &none, false)?.read(&none, false)?);
+        let mut kept = self.hafs.lock().unwrap();
+        if kept.len() >= HAFS_KEPT {
+            kept.clear();
+        }
+        kept.insert((at, stop), words.clone());
+        Ok(words)
+    }
+    /// Leaves out what is kept, so that what is asked next is read from the engine.
+    pub fn forget(&self) {
+        self.kept.lock().unwrap().clear();
+        self.hafs.lock().unwrap().clear();
     }
 
     /// What may be chosen: key → value → pages, the default first.

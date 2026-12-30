@@ -368,7 +368,6 @@ struct Reader<'a> {
     /// The ways between two sūrahs that read the page as the default does.
     same: HashSet<(usize, usize)>,
     passages: RefCell<HashMap<(Read, Vec<(String, String)>), Arc<Choices<'static>>>>,
-    hafs: RefCell<HashMap<Read, Arc<Vec<Word<'static>>>>>,
     read: RefCell<HashMap<Assign, Option<Items>>>,
 }
 
@@ -471,7 +470,7 @@ impl<'a> Reader<'a> {
         let tied = c.tied.iter().filter(|(k, p)| shown(k) && shown(p)).map(|(k, p)| (k.to_string(), p.to_string())).collect();
         let (as_base, constraints) = rows_of(x, r, &keys, &c)?;
         let words = c.read(&Chosen::new(), true)?;
-        let hafs = Arc::new(x.hafs(read)?);
+        let hafs = x.hafs(read)?;
         let plain = x.view(r, Some(page), rows, &Chosen::new(), &words, &hafs)?;
         let default = packed(&plain)?;
         let mut out = Reader {
@@ -491,7 +490,6 @@ impl<'a> Reader<'a> {
             default,
             same: HashSet::default(),
             passages: RefCell::new(HashMap::from_iter([((read, vec![]), c)])),
-            hafs: RefCell::new(HashMap::from_iter([(read, hafs)])),
             read: RefCell::default(),
         };
         let mut same = HashSet::default();
@@ -525,15 +523,7 @@ impl<'a> Reader<'a> {
                 c
             }
         };
-        let hafs = self.hafs.borrow().get(&read).cloned();
-        let hafs = match hafs {
-            Some(h) => h,
-            None => {
-                let h = Arc::new(self.x.hafs(read)?);
-                self.hafs.borrow_mut().insert(read, h.clone());
-                h
-            }
-        };
+        let hafs = self.x.hafs(read)?;
         let mut all = choice.clone();
         c.unhide(&mut all);
         packed(&self.x.view(self.r, Some(self.page), self.rows, choice, &c.read(&all, true)?, &hafs)?)
