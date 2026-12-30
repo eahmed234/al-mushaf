@@ -465,8 +465,9 @@ of every page of the scan; no text or image of it is stored.
 
 `render/juz_quarters.py` checks the file (every juzʾ, the marks in order and inside their juzʾ, each `at` an āyah that begins on the stated
 page and line by `indopak13.json`) and holds it to the 16-line print, read apart from it: `margin_indopak16.json` has a tab at 88 of the 90
-quarters, and at the other two one āyah on (2:203 for 2:202, 26:119 for 26:118), which are two of the five above. Nothing reads the file
-yet but the checker.
+quarters, and at the other two one āyah on (2:203 for 2:202, 26:119 for 26:118), which are two of the five above. The web build reads it into each
+layout's `site.json` (`juzQuarters`; `web/src/juzquarters.ts`), for the reader's setting "Juzʾ divisions"
+([render.md](render.md#7-what-the-site-publishes-and-the-reader)).
 
 ### `layout/pause_indopak13.json`
 

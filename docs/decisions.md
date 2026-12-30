@@ -819,6 +819,11 @@ Places:
   reading chosen (2:233:36 with tarqīq has none, wafi 172; 2:200:10 with tarqīq has one, wafi 164). Drawing only: the
   text, the record and the packs are unchanged. A word stopped on shows none yet, as with the madd signs (render.md), but for
   the lām of al-lāt stopped on with hāʾ (above, "The stop on the rasm").
+- **The divisions of the juzʾ are a choice** (the maintainer, 2026-12-29): the Indo-Pak muṣḥafs divide a juzʾ into four
+  quarters and have no ḥizb. The reader's setting "Juzʾ divisions" offers that beside the Madinah print's ḥizb and its
+  quarters, for every rāwī; the Indo-Pak layouts bring it. The places are read off a 13-line print
+  (`data/layout/juz_quarters_indopak13.json`). Five are uncertain, where its line has two āyah ends or none (scan pp. 42,
+  190, 518, 633, 688): they are used as recorded until the maintainer rules.
 - **A new reader's page colour is as the device** (the maintainer, 2026-12-29): so that the launch screen, which follows a
   phone's dark mode, and the first page agree. A reader who had the app before keeps the white page until he chooses, and a
   colour once chosen is kept (`web/src/theme.ts` `readColour`).

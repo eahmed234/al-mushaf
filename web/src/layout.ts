@@ -62,7 +62,7 @@
  * - The standalone tas-hīl dot letter (the word's `dot` ranges: tatweel + U+06EC) is
  *   shaped between ZWNJs, the tatweel not drawn, the dot scaled and centred between its neighbours' ink.
  */
-import { fontGlyph, PAUSE_GROUP, pauseGroupGlyph, SIGN_GLYPH, SIGN_SHAPE, type FeatureRange, type Shaper } from "./shape.ts";
+import { fontGlyph, outlineBounds, PAUSE_GROUP, pauseGroupGlyph, SIGN_GLYPH, SIGN_SHAPE, type FeatureRange, type Shaper } from "./shape.ts";
 import { ruleColour, type Style } from "./style.ts";
 import { fitMadina, type JustInfoOut } from "./justify.ts";
 import type { RuleLabeller } from "./labels.ts";
@@ -288,7 +288,7 @@ export interface DrawGlyph {
   /** A glyph of an edition mark set (the rukūʿ marks), not of the text; or a pause sign drawn in the gap after its
    *  word (`PAUSE_SIGN`); or a square under a lām or a rāʾ (`SOUND_SIGN`); or a sign over a letter that the text does
    *  not write (`OVER_SIGN`). */
-  mark?: "ruku" | "pause" | "sound" | "over";
+  mark?: "ruku" | "quarter" | "pause" | "sound" | "over";
   /** The stroke into the next letter (the glyph's left connector, `exitEnd`) takes that letter's colour: the part of
    *  the glyph left of page x `x` is drawn again in `colour` (clipped). */
   join?: { colour: string; x: number };
@@ -354,6 +354,8 @@ export interface WordBox {
 }
 /** A rukūʿ mark as drawn: its word, its line, where the small ع went (`over`: "ayah" or the word's "end") and the
  *  margin stack's box, px. */
+/** A quarter's word as drawn: the word it stands beside, its line, and its ink box, px. */
+export interface QuarterDrawn { slot: string; line: number; word: string; box: { x0: number; x1: number; y0: number; y1: number } }
 export interface RukuDrawn {
   slot: string;
   line: number;
@@ -376,6 +378,8 @@ export interface DrawList {
   legend: LegendEntry[];
   /** The rukūʿ marks drawn (empty unless `LayoutOptions.ruku`). */
   ruku: RukuDrawn[];
+  /** The quarters' words drawn in the margin (none unless `LayoutOptions.quarterWords`). */
+  quarters: QuarterDrawn[];
   warnings: string[];
 }
 
@@ -399,6 +403,9 @@ export interface Geometry {
   shift?: readonly number[];
   /** The outer margin, px, outside `width` (for the rukūʿ marks); 0 or absent: none. The text block does not move. */
   outer?: number;
+  /** The part of `outer` for a quarter's word (`LayoutOptions.quarterWords`), its far part: the rukūʿ stacks have the rest,
+   *  next to the text. Absent: none. */
+  quarterCol?: number;
   /** The side it is on; absent: the page's own (`outerSide`). */
   outerOn?: "right" | "left";
 }
@@ -1630,6 +1637,9 @@ export interface LayoutOptions {
   /** Draw the view's rukūʿ marks (default false): the small ع in the text, and the margin stack when the geometry has
    *  an `outer` margin. */
   ruku?: boolean;
+  /** Words written sideways in the margin's `Geometry.quarterCol`, by the slot of the word whose line each stands beside (the word
+   *  before a quarter of the juzʾ: src/juzquarters.ts `marginWords`). */
+  quarterWords?: ReadonlyMap<string, string>;
   /** Where the pause signs go (default: the fit's `pause`, else "gap"). */
   pause?: PauseMode;
   /** The madd signs (src/madd.ts, src/madd_reader.ts; none unless asked): a word's `maddB` maddahs are drawn as the ṭūl
@@ -1999,6 +2009,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
   // the runs as placed, for the rukūʿ marks (only when they are drawn)
   const placed: { li: number; n: number; y: number; it: Item; xl: number; xr: number; pieces: Piece[]; s: number }[] = [];
   const rukuOn = !!opt.ruku && !!view.ruku;
+  const quartersOn = !!opt.quarterWords?.size;
   if (view.schema !== SCHEMA) warnings.push(`page view schema ${view.schema}, renderer schema ${SCHEMA}`);
   if (shaper.config.sha256 && view.font && view.font.sha256 !== shaper.config.sha256) {
     warnings.push(`font: the view is for ${view.font.file} ${view.font.sha256.slice(0, 12)}…, the shaper has ${shaper.config.sha256.slice(0, 12)}…`);
@@ -2041,7 +2052,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
       const xr = x;
       x -= run.advance * s * xs;
       const it = run.item;
-      if (rukuOn && line.type === "text") placed.push({ li, n: line.n, y, it: run.source ?? it, xl: x, xr, pieces: run.pieces, s: s * xs });
+      if ((rukuOn || quartersOn) && line.type === "text") placed.push({ li, n: line.n, y, it: run.source ?? it, xl: x, xr, pieces: run.pieces, s: s * xs });
       if (it.t === "word" && it.overline) {
         // the line stops at the sajdah sign: not over it (it is the run's own glyph, after the word)
         let left = x;
@@ -2223,6 +2234,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
   });
 
   const ruku = rukuOn ? rukuMarks(shaper, view, G, style, s, placed, glyphs, warnings) : [];
+  const quarters = quartersOn ? quarterMarks(shaper, view, G, style, opt.quarterWords!, placed, glyphs, warnings) : [];
   const outer = G.outer ?? 0;
   const x0 = outer > 0 && (G.outerOn ?? outerSide(view.page)) === "left" ? -outer : 0;
 
@@ -2239,7 +2251,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
   // one legend row is reserved even when the legend is empty
   const rows = cells.length ? Math.round((cells[cells.length - 1].y - ly0) / LEGEND.row) + 1 : 1;
   const height = opt.legend === false && G.bottom !== undefined ? bottom + G.bottom : ly0 + rows * LEGEND.row + 20;
-  return { x0, width: G.width + outer, height, scale: s, words, glyphs, decorations, lines, legend: leg, ruku, warnings };
+  return { x0, width: G.width + outer, height, scale: s, words, glyphs, decorations, lines, legend: leg, ruku, quarters, warnings };
 }
 
 /** The legend's type and cells, px: text `size`, the text `swatch` px after the cell's start, `gap` between cells,
@@ -2261,6 +2273,9 @@ export function legendCells(leg: readonly LegendEntry[], x0: number, x1: number,
   }
   return out;
 }
+
+/** How much of its line's height, and of its column's width, a quarter's word fills at the most. */
+const QUARTER_FILL = 0.92;
 
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 const AIN = "\u0639";
@@ -2289,6 +2304,42 @@ function besideRuku(shaper: Shaper, view: PageView, style: Style, rukuOn: boolea
   if (!rukuOn || it.t !== "ayah" || !view.ruku!.marks[it.slot]) return { signs: 0, ain: 0 };
   const [a, , c] = shaper.inkBounds(shaper.shapeWord(AIN).glyphs[0].g), ain = (c - a) * style.ruku.textScale, gap = PAUSE_GROUP.rowGap;
   return { signs: (ain + gap) / 2, ain: -(signs + gap) / 2 };
+}
+
+/** The quarters' words of a page: each written sideways in the margin's quarter column beside the line that has its word (or the
+ *  āyah end after it), its letters' tops towards the text, as the 13-line Indo-Pak print writes them: down the right margin, up the
+ *  left. Nothing where the page has not the word. */
+function quarterMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, words: ReadonlyMap<string, string>,
+  placed: { li: number; n: number; it: Item }[], glyphs: DrawGlyph[], warnings: string[]): QuarterDrawn[] {
+  const col = G.quarterCol ?? 0, right = (G.outerOn ?? outerSide(view.page)) === "right";
+  const out: QuarterDrawn[] = [];
+  for (const [slot, word] of words) {
+    const at = placed.findLast((p) => (p.it.t === "word" || p.it.t === "ayah") && p.it.slot.replace(/[a-h]$/, "") === slot);
+    if (!at) continue;
+    if (col <= 0) { warnings.push(`quarter after ${slot}: no margin (Geometry.quarterCol), its word is not drawn`); continue; }
+    // the whole word as one outline, font units, then turned about the middle of its ink
+    const cmds: { type: string; values: number[] }[] = [], shaped = shaper.shapeWord(word);
+    let x = 0;
+    for (const g of shaped.glyphs) {
+      for (const c of shaper.glyphCommands(g.g)) cmds.push({ type: c.type, values: c.values.map((v, i) => v + (i % 2 ? g.dy : x + g.dx)) });
+      x += g.ax;
+    }
+    const [x0, y0, x1, y1] = outlineBounds(cmds), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    const path = cmds.map((c) => c.type + c.values.flatMap((u, i, all) => {
+      if (i % 2) return [];
+      const a = u - mx, b = all[i + 1] - my;
+      return (right ? [-b, a] : [b, -a]).map((n) => +n.toFixed(2));
+    }).join(" ")).join("");
+    // outside the rukūʿ stacks, as the print has them; alone, its column and the near half of the page's own white beside it
+    // (`from`, `to`: how far out from the text's side of the page)
+    const inner = (G.outer ?? 0) - col, from = inner > 0 ? inner : -(right ? G.marginRight : G.marginLeft) / 2, to = Math.max(inner, 0) + col;
+    const k = Math.min(G.lineHeight * QUARTER_FILL / (x1 - x0), (to - from) * QUARTER_FILL / (y1 - y0));
+    const cx = right ? G.width + (from + to) / 2 : -(from + to) / 2, cy = lineTop(G, at.li) + G.lineHeight / 2;
+    glyphs.push({ g: shaped.glyphs[0].g, path, x: cx, y: cy, scale: k, colour: style.ink, slot: null, mark: "quarter" });
+    const hw = (y1 - y0) / 2 * k, hh = (x1 - x0) / 2 * k;
+    out.push({ slot, line: at.n, word, box: { x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh } });
+  }
+  return out;
 }
 
 /** The rukūʿ marks of a page (the module's docstring): the small ع over each mark's āyah end (or word end), and the
@@ -2332,7 +2383,9 @@ function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s:
   }
   // the margin stack, font units at scale 1 (y up from the ع's baseline): the number above, the ع, the number below
   const side = G.outerOn ?? outerSide(view.page);
-  const colX0 = side === "right" ? G.width : -outer, colW = outer;
+  // (the quarter's word, where there is one, has the part of the margin next to the text)
+  // (the quarters' words have the outer part of the margin: `quarterMarks`)
+  const colW = outer - (G.quarterCol ?? 0), colX0 = side === "right" ? G.width : -colW;
   const LH = G.lineHeight;
   for (const [li, ms0] of perLine) {
     const ms = [...ms0].sort((a, b) => a.at - b.at);   // reading order

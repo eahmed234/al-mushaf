@@ -518,6 +518,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `name.ts` | the name in both languages, the site's address (`SITE`) and the address to write to (`CONTACT`) |
 | `search.ts` | the search of the text: `searchText` (written by `assets.mjs`), letters folded to their skeleton, whole words first, then words near them |
 | `hizb.ts` | the 240 quarters of the ḥizb and where each begins; `quarterOn` a page |
+| `juzquarters.ts` | the 30 juzʾ in four parts, as an Indo-Pak print has them: the table of `site.json`, the part a page is in, the running head, Go to's list and the margin's words |
 | `stopmarks.ts` | `wordsToMark` (the words whose stop has a name or several ways, or gives an imālah the joined word has not: `imalaAtStop`) and `stopMarks`, the triangle under each, clear of other ink and never reading as the next line's |
 | `free.ts` | free text: its settings, its geometry, the printed pages' words broken into lines of the reader's own (`pageLines`), and the screens those fill (`screenFrom`, `screenBefore`) |
 | `scroller.ts` | continuous scrolling: which pages are made, where each stands, and what is being read; no DOM |
@@ -970,13 +971,16 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 
 `site.json`: `{schema: 3, surahs: [{n, name, en, page}], juz: [juz per page], ruwat: [{id, en, ar, full, label, qari,
 qariEn, group}], ayat: {rawi: {file, count, name, ruling?}}, juzStart: [page per juzʾ], hizb: {slots, pages, ruwat},
-layouts: [{id, base, first, last, rows}], layout}`.
+juzQuarters: {words, slots, before, pages, juz}, layouts: [{id, base, first, last, rows}], layout}`.
 
 - Sūrahs come from Ḥafṣ's `surah_header` lines. `en` (the Latin name, KFGQPC's quote marks written ʿ ʾ: `latinMarks`;
   the publish fails on any other quote mark) and `juz` (the juzʾ each page begins in) come from
   `sources/kfgqpc/mirror/hafs/hafsData_v18.json`, both left out without it; the publish fails if `juz` does not run 1 to
   30 over every page without a step back. `juzStart` is the page of the quarter each juzʾ begins with, and `hizb`
   the 240 quarters: the word each begins with, its page and the ruwāt they hold for (`hizb.ts`, `data/layout/hizb_quarters.yaml`).
+- `juzQuarters` (`juzquarters.ts`, from `data/layout/juz_quarters_indopak13.json`, the same for every rāwī): the print's four
+  words; per part (120) the word it begins with, the word before it and its page on this layout; and the juzʾ each page begins
+  in by that print. The publish fails unless the file is 30 juzʾ of four parts in order.
 - `ruwat` (`buildRuwat`): the twenty in `mushaf_core/ruwat.py`'s order, paired by `QARI`, `group` seven or three from
   `SEVEN`, `ar` the first name in `data/readers.yaml` `ruwat:` that means that rāwī alone; the Latin names are
   `ruwat.ts`'s (`full` "Warsh ʿan Nāfiʿ"; `label` is the short name except the two al-Dūrīs and Khalaf ʿan Ḥamzah). The
@@ -1061,14 +1065,14 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   that has a colour on paper (`letterSpans`, `LETTER_LINE`; neighbours share one line), the word's bars below it. The Key
   shows each entry as that page draws it: a short line for a letter, a longer one for a word (`monoSample`). For a
   screen with no colour and for a reader who does not tell the colours apart. The signs are the same in the four.
-- **Page, Script, Pause signs, Sajdahs, Stops and their sign, Browsing and free text** (Settings; `edition.ts`), each set on its own, but
-  that a new page brings its print's script and pause signs; kept in `al-mushaf:edition:v1` `{layout, script, pauses, sajdahs, stops, light, stopMarks, flow, free, text}`.
+- **Page, Script, Pause signs, Juzʾ divisions, Sajdahs, Stops and their sign, Browsing and free text** (Settings; `edition.ts`), each set on its own, but
+  that a new page brings its print's script, pause signs and divisions; kept in `al-mushaf:edition:v1` `{layout, script, pauses, divisions, sajdahs, stops, light, stopMarks, flow, free, text}`.
   - **Page**: 15 lines (the Madinah print, `madinah15`, the default), 13 lines (an Indo-Pak print, `indopak13`,
     pages 2-848), 16 lines (Darussalam's Indo-Pak print, `indopak16`, pages 2-549) or 15 lines again (Qudratullah's Indo-Pak print,
     `indopak15`, pages 2-611; the two of 15 are named by their print under the number). `site.json` lists the layouts and the folder of each; the row is not shown where it lists one.
-    Changing it sets the script and the pause signs to that print's (`onLayout`: the Madinah ones with the Madinah page, the Indo-Pak
-    ones with the 13 and the 15 lines; with the 16 lines the IndoPak script and the Madinah set, which on those pages is that print's own),
-    and either can be changed after. It loads the document again, on the page that holds the first word of the page shown before
+    Changing it sets the script, the pause signs and the juzʾ divisions to that print's (`onLayout`: the Madinah ones with the
+    Madinah page, the Indo-Pak ones with the 13 and the 15 lines; with the 16 lines the IndoPak script, the Indo-Pak divisions
+    and the Madinah set of signs, which on those pages is that print's own), and each can be changed after. It loads the document again, on the page that holds the first word of the page shown before
     (`at=sūrah:āyah:word` in the hash, gone once that page is open). The saved place keeps its layout and that word, so
     a page number is never read under another layout. A link names a layout with `l=`; one that gives a page and no
     `l=` is of the 15-line print. One that comes while the reader is still starting is taken whole as well
@@ -1085,6 +1089,17 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
     file of the build, read only when chosen or saved as chosen, and kept by the service worker with the build's other files;
     without it the signs stay the Madinah ones, with one line. On the 16-line pages the Madinah set is that print's
     ([The 16-line print's pause signs](#the-16-line-prints-pause-signs)).
+  - **Juzʾ divisions** (`juzquarters.ts`): the Madinah print's (the ḥizb and its quarters, the default) or the Indo-Pak one's (four
+    quarters of the juzʾ, no ḥizb), for every rāwī on every layout, in place like the script. The table is
+    [`juz_quarters_indopak13.json`](data.md#layoutjuz_quarters_indopak13json), in `site.json`; without it the row is not shown.
+    With the Indo-Pak ones:
+    - the juzʾ a page begins in, and Go to's thirty buttons, follow that print's starts (al-Fātiḥah's page is in none);
+    - the running head names the juzʾ and the part of it, in the print's words (below);
+    - the ḥizb sign is not drawn in the text (`withoutHizb`);
+    - a quarter's word (not the juzʾ's own) is written sideways in the outer margin, beside the line that holds the āyah end
+      before the quarter's first āyah, found on the page being drawn. The tops of the letters are toward the text, as in the
+      print; it has the margin's side (right on odd pages, left on even; left in free text). Its column is 56 px on the 1,040 px
+      page, outside the rukūʿ stacks where those are on, so the page's text is about 5% narrower.
   - **Sajdahs** (`sajdahs.ts`): whose count of the sajdahs is marked, the same for all twenty ruwāt: as each muṣḥaf (the packs' own signs,
     the default: 13 for Warsh, 12 for Qālūn, 15 for the others), Ḥanafī, Mālikī, Shāfiʿī or Ḥanbalī
     ([decisions.md](decisions.md), "Whose sajdahs are marked"). In place, at once: the page's signs and lines are taken out and the count's put in
@@ -1151,7 +1166,9 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
     (`content-visibility`).
 - **The running head and folio**: above the page a running head in Arabic (the sūrah of the page's first word on the
   right; on the left the juzʾ the page begins in, from `site.json`, and the ḥizb, or on a page where a quarter begins that quarter, in
-  the words of the print's margin), a ribbon between them where the page or an āyah of it is bookmarked, below it the page number in Arabic digits; both
+  the words of the print's margin. With the Indo-Pak divisions, the juzʾ by that print and the part of it the page is in (the one
+  that begins on the page, if one does), in its words: the first part adds nothing, and a juzʾ that begins further down the page
+  is named beside the one the page begins in), a ribbon between them where the page or an āyah of it is bookmarked, below it the page number in Arabic digits; both
   2.6% of the page's width (13 to 22 px). The page's `h2` ("Warsh · page 3 · Al-Baqarah", read by
   `mobile/scripts/android.mjs`) is visually hidden for one page and a caption over each of two.
 - **The margin** (`#margin`, `margin.ts`): the one place for every control, in four tabs: the reader (his seal and
@@ -1197,7 +1214,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   file fetched then): the āyāt are listed under the sūrahs. Where the rāwī's count gives an āyah another number than Ḥafṣ's, the list
   shows both ("Al-Baqarah 255 · Ḥafṣ 256"), and a number typed also gives the āyah that has it in Ḥafṣ's (2:255 for Warsh: his 255, and
   "Al-Baqarah 253 · Ḥafṣ 255" under it). Juzʾ: thirty buttons to `juzStart`, the page of the āyah it begins with, and the eight quarters of one juzʾ, for the sixteen
-  ruwāt whose prints divide it so. Page: a field 1-604 with Go, and a slider that sets it. al-Kahf 45 is p299 for Warsh, p298 for
+  ruwāt whose prints divide it so; with the Indo-Pak divisions, the buttons go to that print's starts and each juzʾ lists its
+  four parts by the print's words, for every rāwī. Page: a field 1-604 with Go, and a slider that sets it. al-Kahf 45 is p299 for Warsh, p298 for
   Ḥafṣ. Bookmarks: the page read, kept or removed, and the list, newest first, of every rāwī or his alone; each opens in the rāwī it
   was made in. A bookmark holds a word, not a page number, so it is the same place in every page layout. One removed can be put back
   until Go to closes. While it is up it follows a page turn or a change of rāwī (`followGoto`); a field in hand, a search
@@ -1347,6 +1365,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Letter size, Line spacing, Text width, Printed page numbers, Each āyah on a new line (Settings, in free text) | how free text is set | not in the hash: `al-mushaf:edition:v1` `text` |
 | Script (Settings) | Madinah or Indo-Pak | not in the hash: `al-mushaf:edition:v1` `script` |
 | Pause signs (Settings) | the Madinah print's or the 13-line Indo-Pak one's | not in the hash: `al-mushaf:edition:v1` `pauses` |
+| Juzʾ divisions (Settings) | the Madinah print's (ḥizb and its quarters) or the 13-line Indo-Pak one's (quarters of the juzʾ) | not in the hash: `al-mushaf:edition:v1` `divisions` |
 | Stops (Settings) | none, the āyah ends, or every pause sign that allows one too, with or without صلى, ز, ق and ص | not in the hash: `al-mushaf:edition:v1` `stops`, `light` |
 | Sign the words a stop changes (Settings) | the triangle under them, on by default | not in the hash: `al-mushaf:edition:v1` `stopMarks` |
 | Bookmarks (Go to, the word card) | | not in the hash: `al-mushaf:bookmarks:v1` |
@@ -1358,7 +1377,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Marks (Settings) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off; also kept, `al-mushaf:reader:v1` `boxes` (so are Highlight and Rukūʿ marks) |
 | Compare (Reader tab) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
 | Highlight what my choices change (Settings) | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
-| Rukūʿ marks (Settings) | a small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The numbers are drawn at `digitScale` 1.3 and the stack fitted at `frameScale` 1.9 (`SLICE_STYLE.ruku`), so the ع and the āyāt count keep their size and place | `ruku=1` |
+| Rukūʿ marks (Settings) | a small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off (the Indo-Pak divisions' quarter words have their own column outside it). The numbers are drawn at `digitScale` 1.3 and the stack fitted at `frameScale` 1.9 (`SLICE_STYLE.ruku`), so the ع and the āyāt count keep their size and place | `ruku=1` |
 | Lines: Justified (Settings; the setting is shown only with `?dev`) | `fitMadina` at `DEFAULT_TEXT_WIDTH` with `DEFAULT_JUSTIFY` | default, not written |
 | Lines: Justified (DigitalKhatt exact) | `fitDigitalKhatt` at DigitalKhatt's width | `fit=digitalkhatt` |
 | Lines: Natural | no justification; font size so the widest line fits 1000 px | `fit=natural` |
@@ -1371,8 +1390,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 Example: `#r=warsh&p=19&c=badal.tul,madd_arid.ishba,farsh:10:50:2.1&hl=1`. A field the reader does not know is passed
 over: `madd=0` in links from before 2026-12-24 turned the madd signs off, which are now always drawn.
 
-The Settings tab begins with what is changed most, Page colour and Language; then the page (its lines, browsing, size, script and pause
-signs), what is marked on it, the stops, and what few change, the sajdahs and the rukūʿ marks (`margin.test.ts`).
+The Settings tab begins with what is changed most, Page colour and Language; then the page (its lines, browsing, size, script, pause
+signs and juzʾ divisions), what is marked on it, the stops, and what few change, the sajdahs and the rukūʿ marks (`margin.test.ts`).
 
 **Madd signs** have no setting. Their places come with the page (`Readings.page`), so a page is drawn once, with its
 signs; a page whose files cannot be had is not drawn (the error box, with Try again). The highlight and the card read the
@@ -1426,7 +1445,7 @@ card is the same, a way chosen there makes it the reader's own stop, and Read on
 | --- | --- |
 | Pack coverage | Every page of the four layouts, all twenty ruwāt, published in `data/v6/` for the site and the apps ([packs.md](packs.md)); an older schema is removed until the app is stable ([decisions.md](decisions.md), "An old schema is removed") |
 | Basmalah between sūrahs | the line is drawn for everyone, whatever the way chosen (`bayn_suratayn` in Options, on a page with a sūrah's end or start; the default is no connection). Waṣl redraws the last word and the first; the basmalah joined, the last word of al-Sūsī's two (13:43, 14:52); the other ways nothing |
-| Margin | ḥizb and juzʾ names are not drawn in the margin; only the rukūʿ margin exists. The quarters are not shown for Warsh, Qālūn, al-Dūrī ʿan Abī ʿAmr and al-Sūsī, whose prints divide the ḥizb in eighths. The juzʾ each page begins in is in the running head (from KFGQPC's Ḥafṣ data, the same for every rāwī; on p121 and p502 a juzʾ starts mid-page and the head names the earlier one) |
+| Margin | ḥizb and juzʾ names are not drawn in the margin; only the rukūʿ margin and, with the Indo-Pak divisions, a quarter's word. That print writes the juzʾ's own name and number at a juzʾ's beginning too, which is not drawn, and stretches its quarter words to the line's height, which ours are not. The quarters are not shown for Warsh, Qālūn, al-Dūrī ʿan Abī ʿAmr and al-Sūsī, whose prints divide the ḥizb in eighths. The juzʾ each page begins in is in the running head (from KFGQPC's Ḥafṣ data, the same for every rāwī; on p121 and p502 a juzʾ starts mid-page and the head names the earlier one) |
 | Free text and scrolling | tried in a headless browser at phone and desktop sizes, and on one Android phone (Android 14, 2026-12-26) with touches sent through its devtools: the pinch both ways, a long scroll with no blank between pages, a screen on and back, the place kept over a reload, each printed layout scrolled; not by hand, nor on an iPhone. With the processor slowed four times, a printed page coming in while scrolling holds the page's own work up for 0.2 to 0.5 s (the scrolling itself goes on), and on a desktop scrolled at three screens a second the next page came up to 1 s late, the place blank until then; laying pages out on a worker would take that away |
 | Reader shell | swipes, taps and the margin's keys were tried with synthetic events in a desktop browser and by hand on one Android phone, not with a screen reader. Beside the column at 1024 px two compared pages are about 265 px wide each. The āyah indexes ship in the app build but are not synced. Comparing under the page, the margin's tabs are reached after Done |
 | Sūrah header | a double rule, a cartouche for the name and a star at each side, in ink (decisions.md, 2026-12-23 and 2026-12-27); its look is left for the design pass |

@@ -1,6 +1,6 @@
 /**
- * The reader's settings of the page (the Settings tab), each set on its own (but that a new page layout brings its print's script and pause signs, `onLayout`): the page layout, as a print sets its pages, the
- * script the words are drawn in, whose pause signs stand between them, whose count of the sajdahs is marked (src/sajdahs.ts), and which of the stops are drawn unasked
+ * The reader's settings of the page (the Settings tab), each set on its own (but that a new page layout brings its print's script, pause signs and divisions, `onLayout`): the page layout, as a print sets its pages, the
+ * script the words are drawn in, whose pause signs stand between them, how the juzʾ is divided, whose count of the sajdahs is marked (src/sajdahs.ts), and which of the stops are drawn unasked
  * (src/stopset.ts), and whether the words a stop changes are signed (src/stopmarks.ts). Here: their values and how they are kept, the layouts a site offers, how a link names a layout, and how the same words are found again on another layout's pages (a page number means nothing there). No DOM.
  */
 import { fitWidth, textWidthOf } from "./justify.ts";
@@ -15,24 +15,30 @@ export const DEFAULT_SCRIPT: Script = "madinah";
 export type PauseSet = "madinah" | "indopak";
 export const PAUSE_SETS: readonly PauseSet[] = ["madinah", "indopak"];
 export const DEFAULT_PAUSES: PauseSet = "madinah";
+/** Which divisions of the juzʾ are shown: the Madinah print's, its two aḥzāb and their quarters (src/hizb.ts), or the 13-line
+ *  Indo-Pak one's, the quarters of the juzʾ and no ḥizb (src/juzquarters.ts). */
+export type DivisionSet = "madinah" | "indopak";
+export const DIVISION_SETS: readonly DivisionSet[] = ["madinah", "indopak"];
+export const DEFAULT_DIVISIONS: DivisionSet = "madinah";
 
 /** A layout as site.json's `layouts` lists it: its files are under `base` of the site, its pages are `first` to `last`. */
 export interface Layout { id: string; base: string; first: number; last: number; rows: number }
 /** The default layout, the Madinah print, its files at the site's root: also what a site that lists none has. */
 export const MADINAH15: Layout = { id: "madinah15", base: "", first: 1, last: 604, rows: 15 };
 
-/** The script and the pause signs of the print whose pages a layout is. Choosing a layout sets both to its print's (`onLayout`), and
+/** The script, the pause signs and the divisions of the print whose pages a layout is. Choosing a layout sets all three to its print's
+ *  (`onLayout`), and
  *  each stays a setting of its own after that. The 16-line print has the Madinah muṣḥaf's signs where the others have the Indo-Pak
  *  ones, and on its pages the Madinah set is drawn as that print has it (src/pausesigns.ts `usesPrint`). */
-const PRINTS: Readonly<Record<string, { script: Script; pauses: PauseSet }>> = {
-  madinah15: { script: "madinah", pauses: "madinah" },
-  indopak15: { script: "indopak", pauses: "indopak" },
-  indopak13: { script: "indopak", pauses: "indopak" },
-  indopak16: { script: "indopak", pauses: "madinah" },
+const PRINTS: Readonly<Record<string, { script: Script; pauses: PauseSet; divisions: DivisionSet }>> = {
+  madinah15: { script: "madinah", pauses: "madinah", divisions: "madinah" },
+  indopak15: { script: "indopak", pauses: "indopak", divisions: "indopak" },
+  indopak13: { script: "indopak", pauses: "indopak", divisions: "indopak" },
+  indopak16: { script: "indopak", pauses: "madinah", divisions: "indopak" },
 };
-/** What a change to the layout `id` sets: the layout, printed and not free, and its print's script and pause signs; a layout of
- *  no print known here leaves those two as they are. */
-export function onLayout(id: string): Pick<Settings, "layout" | "free"> & Partial<Pick<Settings, "script" | "pauses">> {
+/** What a change to the layout `id` sets: the layout, printed and not free, and its print's script, pause signs and divisions; a layout
+ *  of no print known here leaves those three as they are. */
+export function onLayout(id: string): Pick<Settings, "layout" | "free"> & Partial<Pick<Settings, "script" | "pauses" | "divisions">> {
   return { layout: id, free: false, ...(Object.hasOwn(PRINTS, id) ? PRINTS[id] : {}) };
 }
 
@@ -48,7 +54,7 @@ export const FLOWS: readonly Flow[] = ["pages", "scroll"];
 export const EDITION_STORE = "al-mushaf:edition:v1";
 /** `free`: the text of `layout`'s pages in lines of the reader's own, set as `text` says (src/free.ts), and not in the print's. */
 export interface Settings {
-  layout: string; script: Script; pauses: PauseSet; sajdahs: SajdahCount; stops: StopChoice; light: boolean; stopMarks: boolean;
+  layout: string; script: Script; pauses: PauseSet; divisions: DivisionSet; sajdahs: SajdahCount; stops: StopChoice; light: boolean; stopMarks: boolean;
   flow: Flow; free: boolean; text: FreeText;
   /** The experimental readings beside the twenty are offered (src/beside.ts). */
   ways: boolean;
@@ -62,6 +68,7 @@ export function readSettings(raw: string | null | undefined): Settings {
     layout: typeof got.layout === "string" && /^[a-z0-9_]+$/.test(got.layout) ? got.layout : MADINAH15.id,
     script: SCRIPTS.includes(got.script as Script) ? (got.script as Script) : DEFAULT_SCRIPT,
     pauses: PAUSE_SETS.includes(got.pauses as PauseSet) ? (got.pauses as PauseSet) : DEFAULT_PAUSES,
+    divisions: DIVISION_SETS.includes(got.divisions as DivisionSet) ? (got.divisions as DivisionSet) : DEFAULT_DIVISIONS,
     sajdahs: SAJDAH_COUNTS.includes(got.sajdahs as SajdahCount) ? (got.sajdahs as SajdahCount) : DEFAULT_SAJDAHS,
     stops: STOP_CHOICES.includes(got.stops as StopChoice) ? (got.stops as StopChoice) : DEFAULT_STOPS,
     light: got.light !== false,

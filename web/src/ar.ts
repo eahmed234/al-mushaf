@@ -325,6 +325,7 @@ export const AR: Readonly<Record<string, string>> = {
   "Madinah": "المدينة",
   "Indo-Pak": "الهندية",
   "Pause signs": "علامات الوقف",
+  "Juzʾ divisions": "أقسام الجزء",
   "Sajdahs": "السجدات",
   "As each muṣḥaf": "كما في كل مصحف",
   "Ḥanafī": "الحنفية",

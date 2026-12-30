@@ -7,7 +7,7 @@ import { INDOPAK, MADINA, Shaper, SIGN_GLYPH } from "./shape.ts";
 import { indopakView, ownHamzah, respell, respellPhrase, unreadOwn } from "./indopak.ts";
 import { signsShown, usesPrint, type PauseTable, type PrintSigns } from "./pausesigns.ts";
 import { withSajdahs, wordWithSajdah, type SajdahCount } from "./sajdahs.ts";
-import { carryHash, compareSlots, EDITION_STORE, findPage, leadsAway, linkLayout, linkSlot, offeredLayouts, onLayout, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
+import { carryHash, compareSlots, EDITION_STORE, findPage, leadsAway, linkLayout, linkSlot, offeredLayouts, onLayout, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type DivisionSet, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
 import { layoutNotice, pausesNotice, printSignsNotice, scriptNotice } from "./notices.ts";
 import { drawnItem, drawnText, thanksSign, verseOf, fitNatural, layoutPage, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Geometry, type Item, type LayoutOptions, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina, LINE_PITCH } from "./justify.ts";
@@ -34,6 +34,7 @@ import { BOOKMARK_STORE, listed, readBookmarks, sameMark, toggled, type Bookmark
 import { knownChoices, lentChoices, NAME_MAX, readSets, sameChosen, SET_STORE, shownBoxes, suggestedName, withoutSet, withSet, type Chosen } from "./sets.ts";
 import { ayahLink, placeLink, marksAyah, reportBody, reportUrl, shareText, type Report } from "./share.ts";
 import { quarter, quarterAr, quarterOn, type Quarters } from "./hizb.ts";
+import { juzStartPages, marginWords, partHead, partList, partOn, withoutHizb, type JuzQuarters } from "./juzquarters.ts";
 import { search, searchable, snippet, type SearchText } from "./search.ts";
 import { stopMarks, waysOf, wordsToMark } from "./stopmarks.ts";
 import { asWritten, clampSize, columnOf, DEFAULT_FREE, eased, endsOpen, firstSlot, freeGeometry, joinViews, largeText, lineOf, numbered, ownAyat, pageEm, pageLines, rowsOf, sameLines, screenBefore, screenFrom, SIZE, SPACING, usualSize, WIDTH, type FreeText, type Lines, type Part, type Place } from "./free.ts";
@@ -104,6 +105,8 @@ const STOP_ICON = icon("M6 9l6 6 6-6"), MARK_ICON = icon("M7 4h10v16l-5-4-5 4z")
 /** The outer margin for the rukūʿ marks, px on the 1040 px page (about the scan's proportion: its margin column is
  *  some 4% of the page's width, with the stack's own white beside it). */
 const RUKU_MARGIN = 56;
+/** The part of the outer margin for a quarter's word (the Indo-Pak divisions), outside the rukūʿ marks, px on the same page. */
+const QUARTER_MARGIN = 56;
 
 interface Site {
   /** `en`: KFGQPC's Latin name (assets.mjs; absent when its data was not on disk). */
@@ -118,6 +121,8 @@ interface Site {
   /** The page each juzʾ starts on, and where each quarter of the ḥizb does (src/hizb.ts; with KFGQPC's data). */
   juzStart?: number[];
   hizb?: Quarters;
+  /** The quarters of the juzʾ as the Indo-Pak print has them (src/juzquarters.ts). */
+  juzQuarters?: JuzQuarters;
 }
 
 const t0 = performance.now();
@@ -1323,17 +1328,25 @@ function hitsHtml(q: string): string {
 /** The juzʾ whose quarters are listed under the thirty. */
 let quartersOf = 1;
 function renderJuz() {
-  const here = juzOf(+pageIn.value);
-  const starts = site.juzStart ?? Array.from({ length: 30 }, (_, i) => (site.juz?.indexOf(i + 1) ?? -1) + 1);
+  const here = juzOf(+pageIn.value), shownQuarters = quartersShown();
+  const starts = shownQuarters ? juzStartPages(shownQuarters) : site.juzStart ?? Array.from({ length: 30 }, (_, i) => (site.juz?.indexOf(i + 1) ?? -1) + 1);
   $("goto-juz").innerHTML = starts.map((p, i) =>
     `<button data-page="${p}"${i + 1 === here ? ` aria-current="true"` : ""} aria-label="${t("Juzʾ {0}, page {1}", i + 1, p)}${i + 1 === here ? `, ${t("you are here")}` : ""}">${num(i + 1)}</button>`).join("");
-  // the quarters of the ḥizb, for a rāwī whose print divides it so
-  const box = $("goto-hizb"), q = site.hizb?.ruwat.includes(rawiOf(rawiSel.value)) ? site.hizb : null, at = quarterOn(site.hizb, rawiSel.value, +pageIn.value);
-  box.hidden = !q;
+  // under them: the Indo-Pak divisions' four parts of one juzʾ, for every rāwī; else the quarters of its two aḥzāb, for a rāwī
+  // whose print divides them so
+  const box = $("goto-hizb"), q = !shownQuarters && site.hizb?.ruwat.includes(rawiOf(rawiSel.value)) ? site.hizb : null, at = quarterOn(site.hizb, rawiSel.value, +pageIn.value);
+  box.hidden = !q && !shownQuarters;
+  const head = () => `<div class="qh"><button data-qj="-1" aria-label="${t("The juzʾ before")}"${quartersOf === 1 ? " disabled" : ""}>‹</button><b>${t("Quarters of juzʾ {0}", quartersOf)}</b>` +
+    `<button data-qj="1" aria-label="${t("The juzʾ after")}"${quartersOf === 30 ? " disabled" : ""}>›</button></div><div class="quarters">`;
+  if (shownQuarters) {
+    box.innerHTML = head() + partList(shownQuarters, quartersOf, +pageIn.value).map((x) =>
+      `<button data-slot="${x.slot}"${x.current ? ` aria-current="true"` : ""} aria-label="${esc(`${x.word}, ${t("Juzʾ {0}, page {1}", quartersOf, x.page)}`)}">` +
+        `<span class="ar" lang="ar" dir="rtl">${esc(x.word)}</span><small>${t("p. {0}", x.page)}</small></button>`).join("") + `</div>`;
+    return;
+  }
   if (!q) return;
   const names = ["", t("quarter"), t("half"), t("three quarters")];
-  box.innerHTML = `<div class="qh"><button data-qj="-1" aria-label="${t("The juzʾ before")}"${quartersOf === 1 ? " disabled" : ""}>‹</button><b>${t("Quarters of juzʾ {0}", quartersOf)}</b>` +
-    `<button data-qj="1" aria-label="${t("The juzʾ after")}"${quartersOf === 30 ? " disabled" : ""}>›</button></div><div class="quarters">` +
+  box.innerHTML = head() +
     Array.from({ length: 8 }, (_, k) => {
       const x = quarter((quartersOf - 1) * 8 + k);
       return `<button data-slot="${q.slots[x.i]}"${at?.i === x.i ? ` aria-current="true"` : ""} aria-label="${esc(`${t("Ḥizb {0}", x.hizb)}${x.part ? `, ${names[x.part]}` : ""}, ${t("page {0}", q.pages[x.i])}`)}">` +
@@ -1422,7 +1435,8 @@ function followGoto(turned: boolean) {
   const last = allPages[allPages.length - 1];
   countNote(rawiSel.value);
   if (!gq.value) renderSurahList();
-  if (turned) quartersOf = quarterOn(site.hizb, rawiSel.value, +pageIn.value)?.juz ?? juzOf(+pageIn.value) ?? 1;
+  const parts = quartersShown();
+  if (turned) quartersOf = (parts ? partOn(parts, +pageIn.value)?.juz : quarterOn(site.hizb, rawiSel.value, +pageIn.value)?.juz) ?? juzOf(+pageIn.value) ?? 1;
   renderJuz();
   renderMarks();
   mg.followFields([gPage, gRange], document.activeElement, pageIn.value, last);
@@ -1492,7 +1506,8 @@ $("goto-juz").addEventListener("click", (e) => {
   if (!b) return;
   leaveGoto();
   // (the juzʾ's first word, where it is known: it can begin some way down the page)
-  const page = +b.dataset.page!, i = [...$("goto-juz").children].indexOf(b) * 8, q = site.hizb;
+  const parts = quartersShown(), q = parts ?? site.hizb;
+  const page = +b.dataset.page!, i = [...$("goto-juz").children].indexOf(b) * (parts ? 4 : 8);
   jump(page, null, q?.pages[i] === page ? q.slots[i] : undefined);
 });
 $("goto-hizb").addEventListener("click", (e) => {
@@ -1807,7 +1822,13 @@ function surahsOn(v: PageView): number[] {
   return out.filter((n) => n > 0);
 }
 const surahName = (n: number) => site.surahs.find((s) => s.n === n);
-const juzOf = (page: number) => site.juz?.[page - 1] ?? null;
+/** The Indo-Pak divisions where they are the ones shown (src/edition.ts `divisions`), else null: the Madinah print's. */
+const quartersShown = (): JuzQuarters | null => (settings.divisions === "indopak" ? site.juzQuarters ?? null : null);
+/** The outer margin of a page as it is set, px: the quarters' words' part, and the rukūʿ marks'. */
+const quarterColumn = () => (quartersShown() ? QUARTER_MARGIN : 0);
+const outerMargin = () => quarterColumn() + (rukuBox.checked ? RUKU_MARGIN : 0);
+/** The juzʾ a page begins in, by the divisions shown. */
+const juzOf = (page: number) => (quartersShown()?.juz ?? site.juz)?.[page - 1] ?? null;
 /** A sūrah's name in the interface's language. */
 const surahSaid = (s: Site["surahs"][number]) => (isArabic() ? s.name ?? s.en : s.en ?? s.name) ?? t("Sūrah {0}", s.n);
 
@@ -1997,7 +2018,7 @@ function keyFor(page: number, line = 0): string {
   return drawingKey({
     rawi, page, line, flow: settings.flow, free: settings.free ? settings.text : null, cmp, showCmp: !!cmp && phone() && showCmp, choice: [choices[rawi] ?? {}, cmp ? choices[cmp] ?? {} : undefined],
     stops: `${stopSet(settings)}${settings.stopMarks ? "+" : ""}`, atStop: [atStop[rawi], cmp ? atStop[cmp] : undefined],
-    marks: marks.checked, ruku: rukuBox.checked, highlight: hlBox.checked, fit: fitSel.value,
+    marks: marks.checked, ruku: rukuBox.checked, divisions: settings.divisions, highlight: hlBox.checked, fit: fitSel.value,
     painter: painter.value, theme, pitch: pitchHere(n),
     size: [Math.round(W), settings.free && scrolling() ? 0 : Math.round(H), zoom?.mode ?? "", zoom && "f" in zoom ? zoom.f : 0, phone()],
   });
@@ -2144,14 +2165,15 @@ let laidPitch = 0;
 const headRoom = (w: number, pages: number) => 2 * Math.min(22, Math.max(13, w * 0.026)) * 1.7 + (pages > 1 ? 20 : 0);
 function pitchHere(pages: number): number {
   if (scrolling()) return LINE_PITCH;   // (the print's own: no page has a screen to fill)
-  const { W, H } = area(pages), outer = rukuBox.checked ? RUKU_MARGIN : 0;
+  const { W, H } = area(pages), outer = outerMargin();
   return pagePitch(W * PAGE_PX / (PAGE_PX + outer), H - headRoom(W, pages), textWidth(layout.id, fitSel.value === "digitalkhatt"), layout.rows);
 }
 /** The page as drawn: `r.madd.view` (the madd signs in, where there are any), in the script chosen. The IndoPak spelling is for
  *  drawing only: `r.view` stays what the options resolved to, and the text layer is the engine's own text (so are the
  *  sajdahs of the count chosen, and the pause signs shown (`pageSigns`), put in first: that spelling goes by them). */
 function dressed(r: Reading): PageView {
-  const own = withSajdahs(r.madd.view, settings.sajdahs), signs = pageSigns(), v = signs ? signs.put(own) : own;
+  const counted = withSajdahs(r.madd.view, settings.sajdahs), own = quartersShown() ? withoutHizb(counted) : counted;
+  const signs = pageSigns(), v = signs ? signs.put(own) : own;
   if (script !== "indopak") return v;
   const { before, after } = r.pack;
   return indopakView(v, { before, after, beforeSigns: signs?.before(v), stops: r.stops?.joined, begun: r.stops?.begun, lengths: true });
@@ -2159,7 +2181,8 @@ function dressed(r: Reading): PageView {
 /** A reading's draw list, of `view` as `geometry` sets it, and the words of it that open their card on a tap. */
 function drawIn(r: Reading, view: PageView, geometry: Geometry, more: Partial<LayoutOptions>) {
   r.shaper = shaper;
-  const set = (v: PageView) => layoutSpaced(shaper, v, { style: PAGE_STYLE, geometry, marks: marks.checked, label: saidLabeller(catalogues.get(r.rawi)!), ruku: rukuBox.checked, legend: false, ...r.madd.layout, ...more });
+  const q = quartersShown();
+  const set = (v: PageView) => layoutSpaced(shaper, v, { style: PAGE_STYLE, geometry, marks: marks.checked, label: saidLabeller(catalogues.get(r.rawi)!), ruku: rukuBox.checked, legend: false, ...(q ? { quarterWords: marginWords(q) } : {}), ...r.madd.layout, ...more });
   r.dl = set(view);
   const own = settings.free ? eased(view, r.dl) : null;
   if (own) r.dl = set(own);
@@ -2181,8 +2204,10 @@ function layOut(rs: Reading[]): number {
   const natural = fitSel.value === "natural", dk = fitSel.value === "digitalkhatt";
   const pitch = pitchHere(rs.length > 1 && !phone() ? 2 : 1), views = rs.map(dressed);
   const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, views), shaper.upem) : readerGeometry(shaper.upem, textWidth(layout.id, dk), pitch, layout.rows);
-  // the rukūʿ marks are an edition mark set, not a reading: a view option; their margin is there only when they are
-  geometry.outer = rukuBox.checked ? RUKU_MARGIN : 0;
+  // the rukūʿ marks are an edition mark set, not a reading: a view option; their margin is there only when they are, and
+  // the quarters' words only with the Indo-Pak divisions
+  geometry.outer = outerMargin();
+  geometry.quarterCol = quarterColumn();
   compared(rs);
   for (const [i, r] of rs.entries()) drawIn(r, views[i], geometry, { fitLine: natural ? fitNatural : dk ? fitDigitalKhatt : fitMadina });
   return pitch;
@@ -2197,9 +2222,9 @@ function frameNow(): Frame {
   const edge = scroll || phone() ? 0 : 2;   // (a page's border: 1 px on each side)
   const box = columnOf(W, tx), column = box - edge, size = tx.size ?? usualSize(box);
   const high = Math.floor(H - headRoom(box, DEV ? 2 : n) - edge), rows = scroll ? 0 : rowsOf(high, size, tx.spacing);
-  const side = tx.pages ? Math.max(22, column * 0.03) : Math.max(8, column * 0.02), outer = rukuBox.checked ? RUKU_MARGIN : 0;
+  const side = tx.pages ? Math.max(22, column * 0.03) : Math.max(8, column * 0.02), outer = outerMargin();
   const g = freeGeometry(shaper.upem, column, size, tx.spacing, side, scroll ? undefined : { height: high, rows });
-  const geometry = { ...g, width: g.width - outer, outer, outerOn: "left" as const };
+  const geometry = { ...g, width: g.width - outer, outer, quarterCol: quarterColumn(), outerOn: "left" as const };
   return { column: box, size, rows, high, target: (geometry.width - geometry.marginLeft - geometry.marginRight) * shaper.upem / geometry.fontSize, geometry };
 }
 
@@ -2424,6 +2449,12 @@ function hizbAr(r: Reading, juz: number | null): string {
   if (!q) return "";
   return ` · ${q.begins && q.part === 0 && q.juz !== juz ? `الجزء ${arDigits(q.juz)} ` : ""}${quarterAr(q.begins ? q : { ...q, part: 0 }, arDigits)}`;
 }
+/** The juzʾ's side of the running head: the juzʾ and, by the divisions shown, the part of it or the ḥizb. `j`: `juzOf` the page. */
+function juzSide(r: Reading | undefined, page: number, j: number | null): string {
+  const q = quartersShown();
+  if (q) return partHead(q, r?.page ?? page, j, arDigits);
+  return `${j ? `الجزء ${arDigits(j)}` : ""}${r ? hizbAr(r, j) : ""}`;
+}
 /** One page's element: its heading, running head, drawing and folio. The text layer is put in when it is shown. */
 interface Section { el: HTMLElement; surface: HTMLElement; r: Reading }
 function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<string> = NONE): Section {
@@ -2447,7 +2478,7 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
   head.setAttribute("aria-hidden", "true");
   head.innerHTML = `<span>${first?.name ? `سورة ${esc(first.name.replace(/[ً-ٰٟۖ-ۭ]/g, ""))}` : ""}</span>` +
     (bookmarks.some((b) => b.rawi === r.rawi && onPage(b.slot)) ? `<svg class="ribbon" viewBox="0 0 12 18"><path d="M1 0h10v17l-5-4.6L1 17Z"/></svg>` : "") +
-    `<span>${j ? `الجزء ${arDigits(j)}` : ""}${hizbAr(r, j)}</span>`;
+    `<span>${juzSide(r, r.page, j)}</span>`;
   if (!running) box.append(head);
   // highlight (changed words) and the selected word: rectangles behind the glyphs, from the word boxes
   const hl = hlBox.checked ? changed(r) : new Set<string>();
@@ -2803,7 +2834,7 @@ function surahHere(): number | null {
 function sayWhere() {
   if (flowHead.hidden = !(settings.free && scrolling())) return;
   const page = +pageIn.value, s = surahName(surahHere() ?? surahAt(page)), j = juzOf(page);
-  const spans = [s?.name ? `سورة ${s.name.replace(/[ً-ٰٟۖ-ۭ]/g, "")}` : "", arDigits(page), `${j ? `الجزء ${arDigits(j)}` : ""}${current[0] ? hizbAr(current[0], j) : ""}`];
+  const spans = [s?.name ? `سورة ${s.name.replace(/[ً-ٰٟۖ-ۭ]/g, "")}` : "", arDigits(page), juzSide(current[0], page, j)];
   [...flowHead.querySelectorAll("[lang=ar] > span")].forEach((el, i) => { if (el.textContent !== spans[i]) el.textContent = spans[i]; });
   const two = shown().length > 1, names = $("flownames");
   names.hidden = !two;
@@ -4478,6 +4509,7 @@ const layoutButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-la
 const flowButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-flow]")];
 const scriptButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-script]")];
 const pauseButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-pauses]")];
+const divisionButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-divisions]")];
 const sajdahButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-sajdahs]")];
 const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-stops]")];
 const STOPS_SAID: Record<StopChoice, () => string> = {
@@ -4540,6 +4572,8 @@ function showEdition() {
   showText();
   for (const b of scriptButtons) b.setAttribute("aria-pressed", String(b.dataset.script === script));
   for (const b of pauseButtons) b.setAttribute("aria-pressed", String(b.dataset.pauses === (pauses ? "indopak" : "madinah")));
+  for (const b of divisionButtons) b.setAttribute("aria-pressed", String(b.dataset.divisions === settings.divisions));
+  $("divisions-row").hidden = !site.juzQuarters;
   for (const b of sajdahButtons) b.setAttribute("aria-pressed", String(b.dataset.sajdahs === settings.sajdahs));
   $("sajdahs-sub").textContent = SAJDAHS_SAID[settings.sajdahs]();
   for (const b of stopButtons) b.setAttribute("aria-pressed", String(b.dataset.stops === settings.stops));
@@ -4695,6 +4729,16 @@ async function setPauses(id: PauseSet) {
   pauses = next;
   await drawAnew();
 }
+/** The other divisions of the juzʾ: the running head, the margin and Go to are of them (the page is drawn anew). */
+async function setDivisions(id: DivisionSet) {
+  if (id === settings.divisions) return;
+  settings.divisions = id;
+  keepSettings();
+  turner.cancel();
+  showPosition(+pageIn.value);
+  if (inMargin() === "goto") followGoto(true);
+  await drawAnew();
+}
 /** Whose count of the sajdahs is marked. */
 async function setSajdahs(id: SajdahCount) {
   if (id === settings.sajdahs) return;
@@ -4721,6 +4765,7 @@ for (const b of flowButtons) b.addEventListener("click", () => setReading({ flow
 for (const b of scriptButtons) b.addEventListener("click", () => void setScript(b.dataset.script as Script));
 for (const b of sajdahButtons) b.addEventListener("click", () => void setSajdahs(b.dataset.sajdahs as SajdahCount));
 for (const b of pauseButtons) b.addEventListener("click", () => void setPauses(b.dataset.pauses as PauseSet));
+for (const b of divisionButtons) b.addEventListener("click", () => void setDivisions(b.dataset.divisions as DivisionSet));
 
 // --- other ways of a rāwī (Settings, "Experimental"; src/beside.ts) ----------------------------------------------------
 

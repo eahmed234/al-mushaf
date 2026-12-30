@@ -123,3 +123,10 @@ test("schema 3 signs: a ḥizb run before its word, the sajdah sign drawn back, 
   t.diagnostic(`${hizb} ḥizb items, ${sajdah} sajdah signs, ${overWords} overline words in ${rules} lines`);
   assert.ok(hizb > 0 && sajdah > 0 && rules > 0);
 });
+
+test("the quarters of the juzʾ: each of the ninety words is drawn once in every rāwī's margin, on the line of the word before it", async () => {
+  const r = await usable("views");
+  noFailures(r, "quarters");
+  // (broken input: a page whose word is left out or set elsewhere fails in corpus.test.ts; here, a quarter no page holds)
+  assert.equal(total(r, (c) => c.quarters.n), 90 * (r.items / 604));
+});

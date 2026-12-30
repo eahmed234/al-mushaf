@@ -20,7 +20,8 @@ import { catalogueLabeller } from "../src/labels.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { TEXT } from "../scripts/indopak_text.ts";
 import { fontBytes, loadShaper, loadShapes, need, publishedCatalogue, publishedIndex, REPO, SHAPES, VIEW_HOW, VIEWS } from "../scripts/node.ts";
-import { checkDump, checkLabels, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
+import { checkDump, checkLabels, checkQuarters, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
+import { marginWords, PARTS, wordsBefore } from "../src/juzquarters.ts";
 import { checkScript, scriptCtx, type ScriptCtx } from "./indopak_checks.ts";
 import { checkPauses, withTable } from "./pause_checks.ts";
 import { messageOf, SectionsFailed } from "./sections.ts";
@@ -124,11 +125,24 @@ function shaped(): { texts: Set<string>; hash: string } {
   return (shapedTexts ??= { texts: new Set(loadShapes().words.map((w) => w.text)), hash: sha256(readFileSync(SHAPES)) });
 }
 const pageOf = (id: string) => id.slice(-3);
+
+/** The quarters of the juzʾ (the Indo-Pak divisions): their words by the word before each, the same for every rāwī. */
+const QUARTERS = join(REPO, "data/layout/juz_quarters_indopak13.json");
+let quarters: { words: ReadonlyMap<string, string>; hash: string } | undefined;
+function quarterWords(): { words: ReadonlyMap<string, string>; hash: string } {
+  if (!quarters) {
+    const dir = viewsDir(), data = JSON.parse(readFileSync(QUARTERS, "utf8")) as { words: Record<string, string>; marks: { at: string }[] };
+    const before = wordsBefore(stems(dir, VIEW_HOW).filter((s) => s.startsWith("hafs_p")).map((s) => [+pageOf(s), JSON.parse(readFileSync(join(dir, `${s}.json`), "utf8")) as PageView]));
+    const words = marginWords({ words: PARTS.map((p) => data.words[p]), before: data.marks.map((m) => before.get(m.at) ?? m.at) });
+    quarters = { words, hash: sha256(JSON.stringify([...words])) };
+  }
+  return quarters;
+}
 let fits: { page: string; fit: FitLine } | undefined;
 const views: Unit = {
   id: "views",
   tests: ["layout.test.ts", "parity.test.ts", "labels.test.ts", "setting.test.ts"],
-  files: [],
+  files: [QUARTERS],
   cost: 210,
   items: () => stems(viewsDir(), VIEW_HOW).sort((a, b) => +pageOf(a) - +pageOf(b)),
   chunk: 20,
@@ -142,7 +156,8 @@ const views: Unit = {
     if (fits?.page !== pageOf(id)) fits = { page: pageOf(id), fit: memoFit() };
     const fitLine = fits.fit;
     const parts: Part[] = [{ name: "views", key: hash, run: () => checkView(ctx(), parsed(), fitLine) },
-      { name: "shaped", key: sha256(hash, shaped().hash), run: () => checkShaped(shaped().texts, parsed()) }];
+      { name: "shaped", key: sha256(hash, shaped().hash), run: () => checkShaped(shaped().texts, parsed()) },
+      { name: "quarters", key: sha256(hash, quarterWords().hash), run: () => checkQuarters(ctx(), parsed(), quarterWords().words, fitLine) }];
     const published = publishedOf(id.replace(/_p\d{3}$/, ""));
     if (published) parts.push({ name: "labels", key: sha256(hash, published.hash), run: () => checkLabels(ctx(), parsed(), published.cat, fitLine) });
     return { parts };

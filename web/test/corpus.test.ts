@@ -22,7 +22,7 @@ import { createHash } from "node:crypto";
 import { fontBytes, loadIndopak, loadShaper, loadShapes, loadView, publishedCatalogue, REPO, VIEWS } from "../scripts/node.ts";
 import { codeFiles, codeKey, importsOf, runUnits } from "./corpus.ts";
 import { labelsOf, UNITS, viewsDir } from "./corpus_units.ts";
-import { checkDump, checkLabels, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
+import { checkDump, checkLabels, checkQuarters, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
 import { SectionsFailed } from "./sections.ts";
 import { checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, cat, modelCatalogue, PACKS, randomChoices, readVectors, refusalOf, refusedOn, selection } from "./pack_checks.ts";
 
@@ -245,6 +245,20 @@ test("a shaper keeps so many words and no more (`Shaper.keep`), and draws the sa
 });
 
 // --- each check fails on the input it is for -----------------------------------------------------------------------
+
+test("checkQuarters: it passes a real page, and fails one whose word is left out, misplaced or has no margin", () => {
+  const said = (JSON.parse(readFileSync(join(REPO, "data/layout/juz_quarters_indopak13.json"), "utf8")) as { words: { rub: string } }).words.rub;
+  const v = loadView("warsh", 7), words = new Map([["2:46:8", said]]);   // (the word before the first juzʾ's quarter)
+  assert.deepEqual(checkQuarters(ctx, v, words), { n: 1 });
+  assert.deepEqual(checkQuarters(ctx, loadView("warsh", 2), words), { n: 0 });
+  const over = (f: (dl: DrawList) => Partial<DrawList>): ViewCtx["layout"] => (sh, view, o) => { const dl = layoutPage(sh, view, o); return { ...dl, ...f(dl) }; };
+  for (const [what, f] of [
+    ["left out", (dl) => ({ quarters: [], glyphs: dl.glyphs.filter((g) => g.mark !== "quarter") })],
+    ["another line", (dl) => ({ quarters: dl.quarters.map((q) => ({ ...q, line: q.line + 1 })) })],
+    ["in the text", (dl) => ({ quarters: dl.quarters.map((q) => ({ ...q, box: { ...q.box, x0: q.box.x0 - 400, x1: q.box.x1 - 400 } })) })],
+    ["no margin", () => ({ warnings: ["no margin"] })],
+  ] as [string, (dl: DrawList) => Partial<DrawList>][]) assert.deepEqual(failedTags(() => checkQuarters({ ...ctx, layout: over(f) }, v, words)), ["quarters"], what);
+});
 
 test("checkView: it passes a real view, and fails each section on a view or a layout that breaks it", () => {
   const good = loadView("warsh", 19);

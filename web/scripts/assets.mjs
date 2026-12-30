@@ -36,6 +36,8 @@
 //                                          mushaf_core/ruwat.py and data/readers.yaml), each rāwī's āyah numbering
 //                                          (`ayat`), and where each quarter of the ḥizb (`hizb`, src/hizb.ts) and
 //                                          each juzʾ (`juzStart`) begins, with KFGQPC's data;
+//                                          the quarters of the juzʾ as the 13-line Indo-Pak print has them (`juzQuarters`,
+//                                          src/juzquarters.ts, data/layout/juz_quarters_indopak13.json);
 //                                          the layouts of the site (`layouts`: id, prefix, first and last page, lines of a
 //                                          page) and which one this file is of (`layout`). `juz` starts at page 1, null for
 //                                          a page the layout has not; `ayat[rawi].file` is relative to the layout's prefix
@@ -64,6 +66,7 @@ import { SW_HEADERS } from "../src/sw.ts";
 import { shawahidProblems } from "../src/shawahid.ts";
 import { searchText } from "../src/search.ts";
 import { buildQuarters, juzStarts, parseUnsigned } from "../src/hizb.ts";
+import { buildJuzQuarters, wordsBefore } from "../src/juzquarters.ts";
 import { ayahIndexProblems, ayahStarts, hafsAyat, latinMarks } from "../src/nav.ts";
 import { buildRuwat, parseCountNames } from "../src/ruwat.ts";
 
@@ -137,6 +140,7 @@ if (kf) {
 // where the quarters of the ḥizb begin (src/hizb.ts), and KFGQPC's first āyah of each juzʾ
 const signs = JSON.parse(readFileSync(join(repo, "data/layout/signs.json"), "utf8"));
 const unsigned = parseUnsigned(readFileSync(join(repo, "data/layout/hizb_quarters.yaml"), "utf8"));
+const quartersData = JSON.parse(readFileSync(join(repo, "data/layout/juz_quarters_indopak13.json"), "utf8"));
 const juzFirst = [];
 for (const a of kf ?? []) juzFirst[a.jozz - 1] ??= [a.sora, a.aya_no];
 // ‘ ’ in KFGQPC's names become the app's ʿ ʾ (nav.ts latinMarks); the publish fails on any other quote mark left
@@ -220,6 +224,10 @@ function publishLayout({ id, base, first, last }, { lines, heads }, index) {
     try { hizb = buildQuarters(signs, unsigned, (s, a) => hafsIx[s - 1]?.[a - 1] ?? null, juzFirst); } catch (e) { fail(of(e.message)); }
   }
 
+  // the quarters of the juzʾ as the Indo-Pak print has them, on this layout's pages
+  let juzQuarters;
+  try { juzQuarters = buildJuzQuarters(quartersData, wordsBefore(lines.hafs), (s, a) => hafsIx[s - 1]?.[a - 1] ?? null, heads); } catch (e) { fail(of(e.message)); }
+
   writeFileSync(join(out, "site.json"), JSON.stringify({
     schema: 3,
     surahs,
@@ -227,6 +235,7 @@ function publishLayout({ id, base, first, last }, { lines, heads }, index) {
     ruwat,
     ayat,
     ...(hizb ? { juzStart: juzStarts(hizb), hizb } : {}),
+    juzQuarters,
     layouts,
     layout: id,
   }));

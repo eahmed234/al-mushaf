@@ -265,6 +265,32 @@ function signs(shaper: Shaper, v: PageView, off: DrawList, out: ViewContribution
   assert.ok(sign, "the font has a ḥizb sign glyph");
 }
 
+/** The margin's column for a quarter's word, px on the 1040 page (src/demo.ts QUARTER_MARGIN). */
+const QUARTER_COL = 56;
+/** The quarters of the juzʾ (the Indo-Pak divisions, src/juzquarters.ts): on a page that has the word before a quarter (`words`,
+ *  by its slot), the quarter's word is drawn once, on that word's line, in the margin, and nothing is warned. The number drawn. */
+export function checkQuarters(ctx: ViewCtx, v: PageView, words: ReadonlyMap<string, string>, fitLine: FitLine = memoFit()): { n: number } {
+  const base = (slot: string) => slot.replace(/[a-h]$/u, "");
+  // (the last line that has the word or the āyah end after it: an āyah end may open the next line)
+  const line = new Map<string, number>();
+  for (const l of textLines(v)) for (const it of l.items) if ((it.t === "word" || it.t === "ayah") && words.has(base(it.slot))) line.set(base(it.slot), l.n);
+  if (!line.size) return { n: 0 };
+  const S = sections(), geom = { ...ctx.geom, outer: QUARTER_COL, quarterCol: QUARTER_COL };
+  const dl = S.run("layout", () => (ctx.layout ?? realLayout)(ctx.shaper, v, { style: SLICE_STYLE, geometry: geom, quarterWords: words, fitLine }));
+  if (dl) S.run("quarters", () => {
+    const at = `${v.rawi} p${v.page}`;
+    assert.deepEqual(dl.warnings, [], at);
+    assert.deepEqual(dl.quarters.map((q) => [q.slot, q.line, q.word]).sort(), [...line].map(([slot, n]) => [slot, n, words.get(slot)]).sort(), at);
+    assert.equal(dl.glyphs.filter((g) => g.mark === "quarter").length, line.size, at);
+    for (const q of dl.quarters) {
+      const right = dl.x0 === 0, out = right ? [q.box.x0 - geom.width, q.box.x1 - geom.width] : [-q.box.x1, -q.box.x0];
+      assert.ok(out[0] >= -geom.marginRight / 2 && out[1] <= QUARTER_COL, `${at} ${q.slot} outside the margin`);
+    }
+  });
+  if (S.fails.length) throw new SectionsFailed(S.fails);
+  return { n: line.size };
+}
+
 /** What one view adds to labels.test.ts's totals. */
 export interface LabelContribution {
   bars: number;

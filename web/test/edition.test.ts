@@ -14,13 +14,14 @@ const second: Layout = { id: "indopak13", base: "/indopak13", first: 2, last: 84
 const both = offeredLayouts({ layouts: [MADINAH15, second] });
 
 test("stored settings: the defaults where nothing or nonsense is stored", () => {
-  const dflt = { layout: "madinah15", script: "madinah", pauses: "madinah", sajdahs: "print", stops: "joined", light: true, stopMarks: true, flow: "pages", free: false, text: DEFAULT_FREE, ways: false };
-  for (const raw of [null, undefined, "", "{", "null", "[]", `{"layout":"../x","script":"kufic","pauses":"kufic","sajdahs":"zahiri","stops":"firm","light":"no"}`, `{"layout":3}`]) assert.deepEqual(readSettings(raw), dflt, String(raw));
+  const dflt = { layout: "madinah15", script: "madinah", pauses: "madinah", divisions: "madinah", sajdahs: "print", stops: "joined", light: true, stopMarks: true, flow: "pages", free: false, text: DEFAULT_FREE, ways: false };
+  for (const raw of [null, undefined, "", "{", "null", "[]", `{"layout":"../x","script":"kufic","pauses":"kufic","divisions":"hizb","sajdahs":"zahiri","stops":"firm","light":"no"}`, `{"layout":3}`]) assert.deepEqual(readSettings(raw), dflt, String(raw));
   // (stored before there were two sets of pause signs, or stops drawn unasked)
   assert.deepEqual(readSettings(`{"layout":"indopak13","script":"indopak"}`), { ...dflt, layout: "indopak13", script: "indopak" });
   for (const stops of ["ends", "signs"]) assert.deepEqual(readSettings(JSON.stringify({ stops })), { ...dflt, stops });
   assert.deepEqual(readSettings(`{"stops":"signs","light":false}`), { ...dflt, stops: "signs", light: false });
   assert.deepEqual(readSettings(`{"pauses":"indopak"}`), { ...dflt, pauses: "indopak" });
+  assert.deepEqual(readSettings(`{"divisions":"indopak"}`), { ...dflt, divisions: "indopak" });
   for (const sajdahs of ["hanafi", "maliki", "shafii", "hanbali"]) assert.deepEqual(readSettings(JSON.stringify({ sajdahs })), { ...dflt, sajdahs });
   // the experimental readings: on only where it was turned on
   assert.deepEqual(readSettings(`{"ways":true}`), { ...dflt, ways: true });
@@ -39,16 +40,16 @@ test("turned or scrolled, and the free text's own settings", () => {
   assert.deepEqual([old.layout, old.light, old.flow, old.free, old.text], ["indopak13", false, "pages", false, DEFAULT_FREE]);
 });
 
-test("a new page layout brings its print's script and pause signs, and the reader's other settings stay", () => {
+test("a new page layout brings its print's script, pause signs and divisions, and the reader's other settings stay", () => {
   // (the 16-line print has the Madinah muṣḥaf's signs: its own are drawn by that set on its pages)
-  const prints = { madinah15: ["madinah", "madinah"], indopak15: ["indopak", "indopak"], indopak13: ["indopak", "indopak"], indopak16: ["indopak", "madinah"] };
-  for (const [id, [script, pauses]] of Object.entries(prints)) assert.deepEqual(onLayout(id), { layout: id, free: false, script, pauses }, id);
+  const prints = { madinah15: ["madinah", "madinah", "madinah"], indopak15: ["indopak", "indopak", "indopak"], indopak13: ["indopak", "indopak", "indopak"], indopak16: ["indopak", "madinah", "indopak"] };
+  for (const [id, [script, pauses, divisions]] of Object.entries(prints)) assert.deepEqual(onLayout(id), { layout: id, free: false, script, pauses, divisions }, id);
   assert.equal(usesPrint("indopak16", onLayout("indopak16").pauses === "indopak", false), true);
   // every layout the reader can set (a text width is known for it) has a print here
   for (const id of Object.keys(prints)) assert.ok(offeredLayouts({ layouts: [{ id, base: "/x", first: 1, last: 2, rows: 1 }] }).some((l) => l.id === id), id);
   const mine = readSettings(`{"layout":"madinah15","script":"madinah","pauses":"madinah","sajdahs":"hanafi","stops":"ends","flow":"scroll","free":true}`);
   const there = { ...mine, ...onLayout("indopak13") };
-  assert.deepEqual([there.layout, there.script, there.pauses, there.free], ["indopak13", "indopak", "indopak", false]);
+  assert.deepEqual([there.layout, there.script, there.pauses, there.divisions, there.free], ["indopak13", "indopak", "indopak", "indopak", false]);
   assert.deepEqual([there.sajdahs, there.stops, there.flow], ["hanafi", "ends", "scroll"]);
   // and back: the Madinah print's own
   assert.deepEqual({ ...there, ...onLayout("madinah15") }, { ...mine, free: false });

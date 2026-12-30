@@ -427,6 +427,7 @@
     .quarters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .quarters button { height: auto; min-height: 50px; padding: 4px; display: grid; justify-items: center; align-content: center; gap: 1px; font-size: 13px; line-height: 16px; }
     .quarters small { font-size: 12.5px; color: var(--mute); }
+    .quarters .ar { font-size: 17px; line-height: 24px; }
     .quarters button[aria-current=true] { background: var(--ink); color: var(--on); font-weight: 600; }
     .quarters button[aria-current=true] small { color: inherit; }
     .juz-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
@@ -1044,6 +1045,8 @@
                 <div class="pick" role="toolbar" aria-labelledby="script-h"><button type="button" data-script="madinah" aria-pressed="true">Madinah</button><button type="button" data-script="indopak" aria-pressed="false">Indo-Pak</button></div></div>
               <div class="row flat pair"><span id="pauses-h">Pause signs</span>
                 <div class="pick" role="toolbar" aria-labelledby="pauses-h"><button type="button" data-pauses="madinah" aria-pressed="true">Madinah</button><button type="button" data-pauses="indopak" aria-pressed="false">Indo-Pak</button></div></div>
+              <div class="row flat pair" id="divisions-row"><span id="divisions-h">Juzʾ divisions</span>
+                <div class="pick" role="toolbar" aria-labelledby="divisions-h"><button type="button" data-divisions="madinah" aria-pressed="true">Madinah</button><button type="button" data-divisions="indopak" aria-pressed="false">Indo-Pak</button></div></div>
               <p class="note" id="edition-msg" hidden></p>
               <label class="row"><span>Marks<small>Letter colours and bars where the reading differs from Ḥafṣ</small></span><input type="checkbox" id="marks" checked></label>
               <label class="row"><span>Highlight what my choices change<small>Tints the words your options read otherwise</small></span><input type="checkbox" id="highlight"></label>

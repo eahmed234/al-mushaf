@@ -18,6 +18,8 @@ export interface Drawing {
   atStop: readonly (Readonly<Record<string, string>> | undefined)[];
   marks: boolean;
   ruku: boolean;
+  /** Which divisions of the juzʾ are shown (src/edition.ts). */
+  divisions: string;
   highlight: boolean;
   fit: string;
   painter: string;
