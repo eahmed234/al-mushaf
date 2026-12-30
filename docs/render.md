@@ -558,7 +558,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `margin_words.ts` | writes `src/margin_words.ts`, the outlines of the margin's words, drawn out as the 13-line print draws them, from `Amiri-Bold.ttf` of the Amiri 1.002 release, which is not in the repository (its path as the argument, or among the user's fonts; another file is refused by its sha256) |
 | `icons.ts` | draws the site's and the apps' icons and splash (tracked in `web/icons/` and `mobile/resources/`), and a browser tab's, `tab-2.svg` and `favicon.ico`: a browser keeps that one by its address, so another mark needs another name |
 | `mark_pen.py` | draws the mark with FontForge's pen and writes `src/mark.ts`; run by hand, when the mark changes, and `icons.ts` after it |
-| `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, or with `--signs tawassut` the ordinary maddah, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`; `--stops ends`, `signs` or `firm` for pages with their stops drawn); exit 1 where a sign touches, or a letter has no square or more than one |
+| `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, or with `--signs tawassut` the ordinary maddah, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`; `--stops ends`, `signs` or `firm` for pages with their stops drawn; `--lengths` for both signs at every length the rāwī can choose); exit 1 where a sign touches, or a letter has no square or more than one |
 | `mark_overlaps.ts` | bars, labels and legend entries against each other and the text, over every pack page, with the default choice and a worst case (`--ruwat`, `--list`) |
 | `pause_collisions.ts` | pause signs nearer than half their clearance to another glyph, over every page view (`--list`, `--min UNITS`) |
 
@@ -592,7 +592,7 @@ every item on each push. Every check has a broken input it must catch.
 | `stopset.test.ts` | the stops drawn unasked: which signs allow one, many stops put together on a page, the pages they change most through the checks of the joined ones |
 | `over_signs.test.ts` | the sīn of a sakt, the empty diamond of ishmām and ikhtilās, the small ḍammah on a tanwīn: on every page once and clear, on the right letter, gone at a stop with the hamzah or the tanwīn |
 | `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `hamzah_join.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; a hamzah on a join; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
-| `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the built data (skipped where not built): forms and shapes, what the publish refuses, the reader's path, and the pages clear |
+| `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts`, `madd_lengths.test.ts` (+ `madd_built.ts`) | the madd signs on the built data (skipped where not built): forms and shapes, what the publish refuses, the reader's path, and the pages clear |
 | `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the white page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script, text contrast and the page's marks against `tokens.css` |
 | `tokens.test.ts` | `index.html` names no colour of its own and no old variable; each face of `tokens.css` is in `src/fonts/` and has its licence |
 | `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `stopgroups.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); every stop's ways each in one group, named as the data names it; the screen reader's text layer; the font's licence; the icons |
@@ -845,11 +845,19 @@ Nothing here decides a reading: the places are the view's own rules and the lett
 - On a small letter (a small wāw or yāʾ: U+06E5-U+06E7, U+08F3) the sign, of either length, is centred over that
   letter's ink (`SMALL_CENTRED`): the font sets its maddah right of it, 74 units on the small wāw, 24 on the small yāʾ
   and 102 on the small high yāʾ (2:61:52). Where it meets other ink there it goes up, never aside. The dagger alif keeps
-  the font's maddah, within 35 units of its middle.
+  the font's maddah, within 35 units of its middle. A hamzah over a standing kasrah on a kashida is treated as a small
+  letter: in the IndoPak script Warsh's badal after the hamzah of 2:61:52 and its like is written so, and the font would set its
+  sign back over the yāʾ before, on its sukūn.
 - The font makes room for its own maddah, not for the upright: where the sign would stand under `TUL_CLEAR` 20 units from other
   ink of its word, `tulMove` takes it the least way up or aside that is clear (the shaddah beside it in the IndoPak font, the
   small sīn of Abū Jaʿfar's openings). With the signs on, an ordinary maddah nearer than `MADDAH_NEAR` 10 is moved the same way:
   in the IndoPak script the short form stands for the length where the font has room for its long one alone (18:98:11).
+- That is the sign against its own word. Once a line is drawn, each sign is held to the rest of it too (`clearOfLine`):
+  where another word's ink or a pause sign comes nearer (a ṭūl sign `TUL_CLEAR` 20, an ordinary maddah `MADDAH_NEAR` 10),
+  the sign goes the least way up or aside that is clear of all of the line's ink; every other sign stays. Warsh's badal
+  read with tawassuṭ puts a maddah on the alif of آٰيَةٗ, on the round zero of يَرَوَاْ before it (54:2:2-3, p. 528).
+- The line above is kept off by the lines' own spacing: `lineNeeds` (`setting.ts`) measures each glyph as it is drawn, the
+  ṭūl sign with its upright (53:37:3, 16-line p. 476).
 - On a līn letter the sign, of either length, stands `MADD_OVER_SUKUN` 88 units above the letter's sukūn (the gap of the
   printed Warsh, p. 4, 2:20) where the font lets the two meet (the Madinah one sets them at one height); where it does not (the
   IndoPak one), its place is kept.
@@ -865,7 +873,12 @@ Nothing here decides a reading: the places are the view's own rules and the lett
   The word card says it is a light lām (`web/test/light_lam.test.ts`).
 - `web/test/madd_collisions.test.ts` measures every page of Warsh and of Khallād, and every page once among the other nineteen
   ruwāt on the Madinah print's pages and again on each Indo-Pak print's in the IndoPak script: no ṭūl sign, ordinary maddah, līn sign or square touches
-  other ink, and each letter that should have a square has one. `node web/scripts/madd_collisions.ts --rawi all` does every page of all twenty.
+  other ink, and each letter that should have a square has one. Those read the defaults, where Warsh's badal is qaṣr, so
+  `web/test/madd_lengths.test.ts` reads every other length too: for every rāwī with madd data, each length it can choose for each graded madd
+  kind (`lengthChoices`, the choice completed as the app completes it), both signs, on every page the choice changes, on the
+  Madinah print's pages; Warsh's again on the Indo-Pak print's 15-line pages in the IndoPak script, and Khallād's ṭūl signs
+  on the 16-line ones. `node web/scripts/madd_collisions.ts --rawi all --lengths` does the same from the command line
+  (`--layout`, `--script` for the others).
 
 ### The IndoPak script
 

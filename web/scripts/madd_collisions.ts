@@ -9,16 +9,20 @@
  * lām and the rāʾ ("squares"; "missing": a letter that should have one and has none, or a square too many).
  *
  *   node scripts/madd_collisions.ts [--rawi warsh|all] [--signs tul|tawassut|lin|squares] [--layout madinah15|indopak13|indopak16|indopak15] [--script madinah|indopak]
- *                                   [--pauses madinah|indopak] [--stops joined|ends|firm|signs] [--sample N] [--jobs J] [--worst K]
+ *                                   [--pauses madinah|indopak] [--stops joined|ends|firm|signs] [--sample N] [--jobs J] [--worst K] [--lengths]
+ *     --lengths    both signs, every maddah and ṭūl sign, at the default reading and at every length the rāwī can choose for
+ *                  each graded madd kind (`lengthChoices`), a line for each rāwī and choice (--rawi all: every rāwī with madd data)
  *     --sample N   every Nth page only (N = 1: all)           --jobs J   worker threads (default: at most 7)
- *   → one line: pages, signs, within 40, touching, closest, and the K closest signs (page, slot, units) with --worst.
+ *   → one line: pages, signs, within 40, touching, closest, and the K closest signs (page, slot, units, the word come nearest)
+ *     with --worst.
  *   About 0.12 s a page and thread: the 604 pages take about a minute and a quarter on one thread, 15 s on seven.
  *   Exit status 1 where a sign touches or is missing.
  *
  * The tests' corpus runner measures all pages (test/corpus_units.ts, unit `madd`); test/madd_collisions.test.ts reads the
  * totals, and measures a few pages with the faults it must catch put in.
  */
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { availableParallelism } from "node:os";
 import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
@@ -37,6 +41,10 @@ import type { Shaper } from "../src/shape.ts";
 import { loadIndopak, loadShaper } from "./node.ts";
 import { readerPage } from "../test/madd_built.ts";
 import { loadStops, packRoot } from "../test/packs.ts";
+import { slimCatalogue } from "../src/publish.ts";
+import { settle } from "../src/settle.ts";
+import { GRADED } from "../src/madd.ts";
+import { maddSide } from "../test/madd_built.ts";
 import { STOP_SETS, stopsOf, type StopSet } from "../src/stopset.ts";
 import { composed } from "../src/stops.ts";
 
@@ -49,8 +57,8 @@ export interface Collisions {
   missing: number;
   /** The closest sign to other ink, font units. */
   min: number;
-  /** The closest signs (page, slot, units), nearest first. */
-  worst: { rawi: string; page: number; slot: string | null; dist: number }[];
+  /** The closest signs (page, slot, units; the word and glyph it comes nearest), nearest first. */
+  worst: { rawi: string; page: number; slot: string | null; dist: number; other: string | null; otherG: number }[];
 }
 /** A change put in the page's draw list before it is measured: how a test makes the fault it must catch. */
 export type Fault = (dl: DrawList, page: number) => DrawList;
@@ -73,6 +81,38 @@ function shaperOf(script: Script): Promise<Shaper> {
   let s = shapers.get(script);
   if (!s) shapers.set(script, (s = (script === "indopak" ? loadIndopak() : loadShaper()).then((x) => { x.placed = new Map(); return x; })));
   return s;
+}
+
+/** One length for every graded madd kind of a rāwī that offers it: the reader's choice, completed as the app completes it
+ *  (src/settle.ts), and the pages it changes. */
+export interface Lengths { name: string; choice: Record<string, string>; pages: number[] }
+/** The choices that between them read every graded madd place of a rāwī at every length it can be given (the options of one
+ *  key: `badal` and each word's own). One choice for each length, named by it ("2 alifs"), or by the wajh's name where the
+ *  length is not a number of alifs; none for what the default already reads. */
+export function lengthChoices(rawi: string, layout: keyof typeof PAGES = "madinah15"): Lengths[] {
+  let l = choicesMade.get(`${layout} ${rawi}`);
+  if (!l) choicesMade.set(`${layout} ${rawi}`, (l = choicesOf(rawi, layout)));
+  return l;
+}
+const choicesMade = new Map<string, Lengths[]>();
+function choicesOf(rawi: string, layout: keyof typeof PAGES): Lengths[] {
+  const full = JSON.parse(readFileSync(join(packRoot(layout), "../options", `${rawi}.json`), "utf8"));
+  const keys: { key: string; category?: string; wujuh: { wajh: string }[]; pages: number[] }[] = full.keys;
+  const cat = slimCatalogue(full), { alifs } = maddSide(rawi, PAGES[layout].first, layout);
+  const length = (w: string) => (Object.hasOwn(alifs, w) ? `${alifs[w]} alifs` : w);
+  const graded = keys.filter((k) => k.category !== undefined && GRADED.has(k.category) && k.wujuh.length > 1);
+  const names = [...new Set(graded.flatMap((k) => k.wujuh.map((w) => length(w.wajh))))].sort();
+  return names.flatMap((name) => {
+    const asked = Object.fromEntries(graded.flatMap((k) => {
+      const w = k.wujuh.find((x) => length(x.wajh) === name);
+      return w && w !== k.wujuh[0] ? [[k.key, w.wajh]] : [];
+    }));
+    if (!Object.keys(asked).length) return [];
+    const got = settle(cat, asked);
+    if (!got) throw new Error(`${rawi}: ${name} for every graded madd kind cannot be read together (${JSON.stringify(asked)})`);
+    const moved = keys.filter((k) => Object.hasOwn(got.choice, k.key) && got.choice[k.key] !== k.wujuh[0]?.wajh);
+    return [{ name, choice: got.choice, pages: [...new Set(moved.flatMap((k) => k.pages))].sort((a, b) => a - b) }];
+  });
 }
 
 /** The pages measured in this thread, for one set of signs. */
@@ -116,7 +156,7 @@ export async function measureKinds(rawi: string, pages: number[], kinds: readonl
       }
       const c = clearance(shaper, dl, signs === "squares" ? (g) => g.mark === "sound" : signs === "lin" ? (g) => g.g === maddah && g.slot !== null && lin.has(g.slot!) : signs === "tawassut" ? (g) => g.g === maddah && !g.maddB : (g) => g.maddB === true);
       out.signs += c.n; out.within += c.within; out.touching += c.touching; out.min = Math.min(out.min, c.min);
-      for (const h of c.hits) out.worst.push({ rawi, page, slot: h.slot, dist: h.dist });
+      for (const h of c.hits) out.worst.push({ rawi, page, slot: h.slot, dist: h.dist, other: h.other, otherG: h.otherG });
     }
   }
   for (const out of Object.values(all)) out.worst.sort((a, b) => a.dist - b.dist).splice(20);
@@ -175,7 +215,7 @@ if (!isMainThread && workerData?.units) {   // (a thread of `measureAllKinds`; t
   const { units, kinds, what } = workerData as { units: Unit[]; kinds: Signs[]; what: What };
   parentPort!.postMessage(await measureUnits(units, kinds, what));
 } else if (isMainThread && import.meta.main) {
-  const { values: a } = parseArgs({ options: { rawi: { type: "string", default: "warsh" }, signs: { type: "string", default: "tul" }, script: { type: "string", default: "madinah" }, pauses: { type: "string", default: "madinah" }, layout: { type: "string", default: "madinah15" }, stops: { type: "string", default: "joined" }, sample: { type: "string", default: "1" }, jobs: { type: "string" }, worst: { type: "string", default: "0" } } });
+  const { values: a } = parseArgs({ options: { lengths: { type: "boolean", default: false }, rawi: { type: "string", default: "warsh" }, signs: { type: "string", default: "tul" }, script: { type: "string", default: "madinah" }, pauses: { type: "string", default: "madinah" }, layout: { type: "string", default: "madinah15" }, stops: { type: "string", default: "joined" }, sample: { type: "string", default: "1" }, jobs: { type: "string" }, worst: { type: "string", default: "0" } } });
   if (a.signs !== "tul" && a.signs !== "tawassut" && a.signs !== "lin" && a.signs !== "squares") throw new Error(`--signs ${a.signs}: tul, tawassut, lin or squares`);
   if (!SCRIPTS.includes(a.script as Script)) throw new Error(`--script ${a.script}: ${SCRIPTS.join(" or ")}`);
   if (!PAUSE_SETS.includes(a.pauses as PauseSet)) throw new Error(`--pauses ${a.pauses}: ${PAUSE_SETS.join(" or ")}`);
@@ -183,9 +223,24 @@ if (!isMainThread && workerData?.units) {   // (a thread of `measureAllKinds`; t
   if (!STOP_SETS.includes(a.stops as StopSet)) throw new Error(`--stops ${a.stops}: ${STOP_SETS.join(", ")}`);
   const step = Math.max(1, Math.floor(+a.sample!)), layout = a.layout as keyof typeof PAGES;
   const pages = pagesOf(layout, step);
-  const t0 = Date.now();
-  const c = await measureAll(a.rawi === "all" ? allRuwat() : a.rawi!, pages, a.jobs === undefined ? undefined : +a.jobs, { signs: a.signs, script: a.script as Script, pauses: a.pauses as PauseSet, layout, stops: a.stops as StopSet });
-  console.log(`${a.rawi}: ${c.pages} pages, ${c.signs} ${{ lin: "līn signs", tul: "ṭūl signs", tawassut: "ordinary maddahs", squares: "squares" }[a.signs]}, ${c.within} within 40 units, ${c.touching} touching,${a.signs === "squares" ? ` ${c.missing} missing,` : ""} closest ${c.min.toFixed(0)} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-  for (const w of c.worst.slice(0, +a.worst!)) console.log(`  ${w.rawi} page ${w.page} ${w.slot}: ${w.dist.toFixed(1)}`);
-  process.exit(c.touching || c.missing ? 1 : 0);
+  const t0 = Date.now(), jobs = a.jobs === undefined ? undefined : +a.jobs;
+  const what = { script: a.script as Script, pauses: a.pauses as PauseSet, layout, stops: a.stops as StopSet };
+  const ruwat = a.rawi === "all" ? allRuwat() : [a.rawi!];
+  const named = { lin: "līn signs", tul: "ṭūl signs", tawassut: "ordinary maddahs", squares: "squares" };
+  const report = (who: string, signs: Signs, c: Collisions) => {
+    console.log(`${who}: ${c.pages} pages, ${c.signs} ${named[signs]}, ${c.within} within 40 units, ${c.touching} touching,${signs === "squares" ? ` ${c.missing} missing,` : ""} closest ${c.min.toFixed(0)} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    for (const w of c.worst.slice(0, +a.worst!)) console.log(`  ${w.rawi} page ${w.page} ${w.slot}: ${w.dist.toFixed(1)} from ${w.other ?? "no word"}`);
+  };
+  let faults = 0;
+  if (a.lengths) for (const rawi of ruwat) {
+    for (const l of [{ name: "default", choice: {}, pages }, ...lengthChoices(rawi, layout)]) {
+      const got = await measureAllKinds(rawi, l.pages.filter((p) => pages.includes(p)), ["tul", "tawassut"], jobs, { ...what, choice: l.choice });
+      for (const k of ["tul", "tawassut"] as const) { report(`${rawi} [${l.name}]`, k, got[k]!); faults += got[k]!.touching; }
+    }
+  } else {
+    const signs = a.signs as Signs, c = await measureAll(ruwat, pages, jobs, { ...what, signs });
+    report(a.rawi!, signs, c);
+    faults = c.touching + c.missing;
+  }
+  process.exit(faults ? 1 : 0);
 }

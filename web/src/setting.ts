@@ -10,8 +10,9 @@
  * touch. `lineNeeds` measures it on the outlines, and `lineShifts` opens that gap and takes the room from the other gaps
  * of the page, a hair each: the page keeps its height.
  */
-import { layoutPage, outlinePolys, type DrawList, type Geometry, type LayoutOptions, type PageView, type Pt } from "./layout.ts";
+import { layoutPage, outlinePolys, type DrawGlyph, type DrawList, type Geometry, type LayoutOptions, type PageView, type Pt } from "./layout.ts";
 import { DEFAULT_TEXT_WIDTH, LINE_PITCH, madinaGeometry } from "./justify.ts";
+import { pathCommands } from "./outline.ts";
 import type { Shaper } from "./shape.ts";
 
 /** The widest pitch: beyond it the lines no longer read as one page. */
@@ -44,15 +45,16 @@ export function readerGeometry(upem: number, textWidth: number, pitch: number, r
 const COL = 20;   // font units per column
 /** The ink of columns `from`, `from + 1`, …: the lowest and the highest point of each (NaN where it has none). */
 interface Cols { from: number; lo: Float64Array; hi: Float64Array }
-const cache = new WeakMap<object, Map<number, Cols>>();
-/** A glyph's ink per COL-unit column: its lowest and highest point, from its outline. */
-function columns(src: Pick<Shaper, "glyphCommands">, g: number): Cols {
+const cache = new WeakMap<object, Map<number | string, Cols>>();
+/** A glyph's ink per COL-unit column: its lowest and highest point, from its outline (that of its own where it is drawn with
+ *  one: the ṭūl sign, taller than the maddah it is made of). */
+function columns(src: Pick<Shaper, "glyphCommands">, { g, path }: Pick<DrawGlyph, "g" | "path">): Cols {
   let m = cache.get(src);
   if (!m) cache.set(src, (m = new Map()));
-  const hit = m.get(g);
+  const key = path ?? g, hit = m.get(key);
   if (hit) return hit;
   const at = new Map<number, [lo: number, hi: number]>();
-  for (const p of outlinePolys(src.glyphCommands(g)) as Pt[][]) {
+  for (const p of outlinePolys(path ? pathCommands(path) : src.glyphCommands(g)) as Pt[][]) {
     p.forEach(([ax, ay], i) => {
       const [bx, by] = p[(i + 1) % p.length];
       const steps = Math.max(1, Math.ceil(Math.abs(bx - ax) / (COL / 2)));
@@ -65,7 +67,7 @@ function columns(src: Pick<Shaper, "glyphCommands">, g: number): Cols {
   const xs = [...at.keys()], from = Math.min(...xs), n = xs.length ? Math.max(...xs) - from + 1 : 0;
   const out: Cols = { from, lo: new Float64Array(n).fill(NaN), hi: new Float64Array(n).fill(NaN) };
   for (const [x, [lo, hi]] of at) { out.lo[x - from] = lo; out.hi[x - from] = hi; }
-  m.set(g, out);
+  m.set(key, out);
   return out;
 }
 
@@ -97,7 +99,7 @@ export function lineNeeds(src: Pick<Shaper, "glyphCommands">, dl: Drawn): number
     const down = new Reach(), up = new Reach();
     for (let i = ln.glyphs[0]; i < ln.glyphs[1]; i++) {
       const q = dl.glyphs[i], s = q.scale / u, sx = s * (q.sx ?? 1), x0 = q.x / u, y0 = (ln.y - q.y) / u;   // (y up from the line)
-      const { from, lo, hi } = columns(src, q.g), n = lo.length;
+      const { from, lo, hi } = columns(src, q), n = lo.length;
       if (!n) continue;
       const a = Math.floor((x0 + from * COL * sx) / COL), b = Math.floor((x0 + (from + n - 1) * COL * sx) / COL);
       down.room(Math.min(a, b), Math.max(a, b));

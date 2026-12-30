@@ -2,7 +2,7 @@
  * The corpus units: each is a list of items (a page view, a slice of HarfBuzz's words, a rāwī), and what to check on
  * one item.
  * test/corpus.ts runs them over worker threads and keeps a pass cache; the tests read the totals
- * (test/layout.test.ts, labels.test.ts, parity.test.ts, indopak.test.ts, madd_collisions.test.ts, global.test.ts, reading.test.ts).
+ * (test/layout.test.ts, labels.test.ts, parity.test.ts, indopak.test.ts, madd_collisions.test.ts, madd_lengths.test.ts, global.test.ts, reading.test.ts).
  *
  * `prepare(id)` reads what the check reads and returns its `key` (the sha256 of those bytes) and `run`: the cached
  * contribution of an item whose key is unchanged is used instead of running. Whatever else decides a verdict (the modules
@@ -25,7 +25,7 @@ import { marginWords, PARTS, wordsBefore } from "../src/juzquarters.ts";
 import { checkScript, scriptCtx, type ScriptCtx } from "./indopak_checks.ts";
 import { checkPauses, withTable } from "./pause_checks.ts";
 import { messageOf, SectionsFailed } from "./sections.ts";
-import { allRuwat, measureKinds, mergeKinds, PAGES, pagesOf, unitsOf, type ByKind, type Signs, type What } from "../scripts/madd_collisions.ts";
+import { allRuwat, lengthChoices, measureKinds, mergeKinds, PAGES, pagesOf, unitsOf, type ByKind, type Signs, type What } from "../scripts/madd_collisions.ts";
 import { builtFiles, builtMadd } from "./madd_built.ts";
 import { allPacks, brokenCatalogue, cat, checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, mismatchesIn, modelCatalogue, MODEL, OPT, partialMismatches, randomChoices, readVectors, ruwatWithConstraints, skipUnset, unboundOf, vectorData, type Vec } from "./pack_checks.ts";
 import type { Catalogue } from "../src/options.ts";
@@ -342,7 +342,9 @@ const beside = (rawi: string) => rawiOf(rawi) !== rawi;
  *  drawn once. */
 export const others = (): string[] => allRuwat().filter((r) => r !== "warsh" && !beside(r));
 /** What is measured over all the pages of a layout: whose, which signs, with which choice and settings. */
-interface Sweep { ruwat: "warsh" | "khallad" | "others"; kinds: Signs[]; what: What }
+/** `lengths`: in place of the default reading, every length choice of each rāwī (`lengthChoices`), the pages each changes;
+ *  "all": every rāwī with madd data. */
+interface Sweep { ruwat: "warsh" | "khallad" | "others" | "all"; kinds: Signs[]; what: What; lengths?: true }
 export const SWEEPS = {
   warsh: { ruwat: "warsh", kinds: ["tul", "tawassut", "lin", "squares"], what: {} },
   warsh_lin_tul: { ruwat: "warsh", kinds: ["lin"], what: { choice: LIN_TUL } },
@@ -353,16 +355,28 @@ export const SWEEPS = {
   others16_indopak: { ruwat: "others", kinds: ["tul", "tawassut"], what: INDOPAK16 },
   others15_indopak: { ruwat: "others", kinds: ["tul", "tawassut"], what: INDOPAK15 },
 } satisfies Record<string, Sweep>;
-const madd: Unit = {
-  id: "madd",
-  tests: ["madd_collisions.test.ts"],
-  cost: 240,
+// --- madd_lengths: madd_lengths.test.ts --------------------------------------------------------------------------------
+/** Every length a rāwī can choose for each graded madd kind (the sweeps above read the defaults, and Warsh's badal is qaṣr
+ *  by default); and on a print's pages in the IndoPak script, where a sign can meet the line above. A unit of their own, so
+ *  that CI's parts stay even. */
+export const LENGTH_SWEEPS = {
+  lengths: { ruwat: "all", kinds: ["tul", "tawassut"], what: {}, lengths: true },
+  lengths15_indopak: { ruwat: "warsh", kinds: ["tul", "tawassut"], what: INDOPAK15, lengths: true },
+  khallad16_indopak: { ruwat: "khallad", kinds: ["tul"], what: INDOPAK16 },
+} satisfies Record<string, Sweep>;
+const sweep = (name: string) => ({ ...SWEEPS, ...LENGTH_SWEEPS })[name as keyof typeof SWEEPS | keyof typeof LENGTH_SWEEPS] as Sweep;
+const maddUnit = (id: string, tests: string[], cost: number, sweeps: Record<string, Sweep>): Unit => ({
+  id,
+  tests,
+  cost,
   files: [],
   items() {
     if (!builtMadd()) return [];
-    return (Object.entries(SWEEPS) as [string, Sweep][]).flatMap(([name, { ruwat, what }]) => {
+    return Object.entries(sweeps).flatMap(([name, { ruwat, what, lengths }]) => {
       const layout = what.layout ?? "madinah15", rest = others();
       if (!builtMadd("hafs", layout)) return [];
+      if (lengths) return (ruwat === "all" ? allRuwat() : [ruwat]).flatMap((rawi) => lengthChoices(rawi, layout).flatMap((l) =>
+        unitsOf(rawi, l.pages).map((u) => `${name}|${rawi}|${u.pages.join(",")}|${l.name}`)));
       const units = ruwat === "others" ? unitsOf(rest, (r) => pagesOf(layout, rest.length, rest.indexOf(r))) : unitsOf(ruwat, pagesOf(layout));
       return units.map((u) => `${name}|${u.rawi}|${u.pages.join(",")}`);
     });
@@ -370,20 +384,22 @@ const madd: Unit = {
   chunk: 4,
   weight: 6,
   prepare(id) {
-    const [name, rawi, list] = id.split("|"), pages = list.split(",").map(Number);
-    const { kinds, what }: Sweep = SWEEPS[name as keyof typeof SWEEPS];
-    return one(sha256(id, ...builtFiles(rawi, bundleOf(pages[0]), what.layout).map((f) => readFileSync(f))), () => measureKinds(rawi, pages, kinds, undefined, what));
+    const [name, rawi, list, length] = id.split("|"), pages = list.split(",").map(Number);
+    const { kinds, what: own } = sweep(name);
+    const what = length ? { ...own, choice: lengthChoices(rawi, own.layout).find((l) => l.name === length)!.choice } : own;
+    return one(sha256(id, JSON.stringify(what), ...builtFiles(rawi, bundleOf(pages[0]), what.layout).map((f) => readFileSync(f))), () => measureKinds(rawi, pages, kinds, undefined, what));
   },
-};
-/** What a sweep of the unit `madd` found over all its pages. */
-export const sweepOf = (contrib: Record<string, ByKind>, name: keyof typeof SWEEPS): ByKind =>
-  mergeKinds(Object.entries(contrib).flatMap(([id, c]) => (id.startsWith(`${name}|`) ? [c] : [])), SWEEPS[name].kinds);
+});
+const madd = maddUnit("madd", ["madd_collisions.test.ts"], 240, SWEEPS), madd_lengths = maddUnit("madd_lengths", ["madd_lengths.test.ts"], 340, LENGTH_SWEEPS);
+/** What a sweep of the unit `madd` or `madd_lengths` found over all its pages. */
+export const sweepOf = (contrib: Record<string, ByKind>, name: keyof typeof SWEEPS | keyof typeof LENGTH_SWEEPS): ByKind =>
+  mergeKinds(Object.entries(contrib).flatMap(([id, c]) => (id.startsWith(`${name}|`) ? [c] : [])), sweep(name).kinds);
 
 const indopak = pairUnit("indopak", "madinah15", true, 185), lines13 = pairUnit("lines13", "indopak13", false, 55), lines13_indopak = pairUnit("lines13_indopak", "indopak13", true, 50);
 const lines16 = pairUnit("lines16", "indopak16", false, 40), lines16_indopak = pairUnit("lines16_indopak", "indopak16", true, 35);
 const lines15 = pairUnit("lines15", "indopak15", false, 40), lines15_indopak = pairUnit("lines15_indopak", "indopak15", true, 38);
 const pauses = pairUnit("pauses", "madinah15", false, 95, true), pauses13_indopak = pairUnit("pauses13_indopak", "indopak13", true, 90, true), pauses16_indopak = pairUnit("pauses16_indopak", "indopak16", true, 65, true), pauses15_indopak = pairUnit("pauses15_indopak", "indopak15", true, 70, true);
-export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, lines16, lines16_indopak, lines15, lines15_indopak, pauses, pauses13_indopak, pauses16_indopak, pauses15_indopak, madd, shapes, global, reading };
+export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, lines16, lines16_indopak, lines15, lines15_indopak, pauses, pauses13_indopak, pauses16_indopak, pauses15_indopak, madd, madd_lengths, shapes, global, reading };
 
 // --- one job: what a worker (or the main thread, inline) does ---------------------------------------------------------------
 
