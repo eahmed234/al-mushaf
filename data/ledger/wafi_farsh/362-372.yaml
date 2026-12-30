@@ -657,13 +657,12 @@ rulings:
   - "khalaf_an_hamzah «وَّنُحَاسٞ» (idghām of the tanwīn without ghunnah: uṣūl)"
 - page: 365
   n: 7
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 4 places"
-  data: "differs"
+  state: "holds"
+  data: "agrees"
   engine: "agrees"
   sura: 55
   word: "لم يطمثهن (both)"
-  ruling: "Runs over pp365-366. The data gives one wajh each: al-Duri ḍamm-first, Abu al-Harith kasr-first (madhhab 1 only), no khulf. The page gives three madhāhib: madhhab 2 (ḍamm-first for Abu al-Harith too, which the poem calls the naṣṣ of al-Layth) and madhhab 3 (either one ḍamm, for both ruwāt), and the order for jamʿ (first word: ḍamm then kasr; second: kasr then ḍamm). Missing: Abu al-Harith ḍamm-first; the takhyīr for al-Duri (kasr-first). The page does not say which madhhab is taken for a single riwāyah. The engine reads exactly what the data holds."
+  ruling: "Runs over pp365-366; read again 2026-12-30. Three madhāhib: al-Duri ḍamm-first and Abu al-Harith kasr-first (madhhab 1); ḍamm-first for both (madhhab 2, which the poem calls the naṣṣ of al-Layth); either one ḍamm for both ruwāt (madhhab 3). Never both ḍamm or both kasr. In jamʿ the first word is read with ḍamm then kasr, the second with kasr then ḍamm. The page does not say which madhhab is taken for a single riwāyah: the default is madhhab 1 (docs/decisions.md, \"The open readings\"). The data gives both ways at each place, tied by the relation kisai_yatmith."
   places: ["55:56:5", "55:74:2"]
   readings:
   - ruwat: ["duri_kisai"]
@@ -685,12 +684,12 @@ rulings:
   - "duri_kisai 55:56:5 «يَطۡمُثۡهُنَّ», 55:74:2 «يَطۡمِثۡهُنَّ»"
   - "abul_harith 55:56:5 «يَطۡمِثۡهُنَّ», 55:74:2 «يَطۡمُثۡهُنَّ»"
   - "hafs «يَطۡمِثۡهُنَّ» both"
-  - "no other wujūh offered at either slot"
+  - "both wujūh offered at either slot, and the like pairs refused: tests/test_rulings.py"
 - page: 366
   n: 1
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine agrees); no place of it can be asked here"
-  data: "differs"
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
   engine: "agrees"
   same_as: "p365 n7"
   ruling: "Continuation of the three madhāhib of يطمثهن for al-Kisai."

@@ -6,8 +6,9 @@ use crate::page::{Render, View};
 use crate::pack::{Judge, Kind, Pack, Refused, SCHEMA, avail, product};
 use crate::random::Random;
 use crate::rawi::Rawi;
-use crate::relations::{FarshRead, Offered, Scope, Selection};
+use crate::relations::{FarshRead, Offered, Scope, Selection, farsh_key};
 use crate::rules::waqf::Combo;
+use crate::slot::Slot;
 use crate::span::Chosen;
 use crate::statements::ChoiceKey;
 use crate::vocab::{Val, Vals};
@@ -180,8 +181,12 @@ pub fn rows(x: &Render, p: &Pack, limit: usize, samples: usize, rng: &mut Random
     let forms: Vec<Option<&Combo>> = waqf.iter().flat_map(|w| &p.keys[*w].1)
         .map(|l| c.as_ref().and_then(|c| c.forms.iter().find(|f| f.0 == *l)).and_then(|f| f.1.combo())).collect();
     let judge = p.judge();
+    // (of the farsh words, those a row names)
+    let words: Vec<(usize, Slot)> =
+        rows.iter().flat_map(|r| r.farsh()).filter_map(|s| Some((p.keys.iter().position(|k| k.0 == farsh_key(s))?, s))).collect();
+    let judged = |i: &usize| p.keys[*i].2 != Kind::Farsh || words.iter().any(|w| w.0 == *i);
     let sw: Vec<usize> = (0..p.keys.len())
-        .filter(|i| p.keys[*i].2 != Kind::Farsh && p.keys[*i].1.len() > 1 && !p.tied.contains_key(&p.keys[*i].0)).collect();
+        .filter(|i| judged(i) && p.keys[*i].1.len() > 1 && !p.tied.contains_key(&p.keys[*i].0)).collect();
     let sizes: Vec<usize> = sw.iter().map(|i| p.keys[*i].1.len()).collect();
     let usul: Vec<(usize, ChoiceKey, Vec<Val>)> = p.keys.iter().enumerate().filter(|(_, k)| k.2 == Kind::Usul)
         .filter_map(|(i, k)| Some((i, ChoiceKey::parse(&k.0)?, k.1.iter().map(|v| Val::parse(v)).collect::<Option<_>>()?))).collect();
@@ -200,10 +205,11 @@ pub fn rows(x: &Render, p: &Pack, limit: usize, samples: usize, rng: &mut Random
         tied.iter().for_each(|(k, q)| ix[*k] = ix[*q]);
         let sel: Selection = usul.iter().map(|(i, k, vs)| (*k, vs[ix[*i]])).collect();
         let stop = waqf.and_then(|w| forms[ix[w]]);
-        let relations = rows.iter().all(|r| r.refuses(&sel, &FarshRead::default(), Scope::Span, &span, stop).is_none());
+        let farsh: FarshRead = words.iter().map(|(i, s)| (*s, p.keys[*i].1[ix[*i]].clone())).collect();
+        let relations = rows.iter().all(|r| r.refuses(&sel, &farsh, Scope::Span, &span, stop).is_none());
         out.cases += 1;
         if relations != judge.allows(&ix) {
-            let choice = p.keys.iter().zip(&ix).filter(|(k, _)| k.2 != Kind::Farsh).map(|(k, j)| (k.0.clone(), k.1[*j].clone()));
+            let choice = (0..ix.len()).filter(judged).map(|i| (p.keys[i].0.clone(), p.keys[i].1[ix[i]].clone()));
             let why = format!("the relations {} it", if relations { "allow" } else { "refuse" });
             out.failures.push(Failure { rawi: p.rawi, page: p.page, choice: choice.collect(), why });
         }

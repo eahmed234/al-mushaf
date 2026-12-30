@@ -431,12 +431,11 @@ pub fn catalogue(x: &Render, r: Rawi, packs: &[(Pack, Facts)], names: &Labels, p
 fn binds(packs: &[(Pack, Facts)]) -> Res<IndexMap<&str, Vec<Bind>>> {
     let mut out: IndexMap<&str, Vec<Bind>> = IndexMap::new();
     for (p, _) in packs {
-        let judged: Vec<_> = p.keys.iter().filter(|k| k.2 != Kind::Farsh).collect();
         for c in &p.constraints {
             let mut need: BTreeSet<&String> = BTreeSet::new();
             for cat in &c.cats {
-                let own = judged.iter().find(|k| k.0 == *cat);
-                let k = own.or_else(|| judged.iter().find(|k| p.as_base.get(&k.0) == Some(cat)));
+                let own = p.keys.iter().find(|k| k.0 == *cat);
+                let k = own.or_else(|| p.keys.iter().find(|k| p.as_base.get(&k.0) == Some(cat)));
                 let none = || format!("{} p{}: {} binds but no option supplies {cat}", p.rawi.name(), p.page, c.id);
                 let k = &k.ok_or_else(none)?.0;
                 need.insert(k);
@@ -445,7 +444,7 @@ fn binds(packs: &[(Pack, Facts)]) -> Res<IndexMap<&str, Vec<Bind>>> {
             let mut tied: Vec<_> = p.tied.iter().filter(|(k, _)| need.contains(k)).map(|(k, v)| (k.clone(), v.clone())).collect();
             tied.sort();
             let base = |k: &&String| Some((k.to_string(), p.as_base.get(*k)?.clone()));
-            let keys = need.iter().map(|k| (k.to_string(), judged.iter().find(|x| x.0 == **k).map(|x| x.1.clone()).unwrap_or_default()));
+            let keys = need.iter().map(|k| (k.to_string(), p.keys.iter().find(|x| x.0 == **k).map(|x| x.1.clone()).unwrap_or_default()));
             let b = Bind {
                 keys: keys.collect(),
                 tied: tied.into_iter().collect(),

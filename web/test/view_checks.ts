@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict";
 import { outlineDist } from "../src/outline.ts";
-import { drawnItem, layoutPage as realLayout, lineRuns, QUARTER, quarterColumnFor, RUKU_BESIDE, verseOf, sliceGeometry, type DrawList, type Fit, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
+import { drawnItem, layoutPage as realLayout, lineRuns, pastPause, QUARTER, quarterColumnFor, RUKU_BESIDE, verseOf, sliceGeometry, type DrawList, type Fit, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import { fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { LINE_CLEAR, lineNeeds, lineShifts } from "../src/setting.ts";
@@ -167,7 +167,8 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
     assert.equal(bars.filter((b) => b.kind === "bar" && b.dash).length, farsh, `${v.rawi} p${v.page} farsh bars`);
   });
   // over_signs.test.ts: every sakt before a hamzah has the small sīn, every ishmām and ikhtilās the empty diamond, every
-  // ḍammah of a tanwīn the small ḍammah, once, over its own word and clear of all ink of its line; no other word has one
+  // ḍammah of a tanwīn the small ḍammah, once, over its own word, its middle inside the text and not past the word's pause
+  // sign, and clear of all ink of its line; no other word has one
   if (dl) S.run("over", () => {
     const words = new Set(items(v).flatMap((i) => (i.t === "word" && i.text != null ? [i.slot] : []))), at = `${v.rawi} p${v.page}`, damm = isDamm(v);
     const want = v.rules.filter((r) => words.has(r.slot) && !r.off_page && (isSakt(r) || damm(r) || (r.cat === "farsh_feature" && /^(ishmam|ikhtilas)$/.test(r.wajh) && r.slot !== "12:11:6")));
@@ -179,6 +180,9 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
       out.over++;
       const [a, , c] = shaper.inkBounds(g.g), x = g.x + ((a + c) / 2) * g.scale, w = dl.words.find((q) => q.slot === g.slot && x > q.x0 - 200 * dl.scale && x < q.x1 + 200 * dl.scale);
       assert.ok(w, `${at} ${g.slot}: its sign is not over its word`);
+      assert.ok(x >= geom.marginLeft && x <= geom.width - geom.marginRight, `${at} ${g.slot}: its sign is out at the page's edge`);
+      const pause = dl.glyphs.slice(...l.glyphs).find((o) => o.mark === "pause" && o.slot === g.slot);
+      assert.ok(!pause || !pastPause(shaper, g, pause), `${at} ${g.slot}: its sign is past the pause sign`);
       const others = dl.glyphs.slice(...l.glyphs).filter((o) => o !== g).flatMap((o) => drawnPolys(shaper, o));
       assert.ok(clearOf(drawnPolys(shaper, g).flatMap((p) => outlinePoints([p], 10 * dl.scale)), others, OVER_CLEAR * dl.scale, [[0, 0]]), `${at} ${g.slot}: its sign touches other ink`);
     }

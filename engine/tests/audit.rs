@@ -2,7 +2,7 @@
 //! one broken, which it names; and the register: a contradiction it lacks fails the run, so does one it has that is gone,
 //! and a register that is not well formed is an error. Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
 use mushaf_engine::api::Mushaf;
-use mushaf_engine::audit::{self, Asks, Did, Fault, Line, Offer, Register, Seen};
+use mushaf_engine::audit::{self, Asks, Did, Fault, Line, Offer, Register, Seen, Tie};
 use mushaf_engine::decode::decode;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::records;
@@ -244,6 +244,35 @@ fn the_choices_are_the_lines() {
         found(|out| audit::choice_said(&lines, &Chosen::from([("hamzatayn".into(), v.into())]), "", out)).len()
     };
     assert_eq!((said("tashil", "tashil"), said("tahqiq", "tashil"), said("ibdal", "ibdal")), (0, 1, 1));
+}
+
+/// Two words read each otherwise than the other. The broken inputs: a default pair that is not allowed, a way that stands with
+/// nothing, a pair read that the row does not allow (in the whole reading, as where the words are on two pages; in one passage),
+/// and one refused that it does.
+#[test]
+fn a_tie_of_farsh_words_is_held() {
+    let pair = |a: &str, b: &str| vec![a.to_owned(), b.to_owned()];
+    let both = vec![pair("u", "i"), pair("i", "u")];
+    let ways = |a: &str, b: &str| pair(a, b);
+    let tie = Tie {
+        row: "row".into(),
+        words: vec![(slot("55:56:5"), ways("u", "i")), (slot("55:74:2"), ways("i", "u"))],
+        allowed: both.clone(),
+        whole: both.clone(),
+        passage: both,
+    };
+    let held = |t: &Tie| found(|out| audit::farsh_tie(t, out)).into_iter().map(|f| f.what).collect::<Vec<_>>();
+    assert!(held(&tie).is_empty());
+    let broken = |f: fn(&mut Tie)| {
+        let mut t = tie.clone();
+        f(&mut t);
+        held(&t).join("; ")
+    };
+    assert!(broken(|t| t.words[1].1.reverse()).contains("the defaults"));
+    assert!(broken(|t| t.words[0].1.push("a".into())).contains("stands with nothing"));
+    assert!(broken(|t| t.whole.push(vec!["u".into(), "u".into()])).contains("not allowed, and read in the whole reading"));
+    assert!(broken(|t| t.passage.push(vec!["i".into(), "i".into()])).contains("not allowed, and read in one passage"));
+    assert!(broken(|t| drop(t.passage.pop())).contains("refused in one passage"));
 }
 
 // --- the text and the context -----------------------------------------------------------------------------------------

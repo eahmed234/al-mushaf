@@ -349,7 +349,7 @@ label's derivations from the engine's stop forms), equal row for row (`the_rows_
 
 ### A choice over the whole muṣḥaf
 
-The site keeps one choice per rāwī for every page. A row over a farsh word (Khallād's sakt with the ṣād of 1:6:2) is in no page's constraints, only in the catalogue's. A constraint binds only on pages where all its categories occur, so a
+The site keeps one choice per rāwī for every page. A row over a farsh word is in a page's constraints where the page has all it names (55:56:5 and 55:74:2 for al-Kisāʾī's two, page 481 of the 16-line layout), else only in the catalogue's (the same two words in the other layouts; Khallād's sakt with the ṣād of 1:6:2). The web judges such a row by the catalogue's `relations` on every page (`violated` in `web/src/pack.ts` leaves farsh words out). A constraint binds only on pages where all its categories occur, so a
 choice could pass on one page and fail on the next. The catalogue therefore lists under `constraints.enforced[].binds`
 every distinct way each constraint binds on the built pages. `wholeChoice` (in `web/src/options.ts`; unset tied keys
 follow their parent) and `globalConflicts` check the choice against all of them at once. `web/test/global.test.ts`
@@ -795,13 +795,19 @@ letter. The text, the view and the packs are as they were; the sign is a glyph o
 - **Place.** After the line's ink is laid: centred over the letter's highest mark, `gap` 40 above it; from there the least way up or
   aside (`reach` 400) that is 40 units clear of the line's ink by its outline, else 25, else 12, and 25 from the whole box of an
   Indo-Pak pause sign. The letters are not moved for it. No clear place is a warning of the layout, which no page gives.
+- **Under a pause sign at a line's end.** The pause sign stands over the word's end there, and could leave the sīn or the
+  diamond no place but past it, out at the page's edge (Khalaf's 30:21:14, Madinah p. 406; 16:71:19, 16-line p. 248). Then
+  the sign takes its place over its letter as if the pause sign were not there, and the pause sign goes up over it
+  (`pastPause`, `PAUSE_LIFTED`).
 - **The small ḍammah** (`TANWIN_DAMM`) is on the tanwīn's upper stroke, `gap` 24 from it by the outlines, at 0.85 of the font's ḍammah
   (a little larger than the prints', to be seen in black and white on a screen 600 pixels wide). Over the letter the strokes
   stay where they are. Under it the ḍammah is between the letter and the strokes, and the two go down together the least way
   that is clear of the line's ink; a way aside counts three times, so they stay under their letter.
 - **Bar.** The sign stands for the bar its rule had under the word. The sīn is in ink; the diamond and the small ḍammah have their
   rule's colour.
-- **Check.** `view_checks.ts` `over`, on every page of the corpus: each sign once, over its own word, clear of its line's ink.
+- **Check.** `view_checks.ts` `over`, on every page of the corpus: each sign once, over its own word, its middle inside the text
+  and not past the word's pause sign, clear of its line's ink. Where the other layouts are drawn a fifth at a time, every page of
+  Khalaf's where such a word ends a line is drawn besides (`corpus_units.ts` `saktMeetsPause`).
   `web/test/over_signs.test.ts`: the letter, the forms of a stop, the pause signs, the small ḍammah at each of its places.
 
 #### The stretched tatweel and the word's own kashida
@@ -837,7 +843,17 @@ letter. The text, the view and the packs are as they were; the sign is a glyph o
 no maddah, tawassuṭ the ordinary maddah, ṭūl a second sign (the lengths are decisions.md's: 1, 2, 3 alifs). A length
 name with no number, and the ʿāriḍ, are left as they are. A letter with two rules of different lengths takes the longer.
 Nothing here decides a reading: the places are the view's own rules and the letter each sits on is
-`engine/src/madd_place.rs`'s. A word with no row for its text (a stop form's) is left as its text has it.
+`engine/src/madd_place.rs`'s.
+
+The data has the page's words, not the stops'. A word stopped on:
+
+- written as the page writes it, takes its letters from those rows. Its rules may be fewer than the page's and so numbered
+  anew; a row is then found by the rule's place among the word's rules of its kind (`rowFinder`), where the counts agree.
+- has no maddah on the letter the rows give to a munfaṣil, once the stop form has no such rule and no hamzah follows in the
+  word: the next word's hamzah is not reached (`parted`; also where the stop writes the word otherwise earlier on and ends
+  it as before). Where the stop form reads a badal there instead, the letter has the badal's length (رَءَآ, budur 156).
+- is otherwise left as its text has it: a form written otherwise has no rows, and a munfaṣil whose hamzah is inside the
+  word (يَٰٓأَيُّهَا) has no rule in the stop form, so a ṭūl shows as the ordinary maddah.
 
 - `layoutPage` with `maddSign` draws the second form as the ṭūl sign (`tulShape`; the shape is in `madd_shapes.ts`: the
   font's maddah climbing a little more, with an upright on its level run), raised over a dagger alif and over the mīm's
@@ -848,14 +864,20 @@ Nothing here decides a reading: the places are the view's own rules and the lett
   the font's maddah, within 35 units of its middle. A hamzah over a standing kasrah on a kashida is treated as a small
   letter: in the IndoPak script Warsh's badal after the hamzah of 2:61:52 and its like is written so, and the font would set its
   sign back over the yāʾ before, on its sukūn.
-- The font makes room for its own maddah, not for the upright: where the sign would stand under `TUL_CLEAR` 20 units from other
-  ink of its word, `tulMove` takes it the least way up or aside that is clear (the shaddah beside it in the IndoPak font, the
-  small sīn of Abū Jaʿfar's openings). With the signs on, an ordinary maddah nearer than `MADDAH_NEAR` 10 is moved the same way:
-  in the IndoPak script the short form stands for the length where the font has room for its long one alone (18:98:11).
+- The font makes room for its own maddah, not for the upright: where a sign would stand under `TUL_CLEAR` 20 units from
+  other ink of its word, `tulMove` takes it the least way up or aside that is clear (the shaddah beside it in the IndoPak
+  font, the small sīn of Abū Jaʿfar's openings). With the signs on, an ordinary maddah is held to the same 20: in the
+  IndoPak script the short form stands for the length where the font has room for its long one alone (18:98:11).
+  - The search steps by 12 units, to 156. Where no step has the 20, a place between the steps does if one is within
+    `TUL_NEAR` 48 of where the steps left the sign, a little down allowed (the kāf's arm, 2:98:8, p. 15).
+  - A maddah between a small alif and a tas-hīl dot has no such place (Warsh's ءَا۬مَنتُم in the IndoPak script, 7:123:3,
+    p. 165): it is placed as if the dot were not there and the dot goes up over it (`liftDot`).
 - That is the sign against its own word. Once a line is drawn, each sign is held to the rest of it too (`clearOfLine`):
-  where another word's ink or a pause sign comes nearer (a ṭūl sign `TUL_CLEAR` 20, an ordinary maddah `MADDAH_NEAR` 10),
-  the sign goes the least way up or aside that is clear of all of the line's ink; every other sign stays. Warsh's badal
-  read with tawassuṭ puts a maddah on the alif of آٰيَةٗ, on the round zero of يَرَوَاْ before it (54:2:2-3, p. 528).
+  where another word's ink or a pause sign comes nearer than 20, the sign goes the least way up or aside that is clear of
+  all of the line's ink; every other sign stays. Warsh's badal read with tawassuṭ puts a maddah on the alif of آٰيَةٗ, on
+  the round zero of يَرَوَاْ before it (54:2:2-3, p. 528).
+- The checks hold every sign to 19 units (the move is by points along the sign, the measure by its outline): units `madd`
+  and `madd_lengths`; `MADD_CLEARED` off is their broken input.
 - The line above is kept off by the lines' own spacing: `lineNeeds` (`setting.ts`) measures each glyph as it is drawn, the
   ṭūl sign with its upright (53:37:3, 16-line p. 476).
 - On a līn letter the sign, of either length, stands `MADD_OVER_SUKUN` 88 units above the letter's sukūn (the gap of the

@@ -3,12 +3,3 @@
 # with its fault. An entry: the invariant, the rule's key, what is wrong, under what it is read (default; the key of a
 # choice; `stop` with the form's name, a last * for any ending), and by rāwī the words, or the count of them where the
 # fault is of every word of a kind.
-- check: twice_offered
-  key: hamzatayn_wasl
-  why: "The word's two ways are offered twice, as its farsh and as hamzatayn_wasl; with the farsh's tas-hīl chosen the
-    second does nothing"
-  places:
-    duri_abuamr: ['10:81:8']
-    susi: ['10:81:8']
-    ibn_wardan: ['10:81:8']
-    ibn_jammaz: ['10:81:8']

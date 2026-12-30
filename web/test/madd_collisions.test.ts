@@ -26,6 +26,7 @@ async function swept(name: keyof typeof SWEEPS): Promise<ByKind> {
 test("all 604 Warsh pages: no ṭūl sign touches other ink, and each keeps its clearance", { skip, timeout: 600_000 }, async () => {
   const { tul, tawassut } = await swept("warsh"), c = tul!;
   assert.equal(tawassut!.touching, 0);
+  assert.ok(tawassut!.min >= 19, `closest maddah ${tawassut!.min}: ${JSON.stringify(tawassut!.worst.slice(0, 3))}`);
   assert.equal(c.pages, 604);
   assert.ok(c.signs > 5000, `${c.signs} signs: the check measured too few`);
   assert.equal(c.touching, 0, JSON.stringify(c.worst.slice(0, 5)));
@@ -61,11 +62,11 @@ test("all 604 of Khallād's, whose muttaṣil and munfaṣil are ṭūl: no sign
   assert.ok(c.min >= 20, `closest ${c.min}: ${JSON.stringify(c.worst.slice(0, 3))}`);   // (2:98:8, p. 15: off the kāf's arm)
 });
 
-/** The ṭūl signs and the ordinary maddahs of the pages the other nineteen share (an ordinary maddah stays where the font sets it
- *  unless nearer than 10). */
+/** The ṭūl signs and the ordinary maddahs of the pages the other nineteen share (either is moved where it comes nearer than
+ *  20; 19 here: the move is by points along the sign, the measure by its outline). */
 async function bothSigns(sweep: "others" | "others13_indopak" | "others16_indopak" | "others15_indopak", pages: number): Promise<void> {
   const got = await swept(sweep);
-  for (const [signs, least, clear] of [["tul", 600, 20], ["tawassut", 2000, 9]] as const) {
+  for (const [signs, least, clear] of [["tul", 600, 20], ["tawassut", 2000, 19]] as const) {
     const c = got[signs]!;
     assert.equal(c.pages, pages);
     assert.ok(c.signs > least, `${c.signs} ${signs}: the check measured too few`);
@@ -109,7 +110,7 @@ test("the short maddah that stands for the length in the IndoPak script is moved
   const what = { layout: "indopak13", script: "indopak", signs: "tawassut" } as const;
   const c = await measure("hafs", [424], undefined, what);
   assert.equal(c.touching, 0);
-  assert.ok(c.min >= 10, `closest ${c.min}`);
+  assert.ok(c.min >= 19, `closest ${c.min}`);
   // broken input: back towards the font's place for it
   const maddah = (await loadIndopak()).glyphOf(0x0653);
   const back: Fault = (dl) => ({ ...dl, glyphs: dl.glyphs.map((g) => (g.slot === "18:98:11" && g.g === maddah ? { ...g, x: g.x + 48 * g.scale } : g)) });

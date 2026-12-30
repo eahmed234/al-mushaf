@@ -153,9 +153,8 @@ impl<'a> Judge<'a> {
     /// stands for it.
     pub fn new(keys: &'a [PageKey], as_base: &IndexMap<String, String>, rows: impl IntoIterator<Item = &'a Constraint>) -> Self {
         let of = |cat: &String| {
-            let judged = || keys.iter().enumerate().filter(|(_, k)| k.2 != Kind::Farsh);
-            let own = judged().find(|(_, k)| k.0 == *cat);
-            own.or_else(|| judged().find(|(_, k)| as_base.get(&k.0) == Some(cat))).map(|x| x.0)
+            let own = keys.iter().position(|k| k.0 == *cat);
+            own.or_else(|| keys.iter().position(|k| k.2 != Kind::Farsh && as_base.get(&k.0) == Some(cat)))
         };
         let rows = rows.into_iter().filter_map(|c| Some((c, c.cats.iter().map(of).collect::<Option<_>>()?))).collect();
         Judge { keys, rows }
@@ -586,7 +585,7 @@ impl<'a> Reader<'a> {
     /// The options a constraint names.
     fn partners(&self) -> Vec<usize> {
         let named = |k: &String| self.constraints.iter().any(|c| c.cats.contains(k));
-        let is = |k: &PageKey| k.2 != Kind::Farsh && (named(&k.0) || self.as_base.get(&k.0).is_some_and(named));
+        let is = |k: &PageKey| named(&k.0) || self.as_base.get(&k.0).is_some_and(named);
         self.switchable().into_iter().filter(|i| is(&self.keys[*i])).collect()
     }
     /// A tied option at the value of the one it follows.
@@ -612,8 +611,9 @@ pub fn product(sizes: &[usize]) -> impl Iterator<Item = Vec<usize>> {
 }
 
 /// The page's options that stand for a category, and the rows that bind on it: over its options; and a row with a position
-/// on the stop form, written out on its options and the stop's labels. A row over a farsh word is the whole reading's alone
-/// (`reading` in `catalogue.rs`): no page has the word and the row's other options, and one that had would be refused here.
+/// on the stop form, written out on its options and the stop's labels. A row over a farsh word binds where the page has the
+/// word and all else the row names (55:56:5 and 55:74:2 are on one page of the 16-line layout, and on two of the others); on a
+/// page that has a part of it the whole reading alone is judged by it (`reading` in `catalogue.rs`).
 fn rows_of(x: &Render, r: Rawi, keys: &[PageKey], c: &Choices) -> Res<(IndexMap<String, String>, Vec<Constraint>)> {
     let rel = &x.m.e.relations;
     let bases = rel.as_base(r);
@@ -623,13 +623,10 @@ fn rows_of(x: &Render, r: Rawi, keys: &[PageKey], c: &Choices) -> Res<(IndexMap<
     let cite = |row: &Implication| Some(row.cite.join("; ")).filter(|c| !c.is_empty());
     let mut out = vec![];
     for row in rel.rows(r).filter(|row| !row.on_stop() && row.keys().all(|k| has(&k))) {
-        if row.farsh().next().is_some() {
-            if row.farsh().all(|s| keys.iter().any(|k| k.0 == farsh_key(s))) {
-                return Err(format!("{}: {} binds on a page, where no row over a farsh word is judged", r.name(), row.id));
-            }
+        if !row.farsh().all(|s| keys.iter().any(|k| k.0 == farsh_key(s))) {
             continue;
         }
-        let cats = row.keys().map(|k| k.to_string()).collect();
+        let cats = row.over.iter().map(|p| p.label()).collect();
         out.push(Constraint { id: row.id.clone(), cats, allowed: row.allowed.clone(), cite: cite(row) });
     }
     let labels: Vec<&String> = keys.iter().filter(|k| k.2 == Kind::Waqf).flat_map(|k| &k.1).collect();

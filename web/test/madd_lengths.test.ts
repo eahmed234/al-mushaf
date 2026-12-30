@@ -4,7 +4,7 @@
  *  and the madd data (`./mushaf build`). From the command line: `node scripts/madd_collisions.ts --rawi all --lengths`. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LINE_CLEARED, SMALL_CENTRED, type DrawList } from "../src/layout.ts";
+import { LINE_CLEARED, MADD_CLEARED, SMALL_CENTRED, type DrawList } from "../src/layout.ts";
 import { lineNeeds } from "../src/setting.ts";
 import { lengthChoices, measure, type ByKind } from "../scripts/madd_collisions.ts";
 import { loadIndopak } from "../scripts/node.ts";
@@ -33,15 +33,15 @@ async function atEveryLength(name: keyof typeof LENGTH_SWEEPS, clear: { tul: num
 }
 
 test("every length a rāwī can choose for each graded madd kind: no maddah and no ṭūl sign touches other ink", { skip, timeout: 600_000 }, async () => {
-  // (the ṭūl sign's second clearance, TUL_CLEAR: at 43:58:2, p. 493, no place in reach has the first)
-  await atEveryLength("lengths", { tul: 14, tawassut: 9 });
+  // (20 is what a sign is moved for, TUL_CLEAR; 19 here: the move is by points along the sign, the measure by its outline)
+  await atEveryLength("lengths", { tul: 19, tawassut: 19 });
 });
 
 test("the check catches a sign held to its own word alone: Warsh's badal with tawassuṭ on the round zero before it (54:2:3, p. 528)", { skip, timeout: 600_000 }, async () => {
   const tawassut = lengthChoices("warsh").find((l) => l.name === "2 alifs")!;
   assert.deepEqual([tawassut.choice.badal, tawassut.choice.imala_ya, tawassut.pages.includes(528)], ["tawassut", "taqlil", true]);
   const what = { signs: "tawassut", choice: tawassut.choice } as const;
-  assert.ok((await measure("warsh", [528], undefined, what)).min >= 9);
+  assert.ok((await measure("warsh", [528], undefined, what)).min >= 19);
   LINE_CLEARED.on = false;
   try {
     const c = await measure("warsh", [528], undefined, what);
@@ -55,12 +55,11 @@ const no15 = skip || (!builtMadd("hafs", "indopak15") && BUILT_WHY), no16 = skip
 const INDOPAK15 = { layout: "indopak15", script: "indopak", pauses: "indopak" } as const;
 
 test("the same lengths of Warsh's in the IndoPak script, and Khallād's ṭūl signs on the 16-line pages", { skip: no15 || no16, timeout: 600_000 }, async () => {
-  // (no sign touches; the closest are by a tashīl's dot or a small alif of its own word, where no place in reach has more)
-  await atEveryLength("lengths15_indopak", { tul: 7, tawassut: 8 });
+  await atEveryLength("lengths15_indopak", { tul: 19, tawassut: 19 });
   const c = (await swept("khallad16_indopak")).tul!;
   assert.equal(c.pages, 548);
   assert.equal(c.touching, 0, JSON.stringify(c.worst.slice(0, 5)));
-  assert.ok(c.min >= 8, `closest ${c.min}: ${JSON.stringify(c.worst.slice(0, 3))}`);
+  assert.ok(c.min >= 19, `closest ${c.min}: ${JSON.stringify(c.worst.slice(0, 3))}`);
 });
 
 test("the check catches a badal's sign left on the yāʾ before its hamzah (IndoPak script, 2:61:52)", { skip: no15, timeout: 600_000 }, async () => {
@@ -71,6 +70,21 @@ test("the check catches a badal's sign left on the yāʾ before its hamzah (Indo
     assert.equal((await measure("warsh", [10], undefined, what)).touching, 1);
   } finally {
     SMALL_CENTRED.on = true;
+  }
+});
+
+test("a sign with little room in the font's place is moved clear, or the dot over it is (2:98:8, p. 15; 7:123:3, p. 165)", { skip, timeout: 600_000 }, async () => {
+  const two = lengthChoices("warsh").find((l) => l.name === "2 alifs")!.choice;
+  const at = async () => [
+    (await measure("bazzi", [15], undefined, { signs: "tawassut" })).min,                              // the kāf's arm
+    (await measure("warsh", [165], undefined, { signs: "tawassut", choice: two, script: "indopak" })).min,   // between a small alif and a dot
+  ];
+  for (const min of await at()) assert.ok(min >= 19, `closest ${min}`);
+  MADD_CLEARED.on = false;
+  try {
+    for (const min of await at()) assert.ok(min < 11, `closest ${min}`);
+  } finally {
+    MADD_CLEARED.on = true;
   }
 });
 

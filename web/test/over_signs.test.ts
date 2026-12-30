@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layoutPage, letterIndex, overFont, overSigns, pauseCollisions, saktLetter, type DrawList, type PageView } from "../src/layout.ts";
+import { layoutPage, letterIndex, overFont, overSigns, pastPause, PAUSE_LIFTED, pauseCollisions, saktLetter, type DrawList, type PageView } from "../src/layout.ts";
 import { bundleOf, resolve } from "../src/pack.ts";
 import { indopakView } from "../src/indopak.ts";
 import { withPauseSigns } from "../src/pausesigns.ts";
@@ -185,6 +185,25 @@ test("beside an Indo-Pak pause sign the sīn keeps clear of its whole box (Khala
     if (hits(near).length) caught++;
   }
   assert.ok(caught >= 3, `${caught} of 5 pages`);
+});
+
+test("at a line's end the sīn is not sent past the pause sign: it stays on its letter and the pause sign goes up over it", () => {
+  const v = loadView("khalaf_an_hamzah", 406), slot = "30:21:14";
+  const of = () => {
+    const dl = layoutPage(shaper, v, opt), at = (mark: string) => dl.glyphs.find((g) => g.slot === slot && g.mark === mark)!;
+    return { sin: at("over"), pause: at("pause") };
+  };
+  const foot = (g: DrawList["glyphs"][number], edge: 1 | 3) => g.y - shaper.inkBounds(g.g)[edge] * g.scale;
+  const now = of();
+  assert.ok(!pastPause(shaper, now.sin, now.pause));
+  assert.ok(foot(now.pause, 1) < foot(now.sin, 3), "the pause sign over the sīn");
+  // broken input: the pause sign left where it was, and the sīn goes past it
+  PAUSE_LIFTED.on = false;
+  try {
+    const was = of();
+    assert.ok(pastPause(shaper, was.sin, was.pause));
+    assert.ok(was.pause.y > now.pause.y);
+  } finally { PAUSE_LIFTED.on = true; }
 });
 
 test("the letters are where they are without the signs", () => {

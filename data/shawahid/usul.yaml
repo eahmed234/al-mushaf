@@ -1426,6 +1426,9 @@ rel:warsh_alan_lin:
   none: "which way goes with which is the taḥrīr of the books (dabba 201-202), in neither poem"
 rel:warsh_dhikran:
   none: "which way goes with which is the taḥrīr of the books (dabba 257), in neither poem"
+rel:kisai_yatmith:
+  shatibiyyah:
+  - {verses: [1055, 1056, 1057], note: "that one of the two has the ḍammah and the other the kasrah is drawn from these by al-Wāfī (pp. 365-366)"}
 rel:khallad_sakt_al_sirat:
   none: "which way goes with which is the taḥrīr of the books (dabba 162), in neither poem"
 rel:warsh_fisalan:

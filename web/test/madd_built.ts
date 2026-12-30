@@ -42,9 +42,10 @@ function catalogueOf(rawi: string, layout?: string): SlimCatalogue {
   return c;
 }
 /** A page as the reader reads it with `choice` (default: the page's own): the pack, the resolved view (`stops` may put stops in
- *  it), and that view with its signs (`maddShown`, the one the reader calls). */
-export function readerPage(rawi: string, page: number, choice: Record<string, string> = {}, layout?: string, stops: (pack: Pack, view: PageView, choice: Record<string, string>) => PageView = (_, view) => view): { pack: Pack; view: PageView; madd: MaddShown } {
+ *  it, and says on which words), and that view with its signs (`maddShown`, the one the reader calls). */
+export function readerPage(rawi: string, page: number, choice: Record<string, string> = {}, layout?: string,
+  stops: (pack: Pack, view: PageView, choice: Record<string, string>) => { view: PageView; on: readonly { slot: string }[] } = (_, view) => ({ view, on: [] })): { pack: Pack; view: PageView; madd: MaddShown } {
   const cat = catalogueOf(rawi, layout), pack = loadPack(rawi, page, layout);
-  const own = pageChoice(pack, wholeChoice(cat, choice)).choice, view = stops(pack, resolve(pack, own), own);
-  return { pack, view, madd: maddShown(view, maddSide(rawi, page, layout)) };
+  const own = pageChoice(pack, wholeChoice(cat, choice)).choice, { view, on } = stops(pack, resolve(pack, own), own);
+  return { pack, view, madd: maddShown(view, maddSide(rawi, page, layout), new Set(on.map((x) => x.slot))) };
 }

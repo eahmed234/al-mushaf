@@ -157,12 +157,15 @@
   hafs: يَطۡمِثۡهُنَّ
   groups:
   - text: يَطۡمُثۡهُنَّ
-    readers: [duri_kisai]
+    readers: [abul_harith, duri_kisai]
+    khulf: [abul_harith, duri_kisai]
     from:
     - 'wafi 365: بضم الميم'
   - text: يَطۡمِثۡهُنَّ
     readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
-      khallad, abul_harith, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: [abul_harith, duri_kisai]
+    first: [abul_harith]
     base: true
     from:
     - 'wafi 365: بكسر الميم'
@@ -172,15 +175,19 @@
   groups:
   - text: يَطۡمِثۡهُنَّ
     readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
-      khallad, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: [abul_harith, duri_kisai]
     base: true
     from:
     - 'wafi 365: بكسر الميم'
     - 'wafi 366: بكسر الميم'
   - text: يَطۡمُثۡهُنَّ
-    readers: [abul_harith]
+    readers: [abul_harith, duri_kisai]
+    khulf: [abul_harith, duri_kisai]
+    first: [abul_harith]
     from:
     - 'wafi 365: بضم الميم'
+    - 'wafi 366: بضم الميم'
 '55:78:4':
   hafs: ذِي
   groups:

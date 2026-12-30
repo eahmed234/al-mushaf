@@ -433,7 +433,7 @@ rulings:
   engine: "differs"
   sura: 10
   word: "ما جئتم به السحر"
-  ruling: "Read again on idah 278. Both wujūh are offered now; what is left is the order: the page names the tashīl first, the engine has the ibdāl first (STATUS \"Needs a ruling\", 10:81:8)."
+  ruling: "Read again on idah 278. Both wujūh are offered now; the page names the tashīl first and the engine has the ibdāl first, as ruled (docs/decisions.md, \"The farsh ledger\" (d): wafi 87, budur 150)."
   places: ["10:81:8"]
   readings:
   - ruwat: ["ibn_wardan", "ibn_jammaz"]

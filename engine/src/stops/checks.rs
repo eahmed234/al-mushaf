@@ -261,7 +261,8 @@ fn own_rules(it: &WordItem<At>) -> impl Iterator<Item = &Own> {
 }
 
 /// The rules listed on a stopped word that it has only because a word follows it: the engine does not give them where
-/// the same passage has nothing after it.
+/// the same passage has nothing after it. The hāʾ's listed rule is not asked there, and in أرجئه (7:111:2, 26:36:2) it writes
+/// a sākin hamzah (wafi 71): a rule of a hamzah that the item writes and the word alone does not is no fault.
 pub fn next_word_rules(own: &Reads, got: &PageStops, base: &Base) -> Res<Vec<Listed>> {
     let mut out = vec![];
     for (x, stop) in &got.stops {
@@ -274,8 +275,10 @@ pub fn next_word_rules(own: &Reads, got: &PageStops, base: &Base) -> Res<Vec<Lis
             let listed: BTreeSet<&str> = own_rules(it.as_ref().unwrap_or(b)).map(|r| &*r.cat).collect();
             let Ok(read) = c.resolve(&label.as_deref().map(waqf).unwrap_or_default(), false) else { continue };
             let words = c.words(&read, false)?;
-            let alone: BTreeSet<&str> = words.last().into_iter().flat_map(|w| &w.rules).map(|r| r.cat).collect();
-            let rest = listed.difference(&alone);
+            let last = words.last().ok_or_else(|| format!("{x}: no word stopped on"))?;
+            let alone: BTreeSet<&str> = last.rules.iter().map(|r| r.cat).collect();
+            let more = last.text.as_deref().is_some_and(|t| hamzahs(it.as_ref().unwrap_or(b)) > written(t));
+            let rest = listed.difference(&alone).filter(|c| !(more && hamzah_site(c) == Some(Site::At)));
             out.extend(rest.map(|c| Listed { x: *x, label: label.clone(), category: c.to_string() }));
         }
     }
@@ -324,9 +327,12 @@ impl fmt::Display for Contradiction {
 }
 
 /// A hamzah as written: on the line, on a seat, above or below.
-fn hamzahs(it: &WordItem<At>) -> usize {
+fn written(text: &str) -> usize {
     let is = |c: &char| matches!(c, '\u{621}' | '\u{623}'..='\u{626}' | '\u{654}' | '\u{655}');
-    it.text.iter().flat_map(|t| t.chars()).filter(is).count()
+    text.chars().filter(is).count()
+}
+fn hamzahs(it: &WordItem<At>) -> usize {
+    it.text.as_deref().map_or(0, written)
 }
 
 /// The rules a stopped word lists that its form contradicts. The data does not say which letter a rule is of: one of a

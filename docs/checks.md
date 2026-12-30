@@ -209,7 +209,7 @@ new `tests/recorded/model.json` with the change that moved it.
 The engine writes a word's text, lists its rule lines with a value each, and offers choices. Where two of these
 contradict each other one is wrong, and no book is needed to see it. The audit (`engine/src/audit.rs`) reads what the
 record reads, for every rāwī and sūrah, and also each word inside an āyah that has a hamzah or a stop of its own, stopped
-on in each of its forms. It holds seven invariants (`CHECKS`):
+on in each of its forms. It holds eight invariants (`CHECKS`):
 
 - `dead_choice`: a value offered changes what is read, and no two values of a key are one reading;
 - `twice_offered`: no two keys offer one reading;
@@ -217,7 +217,10 @@ on in each of its forms. It holds seven invariants (`CHECKS`):
 - `line_says_drawn`: the value a line gives is the state of its letter in the word;
 - `choice_exact`: the choices offered are the lines' values, and a line of two values is offered;
 - `round_trip`: a word's text is its letters, and a mark is on a letter it has;
-- `neighbours_only`: a word is read the same with only the words beside it.
+- `neighbours_only`: a word is read the same with only the words beside it;
+- `farsh_tie`: of farsh words a row of `data/relations` ties to one another (55:56:5 and 55:74:2), the defaults stand together, each
+  way offered stands with some way of the others, and what the row does not allow is refused, in one passage and over the whole
+  reading. A row that is written and not enforced is found by it; a row nobody wrote is not.
 
 ```bash
 ./mushaf audit                           # every rāwī and sūrah

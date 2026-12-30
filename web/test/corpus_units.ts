@@ -171,6 +171,16 @@ const views: Unit = {
 // of them, a different fifth from page to page. The Indo-Pak pause signs (pause_checks.ts) are one table for the twenty:
 // checked on the same share of the pages, in the pair with the least room for them and in the print's own.
 
+/** Whether a line of the page ends on a word with both a sakt read with it and a pause sign. */
+export const saktMeetsPause = (v: PageView): boolean => {
+  const sakt = new Set(v.rules.flatMap((r) => (r.wajh === "sakt" ? [r.slot] : [])));
+  return v.lines.some((l) => {
+    if (l.type !== "text") return false;
+    const last = l.items.findLast((i) => i.t === "word");
+    return last?.t === "word" && last.pause !== undefined && sakt.has(last.slot);
+  });
+};
+
 let scripts: ScriptCtx | undefined;
 function pairUnit(id: string, layout: keyof typeof PAGES, indopak: boolean, cost: number, pauses = false): Unit {
   const dir = () => (layout === "madinah15" ? viewsDir() : join(REPO, `build/${layout}/page/${layout}`));
@@ -184,8 +194,10 @@ function pairUnit(id: string, layout: keyof typeof PAGES, indopak: boolean, cost
       const all = stems(dir(), VIEW_HOW).sort((a, b) => +pageOf(a) - +pageOf(b));
       if (layout === "madinah15" && !pauses) return all;
       const ruwat = [...new Set(all.map((x) => x.slice(0, -5)))].filter((r) => !beside(r));
-      // (a fifth of each rāwī's pages, and of each reading beside the twenty's)
-      return all.filter((x) => x.startsWith("hafs_") || (Math.max(0, ruwat.indexOf(x.slice(0, -5))) + +pageOf(x)) % 5 === 0);
+      // (a fifth of each rāwī's pages, and of each reading beside the twenty's; and, without a pause table, every page of Khalaf's
+      // where a sakt's sīn meets a pause sign at a line's end, to be kept off the page's edge: view_checks.ts `over`)
+      return all.filter((x) => x.startsWith("hafs_") || (Math.max(0, ruwat.indexOf(x.slice(0, -5))) + +pageOf(x)) % 5 === 0
+        || (!pauses && x.startsWith("khalaf_an_hamzah_") && saktMeetsPause(JSON.parse(readFileSync(join(dir(), `${x}.json`), "utf8")))));
     },
     chunk: 20,
     weight: 4,

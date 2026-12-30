@@ -1763,7 +1763,7 @@ async function read(rawi: string, page: number): Promise<Reading> {
     r.view = r.base;
     r.showing = "default";
   }
-  r.madd = maddShown(r.view, side);
+  r.madd = maddShown(r.view, side, new Set(r.stops?.on.keys()));
   return r;
 }
 

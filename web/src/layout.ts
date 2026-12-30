@@ -1726,12 +1726,23 @@ export const MADD_OVER_SUKUN = 88;
 /** Font units a ṭūl sign keeps from the other ink of its word (the next where no place in reach has the first), and the
  *  steps and the furthest it is moved for them (that far for Ḥamzah's 2:98:8, p. 15, off the kāf's arm). */
 const TUL_CLEAR = [20, 14, 8], TUL_STEP = 12, TUL_REACH = 156;
-/** An ordinary maddah is moved the same way only where it comes nearer than this to the ink of its word: the short form that
- *  stands for the length in the IndoPak script, where the font has room for its long one alone (18:98:11, 37:31:6). */
-const MADDAH_NEAR = 10;
+/** An ordinary maddah is moved the same way where it comes nearer than the ṭūl sign's clearance to other ink: the short form
+ *  that stands for the length in the IndoPak script, where the font has room for its long one alone (18:98:11, 37:31:6), and
+ *  the few places where the font's own room is less (the kāf's arm, 2:98:8, p. 15). Where no place of the search's 12-unit
+ *  steps has that clearance, either sign takes one between the steps if it is within `TUL_NEAR` of where the steps left it
+ *  (up, aside or a little down): most need 2 to 12 units. `on: false`: an ordinary maddah stays down to 10 units from ink
+ *  and no place between the steps is looked for (the broken input of web/test/madd_lengths.test.ts). */
+export const MADD_CLEARED = { on: true };
+const maddahNear = () => (MADD_CLEARED.on ? TUL_CLEAR[0] : 10);
+const TUL_NEAR = 48, TUL_FINE = 2;
 const TUL_MOVES = (() => {
   const out: [number, number][] = [];
   for (let up = 0; up <= TUL_REACH; up += TUL_STEP) for (let x = -TUL_REACH; x <= TUL_REACH; x += TUL_STEP) if (Math.hypot(x, up) <= TUL_REACH) out.push([x, up]);
+  return out.sort((a, b) => Math.hypot(...a) - Math.hypot(...b) || b[1] - a[1] || b[0] - a[0]);
+})();
+const TUL_NEAR_MOVES = (() => {
+  const out: [number, number][] = [];
+  for (let up = -TUL_NEAR; up <= TUL_NEAR; up += TUL_FINE) for (let x = -TUL_NEAR; x <= TUL_NEAR; x += TUL_FINE) if (Math.hypot(x, up) <= TUL_NEAR) out.push([x, up]);
   return out.sort((a, b) => Math.hypot(...a) - Math.hypot(...b) || b[1] - a[1] || b[0] - a[0]);
 })();
 /** The madd sign on a small letter (a small wāw or yāʾ, U+06E5-U+06E7, U+08F3). The font sets its maddah right of their ink
@@ -1772,12 +1783,20 @@ function tulMove(shaper: Pick<Shaper, "glyphCommands">, sign: DrawGlyph, others:
   const s = sign.scale;
   const at = pointsOf(shaper, sign), ink = others.flatMap((o) => drawnPolys(shaper, o));
   if (near < TUL_CLEAR[0] && clearOf(at, ink, near * s, [[0, 0]])) return [0, 0];
-  const moves = TUL_MOVES.filter(([x]) => !upOnly || !x).map(([x, up]) => [x * s, -up * s] as Pt);
+  const find = (list: readonly (readonly [number, number])[], min: number): [number, number] | null => {
+    const m = clearOf(at, ink, min * s, list.filter(([x]) => !upOnly || !x).map(([x, up]) => [x * s, -up * s] as Pt));
+    return m && [m[0] / s, -m[1] / s];
+  };
+  let got: [number, number] = [0, 0];
   for (const min of TUL_CLEAR) {
-    const m = clearOf(at, ink, min * s, moves);
-    if (m) return [m[0] / s, -m[1] / s];
+    const m = find(TUL_MOVES, min);
+    if (m && min === TUL_CLEAR[0]) return m;
+    if (m) { got = m; break; }
   }
-  return [0, 0];
+  if (!MADD_CLEARED.on) return got;
+  // no step has the first clearance: a place between the steps, about where the search settled
+  const about = TUL_NEAR_MOVES.map(([x, up]): [number, number] => [got[0] + x, got[1] + up]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b) || b[1] - a[1] || b[0] - a[0]);
+  return find(about, TUL_CLEAR[0]) ?? got;
 }
 /** `on: false`: each sign held to its own word alone (the broken input of web/test/madd_collisions.test.ts). */
 export const LINE_CLEARED = { on: true };
@@ -1800,6 +1819,19 @@ function clearOfLine(shaper: Pick<Shaper, "glyphCommands">, sign: DrawGlyph, lin
   if (clearOf(pointsOf(shaper, sign), others.flatMap((o) => drawnPolys(shaper, o)), near * sign.scale, [[0, 0]])) return;
   const [mx, up] = tulMove(shaper, sign, line.filter(within(TUL_REACH + TUL_CLEAR[0])), near, upOnly);
   sign.x += mx * sign.scale; sign.y -= up * sign.scale;
+}
+/** A tas-hīl dot over a maddah that has no place clear of it and of the letter (ءَا۬مَنتُم in the IndoPak script, the maddah
+ *  between the small alif and its dot: 7:123:3, p. 165): the sign is placed as if the dot were not there, and the dot goes up
+ *  over it, the least that clears it, `TUL_NEAR` at most. `word`: the word's glyphs, the sign among them. */
+function liftDot(shaper: Pick<Shaper, "glyphCommands">, sign: DrawGlyph, word: readonly DrawGlyph[], near: number, upOnly: boolean): void {
+  const s = sign.scale;
+  const clear = (dot: DrawGlyph) => clearOf(pointsOf(shaper, sign), drawnPolys(shaper, dot), TUL_CLEAR[0] * s, [[0, 0]]) !== null;
+  for (const dot of word) {
+    if (dot.g !== SIGN_GLYPH.diamond || dot.y >= sign.y || clear(dot)) continue;
+    const [mx, up] = tulMove(shaper, sign, word.filter((o) => o !== sign && o !== dot), near, upOnly);
+    sign.x += mx * s; sign.y -= up * s;
+    for (let by = TUL_FINE; by <= TUL_NEAR; by += TUL_FINE) if (clear({ ...dot, y: dot.y - by * s })) { dot.y -= by * s; break; }
+  }
 }
 /** Font units a pause sign over a ṭūl sign keeps from it, at the least. */
 const TUL_UNDER_PAUSE = 24;
@@ -1860,6 +1892,15 @@ export function placeOver(shaper: Pick<Shaper, "glyphCommands" | "inkBounds">, s
     if (m) { sign.x += m[0]; sign.y += m[1]; return true; }
   }
   return false;
+}
+
+/** `on: false`: a pause sign stays where it is, whatever it does to the sign over the letter (the broken input of
+ *  web/test/over_signs.test.ts). */
+export const PAUSE_LIFTED = { on: true };
+/** Whether `sign`'s middle is beyond `pause`'s ink, on the side away from its word (to its left). */
+export function pastPause(shaper: Pick<Shaper, "inkBounds">, sign: DrawGlyph, pause: DrawGlyph): boolean {
+  const [a, , c] = shaper.inkBounds(sign.g), [p] = shaper.inkBounds(pause.g);
+  return sign.x + ((a + c) / 2) * sign.scale * (sign.sx ?? 1) < pause.x + p * pause.scale * (pause.sx ?? 1);
 }
 
 /** The small ḍammah of a tanwīn before a sākin, as the prints set it (al-Kisāʾī's p. 86 and p. 264, their key p. 609): a ḍammah of
@@ -2228,7 +2269,8 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
           const top = y - (under.y + shaper.inkBounds(under.g)[3] * under.scale) * s;
           if (outlineDist(drawnPolys(shaper, mark(p)), drawnPolys(shaper, mark(under)), 10 * dg.scale) < 10 * dg.scale) dg.y = top - (MADD_OVER_SUKUN - (second ? sign!.box[1] : shaper.inkBounds(p.g)[1])) * dg.scale;
         }
-        const others = () => run.pieces.filter((q) => q !== p).map((q): DrawGlyph => ({ g: q.g, x: x + q.x * s * xs, y: y - q.y * s, scale: s * q.scale, colour: "", slot, ...(xs !== 1 ? { sx: xs } : {}) }));
+        // (an ordinary maddah is not held to the font's maddah where a ṭūl sign is drawn: that one is placed after it, by it)
+        const others = () => run.pieces.filter((q) => q !== p && (second || !(opt.maddSign && q.g === maddahG && it.t === "word" && it.maddB?.some(([a, b]) => q.ch >= a && q.ch < b)))).map((q): DrawGlyph => ({ g: q.g, x: x + q.x * s * xs, y: y - q.y * s, scale: s * q.scale, colour: "", slot, ...(xs !== 1 ? { sx: xs } : {}) }));
         const small = SMALL_CENTRED.on && opt.maddSign && p.g === maddahG ? smallUnder(shaper, run.pieces, p, cps) : undefined;
         /** The sign, its ink from `x0` to `x1` in its glyph's frame, over the middle of the small letter's ink. */
         const centre = ([x0, , x1]: readonly number[]) => {
@@ -2238,7 +2280,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
         };
         if (opt.maddSign && p.g === maddahG && !second) {
           centre(shaper.inkBounds(p.g));
-          const [mx, up] = tulMove(shaper, dg, others(), MADDAH_NEAR, !!small);
+          const [mx, up] = tulMove(shaper, dg, others(), maddahNear(), !!small);
           dg.x += mx * dg.scale; dg.y -= up * dg.scale;
         }
         if (second) {
@@ -2336,7 +2378,8 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
     endOver();
     if (LINE_CLEARED.on) for (const m of madds) {
       clearOfLine(shaper, m.dg, glyphs.slice(g0), [m.word[0] - g0, m.word[1] - g0],
-        (g) => (g.path ? sign!.box : shaper.inkBounds(g.g)), m.dg.maddB ? TUL_CLEAR[0] : MADDAH_NEAR, m.upOnly);
+        (g) => (g.path ? sign!.box : shaper.inkBounds(g.g)), m.dg.maddB ? TUL_CLEAR[0] : maddahNear(), m.upOnly);
+      if (MADD_CLEARED.on) liftDot(shaper, m.dg, glyphs.slice(m.word[0], m.word[1]), m.dg.maddB ? TUL_CLEAR[0] : maddahNear(), m.upOnly);
     }
     if (squares.length) {
       const ink = glyphs.slice(g0).map((g) => ({ g: g.g, x: g.x / s, y: (y - g.y) / s, scale: g.scale / s }));
@@ -2349,8 +2392,16 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
       }
     }
     for (const q of signsOver) {
-      const ink = glyphs.slice(g0);
-      if (!(q.low === undefined ? placeOver(shaper, q.sign, q.own, ink) : placeDamma(shaper, q.sign, q.own[0], q.low, ink, s))) warnings.push(`${q.sign.slot}: no clear place for the sign over its letter`);
+      const ink = glyphs.slice(g0), pause = ink.find((o) => o.mark === "pause" && o.slot === q.sign.slot);
+      let clear = q.low === undefined ? placeOver(shaper, q.sign, q.own, ink) : placeDamma(shaper, q.sign, q.own[0], q.low, ink, s);
+      // at a line's end the pause sign stands over the word's end: where it leaves the sign no place but past it (out at the
+      // page's edge), the sign takes its place over its letter and the pause sign goes up over it
+      if (PAUSE_LIFTED.on && q.low === undefined && pause && pastPause(shaper, q.sign, pause)) {
+        clear = placeOver(shaper, q.sign, q.own, ink.filter((o) => o !== pause));
+        const top = q.sign.y - shaper.inkBounds(q.sign.g)[3] * q.sign.scale;
+        pause.y = Math.min(pause.y, top - OVER_SIGN.pause * s + shaper.inkBounds(pause.g)[1] * pause.scale);
+      }
+      if (!clear) warnings.push(`${q.sign.slot}: no clear place for the sign over its letter`);
       glyphs.push(q.sign);
     }
     const width = (f.runs.reduce((a, r) => a + r.advance, 0) + f.gaps.reduce((a, g) => a + g, 0)) * xs;

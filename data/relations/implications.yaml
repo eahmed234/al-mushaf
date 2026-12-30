@@ -65,6 +65,17 @@
   cite: [dabba 162]
   enforced: true
   status: candidate
+- id: kisai_yatmith
+  ruwat: [abul_harith, duri_kisai]
+  over:
+  - {farsh: '55:56:5'}
+  - {farsh: '55:74:2'}
+  allowed:
+  - [يَطۡمُثۡهُنَّ, يَطۡمِثۡهُنَّ]
+  - [يَطۡمِثۡهُنَّ, يَطۡمُثۡهُنَّ]
+  cite: [wafi 366, budur 311]
+  enforced: true
+  status: candidate
 - id: khalaf_sakt_mafsul_waqf
   ruwat: [khalaf_an_hamzah]
   over:

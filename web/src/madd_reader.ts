@@ -21,9 +21,9 @@ export interface MaddShown {
   alifs: Record<string, number>;
 }
 
-/** The page as the reader draws it, from the resolved `view` and where its signs sit. */
-export function maddShown(view: PageView, side: MaddSide): MaddShown {
-  const m = maddView(view, side);
+/** The page as the reader draws it, from the resolved `view`, where its signs sit, and the words it draws stopped on. */
+export function maddShown(view: PageView, side: MaddSide, stopped?: ReadonlySet<string>): MaddShown {
+  const m = maddView(view, side, stopped);
   return { view: m.view, placed: m.placed, alifs: side.alifs, layout: { maddSign: true, noBars: MADD_CATS, squares: true } };
 }
 

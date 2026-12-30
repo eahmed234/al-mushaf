@@ -134,11 +134,11 @@ export async function measureKinds(rawi: string, pages: number[], kinds: readonl
     let on: ReturnType<typeof composed> | null = null;
     const r = readerPage(rawi, page, choice, layout, (pack, v, own) => {
       const b = stops === "joined" ? null : loadStops(rawi, page, layout);
-      if (stops === "joined") return v;
+      if (stops === "joined") return { view: v, on: [] };
       if (!b) throw new Error(`${rawi} page ${page}: no stop data (./mushaf build)`);
       const signed = shown?.put(v) ?? v, rows = b.pages[String(page)];
       on = composed(pack, own, b, rows, stopsOf(pack, signed, rows, stops, shown?.before(signed)));
-      return on.view;
+      return on;
     });
     const lin = new Set(r.madd.placed.filter((p) => p.cat === "lin_hamz" && (p.form === "A" || p.form === "B")).map((p) => p.slot));
     if (!lin.size && kinds.every((k) => k === "lin")) continue;   // (nothing on the page to measure)

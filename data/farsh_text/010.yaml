@@ -756,23 +756,18 @@
 '10:81:8':
   hafs: ٱلسِّحۡرُۖ
   note: >-
-    idah 278 gives Abu Jafar the question hamzah before the hamzat al-wasl, and with it tashil of the hamzat al-wasl
-    (named first) or its ibdal with ishba, as at 6:143-144; wafi 288 gives Abu Amr the same two. Each qari's two wujuh
-    are written as two options with khulf, the question hamzah in both. Yaqub reads it as a statement, Khalaf as his
-    asl (idah 278 fn 1).
+    idah 278 gives Abu Jafar the question hamzah before the hamzat al-wasl, and wafi 288 gives it to Abu Amr: that
+    hamzah is the farsh. With it each has the two ways of the hamzat al-wasl, ibdal with ishba and tashil, which both
+    pages give as those of the words like al-dhakarayn (6:143-144): they are the choices of hamzatayn_wasl, so one
+    text is written here, with the ibdal. Yaqub reads it as a statement, Khalaf as his asl (idah 278 fn 1).
   groups:
   - text: ءَآلسِّحۡرُۖ
     readers: [duri_abuamr, susi, ibn_wardan, ibn_jammaz]
-    khulf: [duri_abuamr, susi, ibn_wardan, ibn_jammaz]
     from:
     - 'wafi 288: إبدال همزة الوصل ألفا مع إشباع المد'
-    - 'idah 278: بزيادة همزة استفهام قبل همز الوصل مع إبدالها حرف مد مشبعا'
-  - text: ءَا۬لسِّحۡرُۖ
-    readers: [duri_abuamr, susi, ibn_wardan, ibn_jammaz]
-    khulf: [duri_abuamr, susi, ibn_wardan, ibn_jammaz]
-    from:
     - 'wafi 288: تسهيل همزة الوصل بين بين'
     - 'idah 278: بزيادة همزة استفهام قبل همز الوصل مع تسهيلها بين بين'
+    - 'idah 278: بزيادة همزة استفهام قبل همز الوصل مع إبدالها حرف مد مشبعا'
   - text: ٱلسِّحۡرُۖ
     readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
       duri_kisai, ruways, rawh, ishaq, idris]

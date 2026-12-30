@@ -231,7 +231,7 @@ entries:
   why: 'Al-Īḍāḥ prefers neither, so the preference comes from the other two.'
   ruled: '2026-12-26'
   words:
-  - {rawi: ibn_wardan, at: '10:81:8', key: 'farsh:10:81:8', ways: [{value: ءَآلسِّحۡرُۖ, text: ءَآلسِّحۡرُۖ}, {value: ءَا۬لسِّحۡرُۖ, text: ءَا۬لسِّحۡرُۖ}]}
+  - {rawi: ibn_wardan, at: '10:81:8', key: hamzatayn_wasl, ways: [{value: wasl_ibdal_alif, text: ءَآلسِّحۡرُۖ}, {value: wasl_tashil, text: ءَا۬لسِّحۡرُۖ}]}
 - id: arakahum
   group: order
   title: 8:43 for Warsh

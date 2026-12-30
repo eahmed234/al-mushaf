@@ -170,12 +170,20 @@
   words: يَطۡمِثۡهُنَّ
   options:
   - readers: [duri_kisai]
-    khulf: []
+    khulf: [duri_kisai]
     reading: بضم الميم
     cite: wafi 365
   - readers: [abul_harith]
-    khulf: []
+    khulf: [abul_harith]
     reading: بكسر الميم
+    cite: wafi 365
+  - readers: [duri_kisai]
+    khulf: [duri_kisai]
+    reading: بكسر الميم
+    cite: wafi 366
+  - readers: [abul_harith]
+    khulf: [abul_harith]
+    reading: بضم الميم
     cite: wafi 365
   - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
       khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
@@ -187,13 +195,21 @@
   words: يَطۡمِثۡهُنَّ
   options:
   - readers: [duri_kisai]
-    khulf: []
+    khulf: [duri_kisai]
     reading: بكسر الميم
     cite: wafi 365
   - readers: [abul_harith]
-    khulf: []
+    khulf: [abul_harith]
     reading: بضم الميم
     cite: wafi 365
+  - readers: [duri_kisai]
+    khulf: [duri_kisai]
+    reading: بضم الميم
+    cite: wafi 366
+  - readers: [abul_harith]
+    khulf: [abul_harith]
+    reading: بكسر الميم
+    cite: wafi 366
   - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
       khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     khulf: []

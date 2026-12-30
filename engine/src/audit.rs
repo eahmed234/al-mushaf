@@ -23,9 +23,11 @@ use crate::choices::{Asked, Choices, Resolved, Stop};
 use crate::data::{Res, yaml};
 use crate::decode::decode;
 use crate::engine::Engine;
+use crate::pack::product;
 use crate::rawi::Rawi;
 use crate::record::{Under, Watch, capture_seen};
 use crate::records::{FARSH_FEATURE, Word};
+use crate::relations::{FarshRead, Offered, Scope, Selection, farsh_key};
 use crate::rules::hamz::article_lam;
 use crate::rules::{Ctx, Passage, RULES, Site, waqf};
 use crate::seg::{self, *};
@@ -43,7 +45,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 /// What is held, by name.
-pub const CHECKS: [(&str, &str); 7] = [
+pub const CHECKS: [(&str, &str); 8] = [
     ("dead_choice", "a value offered changes what is read, and no two values of a key are one reading"),
     ("twice_offered", "no two keys offer one reading"),
     ("lost_line", "a letter a rule decided, and left as it was, has the rule's line"),
@@ -51,6 +53,7 @@ pub const CHECKS: [(&str, &str); 7] = [
     ("choice_exact", "the choices offered are the lines' values, and a line of two values is offered"),
     ("round_trip", "a word's text is its letters, and a mark is on a letter it has"),
     ("neighbours_only", "a word is read the same with only the words beside it"),
+    ("farsh_tie", "what a relation says of farsh words is what may be read of them, and leaves every way offered"),
 ];
 
 // --- what was read ---------------------------------------------------------------------------------------------------
@@ -601,6 +604,46 @@ pub fn choice_exact(o: &Offer, out: &mut Vec<Fault>) {
     }
 }
 
+/// The farsh words a row of `data/relations` ties to one another.
+#[derive(Clone, Debug)]
+pub struct Tie {
+    pub row: String,
+    /// The words, and the ways the rāwī is offered at each, the default first.
+    pub words: Vec<(Slot, Vec<String>)>,
+    /// The ways of them the row allows together.
+    pub allowed: Vec<Vec<String>>,
+    /// Those the engine reads: over the whole reading, which is what holds where they are on two pages; and in one passage.
+    pub whole: Vec<Vec<String>>,
+    pub passage: Vec<Vec<String>>,
+}
+
+/// The defaults of tied words stand together, every way offered at one stands with some way of the others, and of all their
+/// combinations those the row allows are read and no other.
+pub fn farsh_tie(t: &Tie, out: &mut Vec<Fault>) {
+    let mut say = |slot, what| {
+        out.push(Fault { check: "farsh_tie", slot, key: "farsh".into(), under: String::new(), what: format!("{}: {what}", t.row) })
+    };
+    let first: Vec<String> = t.words.iter().filter_map(|w| w.1.first().cloned()).collect();
+    if !t.allowed.contains(&first) {
+        say(t.words[0].0, format!("the defaults {} may not be read together", first.join(" + ")));
+    }
+    for (i, (slot, ways)) in t.words.iter().enumerate() {
+        for w in ways.iter().filter(|w| !t.allowed.iter().any(|a| a.get(i) == Some(w))) {
+            say(*slot, format!("{w} is offered and stands with nothing"));
+        }
+    }
+    for ix in product(&t.words.iter().map(|w| w.1.len()).collect::<Vec<_>>()) {
+        let now: Vec<String> = t.words.iter().zip(&ix).map(|(w, i)| w.1[*i].clone()).collect();
+        for (read, over) in [(&t.whole, "the whole reading"), (&t.passage, "one passage")] {
+            match (t.allowed.contains(&now), read.contains(&now)) {
+                (true, false) => say(t.words[0].0, format!("{} is allowed, and refused in {over}", now.join(" + "))),
+                (false, true) => say(t.words[0].0, format!("{} is not allowed, and read in {over}", now.join(" + "))),
+                _ => {}
+            }
+        }
+    }
+}
+
 // --- a word's text ---------------------------------------------------------------------------------------------------
 
 /// Why a text is not the letters it was written from, if it is not. The letters' tags and the order of a cluster's marks are
@@ -988,6 +1031,38 @@ impl<'e> Row<'e> {
         Ok(())
     }
 
+    /// The rows over farsh words alone whose first word is of the sūrah, enforced or not. (A row with a key too, Khallād's of
+    /// 1:6:2, is held by the packs' proof and the tests.)
+    fn ties(&mut self, sura: u32) -> Res<()> {
+        let rel = &self.e.relations;
+        for row in rel.named(self.rawi).filter(|x| x.over.iter().all(|p| p.farsh.is_some())) {
+            let slots: Vec<Slot> = row.farsh().collect();
+            if slots.first().is_none_or(|s| s.surah() != sura) {
+                continue;
+            }
+            let ways = |s: &Slot| self.e.groups(self.rawi, *s).iter().map(|g| g.key()).collect::<Vec<_>>();
+            let words: Vec<(Slot, Vec<String>)> = slots.iter().map(|s| (*s, ways(s))).collect();
+            let (a, b) = (slots.iter().min().unwrap(), slots.iter().max().unwrap());
+            let (mut whole, mut passage) = (vec![], vec![]);
+            for ix in product(&words.iter().map(|w| w.1.len()).collect::<Vec<_>>()) {
+                let now: Vec<String> = words.iter().zip(&ix).map(|(w, i)| w.1[*i].clone()).collect();
+                let read: FarshRead = slots.iter().copied().zip(now.iter().cloned()).collect();
+                let refused = rel.check(self.rawi, &Selection::default(), &read, Scope::Reading, &Offered::default(), None);
+                if refused.iter().all(|x| x.row != row.id) {
+                    whole.push(now.clone());
+                }
+                let choice: Chosen = slots.iter().map(|s| farsh_key(*s)).zip(now.iter().cloned()).collect();
+                match self.e.choices(self.rawi, Ref::words(*a, *b), Some(false), &choice, false)?.read(&choice, false) {
+                    Ok(_) => passage.push(now),
+                    Err(e) if e.contains("taḥrīr") => {}
+                    Err(e) => return Err(e),
+                }
+            }
+            farsh_tie(&Tie { row: row.id.clone(), words, allowed: row.allowed.clone(), whole, passage }, &mut self.out);
+        }
+        Ok(())
+    }
+
     /// Every word read with the one before it and the one after.
     fn context(&mut self, whole: &[Word<'e>]) -> Res<()> {
         for i in 1..whole.len().saturating_sub(1) {
@@ -1084,6 +1159,7 @@ pub fn row(e: &Engine, rawi: Rawi, sura: u32) -> Res<Vec<Fault>> {
     }
     row.offered(&o);
     row.stops(&o.order)?;
+    row.ties(sura)?;
     row.context(&e.choices(rawi, Ref::sura(sura), Some(false), &Chosen::new(), false)?.read(&Chosen::new(), false)?)?;
     Ok(row.out)
 }

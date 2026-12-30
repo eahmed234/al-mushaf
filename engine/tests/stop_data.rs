@@ -127,6 +127,32 @@ fn a_rule_that_rests_on_the_next_word_is_found() {
     assert_eq!(resting(KHALAF, 3, &got), ["2:7:7 stop: munfasil"]);
 }
 
+/// The sākin hamzah the hāʾ's listed rule writes in 7:111:2 and 26:36:2 (wafi 71) rests on no next word, though the word with
+/// nothing after it has not got it. The broken inputs, on the same word: an idghām, and the hamzah's rule where the word has
+/// lost its hamzah.
+#[test]
+fn a_hamzah_the_listed_ha_writes_rests_on_no_next_word() {
+    for (r, page, x) in [("qunbul", 164, "7:111:2"), ("ruways", 368, "26:36:2")] {
+        let (v, got, x) = (view(r, page), stops(r, page), slot(x));
+        let word = drawn(&v, &got.stops[&x], 0, x);
+        assert!(word.rules.iter().any(|r| r.cat == "ibdal_sakin"));
+        assert_eq!(resting(r, page, &got), <[&str; 0]>::default());
+        let with = |it: WordItem<At>| {
+            let mut got = got.clone();
+            let d = Delta::of(v.words().find(|w| w.slot == x).unwrap(), &it);
+            got.stops[&x].forms[0].2.as_mut().unwrap().insert(x, d);
+            resting(r, page, &got)
+        };
+        let mut it = word.clone();
+        it.rules.push(listed("idgham_ghunna", "ghunna"));
+        assert_eq!(with(it), [format!("{x} stop: idgham_ghunna")]);
+        let mut it = word.clone();
+        it.text.as_mut().unwrap().retain(|c| !matches!(c, '\u{626}' | '\u{654}'));
+        assert_ne!(it.text, word.text);
+        assert_eq!(with(it), [format!("{x} stop: ibdal_sakin")]);
+    }
+}
+
 /// The forms are in the engine's order, and the default is the one it reads with no form chosen: Khalaf's taḥqīq at 2:11:1
 /// (the Ḥamzah print, p. 615), Khallād's takhfīf.
 #[test]

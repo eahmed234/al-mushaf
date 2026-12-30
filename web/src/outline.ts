@@ -117,5 +117,11 @@ export function clearOf(points: readonly Pt[], others: readonly Pt[][], min: num
   const box = boxOf(points), reach = min + Math.max(0, ...moves.map((m) => Math.hypot(...m)));
   const O = others.map((q) => ({ q, b: boxOf(q) })).filter(({ b }) => Math.hypot(Math.max(0, box[0] - b[2], b[0] - box[2]), Math.max(0, box[1] - b[3], b[1] - box[3])) < reach);
   const meets = (p: Pt) => O.some(({ q, b }) => gap(p, b) < min && (inside(p, q) || q.some((v, i) => segDist(p, v, q[(i + 1) % q.length]) < min)));
-  return moves.find(([dx, dy]) => !points.some(([x, y]) => meets([x + dx, y + dy]))) ?? null;
+  // the point that met last is tried first: most moves fail on it too (a search of a thousand moves is otherwise slow)
+  const tried = [...points];
+  return moves.find(([dx, dy]) => {
+    const i = tried.findIndex(([x, y]) => meets([x + dx, y + dy]));
+    if (i > 0) tried.unshift(...tried.splice(i, 1));
+    return i < 0;
+  }) ?? null;
 }

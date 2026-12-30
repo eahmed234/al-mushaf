@@ -30,10 +30,6 @@ const SOME_ROWS: usize = 2000;
 
 /// The pages of each rāwī whose stops are read again from whole passages, drawn anew for each build.
 pub const STOP_PAGES: usize = 4;
-/// The words whose pages the draw leaves out. Where the hāʾ's listed rule writes the hamzah (wafi 71), the word with nothing
-/// after it is read without that rule, so `next_word_rules` finds the sākin hamzah's rule too many. The stops themselves are
-/// read right.
-const UNSETTLED: [Slot; 2] = [Slot::new(7, 111, 2), Slot::new(26, 36, 2)];
 /// The bundles of the first layout whose stops are made in one run, with the other layouts' of about the same words. In a
 /// longer run fewer stops are read twice, at the edges of a bundle that two runs share, and more are held.
 const RUN: usize = 2;
@@ -231,10 +227,8 @@ impl Build<'_> {
 
     /// By rāwī: the pages whose stops are read again from whole passages.
     fn deep(&self, ruwat: &[Rawi], seed: &str, n: usize) -> Vec<Vec<u32>> {
-        let l = &self.x.l;
-        let unsettled = UNSETTLED.map(|s| l.page_of(s));
-        let settled: Vec<u32> = l.numbers().filter(|p| !unsettled.contains(&Some(*p))).collect();
-        let draw = |r: &Rawi| Random::new(&format!("{seed}:stops:{}", r.name())).sample(&settled, n);
+        let pages: Vec<u32> = self.x.l.numbers().collect();
+        let draw = |r: &Rawi| Random::new(&format!("{seed}:stops:{}", r.name())).sample(&pages, n);
         ruwat.iter().map(draw).collect()
     }
 

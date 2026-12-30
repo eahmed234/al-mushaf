@@ -345,7 +345,8 @@ class FarshTexts(unittest.TestCase):
         def read(r, slot, **choice):
             w = words(r, _ayah(slot), **choice)[slot]
             return w.text, [x.feature for x in w.rules if x.feature], w.wanted
-        self.assertEqual(set(_khulf()), set(sources.RUWAT))
+        # (Ibn Jammāz has none: his two ways at 10:81:8 are those of hamzatayn_wasl, not two farsh texts)
+        self.assertEqual(set(sources.RUWAT) - set(_khulf()), {"ibn_jammaz"})
         for r, slot in _khulf().items():
             key = f"farsh:{slot}"
             texts = list(mushaf().choices(r, _ayah(slot))[key])

@@ -4,6 +4,8 @@ use mushaf_engine::api::Mushaf;
 use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::pack::{self, At, Pack, packed};
 use mushaf_engine::page::{Item, Own, Render, View, WordItem, words_of};
+use mushaf_engine::prove::{self, REFUSED};
+use mushaf_engine::random::Random;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::Chosen;
@@ -55,6 +57,45 @@ fn a_basmalah_in_the_header() {
     assert_eq!(heads(2, 169), [head(9, false)]);
     let all = |k: usize| X[k].l.numbers().flat_map(|n| heads(k, n)).filter(|h| h.2).count();
     assert_eq!([0, 1, 2, 3].map(all), [112; 4]);
+}
+
+/// al-Kisāʾī's two at 55:56:5 and 55:74:2: a ḍammah at one and a kasrah at the other (wafi 365-366, budur 311). On the 16-line
+/// layout's page 481, which has both words, the pack refuses the like pairs as the engine does; on the Madinah print's 533 and
+/// 534 each page has one word and reads both its ways, and the pair is the whole reading's to refuse.
+#[test]
+fn two_farsh_words_tied_on_one_page_and_on_two() {
+    let words = ["farsh:55:56:5", "farsh:55:74:2"];
+    for r in ["abul_harith", "duri_kisai"] {
+        let of = |x: &Render, n: u32| pack::build(x, rawi(r), n).unwrap().0;
+        let mut p = of(&X[2], 481);
+        let ways: Vec<Vec<String>> = words.iter().map(|w| p.keys.iter().find(|k| k.0 == *w).unwrap().1.clone()).collect();
+        assert_ne!(ways[0][0], ways[1][0], "{r}: the defaults");
+        let pairs = || (0..4).map(|n| [ways[0][n / 2].clone(), ways[1][n % 2].clone()]);
+        let choice = |w: &[String; 2]| -> Chosen { words.iter().map(|k| k.to_string()).zip(w.iter().cloned()).collect() };
+        for w in pairs() {
+            let (engine, pack, c) = (X[2].page(rawi(r), 481, &choice(&w)), p.resolve(&choice(&w)), choice(&w));
+            if w[0] == w[1] {
+                assert!(engine.unwrap_err().contains(REFUSED) && pack.is_err(), "{r} {w:?}");
+                assert_eq!(X[2].m.refused_by(rawi(r), &c).unwrap().len(), 1, "{r} {w:?}: over the whole reading");
+            } else {
+                assert_eq!(pack.unwrap(), engine.unwrap(), "{r} {w:?}");
+                assert!(X[2].m.refused_by(rawi(r), &c).unwrap().is_empty(), "{r} {w:?}");
+            }
+        }
+        let wrong = |p: &Pack| prove::rows(&X[2], p, 4096, 2000, &mut Random::new("tie")).unwrap().failures.len();
+        assert_eq!(wrong(&p), 0);
+        // broken input: the row gone from the page, the like pairs are read, and the proof says so
+        p.constraints.clear();
+        assert!(pairs().all(|w| p.resolve(&choice(&w)).is_ok()) && wrong(&p) > 0, "{r}");
+        for (n, w, ways) in [(533, words[0], &ways[0]), (534, words[1], &ways[1])] {
+            let p = of(&X[0], n);
+            assert!(p.constraints.is_empty(), "{r} {n}");
+            for v in ways {
+                let c = Chosen::from([(w.to_string(), v.clone())]);
+                assert_eq!(p.resolve(&c).unwrap(), X[0].page(rawi(r), n, &c).unwrap(), "{r} {n}");
+            }
+        }
+    }
 }
 
 /// The word items of a page, their rules by content. A rule between two words that a page's edge parts is on both pages: on

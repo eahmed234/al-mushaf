@@ -12,10 +12,11 @@ import { SLICE_STYLE } from "../src/style.ts";
 import { slimCatalogue } from "../src/publish.ts";
 import { pageChoice, resolve } from "../src/pack.ts";
 import { wholeChoice } from "../src/options.ts";
-import { formOf, MADD_CATS, MADDAH, maddView, type MaddPlaced, type MaddSide } from "../src/madd.ts";
+import { BY_KIND, formOf, MADD_CATS, MADDAH, maddView, PARTED, type MaddPlaced, type MaddSide } from "../src/madd.ts";
 import { MAST } from "../src/madd_shapes.ts";
 import { loadIndopak, loadShaper, REPO } from "../scripts/node.ts";
-import { loadPack } from "./packs.ts";
+import { loadPack, loadStops } from "./packs.ts";
+import { stoppedView } from "../src/stops.ts";
 import { SIGN_GLYPH, SIGN_SHAPE } from "../src/shape.ts";
 import { placeSquare, SMALL_CENTRED, SOUND_SIGN } from "../src/layout.ts";
 import { builtMadd, maddSide, readerPage } from "./madd_built.ts";
@@ -111,6 +112,26 @@ test("the ṣilah of the plural mīm and the ibdāl before a sākin are ṭūl, 
   // broken input: the rows without those no rule names draw none of them
   const old = (s: MaddSide): MaddSide => ({ ...s, places: Object.fromEntries(Object.entries(s.places).map(([k, t]) => [k, Object.fromEntries(Object.entries(t).map(([x, rs]) => [x, rs.filter((r) => r.i !== null)]))])) });
   assert.deepEqual(await at(3, "2:6:6", { hamzatayn: "ibdal" }, old), []);
+});
+
+test("a word stopped on: its muttaṣil keeps the sign, its munfaṣil to the next word has none", { skip: !(ok && loadStops("warsh", 3)) && "no madd or stop data" }, () => {
+  /** The stopped word's maddahs and ṭūl signs, on the stop's default form. */
+  const at = (page: number, slot: string, stopped = true) => {
+    const pack = loadPack("warsh", page), b = loadStops("warsh", page)!, row = b.pages[String(page)].stops[slot];
+    const v = maddView(stoppedView(pack, {}, b, row, row.d ?? 0), maddSide("warsh", page), new Set(stopped ? [slot] : [])).view;
+    const w = words(v).find((x) => (x as { slot: string }).slot === slot) as { text: string; maddB?: unknown[] };
+    return [w.text.split(MADDAH).length - 1, w.maddB?.length ?? 0];
+  };
+  assert.deepEqual(at(3, "2:13:12"), [1, 1]);   // ٱلسُّفَهَآءُ: a rule fewer before it at the stop, so numbered anew
+  assert.deepEqual(at(2, "2:4:3"), [0, 0]);     // بِمَآ: the next word's hamzah is not reached
+  assert.deepEqual(at(197, "9:64:12"), [0, 0]); // ٱسۡتَهۡزِءُوٓاْ: a badal at the stop, qaṣr, on the letter the rows name for the munfaṣil
+  assert.deepEqual(at(4, "2:21:1"), [1, 0]);    // يَٰٓأَيُّهَا: the hamzah is in the word, and the data has no row for it at a stop
+  // broken inputs: rows found by their number alone; the parted munfaṣil left as the text has it; the word not said to be stopped on
+  BY_KIND.on = false;
+  try { assert.deepEqual(at(3, "2:13:12"), [1, 0]); } finally { BY_KIND.on = true; }
+  PARTED.on = false;
+  try { assert.deepEqual(at(2, "2:4:3"), [1, 0]); } finally { PARTED.on = true; }
+  assert.deepEqual(at(2, "2:4:3", false), [1, 0]);
 });
 
 test("broken inputs: the check catches a sign one letter off and a qaṣr read as tawassuṭ", { skip: !ok && "no madd data" }, async () => {

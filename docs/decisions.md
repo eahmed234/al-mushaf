@@ -529,8 +529,8 @@ Places:
   not as a standalone letter, so the word joins as his prints draw it: 19:41:8, 19:51:10, 19:54:11, 19:56:8, 3:80:6,
   4:163:8, as the word already was at 19:30:8 and 3:81:5 (Warsh's print p308, p60).
   Settled with no change: 69:42 the dhāl; 81:24:5's typing; 80:25 Ruways; 47:7; 46:12 al-Bazzī; 45:6 Ruways; 57:24:10, which
-  the six do not read (wafi 368, budur 315; Warsh's print, p. 540). (18:2 is below, and 18:76 and 46:17; 55:56 / 55:74 is settled and
-  not built, "The open readings".)
+  the six do not read (wafi 368, budur 315; Warsh's print, p. 540). (18:2 is below, and 18:76 and 46:17; 55:56 / 55:74:
+  "The open readings".)
 - **Three places left as they are** (the maintainer, 2026-12-28). 18:2:6 for Shuʿbah: the sākin dāl with ishmām alone (wafi 311; budur 190;
   ghayth-1 171). ʿĀṣim's print (p. 293) has the ikhtilās of its ḍammah too, as at 18:76, where budur 195 names it; no page read names it here.
   16:96:8 for Ibn Dhakwān: the nūn first (budur 182; his print, p. 278), though wafi 306 names the yāʾ first. 9:19:2 and
@@ -812,9 +812,10 @@ Places:
   - Ḥamzah's stop after the article and at a separate word, the taḥqīq first: ruling 3 of 2026-12-12. A stop on yarah 99:7-8:
     the word keeps its joined form on the page, as every hāʾ of a pronoun, and the card gives the sukūn.
 
-  Settled, not built: 55:56:5 and 55:74:2 for al-Kisāʾī's two, each of the two ways at each place, never ḍammah at both or
-  kasrah at both (wafi 365-366, budur 311). The defaults stay (al-Dūrī ḍammah then kasrah, Abū al-Ḥārith the reverse). A farsh
-  word cannot yet be tied to another in `data/relations`.
+  55:56:5 and 55:74:2 for al-Kisāʾī's two (built 2026-12-30): each of the two ways at each place, never ḍammah at both or
+  kasrah at both (wafi 365-366, budur 311). The defaults are al-Dūrī's ḍammah then kasrah, Abū al-Ḥārith's the reverse. The
+  tie is the row `kisai_yatmith` of `data/relations/implications.yaml`; choosing one word moves the other, on whatever page
+  it is.
 
 ## Rendering
 
@@ -823,7 +824,7 @@ Places:
   signed, nor is a rāʾ with a kasrah, which all read thin (wafi 164). Drawn with the madd signs, from the same data,
   under the letter, in the text's own ink, and always drawn, as those are. The sign follows the
   reading chosen (2:233:36 with tarqīq has none, wafi 172; 2:200:10 with tarqīq has one, wafi 164). Drawing only: the
-  text, the record and the packs are unchanged. A word stopped on shows none yet, as with the madd signs (render.md), but for
+  text, the record and the packs are unchanged. A word stopped on takes its square where it is written as the page writes it, as with the madd signs (render.md), and so does
   the lām of al-lāt stopped on with hāʾ (above, "The stop on the rasm").
 - **The divisions of the juzʾ are a choice** (the maintainer, 2026-12-29): the Indo-Pak muṣḥafs divide a juzʾ into four
   quarters and have no ḥizb. The reader's setting "Juzʾ divisions" offers that beside the Madinah print's ḥizb and its

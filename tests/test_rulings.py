@@ -3,6 +3,7 @@ test each, asserting on the engine what the ruling says. Each docstring names th
 gives them. Words come from the spine by slot; the only Arabic typed here is what the ruling itself writes.
 
 Left out here: rulings marked provisional, not ruled, not built, and those whose words give no value to assert."""
+import itertools
 import unittest
 
 from mushaf_core.paths import SPINE
@@ -358,6 +359,29 @@ class Rulings20261205(unittest.TestCase):
                                                 {"sakt_al": "sakt", "farsh:1:6:2": plain})], [False, True, True, False])
         with planted({"relations/implications.yaml": lambda rows: [r for r in rows if r["id"] != "khallad_sakt_al_sirat"]}) as p:
             self.assertEqual(refused(p), set())
+
+    def test_kisai_reads_one_of_two_words_with_a_dammah(self):
+        """al-Kisāʾī's two at 55:56:5 and 55:74:2: a ḍammah at one and a kasrah at the other, either way round, the default
+        al-Dūrī's ḍammah first and Abū al-Ḥārith's second (2026-12-30; wafi 365-366, budur 311). The planted twin: without
+        the row the like pairs are read."""
+        words = ("55:56:5", "55:74:2")
+
+        def read(m, rawi, choice):
+            try:
+                got = {w.slot: w.text for w in m.read(rawi, "55:56-55:74", choice)}
+            except ValueError:
+                return None
+            return tuple("\u0645" + DAMMA in got[s] for s in words)
+
+        def pairs(m, rawi):
+            offered = [m.choices(rawi, "55:56-55:74")[f"farsh:{s}"] for s in words]
+            return [read(m, rawi, {f"farsh:{s}": w for s, w in zip(words, pair)}) for pair in itertools.product(*offered)]
+        m = mushaf()
+        for rawi, default in (("duri_kisai", (True, False)), ("abul_harith", (False, True))):
+            self.assertEqual(read(m, rawi, {}), default, rawi)
+            self.assertCountEqual(pairs(m, rawi), [None, None, (True, False), (False, True)], rawi)
+        with planted({"relations/implications.yaml": lambda rows: [r for r in rows if r["id"] != "kisai_yatmith"]}) as p:
+            self.assertCountEqual(pairs(p, "duri_kisai"), [(a, b) for a in (True, False) for b in (True, False)])
 
     def test_hafs_four_sakt_places_are_farsh(self):
         """Ḥafṣ's four sakt places are farsh (2026-12-05; wafi 310, budur 190): farsh rows for the other nineteen, no uṣūl
