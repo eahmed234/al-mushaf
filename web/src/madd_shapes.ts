@@ -110,10 +110,10 @@ function boxOf(polys: readonly (readonly Pt[])[]): [number, number, number, numb
 }
 
 /** mast: the maddah's width × `sx`, raised `climb` units per unit to the right; the upright's foot at `x`, its height, its
- *  nib; `lift`: raised over a dagger alif; `mim`: moved left and up on the ṣilah of the plural mīm, where the font's own
- *  maddah meets the mīm's ḍammah. A steeper climb, a wider maddah or a higher lift brings its tip or its foot against the
- *  marks beside it over Warsh's pages (scripts/madd_collisions.ts). */
-export const MAST = { sx: 0.86, climb: 0.08, x: 200, height: 140, nib: 34, lift: 16, mim: [50, 50] } as const;
+ *  nib; `lift`: raised over a dagger alif; `mim`: raised on the ṣilah of the plural mīm, over the mīm's ḍammah. A steeper
+ *  climb, a wider maddah or a higher lift brings its tip or its foot against the marks beside it over Warsh's pages
+ *  (scripts/madd_collisions.ts). */
+export const MAST = { sx: 0.86, climb: 0.08, x: 200, height: 140, nib: 34, lift: 16, mim: 50 } as const;
 
 export interface Shape {
   d: string; box: [number, number, number, number];
@@ -122,8 +122,8 @@ export interface Shape {
   /** Font units the shape is raised where its letter also carries a dagger alif (U+0670) under it (not before ؤ): the
    *  upright would otherwise stand on the small alif and read as one mark with it. */
   overDagger: number;
-  /** Font units the shape is moved left and up where it stands on the small wāw after a mīm with ḍammah (the ṣilah). */
-  overMim: readonly [number, number];
+  /** Font units the shape is raised where it stands on the small wāw after a mīm with ḍammah (the ṣilah). */
+  overMim: number;
 }
 
 /** The font's maddah: its outline path and ink box. */

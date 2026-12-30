@@ -46,8 +46,9 @@
  *   the style's grey.
  * - Rukūʿ marks (`LayoutOptions.ruku`, off by default; the view's `ruku`, since schema 4, an edition mark set the same for
  *   every rāwī): after the word a mark names, a small ع over the āyah-end run that follows it (over the word's end
- *   where the rāwī's count has no end there), and in the page's outer margin (`Geometry.outer` less `quarterCol`, px;
- *   `marginSide`) a stack level with that line: the rukūʿ's number in its
+ *   where the rāwī's count has no end there), and in the page's outer margin (`Geometry.outer`, px; `marginSide`; with
+ *   quarter words in it, `quarterCol`, the stacks keep next to the text, and one with a word beside it is smaller, `QUARTER`)
+ *   a stack level with that line: the rukūʿ's number in its
  *   sūrah, a larger ع with its āyāt count in the ع's head, its number in the juzʾ (nothing where null). Marks on one
  *   line stand side by side; each stack stays inside its own line box, so marks on neighbouring lines never meet.
  *   The ع and the digits are the page font's (U+0639, U+0660-0669; it has no small high ʿayn U+08D6): scaled. Their
@@ -66,7 +67,7 @@ import { fontGlyph, HAMZAH_JOIN, outlineBounds, parsePath, PAUSE_GROUP, pauseGro
 import { ruleColour, type Style } from "./style.ts";
 import { fitMadina, type JustInfoOut } from "./justify.ts";
 import type { RuleLabeller } from "./labels.ts";
-import { lightLamAt } from "./madd.ts";
+import { lightLamAt, MADDAH } from "./madd.ts";
 import { maddShape, type Shape } from "./madd_shapes.ts";
 import { MARGIN_WORDS } from "./margin_words.ts";
 import { clearOf, drawnPolys, outlineDist, outlinePoints, outlinePolys, pathCommands, type Pt } from "./outline.ts";
@@ -404,11 +405,11 @@ export interface Geometry {
   shift?: readonly number[];
   /** The outer margin, px, outside `width` (for the rukūʿ marks); 0 or absent: none. The text block does not move. */
   outer?: number;
-  /** The part of `outer` for a quarter's word (`LayoutOptions.quarterWords`, `quarterColumnFor`); the rukūʿ stacks have the
-   *  rest. Absent: none. */
+  /** What a quarter's word needs of `outer` (`LayoutOptions.quarterWords`, `quarterColumnFor`); with the rukūʿ marks `outer`
+   *  is `RUKU_BESIDE` more. Absent: no quarter words. */
   quarterCol?: number;
   /** The side of the margin; absent: `marginSide`. Both are in the one margin: where a line has both, the rukūʿ stack is
-   *  next to the text and the quarter's word outside it. */
+   *  next to the text and the quarter's word runs beside it, set into its shape. */
   outerOn?: "right" | "left";
 }
 
@@ -1733,11 +1734,25 @@ const TUL_MOVES = (() => {
   for (let up = 0; up <= TUL_REACH; up += TUL_STEP) for (let x = -TUL_REACH; x <= TUL_REACH; x += TUL_STEP) if (Math.hypot(x, up) <= TUL_REACH) out.push([x, up]);
   return out.sort((a, b) => Math.hypot(...a) - Math.hypot(...b) || b[1] - a[1] || b[0] - a[0]);
 })();
+/** The madd sign on a small letter (a small wāw or yāʾ, U+06E5-U+06E7, U+08F3). The font sets its maddah right of their ink
+ *  (the small wāw's 74 units, the small high yāʾ's 102, and on it): the sign, either form, is centred over the small
+ *  letter's ink and only raised from there, never moved aside. Not the dagger alif, whose maddah the font sets within 35
+ *  units of it. `on: false`: the font's place (the broken input of web/test/madd.test.ts). */
+export const SMALL_CENTRED = { on: true };
+const SMALL_LETTER = /^[\u06e5-\u06e7\u08f3]$/u;
+/** The piece of the small letter that maddah piece `m` stands on: the character before the maddah among its letter's. */
+function smallUnder(shaper: Pick<Shaper, "glyphOf">, run: readonly Piece[], m: Piece, cps: readonly string[]): Piece | undefined {
+  const letter = letterIndex(cps), at = cps.findIndex((c, j) => c === MADDAH && letter[j] === m.letter);
+  if (at < 1 || !SMALL_LETTER.test(cps[at - 1])) return undefined;
+  const g = shaper.glyphOf(cps[at - 1].codePointAt(0)!);
+  return run.find((q) => q.letter === m.letter && q.g === g);
+}
 const signPoints = new WeakMap<object, Map<number | string, Pt[]>>();
 /** Where a ṭūl sign goes, font units from its place by the font's maddah (right, up): nowhere where it is clear there, else the
  *  least way up or aside that is. The font leaves room for its maddah alone, and the upright of
- *  the sign reaches into it (the shaddah after the alif in the IndoPak font, the small sīn of Abū Jaʿfar's الٓمٓصٓ). */
-function tulMove(shaper: Pick<Shaper, "glyphCommands">, sign: DrawGlyph, others: readonly DrawGlyph[], near = TUL_CLEAR[0]): [number, number] {
+ *  the sign reaches into it (the shaddah after the alif in the IndoPak font, the small sīn of Abū Jaʿfar's الٓمٓصٓ).
+ *  `upOnly`: no way aside (a sign centred on a small letter, `SMALL_CENTRED`). */
+function tulMove(shaper: Pick<Shaper, "glyphCommands">, sign: DrawGlyph, others: readonly DrawGlyph[], near = TUL_CLEAR[0], upOnly = false): [number, number] {
   const s = sign.scale, sx = s * (sign.sx ?? 1);
   let of = signPoints.get(shaper);
   if (!of) signPoints.set(shaper, (of = new Map()));
@@ -1746,7 +1761,7 @@ function tulMove(shaper: Pick<Shaper, "glyphCommands">, sign: DrawGlyph, others:
   if (!P) of.set(key, (P = outlinePoints(outlinePolys(sign.path ? pathCommands(sign.path) : shaper.glyphCommands(sign.g)), 10)));
   const at = P.map(([x, y]) => [sign.x + x * sx, sign.y - y * s] as Pt), ink = others.flatMap((o) => drawnPolys(shaper, o));
   if (near < TUL_CLEAR[0] && clearOf(at, ink, near * s, [[0, 0]])) return [0, 0];
-  const moves = TUL_MOVES.map(([x, up]) => [x * s, -up * s] as Pt);
+  const moves = TUL_MOVES.filter(([x]) => !upOnly || !x).map(([x, up]) => [x * s, -up * s] as Pt);
   for (const min of TUL_CLEAR) {
     const m = clearOf(at, ink, min * s, moves);
     if (m) return [m[0] / s, -m[1] / s];
@@ -2179,8 +2194,16 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
           if (outlineDist(drawnPolys(shaper, mark(p)), drawnPolys(shaper, mark(under)), 10 * dg.scale) < 10 * dg.scale) dg.y = top - (MADD_OVER_SUKUN - (second ? sign!.box[1] : shaper.inkBounds(p.g)[1])) * dg.scale;
         }
         const others = () => run.pieces.filter((q) => q !== p).map((q): DrawGlyph => ({ g: q.g, x: x + q.x * s * xs, y: y - q.y * s, scale: s * q.scale, colour: "", slot, ...(xs !== 1 ? { sx: xs } : {}) }));
+        const small = SMALL_CENTRED.on && opt.maddSign && p.g === maddahG ? smallUnder(shaper, run.pieces, p, cps) : undefined;
+        /** The sign, its ink from `x0` to `x1` in its glyph's frame, over the middle of the small letter's ink. */
+        const centre = ([x0, , x1]: readonly number[]) => {
+          if (!small) return;
+          const [a, , b] = shaper.inkBounds(small.g);
+          dg.x = x + (small.x + ((a + b) / 2) * small.scale) * s * xs - ((x0 + x1) / 2) * dg.scale * xs;
+        };
         if (opt.maddSign && p.g === maddahG && !second) {
-          const [mx, up] = tulMove(shaper, dg, others(), MADDAH_NEAR);
+          centre(shaper.inkBounds(p.g));
+          const [mx, up] = tulMove(shaper, dg, others(), MADDAH_NEAR, !!small);
           dg.x += mx * dg.scale; dg.y -= up * dg.scale;
         }
         if (second) {
@@ -2193,11 +2216,9 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
           // whose small alif is not under the sign: بَلَٰٓؤٞاْ 44:33:6)
           if ((cps[p.ch - 1] === "\u0670" || cps[p.ch + 1] === "\u0670")
             && cps.slice(p.ch + 1).find((c) => !MARK.test(c)) !== "\u0624") dg.y -= sh.overDagger * dg.scale;
-          if (cps.slice(p.ch - 3, p.ch).join("") === "\u0645\u064f\u06e5") {
-            dg.x -= sh.overMim[0] * dg.scale * xs;
-            dg.y -= sh.overMim[1] * dg.scale;
-          }
-          const [mx, up] = tulMove(shaper, dg, others());
+          if (cps.slice(p.ch - 3, p.ch).join("") === "\u0645\u064f\u06e5") dg.y -= sh.overMim * dg.scale;
+          centre(sh.box);
+          const [mx, up] = tulMove(shaper, dg, others(), undefined, !!small);
           dg.x += mx * dg.scale; dg.y -= up * dg.scale;
           tops.push([dg.x + sh.box[0] * dg.scale * xs, dg.x + sh.box[2] * dg.scale * xs, dg.y - sh.box[3] * dg.scale]);
         }
@@ -2300,8 +2321,11 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
     lines.push(dline);
   });
 
-  const ruku = rukuOn ? rukuMarks(shaper, view, G, style, s, placed, glyphs, warnings) : [];
-  const quarters = quartersOn ? quarterMarks(shaper, view, G, style, opt.quarterWords!, placed, ruku, glyphs, warnings) : [];
+  const stackInk: DrawGlyph[] = [];
+  // the lines a quarter's word stands beside, whose rukūʿ stacks are set for it
+  const worded = new Set(quartersOn ? [...opt.quarterWords!.keys()].map((slot) => quarterAt(placed, slot)?.li) : []);
+  const ruku = rukuOn ? rukuMarks(shaper, view, G, style, s, placed, glyphs, stackInk, worded, warnings) : [];
+  const quarters = quartersOn ? quarterMarks(shaper, view, G, style, opt.quarterWords!, placed, stackInk, glyphs, warnings) : [];
   const outer = G.outer ?? 0;
   const x0 = outer > 0 && marginSide(G, view.page) === "left" ? -outer : 0;
 
@@ -2341,17 +2365,34 @@ export function legendCells(leg: readonly LegendEntry[], x0: number, x1: number,
   return out;
 }
 
-/** A quarter's word: the em of its face (Amiri Bold, `MARGIN_WORDS`) as a part of the text's, one size for every word (a
- *  shorter word is shorter); and the most it fills of its line's height (`fill`) and of its column's width (`across`), which
- *  no word reaches at that size. At it النصف is 0.92 of the usual line's height long and 0.34 of it thick, about as the
- *  13-line print has it (pp. 16, 267: 129 and 133 px by 45 and 42, its lines 137 px apart, at 220 dpi). */
-export const QUARTER = { em: 0.778, fill: 0.92, across: 0.94 };
+/** A quarter's word: the em of its face (Amiri Bold, `MARGIN_WORDS`) as a part of the text's, one size for every word; and
+ *  the most it fills of its line's height (`fill`), which no word reaches at that size. The words are drawn out to one length
+ *  (scripts/margin_words.ts `WORD_LENGTH`), 0.96 of the usual line at that size and 0.34 to 0.48 of it thick, about a line
+ *  long as the 13-line print draws them (pp. 10, 16, 22, 91).
+ *  Under the Indo-Pak divisions every rukūʿ stack, with a word beside it or with none, is drawn at `small` of its size, its numbers moved from the ع until it runs
+ *  `tall` of the line's height (the print's stacks are one size, its numbers small and its word about as long as the stack, pp. 10, 50, 295), and each
+ *  narrower number set flush with the ع on the text's side, so that the word's tall letters pass it. `apart` is the least between stack and word, and `number` more of it about a
+ *  number, so that a letter is not read as a mark on it. `air` is between the text's column and the stacks, a part of the
+ *  line's height; `edge` between a word and the page's edge, a part of the text's em; and a word beside a stack slides at most
+ *  `slide` of the line from its own line's middle to sit into the stack. */
+export const QUARTER = { em: 0.778, fill: 0.99, apart: 0.045, number: 0.025, small: 0.75, tall: 0.8, air: 0.12, edge: 0.11, slide: 0.2, along: 1 };
+/** The column a rukūʿ stack is fitted to, px. Under the Indo-Pak divisions it stands next to the text, partly in the white
+ *  beside the lines. */
+export const RUKU_COL = 56;
+/** What the rukūʿ marks add to the margin of the quarters' words (`quarterColumnFor`), px: enough for every word set beside
+ *  every stack of the print's places, on each layout (test/view_checks.ts `checkQuarters` draws those of the Madinah pages). */
+export const RUKU_BESIDE = 24;
 let tallest: number | undefined;
 /** The column that holds the words at their size, px, for a text of `fontSize` px on a page with `white` px beside its
  *  lines, half of which the column borrows. The same on every page of a reading, with a word or with none. */
 export function quarterColumnFor(fontSize: number, white: number): number {
   tallest ??= Math.max(...Object.values(MARGIN_WORDS).map((d) => { const [, y0, , y1] = outlineBounds(parsePath(d)); return y1 - y0; }));
-  return Math.ceil(fontSize * QUARTER.em * tallest / 1000 / QUARTER.across - white / 2);
+  return Math.ceil(fontSize * (QUARTER.em * tallest / 1000 + QUARTER.edge) - white / 2);
+}
+
+/** The placed run a quarter's word stands beside: the word `slot`, or the āyah end after it. */
+function quarterAt<T extends { it: Item }>(placed: readonly T[], slot: string): T | undefined {
+  return placed.findLast((p) => (p.it.t === "word" || p.it.t === "ayah") && p.it.slot.replace(/[a-h]$/, "") === slot);
 }
 
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
@@ -2385,16 +2426,23 @@ function besideRuku(shaper: Shaper, view: PageView, style: Style, rukuOn: boolea
 
 /** The quarters' words of a page: each written sideways in the margin (`marginSide`) beside the line that has its word (or the
  *  āyah end after it), its letters' tops towards the text, as the 13-line Indo-Pak print writes them: down the right margin,
- *  up the left; next to the text, or outside the rukūʿ stack where one is at that line (pp. 10, 35). Nothing where the page
- *  has not the word. */
+ *  up the left. Where a rukūʿ stack (`stacks`, its glyphs) is beside it, the word is set into the stack's shape, as near the
+ *  text as their outlines let it (pp. 10, 35): slid along the stack, at most `QUARTER.slide` past its line, the tops of its
+ *  letters between the numbers and the ع. Nothing where the page has not the word. */
 function quarterMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, words: ReadonlyMap<string, string>,
-  placed: { li: number; n: number; it: Item }[], ruku: readonly RukuDrawn[], glyphs: DrawGlyph[], warnings: string[]): QuarterDrawn[] {
-  const col = G.quarterCol ?? 0, right = marginSide(G, view.page) === "right";
-  // the rukūʿ stacks' part of the margin
-  const stacks = Math.max((G.outer ?? 0) - col, 0);
+  placed: { li: number; n: number; it: Item }[], stacks: readonly DrawGlyph[], glyphs: DrawGlyph[], warnings: string[]): QuarterDrawn[] {
+  const col = G.quarterCol ?? 0, right = marginSide(G, view.page) === "right", outer = Math.max(G.outer ?? 0, col);
+  // a stack's ink as the word keeps clear of it: its ع as drawn, and each number as its box, `QUARTER.number` wider all round
+  const ain = shaper.shapeWord(AIN).glyphs[0].g, about = G.lineHeight * QUARTER.number;
+  const stackPolys = stacks.flatMap((g): Pt[][] => {
+    if (g.g === ain) return drawnPolys(shaper, g);
+    const [a, b, c, d] = shaper.inkBounds(g.g);
+    const l = g.x + a * g.scale - about, r = g.x + c * g.scale + about, t = g.y - d * g.scale - about, u = g.y - b * g.scale + about;
+    return [[[l, t], [r, t], [r, u], [l, u]]];
+  });
   const out: QuarterDrawn[] = [];
   for (const [slot, word] of words) {
-    const at = placed.findLast((p) => (p.it.t === "word" || p.it.t === "ayah") && p.it.slot.replace(/[a-h]$/, "") === slot);
+    const at = quarterAt(placed, slot);
     if (!at) continue;
     if (col <= 0) { warnings.push(`quarter after ${slot}: no margin (Geometry.quarterCol), its word is not drawn`); continue; }
     const shape = MARGIN_WORDS[word];
@@ -2407,15 +2455,47 @@ function quarterMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style,
       const a = u - mx, b = all[i + 1] - my;
       return (right ? [-b, a] : [b, -a]).map((n) => +n.toFixed(2));
     }).join(" ")).join("");
-    // (`from`, `to`: how far out from the text's side of the page. The column is `col` and the borrowed white wherever the
-    // word stands; a stack may be taller than its line, so one at a neighbouring line moves the word out too)
-    const inner = ruku.some((r) => Math.abs(r.line - at.n) <= 1) ? stacks : 0;
-    const from = inner - borrowed(G, right), to = inner + col;
-    const k = Math.min(G.fontSize * QUARTER.em / 1000, G.lineHeight * QUARTER.fill / (x1 - x0), (to - from) * QUARTER.across / (y1 - y0));
-    const cx = right ? G.width + (from + to) / 2 : -(from + to) / 2, cy = lineTop(G, at.li) + G.lineHeight / 2;
-    // (its outline is drawn, not the glyph `g`, which is only one the font has)
-    glyphs.push({ g: shaper.glyphOf(0x0627)!, path, x: cx, y: cy, scale: k, colour: style.ink, slot: null, mark: "quarter" });
+    // (`from`, `to`: how far out from the text's side of the page: alone, the word is in the middle of its column and the
+    // borrowed white, the page's edge clear of it)
+    const edge = G.fontSize * QUARTER.edge, from = -borrowed(G, right), to = col - edge;
+    const k = Math.min(G.fontSize * QUARTER.em / 1000, G.lineHeight * QUARTER.fill / (x1 - x0), (to - from) / (y1 - y0));
     const hw = (y1 - y0) / 2 * k, hh = (x1 - x0) / 2 * k;
+    const xAt = (u: number) => (right ? G.width + u : -u);
+    let cx = xAt((from + to) / 2), cy = lineTop(G, at.li) + G.lineHeight / 2;
+    // (its outline is drawn, not the glyph `g`, which is only one the font has)
+    const sign: DrawGlyph = { g: shaper.glyphOf(0x0627)!, path, x: cx, y: cy, scale: k, colour: style.ink, slot: null, mark: "quarter" };
+    const slide = Math.round(G.lineHeight * QUARTER.slide), apart = G.lineHeight * QUARTER.apart;
+    const beside = stackPolys.filter((q) => q.some(([, y]) => y > cy - hh - slide - apart) && q.some(([, y]) => y < cy + hh + slide + apart));
+    if (beside.length) {
+      // as near the text as it can stand, and as near its own line's middle: the place along the stack where the two
+      // together are least, a px along it (`QUARTER.along`) against a px out from the text
+      const inner = G.lineHeight * QUARTER.air - (right ? G.marginRight : G.marginLeft);
+      sign.x = xAt(inner + hw);
+      const points = outlinePoints(drawnPolys(shaper, sign), 1.5), most = Math.floor(outer - edge - inner - 2 * hw);
+      // (a px more than `apart`: the word's outline is measured at points 1.5 px apart)
+      const clear = (u: number, d: number) => !!clearOf(points, beside, apart + 1, [[right ? u : -u, d]]);
+      /** How far out the word at `d` along the stack must stand, where under `limit`; else `limit`. */
+      const nearest = (d: number, limit: number) => {
+        if (!clear(limit - 1, d)) return limit;   // (further out is never nearer a stack)
+        let lo = 0, hi = limit - 1;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (clear(mid, d)) hi = mid; else lo = mid + 1; }
+        return lo;
+      };
+      let best = most + 1, along = 0, cost = Infinity;
+      for (let d = 0; d <= slide; d += 2) for (const at of d ? [d, -d] : [0]) {
+        // (further out than this, the place is no better than one already found)
+        const limit = Math.min(most + 1, Math.ceil(cost - QUARTER.along * d));
+        if (limit <= 0) continue;
+        const u = nearest(at, limit);
+        if (u < limit) { best = u; along = at; cost = u + QUARTER.along * d; }
+      }
+      if (best > most) warnings.push(`quarter after ${slot}: no room beside the rukūʿ mark, its word is over it`);
+      cx = xAt(inner + hw + Math.min(best, most));
+      cy += along;
+      sign.x = cx;
+      sign.y = cy;
+    }
+    glyphs.push(sign);
     out.push({ slot, line: at.n, word, box: { x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh } });
   }
   return out;
@@ -2425,7 +2505,7 @@ function quarterMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style,
  *  margin stacks. Glyphs are pushed after the text's. */
 function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s: number,
   placed: { li: number; n: number; y: number; it: Item; xl: number; xr: number; pieces: Piece[]; s: number }[],
-  glyphs: DrawGlyph[], warnings: string[]): RukuDrawn[] {
+  glyphs: DrawGlyph[], stackInk: DrawGlyph[], worded: ReadonlySet<number | undefined>, warnings: string[]): RukuDrawn[] {
   const R = style.ruku;
   const marks = view.ruku!.marks;
   const ain = shaper.shapeWord(AIN).glyphs[0].g;
@@ -2462,11 +2542,12 @@ function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s:
   }
   // the margin stack, font units at scale 1 (y up from the ع's baseline): the number above, the ع, the number below
   const side = marginSide(G, view.page);
-  // (the rest of the outer margin is the quarters' words': `quarterMarks`, which the stacks leave their width by standing
-  // in the borrowed white)
-  const colW = outer - (G.quarterCol ?? 0), into = G.quarterCol ? borrowed(G, side === "right") : 0;
-  const colX0 = side === "right" ? G.width - into : into - colW;
-  const LH = G.lineHeight;
+  // (under the Indo-Pak divisions the stacks stand next to the text, in the white beside the lines, and the margin is also
+  // the quarters' words': `quarterMarks`)
+  const colW = G.quarterCol ? RUKU_COL : outer;
+  const white = side === "right" ? G.marginRight : G.marginLeft, inner = G.lineHeight * QUARTER.air - white;
+  const colX0 = side === "right" ? G.width : -colW;
+  const LH = G.lineHeight, ink0 = glyphs.length;
   for (const [li, ms0] of perLine) {
     const ms = [...ms0].sort((a, b) => a.at - b.at);   // reading order
     const boxTop = lineTop(G, li);
@@ -2494,8 +2575,20 @@ function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s:
     const maxH = Math.max(...stacks.map((q) => q.frame.top - q.frame.bottom));
     // (a stack taller than its line box stays in it where the next line has one too)
     const tall = perLine.has(li - 1) || perLine.has(li + 1) ? Math.min(R.height, 0.9) : R.height;
-    const k = Math.min(LH * tall / maxH, (colW * 0.8) / totalW);
-    let x = colX0 + (colW - totalW * k) / 2;
+    // (under the Indo-Pak divisions every stack is the smaller one, with a word beside it or with none, as the print draws
+    // them at one size; its numbers moved from the ع until it runs `QUARTER.tall` of the line)
+    const small = !!G.quarterCol, carries = worded.has(li);
+    const k = Math.min(LH * tall / maxH, (colW * 0.8) / totalW) * (small ? QUARTER.small : 1);
+    if (small) for (const q of stacks) {
+      const more = Math.max(0, LH * QUARTER.tall / k - (q.top - q.bottom)) / 2;
+      q.yAbove += more;
+      q.top += more;
+      if (q.below) { q.yBelow -= more; q.bottom -= more; }
+      q.frame = { ...q.frame, top: q.frame.top + more, bottom: q.frame.bottom - (q.below ? more : 0) };
+    }
+    // (centred in the column; with the quarters' words, next to the text, as the print has them, so that a word can stand
+    // beside them)
+    let x = !G.quarterCol ? colX0 + (colW - totalW * k) / 2 : side === "right" ? G.width + inner : -inner - totalW * k;
     // the marks of one line stand in reading order from the text outwards
     const order = side === "right" ? stacks : [...stacks].reverse();
     const slots = side === "right" ? ms : [...ms].reverse();
@@ -2508,8 +2601,11 @@ function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s:
         const left = xc - ((ng.x0 + ng.x1) / 2) * sc * k;
         for (const g of ng.gs) push(g.g, left + g.x * sc * k, base - yUp * k, sc * k);
       };
-      num(q.above, q.d, q.yAbove, cx);
-      if (q.below) num(q.below, q.d, q.yBelow, cx);
+      // (beside a word, a narrow number keeps to the text's side of the ع, flush with it, so that the word's tall letters
+      // pass it)
+      const toText = (ng: ReturnType<typeof numberGlyphs>) => (carries ? (side === "right" ? -1 : 1) * Math.max(0, (ax1 - ax0) - (ng.x1 - ng.x0) * q.d) / 2 * k : 0);
+      num(q.above, q.d, q.yAbove, cx + toText(q.above));
+      if (q.below) num(q.below, q.d, q.yBelow, cx + toText(q.below));
       // the āyāt count in the ع's head: the head is the upper part of the glyph, its mouth to the left
       const hx = ax0 + (ax1 - ax0) * R.insideX, hy = ay1 - (ay1 - ay0) * R.insideY;
       const ins = q.inside;
@@ -2519,6 +2615,7 @@ function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s:
       x += (q.w + R.sideGap) * k;
     });
   }
+  stackInk.push(...glyphs.slice(ink0));
   return out;
 }
 

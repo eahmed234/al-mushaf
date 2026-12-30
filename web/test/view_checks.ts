@@ -5,8 +5,8 @@
  * the test file filters on; what a page adds to the corpus-wide totals is returned (and cached with the page's pass).
  */
 import assert from "node:assert/strict";
-import { OUTER } from "./ruku_checks.ts";
-import { drawnItem, layoutPage as realLayout, lineRuns, quarterColumnFor, verseOf, sliceGeometry, type DrawList, type Fit, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
+import { outlineDist } from "../src/outline.ts";
+import { drawnItem, layoutPage as realLayout, lineRuns, QUARTER, quarterColumnFor, RUKU_BESIDE, verseOf, sliceGeometry, type DrawList, type Fit, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import { fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { LINE_CLEAR, lineNeeds, lineShifts } from "../src/setting.ts";
@@ -266,6 +266,12 @@ function signs(shaper: Shaper, v: PageView, off: DrawList, out: ViewContribution
   assert.ok(sign, "the font has a ḥizb sign glyph");
 }
 
+/** How near a page's quarter words come to its rukūʿ marks, px, outline to outline: 0 where one is over another. */
+export function wordClearance(shaper: ViewCtx["shaper"], d: DrawList): number {
+  const of = (mark: string) => d.glyphs.filter((g) => g.mark === mark).flatMap((g) => drawnPolys(shaper, g));
+  return outlineDist(of("quarter"), of("ruku"), 50);
+}
+
 /** The quarters of the juzʾ (the Indo-Pak divisions, src/juzquarters.ts): on a page that has the word before a quarter (`words`,
  *  by its slot), the quarter's word is drawn once, on that word's line, in the margin, and nothing is warned. The number drawn. */
 export function checkQuarters(ctx: ViewCtx, v: PageView, words: ReadonlyMap<string, string>, fitLine: FitLine = memoFit()): { n: number } {
@@ -289,15 +295,16 @@ export function checkQuarters(ctx: ViewCtx, v: PageView, words: ReadonlyMap<stri
       const out = right ? [q.box.x0 - geom.width, q.box.x1 - geom.width] : [-q.box.x1, -q.box.x0];
       assert.ok(out[0] >= -geom.marginRight / 2 && out[1] <= col, `${at} ${q.slot} outside the margin`);
     }
-    // with the rukūʿ marks on: their stacks in the same margin, the word clear of them and at the same size
-    const both = (ctx.layout ?? realLayout)(ctx.shaper, v, { style: SLICE_STYLE, geometry: { ...geom, outer: col + OUTER }, quarterWords: words, ruku: true, fitLine });
+    // with the rukūʿ marks on: their stacks in the same margin, a word beside a stack set into its shape, clear of its ink
+    // and at the same size, in a margin RUKU_BESIDE wider and no more
+    const wide = col + RUKU_BESIDE;
+    const both = (ctx.layout ?? realLayout)(ctx.shaper, v, { style: SLICE_STYLE, geometry: { ...geom, outer: wide }, quarterWords: words, ruku: true, fitLine });
     const size = (d: DrawList) => d.glyphs.filter((g) => g.mark === "quarter").map((g) => g.scale);
-    assert.deepEqual([both.x0, size(both)], [right ? 0 : -col - OUTER, size(dl)], `${at}: with the rukūʿ marks`);
+    assert.deepEqual([both.warnings, both.x0, size(both)], [[], right ? 0 : -wide, size(dl)], `${at}: with the rukūʿ marks`);
     for (const r of both.ruku) assert.ok(right ? r.box.x0 >= geom.width - geom.marginRight / 2 : r.box.x1 <= geom.marginLeft / 2, `${at} ${r.slot} on the other side`);
-    for (const q of both.quarters) for (const r of both.ruku) {
-      const a = q.box, b = r.box;
-      assert.ok(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, `${at}: ${q.slot}'s word over ${r.slot}'s rukūʿ mark`);
-    }
+    for (const q of both.quarters) assert.ok(right ? q.box.x1 <= geom.width + wide : q.box.x0 >= -wide, `${at} ${q.slot} off the page`);
+    const clear = wordClearance(ctx.shaper, both);
+    assert.ok(clear >= geom.lineHeight * QUARTER.apart, `${at}: a word ${clear.toFixed(1)} px from a rukūʿ mark`);
   });
   if (S.fails.length) throw new SectionsFailed(S.fails);
   return { n: line.size };

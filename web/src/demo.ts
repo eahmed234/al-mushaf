@@ -9,7 +9,7 @@ import { signsShown, usesPrint, type PauseTable, type PrintSigns } from "./pause
 import { withSajdahs, wordWithSajdah, type SajdahCount } from "./sajdahs.ts";
 import { carryHash, compareSlots, EDITION_STORE, findPage, leadsAway, linkLayout, linkSlot, offeredLayouts, onLayout, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type DivisionSet, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
 import { layoutNotice, pausesNotice, printSignsNotice, scriptNotice } from "./notices.ts";
-import { drawnItem, drawnText, thanksSign, verseOf, fitNatural, layoutPage, type RukuMark, hitTest, pieces, quarterColumnFor, tulShape, sliceGeometry, widestLine, type DrawList, type Geometry, type Item, type LayoutOptions, type PageView } from "./layout.ts";
+import { drawnItem, drawnText, thanksSign, verseOf, fitNatural, layoutPage, type RukuMark, hitTest, pieces, quarterColumnFor, RUKU_BESIDE, RUKU_COL, tulShape, sliceGeometry, widestLine, type DrawList, type Geometry, type Item, type LayoutOptions, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina, LINE_PITCH } from "./justify.ts";
 import { LINE_CLEAR, layoutSpaced, lineNeeds, MARGIN_PX, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
 import { prefetchAround } from "./prefetch.ts";
@@ -104,7 +104,7 @@ const STOP_ICON = icon("M6 9l6 6 6-6"), MARK_ICON = icon("M7 4h10v16l-5-4-5 4z")
 
 /** The outer margin for the rukūʿ marks, px on the 1040 px page (about the scan's proportion: its margin column is
  *  some 4% of the page's width, with the stack's own white beside it). */
-const RUKU_MARGIN = 56;
+const RUKU_MARGIN = RUKU_COL;
 
 interface Site {
   /** `en`: KFGQPC's Latin name (assets.mjs; absent when its data was not on disk). */
@@ -1826,7 +1826,8 @@ const quartersShown = (): JuzQuarters | null => (settings.divisions === "indopak
  *  `size` px with `white` px beside its lines; a printed page's where they are not given), and the rukūʿ marks'. */
 const quarterColumn = (size = (PAGE_PX - 2 * MARGIN_PX) * shaper.upem / textWidth(layout.id, fitSel.value === "digitalkhatt"), white = MARGIN_PX) =>
   (quartersShown() ? quarterColumnFor(size, white) : 0);
-const outerMargin = (quarters = quarterColumn()) => quarters + (rukuBox.checked ? RUKU_MARGIN : 0);
+// (with the quarters' words the two share the margin, a word set beside a stack)
+const outerMargin = (quarters = quarterColumn()) => quarters + (rukuBox.checked ? (quarters ? RUKU_BESIDE : RUKU_MARGIN) : 0);
 /** The juzʾ a page begins in, by the divisions shown. */
 const juzOf = (page: number) => (quartersShown()?.juz ?? site.juz)?.[page - 1] ?? null;
 /** A sūrah's name in the interface's language. */

@@ -832,9 +832,12 @@ Places:
   190, 518, 633, 688): they are used as recorded until the maintainer rules.
 - **The quarters' margin word** (the maintainer, 2026-12-30): large enough to read on a 600 by 800 black-and-white phone at
   Fit width; in plain naskh, the face of the sūrah names; on the print's side, the left of an odd page and the right of an
-  even one (pp. 10, 16, 22, 29, 35, 427). With the Indo-Pak divisions the rukūʿ marks are on that side too, set with the
-  word as the print sets them (pp. 10, 35); with the Madinah ones they stay on the right of an odd page. The margin's
-  الثلٰثة is drawn without its dagger alif; the word and the running head keep it. Weight and size as built:
+  even one (pp. 10, 16, 22, 29, 35, 427). Each word is drawn out by long strokes to about a line, as the print draws them
+  (pp. 10, 16, 22, 50, 91, 208, 295), alone or beside a rukūʿ mark. With the Indo-Pak divisions the rukūʿ marks are on
+  that side too, every mark drawn smaller, at one size; where a line has both, the word is set snug against it, with white between
+  the pair and the text and between the word and the page's edge (pp. 10, 35, 50, 78, 208, 295), and the margin only as
+  wide as that needs, the word no smaller. With the Madinah divisions the marks stay on the right of an odd page. The
+  margin's الثلٰثة is drawn without its dagger alif; the word and the running head keep it. Weight and size as built:
   [render.md](render.md).
 - **A new reader's page colour is as the device** (the maintainer, 2026-12-29): so that the launch screen, which follows a
   phone's dark mode, and the first page agree. A reader who had the app before keeps the white page until he chooses, and a

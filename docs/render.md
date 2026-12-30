@@ -555,7 +555,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `render.ts` | `npm run render`: a view to SVG or PNG with no browser |
 | `indopak_text.ts` | DigitalKhatt's IndoPak text word by word against Ḥafṣ's slots, for the test; run by itself it writes `build/indopak_letters.md`, the words whose letters that text writes in another way |
 | `pause_shapes.ts` | writes `src/pause_shapes.ts`, the outlines of the Indo-Pak pause signs, from the IndoPak script's font |
-| `margin_words.ts` | writes `src/margin_words.ts`, the outlines of the margin's words, from `Amiri-Bold.ttf` of the Amiri 1.002 release, which is not in the repository (its path as the argument, or among the user's fonts; another file is refused by its sha256) |
+| `margin_words.ts` | writes `src/margin_words.ts`, the outlines of the margin's words, drawn out as the 13-line print draws them, from `Amiri-Bold.ttf` of the Amiri 1.002 release, which is not in the repository (its path as the argument, or among the user's fonts; another file is refused by its sha256) |
 | `icons.ts` | draws the site's and the apps' icons and splash (tracked in `web/icons/` and `mobile/resources/`), and a browser tab's, `tab-2.svg` and `favicon.ico`: a browser keeps that one by its address, so another mark needs another name |
 | `mark_pen.py` | draws the mark with FontForge's pen and writes `src/mark.ts`; run by hand, when the mark changes, and `icons.ts` after it |
 | `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, or with `--signs tawassut` the ordinary maddah, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`; `--stops ends`, `signs` or `firm` for pages with their stops drawn); exit 1 where a sign touches, or a letter has no square or more than one |
@@ -840,8 +840,12 @@ Nothing here decides a reading: the places are the view's own rules and the lett
 `engine/src/madd_place.rs`'s. A word with no row for its text (a stop form's) is left as its text has it.
 
 - `layoutPage` with `maddSign` draws the second form as the ṭūl sign (`tulShape`; the shape is in `madd_shapes.ts`: the
-  font's maddah climbing a little more, with an upright on its level run), raised over a dagger alif. With `noBars` the
-  madd kinds' bars are left off.
+  font's maddah climbing a little more, with an upright on its level run), raised over a dagger alif and over the mīm's
+  ḍammah on the ṣilah of the plural mīm. With `noBars` the madd kinds' bars are left off.
+- On a small letter (a small wāw or yāʾ: U+06E5-U+06E7, U+08F3) the sign, of either length, is centred over that
+  letter's ink (`SMALL_CENTRED`): the font sets its maddah right of it, 74 units on the small wāw, 24 on the small yāʾ
+  and 102 on the small high yāʾ (2:61:52). Where it meets other ink there it goes up, never aside. The dagger alif keeps
+  the font's maddah, within 35 units of its middle.
 - The font makes room for its own maddah, not for the upright: where the sign would stand under `TUL_CLEAR` 20 units from other
   ink of its word, `tulMove` takes it the least way up or aside that is clear (the shaddah beside it in the IndoPak font, the
   small sīn of Abū Jaʿfar's openings). With the signs on, an ordinary maddah nearer than `MADDAH_NEAR` 10 is moved the same way:
@@ -1109,14 +1113,27 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
       (pp. 10, 16, 22 and pp. 29, 35, 427); free text has it on the left. The face is Amiri Bold, the plain naskh of the
       sūrah names in its bold, as heavy as the Indo-Pak text's stroke, as outlines (`margin_words.ts`, written by
       `scripts/margin_words.ts`; a juzʾ's own word has none, and الثلٰثة is drawn without its dagger alif, which the
-      font sets high over the lām). Every word has one size, its em 0.778 of the text's (`QUARTER`), so each is as long
-      as its letters make it: النصف 0.92 of the usual line and 0.34 thick, about as the print has it (pp. 16, 267),
-      الربع and الثلٰثة 0.56 long, where the print stretches them to the line (pp. 22, 427). The column holds the
-      tallest word at that size (`quarterColumnFor`): 68 px on the 13-line page, 53 to 55 px on the others, on the 1,040
-      px page, on every page whether it has a word or not, so the text is 5 to 6% narrower. With these divisions the
-      rukūʿ stacks are on the same side (`marginSide`), in the same margin: the stack next to the text and the word
-      outside it, as the print sets them (pp. 10, 35); a word with no stack at its line or the next stands next to the
-      text. The stacks stand in the half of the page's white the margin borrows, so the word has its size beside them.
+      font sets high over the lām).
+    - Each word is drawn out to one length (`WORD_LENGTH`), 0.96 to 0.97 of the usual line, as the print draws every one
+      about a line long, alone or beside a rukūʿ mark (pp. 16, 22, 91, 120, 148; pp. 10, 50, 295). The long stroke is
+      cut into the outline at a joining stroke (`KASHIDA`), its two edges curves that dip a little at the middle, and
+      falls where the print has it: in الربع between bāʾ and ʿayn and, less, between lām and rāʾ (pp. 10, 35), in النصف
+      in the last fāʾ (pp. 208, 295; little, as Amiri's fāʾ is already long), in الثلٰثة between the second thāʾ and tāʾ
+      marbūṭah (pp. 50, 78). The print's lone الثلٰثة and النصف are as long with shorter strokes (pp. 22, 16); here each
+      word has one form for both places. الربع's last ʿayn has a shallower tail than Amiri draws (`SHALLOW`), about as the
+      print's (pp. 10, 91), so that the word is no thicker than it need be.
+    - Every word has one size, its em 0.778 of the text's (`QUARTER`). Alone it stands in the middle of its column and the
+      borrowed half of the page's white, clear of the page's edge; the column holds the thickest word at that size
+      (`quarterColumnFor`): 57 px on the 13-line page, 44 or 45 on the others, on the 1,040 px page, on every page whether
+      it has a word or not.
+    - With these divisions the rukūʿ stacks are on the same side (`marginSide`), next to the text, white between them.
+      Every stack, with a word beside it or with none, is drawn at 0.75 of its size, its numbers moved from the ع until it
+      runs 0.8 of the line, a narrow number flush with the ع on the text's side; the word is set into its shape as the print sets
+      the two (pp. 10, 35, 50, 78, 208, 295): as near the text as their outlines let it (`QUARTER.apart`, and more about
+      a number), and slid along the stack where that lets it closer, at most a fifth of a line (الربع, whose lām stands
+      where the upper number is). The pair is about 0.55 of a line across, the print's about half. A stack with no word
+      keeps its size. The marks add 24 px to the margin (`RUKU_BESIDE`), so with them it is 81 px on the 13-line page and
+      68 or 69 on the others, and the page's text is drawn 6 to 7% smaller at a given width than on a page with no margin.
   - **Sajdahs** (`sajdahs.ts`): whose count of the sajdahs is marked, the same for all twenty ruwāt: as each muṣḥaf (the packs' own signs,
     the default: 13 for Warsh, 12 for Qālūn, 15 for the others), Ḥanafī, Mālikī, Shāfiʿī or Ḥanbalī
     ([decisions.md](decisions.md), "Whose sajdahs are marked"). In place, at once: the page's signs and lines are taken out and the count's put in
@@ -1394,7 +1411,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 | Marks (Settings) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off; also kept, `al-mushaf:reader:v1` `boxes` (so are Highlight and Rukūʿ marks) |
 | Compare (Reader tab) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
 | Highlight what my choices change (Settings) | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
-| Rukūʿ marks (Settings) | a small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even; with the Indo-Pak divisions the other way, beside their quarter words) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The numbers are drawn at `digitScale` 1.3 and the stack fitted at `frameScale` 1.9 (`SLICE_STYLE.ruku`), so the ع and the āyāt count keep their size and place | `ruku=1` |
+| Rukūʿ marks (Settings) | a small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even; with the Indo-Pak divisions the other way, in the margin of their quarter words, which it widens by 24 px, every stack drawn smaller) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The numbers are drawn at `digitScale` 1.3 and the stack fitted at `frameScale` 1.9 (`SLICE_STYLE.ruku`), so the ع and the āyāt count keep their size and place | `ruku=1` |
 | Lines: Justified (Settings; the setting is shown only with `?dev`) | `fitMadina` at `DEFAULT_TEXT_WIDTH` with `DEFAULT_JUSTIFY` | default, not written |
 | Lines: Justified (DigitalKhatt exact) | `fitDigitalKhatt` at DigitalKhatt's width | `fit=digitalkhatt` |
 | Lines: Natural | no justification; font size so the widest line fits 1000 px | `fit=natural` |
@@ -1508,7 +1525,7 @@ Licences in use (the credits, `web/src/credits.ts`, name them to the reader; `we
 | Ours: the code; the data | MIT; CC BY 4.0 | `LICENSE`; `data/LICENSE.md` |
 | `indopak.otf` (DigitalKhatt's IndoPak font, digitalkhatt-js d562f16) | OFL-1.1 (the font's own name table) | `tools/sources.tsv`; `assets.mjs` publishes `indopak.otf.LICENSE.txt` beside the font |
 | `web/src/pause_shapes.ts` (the outlines of 13 signs of `indopak.otf`, digitalkhatt-js d562f16) | OFL-1.1, as the font | its own head; `tools/sources.tsv`; `indopak.otf.LICENSE.txt` beside the font |
-| `web/src/margin_words.ts` (the outlines of three words in Amiri Bold 1.002) | OFL-1.1, as the font | its own head (the file's sha256); `amiri.woff2.LICENSE.txt` on the site, the family's |
+| `web/src/margin_words.ts` (the outlines of three words in Amiri Bold 1.002, each drawn out and one tail made shallower) | OFL-1.1, as the font | its own head (the file's sha256); `amiri.woff2.LICENSE.txt` on the site, the family's |
 | Indo-Pak 13-line scan (rukūʿ places, line breaks, pause signs) | not in `tools/sources.tsv`; only places, numbers and the signs' names are committed | `render/ruku.py`, `render/lines13.py`, `render/pause_signs.py` |
 | QUL's layout of the Taj Company's 16 lines (Quranic Universal Library, Tarteel), the first draft of `indopak16.json` | CC BY 4.0: credit, the licence's name and that it was changed | `source.first_draft` in `data/layout/indopak16.json`; published as `indopak16/CREDIT.txt` (`layoutCredit`), linked from the credits |
 | DigitalKhatt's lines of Qudratullah's 15-line print (`quran_text_indopak_15.ts`, digitalkhatt-js d562f16) | MIT | `tools/sources.tsv`; `source` in `data/layout/indopak15.json`; its credit is in the credits |

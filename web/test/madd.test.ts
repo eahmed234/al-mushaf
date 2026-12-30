@@ -17,7 +17,7 @@ import { MAST } from "../src/madd_shapes.ts";
 import { loadIndopak, loadShaper, REPO } from "../scripts/node.ts";
 import { loadPack } from "./packs.ts";
 import { SIGN_GLYPH, SIGN_SHAPE } from "../src/shape.ts";
-import { placeSquare, SOUND_SIGN } from "../src/layout.ts";
+import { placeSquare, SMALL_CENTRED, SOUND_SIGN } from "../src/layout.ts";
 import { builtMadd, maddSide, readerPage } from "./madd_built.ts";
 
 const ok = builtMadd();
@@ -170,9 +170,9 @@ test("the ṭūl sign is centred on the maddah, raised over a dagger alif and mo
   const left = pairs.map(({ g, f }) => (f.x - g.x) / (g.scale * (g.sx ?? 1)));   // (`sx`: the line's horizontal scale)
   assert.ok(up.some((d) => Math.abs(d - MAST.lift) < 1e-6));
   const mim = new Set(words(v).flatMap((w) => (((w as { text: string | null }).text ?? "").includes("\u0645\u064f\u06e5") ? [(w as { slot: string }).slot] : [])));
-  assert.equal(up.filter((d, i) => mim.has(pairs[i].g.slot!) && Math.abs(d - MAST.mim[1]) < 1e-6).length, 4);
-  assert.ok(up.every((d, i) => [0, MAST.lift, ...(mim.has(pairs[i].g.slot!) ? [MAST.mim[1]] : [])].some((x) => Math.abs(d - x) < 1e-6)), up.join(" "));
-  assert.ok(left.every((d, i) => Math.abs(d) < 1e-6 || (mim.has(pairs[i].g.slot!) && Math.abs(d - MAST.mim[0]) < 1e-6)), left.join(" "));
+  assert.equal(up.filter((d, i) => mim.has(pairs[i].g.slot!) && Math.abs(d - MAST.mim) < 1e-6).length, 4);
+  assert.ok(up.every((d, i) => [0, MAST.lift, ...(mim.has(pairs[i].g.slot!) ? [MAST.mim] : [])].some((x) => Math.abs(d - x) < 1e-6)), up.join(" "));
+  assert.ok(left.every((d) => Math.abs(d) < 0.01), left.join(" "));   // (either form stands where the other does: their boxes' middles)
   const isB = (g: DrawGlyph) => g.maddB === true;
   assert.equal(clearance(shaper, dl, isB).touching, 0);
   // broken input: the lift taken off again, the upright back on the small alif (p. 77)
@@ -194,6 +194,37 @@ test("the ṭūl sign is centred on the maddah, raised over a dagger alif and mo
   const raised = (plainly.glyphs[k].y - at(bareWaw).y) / at(bareWaw).scale;
   assert.ok(raised >= MAST.lift - 1e-6, `${raised}`);
   assert.ok(clearance(shaper, bareWaw, isB).min >= 19, `${clearance(shaper, bareWaw, isB).min}`);
+});
+
+test("a sign on a small letter is centred over its ink and clear of it, either form; no other glyph moves", { skip: !ok && "no madd data" }, async () => {
+  const shaper = await loadShaper(), geometry = madinaGeometry(1040, shaper.upem), maddah = shaper.glyphOf(0x0653)!;
+  // the small high yāʾ under a badal (2:61:52, p. 9) and the small wāw of the plural mīm's ṣilah (2:6:5, p. 3)
+  for (const [page, slot, small, badal] of [[9, "2:61:52", 0x06e7, "tawassut"], [9, "2:61:52", 0x06e7, "tul"], [3, "2:6:5", 0x06e5, "tul"]] as const) {
+    const { view: v } = maddView(view(badal, "taqlil", page), side(page));
+    const lay = () => layoutPage(shaper, v, { style: SLICE_STYLE, geometry, maddSign: true, noBars: MADD_CATS });
+    const centre = (g: DrawGlyph, [x0, , x1]: readonly number[]) => g.x + ((x0 + x1) / 2) * g.scale * (g.sx ?? 1);
+    /** How far the sign's ink centre is from the small letter's, font units, and their places. */
+    const measure = (dl: DrawList) => {
+      const c = dl.glyphs.findIndex((g) => g.slot === slot && g.g === shaper.glyphOf(small)), letter = dl.glyphs[c];
+      const at = centre(letter, shaper.inkBounds(letter.g));
+      const signs = dl.glyphs.flatMap((g, i) => (g.slot === slot && (g.g === maddah || g.maddB) ? [{ i, g, off: (centre(g, g.path ? tulShape(shaper, maddah).box : shaper.inkBounds(g.g)) - at) / g.scale }] : []));
+      return { letter, sign: signs.reduce((a, b) => (Math.abs(b.off) < Math.abs(a.off) ? b : a)) };
+    };
+    const dl = lay(), m = measure(dl), where = `${slot} ${badal}`;
+    assert.ok(Math.abs(m.sign.off) < 1, `${where}: ${m.sign.off}`);
+    const apart = outlineDist(drawnPolys(shaper, m.sign.g), drawnPolys(shaper, m.letter)) / m.letter.scale;
+    assert.ok(apart >= 20, `${where}: ${apart} from its letter`);
+    // broken input: the sign where the font sets its maddah, off to the right of the small letter
+    SMALL_CENTRED.on = false;
+    try {
+      const font = lay();
+      assert.ok(measure(font).sign.off > 50, `${where}: ${measure(font).sign.off}`);
+      // only the signs on small letters differ: the page's other such sign is on its own small letter
+      const moved = dl.glyphs.flatMap((g, i) => (g.x !== font.glyphs[i].x || g.y !== font.glyphs[i].y ? [i] : []));
+      const smalls = new Set([0x06e5, 0x06e6, 0x06e7].map((cp) => shaper.glyphOf(cp)));
+      assert.ok(moved.includes(m.sign.i) && moved.every((i) => (dl.glyphs[i].g === maddah || dl.glyphs[i].maddB) && dl.glyphs.some((o) => o.slot === dl.glyphs[i].slot && smalls.has(o.g))), `${where}: ${moved.map((i) => dl.glyphs[i].slot).join(" ")}`);
+    } finally { SMALL_CENTRED.on = true; }
+  }
 });
 
 /** The words with a square as (slot, field, the letter its range starts on). */
