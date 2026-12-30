@@ -83,8 +83,7 @@ ledgers as a net ("Public repo", "the page ledgers as a net").
 
 **Indo-Pak quarters of the juzʾ** (`data/layout/juz_quarters_indopak13.json`), used as recorded: five places where the line of the print
 has two āyah ends or none. Juzʾ 2 half, 2:202 or 2:203 (scan p. 42); juzʾ 7 three quarters, 6:74 or 6:73 (p. 190); juzʾ 19 half, 26:118
-(p. 518); juzʾ 23 three quarters, 38:53 or 38:54 (p. 633); juzʾ 25 three quarters, 44:23 or 44:24 (p. 688). The new Arabic «أقسام الجزء»
-waits for a read.
+(p. 518); juzʾ 23 three quarters, 38:53 or 38:54 (p. 633); juzʾ 25 three quarters, 44:23 or 44:24 (p. 688).
 
 ## Unruled in Ḥafṣ by al-Ṭayyibah
 
