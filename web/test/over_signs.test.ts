@@ -104,8 +104,11 @@ test("at a stop the sīn stays where the hamzah does and goes with it: none in t
       const got = overSigns(FONT, w.text, w.marks ?? [], v.rules.filter((r) => r.slot === slot)).length, form = String(f[0]).split("+")[0];
       const joined = overSigns(FONT, plain.get(slot)!.text, plain.get(slot)!.marks ?? [], read.rules.filter((r) => r.slot === slot && r.cat === "sakt_mafsul"));
       if (joined.length) { assert.equal(got, 0, `${slot}: a sakt into the next word at a stop on this one`); count.mafsul = (count.mafsul ?? 0) + 1; }
-      if (v.rules.some((r) => r.slot === slot && r.cat === "sakt_al") && (form === "tahqiq" || form === "naql")) {
+      // (the word's sakt before its own hamzah, as the page reads it: the naql takes the sign and the rule's line with it)
+      const al = (rs: PageView["rules"]) => rs.some((r) => r.slot === slot && r.cat === "sakt_al");
+      if (al(read.rules) && (form === "tahqiq" || form === "naql")) {
         assert.equal(got, form === "tahqiq" ? 1 : 0, `${slot} ${form}`);
+        assert.equal(al(v.rules), form === "tahqiq", `${slot} ${form}: the line of the sakt`);
         count[form] = (count[form] ?? 0) + 1;
       }
     });

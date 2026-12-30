@@ -227,6 +227,21 @@ const mini = () => {
   return { pack, row, b };
 };
 
+test("a key that moves nothing the stop redraws (`s`) does not block it; without the field, or not in it, a key does", () => {
+  const { pack, row, b } = mini();
+  assert.deepEqual(stopBlockers(pack, { badal: "tul" }, b, row), ["badal"], "no field");
+  assert.deepEqual(stopBlockers(pack, { badal: "tul" }, b, { ...row, s: ["naql"] }), ["badal"], "another key's");
+  const still = { ...row, s: ["badal"] };
+  assert.deepEqual(stopBlockers(pack, { badal: "tul" }, b, still), []);
+  const v = stoppedView(pack, { badal: "tul" }, b, still, 0);
+  assert.deepEqual(["x", "y", "z"].map((s) => word(v, s)?.text), ["X.", "Y1", "Z"]);
+  // a second key on the same word is still one, and so is a key of the stop's own
+  const two = { ...pack, keys: [...pack.keys, ["naql", ["a", "b"], "u"]], var: { y: [[0, 1], {}] } } as unknown as Pack;
+  assert.deepEqual(stopBlockers(two, { badal: "tul", naql: "b" }, b, still), ["naql"]);
+  const own = { ...b, keys: [["badal", ["qasr", "tul"]]] } as unknown as StopBundle;
+  assert.deepEqual(stopBlockers(pack, { badal: "tul" }, own, { ...still, k: [0] }), ["badal"]);
+});
+
 test("the ways to start on the next word: the default is the form's own, another's items go over them", () => {
   const { pack, row, b } = mini();
   assert.deepEqual(stopStarts(b, row).map((f) => [f.label, f.labels?.en, f.isDefault]), [["asl", "on the original form", true], ["lam", "from the lām", false]]);

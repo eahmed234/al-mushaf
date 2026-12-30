@@ -55,13 +55,12 @@ the farsh: `.venv/bin/python tools/editor.py`.
   leaves out pages 164 and 368: `next_word_rules` (`engine/src/stops/checks.rs`) reads the word with nothing after it. Stops inside an āyah are not in
   the record or the packs; the unplaced آذانهم، آذاننا، البارى، هداى are not read; the rasm branches of رأى and نأى are
   not taken (muradi 109, 213-220).
-- **Contradictions the audit holds**, to mend (`data/audit_open.yaml`, 3,631 places, one for each rāwī's word in an entry):
-  - a rule line that is not what is drawn, 3,620: the line of a sakt at a stop by naql (Khalaf, 3,516, held by count);
-    ṣilah on a merged hāʾ (44); taḥqīq on a hamzah read otherwise or gone (31, among them Warsh 33:4:12); a second line
-    of the hāʾ saying kasrah (18); the line of no naql at a stop (5); the madd of the alif at a stop (4); the yāʾ said
-    to be dropped (2);
-  - one reading offered by two keys, 4 (10:81:8); a text that does not decode back to its letters, 4; a line lost at a
-    stop, 3 (Hishām 2:264:12).
+- **The audit's register** (`data/audit_open.yaml`) holds one contradiction, 4 places: 10:81:8 offers its two ways twice, as the
+  farsh and as `hamzatayn_wasl` (al-Dūrī of Abū ʿAmr, al-Sūsī, Abū Jaʿfar's two). The mend is in `data/farsh_text/010.yaml`, with
+  `sihr-abu-jafar` of `data/reconciled.yaml` to repoint (the data cites wafi 288, idah 278); it moves no text. It waits for the maintainer.
+- **A stop by naql does not redraw the word before** (not a contradiction the audit can see): where Khalaf or Khallād stop on a
+  word that opens with a hamzah and the form moves its vowel, the stopped word is drawn without the hamzah and the word before
+  as in waṣl (2:104:11 before 2:104:12). Drawing it is a change of text, for the maintainer.
 - **Against the prints, left:** Khalaf: stop-on-hamzah differences at 9 places (about 88 before the stops of
   2026-12-25). Yaʿqūb: the ishmām dot on قيل, 7:28, 67:16-17, 72:20 by eye. al-Kisāʾī: the ishmām the print draws (10
   places); the page boundary at 533, 583, 593. Two hamzahs with kasrah across words: Warsh's print adds a small yāʾ to the

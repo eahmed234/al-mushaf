@@ -379,6 +379,27 @@ fn find_hamz_mufrad_listed(ctx: &Ctx) -> Vec<Site> {
     on_first(ctx, Key::HamzMufradListed, tag::HAMZ_MUFRAD_LISTED)
 }
 
+/// The letter of a listed word that a value changes: the hamzah, or the wāw that becomes one.
+fn listed_letter(w: &[Seg], v: Val) -> Option<usize> {
+    match v {
+        Val::TashilThaniya => {
+            let on_ya = |s: &Seg| is(s, 'ي') && s.hamzah == Some(Hamzah::Above) && !s.tatweel;
+            (1..w.len()).rfind(|k| w[*k].small.is_none() && (line(&w[*k]) || kashida(&w[*k]) || on_ya(&w[*k])))
+        }
+        Val::TashilHadhfYa | Val::TahqiqHadhfYa => w.iter().rposition(|s| s.tatweel || s.hamzah.is_some()),
+        Val::HamzSakinaForWaw => {
+            let waw = |s: &Seg| is(s, 'و') && s.vowel.is_none() && !s.shadda && s.hamzah.is_none();
+            (1..w.len()).find(|k| waw(&w[*k]))
+        }
+        _ => {
+            // (`ibdal_ya_maftuha`: the hamzah maftūḥah after a kasrah, which need not be the word's first: ٱلۡأَنۢبِئَآءَ,
+            // idah 115)
+            let after_kasr = |k: usize| w[k].vowel == Some(Vowel::A) && w[head(w, k - 1)].vowel == Some(Vowel::I);
+            (1..w.len()).find(|k| whole_hamzah(&w[*k]) && (v != Val::IbdalYaMaftuha || after_kasr(*k)))
+        }
+    }
+}
+
 /// A listed word's hamzah: a yāʾ or wāw with its vowel, a yāʾ merged into the yāʾ before it, gone with the zāy doubled, a
 /// madd letter, eased (the word's last hamzah), the yāʾ after it dropped, or a sākin hamzah for a wāw.
 fn act_hamz_mufrad_listed(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
@@ -387,11 +408,12 @@ fn act_hamz_mufrad_listed(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
     }
     let i = ctx.i;
     let w = ctx.word_mut();
+    let Some(k) = listed_letter(w, v) else {
+        // (the yāʾ after a hamzah, and the wāw made one, are stated for words that have them)
+        return if matches!(v, Val::TashilHadhfYa | Val::TahqiqHadhfYa | Val::HamzSakinaForWaw) { None } else { Some(vec![]) };
+    };
     match v {
         Val::TashilThaniya => {
-            let on_ya = |s: &Seg| is(s, 'ي') && s.hamzah == Some(Hamzah::Above) && !s.tatweel;
-            let k = (1..w.len()).rfind(|k| w[*k].small.is_none() && (line(&w[*k]) || kashida(&w[*k]) || on_ya(&w[*k])));
-            let Some(k) = k else { return Some(vec![]) };
             let s = w[k];
             let dot = Seg { vowel: s.vowel, tashil: true, ..made_of(&s) };
             w[k] = if is(&s, 'ي') {
@@ -402,7 +424,6 @@ fn act_hamz_mufrad_listed(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
             return Some(vec![(i, k)]);
         }
         Val::TashilHadhfYa | Val::TahqiqHadhfYa => {
-            let k = w.iter().rposition(|s| s.tatweel || s.hamzah.is_some())?;
             if v == Val::TashilHadhfYa {
                 let (hamzah, vowel) = (Some(Hamzah::Below), Some(Vowel::I));
                 w[k] = Seg { tatweel: true, hamzah, vowel, tashil: true, ..made_of(&w[k]) };
@@ -412,17 +433,11 @@ fn act_hamz_mufrad_listed(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
             return Some(vec![(i, k)]);
         }
         Val::HamzSakinaForWaw => {
-            let waw = |s: &Seg| is(s, 'و') && s.vowel.is_none() && !s.shadda && s.hamzah.is_none();
-            let k = (1..w.len()).find(|k| waw(&w[*k]))?;
             w[k] = Seg { rasm: Some('و'), hamzah: Some(Hamzah::Above), sukun: true, ..made_of(&w[k]) };
             return Some(vec![(i, k)]);
         }
         _ => {}
     }
-    // (`ibdal_ya_maftuha`: the hamzah maftūḥah after a kasrah, which need not be the word's first: ٱلۡأَنۢبِئَآءَ, idah 115)
-    let after_kasr = |k: usize| w[k].vowel == Some(Vowel::A) && w[head(w, k - 1)].vowel == Some(Vowel::I);
-    let k = (1..w.len()).find(|k| whole_hamzah(&w[*k]) && (v != Val::IbdalYaMaftuha || after_kasr(*k)));
-    let Some(k) = k else { return Some(vec![]) };
     let s = w[k];
     let made = Seg { tanwin: s.tanwin, tags: s.tags | tag::FROM_HAMZAH, id: s.id, ..Seg::default() };
     match v {
@@ -468,6 +483,11 @@ fn find_hadhf_damm(ctx: &Ctx) -> Vec<Site> {
     k.map(|k| Site::new(Key::HadhfDamm, k)).into_iter().collect()
 }
 
+/// The hamzah that goes: vowelled, on the line or on a kashida.
+fn hadhf_hamzah(w: &[Seg]) -> Option<usize> {
+    (1..w.len()).find(|k| w[*k].vowel.is_some() && (line(&w[*k]) || kashida(&w[*k])))
+}
+
 /// `hadhf`: the hamzah goes; after a fatḥah the letter before keeps it and the wāw after is sākin, else its vowel moves to
 /// the letter before.
 fn act_hadhf_damm(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
@@ -478,9 +498,7 @@ fn act_hadhf_damm(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
         return None;
     }
     let w = ctx.word_mut();
-    let Some(k) = (1..w.len()).find(|k| w[*k].vowel.is_some() && (line(&w[*k]) || kashida(&w[*k]))) else {
-        return Some(vec![]);
-    };
+    let Some(k) = hadhf_hamzah(w) else { return Some(vec![]) };
     let h = head(w, k - 1);
     let s = w.remove(k);
     if s.vowel == Some(Vowel::U) && s.tanwin.is_none() && w[h].vowel == Some(Vowel::A) && w[h].tanwin.is_none() {
@@ -592,6 +610,40 @@ fn find_naql_listed(ctx: &Ctx) -> Vec<Site> {
     on_first(ctx, Key::NaqlListed, tag::NAQL_LISTED)
 }
 
+/// The hamzah of a word listed for the naql: on the line, after a sākin.
+fn naql_listed_hamzah(w: &[Seg]) -> Option<usize> {
+    (1..w.len()).find(|k| line(&w[*k]) && w[*k - 1].sukun)
+}
+
+/// The hamzahs a question asked at its word's first letter is about, further in. `ways`: of the listed single hamzah, what
+/// any rāwī reads there, each of which is of a hamzah of its own.
+pub(crate) fn about(w: &[Seg], site: Site, ways: &[Val]) -> Vec<usize> {
+    let mut out: Vec<usize> = match site.key {
+        Key::SaktAl => article_lam(w).or_else(|| shay(w)).map(|j| j + 1).into_iter().collect(),
+        Key::HadhfDamm => hadhf_hamzah(w).into_iter().collect(),
+        Key::NaqlListed => naql_listed_hamzah(w).into_iter().collect(),
+        Key::HamzMufradListed => ways.iter().filter(|v| !kept(**v)).filter_map(|v| listed_letter(w, *v)).collect(),
+        _ => vec![],
+    };
+    out.retain(|j| w[*j].hamzah.is_some());
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+/// Whether a value says of its letter what an earlier rule or the word's farsh has already made otherwise, and leaves it so:
+/// taḥqīq of a listed hamzah (`about`; none: any of the word) that is eased, another letter or gone; the kasrah of a hāʾ that
+/// has the ḍammah it takes before a sākin.
+pub(crate) fn void(w: &[Seg], site: Site, v: Val, about: &[usize]) -> bool {
+    let full = |s: &Seg| s.hamzah.is_some() && !s.tashil;
+    match site.key {
+        Key::HamzMufradListed if kept(v) && about.is_empty() => !w.iter().any(full),
+        Key::HamzMufradListed if kept(v) => !about.iter().all(|j| full(&w[*j])),
+        Key::HaJamDropped => v == Val::KasrHa && w[site.seg].vowel == Some(Vowel::U),
+        _ => false,
+    }
+}
+
 /// The hamzah on the line inside the word goes and its vowel (or tanwīn) moves to the sākin before it; `naql_alif`: a tanwīn
 /// of fatḥ becomes the fatḥah, the alif after it read in both states.
 fn act_naql_listed(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
@@ -602,7 +654,7 @@ fn act_naql_listed(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
         return None;
     }
     let w = ctx.word_mut();
-    let Some(k) = (1..w.len()).find(|k| line(&w[*k]) && w[*k - 1].sukun) else { return Some(vec![]) };
+    let Some(k) = naql_listed_hamzah(w) else { return Some(vec![]) };
     let s = w.remove(k);
     let p = &mut w[k - 1];
     p.sukun = false;

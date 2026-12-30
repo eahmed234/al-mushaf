@@ -8,7 +8,7 @@ use crate::engine::Engine;
 use crate::rawi::Rawi;
 use crate::relations::{FarshRead, Offered, Refusal, Scope, Selection};
 use crate::rules::waqf::Combo;
-use crate::rules::{Ctx, Hit, Join, Passage, Reader, Rule, Site, Stratum, Touched, idgham, rasm, run_stratum, waqf};
+use crate::rules::{Ctx, Hit, Join, Passage, Reader, Rule, Site, Stratum, Touched, hamz, idgham, rasm, run_stratum, waqf};
 use crate::seg::*;
 use crate::slot::Slot;
 use crate::span::{Chosen, Farsh, Ref, Span};
@@ -48,6 +48,10 @@ pub struct Asked {
     pub touched: Touched,
     /// An idghām of two near letters; a nūn sākinah or tanwīn before غ or خ, read joined.
     pub near: bool,
+    /// The hamzahs it is about, where it was asked at the word's first letter for one further in.
+    pub about: Vec<Id>,
+    /// Its letter is read otherwise by an earlier rule or the word's farsh, and the value leaves it so: no line says it.
+    pub void: bool,
     /// The letters whose reading the value decides: (word, the letter's id; none: past the word's end).
     pub marks: Vec<(usize, Option<Id>)>,
 }
@@ -116,6 +120,14 @@ impl Reader for Asking<'_> {
         let tags = p.words.get(i).map_or(Tags::NONE, |w| w.tags());
         let answer = self.e.st.resolve(self.rawi, s.key, self.all[i], tags)?;
         let value = self.choice.value(&answer, self.all[i]);
+        let w = p.words.get(i).map_or(&[][..], |w| &w.segs);
+        let ways = match s.key {
+            Key::HamzMufradListed => self.e.st.of_twenty(s.key, self.all[i], tags)?,
+            _ => vec![],
+        };
+        let about = hamz::about(w, *s, &ways);
+        let void = hamz::void(w, *s, value, &about);
+        let about = about.into_iter().map(|j| w[j].id).collect();
         let (letter, seg_tags, alone, near) = self.found.pop_front().unwrap_or_default();
         self.asked.push(Asked {
             i,
@@ -131,6 +143,8 @@ impl Reader for Asking<'_> {
             alone,
             touched: vec![],
             near,
+            about,
+            void,
             marks: vec![],
         });
         Ok(value)
@@ -338,6 +352,16 @@ pub struct Resolved<'a> {
     pub waqf: Option<(String, Stop)>,
 }
 
+/// The hāʾ of a ṣilah that is read with none: merged into the hāʾ after it, which the later idghām does.
+fn merged_silah(ran: &Ran, a: &Asked) -> bool {
+    if a.value != Val::Silah || !matches!(a.key, Key::SilahHa | Key::SilahHaMutaharrik) {
+        return false;
+    }
+    let w = &ran.p.words[a.word];
+    let after = w.iter().position(|s| s.id.0 == a.letter.0).and_then(|j| w.get(j + 1));
+    !after.is_some_and(|s| matches!(s.small, Some(Small::Waw | Small::Ya)))
+}
+
 /// A name in quotes, for a message: single ones, or double where it has a single one in it.
 fn repr(s: &str) -> String {
     let q = if s.contains('\'') && !s.contains('"') { '"' } else { '\'' };
@@ -401,6 +425,9 @@ impl<'e> Choices<'e> {
         if after && sp.stop {
             return false;
         }
+        if a.void {
+            return false;
+        }
         if k.absent.is_some_and(|x| *a.answer.values == [x]) {
             return false;
         }
@@ -430,7 +457,7 @@ impl<'e> Choices<'e> {
     pub(crate) fn kept(&self, ran: &Ran, also: impl Fn(&Asked) -> bool) -> Vec<usize> {
         let mut out: Vec<(u32, usize, f64, usize, usize)> = vec![];
         for (n, a) in ran.asked.iter().enumerate() {
-            if also(a) && self.keeps(a) {
+            if also(a) && self.keeps(a) && !merged_silah(ran, a) {
                 let (g, r) = self.order(a, self.info(a).unwrap());
                 out.push((g, a.i, r, a.seg, n));
             }

@@ -112,6 +112,29 @@ fn a_text_that_is_no_word_is_refused() {
     }
 }
 
+/// The eased hamzah of a tilted alif, 53:18:2 as Khalaf stops on it: the low dot is the imālah and the high one the
+/// tas-hīl; the low dot alone is the tas-hīl of a kasr hamzah. The broken inputs: the two the other way round, and either twice.
+#[test]
+fn a_tilted_eased_hamzah_is_read_back() {
+    let x = Slot::parse("53:18:2").unwrap();
+    let words = M.read(Rawi::parse("khalaf_an_hamzah").unwrap(), Ref::words(x, x), Some(true), &Chosen::new(), true).unwrap();
+    let text = words[0].text.as_deref().unwrap();
+    let (low, high) = (T::IMALA, T::TASHIL);
+    let both: String = [low, high].iter().collect();
+    assert_eq!(text.matches(&both).count(), 1, "{text}");
+    let w = decode(text).unwrap();
+    let s = w.segs.iter().find(|s| s.hamzah.is_some()).unwrap();
+    assert!(s.imala && s.tashil && s.hamzah == Some(Hamzah::Above) && s.alt & alt::DOT_BELOW == 0, "{s:?}");
+    assert_eq!(write(&w.segs, &w.end).unwrap(), text);
+    let one = decode(&text.replace(&both, &low.to_string())).unwrap();
+    let s = one.segs.iter().find(|s| s.hamzah.is_some()).unwrap();
+    assert!(!s.imala && s.tashil && s.hamzah == Some(Hamzah::Below), "{s:?}");
+    for wrong in [[high, low].to_vec(), [low, high, high].to_vec(), [low, low, high].to_vec()] {
+        let wrong: String = wrong.iter().collect();
+        assert!(decode(&text.replace(&both, &wrong)).is_err(), "{}", wrong.escape_unicode());
+    }
+}
+
 /// Whatever the decoder takes it writes back: a letter and a mark of any code point of the Arabic blocks.
 #[test]
 fn a_code_point_that_is_read_can_be_written() {

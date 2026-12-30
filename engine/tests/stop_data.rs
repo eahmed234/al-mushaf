@@ -188,6 +188,60 @@ fn a_hamzah_eased_in_wasl_too_keeps_its_rule() {
     assert!(has(KHALAF, Some("tahqiq")) && !has(KHALAF, Some("tashil")));
 }
 
+/// A rule asked at a word's first letter, or at the end of the word before, goes with the hamzah it speaks of and no other's.
+/// 2:104:12 with naql into the word before: that word's sakt goes, and stays under taḥqīq. 2:11:7: the article's sakt goes with
+/// the naql onto its lām. 2:264:12 for Hishām: the listed hamzah is the first, the stop changes the last. 50:41:3 for
+/// al-Bazzī: the yāʾ the line drops is written at the stop.
+#[test]
+fn a_rule_goes_with_the_hamzah_it_speaks_of() {
+    let lines = |r: &str, stopped: &str, form: Option<&str>, x: &str, cat: &str| {
+        let (y, x) = (slot(stopped), slot(x));
+        let page = (1..=604).find(|n| words_of(X.l.page(*n).unwrap()).any(|l| l.contains(&y))).unwrap();
+        let (got, v) = (stops(r, page), view(r, page));
+        let k = labels(&got.stops[&y]).iter().position(|l| *l == form);
+        let k = k.unwrap_or_else(|| panic!("{stopped}: {:?}", labels(&got.stops[&y])));
+        let was = v.words().find(|w| w.slot == x).unwrap().rules.iter().any(|r| r.cat == cat);
+        (was, drawn(&v, &got.stops[&y], k, x).rules.iter().any(|r| r.cat == cat))
+    };
+    assert_eq!(lines(KHALAF, "2:104:12", Some("naql+tahqiq"), "2:104:11", "sakt_mafsul"), (true, false));
+    assert_eq!(lines(KHALAF, "2:104:12", Some("tahqiq"), "2:104:11", "sakt_mafsul"), (true, true));
+    assert_eq!(lines(KHALAF, "2:11:7", Some("naql"), "2:11:7", "sakt_al"), (true, false));
+    assert_eq!(lines(KHALAF, "2:11:7", Some("tahqiq"), "2:11:7", "sakt_al"), (true, true));
+    assert_eq!(lines("hisham", "2:264:12", Some("ibdal_qasr"), "2:264:12", "hamz_mufrad_listed"), (true, true));
+    assert_eq!(lines("bazzi", "50:41:3", Some("ya_ithbat"), "50:41:3", "ya_zaida_listed"), (true, false));
+}
+
+/// An option whose rule the stop does not read is named only where another value of it moves a word the stop redraws. 2:104:12
+/// for Khalaf: with naql the word before loses its sakt line, and is the same by either value. 54:49:3 for Khallad: no form
+/// reads the article's sakt. The broken input is 2:11:7 for him, whose taḥqīq form reads it: the option is still named.
+#[test]
+fn a_stop_names_an_option_that_moves_what_it_redraws() {
+    let of = |r: &str, x: &str| {
+        let x = slot(x);
+        let page = (1..=604).find(|n| words_of(X.l.page(*n).unwrap()).any(|l| l.contains(&x))).unwrap();
+        stops(r, page).stops[&x].clone()
+    };
+    let named = |r: &str, x: &str, key: &str| of(r, x).keys.iter().any(|k| k.0 == key);
+    let khalaf = of(KHALAF, "2:104:12");
+    assert!(khalaf.forms.iter().any(|f| f.2.as_ref().unwrap().contains_key(&slot("2:104:11"))), "the word before is redrawn");
+    assert!(!named(KHALAF, "2:104:12", "sakt_mafsul"));
+    // and says so; one that moves a redrawn word is not said to move nothing
+    let still = |r: &str, x: &str, key: &str| of(r, x).still.iter().any(|k| k == key);
+    assert!(still(KHALAF, "2:104:12", "sakt_mafsul"));
+    assert!(!still("khallad", "2:11:7", "sakt_al"));
+    assert!(!still(KHALAF, "2:104:11", "sakt_mafsul"), "stopped on itself: no word it redraws has lost the sakt");
+    // (by whole words: the one line is all that the value moves)
+    let by = |v: &str| {
+        let chosen = Chosen::from([("waqf", "naql+tahqiq"), ("sakt_mafsul", v)].map(|(k, v)| (k.to_string(), v.to_string())));
+        let mut w = X.m.read(rawi(KHALAF), Ref::words(slot("2:104:9"), slot("2:104:12")), Some(true), &chosen, true).unwrap();
+        w[2].rules.retain(|r| r.cat != "sakt_mafsul");
+        w
+    };
+    assert!(by("sakt") == by("none"));
+    assert!(!named("khallad", "54:49:3", "sakt_al"));
+    assert!(named("khallad", "2:11:7", "sakt_al"));
+}
+
 /// One word of each kind of end. A word with named forms has none: they say it themselves. The broken inputs: the last
 /// vowel taken off, and the tāʾ marbūṭah another letter.
 #[test]

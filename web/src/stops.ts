@@ -17,6 +17,9 @@ export interface StopRow {
   f: [label: string | null, cites: string[], items: Record<string, number> | null][];
   d?: number;
   k?: number[];
+  /** The keys, by name, that the pack has on a word the stop redraws and that move nothing of what it redraws, whatever the form
+   *  and the start: the engine read the stop at each value (engine/src/stops.rs `Stop.still`). Absent: none is known. */
+  s?: string[];
   /** How the word's end is read at a stop, the writing being the same (a key of the bundle's `ends`): a word with one
    *  unnamed form (engine/src/stops.rs `End`). */
   e?: string;
@@ -197,7 +200,7 @@ function readFirst(pack: Pack, choice: Choice, row: StopRow, slot: string): bool
 
 /** Why the stop cannot be drawn for this choice: the keys (named as the pack or the stop names them) whose wajh is not
  *  the default the forms were read at. Empty: it can. `start`: the way to start on the next word (`n`). A key of the pack that a word the stop redraws depends on
- *  (`var`), and a key of the stop's own reading (`k`, e.g. the length of a madd before the stopped letter). `slot`, the stopped
+ *  (`var`), and a key of the stop's own reading (`k`, e.g. the length of a madd before the stopped letter); not one that moves nothing the stop redraws (`s`). `slot`, the stopped
  *  word: its joined-only reading (`j`) is no such key, and the word is then redrawn. */
 export function stopBlockers(pack: Pack, choice: Choice, b: StopBundle, row: StopRow, start = 0, slot?: string): string[] {
   const ix = indices(pack, choice);
@@ -212,6 +215,7 @@ export function stopBlockers(pack: Pack, choice: Choice, b: StopBundle, row: Sto
     if (!v) continue;
     for (const d of v[0]) if (pack.keys[d][2] !== "w" && ix[d] !== 0 && !(first && pack.keys[d][0] === `farsh:${slot}`)) out.add(pack.keys[d][0]);
   }
+  for (const k of row.s ?? []) out.delete(k);
   out.delete(SAID);
   const pos = new Map(pack.keys.map((k, i) => [k[0], i]));
   for (const k of row.k ?? []) {

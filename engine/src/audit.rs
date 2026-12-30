@@ -32,7 +32,7 @@ use crate::seg::{self, *};
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
 use crate::statements::ChoiceKey;
-use crate::stops::{self, WRITING_AT_STOP, hamzah_rules, hamzah_site};
+use crate::stops::{self, Unread, WRITING_AT_STOP, hamzah_rules, hamzah_site};
 use crate::vocab::{Key, Val};
 use crate::{diff, text, write};
 use foldhash::{HashMap, HashSet};
@@ -81,7 +81,7 @@ pub struct Line {
     /// changes, and the letters this value does (all of the first where it changes no hamzah).
     pub about: Vec<Id>,
     pub own: Vec<Id>,
-    /// A stopped word does not list it.
+    /// A stop does not list it: of the stopped word, or of the word before it.
     pub gone: bool,
 }
 
@@ -420,6 +420,7 @@ fn hamzahs(s: &Seen, l: &Line) -> Vec<Id> {
         Some(stops::Site::After) if l.about.is_empty() => s.of_word(l.word, l.letter.0 + 1).into_iter().collect(),
         Some(stops::Site::Opening) if l.i != l.word => vec![Id(s.first[l.i])],
         Some(stops::Site::Opening) => s.of_word(l.word, l.letter.0 + 1).into_iter().collect(),
+        Some(stops::Site::Next) => s.first.get(l.word + 1).map(|id| Id(*id)).into_iter().collect(),
         Some(stops::Site::At) if l.about.is_empty() => vec![l.letter],
         _ => l.about.clone(),
     }
@@ -434,7 +435,7 @@ pub fn lost_line(s: &Seen, out: &mut Vec<Fault>) {
             let (a, b) = (place(before, *id).map(|j| before[j]), place(after, *id).map(|j| after[j]));
             a.is_some_and(|a| a.hamzah.is_some() && b.is_some_and(|b| a.untagged() == b.untagged()))
         };
-        for l in s.lines.iter().filter(|l| l.gone && l.i == last && !WRITING_AT_STOP.contains(&l.key.name())) {
+        for l in s.lines.iter().filter(|l| l.gone && !WRITING_AT_STOP.contains(&l.key.name())) {
             let whole = if l.key == Key::HamzataynListed {
                 opening(before) == opening(after)
             } else {
@@ -704,14 +705,7 @@ impl<'e> Row<'e> {
         }
         let word = &key.2;
         let rule = RULES.iter().flat_map(|r| r.iter()).find(|r| r.name == a.rule).ok_or("a rule of no name")?;
-        let mut values = vec![];
-        for r in Rawi::twenty() {
-            for v in self.e.st.resolve(r, a.key, slot, a.tags)?.values.iter() {
-                if !values.contains(v) {
-                    values.push(*v);
-                }
-            }
-        }
+        let values = self.e.st.of_twenty(a.key, slot, a.tags)?;
         let numbered: Vec<Seg> = word.iter().zip(1..).map(|(s, n)| Seg { id: Id(n), ..*s }).collect();
         let mut by = vec![];
         for v in values {
@@ -736,15 +730,15 @@ impl<'e> Row<'e> {
         Ok(found)
     }
 
-    /// The lines of some words (`of`, by place), as the reading's words have them. `gone`: of the last word's, those a stop
-    /// does not list.
+    /// The lines of some words (`of`, by place), as the reading's words have them. `gone`: those a stop on the last does not
+    /// list.
     fn lines(
         &mut self,
         c: &Choices,
         r: &Resolved,
         words: &[Word],
         of: &dyn Fn(usize) -> bool,
-        gone: &HashSet<usize>,
+        gone: &Unread,
     ) -> Res<Vec<Line>> {
         let mut out = vec![];
         let mut n = vec![0; words.len()];
@@ -757,6 +751,7 @@ impl<'e> Row<'e> {
             }
             let Some(value) = Val::parse(words[a.i].rules[at].chosen) else { continue };
             let last = words[a.i].stop;
+            let before = words.get(a.i + 1).is_some_and(|w| w.stop);
             let mut l = Line {
                 i: a.i,
                 word: a.word,
@@ -765,7 +760,8 @@ impl<'e> Row<'e> {
                 letter: a.letter,
                 about: vec![],
                 own: vec![],
-                gone: last && (gone.contains(&at) || WRITING_AT_STOP.contains(&a.key.name())),
+                gone: (last && (gone.own.contains(&at) || WRITING_AT_STOP.contains(&a.key.name())))
+                    || (before && gone.before.contains(&at)),
             };
             if matches!(a.key, Key::HamzMufradListed | Key::NaqlListed | Key::HadhfDamm) {
                 let first = r.ran.first[a.i];
@@ -818,7 +814,7 @@ impl<'e> Row<'e> {
         if n == 0 || !new.contains(&true) {
             return Ok(());
         }
-        let gone = if stopped { hamzah_rules(c, r)? } else { HashSet::default() };
+        let gone = if stopped { hamzah_rules(c, r)? } else { Unread::default() };
         let lines = self.lines(c, r, words, &|i| new[i], &gone)?;
         let mut drawn = Cow::Borrowed(&r.ran.p.words[..]);
         let mut before = None;

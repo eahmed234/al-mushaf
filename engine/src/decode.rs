@@ -117,6 +117,12 @@ fn mark(s: &mut Seg, m: char) -> Result<(), Undecodable> {
                 s.vowel = Some(Vowel::A); // the sign stands in the fatḥah's place
             }
         }
+        T::TASHIL if s.alt & alt::DOT_BELOW != 0 => {
+            // (with the dot above, the low one is the imālah of an eased hamzah, which has no vowel sign: رٜاٜ۬ىٰ, 53:18:2
+            // stopped on)
+            s.alt &= !alt::DOT_BELOW;
+            (s.imala, s.hamzah) = (true, Some(Hamzah::Above));
+        }
         T::TASHIL => {
             if s.hamzah.is_some() || is_seat(s.rasm) || s.tatweel || s.small == Some(Small::Alif) {
                 once(&mut s.tashil, "tas-hīl")?;

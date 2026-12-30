@@ -125,6 +125,33 @@ fn a_stop_takes_the_line_of_the_hamzah_it_changed_alone() {
     assert!(matches!(&lost(first, true)[..], [f] if f.check == "lost_line"), "{:?}", lost(first, true));
 }
 
+/// The sakt before the hamzah that opens the stopped word is the word before's line: it goes where the stop changes that
+/// hamzah, and only there.
+#[test]
+fn a_stop_takes_the_sakt_of_the_word_before() {
+    let (w, x) = (letters("2:104:11"), letters("2:104:12"));
+    assert_eq!(hamzahs(&x)[..1], [0]);
+    let n = w.len() as u32;
+    let x: Vec<Seg> = x.into_iter().map(|s| Seg { id: Id(s.id.0 + n), ..s }).collect();
+    let mut eased = x.clone();
+    eased[0].tashil = true;
+    let slots = [slot("2:104:11"), slot("2:104:12")];
+    let of = |stopped: &[Seg], gone: bool, f: fn(&Seen, &mut Vec<Fault>)| {
+        let s = Seen {
+            under: String::new(),
+            slots: &slots,
+            words: Cow::Owned(vec![Word::new(w.clone()), Word::new(stopped.to_vec())]),
+            first: &[1, n + 1],
+            lines: vec![Line { gone, ..line("sakt_mafsul", "sakt", w.len() - 1) }],
+            unlisted: vec![],
+            stop: Some(1),
+            before: Some(x.clone()),
+        };
+        found(|out| f(&s, out)).len()
+    };
+    assert_eq!((of(&x, true, audit::lost_line), of(&eased, true, audit::lost_line)), (1, 0));
+}
+
 /// A rule that changed a letter that comes through, and has no line.
 #[test]
 fn a_changed_letter_has_a_line() {
@@ -279,12 +306,12 @@ impl Root {
     fn register(&self, text: &str) {
         std::fs::write(self.0.join("data/audit_open.yaml"), text).unwrap();
     }
-    /// 104:8:3, whose hamzah Warsh turns into a wāw by the general rule, named also as a word of the listed hamzahs: the
-    /// listed line gives him taḥqīq.
+    /// 104:8:3, whose hamzah Warsh turns into a wāw by the general rule, named also as a word whose hamzah is dropped or
+    /// kept: that line gives him taḥqīq.
     fn plant(&self) {
         let file = self.0.join("data/statements/tags.yaml");
         let text = std::fs::read_to_string(&file).unwrap();
-        let planted = text.replacen("hamz_mufrad_listed: [", "hamz_mufrad_listed: ['104:8:3', ", 1);
+        let planted = text.replacen("hadhf_listed: [", "hadhf_listed: ['104:8:3', ", 1);
         assert_ne!(text, planted);
         std::fs::write(&file, planted).unwrap();
     }
@@ -313,7 +340,7 @@ fn said(o: &Output) -> (Option<i32>, String) {
     (o.status.code(), String::from_utf8_lossy(&[&o.stdout[..], &o.stderr].concat()).into_owned())
 }
 
-const KNOWN: &str = "- check: line_says_drawn\n  key: hamz_mufrad_listed\n  why: planted\n  under: [default, stop]\n  places: {warsh: ['104:8:3']}\n";
+const KNOWN: &str = "- check: line_says_drawn\n  key: hadhf_damm\n  why: planted\n  under: [default, stop]\n  places: {warsh: ['104:8:3']}\n";
 
 /// A planted statement is found where the engine reads it, and no other rāwī's; the register that has it takes it.
 #[test]
@@ -325,7 +352,7 @@ fn a_planted_statement_is_found() {
     let found = audit::find(e, &rows).unwrap();
     root.register("[]");
     let v = Register::load(&root.0.join("data/audit_open.yaml"), e).unwrap().verdict(&rows, &found);
-    assert!(v.new.iter().all(|l| l.starts_with("line_says_drawn warsh 104:8:3 hamz_mufrad_listed [")), "{v:?}");
+    assert!(v.new.iter().all(|l| l.starts_with("line_says_drawn warsh 104:8:3 hadhf_damm [")), "{v:?}");
     assert!(!v.new.is_empty() && v.stale.is_empty());
     root.register(KNOWN);
     let v = Register::load(&root.0.join("data/audit_open.yaml"), e).unwrap().verdict(&rows, &found);
@@ -341,7 +368,7 @@ fn a_stale_entry_fails_the_run() {
     assert_eq!(code, Some(0), "{out}");
     root.register(KNOWN);
     let (code, out) = said(&root.audit());
-    assert!(code == Some(1) && out.contains("no longer so: line_says_drawn hamz_mufrad_listed warsh 104:8:3"), "{out}");
+    assert!(code == Some(1) && out.contains("no longer so: line_says_drawn hadhf_damm warsh 104:8:3"), "{out}");
 }
 
 /// And wrong with one the register lacks.
@@ -352,7 +379,7 @@ fn a_contradiction_not_known_fails_the_run() {
     root.plant();
     let (code, out) = said(&root.audit());
     assert!(
-        code == Some(1) && out.contains("line_says_drawn warsh 104:8:3 hamz_mufrad_listed [default]: listed as tahqiq"),
+        code == Some(1) && out.contains("line_says_drawn warsh 104:8:3 hadhf_damm [default]: listed as tahqiq"),
         "{out}"
     );
 }
@@ -393,7 +420,7 @@ fn a_register_that_is_not_well_formed_is_an_error() {
     assert_eq!(bad(KNOWN), "");
     for (was, is, says) in [
         ("line_says_drawn", "line_says", "no invariant"),
-        ("hamz_mufrad_listed", "hamz_listed", "no key"),
+        ("hadhf_damm", "hadhf_dam", "no key"),
         ("{warsh:", "{wash:", "no rāwī"),
         ("{warsh:", "{hafs-tayyibah:", "no rāwī"),
         ("104:8:3", "104:8:30", "no word of the text"),

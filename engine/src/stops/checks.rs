@@ -177,7 +177,7 @@ impl<'a, 'r> Whole<'a, 'r> {
 }
 
 /// The words of a page from one stop to the next, each passage read whole, and of each stop the rules it does not read.
-type Passages = (Words, Vec<(Slot, HashSet<usize>)>);
+type Passages = (Words, Vec<(Slot, Unread)>);
 
 impl Whole<'_, '_> {
     /// The page read with a stop on each of these words: from its beginning to the first of them, from the word after it to
@@ -452,7 +452,7 @@ mod tests {
     fn bundle(label: &str, base: &WordItem<At>, text: &str, rules: Vec<Own>) -> Bundle {
         let drawn = Drawn::from([(X, 0)]);
         let forms = vec![Form(Some(label.into()), vec![], Some(drawn))];
-        let row = StopRow { forms, default: 0, keys: vec![], end: None, ways: vec![], lengths: None, again: vec![], starts: vec![], by: None, joined: false };
+        let row = StopRow { forms, default: 0, keys: vec![], still: vec![], end: None, ways: vec![], lengths: None, again: vec![], starts: vec![], by: None, joined: false };
         Bundle {
             schema: SCHEMA,
             rawi: Rawi::HAFS,

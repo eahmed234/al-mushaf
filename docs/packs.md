@@ -320,7 +320,7 @@ end, with the pages they rest on), `items` (the changed word items, each a delta
 replaced, `null` for a field taken out), `starts` (the names of the ways to start on a
 word, where a row has any), `keys` (`[key, wujūh]` the stop reads, such
 as `madd_arid`) and `pages`. A page is `{stops: {slot: {f: [[label, cites, {slot: item index} | null]], d?, k?,
-e?, w?, n?, r?}}, b?, m?}`, a row for every word of the page:
+s?, e?, w?, n?, r?}}, b?, m?}`, a row for every word of the page:
 
 - `base`, in the engine's file alone: the first 16 hex digits of the sha256 of the page pack's default view in canonical
   JSON. The publish compares it with the pack page of the same build and fails on a mismatch (`baseProblems` in
@@ -329,6 +329,10 @@ e?, w?, n?, r?}}, b?, m?}`, a row for every word of the page:
 - `f`: the stop forms in the engine's order (`Mushaf.choices(..., stop=True)["waqf"]`), `null` where the engine refuses
   that form with the page's other wujūh; `d` the default (the form `Mushaf.read` gives with no label; 0 if absent);
   `k` the stop's own keys (indices into `keys`): their default wajh is the one the forms were read with.
+- `s`: keys, by name, that the pack has on a redrawn word and that move nothing the stop redraws (`Plan::still` in
+  `engine/src/stops.rs`): the stop was read at each value of the key, by every form and every start, and every redrawn word
+  was the same. Khalaf's `sakt_mafsul` where the naql takes the sakt off the word before. A stop that `m` names has none: `m`
+  is read by the defaults alone. Optional: without it no key is passed over.
 - `e`: for a word with one unnamed form, how its end is read at a stop, the writing being the same (`End::of` in
   `engine/src/stops.rs`, from the engine's stopped word decoded into its segments): `taa` (the tāʾ marbūṭah read as a hāʾ with
   sukūn; wafi 177), `tanwin_fath` (the tanwīn read as an alif; muradi 42-43), `tanwin` (a tanwīn of ḍamm or kasr
@@ -386,15 +390,20 @@ inside an āyah is a word reference (`Ref::words` in `span.rs`). The words are p
 the engine keeps there only as writing (`WRITING_AT_STOP`: the munfaṣil, the ṣilah of a hāʾ) are taken out with their
 bars and marks (`writing_only`; docs/render.md, "Stop here"), and so is every rule that speaks of a hamzah the stop form
 changes, as it is read in waṣl (`hamzah_rules`): the form's hamzahs in waṣl and at the stop are compared by their letters
-and by whether each is eased (`changed_hamzahs`: one eased in both is kept), and a rule goes where its site (`hamzah_site`: on the hamzah, on the letter before it, the word's
-opening hamzah, a listed word's later hamzah) is a changed one; a hamzah the form keeps keeps its rules. A category the
+and by whether each is eased (`changed_hamzahs`: one eased in both is kept), and a rule goes where its site
+(`hamzah_site`) is a changed one: the hamzah itself, the one after the letter, the word's opening one, or the ones a rule
+asked at the word's first letter speaks of (`Site::About`: the sakt on the article, a listed word). A hamzah the form
+keeps keeps its rules. The sakt before the opening hamzah is a rule of the word before (`Site::Next`): where the form
+changes that hamzah the word before loses the rule with its bar, and is redrawn. Where the rāwī has no sakt there, it is
+left as it is. A rule of another letter goes where the form writes that letter otherwise (`other_letter`). A category the
 engine reads only at a stop is listed under its family's key (`stop_family`: `imala_listed_stop` as `imala_listed`, one
 line where both say the same). A word with one stop form that changes a hamzah carries the engine's name for it
 (`Word.waqf`) and its pages (`waqf_pages` in `labels.rs`).
 
 **Only for the default options.** The stop is read with the rāwī's default wujūh. Where an option of the reader's
 changes one of the redrawn words (a key of the pack's `var` on that word), or a stop key is not at its default, the
-card names the option and draws no stop (`stopBlockers`). The length of the madd before the stopped letter (`madd_arid`) is no
+card names the option and draws no stop (`stopBlockers`). A key of the row's `s` is passed over: the redrawn words are the same
+by each of its values. The length of the madd before the stopped letter (`madd_arid`) is no
 such key: the page does not draw it, so the client writes the reader's value in the word's rule, with the bar of a rule that
 is not Ḥafṣ's (`said`, in the engine and the client). Where the reader chose a stop form for a sūrah's last word
 (the pack's `waqf` key), the stop starts on that form where the word has it.

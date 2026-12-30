@@ -461,6 +461,19 @@ impl Statements {
         Ok(Answer { values, key: ChoiceKey { key, at }, base, statement: c.st })
     }
 
+    /// Every value a rāwī of the twenty has for a key at a place, each once.
+    pub fn of_twenty(&self, key: Key, slot: Slot, tags: Tags) -> Res<Vec<Val>> {
+        let mut out = vec![];
+        for r in Rawi::twenty() {
+            for v in self.resolve(r, key, slot, tags)?.values.iter() {
+                if !out.contains(v) {
+                    out.push(*v);
+                }
+            }
+        }
+        Ok(out)
+    }
+
     fn of_all(&self, r: Rawi, key: Key, cands: &[Cand], sel: u8) -> Res<(Vals, u32)> {
         match self.best(r, key, cands, sel)? {
             Some((c, v)) => Ok((v, c.st)),
