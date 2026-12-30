@@ -301,6 +301,10 @@ Segments → printed text and marks, in the KFGQPC Madinah ḍabṭ the spine is
 that knows which code point draws which state (`decode.rs` takes its tables from there). The KFGQPC comparison
 (`checks/api.py`, figures in STATUS.md) stays as the external check.
 
+A hamzah with a kasrah on a kashida that has the small yāʾ too (Nāfiʿ's النبيئين) is written below, the yāʾ having the place
+above: `hamzah_under_small_ya` (`choices.rs`), on the words once the rules before the stop have run. The farsh texts write
+such a hamzah above, as every other on a kashida.
+
 ### 5.7 Boundary signs
 
 Pause signs and sajdah signs are not part of a reading: they differ between prints (the 13-line prints place more stops)

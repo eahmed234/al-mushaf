@@ -5,7 +5,8 @@
  * the test file filters on; what a page adds to the corpus-wide totals is returned (and cached with the page's pass).
  */
 import assert from "node:assert/strict";
-import { drawnItem, layoutPage as realLayout, lineRuns, verseOf, sliceGeometry, type DrawList, type Fit, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
+import { OUTER } from "./ruku_checks.ts";
+import { drawnItem, layoutPage as realLayout, lineRuns, quarterColumnFor, verseOf, sliceGeometry, type DrawList, type Fit, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import { fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { LINE_CLEAR, lineNeeds, lineShifts } from "../src/setting.ts";
@@ -265,8 +266,6 @@ function signs(shaper: Shaper, v: PageView, off: DrawList, out: ViewContribution
   assert.ok(sign, "the font has a ḥizb sign glyph");
 }
 
-/** The margin's column for a quarter's word, px on the 1040 page (src/demo.ts QUARTER_MARGIN). */
-const QUARTER_COL = 56;
 /** The quarters of the juzʾ (the Indo-Pak divisions, src/juzquarters.ts): on a page that has the word before a quarter (`words`,
  *  by its slot), the quarter's word is drawn once, on that word's line, in the margin, and nothing is warned. The number drawn. */
 export function checkQuarters(ctx: ViewCtx, v: PageView, words: ReadonlyMap<string, string>, fitLine: FitLine = memoFit()): { n: number } {
@@ -275,16 +274,29 @@ export function checkQuarters(ctx: ViewCtx, v: PageView, words: ReadonlyMap<stri
   const line = new Map<string, number>();
   for (const l of textLines(v)) for (const it of l.items) if ((it.t === "word" || it.t === "ayah") && words.has(base(it.slot))) line.set(base(it.slot), l.n);
   if (!line.size) return { n: 0 };
-  const S = sections(), geom = { ...ctx.geom, outer: QUARTER_COL, quarterCol: QUARTER_COL };
+  const col = quarterColumnFor(ctx.geom.fontSize, ctx.geom.marginRight);
+  const S = sections(), geom = { ...ctx.geom, outer: col, quarterCol: col };
   const dl = S.run("layout", () => (ctx.layout ?? realLayout)(ctx.shaper, v, { style: SLICE_STYLE, geometry: geom, quarterWords: words, fitLine }));
   if (dl) S.run("quarters", () => {
     const at = `${v.rawi} p${v.page}`;
     assert.deepEqual(dl.warnings, [], at);
     assert.deepEqual(dl.quarters.map((q) => [q.slot, q.line, q.word]).sort(), [...line].map(([slot, n]) => [slot, n, words.get(slot)]).sort(), at);
     assert.equal(dl.glyphs.filter((g) => g.mark === "quarter").length, line.size, at);
+    // (the print's side: the right of an even page, the left of an odd one)
+    const right = v.page! % 2 === 0;
+    assert.equal(dl.x0, right ? 0 : -col, `${at}: the margin's side`);
     for (const q of dl.quarters) {
-      const right = dl.x0 === 0, out = right ? [q.box.x0 - geom.width, q.box.x1 - geom.width] : [-q.box.x1, -q.box.x0];
-      assert.ok(out[0] >= -geom.marginRight / 2 && out[1] <= QUARTER_COL, `${at} ${q.slot} outside the margin`);
+      const out = right ? [q.box.x0 - geom.width, q.box.x1 - geom.width] : [-q.box.x1, -q.box.x0];
+      assert.ok(out[0] >= -geom.marginRight / 2 && out[1] <= col, `${at} ${q.slot} outside the margin`);
+    }
+    // with the rukūʿ marks on: their stacks in the same margin, the word clear of them and at the same size
+    const both = (ctx.layout ?? realLayout)(ctx.shaper, v, { style: SLICE_STYLE, geometry: { ...geom, outer: col + OUTER }, quarterWords: words, ruku: true, fitLine });
+    const size = (d: DrawList) => d.glyphs.filter((g) => g.mark === "quarter").map((g) => g.scale);
+    assert.deepEqual([both.x0, size(both)], [right ? 0 : -col - OUTER, size(dl)], `${at}: with the rukūʿ marks`);
+    for (const r of both.ruku) assert.ok(right ? r.box.x0 >= geom.width - geom.marginRight / 2 : r.box.x1 <= geom.marginLeft / 2, `${at} ${r.slot} on the other side`);
+    for (const q of both.quarters) for (const r of both.ruku) {
+      const a = q.box, b = r.box;
+      assert.ok(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, `${at}: ${q.slot}'s word over ${r.slot}'s rukūʿ mark`);
     }
   });
   if (S.fails.length) throw new SectionsFailed(S.fails);

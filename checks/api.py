@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 from mushaf_core.text import TANWIN
 
-from .kfgqpc import FILES, key, keys, nun_shaddah, opens_doubled, small, wasl_vowel
+from .kfgqpc import FILES, below, key, keys, nun_shaddah, opens_doubled, small, wasl_vowel
 from .kfgqpc import skel as kskel
 from .spine import BASMALAH, UNNUMBERED_BASMALAH, kwords
 
@@ -125,6 +125,12 @@ def check(rawi: str, surah: int, m: Mushaf) -> dict:
                 res["differ"] += 1
                 status[s] = ("differ", k)
                 rows.append((rawi, s, hafs[s], " / ".join(sorted(hit)) + "  (small wāw/yāʾ)", k))
+            elif hit and below(k) not in {below(t) for t in hit}:
+                # the key agrees but a hamzah is above its kashida in one and below it in the other
+                res["below_differ"] += 1
+                res["differ"] += 1
+                status[s] = ("differ", k)
+                rows.append((rawi, s, hafs[s], " / ".join(sorted(hit)) + "  (hamzah above or below the kashida)", k))
             elif hit and opens_doubled(k) not in {opens_doubled(t) for t in hit} and \
                     not nun_shaddah(rawi, kw[j - 1] if j else "", k):
                 # the key agrees but the first letter's shaddah (the idghām of the word before) does not
@@ -226,6 +232,7 @@ def main():
     print(f"small wāw / yāʾ (ṣilah, yāʾāt al-zawāʾid): {tot['small_differ']} words agree on the key and differ on them")
     print(f"first letter's shaddah (the merge of the word before): {tot['first_differ']} words agree on the key and "
           f"differ on it")
+    print(f"hamzah above or below a kashida: {tot['below_differ']} words agree on the key and differ on it")
     print(f"tanwīn's vowel (KFGQPC's vowel on the next word's alif): {tot['tanwin_tested']} places tested, "
           f"{tot['tanwin_differ']} differ")
 

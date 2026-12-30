@@ -7,12 +7,16 @@
  *
  * The words are every text the page views draw (build/page/shapes.json), not typed here, and the drawn pages are measured by
  * outline in both layouts. The broken input of each: the font's own order (`HAMZAH_JOIN.on = false`).
+ *
+ * A hamzah below the line on a kashida (Qālūn's and Warsh's, U+0640 U+0655; Qālūn print p. 9) stands under the stroke, its
+ * kasrah under it (layout.ts `HAMZAH_UNDER`; broken input: the font's own place, in the stroke).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HAMZAH_JOIN, hamzahBesideAt, hamzahJoinAt, type Glyph } from "../src/shape.ts";
 import { loadShaper, loadShapes } from "../scripts/node.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
+import { HAMZAH_UNDER, inkMeets, outlinePolys, pieces, verticalCut } from "../src/layout.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { PAGES } from "../scripts/madd_collisions.ts";
@@ -124,4 +128,64 @@ test("on the drawn pages it is clear of all other ink, in both layouts", () => {
   }
   const adam = drawn("bazzi", 6, "madinah15");   // (its broken input touches nothing: it is out of place, above)
   assert.ok(adam.n >= 2 && adam.within === 0, `bazzi p6: ${adam.n} hamzahs, ${adam.within} close, ${adam.min}`);
+});
+
+/** The words with a hamzah and kasrah on a tatweel, the hamzah written below the line (Qālūn's and Warsh's: U+0640 U+0655),
+ *  whichever hamzah the views write them with. */
+const UNDER = [...new Set(loadShapes().words.map((w) => w.text).filter((t) => /\u0640(?:\u0650[\u0654\u0655]|[\u0654\u0655]\u0650)/u.test(t))
+  .map((t) => t.replace(/\u0640(?:\u0650[\u0654\u0655]|[\u0654\u0655]\u0650)/gu, "\u0640\u0655\u0650")))];
+const unplaced = <T>(f: () => T): T => { HAMZAH_UNDER.on = false; try { return f(); } finally { HAMZAH_UNDER.on = true; } };
+
+/** Why a word's hamzah below is not under its kashida with its kasrah under it, clear of the stroke and all else, or null. */
+function underFault(w: string): string | null {
+  const { pieces: ps } = pieces(shaper, w), of = (cp: number) => shaper.glyphOf(cp)!;
+  const hz = ps.find((q) => q.g === of(0x0655) && ps.some((s) => s.letter === q.letter && !s.over && Array.from(w)[s.ch] === "\u0640"));
+  if (!hz) return "no hamzah on a kashida";
+  const box = (q: (typeof ps)[number]) => { const [a, b, c, d] = shaper.inkBounds(q.g); return [q.x + a, q.y + b, q.x + c, q.y + d] as const; };
+  const stroke = ps.find((q) => q.letter === hz.letter && !q.over), kasrah = ps.find((q) => q.letter === hz.letter && q.g === of(0x0650));
+  if (!stroke || !kasrah) return "no stroke or no kasrah";
+  const [h, s, k] = [box(hz), box(stroke), box(kasrah)];
+  if (s[1] - h[3] < CLEAR) return `the hamzah is ${Math.round(s[1] - h[3])} under its stroke`;
+  if ((h[0] + h[2]) / 2 < s[0] || (h[0] + h[2]) / 2 > s[2]) return "the hamzah is not under its stroke";
+  if (k[3] > h[1] + 5 || h[1] - k[3] > CLEAR || k[0] > h[2] || k[2] < h[0]) return `the kasrah is not just under the hamzah (${Math.round(h[1] - k[3])})`;
+  for (const q of [hz, kasrah]) {
+    const [x0, y0, x1, y1] = box(q), C = CLEAR;
+    const hit = ps.find((o) => o !== hz && o !== kasrah && inkMeets(shaper, o, x0 - C, x1 + C, y0 - C, y1 + C));
+    if (hit) return `${q === hz ? "the hamzah" : "the kasrah"} is within ${C} of letter ${hit.letter - hz.letter} from its own`;
+  }
+  // the stroke meets the letter before it, level with it (the font's does neither at a word's end after a lām)
+  const before = ps.filter((q) => !q.over && q.letter < stroke.letter).at(0);
+  if (before) {
+    let met = false;
+    for (let x = box(before)[0]; x <= s[2] && !met; x += 4) for (let y = -30; y <= 90 && !met; y += 6) met = inkMeets(shaper, stroke, x, x + 1, y, y + 1) && inkMeets(shaper, before, x, x + 1, y, y + 1);
+    const top = (q: typeof stroke) => { const x = shaper.inkBounds(q.g)[0] + 8; return q.y + verticalCut(outlinePolys(shaper.glyphCommands(q.g)), x)[1]; };
+    if (!met || Math.abs(top(stroke) - top(before)) > 10) return "the stroke does not meet the letter before";
+  }
+  return null;
+}
+
+test("a hamzah below the line on a kashida stands under the stroke, its kasrah under it, clear, in either order of the two", () => {
+  assert.ok(UNDER.length >= 30 && UNDER.some((w) => w.endsWith("\u0640\u0655\u0650")), `${UNDER.length} words`);
+  for (const w of UNDER) {
+    assert.equal(underFault(w), null, w);
+    const other = w.replace(/\u0655\u0650/gu, "\u0650\u0655"), at = (t: string) => pieces(shaper, t).pieces.map((p) => [p.g, p.x, p.y]);
+    assert.deepEqual(at(other), at(w), w);
+  }
+});
+
+test("broken input: the font's own place leaves every one in its stroke", () => {
+  for (const w of UNDER) assert.match(unplaced(() => underFault(w)) ?? "", /^the hamzah is -\d+ under its stroke$/, w);
+});
+
+test("on Qālūn's drawn page 9, justified, the hamzah below of 2:61 is clear of all other ink", () => {
+  const view = resolve(loadPack("qalun", 9, "madinah15"), {}), slots = new Set<string>();
+  for (const l of view.lines) if (l.type === "text") for (const it of l.items) if (it.t === "word" && it.text && UNDER.includes(it.text.replace("\u0650\u0654", "\u0655\u0650").replace("\u0650\u0655", "\u0655\u0650"))) {
+    it.text = it.text.replace(/\u0640(?:\u0650[\u0654\u0655]|[\u0654\u0655]\u0650)/u, "\u0640\u0655\u0650");
+    slots.add(it.slot);
+  }
+  const draw = () => clearance(shaper, layoutSpaced(shaper, view, { style: SLICE_STYLE, geometry: readerGeometry(shaper.upem, textWidthOf("madinah15"), LINE_PITCH, PAGES.madinah15.rows), legend: false }),
+    (g) => g.slot !== null && slots.has(g.slot) && g.g === shaper.glyphOf(0x0655), 20);
+  const now = draw(), was = unplaced(draw);
+  assert.ok(now.n > 0 && now.within === 0, `${now.n} hamzahs, ${now.within} close, ${now.min}`);
+  assert.ok(was.touching > 0, "the broken input touches nothing");
 });

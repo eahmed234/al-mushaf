@@ -535,7 +535,7 @@
     base: true
     from:
     - 'wafi 204: بإبدال الهمزة ياء مع الإدغام'
-  - text: بِٱلنَّبِيٓـِٕـۧنَ
+  - text: بِٱلنَّبِيٓـِٔۧنَ
     readers: [qalun, warsh]
     from:
     - 'wafi 204: بالهمز'

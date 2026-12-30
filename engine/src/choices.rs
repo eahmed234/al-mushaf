@@ -175,6 +175,19 @@ pub struct Ran {
     pub first: Vec<u32>,
 }
 
+/// A hamzah with a kasrah on a kashida that has the small yāʾ too is drawn below: the yāʾ has the place above (Nāfiʿ's النبيئين,
+/// the Qālūn and Warsh prints p. 9). A way of writing, put on a word once the rules have read it. An eased hamzah is a dot,
+/// and has no place.
+fn hamzah_under_small_ya(w: &mut [Seg]) {
+    for k in 1..w.len() {
+        let s = w[k - 1];
+        let on_kashida = s.tatweel && !s.tashil && s.hamzah == Some(Hamzah::Above) && s.vowel == Some(Vowel::I);
+        if on_kashida && w[k].attached() && w[k].small == Some(Small::HighYa) {
+            w[k - 1].hamzah = Some(Hamzah::Below);
+        }
+    }
+}
+
 impl Engine {
     fn run(&self, sp: &Span, choice: &Choice, marks: Option<&HafsRun>) -> Res<Ran> {
         let mut p = sp.passage()?;
@@ -200,6 +213,7 @@ impl Engine {
         for st in BEFORE_STOP {
             run_stratum(self, &mut p, st, &mut r)?;
         }
+        p.words.iter_mut().for_each(|w| hamzah_under_small_ya(w));
         Ok(Ran { p, asked: r.asked, marked: marks.is_some(), first })
     }
 

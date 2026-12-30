@@ -9,9 +9,9 @@ import { signsShown, usesPrint, type PauseTable, type PrintSigns } from "./pause
 import { withSajdahs, wordWithSajdah, type SajdahCount } from "./sajdahs.ts";
 import { carryHash, compareSlots, EDITION_STORE, findPage, leadsAway, linkLayout, linkSlot, offeredLayouts, onLayout, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type DivisionSet, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
 import { layoutNotice, pausesNotice, printSignsNotice, scriptNotice } from "./notices.ts";
-import { drawnItem, drawnText, thanksSign, verseOf, fitNatural, layoutPage, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Geometry, type Item, type LayoutOptions, type PageView } from "./layout.ts";
+import { drawnItem, drawnText, thanksSign, verseOf, fitNatural, layoutPage, type RukuMark, hitTest, pieces, quarterColumnFor, tulShape, sliceGeometry, widestLine, type DrawList, type Geometry, type Item, type LayoutOptions, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina, LINE_PITCH } from "./justify.ts";
-import { LINE_CLEAR, layoutSpaced, lineNeeds, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
+import { LINE_CLEAR, layoutSpaced, lineNeeds, MARGIN_PX, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
 import { prefetchAround } from "./prefetch.ts";
 import { defaultWidth, PHONE } from "./screen.ts";
 import { toCanvas, toSVG } from "./paint.ts";
@@ -105,8 +105,6 @@ const STOP_ICON = icon("M6 9l6 6 6-6"), MARK_ICON = icon("M7 4h10v16l-5-4-5 4z")
 /** The outer margin for the rukūʿ marks, px on the 1040 px page (about the scan's proportion: its margin column is
  *  some 4% of the page's width, with the stack's own white beside it). */
 const RUKU_MARGIN = 56;
-/** The part of the outer margin for a quarter's word (the Indo-Pak divisions), outside the rukūʿ marks, px on the same page. */
-const QUARTER_MARGIN = 56;
 
 interface Site {
   /** `en`: KFGQPC's Latin name (assets.mjs; absent when its data was not on disk). */
@@ -1824,9 +1822,11 @@ function surahsOn(v: PageView): number[] {
 const surahName = (n: number) => site.surahs.find((s) => s.n === n);
 /** The Indo-Pak divisions where they are the ones shown (src/edition.ts `divisions`), else null: the Madinah print's. */
 const quartersShown = (): JuzQuarters | null => (settings.divisions === "indopak" ? site.juzQuarters ?? null : null);
-/** The outer margin of a page as it is set, px: the quarters' words' part, and the rukūʿ marks'. */
-const quarterColumn = () => (quartersShown() ? QUARTER_MARGIN : 0);
-const outerMargin = () => quarterColumn() + (rukuBox.checked ? RUKU_MARGIN : 0);
+/** The margin of a page beside its text as it is set, px: the quarters' words' column (the Indo-Pak divisions, for a text of
+ *  `size` px with `white` px beside its lines; a printed page's where they are not given), and the rukūʿ marks'. */
+const quarterColumn = (size = (PAGE_PX - 2 * MARGIN_PX) * shaper.upem / textWidth(layout.id, fitSel.value === "digitalkhatt"), white = MARGIN_PX) =>
+  (quartersShown() ? quarterColumnFor(size, white) : 0);
+const outerMargin = (quarters = quarterColumn()) => quarters + (rukuBox.checked ? RUKU_MARGIN : 0);
 /** The juzʾ a page begins in, by the divisions shown. */
 const juzOf = (page: number) => (quartersShown()?.juz ?? site.juz)?.[page - 1] ?? null;
 /** A sūrah's name in the interface's language. */
@@ -2206,8 +2206,8 @@ function layOut(rs: Reading[]): number {
   const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, views), shaper.upem) : readerGeometry(shaper.upem, textWidth(layout.id, dk), pitch, layout.rows);
   // the rukūʿ marks are an edition mark set, not a reading: a view option; their margin is there only when they are, and
   // the quarters' words only with the Indo-Pak divisions
-  geometry.outer = outerMargin();
-  geometry.quarterCol = quarterColumn();
+  geometry.quarterCol = quarterColumn(geometry.fontSize, geometry.marginRight);
+  geometry.outer = outerMargin(geometry.quarterCol);
   compared(rs);
   for (const [i, r] of rs.entries()) drawIn(r, views[i], geometry, { fitLine: natural ? fitNatural : dk ? fitDigitalKhatt : fitMadina });
   return pitch;
@@ -2222,9 +2222,10 @@ function frameNow(): Frame {
   const edge = scroll || phone() ? 0 : 2;   // (a page's border: 1 px on each side)
   const box = columnOf(W, tx), column = box - edge, size = tx.size ?? usualSize(box);
   const high = Math.floor(H - headRoom(box, DEV ? 2 : n) - edge), rows = scroll ? 0 : rowsOf(high, size, tx.spacing);
-  const side = tx.pages ? Math.max(22, column * 0.03) : Math.max(8, column * 0.02), outer = outerMargin();
+  const side = tx.pages ? Math.max(22, column * 0.03) : Math.max(8, column * 0.02);
   const g = freeGeometry(shaper.upem, column, size, tx.spacing, side, scroll ? undefined : { height: high, rows });
-  const geometry = { ...g, width: g.width - outer, outer, quarterCol: quarterColumn(), outerOn: "left" as const };
+  const quarterCol = quarterColumn(g.fontSize, g.marginRight), outer = outerMargin(quarterCol);
+  const geometry = { ...g, width: g.width - outer, outer, quarterCol, outerOn: "left" as const };
   return { column: box, size, rows, high, target: (geometry.width - geometry.marginLeft - geometry.marginRight) * shaper.upem / geometry.fontSize, geometry };
 }
 

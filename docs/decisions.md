@@ -76,8 +76,9 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
 - **Six riwāyāt are read against KFGQPC's v3.0** (the maintainer, 2026-12-26: Warsh, then Ḥafṣ, Shuʿbah, Qālūn, al-Bazzī and al-Sūsī,
   so that all it has are on one version), from KFGQPC's own site. It has no v3.0 of al-Dūrī and nothing of Qunbul: those two stay on the
   texts of 2021. No reading of ours moved. v3.0 is a Word file in letters Unicode added for these muṣḥafs, which `mushaf_core/kfgqpc.py`
-  puts back as the older texts write them. 618,810 of the eight's 619,400 words agree; the 590 others are explained in
-  `data/kfgqpc_explained.yaml` (645 before, most of the difference al-Sūsī's أَوَلَمۡ and its like, now one word). What v3.0 changes:
+  puts back as the older texts write them. 618,764 of the eight's 619,400 words agree; the 636 others are explained in
+  `data/kfgqpc_explained.yaml` (48 of them by "The hamzah below its kashida"; before v3.0 there were 645, most of the difference
+  al-Sūsī's أَوَلَمۡ and its like, now one word). What v3.0 changes:
   - **al-Bazzī's 10:16:8-9:** it writes his ḥadhf, where the text of 2021 had his ithbāt. Both are his (wafi 286), and the ḥadhf is the
     one the app gives him first.
   - **al-Sūsī's 36:27:** it merges the rāʾ into the lām, as wafi 64 has it and as we read; the text of 2021 did not.
@@ -187,6 +188,11 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   (أئنكم, أئمة), as KFGQPC's Ibn Kathīr and Abū ʿAmr and the printed muṣḥafs (Warsh print p609); one form for every
   rāwī, though KFGQPC's Warsh and Qālūn keep the yāʾ's two dots beside it. Drawing only (`web/src/shape.ts` `easedYa`); the text stays ي + U+06EC. On a wāw seat (3:15) the dot is
   over the wāw, as KFGQPC's al-Bazzī and al-Dūrī and the prints (p51).
+- **The hamzah below its kashida** (2026-12-30): a hamzah with a kasrah stands above its kashida, but below it (U+0655) where
+  the kashida has the small yāʾ too, which takes the place above: Nāfiʿ's النبيئين, 13 places, as Qālūn's and Warsh's prints
+  draw it (2:61, p. 9 of each). The same prints have it above in خاسئين (2:65, p. 10), أفئدتهم (6:110, p. 141), الخاطئين (12:29,
+  p. 238) and متكئين (18:31, p. 297), where KFGQPC's texts of the two write it below: 24 words of each, in
+  `data/kfgqpc_explained.yaml` (`kfgqpc_hamzah_below_kashida`). The letters and the reading are the same. usul-model §5.6.
 - **Stop forms keep the rasm** (the maintainer, 2026-12-16; Ḥamzah print pp. 49, 72, 218, 303): a stop form of Ḥamzah
   or Hishām that changes a hamzah keeps the word's rasm letters. Into its seat's own letter: the plain letter
   (ٱلۡمُومِنِينَ). Into another letter: the seat bare (a yāʾ seat dotless, ى) with the small letter over it, wāw
@@ -824,6 +830,12 @@ Places:
   quarters, for every rāwī; the Indo-Pak layouts bring it. The places are read off a 13-line print
   (`data/layout/juz_quarters_indopak13.json`). Five are uncertain, where its line has two āyah ends or none (scan pp. 42,
   190, 518, 633, 688): they are used as recorded until the maintainer rules.
+- **The quarters' margin word** (the maintainer, 2026-12-30): large enough to read on a 600 by 800 black-and-white phone at
+  Fit width; in plain naskh, the face of the sūrah names; on the print's side, the left of an odd page and the right of an
+  even one (pp. 10, 16, 22, 29, 35, 427). With the Indo-Pak divisions the rukūʿ marks are on that side too, set with the
+  word as the print sets them (pp. 10, 35); with the Madinah ones they stay on the right of an odd page. The margin's
+  الثلٰثة is drawn without its dagger alif; the word and the running head keep it. Weight and size as built:
+  [render.md](render.md).
 - **A new reader's page colour is as the device** (the maintainer, 2026-12-29): so that the launch screen, which follows a
   phone's dark mode, and the first page agree. A reader who had the app before keeps the white page until he chooses, and a
   colour once chosen is kept (`web/src/theme.ts` `readColour`).

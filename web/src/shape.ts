@@ -192,8 +192,9 @@ function pauseGroupOutline(g: number): PathCommand[] {
     return cmds.map((c) => ({ type: c.type, values: c.values.map((v, i) => (i % 2 ? foot + v - y0 : left + v - x0)) }));
   });
 }
-/** Path data as `scripts/pause_shapes.ts` writes it (absolute commands, numbers apart by one space). */
-function parsePath(d: string): PathCommand[] {
+/** Path data as `scripts/pause_shapes.ts` and `scripts/margin_words.ts` write it (absolute commands, numbers apart by one
+ *  space). */
+export function parsePath(d: string): PathCommand[] {
   return Array.from(d.matchAll(/([A-Z])([^A-Z]*)/g), ([, type, nums]) => ({ type, values: nums ? nums.split(" ").map(Number) : [] }));
 }
 

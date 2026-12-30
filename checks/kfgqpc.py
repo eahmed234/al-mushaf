@@ -57,7 +57,7 @@ def letters(w: str) -> str:
     w = re.sub("[\u0623\u0625\u0624\u0626\u0621]", "\u0621", w)
     w = re.sub("[\u0671\u0622]", "\u0627", w)
     w = w.replace("\u0670", "\u0627")  # dagger alif is an alif
-    w = w.replace("\u0654", "\u0621").replace("\u0655", "\u0621")  # a hamzah above or below its seat (KFGQPC Warsh: ٱلنَّبِيٓـِٕۧنَ)
+    w = w.replace("\u0654", "\u0621").replace("\u0655", "\u0621")  # a hamzah above or below its seat (on a kashida: `below`)
     w = w.replace("\u06e7", "\u064a")  # a small yāʾ added to the rasm is a yāʾ (Ḥafṣ's إِبۡرَٰهِـۧمَ in al-Baqarah, the others' إِبۡرَٰهِيمَ)
     return re.sub("[^\u0621-\u064a\u06e5\u06e6]", "", MARKS.sub(lambda m: m.group(0) if m.group(0) == "\u0654" else "", w)).replace("\u0640", "")
 
@@ -140,6 +140,16 @@ def small(w: str) -> tuple[int, int]:
     (letters() drops them with the marks, so key() never saw them; checks.api compares them apart).
     Both KFGQPC and the engine write them so; U+06E7 (إِبۡرَٰهِـۧمَ) is a letter of the rasm and stays in letters()."""
     return (w.count("\u06e5"), w.count("\u06e6"))
+
+
+_KASHIDA_BELOW = re.compile("\u0640[\u064b-\u065f\u0670\u06d6-\u06ed]*\u0655")
+
+
+def below(w: str) -> int:
+    """The hamzahs a word draws below a kashida (U+0655). letters() reads a hamzah above its seat and one below it as the same
+    letter, which is right of a wāw or yāʾ seat (KFGQPC's لؤلؤ in the genitive); on a kashida the prints differ by riwāyah, so
+    checks.api compares the two apart."""
+    return len(_KASHIDA_BELOW.findall(w))
 
 
 def opens_doubled(w: str) -> bool:

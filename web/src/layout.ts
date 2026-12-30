@@ -46,13 +46,13 @@
  *   the style's grey.
  * - Rukūʿ marks (`LayoutOptions.ruku`, off by default; the view's `ruku`, since schema 4, an edition mark set the same for
  *   every rāwī): after the word a mark names, a small ع over the āyah-end run that follows it (over the word's end
- *   where the rāwī's count has no end there), and in the page's outer margin (`Geometry.outer`, px; the right side
- *   of an odd page, the left of an even one: `outerSide`) a stack level with that line: the rukūʿ's number in its
+ *   where the rāwī's count has no end there), and in the page's outer margin (`Geometry.outer` less `quarterCol`, px;
+ *   `marginSide`) a stack level with that line: the rukūʿ's number in its
  *   sūrah, a larger ع with its āyāt count in the ع's head, its number in the juzʾ (nothing where null). Marks on one
  *   line stand side by side; each stack stays inside its own line box, so marks on neighbouring lines never meet.
  *   The ع and the digits are the page font's (U+0639, U+0660-0669; it has no small high ʿayn U+08D6): scaled. Their
  *   glyphs come after all the text's (`DrawGlyph.mark: "ruku"`), and the margin lies outside the text block (the
- *   draw list's `x0` is -outer on a left margin): with the marks on or off, the text's glyphs, lines, words and
+ *   draw list's `x0` is minus what is on the left): with the marks on or off, the text's glyphs, lines, words and
  *   decorations are the same.
  * - A coloured letter takes its entry stroke too: the stroke into a letter is the previous glyph's left connector
  *   (DigitalKhatt's glyphs carry their exit stroke, kashida included), so where a letter's colour differs from the
@@ -62,12 +62,13 @@
  * - The standalone tas-hīl dot letter (the word's `dot` ranges: tatweel + U+06EC) is
  *   shaped between ZWNJs, the tatweel not drawn, the dot scaled and centred between its neighbours' ink.
  */
-import { fontGlyph, outlineBounds, PAUSE_GROUP, pauseGroupGlyph, SIGN_GLYPH, SIGN_SHAPE, type FeatureRange, type Shaper } from "./shape.ts";
+import { fontGlyph, HAMZAH_JOIN, outlineBounds, parsePath, PAUSE_GROUP, pauseGroupGlyph, SIGN_GLYPH, SIGN_SHAPE, type FeatureRange, type Shaper } from "./shape.ts";
 import { ruleColour, type Style } from "./style.ts";
 import { fitMadina, type JustInfoOut } from "./justify.ts";
 import type { RuleLabeller } from "./labels.ts";
 import { lightLamAt } from "./madd.ts";
 import { maddShape, type Shape } from "./madd_shapes.ts";
+import { MARGIN_WORDS } from "./margin_words.ts";
 import { clearOf, drawnPolys, outlineDist, outlinePoints, outlinePolys, pathCommands, type Pt } from "./outline.ts";
 
 export { outlinePolys, type Pt };
@@ -403,10 +404,11 @@ export interface Geometry {
   shift?: readonly number[];
   /** The outer margin, px, outside `width` (for the rukūʿ marks); 0 or absent: none. The text block does not move. */
   outer?: number;
-  /** The part of `outer` for a quarter's word (`LayoutOptions.quarterWords`), its far part: the rukūʿ stacks have the rest,
-   *  next to the text. Absent: none. */
+  /** The part of `outer` for a quarter's word (`LayoutOptions.quarterWords`, `quarterColumnFor`); the rukūʿ stacks have the
+   *  rest. Absent: none. */
   quarterCol?: number;
-  /** The side it is on; absent: the page's own (`outerSide`). */
+  /** The side of the margin; absent: `marginSide`. Both are in the one margin: where a line has both, the rukūʿ stack is
+   *  next to the text and the quarter's word outside it. */
   outerOn?: "right" | "left";
 }
 
@@ -416,6 +418,15 @@ export const lineTop = (G: Geometry, li: number): number => G.top + li * G.lineH
 /** The side of a page's outer margin: in the Madinah muṣḥaf page 1 is the right-hand page of its spread, so an odd page
  *  is a right-hand page (outer margin right) and an even page a left-hand one. */
 export const outerSide = (page: number | null | undefined): "right" | "left" => ((page ?? 1) % 2 ? "right" : "left");
+/** The side of the margin under the Indo-Pak divisions, for their quarters' words and the rukūʿ marks alike: the 13-line
+ *  Indo-Pak print's, the right of an even page and the left of an odd one (pp. 10, 16, 22, 462 and pp. 29, 35, 427, 511),
+ *  whatever the layout. */
+export const quarterSide = (page: number | null | undefined): "right" | "left" => ((page ?? 1) % 2 ? "left" : "right");
+/** The side of a page's margin: `Geometry.outerOn`, else by the divisions drawn (`quarterCol`: the Indo-Pak ones). */
+export const marginSide = (G: Pick<Geometry, "outerOn" | "quarterCol">, page: number | null | undefined): "right" | "left" =>
+  G.outerOn ?? (G.quarterCol ? quarterSide : outerSide)(page);
+/** How far into the page's own white beside its lines the margin of the quarters' words reaches, px: half of it. */
+const borrowed = (G: Geometry, right: boolean) => (right ? G.marginRight : G.marginLeft) / 2;
 
 /** A page 1040 px wide, 20 px margins, lines 2300 font units apart, baseline at 0.75. */
 export function sliceGeometry(pxPerUnit: number, upem = 1000): Geometry {
@@ -534,6 +545,61 @@ export function wawDots(cps: readonly string[], letter: readonly number[]): { ba
     if (cps[base].codePointAt(0) === WAW && !cps.some((m, j) => letter[j] === letter[dot] && m.codePointAt(0) === DAGGER)) out.push({ base, dot });
   });
   return out;
+}
+
+/** A hamzah below the line on a kashida (U+0640 U+0655: Qālūn's and Warsh's ٱلنَّبِيٓـِٕۧنَ, Qālūn print p. 9). The font
+ *  anchors neither it nor its vowel on the kashida and leaves the hamzah on the baseline, inside the stroke. `pieces`
+ *  keeps the font's place across (that of the hamzah above) and sets its top as far under the kashida's foot as the font
+ *  sets a hamzah above over its head (`HAMZAH_JOIN.usual`), and its kasrah (kasratān) under it where the font sets it
+ *  under the alif's (`underHamzah`). The other marks of the kashida (the small yāʾ) stay. Not the IndoPak font, which
+ *  places its own. `on: false`: the font's (the broken input of web/test/hamzah_join.test.ts). */
+export const HAMZAH_UNDER = { on: true };
+const HAMZAH_BELOW = 0x0655, ALIF_HAMZAH_BELOW = "\u0625";
+const BELOW_VOWELS = ["\u0650", "\u064d", "\u0656"];
+const underCache = new WeakMap<object, Map<string, [number, number] | null>>();
+/** Where the font sets vowel `v` under an alif's hamzah: its origin from the hamzah's. */
+function underHamzah(shaper: Pick<Shaper, "shapeWord" | "glyphOf">, v: string): [number, number] | null {
+  let m = underCache.get(shaper);
+  if (!m) underCache.set(shaper, (m = new Map()));
+  if (!m.has(v)) {
+    const gs = shaper.shapeWord(ALIF_HAMZAH_BELOW + v).glyphs;
+    const h = gs.find((g) => g.g === shaper.glyphOf(HAMZAH_BELOW)), o = gs.find((g) => g.g === shaper.glyphOf(v.codePointAt(0)!));
+    m.set(v, h && o ? [o.dx - h.dx, o.dy - h.dy] : null);
+  }
+  return m.get(v)!;
+}
+/** Sets each kashida's hamzah below, and its vowel, under the stroke (HAMZAH_UNDER). The font's kashida at a word's end
+ *  after a lām (ٱلَّٰٓـِٕ; with a hamzah above the font ligates the two) stops short of the lām's tail and over it: it is
+ *  brought to it, level and lapped as a kashida and any other letter are. */
+function hamzahsUnder(shaper: Shaper, ps: P[], cps: readonly string[], letter: readonly number[]): void {
+  if (!HAMZAH_UNDER.on || shaper.config.standIn) return;
+  const hz = shaper.glyphOf(HAMZAH_BELOW)!, tw = shaper.glyphOf(TATWEEL)!, [tx0, ty0, tx1, ty1] = shaper.inkBounds(tw);
+  /** The height of a glyph's join at its left end. */
+  const level = (q: P) => { const x = shaper.inkBounds(q.g)[0] + 8; return q.y + inkTop(shaper, q.g, x, x); };
+  cps.forEach((c, j) => {
+    const lt = letter[j];
+    if (c.codePointAt(0) !== HAMZAH_BELOW || cps[letter.indexOf(lt)].codePointAt(0) !== TATWEEL) return;
+    const mine = ps.filter((q) => q.letter === lt), h = mine.find((q) => q.g === hz), stroke = mine.find((q) => q.ax > 0);
+    if (!h || !stroke) return;
+    const before = ps.filter((q) => q.ax > 0 && q.letter < lt).at(0);   // (the glyphs run from the word's left)
+    if (before && Math.abs(level(before) - level(stroke)) > 10) {
+      const dx = before.x + shaper.inkBounds(before.g)[0] + (tx1 - tx0 - shaper.advanceOf(tw)) - (stroke.x + shaper.inkBounds(stroke.g)[2]);
+      const dy = level(before) - level(stroke);
+      stroke.x += dx; stroke.y += dy; h.x += dx;
+    }
+    h.y = stroke.y + ty0 - (HAMZAH_JOIN.usual - ty1) - shaper.inkBounds(hz)[3];
+    const under = [h];
+    for (const v of BELOW_VOWELS) {
+      const o = mine.find((q) => q.g === shaper.glyphOf(v.codePointAt(0)!)), at = o && underHamzah(shaper, v);
+      if (o && at) { o.x = h.x + at[0]; o.y = h.y + at[1]; under.push(o); }
+    }
+    // the tail of a letter after it may come back under the stroke (ـِٕي): the two go right, along it
+    const C = HAMZAH_PLACE.clear, near = (o: P) => {
+      const [x0, y0, x1, y1] = shaper.inkBounds(o.g);
+      return ps.some((q) => q.letter > lt && inkMeets(shaper, q, o.x + x0 - C, o.x + x1 + C, o.y + y0 - C, o.y + y1 + C));
+    };
+    for (let t = 0; t < HAMZAH_PLACE.nudge && under.some(near); t += 5) for (const o of under) o.x += 5;
+  });
 }
 
 /** A hamzah's seat kept at a stop, read as another letter (engine/src/rules/waqf/derive.rs; decisions.md, "Stop
@@ -1338,6 +1404,7 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
         kash: added.has(g.cl) });
       x += g.ax;
     }
+    hamzahsUnder(shaper, ps, cps, letter);
     // the small alif as the dot's seat (SEAT): its spacing glyph on the line, the dot centred over it
     for (const s of onDagger) {
       const d = ps.find((q) => q.ch === s.dagger), o = ps.find((q) => q.ch === s.dot);
@@ -2234,9 +2301,9 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
   });
 
   const ruku = rukuOn ? rukuMarks(shaper, view, G, style, s, placed, glyphs, warnings) : [];
-  const quarters = quartersOn ? quarterMarks(shaper, view, G, style, opt.quarterWords!, placed, glyphs, warnings) : [];
+  const quarters = quartersOn ? quarterMarks(shaper, view, G, style, opt.quarterWords!, placed, ruku, glyphs, warnings) : [];
   const outer = G.outer ?? 0;
-  const x0 = outer > 0 && (G.outerOn ?? outerSide(view.page)) === "left" ? -outer : 0;
+  const x0 = outer > 0 && marginSide(G, view.page) === "left" ? -outer : 0;
 
   const leg = [...legend.values()].sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
   const bottom = G.top + view.lines.length * G.lineHeight + spare;
@@ -2274,8 +2341,18 @@ export function legendCells(leg: readonly LegendEntry[], x0: number, x1: number,
   return out;
 }
 
-/** How much of its line's height, and of its column's width, a quarter's word fills at the most. */
-const QUARTER_FILL = 0.92;
+/** A quarter's word: the em of its face (Amiri Bold, `MARGIN_WORDS`) as a part of the text's, one size for every word (a
+ *  shorter word is shorter); and the most it fills of its line's height (`fill`) and of its column's width (`across`), which
+ *  no word reaches at that size. At it النصف is 0.92 of the usual line's height long and 0.34 of it thick, about as the
+ *  13-line print has it (pp. 16, 267: 129 and 133 px by 45 and 42, its lines 137 px apart, at 220 dpi). */
+export const QUARTER = { em: 0.778, fill: 0.92, across: 0.94 };
+let tallest: number | undefined;
+/** The column that holds the words at their size, px, for a text of `fontSize` px on a page with `white` px beside its
+ *  lines, half of which the column borrows. The same on every page of a reading, with a word or with none. */
+export function quarterColumnFor(fontSize: number, white: number): number {
+  tallest ??= Math.max(...Object.values(MARGIN_WORDS).map((d) => { const [, y0, , y1] = outlineBounds(parsePath(d)); return y1 - y0; }));
+  return Math.ceil(fontSize * QUARTER.em * tallest / 1000 / QUARTER.across - white / 2);
+}
 
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 const AIN = "\u0639";
@@ -2306,36 +2383,38 @@ function besideRuku(shaper: Shaper, view: PageView, style: Style, rukuOn: boolea
   return { signs: (ain + gap) / 2, ain: -(signs + gap) / 2 };
 }
 
-/** The quarters' words of a page: each written sideways in the margin's quarter column beside the line that has its word (or the
- *  āyah end after it), its letters' tops towards the text, as the 13-line Indo-Pak print writes them: down the right margin, up the
- *  left. Nothing where the page has not the word. */
+/** The quarters' words of a page: each written sideways in the margin (`marginSide`) beside the line that has its word (or the
+ *  āyah end after it), its letters' tops towards the text, as the 13-line Indo-Pak print writes them: down the right margin,
+ *  up the left; next to the text, or outside the rukūʿ stack where one is at that line (pp. 10, 35). Nothing where the page
+ *  has not the word. */
 function quarterMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, words: ReadonlyMap<string, string>,
-  placed: { li: number; n: number; it: Item }[], glyphs: DrawGlyph[], warnings: string[]): QuarterDrawn[] {
-  const col = G.quarterCol ?? 0, right = (G.outerOn ?? outerSide(view.page)) === "right";
+  placed: { li: number; n: number; it: Item }[], ruku: readonly RukuDrawn[], glyphs: DrawGlyph[], warnings: string[]): QuarterDrawn[] {
+  const col = G.quarterCol ?? 0, right = marginSide(G, view.page) === "right";
+  // the rukūʿ stacks' part of the margin
+  const stacks = Math.max((G.outer ?? 0) - col, 0);
   const out: QuarterDrawn[] = [];
   for (const [slot, word] of words) {
     const at = placed.findLast((p) => (p.it.t === "word" || p.it.t === "ayah") && p.it.slot.replace(/[a-h]$/, "") === slot);
     if (!at) continue;
     if (col <= 0) { warnings.push(`quarter after ${slot}: no margin (Geometry.quarterCol), its word is not drawn`); continue; }
-    // the whole word as one outline, font units, then turned about the middle of its ink
-    const cmds: { type: string; values: number[] }[] = [], shaped = shaper.shapeWord(word);
-    let x = 0;
-    for (const g of shaped.glyphs) {
-      for (const c of shaper.glyphCommands(g.g)) cmds.push({ type: c.type, values: c.values.map((v, i) => v + (i % 2 ? g.dy : x + g.dx)) });
-      x += g.ax;
-    }
+    const shape = MARGIN_WORDS[word];
+    if (!shape) { warnings.push(`quarter after ${slot}: no outline of ${word} (scripts/margin_words.ts)`); continue; }
+    // the whole word as one outline, font units, turned about the middle of its ink
+    const cmds = parsePath(shape);
     const [x0, y0, x1, y1] = outlineBounds(cmds), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
     const path = cmds.map((c) => c.type + c.values.flatMap((u, i, all) => {
       if (i % 2) return [];
       const a = u - mx, b = all[i + 1] - my;
       return (right ? [-b, a] : [b, -a]).map((n) => +n.toFixed(2));
     }).join(" ")).join("");
-    // outside the rukūʿ stacks, as the print has them; alone, its column and the near half of the page's own white beside it
-    // (`from`, `to`: how far out from the text's side of the page)
-    const inner = (G.outer ?? 0) - col, from = inner > 0 ? inner : -(right ? G.marginRight : G.marginLeft) / 2, to = Math.max(inner, 0) + col;
-    const k = Math.min(G.lineHeight * QUARTER_FILL / (x1 - x0), (to - from) * QUARTER_FILL / (y1 - y0));
+    // (`from`, `to`: how far out from the text's side of the page. The column is `col` and the borrowed white wherever the
+    // word stands; a stack may be taller than its line, so one at a neighbouring line moves the word out too)
+    const inner = ruku.some((r) => Math.abs(r.line - at.n) <= 1) ? stacks : 0;
+    const from = inner - borrowed(G, right), to = inner + col;
+    const k = Math.min(G.fontSize * QUARTER.em / 1000, G.lineHeight * QUARTER.fill / (x1 - x0), (to - from) * QUARTER.across / (y1 - y0));
     const cx = right ? G.width + (from + to) / 2 : -(from + to) / 2, cy = lineTop(G, at.li) + G.lineHeight / 2;
-    glyphs.push({ g: shaped.glyphs[0].g, path, x: cx, y: cy, scale: k, colour: style.ink, slot: null, mark: "quarter" });
+    // (its outline is drawn, not the glyph `g`, which is only one the font has)
+    glyphs.push({ g: shaper.glyphOf(0x0627)!, path, x: cx, y: cy, scale: k, colour: style.ink, slot: null, mark: "quarter" });
     const hw = (y1 - y0) / 2 * k, hh = (x1 - x0) / 2 * k;
     out.push({ slot, line: at.n, word, box: { x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh } });
   }
@@ -2382,10 +2461,11 @@ function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s:
     return out;
   }
   // the margin stack, font units at scale 1 (y up from the ع's baseline): the number above, the ع, the number below
-  const side = G.outerOn ?? outerSide(view.page);
-  // (the quarter's word, where there is one, has the part of the margin next to the text)
-  // (the quarters' words have the outer part of the margin: `quarterMarks`)
-  const colW = outer - (G.quarterCol ?? 0), colX0 = side === "right" ? G.width : -colW;
+  const side = marginSide(G, view.page);
+  // (the rest of the outer margin is the quarters' words': `quarterMarks`, which the stacks leave their width by standing
+  // in the borrowed white)
+  const colW = outer - (G.quarterCol ?? 0), into = G.quarterCol ? borrowed(G, side === "right") : 0;
+  const colX0 = side === "right" ? G.width - into : into - colW;
   const LH = G.lineHeight;
   for (const [li, ms0] of perLine) {
     const ms = [...ms0].sort((a, b) => a.at - b.at);   // reading order

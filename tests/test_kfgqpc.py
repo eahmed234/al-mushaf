@@ -229,6 +229,36 @@ class OnTheModel(unittest.TestCase):
         self.assertEqual(r["agree"], base["agree"] - 1)
 
 
+class BelowTheKashida(unittest.TestCase):
+    """A hamzah above a kashida and one below it have one key, and `below` parts them; on a wāw or yāʾ it says nothing."""
+
+    def test_below(self):
+        from checks.kfgqpc import below, key
+        for marks in ("\u0650{}", "{}\u0650", "\u0653\u0650{}\u06e7"):   # (the vowel before the hamzah or after it)
+            above, under = ("\u0643\u0640" + marks.format(h) + "\u0646" for h in ("\u0654", "\u0655"))
+            self.assertEqual(key(above), key(under))
+            self.assertEqual((below(above), below(under)), (0, 1))
+        self.assertEqual(below("\u0644\u0640\u064e\u0648\u0655"), 0)      # a wāw's, after a kashida of its own
+
+    @sources
+    def test_planted_hamzah(self):
+        """Nāfiʿ's 19:58:7 is below in KFGQPC's text and the engine's, 104:7:4 above in Ḥafṣ's: the other way in each is reported."""
+        from checks import api as A
+
+        from .shared import mushaf
+        for rawi, surah, slot, own, other in (("qalun", 19, "19:58:7", "\u0655", "\u0654"), ("hafs", 104, "104:7:4", "\u0654", "\u0655")):
+            with self.subTest(rawi):
+                before = [x[1] for x in A.check(rawi, surah, mushaf())["rows"]]
+                self.assertNotIn(slot, before)
+                kw = {s: list(ws) for s, ws in A.kwords(rawi).items()}
+                i = next(i for i, w in enumerate(kw[surah]) if "\u0640" + own in w)
+                kw[surah][i] = kw[surah][i].replace(own, other)
+                with mock.patch.object(A, "kwords", lambda _, kw=kw: kw):
+                    r = A.check(rawi, surah, mushaf())
+                self.assertEqual(r["below_differ"], 1)
+                self.assertEqual({x[1] for x in r["rows"]} - set(before), {slot})
+
+
 class KeyConventions(unittest.TestCase):
     """The writing conventions the key reads as one."""
 
