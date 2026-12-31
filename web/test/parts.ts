@@ -1,5 +1,5 @@
 /**
- * The web checks in parts, for machines that run at the same time (`npm test -- --part 2/4`, .github/workflows/ci.yml): every
+ * The web checks in parts, for machines that run at the same time (`npm test -- --part 2/6`, .github/workflows/ci.yml): every
  * corpus unit (corpus_units.ts) and every test file is in exactly one part, and a test file that reads units is with them.
  *
  * The units that share a test file stay together; the groups go, the dearest first, to the part that has the least to do, and the
@@ -11,8 +11,14 @@ import { UNITS, type Unit } from "./corpus_units.ts";
 
 export interface Part { units: string[]; files: string[]; cost: number }
 
-/** What a test file that reads no unit takes, in seconds of CPU: about the middle of them. */
-const FILE_COST = 3;
+/** What a test file takes, in seconds of CPU on a CI machine (a unit's `cost` is in the same measure): the slow ones, as
+ *  measured (build/web_test_cpu.txt has the last run's), and FILE_COST for each of the rest. */
+const FILE_COSTS: Record<string, number> = {
+  "corpus.test.ts": 22, "settle.test.ts": 17, "indopak.test.ts": 12, "decisions.test.ts": 11, "sign_forms.test.ts": 10,
+  "pause_signs.test.ts": 9, "header.test.ts": 9, "reading.test.ts": 8, "pack.test.ts": 7, "stopset.test.ts": 5,
+  "shelve.test.ts": 5, "stopgroups.test.ts": 5, "stop_signs.test.ts": 5,
+};
+const FILE_COST = 2;
 
 export const testFiles = (): string[] => readdirSync(import.meta.dirname).filter((f) => f.endsWith(".test.ts")).sort();
 
@@ -34,18 +40,20 @@ export function parts(n: number, units: Record<string, Pick<Unit, "tests" | "cos
   if (missing.length) throw new Error(`parts: no such test file (corpus_units.ts \`tests\`): ${missing.join(", ")}`);
   const out: Part[] = Array.from({ length: n }, () => ({ units: [], files: [], cost: 0 }));
   const least = () => out.reduce((a, p) => (p.cost < a.cost ? p : a));
-  const cost = (g: string[]) => g.reduce((a, id) => a + units[id].cost, 0);
+  const fileCost = (f: string) => FILE_COSTS[f] ?? FILE_COST;
+  const testsOf = (g: string[]) => [...new Set(g.flatMap((id) => units[id].tests))];
+  const cost = (g: string[]) => g.reduce((a, id) => a + units[id].cost, 0) + testsOf(g).reduce((a, f) => a + fileCost(f), 0);
   for (const g of groups(units).sort((a, b) => cost(b) - cost(a))) {
     const p = least();
     p.units.push(...g);
-    p.files.push(...new Set(g.flatMap((id) => units[id].tests)));
+    p.files.push(...testsOf(g));
     p.cost += cost(g);
   }
   const read = new Set(Object.values(units).flatMap((u) => u.tests));
-  for (const f of files.filter((x) => !read.has(x))) {
+  for (const f of files.filter((x) => !read.has(x)).sort((a, b) => fileCost(b) - fileCost(a))) {
     const p = least();
     p.files.push(f);
-    p.cost += FILE_COST;
+    p.cost += fileCost(f);
   }
   return out;
 }
@@ -53,6 +61,6 @@ export function parts(n: number, units: Record<string, Pick<Unit, "tests" | "cos
 /** The part an argument `k/n` names. */
 export function partOf(arg: string): Part {
   const [, k, n] = /^([1-9]\d*)\/([1-9]\d*)$/.exec(arg) ?? [];
-  if (!k || +k > +n) throw new Error(`--part ${arg}: a part is k/n, such as 2/4`);
+  if (!k || +k > +n) throw new Error(`--part ${arg}: a part is k/n, such as 2/6`);
   return parts(+n)[+k - 1];
 }

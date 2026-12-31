@@ -3,7 +3,7 @@
  * with the pass cache in build/cache/web/), then `node --test test/`, whose test files read the totals from that run.
  * WEB_NO_CACHE=1 checks everything again and keeps no cache.
  * A test file's tests are held to a processor time (test/budget.ts).
- * `npm test -- --part 2/4` runs one of four parts, which together are all of it (test/parts.ts): CI runs them at the same time.
+ * `npm test -- --part 2/6` runs one of six parts, which together are all of it (test/parts.ts): CI runs them at the same time.
  */
 import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";

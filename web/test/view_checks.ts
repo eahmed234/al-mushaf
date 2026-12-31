@@ -110,6 +110,20 @@ export function memoFit(fit: FitLine = fitMadina): FitLine {
   return f;
 }
 
+/** A `memoFit` for each page a run draws again and again (other choices, counts or rāwīs of it; its second layout where the
+ *  lines move apart, setting.ts `layoutSpaced`), the last `keep` pages asked for. `key` names the page and whatever a fit
+ *  does not read of it: the font. */
+export function pageFits(keep = 128): (key: string) => FitLine {
+  const kept = new Map<string, FitLine>();
+  return (key) => {
+    const hit = kept.get(key), f = hit ?? memoFit();
+    kept.delete(key);
+    if (!hit && kept.size >= keep) kept.delete(kept.keys().next().value!);
+    kept.set(key, f);
+    return f;
+  };
+}
+
 /** Every per-view assertion of layout.test.ts and parity.test.ts. Throws SectionsFailed; returns the contribution. */
 export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit()): ViewContribution {
   const { shaper, geom } = ctx;

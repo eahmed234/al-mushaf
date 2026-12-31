@@ -22,11 +22,11 @@ RUNS = {
               "python tools/test.py -j 4 --strict", "python -m checks.api"),
     "site": ("cargo fetch --locked --manifest-path engine/Cargo.toml", "./mushaf build", "python -m render.shapes", "python tools/test.py test_madd_data", "python -m render.shawahid_data build",
              "python -m render.reconciled_data build", "npm run assets", "npm run typecheck", "npm run bundle", "tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public"),
-    "web": ("tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/4"),
+    "web": ("tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/6"),
 }
 # the site is made of what `npm run assets` published, which is what the `web` jobs are given to check
 ORDER = {"site": ("npm run assets", "npm run bundle", "tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public"),
-         "web": ("tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/4")}
+         "web": ("tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/6")}
 
 
 def lines(job: dict) -> list[str]:
@@ -197,10 +197,10 @@ class DeployGate(unittest.TestCase):
             "a deploy that does not wait for the web tests": lambda c: c["jobs"]["deploy"]["needs"].remove("web"),
             "a part of the web tests left out": lambda c: c["jobs"]["web"]["strategy"]["matrix"]["part"].pop(),
             "a part of the web tests excluded": lambda c: c["jobs"]["web"]["strategy"]["matrix"].update(exclude=[{"part": 2}]),
-            "more parts than are run": rerun("web", "npm test -- --part ${{ matrix.part }}/4", "npm test -- --part ${{ matrix.part }}/5"),
+            "more parts than are run": rerun("web", "npm test -- --part ${{ matrix.part }}/6", "npm test -- --part ${{ matrix.part }}/7"),
             "web tests of another build": lambda c: next(s for s in c["jobs"]["web"]["steps"] if "download-artifact" in str(s.get("uses", "")))[
                 "with"].update(name="site"),
-            "web tests before there is a build": swap("web", "tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/4"),
+            "web tests before there is a build": swap("web", "tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/6"),
             "a step that may fail": step("tests", **{"continue-on-error": True}),
             "a step that may be skipped": step("tests", **{"if": "false"}),
             "a job that may fail": lambda c: c["jobs"]["site"].update({"continue-on-error": True}),

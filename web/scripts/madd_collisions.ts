@@ -26,7 +26,7 @@ import { join } from "node:path";
 import { availableParallelism } from "node:os";
 import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import { type DrawList } from "../src/layout.ts";
+import { type DrawList, type FitLine } from "../src/layout.ts";
 import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
@@ -73,7 +73,10 @@ export const PAGES = { madinah15: { first: 1, last: 604, rows: 15 }, indopak13: 
 export const pagesOf = (layout: keyof typeof PAGES, step = 1, from = 0): number[] =>
   Array.from({ length: PAGES[layout].last - PAGES[layout].first + 1 }, (_, i) => PAGES[layout].first + i).filter((_, i) => i % step === from % step);
 /** What is measured: the signs, the reader's choice (option → reading; none: the default reading), and the reader's settings. */
-export interface What { signs?: Signs; choice?: Record<string, string>; script?: Script; pauses?: PauseSet; layout?: keyof typeof PAGES; stops?: StopSet }
+export interface What { signs?: Signs; choice?: Record<string, string>; script?: Script; pauses?: PauseSet; layout?: keyof typeof PAGES; stops?: StopSet;
+  /** The fit of a page's lines, shared between the times it is drawn (test/view_checks.ts `pageFits`): the lines are fitted
+   *  as they are without it, once. */
+  fitFor?: (page: number) => FitLine }
 
 const shapers = new Map<Script, Promise<Shaper>>();
 /** The script's font, loaded once a thread, its placed words kept (src/shape.ts `placed`). */
@@ -123,7 +126,7 @@ export async function measure(rawi: string, pages: number[], fault?: Fault, what
 /** What was found for each set of signs asked for. */
 export type ByKind = Partial<Record<Signs, Collisions>>;
 /** The same for several sets, each page drawn once. */
-export async function measureKinds(rawi: string, pages: number[], kinds: readonly Signs[], fault?: Fault, { choice = {}, script = "madinah", pauses = "madinah", layout = "madinah15", stops = "joined" }: What = {}): Promise<ByKind> {
+export async function measureKinds(rawi: string, pages: number[], kinds: readonly Signs[], fault?: Fault, { choice = {}, script = "madinah", pauses = "madinah", layout = "madinah15", stops = "joined", fitFor }: What = {}): Promise<ByKind> {
   const shaper = await shaperOf(script);
   const maddah = shaper.glyphOf(0x0653);
   const all: ByKind = Object.fromEntries(kinds.map((k): [Signs, Collisions] => [k, { pages: pages.length, signs: 0, within: 0, touching: 0, missing: 0, min: Infinity, worst: [] }]));
@@ -144,7 +147,7 @@ export async function measureKinds(rawi: string, pages: number[], kinds: readonl
     if (!lin.size && kinds.every((k) => k === "lin")) continue;   // (nothing on the page to measure)
     const own = shown?.put(r.madd.view) ?? r.madd.view;
     const view = script === "indopak" ? indopakView(own, { lengths: true, ...(on ? { stops: new Map((on as ReturnType<typeof composed>).on.map((x) => [x.slot, undefined])) } : {}), beforeSigns: shown?.before(own) }) : own;
-    let dl = layoutSpaced(shaper, view, { style: SLICE_STYLE, geometry, legend: false, ...r.madd.layout });
+    let dl = layoutSpaced(shaper, view, { style: SLICE_STYLE, geometry, legend: false, ...r.madd.layout, ...(fitFor ? { fitLine: fitFor(page) } : {}) });
     if (fault) dl = fault(dl, page);
     for (const [signs, out] of Object.entries(all) as [Signs, Collisions][]) {
       if (signs === "squares") {

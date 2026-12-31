@@ -165,14 +165,14 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-  # Web's tests, on the files the site is made of: every page of every rāwī laid out, then the test files. Four parts at the
+  # Web's tests, on the files the site is made of: every page of every rāwī laid out, then the test files. Six parts at the
   # same time, which are together all of them (web/test/parts.ts).
   web:
     needs: site
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -195,7 +195,7 @@ jobs:
         with:
           name: built
       - run: tar -I zstd -xf built.tar.zst
-      - run: npm test -- --part ${{ matrix.part }}/4
+      - run: npm test -- --part ${{ matrix.part }}/6
         working-directory: web
       # the app shells' scripts and resources (mobile/scripts/*.test.mjs): they need no install and take seconds
       - run: npm test

@@ -91,7 +91,7 @@ cd web && npm run typecheck # tsc --noEmit; what it found in an unchanged file i
 
 The web tests read what is built: run `./mushaf build`, `python3 -m render.shawahid_data build`,
 `python3 -m render.reconciled_data build`, `python3 -m render.shapes` and `npm run assets` first
-([render.md §2](render.md#2-commands)). CI runs them in its four `web` jobs, a part each (`npm test -- --part 2/4`), on Node 26 ([deploy.md](deploy.md)).
+([render.md §2](render.md#2-commands)). CI runs them in its six `web` jobs, a part each (`npm test -- --part 2/6`), on Node 26 ([deploy.md](deploy.md)).
 
 `npm run assets` proves every page it writes, and keeps a pass cache of its own (`build/cache/web/assets/`,
 `web/scripts/shelve_cache.ts`). It writes `data/` in jobs: a part of the text, for every rāwī and layout, or a file of one

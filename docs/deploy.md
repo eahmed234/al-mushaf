@@ -45,7 +45,7 @@ Beside the pages the site has, from the same build:
 | --- | --- | --- |
 | `tests` | the engine's tests (`cargo test --release`), `./mushaf check`, the whole record (`./mushaf record check`), the Python tests (`tools/test.py -j 4 --strict`), `checks.ledger` (every ruling read off the books against the engine) and `checks.api` (KFGQPC's eight riwāyāt against it) | |
 | `site` | builds from the commit: `./mushaf build` (the packs, options, vectors, page views, stop data and madd data of all twenty for every page layout, with their proof and checks; any error fails the job), `render.shapes`, the verses of the rulings (`render.shawahid_data`), the entries of `/decisions/` (`render.reconciled_data`), then in `web/` the assets (the readings cut into `data/v6/`, every page put together from them again and held to the build, and the landing page's pictures drawn last), `typecheck` and `npm run bundle` (the site from those assets). It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days), the two proofs as `proof` (90 days), and `build/` with the published assets as `built` (1 day), for `web` | |
-| `web` | `npm test` on what `site` built, in four parts at the same time, each on a machine of its own (`npm test -- --part 1/4`; [`web/test/parts.ts`](../web/test/parts.ts) divides them, and its test holds that together they are all of the checks), then the app shells' tests (`npm test` in `mobile/`) | `site` |
+| `web` | `npm test` on what `site` built, in six parts at the same time, each on a machine of its own (`npm test -- --part 1/6`; [`web/test/parts.ts`](../web/test/parts.ts) divides them, and its test holds that together they are all of the checks), then the app shells' tests (`npm test` in `mobile/`) | `site` |
 | `deploy` | gives the readings their version ([packs.md](packs.md#the-version)): the live one's where the built index is the same but for its `build` stamp (commit and day, new at every build), else the next. Then publishes the artifact `site` with the `wrangler pages deploy` of [`tools/deploy/`](../tools/deploy/package.json)'s lockfile, and checks that the live `data/vN/index.json` is the one it published. The Cloudflare secrets are given to that one step, and the job cannot write to the repository. The index names every file of the readings, of every page layout, with the stops, signs, options, verses and search, so a change to any of them is tagged; a change to the web code alone is not | `tests`, `site`, `web` |
 | `tag` | tags the commit `data-vMAJOR.MINOR.PATCH` where `deploy` gave a new number. The only job that may write to the repository; it has no secret | `deploy` |
 
@@ -174,7 +174,7 @@ Add branch protection rule** with the same fields):
 3. Tick **Restrict deletions** and **Block force pushes**.
 4. Tick **Require status checks to pass**, then **Add checks** and add exactly these (they are in the list once a run
    has finished; `deploy` and `tag` are not among them, they must not be required):
-   `tests`, `site`, `web (1)`, `web (2)`, `web (3)` and `web (4)`.
+   `tests`, `site`, `web (1)`, `web (2)`, `web (3)`, `web (4)`, `web (5)` and `web (6)`.
 5. Leave **Require branches to be up to date before merging** off for now (the run on `main` builds the merged commit
    anyway, and `deploy` runs only if that passes).
 6. Leave **Require a pull request before merging** off unless every change should go through one. A

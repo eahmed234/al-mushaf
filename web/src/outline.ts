@@ -59,18 +59,35 @@ function inside(p: Pt, poly: readonly Pt[]): boolean {
   }
   return c;
 }
-function segDist(p: Pt, a: Pt, b: Pt): number {
-  const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
-  const t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0;
-  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+/** The distance from `p` to the segment a-b where it is `lim` at most, else some number over `lim`, found without working it out:
+ *  the square root is taken only of one that can count (most segments are far off, and these two loops are most of a check's time). */
+function segWithin(p: Pt, a: Pt, b: Pt, lim: number): number {
+  const px = p[0], py = p[1], ax = a[0], ay = a[1], bx = b[0], by = b[1], over = lim + SLACK;
+  // (both ends further than that on one side of the point: so is every point between them)
+  if ((ax - px > over && bx - px > over) || (px - ax > over && px - bx > over) || (ay - py > over && by - py > over) || (py - ay > over && py - by > over)) return Infinity;
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+  const t = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0;
+  const x = px - ax - t * dx, y = py - ay - t * dy;
+  return x * x + y * y > over * over ? Infinity : Math.hypot(x, y);
 }
+/** px, over any rounding of a distance: what is skipped is further than asked for by more than this. */
+const SLACK = 1e-6;
 type Box = [x0: number, y0: number, x1: number, y1: number];
 const boxOf = (p: readonly Pt[]): Box => {
   let a = Infinity, b = Infinity, c = -Infinity, e = -Infinity;
   for (const [x, y] of p) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > e) e = y; }
   return [a, b, c, e];
 };
-const gap = (p: Pt, [x0, y0, x1, y1]: Box) => Math.hypot(Math.max(0, x0 - p[0], p[0] - x1), Math.max(0, y0 - p[1], p[1] - y1));
+/** Whether `p` is less than `lim` from the box (0 inside it): `Math.hypot` of the two ways out, which is taken only where
+ *  neither one alone, or both at nothing, settles it. */
+function nearer(p: Pt, b: Box, lim: number): boolean {
+  const dx = Math.max(0, b[0] - p[0], p[0] - b[2]);
+  if (dx >= lim) return false;
+  const dy = Math.max(0, b[1] - p[1], p[1] - b[3]);
+  return dy < lim && (dx === 0 || dy === 0 || Math.hypot(dx, dy) < lim);
+}
+/** Whether `p` is in the box, its edges with it. */
+const boxed = (p: Pt, b: Box) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
 
 /** The distance between two outlines (0 where they meet or overlap), px. With `below`, a distance that is not below it
  *  may be given as Infinity: pieces whose boxes are `below` apart or more are not measured (the answer under `below` is
@@ -81,11 +98,14 @@ export function outlineDist(A: readonly Pt[][], B: readonly Pt[][], below = Infi
   // (a point is measured only where the other's box is nearer than what is known, and is inside only where it is in the box)
   const near = (ps: readonly Pt[], q: readonly Pt[], qb: Box) => {
     for (const p of ps) {
-      if (gap(p, qb) >= Math.min(best, below)) continue;
-      for (let i = 0; i < q.length; i++) best = Math.min(best, segDist(p, q[i], q[(i + 1) % q.length]));
+      if (!nearer(p, qb, Math.min(best, below))) continue;
+      for (let i = 0; i < q.length; i++) {
+        const d = segWithin(p, q[i], q[i + 1 === q.length ? 0 : i + 1], best);
+        if (d < best) best = d;
+      }
     }
   };
-  const within = (ps: readonly Pt[], q: readonly Pt[], qb: Box) => ps.some((p) => gap(p, qb) === 0 && inside(p, q));
+  const within = (ps: readonly Pt[], q: readonly Pt[], qb: Box) => ps.some((p) => boxed(p, qb) && inside(p, q));
   for (const a of A) {
     const ab = boxOf(a);
     for (let k = 0; k < B.length; k++) {
@@ -116,7 +136,7 @@ export function outlinePoints(polys: readonly Pt[][], step: number): Pt[] {
 export function clearOf(points: readonly Pt[], others: readonly Pt[][], min: number, moves: readonly Pt[]): Pt | null {
   const box = boxOf(points), reach = min + Math.max(0, ...moves.map((m) => Math.hypot(...m)));
   const O = others.map((q) => ({ q, b: boxOf(q) })).filter(({ b }) => Math.hypot(Math.max(0, box[0] - b[2], b[0] - box[2]), Math.max(0, box[1] - b[3], b[1] - box[3])) < reach);
-  const meets = (p: Pt) => O.some(({ q, b }) => gap(p, b) < min && (inside(p, q) || q.some((v, i) => segDist(p, v, q[(i + 1) % q.length]) < min)));
+  const meets = (p: Pt) => O.some(({ q, b }) => nearer(p, b, min) && (inside(p, q) || q.some((v, i) => segWithin(p, v, q[i + 1 === q.length ? 0 : i + 1], min) < min)));
   // the point that met last is tried first: most moves fail on it too (a search of a thousand moves is otherwise slow)
   const tried = [...points];
   return moves.find(([dx, dy]) => {

@@ -13,14 +13,11 @@
 3 light_lam.test.ts: on the page: the square under that lām, at the stop with hāʾ alone
 3 madd_collisions.test.ts: the check catches the faults: a sign on the line above, no lift over a small alif
 4 mono.test.ts: no colour on the page, and a line under every letter that has one on paper, in both scripts
-26 over_signs.test.ts: the small ḍammah is on the tanwīn's upper stroke, over the letter or under it, at each of the 134 places in both scripts
 7 pack.test.ts: every vector of every rāwī
 12 pause_signs.test.ts: with these signs Ḥafṣ's pages are written as the Indo-Pak text writes them
 11 reading.test.ts: the vectors catch a dropped row of a key left out of the full run
 5 round_zero.test.ts: every word of every exported view: each U+0652 a round zero, each U+06E1 a sukūn, no U+06DF
 3 ruku.test.ts: on and off draw the same text; every mark placed, inside its column and at its line, none overlapping
-37 sajdahs.test.ts: drawn: one sign after each word of the count, in either script, no line where none is counted; the page read aloud has it too
-12 sajdahs.test.ts: every rāwī, every layout: a count's signs and lines are its own, and the rest of the page is as it was
 4 settle.test.ts: brute force catches: a constraint missed, the wujūh in another order, one tied key left out
 6 settle.test.ts: every page takes the settled choice
 5 settle.test.ts: settle and open equal brute force: fewest keys moved, then the earliest; dimmed exactly when nothing completes

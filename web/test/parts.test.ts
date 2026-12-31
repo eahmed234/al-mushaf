@@ -30,14 +30,21 @@ test("in any number of parts, every unit and every test file is in one, and with
   assert.ok(testFiles().length > 50);
 });
 
-test("no part of CI's four takes much more than the others", (t) => {
-  const c = parts(4).map((p) => p.cost);
-  t.diagnostic(c.map((x) => `${x} s`).join(", "));
-  assert.ok(Math.max(...c) < 1.25 * Math.min(...c), c.join(", "));
+/** The parts that take more than a tenth over the mean: each makes the run wait for it. */
+const slow = (split: Part[]) => {
+  const mean = split.reduce((a, p) => a + p.cost, 0) / split.length;
+  return split.flatMap((p, i) => (p.cost > 1.1 * mean ? [`part ${i + 1}: ${p.cost} s, the mean is ${Math.round(mean)} s`] : []));
+};
+
+test("no part of CI's six takes much more than the others", (t) => {
+  t.diagnostic(parts(6).map((p) => `${p.cost} s`).join(", "));
+  assert.deepEqual(slow(parts(6)), []);
+  // broken input: one unit with all the work of the rest is found
+  assert.match(slow(parts(6, { ...UNITS, views: { tests: UNITS.views.tests, cost: 2000 } })).join(), /^part 1: \d+ s, the mean/);
 });
 
 test("broken inputs: a unit left out, a file twice, a test file away from its unit, a file that is not there, no such part", () => {
-  const change = (f: (s: Part[]) => void) => { const s = structuredClone(parts(4)); f(s); return faults(s); };
+  const change = (f: (s: Part[]) => void) => { const s = structuredClone(parts(6)); f(s); return faults(s); };
   assert.match(change((s) => s[0].units.pop()).join(), /is in 0 parts/);
   assert.match(change((s) => s[1].files.push(s[0].files[0])).join(), /is in 2 parts/);
   const moved = change((s) => { const p = s.find((x) => x.units.includes("madd"))!, o = s.find((x) => x !== p)!, f = "madd_collisions.test.ts"; p.files.splice(p.files.indexOf(f), 1); o.files.push(f); });

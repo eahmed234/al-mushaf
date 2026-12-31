@@ -2,7 +2,8 @@
  * The corpus units: each is a list of items (a page view, a slice of HarfBuzz's words, a rāwī), and what to check on
  * one item.
  * test/corpus.ts runs them over worker threads and keeps a pass cache; the tests read the totals
- * (test/layout.test.ts, labels.test.ts, parity.test.ts, indopak.test.ts, madd_collisions.test.ts, madd_lengths.test.ts, global.test.ts, reading.test.ts).
+ * (test/layout.test.ts, labels.test.ts, parity.test.ts, indopak.test.ts, lines.test.ts, pause_signs.test.ts, pause_lines.test.ts, madd_collisions.test.ts, madd_lengths.test.ts, global.test.ts, reading.test.ts,
+ * sajdahs.test.ts, over_signs.test.ts).
  *
  * `prepare(id)` reads what the check reads and returns its `key` (the sha256 of those bytes) and `run`: the cached
  * contribution of an item whose key is unchanged is used instead of running. Whatever else decides a verdict (the modules
@@ -19,14 +20,17 @@ import { readerGeometry } from "../src/setting.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { TEXT } from "../scripts/indopak_text.ts";
-import { fontBytes, loadShaper, loadShapes, need, publishedCatalogue, publishedIndex, REPO, SHAPES, VIEW_HOW, VIEWS } from "../scripts/node.ts";
-import { checkDump, checkLabels, checkQuarters, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
+import { fontBytes, loadIndopak, loadShaper, loadShapes, need, publishedCatalogue, publishedIndex, REPO, SHAPES, VIEW_HOW, VIEWS } from "../scripts/node.ts";
+import { checkDump, checkLabels, checkQuarters, checkShaped, checkView, memoFit, pageFits, type ViewCtx } from "./view_checks.ts";
 import { marginWords, PARTS, wordsBefore } from "../src/juzquarters.ts";
 import { checkScript, scriptCtx, type ScriptCtx } from "./indopak_checks.ts";
 import { checkPauses, withTable } from "./pause_checks.ts";
 import { messageOf, SectionsFailed } from "./sections.ts";
 import { allRuwat, lengthChoices, measureKinds, mergeKinds, PAGES, pagesOf, unitsOf, type ByKind, type Signs, type What } from "../scripts/madd_collisions.ts";
 import { builtFiles, builtMadd } from "./madd_built.ts";
+import { checkSajdahPage, LAYOUTS as SAJDAH_LAYOUTS, SAJDAH_DATA, SIGNS_DATA, sajdahPages, sajdahRuwat, viewFile, type LayoutId } from "./sajdah_checks.ts";
+import { checkTanwinPage, TANWINS } from "./tanwin_checks.ts";
+import type { Shaper } from "../src/shape.ts";
 import { allPacks, brokenCatalogue, cat, checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, mismatchesIn, modelCatalogue, MODEL, OPT, partialMismatches, randomChoices, readVectors, ruwatWithConstraints, skipUnset, unboundOf, vectorData, type Vec } from "./pack_checks.ts";
 import type { Catalogue } from "../src/options.ts";
 import { bundleOf, type Pack } from "../src/pack.ts";
@@ -82,6 +86,9 @@ const ctx = (): ViewCtx => viewCtx ?? (() => { throw new Error("corpus: the unit
 export const viewsDir = () => process.env.WEB_CORPUS_VIEWS ?? VIEWS;
 const stems = (dir: string, how: string): string[] =>
   readdirSync(need(dir, how)).flatMap((f) => (/^(.+)_p(\d{3})\.json$/.test(f) ? [f.slice(0, -5)] : [])).sort();
+
+/** The fits of the pages a worker draws again (madd's choices, the sajdah counts), by font, layout and page. */
+const fitsOf = pageFits();
 
 // --- views: layout.test.ts, parity.test.ts (page views), labels.test.ts ---------------------------------------------------------
 // The twenty ruwāt's views of a page are one job: the lines they share are fitted once (view_checks.ts `memoFit`), and a
@@ -143,7 +150,7 @@ const views: Unit = {
   id: "views",
   tests: ["layout.test.ts", "parity.test.ts", "labels.test.ts", "setting.test.ts"],
   files: [QUARTERS],
-  cost: 210,
+  cost: 334,
   items: () => stems(viewsDir(), VIEW_HOW).sort((a, b) => +pageOf(a) - +pageOf(b)),
   chunk: 20,
   weight: 5,
@@ -164,7 +171,7 @@ const views: Unit = {
   },
 };
 
-// --- the other script and the other layouts: indopak.test.ts ----------------------------------------------------------------
+// --- the other script and the other layouts: indopak.test.ts, lines.test.ts, pause_signs.test.ts, pause_lines.test.ts ---------
 // The assertions of `views` on each other pair of a page layout and a script. The IndoPak words of all the twenty are checked
 // in the first layout, with the script's own checks (indopak_checks.ts). The others have the same words, so what is new in them
 // is their lines, and most of those are the same in every rāwī: every page of Ḥafṣ and, of the other nineteen, each page in a fifth
@@ -187,7 +194,7 @@ function pairUnit(id: string, layout: keyof typeof PAGES, indopak: boolean, cost
   let c: ViewCtx, last: { page: string; fit: FitLine } | undefined;
   return {
     id,
-    tests: [pauses ? "pause_signs.test.ts" : "indopak.test.ts"],
+    tests: [pauses ? (id === "pauses" ? "pause_signs.test.ts" : "pause_lines.test.ts") : id === "indopak" ? "indopak.test.ts" : "lines.test.ts"],
     cost,
     files: indopak ? [TEXT] : [],
     items() {
@@ -230,7 +237,7 @@ const shapes: Unit = {
   id: "shapes",
   tests: ["parity.test.ts"],
   files: [],
-  cost: 2,
+  cost: 4,
   items: () => Array.from({ length: Math.ceil(loadShapes().words.length / SLICE) }, (_, i) => String(i * SLICE)),
   chunk: 1,
   weight: 3,
@@ -265,7 +272,7 @@ const global: Unit = {
   id: "global",
   tests: ["global.test.ts"],
   files: [],
-  cost: 20,
+  cost: 12,
   items() {
     const out: string[] = [];
     for (const rawi of ruwatWithConstraints()) {
@@ -306,7 +313,7 @@ const reading: Unit = {
   id: "reading",
   tests: ["reading.test.ts"],
   files: [],
-  cost: 45,
+  cost: 59,
   items() {
     const d = vectorData();
     if (!d) return [];
@@ -384,6 +391,8 @@ const maddUnit = (id: string, tests: string[], cost: number, sweeps: Record<stri
   files: [],
   items() {
     if (!builtMadd()) return [];
+    // (by the pages drawn, so that a job's items are the same pages under other choices and share their fits: `fitsOf`)
+    const at = (item: string) => { const [name, , pages] = item.split("|"), { what } = sweep(name); return `${what.script ?? "madinah"} ${what.layout ?? "madinah15"} ${pages.split(",")[0].padStart(3, "0")}`; };
     return Object.entries(sweeps).flatMap(([name, { ruwat, what, lengths }]) => {
       const layout = what.layout ?? "madinah15", rest = others();
       if (!builtMadd("hafs", layout)) return [];
@@ -391,27 +400,81 @@ const maddUnit = (id: string, tests: string[], cost: number, sweeps: Record<stri
         unitsOf(rawi, l.pages).map((u) => `${name}|${rawi}|${u.pages.join(",")}|${l.name}`)));
       const units = ruwat === "others" ? unitsOf(rest, (r) => pagesOf(layout, rest.length, rest.indexOf(r))) : unitsOf(ruwat, pagesOf(layout));
       return units.map((u) => `${name}|${u.rawi}|${u.pages.join(",")}`);
-    });
+    }).map((item) => [at(item), item] as const).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, item]) => item);
   },
-  chunk: 4,
+  chunk: 8,
   weight: 6,
   prepare(id) {
     const [name, rawi, list, length] = id.split("|"), pages = list.split(",").map(Number);
     const { kinds, what: own } = sweep(name);
     const what = length ? { ...own, choice: lengthChoices(rawi, own.layout).find((l) => l.name === length)!.choice } : own;
-    return one(sha256(id, JSON.stringify(what), ...builtFiles(rawi, bundleOf(pages[0]), what.layout).map((f) => readFileSync(f))), () => measureKinds(rawi, pages, kinds, undefined, what));
+    const fitFor = (page: number) => fitsOf(`${what.script ?? "madinah"} ${what.layout ?? "madinah15"} ${page}`);
+    return one(sha256(id, JSON.stringify(what), ...builtFiles(rawi, bundleOf(pages[0]), what.layout).map((f) => readFileSync(f))), () => measureKinds(rawi, pages, kinds, undefined, { ...what, fitFor }));
   },
 });
-const madd = maddUnit("madd", ["madd_collisions.test.ts"], 240, SWEEPS), madd_lengths = maddUnit("madd_lengths", ["madd_lengths.test.ts"], 340, LENGTH_SWEEPS);
+const madd = maddUnit("madd", ["madd_collisions.test.ts"], 280, SWEEPS), madd_lengths = maddUnit("madd_lengths", ["madd_lengths.test.ts"], 180, LENGTH_SWEEPS);
 /** What a sweep of the unit `madd` or `madd_lengths` found over all its pages. */
 export const sweepOf = (contrib: Record<string, ByKind>, name: keyof typeof SWEEPS | keyof typeof LENGTH_SWEEPS): ByKind =>
   mergeKinds(Object.entries(contrib).flatMap(([id, c]) => (id.startsWith(`${name}|`) ? [c] : [])), sweep(name).kinds);
 
-const indopak = pairUnit("indopak", "madinah15", true, 185), lines13 = pairUnit("lines13", "indopak13", false, 55), lines13_indopak = pairUnit("lines13_indopak", "indopak13", true, 50);
-const lines16 = pairUnit("lines16", "indopak16", false, 40), lines16_indopak = pairUnit("lines16_indopak", "indopak16", true, 35);
-const lines15 = pairUnit("lines15", "indopak15", false, 40), lines15_indopak = pairUnit("lines15_indopak", "indopak15", true, 38);
-const pauses = pairUnit("pauses", "madinah15", false, 95, true), pauses13_indopak = pairUnit("pauses13_indopak", "indopak13", true, 90, true), pauses16_indopak = pairUnit("pauses16_indopak", "indopak16", true, 65, true), pauses15_indopak = pairUnit("pauses15_indopak", "indopak15", true, 70, true);
-export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, lines16, lines16_indopak, lines15, lines15_indopak, pauses, pauses13_indopak, pauses16_indopak, pauses15_indopak, madd, madd_lengths, shapes, global, reading };
+// --- sajdahs: sajdahs.test.ts, every page with a sajdah of any count, for every rāwī on every layout ---------------------------
+
+let indopakShaper: Shaper | undefined;
+/** The font of each script, its placed words kept (src/shape.ts `placed`). */
+async function initBoth(): Promise<void> {
+  await initCtx();
+  if (!indopakShaper) {
+    indopakShaper = await loadIndopak();
+    indopakShaper.placed = new Map();
+  }
+}
+const sajdahs: Unit = {
+  id: "sajdahs",
+  tests: ["sajdahs.test.ts"],
+  files: [SAJDAH_DATA, SIGNS_DATA],
+  cost: 45,
+  items: () => SAJDAH_LAYOUTS.flatMap(([id, dir, first, last]) => {
+    const pages = sajdahPages(id === "madinah15" ? viewsDir() : dir, first, last);
+    return sajdahRuwat().flatMap((rawi) => pages.map((p) => `${id}|${rawi}|${p}`));
+  }),
+  chunk: 14,
+  weight: 5,
+  init: initBoth,
+  prepare(item) {
+    const [id, rawi, page] = item.split("|") as [LayoutId, string, string];
+    const dir = id === "madinah15" ? viewsDir() : SAJDAH_LAYOUTS.find((l) => l[0] === id)![1];
+    const bytes = readFileSync(viewFile(dir, rawi, +page));
+    const fit = (indopak: boolean) => fitsOf(`${indopak ? "indopak" : "madinah"} sajdah ${id} ${page}`);
+    return one(sha256(bytes), () => checkSajdahPage({ madinah: ctx().shaper, indopak: indopakShaper!, fit }, JSON.parse(bytes.toString("utf8")), id, rawi));
+  },
+};
+
+// --- tanwin: over_signs.test.ts, the small ḍammah at each of its places, in both scripts ------------------------------------
+
+const tanwin: Unit = {
+  id: "tanwin",
+  tests: ["over_signs.test.ts"],
+  files: [],
+  cost: 15,
+  items() {
+    const ruwat = [...new Set(stems(viewsDir(), VIEW_HOW).map((x) => x.slice(0, -5)))];
+    return ["madinah", "indopak"].flatMap((script) => ruwat.flatMap((rawi) => TANWINS.map((p) => `${script}|${rawi}|${p}`)));
+  },
+  chunk: 12,
+  weight: 5,
+  init: initBoth,
+  prepare(item) {
+    const [script, rawi, page] = item.split("|");
+    const bytes = readFileSync(viewFile(viewsDir(), rawi, +page)), indopak = script === "indopak";
+    return one(sha256(bytes), () => checkTanwinPage(indopak ? indopakShaper! : ctx().shaper, ctx().shaper, JSON.parse(bytes.toString("utf8")), indopak, undefined, fitsOf(`${script} tanwin ${page}`)));
+  },
+};
+
+const indopak = pairUnit("indopak", "madinah15", true, 221), lines13 = pairUnit("lines13", "indopak13", false, 62), lines13_indopak = pairUnit("lines13_indopak", "indopak13", true, 56);
+const lines16 = pairUnit("lines16", "indopak16", false, 58), lines16_indopak = pairUnit("lines16_indopak", "indopak16", true, 54);
+const lines15 = pairUnit("lines15", "indopak15", false, 57), lines15_indopak = pairUnit("lines15_indopak", "indopak15", true, 50);
+const pauses = pairUnit("pauses", "madinah15", false, 114, true), pauses13_indopak = pairUnit("pauses13_indopak", "indopak13", true, 103, true), pauses16_indopak = pairUnit("pauses16_indopak", "indopak16", true, 95, true), pauses15_indopak = pairUnit("pauses15_indopak", "indopak15", true, 89, true);
+export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, lines16, lines16_indopak, lines15, lines15_indopak, pauses, pauses13_indopak, pauses16_indopak, pauses15_indopak, madd, madd_lengths, sajdahs, tanwin, shapes, global, reading };
 
 // --- one job: what a worker (or the main thread, inline) does ---------------------------------------------------------------
 
