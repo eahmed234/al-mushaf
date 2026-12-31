@@ -78,7 +78,7 @@ the page views, the render extras (section 5), the DigitalKhatt source. A run wi
 you report it.
 
 **On GitHub** (`.github/workflows/ci.yml`), the `tests` job runs `cargo test`, `./mushaf check`, `./mushaf record
-check`, `./mushaf audit`, `python tools/test.py -j 4 --strict`, `checks.ledger` and `checks.api`. `sources/` is fetched there and `books/`
+check`, `./mushaf audit`, `python tools/test.py -j 4 --strict`, `checks.ledger` and `checks.api --all` (every sūrah). `sources/` is fetched there and `books/`
 and `build/` are absent, so `tests/ci_skips.txt` lists exactly the tests that skip, one `module.Class.test` per line,
 under a comment naming the missing input. A skipped test that is not listed fails the run: a new skip is a decision.
 
@@ -154,7 +154,7 @@ KFGQPC), `B` = `books/`.
 
 | Command | Compares | Needs | When |
 | --- | --- | --- | --- |
-| `python3 -m checks.api [--surah N …] [--rawi R …] [--show N] [--jobs N]` | the reading of whole sūrahs against KFGQPC's eight riwāyāt, word by word, vowel-aware; a word agrees if the default or a switch of the rāwī's wujūh gives KFGQPC's form. Default sūrahs 1-3, all eight. `--quick`: Warsh, sūrah 3 | S | statements, farsh, engine |
+| `python3 -m checks.api [--surah N …] [--rawi R …] [--show N] [--jobs N]` | the reading of whole sūrahs against KFGQPC's eight riwāyāt, word by word, vowel-aware; a word agrees if the default or a switch of the rāwī's wujūh gives KFGQPC's form. Default sūrahs 1-3, all eight; `--all`: every sūrah. `--quick`: Warsh, sūrah 3. Exit status 1 on an open word, or on an entry of `data/kfgqpc_explained.yaml` whose rāwī and sūrah were run and that explains no word of the run, or on a rāwī's sūrah with other unaligned words (KFGQPC dividing them otherwise) than `UNALIGNED` lists | S | statements, farsh, engine |
 | `python3 -m checks.usul_debt [--surah …] [--rawi …] [--out build/usul_debt]` | every open `checks.api` difference, split into uṣūl-only and farsh-like and grouped by cause; default all 114 sūrahs | S | statements, engine |
 | `python3 -m checks.ledger [--write [--accept]] [--quick]` / `--unbuilt [--book B]` | every ruling of `data/ledger` against the engine (below) | S | statements, farsh, engine |
 | `python3 -m checks.farsh_written [SŪRAH …]` | `data/farsh_books` and `data/farsh_text`: their shape and their agreement with each other; each text's characters, rasm (`checks/farsh_rasm.py`) and the mark on each letter a reading names (`checks/farsh_marks.py`); exit 1 on any problem | S | farsh |
@@ -357,7 +357,9 @@ A difference a check finds is **open** until someone reads it on its page and de
 1. Never add an entry to make a number go down. It must name a page or a print and say why.
 2. An entry hides a difference from every check, so each new one needs a review.
 3. No book text in it: page, verse number and an English reason only.
-4. When a fix makes an explained difference agree, remove the entry.
+4. When a fix makes an explained difference agree, remove the entry: `checks.api` fails on an entry that explains no word of the
+   sūrahs it ran (CI runs all 114, `--all`). `tests/test_registers.py` holds the register's size to a ceiling, which is
+   lowered with it.
 
 ## 4. What to run before finishing a change
 
@@ -381,9 +383,8 @@ them. With `--accept`, or where no reading moved, they stop the run: read the ru
 and only the recorded word changed, correct the row's `engine_checked` in `data/ledger`, else the edit is wrong.
 
 **On the push** GitHub runs most of the checks again, builds the packs and the site from the commit and proves them, so a push is
-the deploy: on `main`, with every job green, CI publishes that build ([deploy.md](deploy.md)). Three things only `ship.py`
-covers: KFGQPC over every sūrah (`checks.usul_debt`; CI compares sūrahs 1-3), `tools/check.py`'s report, and the tests
-that need `books/` (`checks.book_quotes` among them).
+the deploy: on `main`, with every job green, CI publishes that build ([deploy.md](deploy.md)). Two things only `ship.py`
+covers: `tools/check.py`'s report, and the tests that need `books/` (`checks.book_quotes` among them).
 
 ### After an edit to the farsh or the statements: `tools/check.py`
 

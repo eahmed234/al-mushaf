@@ -9,7 +9,9 @@ so the numbers equal KFGQPC's verse numbers exactly. The other twelve ruwāt tak
     python3 -m render.numbering check     # derive from KFGQPC, compare with the data file, write build/numbering_check.md
     python3 -m render.numbering derive    # the same, and print the overrides the data file should hold
 
-Verse ends come only from data/counts.yaml (`mushaf_core.counts.ends`) and KFGQPC's files; this module decides nothing.
+A rāwī's ends and numbers are the engine's, which draws the pages with them (`counts` in engine/src/layout.rs, from
+data/counts.yaml and the data file): what is compared with the prints here is what the pages show. The counts the prints are
+tried against are `mushaf_core.counts.ends`. This module decides nothing.
 
     ends(rawi)      the slots after which his numbering ends a verse
     numbers(rawi)   slot → his verse number for each of those ends
@@ -37,6 +39,7 @@ from mushaf_core import counts as C
 from mushaf_core.kfgqpc import load
 from mushaf_core.paths import BUILD, DATA, SOURCES
 from mushaf_core.spine import wid, words
+from mushaf_model.api import Mushaf
 
 from .lines import page_lines, text_words
 
@@ -61,33 +64,26 @@ def entry(rawi: str) -> dict:
     return t[rawi]
 
 
-def count(rawi: str) -> str:
-    return entry(rawi)["count"]
-
+# --- the engine's numbering -------------------------------------------------------------------------
 
 @lru_cache(maxsize=None)
+def drawn(rawi: str) -> dict:
+    """The engine's answer, {name, ends}: the numbering the pages are drawn with (`counts` in engine/src/layout.rs)."""
+    return Mushaf().numbering(rawi)
+
+
+def count(rawi: str) -> str:
+    return drawn(rawi)["name"]
+
+
 def ends(rawi: str) -> frozenset[str]:
     """The slots after which `rawi`'s numbering ends a verse: his count's default ends, then the overrides."""
-    e = entry(rawi)
-    out = set(C.ends(e["count"]))
-    for o in e.get("overrides") or []:
-        (out.add if o["end"] else out.discard)(o["slot"])
-    return frozenset(out)
+    return frozenset(drawn(rawi)["ends"])
 
 
-@lru_cache(maxsize=None)
 def numbers(rawi: str) -> dict[str, int]:
     """slot → the verse number his numbering gives the verse ending after it (1 at each sūrah's first end)."""
-    e = ends(rawi)
-    out, n, s0 = {}, 0, None
-    for w in words():
-        s = wid(w)[0]
-        if s != s0:
-            n, s0 = 0, s
-        if w in e:
-            n += 1
-            out[w] = n
-    return out
+    return drawn(rawi)["ends"]
 
 
 @lru_cache(maxsize=None)
@@ -240,7 +236,7 @@ def derive(rawi: str) -> dict:
 
 
 def proof(rawi: str) -> dict:
-    """The data file's numbering against the print: slots and numbers that differ (both empty = equal)."""
+    """The engine's numbering against the print: slots and numbers that differ (both empty = equal)."""
     k = kfgqpc_ends(rawi)["ends"]
     mine = numbers(rawi)
     return {"missing": sorted(set(k) - set(mine), key=wid), "extra": sorted(set(mine) - set(k), key=wid),

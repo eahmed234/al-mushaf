@@ -19,9 +19,9 @@ PROOFS = {"build/pack/proof.json", "build/indopak13/pack/proof.json", "build/ind
 # the commands of each job that checks, each a line of its own: nothing narrows it and nothing hides that it failed
 RUNS = {
     "tests": ("cargo test --release --locked --manifest-path engine/Cargo.toml", "./mushaf check", "./mushaf record check",
-              "python tools/test.py -j 4 --strict", "python -m checks.api"),
+              "./mushaf audit", "python tools/test.py -j 4 --strict", "python -m checks.ledger", "python -m checks.api --all"),
     "site": ("cargo fetch --locked --manifest-path engine/Cargo.toml", "./mushaf build", "python -m render.shapes", "python tools/test.py test_madd_data", "python -m render.shawahid_data build",
-             "python -m render.reconciled_data build", "npm run assets", "npm run typecheck", "npm run bundle", "tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public"),
+             "python -m checks.shawahid_pages", "python -m render.reconciled_data build", "npm run assets", "npm run typecheck", "npm run bundle", "tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public"),
     "web": ("tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/6"),
 }
 # the site is made of what `npm run assets` published, which is what the `web` jobs are given to check

@@ -77,11 +77,11 @@ pub struct Ruku {
 }
 
 /// A rāwī's numbering.
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub struct Count {
     pub name: String,
     /// The verse that ends after a word.
-    pub ends: HashMap<Slot, u32>,
+    pub ends: BTreeMap<Slot, u32>,
 }
 
 pub struct Layout {
@@ -290,8 +290,8 @@ fn ruku(path: &Path) -> Res<HashMap<Slot, Ruku>> {
 }
 
 /// Each rāwī's verse ends: those of the count his numbering follows (`counts.yaml`: the spine's own, but at the places the
-/// counts differ on), and the places he takes the other side at (`numbering.yaml`).
-fn counts(root: &Path, e: &Engine) -> Res<Vec<Count>> {
+/// counts differ on), and the places he takes the other side at (`numbering.yaml`). By [`Rawi::index`].
+pub fn counts(root: &Path, e: &Engine) -> Res<Vec<Count>> {
     fn yes() -> bool {
         true
     }
@@ -342,7 +342,7 @@ fn counts(root: &Path, e: &Engine) -> Res<Vec<Count>> {
             put(p.slot, if khulf { p.khulf_default } else { p.ends.contains(&x.count) });
         }
         x.overrides.iter().flatten().for_each(|o| { put(o.slot, o.end); });
-        let (mut ends, mut n, mut sura) = (HashMap::default(), 0, 0);
+        let (mut ends, mut n, mut sura) = (BTreeMap::new(), 0, 0);
         for w in spine {
             if w.slot.surah() != sura {
                 (n, sura) = (0, w.slot.surah());

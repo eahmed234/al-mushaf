@@ -1,10 +1,13 @@
 """KFGQPC's print as a check: what a difference is under its key and what only a writing convention is (checks/kfgqpc.py),
 the eight riwāyāt word by word, and checks.api on the engine. No Arabic of the books is typed here."""
+import contextlib
+import io
 import json
 import re
 import tempfile
 import unittest
 import zipfile
+from collections import Counter
 from pathlib import Path
 from unittest import mock
 
@@ -257,6 +260,55 @@ class BelowTheKashida(unittest.TestCase):
                     r = A.check(rawi, surah, mushaf())
                 self.assertEqual(r["below_differ"], 1)
                 self.assertEqual({x[1] for x in r["rows"]} - set(before), {slot})
+
+
+class ExitStatus(unittest.TestCase):
+    """`python -m checks.api` fails on an open word and on a stale entry of the explained register. The jobs' results and the
+    register are planted: no sūrah is read."""
+
+    ENTRY = {("warsh", "3:1:1"): "planted_group"}
+
+    def run_main(self, rows: list, ex: dict, unaligned: int = 0) -> str:
+        """What the run exits with over (warsh, sūrah 3) where its one job gives `rows` and the register is `ex`; "" for 0."""
+        from checks import api as A
+        opened = sum((x[0], x[1]) not in ex for x in rows)
+        res = Counter({"differ": len(rows), "explained": len(rows) - opened, "open": opened, "unaligned": unaligned})
+        out = io.StringIO()
+        with mock.patch("sys.argv", ["api", "--quick", "--jobs", "1"]), mock.patch.object(A, "_init"), \
+                mock.patch.object(A, "_job", return_value=(res, rows)), mock.patch.object(A, "explained", return_value=ex), \
+                contextlib.redirect_stdout(out):
+            try:
+                A.main()
+            except SystemExit as e:
+                return f"{out.getvalue()}{e.code}"
+        return ""
+
+    def row(self, slot: str) -> tuple:
+        return ("warsh", slot, "hafs", "engine", "print")
+
+    def test_explained_words_pass(self):
+        self.assertEqual(self.run_main([self.row("3:1:1")], self.ENTRY), "")
+
+    def test_unaligned_words_are_the_listed_ones(self):
+        from checks import api as A
+        got = self.run_main([self.row("3:1:1")], self.ENTRY, unaligned=1)   # (none is listed in sūrah 3)
+        self.assertIn("unaligned words, not as UNALIGNED lists them: warsh sūrah 3: 1 unaligned, 0 listed", got)
+        with mock.patch.object(A, "UNALIGNED", {3: {"warsh": 1}}):
+            self.assertEqual(self.run_main([self.row("3:1:1")], self.ENTRY, unaligned=1), "")
+            self.assertIn("warsh sūrah 3: 0 unaligned, 1 listed", self.run_main([self.row("3:1:1")], self.ENTRY))   # mended: the line goes
+
+    def test_planted_open_word_fails(self):
+        got = self.run_main([self.row("3:1:1"), self.row("3:1:2")], self.ENTRY)
+        self.assertIn("checks.api failed: 1 open, 0 stale,", got)
+
+    def test_planted_stale_entry_fails(self):
+        got = self.run_main([self.row("3:1:1")], {**self.ENTRY, ("warsh", "3:9:9"): "planted_stale"})
+        self.assertIn("stale entry of data/kfgqpc_explained.yaml, explains no word: warsh 3:9:9 (planted_stale)", got)
+        self.assertIn("checks.api failed: 0 open, 1 stale,", got)
+
+    def test_an_entry_outside_the_run_is_not_stale(self):
+        other = {("warsh", "4:1:1"): "another_surah", ("qalun", "3:1:1"): "another_rawi"}
+        self.assertEqual(self.run_main([self.row("3:1:1")], {**self.ENTRY, **other}), "")
 
 
 class KeyConventions(unittest.TestCase):

@@ -49,6 +49,7 @@ inside the repo:
 | `data/farsh_books/`, `data/farsh_text/` | yes | — | farsh entries and their written text |
 | `data/statements/` | yes (edited by hand) | `./mushaf check` checks it | what each rāwī reads at each site: values, keys, tags, word lists, the idghām kabīr letter tables; its place statements give `Mushaf.places` ([data.md](data.md#statements)) |
 | `data/relations/` | yes (edited by hand) | `./mushaf check` checks it | [taḥrīr](glossary.md): which wujūh may go together, and which choices move together ([data.md](data.md#relations)) |
+| `data/counts.yaml`, `data/layout/numbering.yaml` | yes (edited by hand) | `python3 -m render.numbering check` checks the second | `Mushaf.numbering` only |
 | `data/tahrir/budur.yaml` | yes | — | taḥrīr statements, returned as information (optional: missing → empty) |
 
 A change to a statement or a relation row reaches the model at once; the validator (`./mushaf check`, or
@@ -266,6 +267,7 @@ The engine keeps the passage, and runs the rules again only where the choice cha
 | `farsh_texts(rawi, slot) -> dict[str, list[str]]` | the rāwī's farsh readings at the slot, the default first: each text (a `farsh:<slot>` choice value) → the options it realises |
 | `unreadable(text) -> str \| None` | why the engine cannot read a farsh text; `None` where it can |
 | `letters(rawi, ref, choice=None, stop=None, rawm=False) -> list[dict]` | every rāʾ and lām as it is read: `{"slot", "letter", "values", "cite", "own"}`, the value read first; `own`: a reader's own statement, not the rule of all; `rawm`: the stop is made with rawm where its vowel has it |
+| `numbering(rawi) -> dict` | his āyah numbering as the pages are drawn with it: `{"name", "ends"}`, the count and slot → the number of the verse that ends after the word (`counts` in `engine/src/layout.rs`; [data.md](data.md#layoutnumberingyaml)) |
 | `sites(rawi, ref, stop=None) -> list[tuple[str, str]]` | the words at which a rule asks what the reader may choose: `(slot, choice key)`, hidden keys left out |
 
 `ask(call, **question)` sends any call of `engine/src/ffi.rs`; the other methods are built on it.

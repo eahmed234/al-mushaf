@@ -1,10 +1,11 @@
-"""Each rāwī's āyah ends and numbers (render/numbering.py, data/layout/numbering.yaml), against KFGQPC's own prints. The
-ends the pages draw are held in engine/tests/page.rs."""
+"""Each rāwī's āyah ends and numbers (data/layout/numbering.yaml), against KFGQPC's own prints. They are the engine's, the
+ones it draws the pages with; that a page has them at their words is held in engine/tests/page.rs."""
 import unittest
+from collections import Counter
 from unittest import mock
 
 from mushaf_core import counts as C
-from mushaf_core.spine import words
+from mushaf_core.spine import wid, words
 from render import numbering as N
 
 from .needs import sources
@@ -40,10 +41,52 @@ class Numbering(unittest.TestCase):
                 self.assertEqual(changed, {s: v for s, v in sides.items() if (s in C.ends(count)) != v})   # no override idle or missing
                 self.assertTrue(N.entry(r)["pages"])
         self.assertEqual(N.verses("ruways")["38:85:1"], N.verses("ruways")["38:84:4"] + 1)   # a planted loss of the override is seen:
-        with mock.patch.object(N, "ends", lambda r: frozenset(C.ends(N.count(r)))):
-            N.numbers.cache_clear(); N.verses.cache_clear()
+        with mock.patch.object(N, "drawn", self.without_overrides):
+            N.verses.cache_clear()
             self.assertEqual(N.verses("ruways")["38:85:1"], N.verses("ruways")["38:84:4"])
-        N.numbers.cache_clear(); N.verses.cache_clear()
+        N.verses.cache_clear()
+
+    @staticmethod
+    def without_overrides(rawi: str, real=N.drawn) -> dict:
+        """The engine's answer had it left out the overrides of numbering.yaml."""
+        a, ends, last = real(rawi), {}, Counter()
+        for s in sorted(set(a["ends"]) ^ {o["slot"] for o in N.entry(rawi).get("overrides") or []}, key=wid):
+            last[wid(s)[0]] += 1
+            ends[s] = last[wid(s)[0]]
+        return {**a, "ends": ends}
+
+    @staticmethod
+    def not_by_the_table(rawi: str) -> tuple[set, list]:
+        """The ends that are not his count's (data/counts.yaml) with his overrides, and those not numbered from 1 on in their sūrah."""
+        want = C.ends(N.count(rawi)) ^ {o["slot"] for o in N.entry(rawi).get("overrides") or []}
+        last, odd = Counter(), []
+        for s, n in N.numbers(rawi).items():
+            last[wid(s)[0]] += 1
+            if n != last[wid(s)[0]]:
+                odd.append(s)
+        return want ^ N.ends(rawi), odd
+
+    def test_the_ends_of_all_twenty_by_the_table(self):
+        """Every end and number: for the twelve no print shows an end the engine moves, and their totals can hide it."""
+        self.assertEqual(len(N.table()["ruwat"]), 20)
+        for r in N.table()["ruwat"]:
+            with self.subTest(r):
+                self.assertEqual(self.not_by_the_table(r), (set(), []))
+        a = N.drawn("hisham")      # planted: an end one word early, the total the same; then a number skipped
+        moved = {("2:5:7" if s == "2:5:8" else s): n for s, n in a["ends"].items()}
+        for ends, want in ((moved, ({"2:5:7", "2:5:8"}, [])), ({**a["ends"], "114:6:3": 9}, (set(), ["114:6:3"]))):
+            with mock.patch.object(N, "drawn", lambda r, ends=ends: {**a, "ends": ends}):
+                self.assertEqual(self.not_by_the_table("hisham"), want)
+
+    def test_planted_loss_of_the_overrides(self):
+        """What is held to the prints is the engine's answer: one that leaves the overrides out is named, place by place."""
+        with mock.patch.object(N, "drawn", self.without_overrides):
+            for r in self.PRINTED:
+                with self.subTest(r):
+                    p, sides = N.proof(r), {o["slot"]: o["end"] for o in N.entry(r).get("overrides") or []}
+                    self.assertEqual(p["missing"], sorted((s for s, end in sides.items() if end), key=wid))
+                    self.assertEqual(p["extra"], sorted((s for s, end in sides.items() if not end), key=wid))
+                    self.assertEqual(bool(p["renumbered"]), bool(sides))
 
     def test_numbers_equal_the_prints(self):
         """Every verse end and number of the eight equals KFGQPC's."""

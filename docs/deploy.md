@@ -218,7 +218,7 @@ wujuh.app is a zone of the same Cloudflare account and a custom domain of the Pa
 | The packs are of the commit | built from nothing in the same run; `build.json` names the commit and is checked by `deploy` |
 | The packs hold | `./mushaf build`'s proof: random choices of every page against the engine, and the page's rows over their combinations |
 | The stop data holds | `./mushaf build`'s checks: sampled pages of each rāwī read again from whole passages, the names and the contradictions over all of it |
-| KFGQPC | `checks.api`: sūrahs 1-3 of the eight riwāyāt it prints (the default of the check). `checks.usul_debt`, every sūrah, is `tools/ship.py`'s step |
+| KFGQPC | `checks.api --all`: every sūrah of the eight riwāyāt it prints. `checks.usul_debt`, the same words with what is left sorted for reading, is `tools/ship.py`'s step |
 | The web client | typecheck and `vite build` in `site`; `npm test` (every page view and shape) in `web`, on the files the site is made of |
 | The text did not move unseen | `./mushaf record check` in the `tests` job (a condition of `deploy`) |
 | The published readings are the build's | `npm run assets` in `site`: every page of every rāwī put together from them is the built one, and the folder is what its index says ([packs.md](packs.md#checking)) |

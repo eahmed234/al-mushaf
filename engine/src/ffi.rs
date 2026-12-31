@@ -5,6 +5,7 @@
 //! question has no answer. The engine of a root is loaded once.
 use crate::api::{self, Mushaf};
 use crate::data::Res;
+use crate::layout;
 use crate::madd_data;
 use crate::rawi::Rawi;
 use crate::shown;
@@ -77,6 +78,10 @@ fn words(root: &Path, spine: &Path) -> Res<Arc<validate::Words>> {
     static LOADED: OnceLock<Loaded<validate::Words>> = OnceLock::new();
     once(LOADED.get_or_init(Default::default), root, spine, validate::Words::load)
 }
+fn counts(root: &Path, spine: &Path) -> Res<Arc<Vec<layout::Count>>> {
+    static LOADED: OnceLock<Loaded<Vec<layout::Count>>> = OnceLock::new();
+    once(LOADED.get_or_init(Default::default), root, spine, |r, s| layout::counts(r, mushaf(r, s)?.e))
+}
 
 fn value(x: impl Serialize) -> Res<Value> {
     serde_json::to_value(x).map_err(|e| e.to_string())
@@ -130,6 +135,7 @@ fn answer(q: &str) -> Res<Value> {
         "refused_by" => value(m.refused_by(rawi()?, choice)?),
         "starts" => value(m.e.starts(rawi()?, slot()?)?),
         "resumes" => value(m.e.resumes(rawi()?, slot()?, q.waqf.as_deref())?),
+        "numbering" => value(&counts(&q.root, &q.spine)?[rawi()?.index()]),
         "between" => ways(m.e.joins.between(rawi()?, q.sura.ok_or_else(|| need("a sūrah"))?, q.next)?),
         "basmalah" => {
             m.e.place(rawi()?, slot()?)?;

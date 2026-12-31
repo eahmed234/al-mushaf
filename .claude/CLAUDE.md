@@ -42,7 +42,7 @@ Read [`STATUS.md`](../STATUS.md) (short: state, open questions, next steps) and 
   `--site` the packs, their proof and the web checks too, for a change to `engine/`, `render/` or `web/`. Where a reading
   moved it stops and shows the words; on the maintainer's word, `python3 tools/ship.py --accept`. Do not run its steps
   again by hand, before or after it.
-  GitHub runs most of it again on the push (KFGQPC over every sūrah and the tests that need the books run only here), builds
+  GitHub runs most of it again on the push (the tests that need the books run only here), builds
   the packs and the site from the commit and proves them. **Nobody deploys by
   hand**: on a push to `main` with every job green, CI publishes that build ([`docs/deploy.md`](../docs/deploy.md)).
   Settings and secrets of the repository and of Cloudflare are the maintainer's.

@@ -70,8 +70,8 @@ jobs:
       - run: python tools/test.py -j 4 --strict
       # every ruling read off a page of the books (data/ledger) still holds in what the engine reads
       - run: python -m checks.ledger
-      # KFGQPC's print against the engine's default reading, the eight riwāyāt it prints
-      - run: python -m checks.api
+      # KFGQPC's print against the engine's reading, the eight riwāyāt it prints, every sūrah
+      - run: python -m checks.api --all
 
   # The site is built from this commit: nothing of an earlier build is kept but the engine's compiled state.
   site:

@@ -21,7 +21,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`shawahid/farsh.yaml`, `shawahid/usul.yaml`](#shawahid) | the verse that gives each farsh word and each uṣūl rule | by hand | `render/shawahid_data.py` |
 | [`shawahid/pages.yaml`, `shawahid/pages_except.yaml`](#shawahid) | where al-Wāfī and al-Īḍāḥ print and comment each verse; the verses right though no cite fits | `checks.shawahid_pages index`; by hand | `checks/shawahid_pages.py` |
 | [`labels.yaml`](#labelsyaml) | per rule table, its `what` and the Arabic and English label of each wajh | by hand | `engine/src/labels.rs`, `catalogue.rs` |
-| [`counts.yaml`](#countsyaml) | ʿadd al-āy: where the seven verse counts differ | by hand | `engine/src/layout.rs`, `render/numbering.py`, `checks/counts.py` |
+| [`counts.yaml`](#countsyaml) | ʿadd al-āy: where the seven verse counts differ | by hand | `engine/src/layout.rs`, `mushaf_core/counts.py`, `checks/counts.py` |
 | [`spine/slots.yaml`](#spineslotsyaml) | word slots some ruwāt add to or drop from Ḥafṣ's text | by hand | the engine, `mushaf_core/spine.py` |
 | [`reconciled.yaml`](#reconciledyaml) | where the books or the prints differ and what is read: the entries of the page `/decisions/` | by hand; `ways` by `render.reconciled_data pin` | `render/reconciled_data.py`, `web/scripts/decisions_html.ts` |
 | [`readers.yaml`](#readersyaml) | how al-Budūr names the ruwāt (Arabic name → ids) | by hand | `web/scripts/assets.mjs`, `checks/book_quotes.py` |
@@ -254,8 +254,8 @@ A `dabba.yaml` row:
 ʿAdd al-āy: the places where the seven verse counts (`madani1`, `madani2`, `makki`, `basri`, `dimashqi`, `himsi`,
 `kufi`; `mushaf_core/counts.py` `COUNTS`) disagree on a verse end. The spine is in the Kūfī numbering, so agreed ends
 have no entry. Main source *Nafāʾis al-Bayān* (`faraid`), second witness al-Dānī's *al-Bayān* (`bayan`). Edited by hand.
-The engine does not read it: the ruʾūs al-āy of the eleven sūrahs (wafi 146), for imālah, are the `ras_ay:<count>` tags of
-`statements/tags.yaml`, chosen by the `count` statement, and `checks/counts.py` holds the tags to this table; the renderer numbers āyāt by it (`render/numbering.py`);
+No reading depends on it: the ruʾūs al-āy of the eleven sūrahs (wafi 146), for imālah, are the `ras_ay:<count>` tags of
+`statements/tags.yaml`, chosen by the `count` statement, and `checks/counts.py` holds the tags to this table; the pages number āyāt by it (`engine/src/layout.rs`);
 `checks/counts.py` checks it.
 
 `surahs` maps each of the 114 sūrah numbers to `totals` (count → verses, from al-Bayān; no `himsi`), `cite`, optional
@@ -382,7 +382,7 @@ ornate pages 2 and 3 (14) and of the last lines of 43 sūrahs that are centred a
 
 Each rāwī's āyah numbering on the page. By the rule of 2026-12-03 it follows the count KFGQPC's print of that
 riwāyah uses; where there is none, the count of his qāriʾ's city. Edited by hand; `python3 -m render.numbering check` derives the counts from the prints and compares
-(`derive` prints the overrides the file should hold). Read by `render/numbering.py`. Display only: the count the
+(`derive` prints the overrides the file should hold). Read by `engine/src/layout.rs`, which `render/numbering.py` asks for the ends. Display only: the count the
 engine uses for imālah is the `count` statement's (`statements/`).
 
 | Key | Type | Meaning |

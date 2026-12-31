@@ -51,6 +51,26 @@ def case_problems(statements: list) -> list:
     return out
 
 
+# The case statements' problems that are known and open: statement → the ruwāt it leaves to `default:`. The register only
+# shrinks: nothing is added to it to make a run pass, and a mended rāwī's line is taken out.
+_KABIR = ("kabir_damm", "kabir_kasr", "kabir_sakin", "kabir_sakin_damm", "kabir_madd", "kabir_madd_kasr", "kabir_madd_damm")
+CASE_OPEN = {
+    "ghunna_lam_ra": set(RUWAT),
+    "sakt_mawsul": set(RUWAT),
+    **{k: set(RUWAT) - {"susi"} for k in _KABIR},
+    "hamz_waqf_final": {"hisham", "khalaf_an_hamzah", "khallad"},
+    "hamz_waqf_mid": {"hisham", "khalaf_an_hamzah", "khallad"},
+    "hamz_waqf_zaid": {"hisham", "khalaf_an_hamzah", "khallad"},
+    "hamzatayn_waqf": {"khalaf_an_hamzah", "khallad"},
+}
+
+
+def against_register(found: list, register: dict) -> dict[str, list]:
+    """`case_problems` against the register: the problems it does not list, and its lines that are no longer found."""
+    known = {(st, r, "no value (the default gives it)") for st, rs in register.items() for r in rs}
+    return {"new": sorted(set(found) - known), "mended": sorted(known - set(found))}
+
+
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
 # a word may be written only as a selector: `where.lemma`, and the keys of lemmas.yaml
 # cases.yaml: the case names the records and the packs show (Rule.case; their bracketed examples are kept as they are
@@ -131,9 +151,15 @@ class CaseStatements(unittest.TestCase):
         from mushaf_model.statements import read_dir
         cls.st = read_dir()[0]
 
-    @unittest.expectedFailure   # open: the four statements of the hamzah stopped on (hamz_waqf_final, _mid, _zaid, hamzatayn_waqf) leave Hishām and Ḥamzah's two to `default:` (12 problems)
-    def test_every_case_names_the_twenty_with_a_cite(self):
-        self.assertEqual(case_problems(self.st), [])
+    def test_the_problems_are_the_registers(self):
+        self.assertEqual(against_register(case_problems(self.st), CASE_OPEN), {"new": [], "mended": []})
+
+    def test_planted_new_and_mended_problems_are_caught(self):
+        found = case_problems(self.st)
+        new = ("planted", "idris", "no value (the default gives it)")
+        self.assertEqual(against_register([*found, new], CASE_OPEN), {"new": [new], "mended": []})
+        gone = ("hamzatayn_waqf", "khallad", "no value (the default gives it)")
+        self.assertEqual(against_register([p for p in found if p != gone], CASE_OPEN), {"new": [], "mended": [gone]})
 
     def _first_case(self):
         import copy

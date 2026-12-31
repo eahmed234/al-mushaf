@@ -12,6 +12,11 @@ projection; checks.spine shows they align without gaps). A word agrees when KFGQ
 API's text under some choice the rāwī has: the default reading, or one category switched to another
 of his wujūh (a khulf). `unknown`: the API has no text (a farsh reading stored only as the book's
 words). KFGQPC reads one wajh throughout, which the single switches cover.
+
+Exit status 1 where a compared word is open (differs, and no entry of data/kfgqpc_explained.yaml names it), and where an
+entry whose rāwī and sūrah were in the run explained no word of it (a stale entry). A word is unaligned where KFGQPC divides
+the words otherwise than the spine, and is not compared: the run fails where a rāwī's sūrah has more or fewer of them than
+`UNALIGNED` lists.
 """
 from __future__ import annotations
 
@@ -19,6 +24,7 @@ import argparse
 import difflib
 import os
 import re
+import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 
@@ -201,18 +207,37 @@ def _job(args: tuple[str, int]) -> tuple[Counter, list]:
                                                                    for x in r["rows"] if (x[0], x[1]) in ex]
 
 
+# The words not compared, KFGQPC dividing them otherwise than the spine: sūrah → the ruwāt, each with that many words. The
+# register only shrinks: a rāwī's sūrah with another number fails the run.
+UNALIGNED = {
+    27: {"hafs": 1, "shuba": 1, "warsh": 1, "qalun": 1, "susi": 1},
+    36: {"hafs": 1, "shuba": 1, "warsh": 1, "qalun": 1, "qunbul": 1, "duri_abuamr": 1, "susi": 1},
+    41: {"duri_abuamr": 2},
+    73: {"duri_abuamr": 1, "susi": 1},
+    75: {"bazzi": 2},
+}
+
+
+def stale(todo: list[tuple[str, int]], rows: list, ex: dict) -> list[str]:
+    """The entries of `ex` (explained()) whose (rāwī, sūrah) is in `todo` and that no differing row of the run is."""
+    ran, used = set(todo), {(x[0], x[1]) for x in rows}
+    return [f"{rawi} {slot} ({group})" for (rawi, slot), group in ex.items()
+            if (rawi, int(slot.split(":")[0])) in ran and (rawi, slot) not in used]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--surah", type=int, nargs="+", default=None, help="default 1 2 3 (3 with --quick)")
+    ap.add_argument("--all", action="store_true", help="every sūrah")
     ap.add_argument("--rawi", nargs="+", choices=list(FILES), default=None, help="default all eight (warsh with --quick)")
     ap.add_argument("--quick", action="store_true", help="warsh, sūrah 3, unless --rawi / --surah say otherwise")
     ap.add_argument("--show", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="processes (default: CPU count; 1: serial)")
     a = ap.parse_args()
-    surahs = a.surah or ([3] if a.quick else [1, 2, 3])
+    surahs = a.surah or (list(range(1, 115)) if a.all else [3] if a.quick else [1, 2, 3])
     ruwat = a.rawi or (["warsh"] if a.quick else list(FILES))
     todo = [(rawi, s) for s in surahs for rawi in ruwat]
-    tot = Counter()
+    tot, differing, loose = Counter(), [], []
     if a.jobs > 1 and len(todo) > 1:
         with ProcessPoolExecutor(min(a.jobs, len(todo)), initializer=_init) as ex:
             results = list(ex.map(_job, todo))
@@ -221,6 +246,9 @@ def main():
         results = map(_job, todo)  # lazily: lines print as each job finishes
     for (rawi, s), (res, rows) in zip(todo, results):
         tot.update(res)
+        differing += rows
+        if res.get("unaligned", 0) != UNALIGNED.get(s, {}).get(rawi, 0):
+            loose.append(f"{rawi} sūrah {s}: {res.get('unaligned', 0)} unaligned, {UNALIGNED.get(s, {}).get(rawi, 0)} listed")
         print(f"{s:3} {rawi:12} agree {res.get('agree', 0):5}  differ {res.get('differ', 0):4} (explained {res.get('explained', 0)}, "
               f"open {res.get('open', 0)})  unknown {res.get('unknown', 0):3}  unaligned {res.get('unaligned', 0)}")
         for x in rows[: a.show]:
@@ -235,6 +263,13 @@ def main():
     print(f"hamzah above or below a kashida: {tot['below_differ']} words agree on the key and differ on it")
     print(f"tanwīn's vowel (KFGQPC's vowel on the next word's alif): {tot['tanwin_tested']} places tested, "
           f"{tot['tanwin_differ']} differ")
+    old = stale(todo, differing, explained())
+    for x in old:
+        print(f"stale entry of data/kfgqpc_explained.yaml, explains no word: {x}")
+    for x in loose:
+        print(f"unaligned words, not as UNALIGNED lists them: {x}")
+    if tot["open"] or old or loose:
+        sys.exit(f"checks.api failed: {tot['open']} open, {len(old)} stale, {len(loose)} with unaligned words not as listed")
 
 
 if __name__ == "__main__":

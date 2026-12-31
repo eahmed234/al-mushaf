@@ -18,7 +18,7 @@ from tests import needs
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 # Ceilings, pinned from the committed data; they may only change with a reason in the commit.
-EXPLAINED_PAIRS_MAX = 672        # the (rāwī, slot) pairs of kfgqpc_explained.yaml
+EXPLAINED_PAIRS_MAX = 636        # the (rāwī, slot) pairs of kfgqpc_explained.yaml
 EXPLAINED_GROUPS_MAX = 34        # its groups (al-Bazzī's ḥadhf at 10:16, as KFGQPC's v3.0 writes it, is the 34th)
 EQUALITIES_NO_CITE_MAX = 45      # data/relations/equalities.yaml rows with an empty cite (the `tied:` rows; not judged here)
 IMPLICATIONS_NO_CITE_MAX = 0     # data/relations/implications.yaml rows with an empty cite

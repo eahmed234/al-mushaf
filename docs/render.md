@@ -449,7 +449,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `madd_place.py` | asks `engine/src/madd_place.rs`, which has the stated rule per kind for which letter a sign sits on, and the letters of the squares (`SOUND`) |
 | `shawahid_data.py` | the verse of al-Shāṭibiyyah or the Durrah that gives each ruling ([packs.md, "The shawāhid file"](packs.md#the-shawāhid-file)): `check` (every farsh place, every rule on every word of the site, as `engine/src/shown.rs` finds them in the build), `build` (the same, then the file) |
 | `lines.py` | builds and reads `madinah15.json` (`page_rows`) |
-| `numbering.py` | `count`, `ends`, `numbers` per rāwī; `check` / `derive` against KFGQPC |
+| `numbering.py` | `count`, `ends`, `numbers` per rāwī, asked of the engine (`counts` in `engine/src/layout.rs`), so that `check` / `derive` hold to KFGQPC what the pages are drawn with |
 | `marks.py` | `signs(rawi)`, `source(rawi)` from `signs.json`; `build` and `check` |
 | `ruku.py` | checks `ruku_indopak13.json` |
 | `pause_signs.py` | checks `pause_indopak13.json` and `pause_darussalam16.json` |

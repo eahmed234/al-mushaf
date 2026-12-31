@@ -186,6 +186,11 @@ class Mushaf:
         """The words at which a rule asks what the reader may choose: (slot, the choice's key)."""
         return [tuple(x) for x in self.ask("sites", rawi=rawi, ref=ref, stop=stop)]
 
+    def numbering(self, rawi: str) -> dict:
+        """The rāwī's āyah numbering, as the pages are drawn with it: {name, ends}, the count and slot → the number of the verse
+        that ends after the word, in the order of the muṣḥaf."""
+        return self.ask("numbering", rawi=rawi)
+
     @cached_property
     def places(self) -> list[dict]:
         """The words where a rāwī has other values than elsewhere (data/statements/place_wujuh.yaml)."""

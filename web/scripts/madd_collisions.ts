@@ -31,7 +31,7 @@ import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { clearance } from "../src/madd_check.ts";
-import { indopakView } from "../src/indopak.ts";
+import { indopakView, type Beside } from "../src/indopak.ts";
 import { bundleOf } from "../src/pack.ts";
 import { PAUSE_SETS, SCRIPTS, type PauseSet, type Script } from "../src/edition.ts";
 import { signsShown } from "../src/pausesigns.ts";
@@ -134,19 +134,24 @@ export async function measureKinds(rawi: string, pages: number[], kinds: readonl
   // the signs of the pages as the reader has them (the 16-line pages' own set is that print's)
   const shown = signsShown(layout, pauses === "indopak" ? table : null, print, false);
   for (const page of pages) {
-    let on: ReturnType<typeof composed> | null = null;
+    // the stops as the reader keeps them (src/demo.ts `putStops`): a stop on the word before the page is `begun`, no word of it
+    let kept: Pick<Beside, "stops" | "begun"> = {};
     const r = readerPage(rawi, page, choice, layout, (pack, v, own) => {
       const b = stops === "joined" ? null : loadStops(rawi, page, layout);
       if (stops === "joined") return { view: v, on: [] };
       if (!b) throw new Error(`${rawi} page ${page}: no stop data (./mushaf build)`);
       const signed = shown?.put(v) ?? v, rows = b.pages[String(page)];
-      on = composed(pack, own, b, rows, stopsOf(pack, signed, rows, stops, shown?.before(signed)));
-      return on;
+      const done = composed(pack, own, b, rows, stopsOf(pack, signed, rows, stops, shown?.before(signed)));
+      const on = done.on.filter((x) => x.slot !== rows.b?.[0]);
+      const text = new Map(v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).flatMap((i) => (i.t === "word" ? [[i.slot, i.text ?? undefined] as const] : [])));
+      kept = { stops: new Map(on.map((x) => [x.slot, text.get(x.slot)])), begun: on.length < done.on.length };
+      return done;
     });
     const lin = new Set(r.madd.placed.filter((p) => p.cat === "lin_hamz" && (p.form === "A" || p.form === "B")).map((p) => p.slot));
     if (!lin.size && kinds.every((k) => k === "lin")) continue;   // (nothing on the page to measure)
     const own = shown?.put(r.madd.view) ?? r.madd.view;
-    const view = script === "indopak" ? indopakView(own, { lengths: true, ...(on ? { stops: new Map((on as ReturnType<typeof composed>).on.map((x) => [x.slot, undefined])) } : {}), beforeSigns: shown?.before(own) }) : own;
+    const { before, after } = r.pack;
+    const view = script === "indopak" ? indopakView(own, { before, after, beforeSigns: shown?.before(own), ...kept, lengths: true }) : own;
     let dl = layoutSpaced(shaper, view, { style: SLICE_STYLE, geometry, legend: false, ...r.madd.layout, ...(fitFor ? { fitLine: fitFor(page) } : {}) });
     if (fault) dl = fault(dl, page);
     for (const [signs, out] of Object.entries(all) as [Signs, Collisions][]) {
