@@ -7,8 +7,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DAGGER_IMALA, DOT, IMALA_CLEAR, NO_JOIN, letterIndex, outlinePolys, pieces, signFaults, signsAt, verticalCut, type Piece } from "../src/layout.ts";
-import { loadShaper, loadView, viewFiles } from "../scripts/node.ts";
+import { DAGGER_IMALA, DOT, IMALA_CLEAR, JOINED_DOT, joinedDots, NO_JOIN, letterIndex, outlinePolys, pieces, signFaults, signsAt, verticalCut, type Piece } from "../src/layout.ts";
+import { loadIndopak, loadShaper, loadView, viewFiles } from "../scripts/node.ts";
+import { indopakView, respell } from "../src/indopak.ts";
 import { fontGlyph } from "../src/shape.ts";
 /** A piece's glyph as the font's (a sign drawn as an outline of our own, SIGN_FORMS, by the dot it stands in for). */
 const fg = (q: { g: number }) => fontGlyph(shaper, q.g);
@@ -202,4 +203,24 @@ test("the room made for an imālah sign never cuts a joined stroke; the wide gap
   assert.deepEqual(words.filter((t) => cut(t).length), []);
   const was = IMALA_CLEAR.joined; IMALA_CLEAR.joined = 150;
   try { assert.ok(words.some((t) => cut(t).length), "a joined stroke pulled apart passes"); } finally { IMALA_CLEAR.joined = was; }
+});
+
+test("al-lāʾī's eased hamzah: a kashida joins the lām to the yāʾ, the dot on it, its kasrah under it, in both scripts", async () => {
+  const joined = (t: string) => joinedDots(Array.from(t), letterIndex(Array.from(t))).size > 0;
+  // Abū Jaʿfar's two on their pages (33:4:12, 58:2:12, 65:4:1, 65:4:12), and the stop forms (theirs, and Ḥamzah's)
+  const views = ["ibn_wardan", "ibn_jammaz"].flatMap((rawi) => [418, 542, 558].map((page) => loadView(rawi, page)));
+  const stops = forms.map(([t]) => t).filter(joined);
+  const words = (vs: typeof views) => vs.flatMap((v) => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])))
+    .flatMap((i) => (i.t === "word" && i.text && joined(i.text) ? [i.text] : []));
+  for (const [script, sh, texts] of [["madinah", shaper, [...words(views), ...stops]],
+    ["indopak", await loadIndopak(), [...words(views.map((v) => indopakView(v))), ...stops.map((t) => respell(t).text)]]] as const) {
+    assert.ok(words(views).length >= 8 && stops.length >= 8 && texts.length >= 16, `${script}: ${texts.length} words`);
+    const faults = (t: string) => signFaults(sh, t, pieces(sh, t, undefined, DOT, dots(t)).pieces).map((f) => f.fault);
+    for (const t of texts) assert.deepEqual(faults(t), [], `${script} ${t}`);
+    // broken input: the dot alone between two letters that do not join, as every other standing dot
+    JOINED_DOT.on = false;
+    try {
+      for (const t of texts) assert.ok(faults(t).some((f) => /no kashida under the dot/.test(f)), `${script} ${t}: a dot between two letters passes`);
+    } finally { JOINED_DOT.on = true; }
+  }
 });

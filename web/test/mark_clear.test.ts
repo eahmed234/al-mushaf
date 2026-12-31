@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MADDAH_OWN, MARK_CLEAR, pieces, type Item, type Piece } from "../src/layout.ts";
+import { clearOf, outlinePoints, outlinePolys } from "../src/outline.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 import { touches } from "./form_checks.ts";
 
@@ -50,4 +51,29 @@ test("a maddah on the arm of a long kāf is set clear by the word's own placemen
   assert.deepEqual(touches(shaper, text, is.pieces), []);
   const moved = is.pieces.filter((p, i) => p.x !== was.pieces[i].x || p.y !== was.pieces[i].y);
   assert.deepEqual(moved.map((p) => p.g), [shaper.glyphOf(0x0653)]);
+});
+
+test("the maddah of 2:98:8 stands between the middle of the hamzah and the kāf's arm, low over the small alif", () => {
+  const word = loadView("abul_harith", 15).lines.flatMap((l) => (l.type === "text" ? l.items : []))
+    .find((i): i is Extract<Item, { t: "word" }> => i.t === "word" && i.slot === "2:98:8")!, text = word.text!;
+  /** How far the maddah's middle is from the middle of the room, and the clearance it keeps 6 units lower. */
+  const measure = (ps: ReturnType<typeof pieces>["pieces"]) => {
+    const g = (c: number) => ps.find((p) => p.g === shaper.glyphOf(c))!;
+    const ink = (p: (typeof ps)[number]) => outlinePolys(shaper.glyphCommands(p.g)).map((q) => q.map(([x, y]): [number, number] => [p.x + x * p.scale, p.y + y * p.scale]));
+    const middle = (p: (typeof ps)[number]) => { const [a, , c] = shaper.inkBounds(p.g); return p.x + ((a + c) / 2) * p.scale; };
+    const maddah = g(0x0653), hamzah = ps.find((p) => p.over && p.letter === maddah.letter + 1 && p.y + shaper.inkBounds(p.g)[1] > 0)!, kaf = ps.find((p) => !p.over && p.letter === maddah.letter)!;
+    const top = kaf.y + shaper.inkBounds(kaf.g)[3];
+    const arm = Math.min(...outlinePoints(ink(kaf), 10).filter(([, y]) => y > top / 2).map(([x]) => x));
+    const lower = outlinePoints(ink(maddah), 10).map(([x, y]): [number, number] => [x, y - 6]);
+    return { off: middle(maddah) - (middle(hamzah) + arm) / 2,
+      lowerIsClear: clearOf(lower, ps.filter((p) => p !== maddah).flatMap(ink), 20, [[0, 0]]) !== null };
+  };
+  const is = measure(pieces(shaper, text).pieces);
+  assert.ok(Math.abs(is.off) < 20 && !is.lowerIsClear, `${is.off} units off the middle, lower clear: ${is.lowerIsClear}`);
+  // broken input: placed as the line would (the least way up or aside), it hugs the arm's tip
+  MADDAH_OWN.between = false;
+  try {
+    const was = measure(pieces(shaper, text).pieces);
+    assert.ok(was.off > 80, `${was.off}: the maddah beside the arm's tip passes`);
+  } finally { MADDAH_OWN.between = true; }
 });

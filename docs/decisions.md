@@ -845,8 +845,13 @@ Places:
   IndoPak script matches the Madinah one (the maintainer, 2026-12-31): the same two marks under the letter, the mīm from
   the vowel as its font writes the pair under a bāʾ, which is beside it and lower.
 - **The maddah on the long kāf of 2:98:8** (the maintainer, 2026-12-31): where the font sets it on the kāf's arm
-  (al-Kisāʾī's, Ḥamzah's and others' وَمِيكَٰٓـِٔيلَ, p. 15) it looks ugly; it is set clear of the arm in the word itself, with the
-  madd signs or without (`MADDAH_OWN`).
+  (al-Kisāʾī's, Ḥamzah's and others' وَمِيكَٰٓـِٔيلَ, p. 15) it looks ugly. It stands in the room between the arm and the
+  hamzah, over the small alif, centred and low, not up beside the arm's tip; Ḥamzah's ṭūl sign in the same place
+  (`MADDAH_OWN`).
+- **al-lāʾī's eased hamzah** (the maintainer, 2026-12-31): the dot hovering between a lām and a yāʾ drawn apart is
+  awkward. A plain kashida with no hamzah seat joins them, to match the rasm, and the dot sits on it, the kasrah under
+  the stroke (Abū Jaʿfar's two at 33:4:12, 58:2:12, 65:4:1, 65:4:12, and Ḥamzah's stops on the word, pp. 418, 542,
+  558; `JOINED_DOT`).
 - **The small alif over the diamond at 60:4:14** (the maintainer, 2026-12-31): in the stop forms of Khalaf and Khallād that
   ease the hamzah, the small alif and its maddah are stacked over the diamond, so that they are not read as the wāw's.
   The Warsh print sets the two side by side on a seat (pp. 165, 301); no print has this stop form. A look, for this

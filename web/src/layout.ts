@@ -645,6 +645,21 @@ const isImala = (c: string) => { const v = c.codePointAt(0); return v === IMALA 
  *  set on the shaped glyphs before any placement, so every rule measures the outline drawn. `on: false` draws the
  *  font's dots (the broken input of web/test/sign_forms.test.ts). */
 export const SIGN_FORMS = { on: true };
+/** al-lāʾī's eased hamzah has no seat in the rasm, only the lām and the yāʾ (Abū Jaʿfar's two, 33:4:12, 58:2:12, 65:4:1,
+ *  65:4:12, and Ḥamzah's stops on the word): a plain kashida (the text's tatweel) joins the two and the standing dot
+ *  sits on it, centred, the letter's kasrah under the stroke. The maintainer's ruling on the look; every
+ *  other standing dot stands alone between letters that do not join across it. `on: false`: that, here too (the broken
+ *  input of web/test/stop_signs.test.ts). */
+export const JOINED_DOT = { on: true };
+/** The letters that are such a dot: a tatweel with U+06EC between a lām and the word's last letter, a yāʾ. */
+export function joinedDots(cps: readonly string[], letter: readonly number[]): Set<number> {
+  const out = new Set<number>(), base = (lt: number) => cps[letter.indexOf(lt)], last = Math.max(...letter);
+  cps.forEach((c, j) => {
+    const lt = letter[j];
+    if (c === "\u06ec" && base(lt) === "\u0640" && lt > 0 && base(lt - 1) === "\u0644" && lt + 1 === last && base(last) === "\u064a") out.add(lt);
+  });
+  return out;
+}
 /** A kashida that carries a small letter and no tas-hīl dot (تُـࣳوِيهِ 70:13: Abū Jaʿfar's ibdāl, the high wāw on the
  *  kashida as his print p569 sets it; the stop forms' ـُࣳ, ـَۧ) is drawn: where the font leaves its tatweel glyph alone,
  *  only a dot letter's tatweel (U+06EC on it) gives way to the dot's slot. `on: false`: every tatweel of the word's own
@@ -1226,6 +1241,15 @@ export function signFaults(shaper: Pick<Shaper, "inkBounds" | "glyphCommands" | 
         const [, vy0, , vy1] = box(v);
         if (LOW_VOWELS.has(vc) ? vy1 >= y0 : vy0 <= y1) out.push({ kind: s.kind, fault: `${text}: its vowel on the wrong side of the dot` });
       }
+    // al-lāʾī's (JOINED_DOT): a drawn kashida under the dot from the yāʾ to the lām, the dot's vowel under the stroke
+    if (s.kind === "tas-hīl dot / kashida" && joinedDots(cps, letter).has(letter[s.sign])) {
+      const lt = letter[s.sign], stroke = ps.filter((q) => q.letter === lt && fg(q) === shaper.glyphOf(TATWEEL) && inked(q)).map(box);
+      const yaa = ps.filter((q) => q.letter === lt + 1 && !q.over && inked(q)).map(box), lam = ps.filter((q) => q.letter === lt - 1 && !q.over && inked(q)).map(box);
+      const mid = (x0 + x1) / 2, under = stroke.find(([a, , c, d]) => a < mid && c > mid && d < y0);
+      if (!under || !yaa.some((q) => q[2] >= under[0] - 1) || !lam.some((q) => q[0] <= under[2] + 1)) out.push({ kind: s.kind, fault: `${text}: no kashida under the dot joining the lām to the yāʾ` });
+      else for (const v of ps) if (LOW_VOWELS.has(cps[v.ch]?.codePointAt(0) ?? 0) && v.letter === lt && box(v)[3] >= under[1])
+        out.push({ kind: s.kind, fault: `${text}: its vowel not under the kashida` });
+    }
     if (s.kind === "tas-hīl dot / kashida")   // its imālah sign: under it, `clear` units below its ink at least
       for (const v of ps) {
         if (v === o || v.letter !== letter[s.sign] || cps[v.ch]?.codePointAt(0) !== 0x065c) continue;
@@ -1319,7 +1343,7 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
   dot: readonly (readonly [number, number])[] = [], taqlil: readonly (readonly [number, number])[] = []): { pieces: Piece[]; advance: number } {
   const kept = p === DOT ? shaper.placed : undefined;
   if (!kept) return placeWord(shaper, text, features, p, dot, taqlil);
-  const key = (MADDAH_OWN.on ? "" : "\u0001") + (features?.length || dot.length || taqlil.length ? JSON.stringify([text, features ?? [], dot, taqlil]) : text);
+  const key = (MADDAH_OWN.on ? "" : "\u0001") + (MADDAH_OWN.between ? "" : "\u0003") + (JOINED_DOT.on ? "" : "\u0002") + (features?.length || dot.length || taqlil.length ? JSON.stringify([text, features ?? [], dot, taqlil]) : text);
   let w = kept.get(key);
   if (!w) kept.set(key, (w = placeWord(shaper, text, features, p, dot, taqlil)));
   return w;
@@ -1352,6 +1376,8 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
     if (!alif) onDagger.push(s);
   }
 
+  // the dot letters drawn as a kashida with the dot on it (JOINED_DOT): shaped with their tatweel, joined
+  const joined = JOINED_DOT.on ? joinedDots(cps, letter) : new Set<number>();
   // shape the word, with `kash[k]` tatweels after letter k (room for the sakt signs; none otherwise)
   const shapeWith = (kash: ReadonlyMap<number, number>) => {
     // wrap each standalone-dot letter in ZWNJs; `at` maps the shaped text's code points back to `text`'s
@@ -1376,6 +1402,7 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
       }
     };
     for (const [s, e] of dot) {
+      if (joined.has(letter[s])) continue;   // (no break in the joining)
       for (let k = last; k < s; k++) put(k);
       src.push(ZWNJ); at.push(s);
       for (let k = s; k < e; k++) put(k);
@@ -1388,7 +1415,7 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
     const shaped = shaper.shapeWord(wrapped ? src.join("") : text, feats);
     const dotLetters = new Set<number>();
     // (a tatweel is a dot letter's only where its letter carries the tas-hīl dot: KASHIDA_DRAWN)
-    const hasDot = (lt: number) => !KASHIDA_DRAWN.on || cps.some((c, j) => letter[j] === lt && c.codePointAt(0) === DOT_SIGN);
+    const hasDot = (lt: number) => !joined.has(lt) && (!KASHIDA_DRAWN.on || cps.some((c, j) => letter[j] === lt && c.codePointAt(0) === DOT_SIGN));
     for (const g of shaped.glyphs) if (g.g === tatweel && !added.has(g.cl) && hasDot(letter[at[g.cl]])) dotLetters.add(letter[at[g.cl]]);
     // pass 1: zero-width slots in place of the dot letters' tatweels
     const ps: P[] = [];
@@ -1611,9 +1638,24 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
     }
     dotX.set(lt, at);
   }
+  // the joined dot letters' strokes: the middle and the top of each
+  const strokes = new Map([...joined].flatMap((lt): [number, { mid: number; top: number }][] => {
+    const on = ps.filter((q) => q.g === tatweel && q.letter === lt);
+    if (!on.length) return [];
+    return [[lt, { mid: (Math.min(...on.map((q) => q.x)) + Math.max(...on.map((q) => q.x + q.ax))) / 2,
+      top: Math.max(...on.map((q) => q.y + shaper.inkBounds(q.g)[3])) }]];
+  }));
   const out: Piece[] = ps.map((q) => {
     let gx = q.x, gy = q.y, sc = q.scale ?? 1;
-    const dx = dotX.get(q.letter);
+    const dx = dotX.get(q.letter), stroke = q.g === tatweel ? undefined : strokes.get(q.letter);
+    if (stroke && isDot(q.g)) {   // on the stroke, as high over it as a standing dot's vowel keeps from the dot
+      sc = p.dotScale;
+      gx = stroke.mid - dotW / 2 - dx0 * sc;
+      gy = stroke.top + p.vowelGap - dy0 * sc;
+    } else if (stroke) {   // its kasrah: under the stroke where the font sets it, under the dot
+      const [vx0, , vx1] = shaper.inkBounds(q.g);
+      gx = stroke.mid - (vx0 + vx1) / 2;
+    }
     if (dx !== undefined && isDot(q.g)) {
       sc = p.dotScale;
       gx = dx - dx0 * sc;
@@ -1711,10 +1753,11 @@ function stackOnDot(shaper: Pick<Shaper, "inkBounds" | "glyphOf">, cps: readonly
  *  sets it. A word in which nothing meets is left as it is. Not the IndoPak font, which places its own. `on: false`: the
  *  font's places (the broken input of web/test/mark_clear.test.ts). */
 export const MARK_CLEAR = { on: true, clear: [20, 10], reach: 280, step: 4, slack: 20, aside: 160 };
-/** A maddah that meets its own letter once the other marks are moved is set clear of it there, by the line's own rule
- *  (`tulMove`), the maintainer's ruling on the look; not a līn's. `on: false`: it stays where the font sets it, for the line to move where
- *  madd signs are drawn (the broken input of web/test/mark_clear.test.ts). */
-export const MADDAH_OWN = { on: true };
+/** A maddah that meets its own letter once the other marks are moved is placed here (`clearMarks`), the maintainer's
+ *  ruling on the look; not a līn's. `between: false`: the way the line would move it (`tulMove`), up beside the arm.
+ *  `on: false`: it stays where the font sets it, for the line to move where madd signs are drawn (both are broken inputs
+ *  of web/test/mark_clear.test.ts). */
+export const MADDAH_OWN = { on: true, between: true };
 const MARKS_BELOW = /^[\u064d\u0650\u0655\u0656\u065c\u06e3\u06ea\u06ed\u08f2]$/u;
 const MARKS_ABOVE = /^[\u064b\u064c\u064e\u064f\u0651-\u0654\u0657\u0658\u065e\u0670\u06d6-\u06dc\u06df-\u06e2\u06e4\u06e7\u06e8\u06eb\u08f0\u08f1\u08f3]$/u;
 const meetCache = new WeakMap<object, Map<string, boolean>>();
@@ -1818,7 +1861,7 @@ function clearMarks(shaper: Shaper, cps: readonly string[], ps: Piece[], held: r
   // a word met again (a page drawn again, a line's trial settings) is moved as before, not searched again
   let done = movedCache.get(shaper);
   if (!done) movedCache.set(shaper, (done = new Map()));
-  const asked = `${MADDAH_OWN.on} ${cps.join("")} ${ps.map((p) => `${p.g},${p.x},${p.y},${p.scale}`).join(" ")}`;
+  const asked = `${MADDAH_OWN.on} ${MADDAH_OWN.between} ${cps.join("")} ${ps.map((p) => `${p.g},${p.x},${p.y},${p.scale}`).join(" ")}`;
   const before = done.get(asked);
   if (before) {
     for (const [i, x, y] of before) ps[i] = { ...ps[i], x, y };
@@ -1930,14 +1973,40 @@ function clearMarks(shaper: Shaper, cps: readonly string[], ps: Piece[], held: r
     boxes[i] = boxOf(ps[i]);
     pairs = touching();
   }
-  // a maddah still on its own letter's ink is set here as the line would set it (`tulMove`), not left to the line: the
-  // font's place is on the arm of the long kāf of وَمِيكَٰٓـِٔيلَ (2:98:8). Not a līn's (with its sukūn): the line places those
+  // a maddah still on its own letter's ink is placed here, not left to the line: the font's place is on the arm of the
+  // long kāf of وَمِيكَٰٓـِٔيلَ (2:98:8). Not a līn's (with its sukūn): the line places those. Where the next letter carries a
+  // sign (that word's hamzah), the maddah goes into the room between them: centred between the middle of that sign and
+  // the arm's leftmost ink, as low as `TUL_CLEAR` from all ink allows (over the small alif). Else the line's way (`tulMove`)
   const onArm = (i: number, j: number) => ps[i].g === maddah && !ps[j].over && ps[j].letter === ps[i].letter &&
     !ps.some((q) => q.g === sukun && q.letter === ps[i].letter);
   if (MADDAH_OWN.on) for (const i of new Set(pairs.flatMap(([a, b]) => (onArm(a, b) ? [a] : onArm(b, a) ? [b] : [])))) {
     const flat = (p: Piece): DrawGlyph => ({ g: p.g, x: p.x, y: -p.y, scale: p.scale, colour: "", slot: null });
-    const [mx, up] = tulMove(shaper, flat(ps[i]), ps.flatMap((p, j) => (j !== i && inked[j] ? [flat(p)] : [])));
-    ps[i] = { ...ps[i], x: ps[i].x + mx * ps[i].scale, y: ps[i].y + up * ps[i].scale };
+    const sign = flat(ps[i]), others = ps.flatMap((p, j) => (j !== i && inked[j] ? [flat(p)] : []));
+    const box = (p: Piece) => {
+      const [a, b, c, d] = shaper.inkBounds(p.g);
+      return [p.x + a * p.scale, p.y + b * p.scale, p.x + c * p.scale, p.y + d * p.scale];
+    };
+    const next = ps.filter((p, j) => inked[j] && p.over && p.letter === ps[i].letter + 1 && box(p)[1] > 0).sort((a, b) => box(b)[3] - box(a)[3])[0];
+    const body = ps.filter((p, j) => inked[j] && !p.over && p.letter === ps[i].letter);
+    let [mx, up] = [0, 0];
+    if (next && MADDAH_OWN.between) {
+      // the arm: the letter's ink in the upper half of its height
+      const half = Math.max(...body.map((p) => box(p)[3])) / 2;
+      const arm = Math.min(...body.flatMap((p) => outlinePoints(outlinePolys(shaper.glyphCommands(p.g)), 10)
+        .filter(([, y]) => p.y + y * p.scale > half).map(([x]) => p.x + x * p.scale)));
+      const [a, , c] = box(next), [l, , r] = box(ps[i]);
+      mx = ((a + c) / 2 + arm) / 2 - (l + r) / 2;
+      // down from over the letter until the next step would be too near
+      const at = pointsOf(shaper, sign), ink = others.flatMap((o) => drawnPolys(shaper, o));
+      const free = (y: number) => clearOf(at, ink, TUL_CLEAR[0] * ps[i].scale, [[mx, -y]]) !== null;
+      // (by the line's step first, then finely: what stands in the way is thicker than a step)
+      for (up = 2 * half - box(ps[i])[1]; free(up - TUL_STEP);) up -= TUL_STEP;
+      while (free(up - TUL_FINE)) up -= TUL_FINE;
+    } else {
+      const [x, y] = tulMove(shaper, sign, others);
+      [mx, up] = [x * ps[i].scale, y * ps[i].scale];
+    }
+    ps[i] = { ...ps[i], x: ps[i].x + mx, y: ps[i].y + up };
   }
   keep();
 }
@@ -2041,11 +2110,11 @@ export interface LayoutOptions {
  *  does not place them; the IndoPak font does (اَنِّيْٓ), and its place is kept. */
 export const MADD_OVER_SUKUN = 88;
 /** Font units a ṭūl sign keeps from the other ink of its word (the next where no place in reach has the first), and the
- *  steps and the furthest it is moved for them (that far for the maddah of 2:98:8, p. 15, off the kāf's arm). */
+ *  steps and the furthest it is moved for them. */
 const TUL_CLEAR = [20, 14, 8], TUL_STEP = 12, TUL_REACH = 156;
 /** An ordinary maddah is moved the same way where it comes nearer than the ṭūl sign's clearance to other ink: the short form
  *  that stands for the length in the IndoPak script, where the font has room for its long one alone (18:98:11, 37:31:6), and
- *  the few places where the font's own room is less (the kāf's arm, 2:98:8, p. 15). Where no place of the search's 12-unit
+ *  the few places where the font's own room is less. Where no place of the search's 12-unit
  *  steps has that clearance, either sign takes one between the steps if it is within `TUL_NEAR` of where the steps left it
  *  (up, aside or a little down): most need 2 to 12 units. `on: false`: an ordinary maddah stays down to 10 units from ink
  *  and no place between the steps is looked for (the broken input of web/test/madd_lengths.test.ts). */

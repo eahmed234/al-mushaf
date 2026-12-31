@@ -751,6 +751,10 @@ is never moved off its letter. Only where the code point sits, no rule. A sīn t
 - **A standing dot** (a dot letter on a kashida) has its slot opened for the sign's width, and further until it is
   `STAND_DOT.clear` 25 from every other letter's ink. Its vowel is wholly on its side: a kasrah below the dot, any other
   above. A hamzah's imālah under it (رٜـٜ۬ا) is set at the line's low-dot level (`lowDotY`), clear below the dot.
+- **al-lāʾī's standing dot** (`JOINED_DOT`: a dot letter between a lām and the word's last letter, a yāʾ; 33:4:12,
+  p. 418) has no slot: its tatweel is drawn and joins the two, as the rasm has them with no seat, the dot sits on the
+  stroke, 50 units over it, and the kasrah under the stroke. Abū Jaʿfar's two, and Ḥamzah's stops that ease the hamzah.
+  Every other standing dot breaks the joining and stands in a slot of its own.
 - **Checks** (`signFaults`, `signsAt`). Each sign a stop form adds is measured by the outlines: on its side of its own
   letter, no other glyph's ink within 20, and for a sign on a hamzah's place its centre within `near` 45 units of the
   full hamzah's. `web/test/stop_signs.test.ts`, `waw_dot.test.ts` and `seat_small.test.ts` run over the stop forms in
@@ -827,8 +831,10 @@ The last step of `placeWord` (`clearMarks`, `MARK_CLEAR`): where a mark, a dot o
 it by their outlines, a mark is moved the least that leaves it clear (20 units, else 10), by at most 280. No letter moves
 and the advance stays; a mark over its letter never goes down, one under it never up; a dot moves only where no mark can.
 Pinned: the signs the placements before it set, the sakt's sīn, a hamzah on a kashida, the maddah and a līn's sukūn (the
-line places those). A maddah that still meets other ink when the other marks are moved is set clear by the word itself,
-by the line's own rule (`tulMove`, `MADDAH_OWN`; the long kāf's arm, 2:98:8, p. 15). A seat's vowel goes over the sign that
+line places those). A maddah that still meets its own letter when the other marks are moved is set clear by the word itself
+(`MADDAH_OWN`; the long kāf's arm, 2:98:8, p. 15): where the next letter carries a sign (that word's hamzah), centred
+between the middle of that sign and the arm's leftmost ink, as low as 20 units from all ink allows; else by the line's
+own rule (`tulMove`). A seat's vowel goes over the sign that
 stands for its hamzah. A word in which nothing meets is left as the font set it. Not the IndoPak font. Two placements by
 ruling come before it (decisions.md, "Rendering"): `underBowl` (`BOWL_IQLAB`, in both scripts) sets the kasrah and low mīm
 of an iqlāb under a final jīm or ḥāʾ, and `stackOnDot` (`DOT_STACK`) the small alif and maddah over the diamond at
@@ -860,7 +866,7 @@ of an iqlāb under a final jīm or ḥāʾ, and `stackOnDot` (`DOT_STACK`) the s
   script places its own hamzah, by its own rules, whichever of the two the text has. `web/test/hamzah_join.test.ts`.
 - **A kashida of the word's own** (no tas-hīl dot on it; `KASHIDA_DRAWN`) is drawn where the font leaves its tatweel
   glyph alone: the stroke joins the letters on both sides (Abū Jaʿfar's تُـࣳوِيهِ 70:13).
-  Only a dot letter's tatweel gives way to the dot's slot.
+  Only a dot letter's tatweel gives way to the dot's slot (al-lāʾī's does not: [a dot on a seat](#the-tas-hīl-dot-and-the-other-signs-on-a-seat)).
 
 #### Madd signs and the squares
 
@@ -894,7 +900,8 @@ The data has the page's words, not the stops'. A word stopped on:
   font, the small sīn of Abū Jaʿfar's openings). With the signs on, an ordinary maddah is held to the same 20: in the
   IndoPak script the short form stands for the length where the font has room for its long one alone (18:98:11).
   - The search steps by 12 units, to 156. Where no step has the 20, a place between the steps does if one is within
-    `TUL_NEAR` 48 of where the steps left the sign, a little down allowed (the kāf's arm, 2:98:8, p. 15).
+    `TUL_NEAR` 48 of where the steps left the sign, a little down allowed. A ṭūl sign is centred on the maddah where
+    the word put it, so at 2:98:8 the two stand in one place.
   - A maddah between a small alif and a tas-hīl dot has no such place (Warsh's ءَا۬مَنتُم in the IndoPak script, 7:123:3,
     p. 165): it is placed as if the dot were not there and the dot goes up over it (`liftDot`).
 - That is the sign against its own word. Once a line is drawn, each sign is held to the rest of it too (`clearOfLine`):
