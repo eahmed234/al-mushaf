@@ -11,8 +11,7 @@ import re
 import unittest
 from pathlib import Path
 
-import yaml
-
+from mushaf_core import yamlio
 from tests import needs
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -32,7 +31,7 @@ SLOT = re.compile(r"^\d+:\d+:\d+$")
 
 
 def load_explained() -> list[dict]:
-    return yaml.safe_load((DATA / "kfgqpc_explained.yaml").read_text(encoding="utf-8"))
+    return yamlio.safe_load((DATA / "kfgqpc_explained.yaml").read_text(encoding="utf-8"))
 
 
 def pairs(groups: list[dict]) -> list[tuple[str, str]]:
@@ -209,8 +208,8 @@ class KfgqpcExplained(unittest.TestCase):
 class RelationCites(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.eq = yaml.safe_load((DATA / "relations" / "equalities.yaml").read_text(encoding="utf-8"))
-        cls.im = yaml.safe_load((DATA / "relations" / "implications.yaml").read_text(encoding="utf-8"))
+        cls.eq = yamlio.safe_load((DATA / "relations" / "equalities.yaml").read_text(encoding="utf-8"))
+        cls.im = yamlio.safe_load((DATA / "relations" / "implications.yaml").read_text(encoding="utf-8"))
 
     def test_rows_with_no_cite_have_a_ceiling(self):
         self.assertLessEqual(len(no_cite(self.eq)), EQUALITIES_NO_CITE_MAX)

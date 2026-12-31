@@ -1,20 +1,9 @@
 //! The proof of the packs finds a pack that is wrong. Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
-use mushaf_engine::api::Mushaf;
-use mushaf_engine::layout::{LAYOUTS, Layout};
+use crate::X as RENDER;
 use mushaf_engine::pack::{self, Pack};
-use mushaf_engine::page::Render;
 use mushaf_engine::prove::{self, Proof};
 use mushaf_engine::random::Random;
 use mushaf_engine::rawi::Rawi;
-use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
-
-static RENDER: LazyLock<Render> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    let m = Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap();
-    let l = Layout::load(Path::new(".."), &sources, m.e, LAYOUTS[0]).unwrap();
-    Render { m, l }
-});
 
 fn pack(r: &str, page: u32) -> Pack {
     pack::build(&RENDER, Rawi::parse(r).unwrap(), page).unwrap().0

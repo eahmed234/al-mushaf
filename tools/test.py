@@ -6,7 +6,7 @@
     python3 tools/test.py -k idgham              # only the modules whose name contains it (repeatable)
     python3 tools/test.py --strict               # CI: also fail on any skipped test tests/ci_skips.txt does not list
 
-Each module runs in a child forked from the runner, which has read the Ḥafṣ spine and KFGQPC's words once, so a module
+Each module runs in a child forked from the runner, which has read the Ḥafṣ spine and KFGQPC's prints once, so a module
 sees no other module's state and no module reads those again. The runner builds the engine's library but never loads it:
 the library's threads do not survive a fork. The modules that took longest last time
 (build/test_times.json) start first.
@@ -27,7 +27,6 @@ and the expected failures by name. Exit status 1 if a module failed, and also if
 from __future__ import annotations
 
 import argparse
-import functools
 import json
 import os
 import sys
@@ -37,7 +36,6 @@ import time
 import traceback
 import unittest
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 TIMES = ROOT / "build" / "test_times.json"    # module → its seconds last time (gitignored): the order of the run
@@ -76,22 +74,16 @@ def cpu_seconds() -> float:
 
 
 def warm() -> None:
-    """Read once, in the runner, what most modules read first: the Ḥafṣ spine and KFGQPC's eight prints (their words by
-    sūrah and their verses). Build the engine's library, so that no two modules build it at once; do not load it."""
+    """Read once, in the runner, what most modules read first: the Ḥafṣ spine and KFGQPC's eight prints (which
+    mushaf_core.kfgqpc.load keeps in memory, and on disk for the next run). Build the engine's library, so that no two modules
+    build it at once; do not load it."""
     sys.path.insert(0, str(ROOT))
     try:
         from mushaf_core import kfgqpc, spine
         spine.words()
-        from checks import spine as prints
-        from checks.kfgqpc import FILES
-        from render import numbering
-        # the words and the verses are two readings of the same eight files (some of them Word files, slow to take apart):
-        # each file is loaded once for both
-        load = functools.cache(kfgqpc.load)
-        with mock.patch.object(prints, "load", load), mock.patch.object(numbering, "load", load):
-            for rawi in FILES:
-                prints.kwords(rawi)
-                numbering.kfgqpc_verses(rawi)
+        from checks.kfgqpc import FILES, PRINTS
+        for f in FILES.values():
+            kfgqpc.load(PRINTS / f)
         from mushaf_model import api
         api.build()
     except (ImportError, OSError, ValueError, KeyError, RuntimeError):

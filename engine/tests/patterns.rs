@@ -1,6 +1,6 @@
 //! What the patterns and the finders say of words no āyah has: a word of the muṣḥaf with a mark moved, or two that never
 //! meet. Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
-use mushaf_engine::api::Mushaf;
+use crate::M;
 use mushaf_engine::decode::decode;
 use mushaf_engine::patterns::{Lexicon, lin_hamz};
 use mushaf_engine::rules::{Ctx, Passage, RULES};
@@ -8,13 +8,6 @@ use mushaf_engine::seg::{Seg, Tags, tag};
 use mushaf_engine::slot::Slot;
 use mushaf_engine::text::{DAGGER, FATHA, IMALA, ZERO, letters};
 use mushaf_engine::write::write;
-use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
-
-static M: LazyLock<Mushaf> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap()
-});
 
 fn lexicon() -> &'static Lexicon {
     &M.e.d.lexicon

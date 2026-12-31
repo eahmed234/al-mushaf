@@ -1,5 +1,6 @@
 //! The layouts: a word is read alike whichever page it stands on, and a pack has the words beside its page's edges. Needs the
 //! built sources: `../sources`, or `MUSHAF_SOURCES`.
+use crate::M;
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::pack::{self, At, Pack, packed};
@@ -16,7 +17,7 @@ use std::sync::LazyLock;
 
 static X: LazyLock<[Render; 4]> = LazyLock::new(|| {
     let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    let e = Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap().e;
+    let e = M.e;
     LAYOUTS.map(|name| Render { m: Mushaf::new(e), l: Layout::load(Path::new(".."), &sources, e, name).unwrap() })
 });
 const RUWAT: [&str; 6] = ["hafs", "warsh", "khalaf_an_hamzah", "susi", "ruways", "ibn_wardan"];

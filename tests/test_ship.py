@@ -2,6 +2,7 @@
 reading that is not accepted, at a lost ruling or a problem of the report, or after every step."""
 import contextlib
 import io
+import json
 import re
 import sys
 import tempfile
@@ -190,7 +191,7 @@ class Run(unittest.TestCase):
 class Graph(unittest.TestCase):
     """What the steps wait for."""
 
-    SITE = {"build", "shawahid", "reconciled", "shapes", "typecheck", "assets", "web"}
+    SITE = {"built tests", "build", "shawahid", "reconciled", "shapes", "typecheck", "assets", "web"}
 
     def needs(self, take, site):
         return {n: set(needs) for n, (needs, _) in S.other_steps(S.Steps(), sys.executable, take, site).items()}
@@ -209,8 +210,92 @@ class Graph(unittest.TestCase):
     def test_the_site(self):
         with_it, without = self.needs(False, True), self.needs(False, False)
         self.assertEqual(set(with_it) - set(without), self.SITE)
-        for n in ("tests", "assets"):   # (they read what those write)
-            self.assertEqual(with_it[n], {"build", "shawahid", "shapes"})
+        self.assertEqual(with_it["assets"], {"build", "shawahid"})
+
+    @staticmethod
+    def wrong(g):
+        """What a graph of the site's steps (name → needs) waits for wrongly."""
+        out = []
+        if "shapes" not in g["web"]:
+            out.append("web's tests read the shapes")
+        if "build" not in g["built tests"]:
+            out.append("the built tests read the build")
+        if g["tests"] - {"take"}:
+            out.append("the other tests start at once")
+        if "take" in g and "data" not in g["take"]:
+            out.append("the record is taken of data that is checked")
+        if "take" in g and not ("take" in g["tests"] and "take" in g["built tests"]):
+            out.append("the tests read the record")
+        return out
+
+    def test_what_waits_for_what(self):
+        for take in (False, True):
+            self.assertEqual(self.wrong(self.needs(take, True)), [])
+        g = self.needs(True, True)
+        for step, less, more in (("web", "shapes", None), ("built tests", "build", None), ("tests", None, "build"),
+                                 ("take", "data", None), ("tests", "take", None), ("built tests", "take", None)):
+            bad = {**g, step: (g[step] - {less}) | ({more} if more else set())}
+            self.assertTrue(self.wrong(bad), (step, less, more))
+
+    def commands(self, site):
+        """name → the command words of each step that runs one command."""
+        got = {}
+        s = S.Steps()
+        steps = S.other_steps(s, "py", False, site)
+        with mock.patch.object(s, "sh", lambda name, cmd, cwd=None, ok=(0,): (got.setdefault(n, list(map(str, cmd))), (0, ""))[1]):
+            for n in ("tests", "built tests", "data", "quotes", "kfgqpc"):
+                if n in steps:
+                    steps[n][1]()
+        return got
+
+    def test_the_report_has_the_audit(self):
+        """`report` runs tools/check.py --ship, which audits what the record check reads, and its line gives the verdict."""
+        s, found, ran = S.Steps(), {}, []
+        rep = {"record": {"moved": []}, "problems": [], "audit": "2280 rows audited: none"}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(S, "REPORT", Path(d) / "report.json"), \
+                mock.patch.object(s, "sh", lambda name, cmd, cwd=None, ok=(0,): (ran.append(cmd), S.REPORT.write_text(json.dumps(rep)), (0, ""))[2]):
+            line = S.first_steps(s, "py", found)["report"][1]()
+        self.assertEqual((ran, found["report"]), ([["py", "tools/check.py", "--ship"]], rep))
+        self.assertIn("2280 rows audited: none", line)
+
+    def test_what_the_report_leaves_out_has_its_step(self):
+        for site in (False, True):
+            got = self.commands(site)
+            self.assertEqual(got["data"][-1], "check")
+            self.assertEqual(got["quotes"], ["py", "-m", "checks.book_quotes"])
+            self.assertEqual(got["kfgqpc"], ["py", "-m", "checks.api", "--all", "--jobs", str(S.CORES)])
+
+    def test_a_failed_kfgqpc_says_how_to_read_it(self):
+        logs(self)
+        s = S.Steps()
+        kfgqpc = S.other_steps(s, "py", False, False)["kfgqpc"][1]
+        with mock.patch.object(s, "sh", return_value=(1, "checks.api failed: 1 open, 0 stale\n")), self.assertRaises(S.Failed):
+            kfgqpc()
+        for words in ("1 open", "checks.usul_debt", "build/usul_debt.md"):
+            self.assertIn(words, s.failed)
+
+    def test_every_module_runs_once_and_those_of_the_build_after_it(self):
+        got = self.commands(True)
+        early, late = got["tests"][2:], got["built tests"][2:]
+        every = sorted(p.stem for p in (ROOT / "tests").glob("test_*.py"))
+        self.assertEqual(sorted(early + late), every)
+        self.assertEqual(self.commands(False)["tests"], ["py", "tools/test.py"])
+        skips = (ROOT / "tests/ci_skips.txt").read_text(encoding="utf-8")
+        self.assertEqual(built_too_early(skips, early), [])
+        self.assertEqual(built_too_early(skips, early + ["test_madd_data"]), ["test_madd_data"])
+
+
+def built_too_early(skips: str, early: list) -> list:
+    """The modules of `early` that tests/ci_skips.txt lists under a heading naming build/: they read the build."""
+    out, build, heading = set(), False, True
+    for line in skips.splitlines():
+        if line.startswith("#"):
+            build, heading = (build and heading) or "build/" in line, True
+        elif line.strip():
+            heading = False
+            if build and line.split(".")[0] in early:
+                out.add(line.split(".")[0])
+    return sorted(out)
 
 
 if __name__ == "__main__":

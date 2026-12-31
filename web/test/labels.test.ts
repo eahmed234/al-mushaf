@@ -13,7 +13,7 @@ import type { SlimCatalogue } from "../src/publish.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, publishedCatalogue, publishedIndex, REPO } from "../scripts/node.ts";
 import { noFailures, total, usable } from "./corpus.ts";
-import { viewsDir } from "./corpus_units.ts";
+import { viewsDir } from "./units/drawing.ts";
 
 const published = publishedIndex();
 const shaper = await loadShaper();

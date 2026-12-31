@@ -1,6 +1,6 @@
 //! What makes a rāʾ or a lām one of Warsh's, over every word of the muṣḥaf (wafi 161-173). No Arabic word is typed
 //! here: words come from the spine by slot. Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
-use mushaf_engine::api::Mushaf;
+use crate::M;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::rules::ra_lam::{cause, name_lam};
 use mushaf_engine::seg::{Seg, Vowel, tag};
@@ -8,13 +8,6 @@ use mushaf_engine::slot::Slot;
 use mushaf_engine::sound::heavy_lam;
 use mushaf_engine::span::{Chosen, Ref};
 use mushaf_engine::vocab::Key;
-use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
-
-static M: LazyLock<Mushaf> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap()
-});
 
 const SIX: [&str; 17] = [
     "2:200:10", "18:70:12", "18:71:15", "18:83:9", "18:90:15", "20:99:13", "20:100:8", "20:113:14", "21:48:7", "25:22:9", "25:53:14",

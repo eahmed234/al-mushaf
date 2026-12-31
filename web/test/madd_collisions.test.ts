@@ -11,7 +11,7 @@ import { MAST } from "../src/madd_shapes.ts";
 import { measure, type ByKind, type Fault } from "../scripts/madd_collisions.ts";
 import { loadIndopak, loadShaper } from "../scripts/node.ts";
 import { usable, noFailures } from "./corpus.ts";
-import { others, sweepOf, SWEEPS } from "./corpus_units.ts";
+import { others, sweepOf, SWEEPS } from "./units/madd.ts";
 import { BUILT_WHY, builtMadd } from "./madd_built.ts";
 
 const skip = !builtMadd() && BUILT_WHY;

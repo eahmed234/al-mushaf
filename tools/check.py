@@ -5,6 +5,9 @@ change in the readings?
     python3 tools/check.py --base main      # everything since main, committed or not
     python3 tools/check.py --surah 18 19    # read these sūrahs, whatever the record says
     python3 tools/check.py --json           # print the JSON report instead of the text (for a program)
+    python3 tools/check.py --ship           # tools/ship.py's: leave out what its own steps check (the statements and
+                                            # relations: ./mushaf check; book quotes: checks.book_quotes), and
+                                            # run ./mushaf audit with the record check, of one reading of the rows
 
 The stages, in order:
 
@@ -231,14 +234,38 @@ PARTS = ("default", "options", "stops")   # the three hashes of a row of the rec
 MOVED = re.compile(r"^(\w+) (\d+): (?:([a-z, ]+) moved|not in the record)$", re.M)   # a row `mushaf record check` names
 
 
-def record_check(surahs: list[int] | None = None) -> tuple[int, str]:
-    """`./mushaf record check`: its status (1: a row moved, or the record misses a key) and what it printed."""
+def record_check(surahs: list[int] | None = None, audit: bool = False) -> tuple[int, str]:
+    """`./mushaf record check`: its status (1: a row moved, or the record misses a key) and what it printed. `audit`: with
+    `./mushaf audit`'s verdict after it (3: only the audit is wrong, 4: both)."""
     cmd = [str(ROOT / "mushaf"), "record", "check", "--show", str(SHOW)]
     cmd += ["--surah", ",".join(map(str, surahs))] if surahs else []
+    cmd += ["--audit"] if audit else []
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-    if r.returncode not in (0, 1):
+    if r.returncode not in ((0, 1, 3, 4) if audit else (0, 1)):
         raise SystemExit(f"./mushaf record check failed with status {r.returncode}:\n{r.stderr or r.stdout}")
     return r.returncode, r.stdout
+
+
+UNCOVERED = ("no row of the record", "said not to be recorded")   # what a check of the whole record says of the keys
+
+
+def audit_part(out: str) -> tuple[str, str]:
+    """What `mushaf record check --audit` printed, as the record's lines and the audit's, which come after them."""
+    lines = out.splitlines(keepends=True)
+    n = next((i + 1 for i, ln in enumerate(lines) if re.match(r"\d+ rows read, ", ln)), len(lines))
+    while n < len(lines) and lines[n].startswith(UNCOVERED):
+        n += 1
+    return "".join(lines[:n]), "".join(lines[n:])
+
+
+def audit_findings(code: int, said: str) -> tuple[str, list[dict]]:
+    """(its verdict's line, the problems) of the audit's lines and the status of the command. No verdict is a problem."""
+    lines = [ln.strip() for ln in said.splitlines() if ln.strip()]
+    verdict = next((ln for ln in lines if re.match(r"\d+ rows audited: ", ln)), "")
+    found = [ln for ln in lines if ln != verdict]
+    if not found and (code in (3, 4) or not verdict):
+        found = [verdict or "./mushaf record check --audit gave no verdict of the audit"]
+    return verdict, [_finding("audit", "", "", ln) for ln in found]
 
 
 def moved_rows(out: str) -> dict[tuple[str, int], set[str]]:
@@ -519,7 +546,9 @@ def compare_readings(rep: dict, base_dir: Path, pairs: list, rows: dict, source_
     stage("stops", f"{len(st['groups'])} changed ({sum(len(g['ruwat']) for g in st['groups'])} rāwī-word pairs)")
 
 
-def run(base: str = "HEAD", surahs: list[int] | None = None, log=print) -> dict:
+def run(base: str = "HEAD", surahs: list[int] | None = None, log=print, ship: bool = False) -> dict:
+    """`ship`: tools/ship.py runs `./mushaf check` and checks.book_quotes over the whole tree beside this, so the
+    validator and the book quotes are left to them; and it has the audit from here."""
     os.chdir(ROOT)
     from mushaf_core.ruwat import RUWAT
     t0 = time.time()
@@ -551,7 +580,10 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, log=print) -> dict:
     if kinds & {"farsh_books", "farsh_text"} or any(p.startswith(("checks/farsh_", "mushaf_core/farsh")) for p in paths):
         checks.append(farsh_findings)
     if any(p.startswith(("data/statements/", "data/relations/", "engine/src/validate")) for p in paths):
-        checks.append(statements_findings)
+        if ship:
+            stage("statements", "left to ./mushaf check")
+        else:
+            checks.append(statements_findings)
     for fn in checks:
         found, gone = new_only(fn(base_dir / "data"), fn(ROOT / "data"))
         rep["problems"] += found
@@ -559,16 +591,25 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, log=print) -> dict:
     found = book_text_findings(base, paths)
     rep["look_at"] += found
     stage("book text", f"{len(found)} long Arabic runs added")
-    found, why = book_quote_findings(base, paths)
-    rep["problems"] += found
-    stage("book quotes", f"skipped: {why}" if why else f"{len(found)} new")
+    if ship:
+        stage("book quotes", "left to checks.book_quotes")
+    else:
+        found, why = book_quote_findings(base, paths)
+        rep["problems"] += found
+        stage("book quotes", f"skipped: {why}" if why else f"{len(found)} new")
 
     # 3. the readings
     log("./mushaf record check …")
-    code, out = record_check(surahs)
+    code, out = record_check(surahs, audit=ship)
+    if ship:
+        out, said = audit_part(out)
+        rep["audit"], found = audit_findings(code, said)
+        rep["problems"] += found
+        stage("audit", rep["audit"] or "no verdict")
+        code = {3: 0, 4: 1}.get(code, code)   # (the record's own)
     rows = moved_rows(out)
     rep["record"] = {"moved": [f"{r}:{s}" for r, s in rows], "out": out.strip()}
-    uncovered = [ln for ln in out.splitlines() if ln.startswith(("no row of the record", "said not to be recorded"))]
+    uncovered = [ln for ln in out.splitlines() if ln.startswith(UNCOVERED)]
     rep["problems"] += [_finding("record", "tests/recorded/model.json", "", ln) for ln in uncovered]
     if code and not rows and not uncovered:
         rep["problems"].append(_finding("record", "tests/recorded/model.json", "", out.strip()[-500:]))
@@ -674,9 +715,10 @@ def main(argv=None) -> int:
     ap.add_argument("--base", default="HEAD", help="the revision to compare with (default HEAD: your uncommitted edits)")
     ap.add_argument("--surah", type=int, nargs="+", help="read these sūrahs, whatever the record says")
     ap.add_argument("--json", action="store_true", help="print the JSON report (build/check/report.json) instead of the text")
+    ap.add_argument("--ship", action="store_true", help="as tools/ship.py runs it: without what its own steps check, and with the audit")
     a = ap.parse_args(argv)
     log = (lambda s: print(s, file=sys.stderr)) if a.json else print  # noqa: E731
-    rep = run(a.base, a.surah, log=log)
+    rep = run(a.base, a.surah, log=log, ship=a.ship)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "report.md").write_text(markdown(rep), encoding="utf-8")

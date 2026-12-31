@@ -39,6 +39,7 @@ import { table as print } from "../src/pause_print16.ts";
 import { table } from "../src/pause_table.ts";
 import type { Shaper } from "../src/shape.ts";
 import { loadIndopak, loadShaper } from "./node.ts";
+import { PAGES } from "./page_layouts.ts";
 import { readerPage } from "../test/madd_built.ts";
 import { loadStops, packRoot } from "../test/packs.ts";
 import { slimCatalogue } from "../src/publish.ts";
@@ -67,14 +68,12 @@ export type Fault = (dl: DrawList, page: number) => DrawList;
 export type Signs = "tul" | "tawassut" | "lin" | "squares";
 /** Every rāwī the packs have: the twenty. */
 export const allRuwat = (): string[] => readdirSync(packRoot(), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
-/** The page layouts: their first and last page and their rows. */
-export const PAGES = { madinah15: { first: 1, last: 604, rows: 15 }, indopak13: { first: 2, last: 848, rows: 13 }, indopak16: { first: 2, last: 549, rows: 16 }, indopak15: { first: 2, last: 611, rows: 15 } } as const;
 /** Every `step`th page of a layout, from its first or the `from`th after it. */
 export const pagesOf = (layout: keyof typeof PAGES, step = 1, from = 0): number[] =>
   Array.from({ length: PAGES[layout].last - PAGES[layout].first + 1 }, (_, i) => PAGES[layout].first + i).filter((_, i) => i % step === from % step);
 /** What is measured: the signs, the reader's choice (option → reading; none: the default reading), and the reader's settings. */
 export interface What { signs?: Signs; choice?: Record<string, string>; script?: Script; pauses?: PauseSet; layout?: keyof typeof PAGES; stops?: StopSet;
-  /** The fit of a page's lines, shared between the times it is drawn (test/view_checks.ts `pageFits`): the lines are fitted
+  /** The fit of a page's lines, shared between the times it is drawn (test/fits.ts `pageFits`): the lines are fitted
    *  as they are without it, once. */
   fitFor?: (page: number) => FitLine }
 

@@ -9,7 +9,7 @@ import { lineNeeds } from "../src/setting.ts";
 import { lengthChoices, measure, type ByKind } from "../scripts/madd_collisions.ts";
 import { loadIndopak } from "../scripts/node.ts";
 import { usable, noFailures } from "./corpus.ts";
-import { sweepOf, LENGTH_SWEEPS } from "./corpus_units.ts";
+import { sweepOf, LENGTH_SWEEPS } from "./units/madd.ts";
 import { BUILT_WHY, builtMadd } from "./madd_built.ts";
 
 const skip = !builtMadd() && BUILT_WHY;

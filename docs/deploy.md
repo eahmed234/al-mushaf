@@ -43,7 +43,7 @@ Beside the pages the site has, from the same build:
 
 | Job | Does | Needs |
 | --- | --- | --- |
-| `tests` | the engine's tests (`cargo test --release`), `./mushaf check`, the whole record (`./mushaf record check`), the Python tests (`tools/test.py -j 4 --strict`), `checks.ledger` (every ruling read off the books against the engine) and `checks.api` (KFGQPC's eight riwāyāt against it) | |
+| `tests` | the engine's tests (`cargo test --release`), `./mushaf check`, the whole record and the audit (`./mushaf record check --audit`), the Python tests (`tools/test.py -j 4 --strict`), `checks.ledger` (every ruling read off the books against the engine) and `checks.api` (KFGQPC's eight riwāyāt against it) | |
 | `site` | builds from the commit: `./mushaf build` (the packs, options, vectors, page views, stop data and madd data of all twenty for every page layout, with their proof and checks; any error fails the job), `render.shapes`, the verses of the rulings (`render.shawahid_data`), the entries of `/decisions/` (`render.reconciled_data`), then in `web/` the assets (the readings cut into `data/v6/`, every page put together from them again and held to the build, and the landing page's pictures drawn last), `typecheck` and `npm run bundle` (the site from those assets). It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days), the two proofs as `proof` (90 days), and `build/` with the published assets as `built` (1 day), for `web` | |
 | `web` | `npm test` on what `site` built, in six parts at the same time, each on a machine of its own (`npm test -- --part 1/6`; [`web/test/parts.ts`](../web/test/parts.ts) divides them, and its test holds that together they are all of the checks), then the app shells' tests (`npm test` in `mobile/`) | `site` |
 | `deploy` | gives the readings their version ([packs.md](packs.md#the-version)): the live one's where the built index is the same but for its `build` stamp (commit and day, new at every build), else the next. Then publishes the artifact `site` with the `wrangler pages deploy` of [`tools/deploy/`](../tools/deploy/package.json)'s lockfile, and checks that the live `data/vN/index.json` is the one it published. The Cloudflare secrets are given to that one step, and the job cannot write to the repository. The index names every file of the readings, of every page layout, with the stops, signs, options, verses and search, so a change to any of them is tagged; a change to the web code alone is not | `tests`, `site`, `web` |
@@ -218,9 +218,9 @@ wujuh.app is a zone of the same Cloudflare account and a custom domain of the Pa
 | The packs are of the commit | built from nothing in the same run; `build.json` names the commit and is checked by `deploy` |
 | The packs hold | `./mushaf build`'s proof: random choices of every page against the engine, and the page's rows over their combinations |
 | The stop data holds | `./mushaf build`'s checks: sampled pages of each rāwī read again from whole passages, the names and the contradictions over all of it |
-| KFGQPC | `checks.api --all`: every sūrah of the eight riwāyāt it prints. `checks.usul_debt`, the same words with what is left sorted for reading, is `tools/ship.py`'s step |
+| KFGQPC | `checks.api --all`: every sūrah of the eight riwāyāt it prints. `tools/ship.py` runs the same. `checks.usul_debt`, run by hand, sorts what is left for reading |
 | The web client | typecheck and `vite build` in `site`; `npm test` (every page view and shape) in `web`, on the files the site is made of |
-| The text did not move unseen | `./mushaf record check` in the `tests` job (a condition of `deploy`) |
+| The text did not move unseen | `./mushaf record check --audit` in the `tests` job (a condition of `deploy`) |
 | The published readings are the build's | `npm run assets` in `site`: every page of every rāwī put together from them is the built one, and the folder is what its index says ([packs.md](packs.md#checking)) |
 | The live site is the build | after the publish, the live `data/vN/index.json` equals the built one |
 

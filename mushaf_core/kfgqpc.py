@@ -11,12 +11,25 @@ letters that Unicode added for these muṣḥafs (an alif with its vowel or its 
 puts them back as the other files write them, so one set of rules reads every text; what it does not know stays as it is, and `load`
 refuses it. One thing is not put back: al-Sūsī's v3.0 has a dot for the imālah and another for the taqlīl, where his older text has a
 dot and a small mīm; both are read as the dot (`checks.kfgqpc.norm` makes one mark of the older two as well).
+
+Taking the files apart is slow (the Word files most of all), so `load` keeps what it read under build/cache/kfgqpc/, one file
+for each source, with the sha256 of the source's bytes and of this module: a changed file or a changed reader is read again. Only a file of sources/ is
+kept: a test's own file is read each time and leaves nothing behind.
 """
+import hashlib
 import json
+import os
 import re
+import tempfile
 import zipfile
+from functools import lru_cache
 from pathlib import Path
 from xml.etree import ElementTree
+
+from mushaf_core.paths import BUILD, SOURCES
+
+CACHE = BUILD / "cache" / "kfgqpc"
+_READ: dict[str, list[dict]] = {}     # what this process has read, by the cache's key
 
 NUMBER = 0xFC00          # the glyph of verse 1
 DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
@@ -94,9 +107,41 @@ def _word_verses(paragraphs: list[str], name: str) -> list[dict]:
     return out
 
 
+@lru_cache(maxsize=None)
+def _reader_hash() -> str:
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
 def load(path: Path) -> list[dict]:
-    """The file's verses, in its order. Raises where a number's glyph is not the verse's own number, and where a Word file is not a
-    whole text (`_word_verses`)."""
+    """The file's verses, in its order, the caller's own to change. Raises where a number's glyph is not the verse's own number,
+    and where a Word file is not a whole text (`_word_verses`)."""
+    key = hashlib.sha256(f"{_reader_hash()} {path.suffix} ".encode() + hashlib.sha256(path.read_bytes()).digest()).hexdigest()
+    if key not in _READ:
+        _READ[key] = _kept(path, CACHE / f"{path.name}.json", key) if path.resolve().is_relative_to(SOURCES.resolve()) else _read(path)
+    return [dict(a) for a in _READ[key]]
+
+
+def _kept(path: Path, file: Path, key: str) -> list[dict]:
+    """`_read(path)`, from `file` when it holds the answer to `key`; else read and kept there (by rename: several processes may
+    write it at once)."""
+    try:
+        kept = json.loads(file.read_bytes())
+        if kept["key"] == key:
+            return kept["verses"]
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    verses = _read(path)
+    try:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=file.parent, suffix=".tmp", delete=False) as t:
+            json.dump({"key": key, "verses": verses}, t, ensure_ascii=False)
+        os.replace(t.name, file)
+    except OSError:
+        pass                        # nowhere to keep it: read again next time
+    return verses
+
+
+def _read(path: Path) -> list[dict]:
     if path.suffix == ".zip":
         with zipfile.ZipFile(path) as z:
             words = [n for n in z.namelist() if n.endswith(".docx")]

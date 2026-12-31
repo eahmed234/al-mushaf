@@ -1,6 +1,6 @@
 //! What the rules of a madd's second ways say of words no āyah has, or of a wajh of waṣl at a stop. Needs the built
 //! sources: `../sources`, or `MUSHAF_SOURCES`.
-use mushaf_engine::api::Mushaf;
+use crate::M;
 use mushaf_engine::decode::decode;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::rules::{Ctx, Passage, RULES, Rule, Site};
@@ -8,13 +8,6 @@ use mushaf_engine::seg::{Tags, tag};
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::{Chosen, Ref};
 use mushaf_engine::vocab::{Key, Val};
-use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
-
-static M: LazyLock<Mushaf> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap()
-});
 
 fn rule(name: &str) -> &'static Rule {
     RULES.iter().flat_map(|x| x.iter()).find(|r| r.name == name).unwrap()

@@ -5,8 +5,8 @@ each checks the engine's word for the ruwāt the page names and that the word as
 import unicodedata
 import unittest
 
-import yaml
 
+from mushaf_core import yamlio
 from mushaf_core.paths import DATA
 from mushaf_model.api import Mushaf
 
@@ -30,7 +30,7 @@ def wujuh(rawi: str, slot: str) -> list[str]:
 
 
 def places(sura: int) -> set[str]:
-    d = yaml.safe_load((DATA / "farsh_books" / f"{sura:03d}.yaml").read_text(encoding="utf-8"))
+    d = yamlio.load_cached(DATA / "farsh_books" / f"{sura:03d}.yaml")
     return {str(p) for e in d for p in e["place"]}
 
 
@@ -255,7 +255,7 @@ from mushaf_core.spine import words as spine_words  # noqa: E402
 from checks import farsh_written as FT  # noqa: E402
 
 TEXTS = {str(s): d for f in sorted((DATA / "farsh_text").glob("*.yaml"))
-         for s, d in (yaml.safe_load(f.read_text(encoding="utf-8")) or {}).items()}
+         for s, d in (yamlio.safe_load(f.read_text(encoding="utf-8")) or {}).items()}
 
 
 def _broken(pattern: str, slot: bool = False):
@@ -338,7 +338,7 @@ class SingleWords(unittest.TestCase):
 
 
 def opts(slot: str) -> list[dict]:
-    d = yaml.safe_load((DATA / "farsh_books" / f"{int(slot.split(':')[0]):03d}.yaml").read_text(encoding="utf-8"))
+    d = yamlio.load_cached(DATA / "farsh_books" / f"{int(slot.split(':')[0]):03d}.yaml")
     return [o for e in d if slot in map(str, e["place"]) for o in e["options"]]
 
 

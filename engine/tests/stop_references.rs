@@ -3,10 +3,11 @@
 #[path = "../examples/stop_references.rs"]
 mod made;
 
+use crate::M;
+
 #[test]
 fn the_files_are_the_engines() {
-    let m = made::engine();
-    for (file, text) in made::files().iter().zip(made::references(&m)) {
+    for (file, text) in made::files().iter().zip(made::references(&M)) {
         // (not the texts: they are long)
         assert!(std::fs::read_to_string(file).unwrap() == text, "{}: cargo run --release --example stop_references", file.display());
     }

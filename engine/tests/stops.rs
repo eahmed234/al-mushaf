@@ -1,7 +1,7 @@
 //! The stops of Ḥamzah and Hishām on a hamzah, derived and counted on the word before its stop form (muradi 185-233), and
 //! what a stop leaves of the reading. No Arabic word is typed here: words come from the spine by slot. Needs the built
 //! sources: `../sources`, or `MUSHAF_SOURCES`.
-use mushaf_engine::api::Mushaf;
+use crate::M;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::rules::waqf::{Combo, Derivation, Form, Hamzah, Length, Madhhab, Mode, Options, Position, Scope, Stop, Takhfif};
 use mushaf_engine::rules::waqf::{MadhhabOrder, ZaidOrder, apply, clusters, label};
@@ -11,13 +11,6 @@ use mushaf_engine::span::{Chosen, Ref};
 use mushaf_engine::vocab::Key;
 use rayon::prelude::*;
 use std::collections::{BTreeSet, HashSet};
-use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
-
-static M: LazyLock<Mushaf> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap()
-});
 
 const KHALAF: &str = "khalaf_an_hamzah";
 

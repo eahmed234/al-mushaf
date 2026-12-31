@@ -29,7 +29,7 @@ use crate::decode::decode;
 use crate::engine::Engine;
 use crate::pack::product;
 use crate::rawi::{Rawi, Ruwat};
-use crate::record::{Under, Watch, capture_seen};
+use crate::record::{Capture, Under, Watch, capture_seen};
 use crate::records::{FARSH_FEATURE, Word};
 use crate::relations::{FarshRead, Offered, Scope, Selection, farsh_key};
 use crate::rules::hamz::article_lam;
@@ -1508,15 +1508,34 @@ impl<'e> Watch<'e> for Looking<'e> {
 }
 
 /// What is found in a rāwī's sūrah, and every text its words have.
-pub fn row(e: &Engine, rawi: Rawi, sura: u32) -> Res<(Vec<Fault>, Vec<Written>)> {
+pub type Found = (Vec<Fault>, Vec<Written>);
+
+pub fn row(e: &Engine, rawi: Rawi, sura: u32) -> Res<Found> {
+    read(e, rawi, sura)?.1
+}
+
+/// The sūrah as the record has it, and what is found in it: an error of the audit's own leaves the capture.
+pub fn capture(e: &Engine, rawi: Rawi, sura: u32) -> Res<(Capture<'_>, Res<Found>)> {
+    let ((c, plain), found) = read(e, rawi, sura)?;
+    Ok((c.whole(&plain), found))
+}
+
+type Read<'e> = (Capture<'e>, Vec<Word<'e>>);
+
+fn read(e: &Engine, rawi: Rawi, sura: u32) -> Res<(Read<'_>, Res<Found>)> {
     let (default, texts, about, offer) = Default::default();
     let row = Row { e, rawi, out: vec![], default, offer, texts, written: vec![], about };
     let mut l = Looking { row, failed: None };
     let (c, plain) = capture_seen(e, rawi, sura, &mut l)?;
-    if let Some(e) = l.failed {
-        return Err(format!("{} {sura}: {e}", rawi.name()));
-    }
-    let mut row = l.row;
+    let found = match l.failed {
+        Some(e) => Err(format!("{} {sura}: {e}", rawi.name())),
+        None => rest(l.row, sura, &c, &plain),
+    };
+    Ok(((c, plain), found))
+}
+
+/// What is found once the sūrah was read.
+fn rest<'e>(mut row: Row<'e>, sura: u32, c: &Capture<'e>, plain: &[Word<'e>]) -> Res<Found> {
     let mut o = std::mem::take(&mut row.offer);
     for s in c.switches.iter().filter(|s| s.choice.len() == 1) {
         let (k, v) = s.choice.first().expect("a switch is of a key");
@@ -1534,7 +1553,7 @@ pub fn row(e: &Engine, rawi: Rawi, sura: u32) -> Res<(Vec<Fault>, Vec<Written>)>
     row.offered(&o);
     row.stops(&o.order)?;
     row.ties(sura)?;
-    row.context(&plain)?;
+    row.context(plain)?;
     Ok((row.out, row.written))
 }
 
@@ -1543,19 +1562,24 @@ pub fn find(e: &Engine, rows: &[(Rawi, u32)]) -> Res<Vec<(Rawi, Fault)>> {
     let len = |s: u32| e.d.spine.iter().filter(|w| w.slot.surah() == s).count();
     let mut order: Vec<usize> = (0..rows.len()).collect();
     order.sort_by_cached_key(|i| std::cmp::Reverse(len(rows[*i].1)));
-    let mut all: Vec<(usize, (Vec<Fault>, Vec<Written>))> =
+    let mut all: Vec<(usize, Found)> =
         order.into_par_iter().with_max_len(1).map(|i| row(e, rows[i].0, rows[i].1).map(|f| (i, f))).collect::<Res<_>>()?;
     all.sort_by_key(|x| x.0);
+    Ok(together(rows, all.into_iter().map(|x| x.1)))
+}
+
+/// The faults of the rows, each read, with those that are held across every reading.
+pub fn together(rows: &[(Rawi, u32)], all: impl Iterator<Item = Found>) -> Vec<(Rawi, Fault)> {
     let (mut out, mut written) = (vec![], vec![]);
-    for (i, (found, texts)) in all {
-        out.extend(found.into_iter().map(|f| (rows[i].0, f)));
+    for (row, (found, texts)) in rows.iter().zip(all) {
+        out.extend(found.into_iter().map(|f| (row.0, f)));
         written.push(texts);
     }
     if every(rows) {
         out.extend(mark_order(&written));
         out.extend(signs_known(&written, PROPER));
     }
-    Ok(out)
+    out
 }
 
 /// Every sūrah of the twenty is there.

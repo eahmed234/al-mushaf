@@ -16,7 +16,7 @@ import { fitMadina, LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { stoppedView, type StopBundle } from "../src/stops.ts";
 import { loadIndopak, loadShaper, loadView, REPO } from "../scripts/node.ts";
-import { PAGES } from "../scripts/madd_collisions.ts";
+import { PAGES } from "../scripts/page_layouts.ts";
 import { loadPack } from "./packs.ts";
 import { SectionsFailed } from "./sections.ts";
 import { checkView, onSinLetter } from "./view_checks.ts";

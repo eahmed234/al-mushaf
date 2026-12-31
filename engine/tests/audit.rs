@@ -416,8 +416,12 @@ impl Root {
         std::fs::write(&file, planted).unwrap();
     }
     fn audit(&self) -> Output {
+        self.run(&["audit"])
+    }
+    /// A command, of Warsh's sūrah 104.
+    fn run(&self, command: &[&str]) -> Output {
         let mut c = Command::new(env!("CARGO_BIN_EXE_mushaf"));
-        let c = c.args(["audit", "warsh", "--surah", "104", "--root"]).arg(&self.0).arg("--sources").arg(sources());
+        let c = c.args(command).args(["warsh", "--surah", "104", "--root"]).arg(&self.0).arg("--sources").arg(sources());
         c.output().unwrap()
     }
 }
@@ -482,6 +486,41 @@ fn a_contradiction_not_known_fails_the_run() {
         code == Some(1) && out.contains("line_says_drawn warsh 104:8:3 hadhf_damm [default]: listed as tahqiq"),
         "{out}"
     );
+}
+
+/// The record's check and the audit of one reading: each is caught by itself and beside the other, in the words of its own
+/// command, and the exit status says which it was. (A moved reading and a sound audit: `record.rs`.)
+#[test]
+fn the_audit_with_the_record_check_is_the_audit() {
+    let root = Root::new("both");
+    let both = || said(&root.run(&["record", "check", "--audit"]));
+    // the lines of the audit, without its count and time
+    let alone = || {
+        let (code, out) = said(&root.audit());
+        (code, out.lines().filter(|l| !l.contains(" rows audited: ")).map(str::to_owned).collect::<Vec<_>>())
+    };
+    root.register("[]");
+    std::fs::create_dir_all(root.0.join("tests/recorded")).unwrap();
+    assert_eq!(said(&root.run(&["record", "take"])).0, Some(0));
+    let (code, out) = both();
+    assert!(code == Some(0) && out.contains("1 rows read, 0 not as recorded"), "{out}");
+    assert!(out.contains("1 rows audited: 0 contradictions not known, 0 known no longer found"), "{out}");
+    // a stale entry, and the record as it was
+    root.register(KNOWN);
+    let ((code, out), (was, lines)) = (both(), alone());
+    assert!(code == Some(3) && was == Some(1) && out.contains("0 not as recorded"), "{out}");
+    assert!(!lines.is_empty() && lines.iter().all(|l| out.contains(l)), "{lines:?}\n{out}");
+    // a register that cannot be read leaves the record its verdict
+    root.register("- nothing\n");
+    let (code, out) = both();
+    assert!(code == Some(3) && out.contains("0 not as recorded") && out.contains("not audited: "), "{out}");
+    // a planted statement: the row moves, and contradicts itself
+    root.register("[]");
+    root.plant();
+    let ((code, out), (was, lines)) = (both(), alone());
+    assert!(code == Some(4) && was == Some(1) && out.contains("1 rows read, 1 not as recorded"), "{out}");
+    assert!(lines.iter().any(|l| l.starts_with("line_says_drawn warsh 104:8:3 hadhf_damm")), "{lines:?}");
+    assert!(lines.iter().all(|l| out.contains(l)), "{lines:?}\n{out}");
 }
 
 #[test]

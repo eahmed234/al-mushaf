@@ -70,7 +70,7 @@ export interface SajdahCtx {
   indopak: Shaper;
   sajdahs?: typeof withSajdahs;
   layout?: typeof layoutPage;
-  /** The fit of the page's lines, shared between its counts (view_checks.ts `pageFits`), by script. */
+  /** The fit of the page's lines, shared between its counts (fits.ts `pageFits`), by script. */
   fit?: (indopak: boolean) => FitLine;
 }
 

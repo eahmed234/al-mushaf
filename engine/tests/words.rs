@@ -3,6 +3,7 @@
 //!
 //! An Arabic word here comes from the spine, from `data/farsh_text` or from a reading; a broken one is made of it by
 //! moving or adding a mark.
+use crate::M;
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::base;
 use mushaf_engine::data::{Data, Farsh, Group};
@@ -26,7 +27,6 @@ use std::sync::LazyLock;
 fn spine_file() -> PathBuf {
     std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from).join("spine/hafs.jsonl")
 }
-static M: LazyLock<Mushaf> = LazyLock::new(|| Mushaf::load(Path::new(".."), &spine_file()).unwrap());
 
 fn slot(s: &str) -> Slot {
     Slot::parse(s).unwrap()

@@ -5,6 +5,8 @@ edition = "2024"
 license = "MIT"
 description = "The engine of al-Mushaf: the readings of the twenty ruwat from data/, and the files the apps read"
 publish = false
+# (a file of tests/ is a module of main.rs or named below; tests/unit.rs fails on one that is neither, which would not run)
+autotests = false
 
 [lib]
 name = "mushaf_engine"
@@ -16,6 +18,23 @@ test = false
 name = "mushaf"
 path = "src/main.rs"
 test = false
+
+# the tests in one program, which loads the data once
+[[test]]
+name = "main"
+
+# those that load changed data or write a record, or time a call
+[[test]]
+name = "audit"
+
+[[test]]
+name = "record"
+
+[[test]]
+name = "statements"
+
+[[test]]
+name = "ways"
 
 [dependencies]
 regex = "1"

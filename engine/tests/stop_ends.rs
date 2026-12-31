@@ -2,19 +2,13 @@
 //! stop. The rule is read here from the signs alone, without the engine's own reading of a madd letter: the three lengths are
 //! of a madd or līn letter before the last (wafi 79-80, 82-83; budur 15). Needs the built sources: `../sources`, or
 //! `MUSHAF_SOURCES`.
-use mushaf_engine::api::Mushaf;
+use crate::M;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::{Chosen, Ref};
 use rayon::prelude::*;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
-
-static M: LazyLock<Mushaf> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap()
-});
 
 const VOWELS: &str = "\u{64e}\u{64f}\u{650}\u{65c}"; // (the imālah's and the taqlīl's sign is a vowel's)
 const KASR_DAMM_TANWIN: &str = "\u{64c}\u{64d}\u{656}\u{657}\u{65e}";

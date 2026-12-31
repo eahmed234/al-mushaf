@@ -1,17 +1,10 @@
 //! A value that a word cannot take is refused by its rule, not read as if it were not there. Needs the built sources:
 //! `../sources`, or `MUSHAF_SOURCES`.
-use mushaf_engine::api::Mushaf;
+use crate::M;
 use mushaf_engine::rules::{Ctx, Passage, RULES};
 use mushaf_engine::seg::{Tags, Word};
 use mushaf_engine::slot::Slot;
 use mushaf_engine::vocab::Val;
-use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
-
-static M: LazyLock<Mushaf> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap()
-});
 
 /// Whether the rule gives the word the value, at the first letter it asks of. `from`: the word's first segments left out.
 fn takes(rule: &str, slot: &str, v: Val, from: usize) -> bool {

@@ -158,6 +158,11 @@ fn take_writes_a_moved_row_only_when_it_is_accepted() {
     assert_eq!(code, Some(1), "{said}");
     assert!(said.contains("hafs 108: default, options, stops moved"), "{said}");
 
+    // with the audit of the same reading, which is sound: the status is the record's
+    let (code, said) = run(&["record", "check", "--audit"]);
+    assert_eq!(code, Some(1), "{said}");
+    assert!(said.contains("hafs 108: default, options, stops moved") && said.contains("1 rows audited: 0 contradictions"), "{said}");
+
     let (code, said) = run(&["record", "take"]);
     assert_eq!(code, Some(1), "{said}");
     assert!(said.contains("nothing written"), "{said}");

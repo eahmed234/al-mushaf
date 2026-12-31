@@ -565,7 +565,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 
 ### `web/test/` (`npm test`)
 
-The corpus checks (`corpus.ts`, `corpus_units.ts`, `view_checks.ts`, `pack_checks.ts`, `sections.ts`,
+The corpus checks (`corpus.ts`, `corpus_units.ts` with the units of `units/`, each with a cache of its own, `view_checks.ts`, `pack_checks.ts`, `sections.ts`,
 `corpus_worker.ts`) run over every page view, shape and rāwī and the madd signs of the built pages, once, on up to 7 workers,
 before the test files, which read the totals. A unit names the test files that read it and what it costs, and `parts.ts` makes of
 them the parts CI runs at the same time, balanced by those costs: a new test file needs no entry (one that takes seconds has its cost in `parts.ts`), a new unit does. An item whose bytes are those it passed under is not checked again (`build/cache/web/`; a failure is never kept). A change to
@@ -822,7 +822,7 @@ letter. The text, the view and the packs are as they were; the sign is a glyph o
 - **Check.** `view_checks.ts` `over`, on every page of the corpus: each sign once, over its own word, its middle inside the text
   and not past the word's pause sign, clear of its line's ink; on a line's last word, the sīn over its letter, the pause
   sign not over it, neither past the text's edge. Where the other layouts are drawn a fifth at a time, every page of
-  Khalaf's where such a word ends a line is drawn besides (`corpus_units.ts` `saktMeetsPause`).
+  Khalaf's where such a word ends a line is drawn besides (`units/pairs.ts` `saktMeetsPause`).
   `web/test/over_signs.test.ts`: the letter, the forms of a stop, the pause signs, the small ḍammah at each of its places.
 
 #### A word's marks clear of each other

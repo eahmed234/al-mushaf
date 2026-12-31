@@ -6,15 +6,16 @@
  */
 import assert from "node:assert/strict";
 import { outlineDist } from "../src/outline.ts";
-import { drawnItem, layoutPage as realLayout, letterIndex, lineRuns, overSigns, overFont, pastPause, PAUSE_SIGN, QUARTER, quarterColumnFor, RUKU_BESIDE, verseOf, sliceGeometry, type DrawList, type Fit, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
+import { drawnItem, layoutPage as realLayout, letterIndex, lineRuns, overSigns, overFont, pastPause, PAUSE_SIGN, QUARTER, quarterColumnFor, RUKU_BESIDE, verseOf, type DrawList, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
 import { catalogueLabeller } from "../src/labels.ts";
-import { fitMadina, LINE_PITCH } from "../src/justify.ts";
+import { LINE_PITCH } from "../src/justify.ts";
 import { LINE_CLEAR, lineNeeds, lineShifts } from "../src/setting.ts";
 import { MADINA, SIGN_GLYPH, type Shaper } from "../src/shape.ts";
 import { clearOf, drawnPolys, outlinePoints } from "../src/outline.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import type { Shapes } from "../scripts/node.ts";
+import { memoFit, spacedFrom, type ViewCtx } from "./fits.ts";
 import { sections, SectionsFailed } from "./sections.ts";
 import { inkTouches, type InkTouch } from "./ink_checks.ts";
 
@@ -57,15 +58,6 @@ export function undrawn(v: PageView, dl: ReturnType<typeof realLayout>): { where
   return out;
 }
 
-export interface ViewCtx {
-  shaper: Shaper;
-  geom: ReturnType<typeof sliceGeometry>;
-  /** sha256 of the font file */
-  fontSha: string;
-  /** the layout under test (a test of the checks passes a broken one); default `layoutPage` */
-  layout?: typeof realLayout;
-}
-
 /** What one view adds to the corpus-wide totals. */
 export interface ViewContribution {
   /** `words` section */
@@ -95,43 +87,13 @@ const MAP = (shaper: Shaper) =>
   Object.fromEntries(Object.entries(shaper.config.map).map(([k, c]) =>
     [`U+${(+k).toString(16).toUpperCase().padStart(4, "0")}`, `U+${c.toString(16).toUpperCase().padStart(4, "0")}`]));
 
-/** `fit` that fits a line once for every layout that draws the same words in the same width: a view's layouts (marks on,
- *  marks off, with labels) and the other ruwāt's views of the page. A fit reads the words, never the marks: `read` is all
- *  it reads of a line (src/justify.ts `justify`; corpus.test.ts holds shared layouts equal to fresh ones). */
-export function memoFit(fit: FitLine = fitMadina): FitLine {
-  const seen = new Map<string, { runs: Run[]; fit: Fit }>();
-  const read = (runs: Run[], c: FitContext) => JSON.stringify([c.type, c.page, c.line?.n, c.target, c.centred, c.naturalWidth, c.space,
-    runs.map((r) => [r.text, r.kind, r.advance, r.gapMin, r.features, r.item.t === "word" && r.item.text != null ? [r.item.dot, r.item.taqlil] : null])]);
-  const f: FitLine = (runs, ctx) => {
-    const key = read(runs, ctx), hit = seen.get(key);
-    if (!hit) {
-      const out = fit(runs, ctx);
-      seen.set(key, { runs, fit: out });
-      return out;
-    }
-    // (this line's own items and marks, in the pieces of the fit)
-    return { ...hit.fit, runs: hit.fit.runs.map((r, k) => (r === hit.runs[k] ? runs[k] : { ...runs[k], pieces: r.pieces, advance: r.advance, features: r.features })) };
-  };
-  f.pause = fit.pause;
-  return f;
-}
+/** The page with its marks off, at the even pitch. */
+export const layoutUnmarked = ({ shaper, geom, layout = realLayout }: ViewCtx, v: PageView, fitLine: FitLine): DrawList =>
+  layout(shaper, v, { style: SLICE_STYLE, geometry: geom, marks: false, fitLine });
 
-/** A `memoFit` for each page a run draws again and again (other choices, counts or rāwīs of it; its second layout where the
- *  lines move apart, setting.ts `layoutSpaced`), the last `keep` pages asked for. `key` names the page and whatever a fit
- *  does not read of it: the font. */
-export function pageFits(keep = 128): (key: string) => FitLine {
-  const kept = new Map<string, FitLine>();
-  return (key) => {
-    const hit = kept.get(key), f = hit ?? memoFit();
-    kept.delete(key);
-    if (!hit && kept.size >= keep) kept.delete(kept.keys().next().value!);
-    kept.set(key, f);
-    return f;
-  };
-}
-
-/** Every per-view assertion of layout.test.ts and parity.test.ts. Throws SectionsFailed; returns the contribution. */
-export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit()): ViewContribution {
+/** Every per-view assertion of layout.test.ts and parity.test.ts. Throws SectionsFailed; returns the contribution. `unmarked`:
+ *  the page's `layoutUnmarked`, where another check of it has made it. */
+export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(), unmarked: () => DrawList = () => layoutUnmarked(ctx, v, fitLine)): ViewContribution {
   const { shaper, geom } = ctx;
   const layoutPage = ctx.layout ?? realLayout;
   const S = sections();
@@ -146,7 +108,9 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   }, { pause: fitLine.pause });
   // the two layouts every test on these options shares: the default marks, and marks off
   const dl = S.run("layout", () => layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, fitLine: spied }));
-  const off = S.run("layout", () => layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, marks: false, fitLine }));
+  const off = S.run("layout", unmarked);
+  let needed: number[] | undefined;   // (what the lines of `dl` need, for `clear` and `ink`)
+  const needsOf = (d: DrawList) => (needed ??= lineNeeds(shaper, d));
 
   // layout.test.ts "every word item yields glyphs; every cp mark range colours a glyph"
   if (dl) S.run("words", () => {
@@ -178,7 +142,7 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
 
   // setting.test.ts "every page of every rāwī: ..."
   if (dl) S.run("clear", () => {
-    const needs = lineNeeds(shaper, dl), shift = lineShifts(needs, LINE_PITCH) ?? needs.map(() => 0).concat(0);
+    const needs = needsOf(dl), shift = lineShifts(needs, LINE_PITCH) ?? needs.map(() => 0).concat(0);
     if (shift.some((x) => x)) out.shifted++;
     needs.forEach((x, i) => assert.ok(!x || LINE_PITCH + shift[i + 1] - shift[i] >= x + LINE_CLEAR - 1e-6,
       `${v.rawi} p${v.page}: line ${v.lines[i].n} needs ${x.toFixed(0)} to the next, has ${(LINE_PITCH + shift[i + 1] - shift[i]).toFixed(0)}`));
@@ -245,11 +209,10 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
       }
     }
   });
-  // the page as the reader sets it (setting.ts `layoutSpaced`): a line whose ink would come too near the next's is moved
+  // the page as the reader sets it (setting.ts `layoutSpaced`; fits.ts `spacedFrom`): a line whose ink would come too near the next's is moved
   // away, so two lines' ink is held against each other where it stands on the screen
   if (dl) S.run("ink", () => {
-    const shift = INK_AS_SET.on ? lineShifts(lineNeeds(shaper, dl), geom.lineHeight / dl.scale) : null;
-    out.ink = inkTouches(shaper, shift ? layoutPage(shaper, v, { style: SLICE_STYLE, geometry: { ...geom, shift: shift.map((x) => x * dl.scale) }, fitLine }) : dl);
+    out.ink = inkTouches(shaper, INK_AS_SET.on ? spacedFrom(shaper, v, { style: SLICE_STYLE, geometry: geom, fitLine }, dl, needsOf(dl), layoutPage) : dl);
   });
   if (dl && off) S.run("bars_off", () => {
     // with marks off only line numbers, sūrah headers (frames, ground, cartouche, stars) and the print's sajdah lines remain

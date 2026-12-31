@@ -1,13 +1,14 @@
 //! `mushaf`: the engine at a terminal. `mushaf help` says what it does.
 use mushaf_engine::api::Mushaf;
-use mushaf_engine::audit;
+use mushaf_engine::audit::{self, Fault};
 use mushaf_engine::build::{self, Build, Found};
 use mushaf_engine::data::Res;
+use mushaf_engine::engine::Engine;
 use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::madd_data::MaddData;
 use mushaf_engine::page::Render;
 use mushaf_engine::rawi::Rawi;
-use mushaf_engine::recorded::{self, Now, Record};
+use mushaf_engine::recorded::{self, Now, Record, Row};
 use mushaf_engine::span::{Chosen, Ref};
 use mushaf_engine::validate::{self, Dirs, Words};
 use std::collections::BTreeSet;
@@ -17,6 +18,7 @@ use std::time::Instant;
 
 const HELP: &str = "\
 ./mushaf record check [RAWI …] [--surah 2,18-20] [--show N]   every reading against tests/recorded/model.json
+    --audit: and ./mushaf audit, of one reading of the rows (exit 1: the record, 3: the audit, 4: both)
 ./mushaf record take  [RAWI …] [--surah …] [--accept]         the record written again; --accept: also where a reading moved
 ./mushaf audit [RAWI …] [--surah 2,18-20] [--show N]
     every word's text, rule lines and choices held against each other; the contradictions known are in data/audit_open.yaml
@@ -38,7 +40,7 @@ struct Args {
     options: Vec<(String, String)>,
 }
 /// The options that stand alone.
-const ALONE: [&str; 1] = ["accept"];
+const ALONE: [&str; 2] = ["accept", "audit"];
 
 impl Args {
     fn parse(all: impl Iterator<Item = String>) -> Res<Args> {
@@ -114,12 +116,21 @@ fn numbers(s: &str) -> Res<Vec<u32>> {
     Ok(parts.collect::<Res<Vec<_>>>()?.concat())
 }
 
+/// The exit status where the audit is wrong, and where the record is too (1: something is; 2: the command could not run).
+const AUDIT: u8 = 3;
+const BOTH: u8 = 4;
+
+/// Whether what a command holds is right, as the exit status.
+fn status(right: bool) -> ExitCode {
+    if right { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+}
+
 fn main() -> ExitCode {
     let run = Args::parse(std::env::args().skip(1)).and_then(|mut a| {
         let place = Place::of(&mut a);
         let words: Vec<String> = a.words.clone();
         match words.iter().map(|w| w.as_str()).collect::<Vec<_>>().as_slice() {
-            ["record", what @ ("check" | "take"), ruwat @ ..] => record(&mut a, &place?, *what == "take", ruwat),
+            ["record", what @ ("check" | "take"), ruwat @ ..] => return record(&mut a, &place?, *what == "take", ruwat),
             ["audit", ruwat @ ..] => audit(&mut a, &place?, ruwat),
             ["build", ruwat @ ..] => build(&mut a, &place?, ruwat),
             ["madd", "check", ruwat @ ..] => madd(&mut a, &place?, ruwat),
@@ -146,15 +157,12 @@ fn main() -> ExitCode {
             }
             _ => Err(format!("no such command\n\n{HELP}")),
         }
+        .map(status)
     });
-    match run {
-        Ok(true) => ExitCode::SUCCESS,
-        Ok(false) => ExitCode::FAILURE,
-        Err(e) => {
-            eprintln!("{e}");
-            ExitCode::from(2)
-        }
-    }
+    run.unwrap_or_else(|e| {
+        eprintln!("{e}");
+        ExitCode::from(2)
+    })
 }
 
 fn print(v: &impl serde::Serialize) -> Res<bool> {
@@ -247,9 +255,10 @@ const NOT_RECORDED: [&str; 10] = [
     "sakt_mawsul",       // the same
 ];
 
-fn record(a: &mut Args, place: &Place, take: bool, ruwat: &[&str]) -> Res<bool> {
+fn record(a: &mut Args, place: &Place, take: bool, ruwat: &[&str]) -> Res<ExitCode> {
     let surahs = a.take("surah").map(|s| numbers(&s)).transpose()?.unwrap_or_default();
-    let show: usize = if take { None } else { a.take("show") }.map_or(Ok(15), |n| n.parse().map_err(|_| format!("--show {n}")))?;
+    let show = if take { None } else { shown(a)? };
+    let audited = !take && a.take("audit").is_some();
     let accept = take && a.take("accept").is_some();
     a.done()?;
     let t = Instant::now();
@@ -262,10 +271,15 @@ fn record(a: &mut Args, place: &Place, take: bool, ruwat: &[&str]) -> Res<bool> 
     let (file, kept) = recorded::files(&place.root);
     let mut rec = Record::load(file, kept)?;
     let m = place.mushaf()?;
-    let now = rec.read(m.e, &rows, false)?;
+    let (now, found): (Vec<Now>, Option<Vec<_>>) = if audited {
+        let (now, found) = rec.read_audited(m.e, &rows)?.into_iter().unzip();
+        (now, Some(found))
+    } else {
+        (rec.read(m.e, &rows, false)?, None)
+    };
     let moved: Vec<&Now> = now.iter().filter(|n| !n.as_recorded()).collect();
     for n in &moved {
-        report(n, show);
+        report(n, show.unwrap_or(15));
     }
     println!("{} rows read, {} not as recorded, in {:.0} s", now.len(), moved.len(), t.elapsed().as_secs_f64());
     if !take {
@@ -273,29 +287,52 @@ fn record(a: &mut Args, place: &Place, take: bool, ruwat: &[&str]) -> Res<bool> 
         if ruwat.is_empty() && surahs.is_empty() {
             whole = covered(m.e, &now);
         }
-        return Ok(moved.is_empty() && whole);
+        let right = moved.is_empty() && whole;
+        let Some(found) = found else { return Ok(status(right)) };
+        // (what keeps the audit from its verdict is said as its failure: the record has given its own)
+        let rows: Vec<_> = now.iter().map(|n| n.row).collect();
+        let said = found.into_iter().collect::<Res<Vec<_>>>().and_then(|f| verdict(place, m.e, &rows, &audit::together(&rows, f.into_iter()), show, t));
+        let sound = said.unwrap_or_else(|e| {
+            println!("not audited: {e}");
+            false
+        });
+        return Ok(match (right, sound) {
+            (_, true) => status(right),
+            (true, false) => ExitCode::from(AUDIT),
+            (false, false) => ExitCode::from(BOTH),
+        });
     }
     if moved.iter().any(|n| n.moved.is_some()) && !accept {
         println!("nothing written: `./mushaf record take --accept` records the readings as they are now");
-        return Ok(false);
+        return Ok(status(false));
     }
     rec.read(m.e, &now.iter().map(|n| n.row).collect::<Vec<_>>(), true)?;
     println!("recorded: {} rows in all", rec.take(&now)?);
-    Ok(true)
+    Ok(status(true))
+}
+
+/// `--show N`
+fn shown(a: &mut Args) -> Res<Option<usize>> {
+    a.take("show").map(|n| n.parse().map_err(|_| format!("--show {n}"))).transpose()
 }
 
 /// What the engine says of a word against itself: exit 1 where it contradicts itself in a way the register does not have, or
 /// no longer does in one it has.
 fn audit(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
     let surahs = a.take("surah").map(|s| numbers(&s)).transpose()?.unwrap_or_default();
-    let show: usize = a.take("show").map_or(Ok(200), |n| n.parse().map_err(|_| format!("--show {n}")))?;
+    let show = shown(a)?;
     a.done()?;
     let t = Instant::now();
     let ruwat: Vec<Rawi> = ruwat.iter().map(|r| rawi(r)).collect::<Res<_>>()?;
     let rows = recorded::rows(&ruwat, &surahs);
     let m = place.mushaf()?;
-    let known = audit::Register::load(&place.root.join("data/audit_open.yaml"), m.e)?;
-    let v = known.verdict(&rows, &audit::find(m.e, &rows)?);
+    verdict(place, m.e, &rows, &audit::find(m.e, &rows)?, show, t)
+}
+
+/// What was found in the rows, held to the register and printed; `t`: when the reading began.
+fn verdict(place: &Place, e: &Engine, rows: &[Row], found: &[(Rawi, Fault)], show: Option<usize>, t: Instant) -> Res<bool> {
+    let show = show.unwrap_or(200);
+    let v = audit::Register::load(&place.root.join("data/audit_open.yaml"), e)?.verdict(rows, found);
     v.new.iter().take(show).for_each(|l| println!("{l}"));
     if v.new.len() > show {
         println!("and {} more (--show N)", v.new.len() - show);
@@ -322,7 +359,7 @@ fn report(n: &Now, show: usize) {
 }
 
 /// Every key is a rule of some row, but those said not to be.
-fn covered(e: &mushaf_engine::engine::Engine, now: &[Now]) -> bool {
+fn covered(e: &Engine, now: &[Now]) -> bool {
     let has: BTreeSet<&str> = now.iter().flat_map(|n| n.keys.iter().map(|k| k.as_str())).collect();
     let keys = e.st.keys.keys().map(|k| k.name());
     let bare: Vec<&str> = keys.filter(|k| !has.contains(k) && !NOT_RECORDED.contains(k)).collect();

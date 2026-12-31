@@ -3,6 +3,7 @@
 //!
 //! The hashes say where; to say which words, `take` keeps each row's capture beside the build (`build/recorded`, not
 //! committed: it is text), and a row that moved is compared with that.
+use crate::audit;
 use crate::canonical;
 use crate::data::Res;
 use crate::engine::Engine;
@@ -80,31 +81,47 @@ impl Record {
 
     /// The rows read again, the long sūrahs first; `keep`: their captures are written beside the recorded ones.
     pub fn read(&self, e: &Engine, rows: &[Row], keep: bool) -> Res<Vec<Now>> {
+        let read = self.read_by(e, rows, keep, |(r, s)| Ok((capture(e, r, s)?, ())))?;
+        Ok(read.into_iter().map(|n| n.0).collect())
+    }
+
+    /// The same, and the audit of each row, of one reading of it.
+    pub fn read_audited(&self, e: &Engine, rows: &[Row]) -> Res<Vec<(Now, Res<audit::Found>)>> {
+        self.read_by(e, rows, false, |(r, s)| audit::capture(e, r, s))
+    }
+
+    fn read_by<'e, T: Send>(
+        &self,
+        e: &'e Engine,
+        rows: &[Row],
+        keep: bool,
+        capture: impl Fn(Row) -> Res<(Capture<'e>, T)> + Sync,
+    ) -> Res<Vec<(Now, T)>> {
         let mut length: HashMap<u32, usize> = HashMap::default();
         e.d.spine.iter().for_each(|w| *length.entry(w.slot.surah()).or_default() += 1);
         let mut todo = rows.to_vec();
         todo.sort_by_key(|r| (std::cmp::Reverse(length.get(&r.1)), *r));
-        let mut out: Vec<Now> = todo.into_par_iter().with_max_len(1).map(|r| self.one(e, r, keep)).collect::<Res<_>>()?;
-        out.sort_by_key(|n| n.row);
+        let one = |r| capture(r).and_then(|(c, more)| Ok((self.one(e, r, &c, keep)?, more)));
+        let mut out: Vec<(Now, T)> = todo.into_par_iter().with_max_len(1).map(one).collect::<Res<_>>()?;
+        out.sort_by_key(|n| n.0.row);
         Ok(out)
     }
 
-    fn one(&self, e: &Engine, row: Row, keep: bool) -> Res<Now> {
-        let c = capture(e, row.0, row.1)?;
-        let now = hashes(&c);
+    fn one(&self, e: &Engine, row: Row, c: &Capture, keep: bool) -> Res<Now> {
+        let now = hashes(c);
         let before = self.rows.get(&name(row));
         let moved = before.map(|b| (0..3).filter(|i| b[*i] != now[*i]).map(|i| PARTS[i]).collect::<Vec<_>>());
         let words = match before {
             Some(b) if *b != now => self.recorded(row).filter(|k| k.hashes == *b).map(|k| {
-                let c = serde_json::to_value(&c).expect("a capture is JSON");
+                let c = serde_json::to_value(c).expect("a capture is JSON");
                 differences(&k.out, &c)
             }),
             _ => None,
         };
         if keep {
-            self.keep(row, &Kept { hashes: now.clone(), out: &c })?;
+            self.keep(row, &Kept { hashes: now.clone(), out: c })?;
         }
-        Ok(Now { row, hashes: now, moved, words, keys: keys(e, &c) })
+        Ok(Now { row, hashes: now, moved, words, keys: keys(e, c) })
     }
 
     fn capture_file(&self, (r, s): Row) -> PathBuf {

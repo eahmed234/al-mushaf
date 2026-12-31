@@ -14,15 +14,20 @@ import { DEFAULT_TEXT_WIDTH, fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { layoutPage, type DrawGlyph, type DrawList, type FitLine, type PageView } from "../src/layout.ts";
 import { SIGN_GLYPH, type Shaper } from "../src/shape.ts";
 import { indopakView } from "../src/indopak.ts";
-import { readerGeometry } from "../src/setting.ts";
+import { layoutSpaced, lineShifts, readerGeometry } from "../src/setting.ts";
 import { globalConflicts } from "../src/options.ts";
 import type { Pack } from "../src/pack.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { createHash } from "node:crypto";
 import { fontBytes, loadIndopak, loadShaper, loadShapes, loadView, publishedCatalogue, REPO, VIEWS } from "../scripts/node.ts";
-import { codeFiles, codeKey, importsOf, runUnits } from "./corpus.ts";
-import { labelsOf, UNITS, viewsDir } from "./corpus_units.ts";
-import { checkDump, checkLabels, checkQuarters, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
+import { codeFiles, codeKey, ENTRIES, importsOf, jobsOf, runUnits } from "./corpus.ts";
+import { loadUnit, UNITS } from "./corpus_units.ts";
+import { memoFit, spacedFrom, type ViewCtx } from "./fits.ts";
+import { checkPauses, withTable } from "./pause_checks.ts";
+import { viewsDir } from "./units/drawing.ts";
+import type { Unit } from "./units/unit.ts";
+import { labelsOf } from "./units/views.ts";
+import { checkDump, checkLabels, checkQuarters, checkShaped, checkView, layoutUnmarked } from "./view_checks.ts";
 import { SectionsFailed } from "./sections.ts";
 import { checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, cat, modelCatalogue, PACKS, randomChoices, readVectors, refusalOf, refusedOn, selection } from "./pack_checks.ts";
 
@@ -39,6 +44,7 @@ function failedTags(fn: () => unknown): string[] {
   }
   return [];
 }
+const units: Record<string, Unit> = Object.fromEntries(await Promise.all(Object.keys(UNITS).map(async (id) => [id, await loadUnit(id)])));
 const viewCopy = (rawi: string, page: number): PageView => structuredClone(loadView(rawi, page));
 
 // --- the pass cache -----------------------------------------------------------------------------------------------
@@ -112,6 +118,24 @@ test("the cache: WEB_NO_CACHE reads and writes none; a cache made under other co
   });
 });
 
+test("the cache: no pass is kept of a unit whose code was changed while it ran", async () => {
+  await inScratch(async (dir) => {
+    const f = join(dir, "read.json"), { views } = units, { files, init } = views, logged: string[] = [];
+    const runs = async () => (await runUnits(["views"], { jobs: 0, log: (l) => logged.push(l) })).views;
+    writeFileSync(f, "a");
+    try {
+      views.files = [...files, f];
+      views.init = async () => { await init!(); writeFileSync(f, "b"); };   // (after the key is made, before the first page is checked)
+      assert.deepEqual([(await runs()).ran, existsSync(join(dir, "cache/views.json"))], [3, false]);
+      assert.match(logged.join("\n"), /changed while it ran/);
+      // left alone, the next run keeps its passes
+      assert.deepEqual([(await runs()).ran, (await runs()).hits], [3, 3]);
+    } finally {
+      Object.assign(views, { files, init });
+    }
+  });
+});
+
 test("the code key follows each file that decides a verdict, and the unit", () => {
   const dir = mkdtempSync(join(tmpdir(), "corpus-key-"));
   try {
@@ -119,12 +143,12 @@ test("the code key follows each file that decides a verdict, and the unit", () =
     const [f, g] = ["check.ts", "other.ts"].map((n) => join(dir, n));
     writeFileSync(f, "a");
     writeFileSync(g, "b");
-    const key = (...files: string[]) => codeKey({ ...UNITS.views, files });
+    const key = (...files: string[]) => codeKey({ ...units.views, files });
     assert.equal(key(f), key(f));
     assert.equal(new Set([key(), key(f), key(g), key(f, g)]).size, 4);
-    assert.notEqual(codeKey(UNITS.shapes), codeKey(UNITS.views));
-    const all = codeFiles(UNITS.views), whole = codeKey(UNITS.views);
-    for (const x of all) assert.notEqual(codeKey(UNITS.views, all.filter((y) => y !== x)), whole, x);
+    assert.notEqual(codeKey(units.shapes), codeKey(units.views));
+    const all = codeFiles(units.views), whole = codeKey(units.views);
+    for (const x of all) assert.notEqual(codeKey(units.views, all.filter((y) => y !== x)), whole, x);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -134,21 +158,21 @@ test("the checks of every page do not import the interface's sentences: a change
   const words = ["i18n.ts", "ar.ts", "ar_terms.ts", "books.ts", "labels_said.ts", "notices.ts"].map((f) => join(REPO, "web/src", f));
   const found = (files: string[]) => words.filter((f) => files.includes(f));
   for (const f of words) assert.ok(existsSync(f), f);
-  for (const u of Object.values(UNITS)) assert.deepEqual(found(codeFiles(u)), [], u.id);
+  for (const u of Object.values(units)) assert.deepEqual(found(codeFiles(u)), [], u.id);
   assert.deepEqual(found(importsOf([join(REPO, "web/src/demo.ts")])), words);   // (broken input: the reader itself, which has them all)
 });
 
-test("importsOf: each way a module is imported, through others and round in a circle; not a comment, a string or a file no one imports", () => {
+test("importsOf: each way a module is imported, through others and round in a circle; not a comment, a string, a file no one imports, or one of types alone", () => {
   const dir = mkdtempSync(join(tmpdir(), "corpus-imports-"));
   try {
     mkdirSync(join(dir, "in"));
     for (const [f, text] of Object.entries({
-      "a.ts": `import { b } from "./in/b.ts";\nimport "./bare.ts";\nexport * from "./star.ts";\nimport type { T } from './type.ts';\nimport fs from "node:fs";\n// import "./comment.ts";\nconst s = 'import "./string.ts"';\nconst l = () => import("./later.ts");\n`,
+      "a.ts": `import { b } from "./in/b.ts";\nimport "./bare.ts";\nexport * from "./star.ts";\nimport type { T } from './type.ts';\nexport type { U } from "./type.ts";\nimport { type V } from "./both.ts";\nimport type { W } from "./both.ts";\nimport fs from "node:fs";\n// import "./comment.ts";\nconst s = 'import "./string.ts"';\nconst l = () => import("./later.ts");\n`,
       "in/b.ts": `import d from "../data.json" with { type: "json" };\nimport "../a.ts";\nimport {\n  x,\n  y,\n} from "./lines.ts";\n`,
-      "data.json": "{}", "in/lines.ts": "", "bare.ts": "", "star.ts": "", "type.ts": "", "later.ts": "", "comment.ts": "", "string.ts": "", "alone.ts": `import "./a.ts";\n`,
+      "data.json": "{}", "in/lines.ts": "", "bare.ts": "", "star.ts": "", "type.ts": "", "both.ts": "", "later.ts": "", "comment.ts": "", "string.ts": "", "alone.ts": `import "./a.ts";\n`,
     })) writeFileSync(join(dir, f), text);
     const of = (f: string) => importsOf([join(dir, f)]).map((x) => relative(dir, x));
-    assert.deepEqual(of("a.ts"), ["a.ts", "bare.ts", "data.json", "in/b.ts", "in/lines.ts", "later.ts", "star.ts", "type.ts"]);
+    assert.deepEqual(of("a.ts"), ["a.ts", "bare.ts", "both.ts", "data.json", "in/b.ts", "in/lines.ts", "later.ts", "star.ts"]);   // (both.ts: node loads a module whose names each have a `type` of their own)
     // broken input: a module that is not there
     rmSync(join(dir, "star.ts"));
     assert.throws(() => of("a.ts"), /star\.ts/);
@@ -157,18 +181,45 @@ test("importsOf: each way a module is imported, through others and round in a ci
   }
 });
 
-test("the code key has every file node loads and reads to check an item of each kind, but for what is built (an item's own key has that); and no more of the reader than the checks draw with", () => {
+test("each unit's code key has every file node loads and reads to check an item of each of its kinds, but for what is built (an item's own key has that); and not what other units alone run", () => {
   const r = spawnSync(process.execPath, [join(import.meta.dirname, "loads.ts")], { encoding: "utf8", maxBuffer: 1 << 26 });
   assert.equal(r.status, 0, r.stderr);
   const used = JSON.parse(r.stdout) as Record<string, string[]>;
-  const left = (files: string[], id: string) => { const has = new Set(files.map((f) => relative(REPO, f))); return [...used.modules, ...used[id]].filter((f) => !/^(build|web\/public)\//.test(f) && !has.has(f)); };
-  assert.deepEqual(Object.keys(used).sort(), [...Object.keys(UNITS), "modules"].sort());
-  for (const [id, unit] of Object.entries(UNITS)) {
+  const mine = (id: string) => used[id].filter((f) => !/^(build|web\/public)\//.test(f));
+  const left = (files: string[], id: string) => { const has = new Set(files.map((f) => relative(REPO, f))); return mine(id).filter((f) => !has.has(f)); };
+  assert.deepEqual(Object.keys(used).sort(), Object.keys(UNITS).sort());
+  for (const [id, unit] of Object.entries(units)) {
     const files = codeFiles(unit);
     assert.deepEqual(left(files, id), [], id);
-    // broken input: a key without a file the checks use
-    for (const f of ["web/src/layout.ts", "web/src/pack.ts", "web/test/view_checks.ts", "web/scripts/node.ts", "data/layout/pause_indopak13.json"]) assert.deepEqual([...new Set(left(files.filter((x) => relative(REPO, x) !== f), id))], [f], `${id}: ${f}`);
+    // broken input: a key without any one of the files the unit uses
+    assert.ok(mine(id).length > 10 && mine(id).includes(`web/test/units/${UNITS[id].module}`), id);
+    for (const f of mine(id)) assert.deepEqual(left(files.filter((x) => relative(REPO, x) !== f), id), [f], `${id}: ${f}`);
+    // and the key of what runs any unit, with nothing of the unit's own
+    assert.ok(left(importsOf(ENTRIES), id).includes(`web/test/units/${UNITS[id].module}`), id);
     for (const f of ["src/demo.ts", "src/stopgroups.ts", "test/layout.test.ts"]) { assert.ok(existsSync(join(REPO, "web", f)), f); assert.ok(!files.includes(join(REPO, "web", f)), `${id}: ${f}`); }
+  }
+  // broken input: a unit held to the key of one that runs other checks
+  assert.deepEqual(left(codeFiles(units.views), "madd").filter((f) => f.startsWith("web/scripts/")), ["web/scripts/madd_collisions.ts", "web/scripts/page_layouts.ts"]);
+  // an edit to one of these makes these units check again, and no others
+  const having = (f: string) => { assert.ok(existsSync(join(REPO, "web", f)), f); return Object.keys(UNITS).filter((id) => codeFiles(units[id]).includes(join(REPO, "web", f))); };
+  assert.deepEqual(having("scripts/madd_collisions.ts"), ["madd", "madd_lengths"]);
+  assert.deepEqual(having("test/pack_checks.ts"), ["global", "reading"]);
+  assert.deepEqual(having("test/pause_checks.ts"), ["pauses", "pauses13_indopak", "pauses16_indopak", "pauses15_indopak"]);
+  assert.deepEqual(having("test/indopak_checks.ts"), ["indopak"]);
+  assert.deepEqual(having("test/view_checks.ts"), Object.keys(UNITS).filter((id) => /^(views|shapes|indopak|lines|pauses)/.test(id)));
+  assert.deepEqual(having("src/layout.ts"), Object.keys(UNITS).filter((id) => !/^(global|reading)$/.test(id)));
+});
+
+test("a unit's jobs have each item once, in order, and the items of one group in one job", () => {
+  const items = ["a1", "a2", "b1", "b2", "b3", "c1", "d1"], group = (x: string) => x[0];
+  assert.deepEqual(jobsOf({ chunk: 3 }, items), [["a1", "a2", "b1"], ["b2", "b3", "c1"], ["d1"]]);
+  assert.deepEqual(jobsOf({ chunk: 3, group }, items), [["a1", "a2"], ["b1", "b2", "b3"], ["c1", "d1"]]);
+  assert.deepEqual(jobsOf({ chunk: 2, group }, items), [["a1", "a2"], ["b1", "b2", "b3"], ["c1", "d1"]]);   // (a group larger than a job)
+  for (const unit of [units.views, units.tanwin, units.global]) {
+    const all = unit.items(), jobs = jobsOf(unit, all);
+    assert.deepEqual(jobs.flat(), all);
+    const groups = jobs.flatMap((j) => [...new Set(j.map(unit.group!))]);
+    assert.equal(new Set(groups).size, groups.length, `${unit.id}: a group in two jobs`);   // (so its items stand together too)
   }
 });
 
@@ -202,6 +253,27 @@ test("layouts that share one fit are the layouts a fit of their own makes (marks
   }
   assert.equal(n, 7 * 7 * 9);
   assert.ok(fits < n * 15 / 4, `${fits} fits for ${n} layouts: the lines are shared`);
+});
+
+test("a page set apart from its first layout is the page the reader sets apart (`spacedFrom`, setting.ts `layoutSpaced`), and the marks-off layout two checks share is each one's own", () => {
+  let moved = 0, still = 0;
+  for (const rawi of ["hafs", "warsh"]) for (const marks of [true, false]) {
+    const v = loadView(rawi, 5), opt = { style: SLICE_STYLE, geometry: ctx.geom, marks, fitLine: memoFit() }, even = layoutPage(shaper, v, opt), got = spacedFrom(shaper, v, opt, even);
+    assert.deepEqual(got, layoutSpaced(shaper, v, opt), `${rawi}, marks ${marks}`);
+    if (got === even) still++; else { moved++; assert.notDeepEqual(got, even); }
+    if (marks) continue;
+    // (the marks off: what two checks read, and leave as it was)
+    assert.deepEqual(layoutUnmarked(ctx, v, opt.fitLine), even);
+    const signed = withTable(v), shared = layoutUnmarked(ctx, signed, opt.fitLine), before = structuredClone(shared);
+    assert.deepEqual(checkView(ctx, signed, opt.fitLine, () => shared), checkView(ctx, signed));
+    assert.deepEqual(checkPauses(ctx, v, signed, opt.fitLine, () => shared), checkPauses(ctx, v, signed));
+    assert.deepEqual(shared, before);
+  }
+  assert.ok(moved && still, `${moved} moved apart, ${still} not`);
+  // broken input: a page whose lines need room, said to need none
+  const v = loadView("hafs", 2), opt = { style: SLICE_STYLE, geometry: ctx.geom }, even = layoutPage(shaper, v, opt), needs = even.lines.slice(1).map((_, i) => (i ? 0 : 5 * LINE_PITCH / 4));
+  assert.ok(lineShifts(needs, LINE_PITCH));
+  assert.notDeepEqual(spacedFrom(shaper, v, opt, even, needs), spacedFrom(shaper, v, opt, even, needs.map(() => 0)));
 });
 
 /** What `Shaper.placed` keeps, frozen through: a drawing that changed a kept word would throw. */

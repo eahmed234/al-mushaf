@@ -19,7 +19,7 @@ import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { HAMZAH_UNDER, inkMeets, outlinePolys, pieces, verticalCut } from "../src/layout.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
-import { PAGES } from "../scripts/madd_collisions.ts";
+import { PAGES } from "../scripts/page_layouts.ts";
 import { clearance } from "../src/madd_check.ts";
 import { resolve } from "../src/pack.ts";
 import { loadPack } from "./packs.ts";

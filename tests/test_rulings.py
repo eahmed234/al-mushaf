@@ -6,6 +6,7 @@ Left out here: rulings marked provisional, not ruled, not built, and those whose
 import itertools
 import unittest
 
+from mushaf_core import yamlio
 from mushaf_core.paths import SPINE
 from mushaf_core.ruwat import RUWAT
 from mushaf_model.api import Mushaf
@@ -163,10 +164,9 @@ class UsulRulings(unittest.TestCase):
     def test_ya_idafa_has_no_as_hafs_wajh(self):
         """data/statements/ya_idafa.yaml rows are read from the page (2026-12-01; wafi 185-192, idah 161-169); `as_hafs`
         is not a wajh."""
-        import yaml
 
         from mushaf_core.paths import DATA
-        rows = yaml.safe_load((DATA / "statements" / "ya_idafa.yaml").read_text(encoding="utf-8"))
+        rows = yamlio.safe_load((DATA / "statements" / "ya_idafa.yaml").read_text(encoding="utf-8"))
         vals = [v for row in rows for vs in (row.get("values") or {}).values() for v in vs]
         self.assertTrue(vals)
         self.assertEqual([v for v in vals if v == "as_hafs"], [])

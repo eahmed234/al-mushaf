@@ -36,6 +36,7 @@ from collections import Counter
 from functools import lru_cache
 
 from mushaf_core import counts as C
+from mushaf_core import yamlio
 from mushaf_core.kfgqpc import load
 from mushaf_core.paths import BUILD, DATA, SOURCES
 from mushaf_core.spine import wid, words
@@ -53,8 +54,7 @@ _FOLD = str.maketrans("أإآٱىؤئةے", "ااااييوهي")
 
 @lru_cache(maxsize=1)
 def table() -> dict:
-    import yaml
-    return yaml.safe_load(PATH.read_text(encoding="utf-8"))
+    return yamlio.safe_load(PATH.read_text(encoding="utf-8"))
 
 
 def entry(rawi: str) -> dict:

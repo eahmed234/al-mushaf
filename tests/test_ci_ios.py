@@ -2,8 +2,7 @@
 import copy
 import unittest
 
-import yaml
-
+from mushaf_core import yamlio
 from mushaf_core.paths import ROOT
 
 FLOWS = ROOT / ".github/workflows"
@@ -11,7 +10,7 @@ FETCH = "node scripts/assets_from_site.mjs"
 
 
 def load(name: str) -> dict:
-    d = yaml.safe_load((FLOWS / name).read_text(encoding="utf-8"))
+    d = yamlio.safe_load((FLOWS / name).read_text(encoding="utf-8"))
     d["on"] = d.pop("on", None) or d.pop(True)   # (YAML reads a bare `on` as True)
     return d
 

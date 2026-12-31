@@ -172,10 +172,10 @@ def explained() -> dict[tuple[str, str], str]:
     """(rāwī, slot) → the group id of data/kfgqpc_explained.yaml (KFGQPC's print and the check's limits, read group by group)."""
     global _EXPLAINED
     if _EXPLAINED is None:
-        import yaml
+        from mushaf_core import yamlio
         from mushaf_core.paths import DATA
         f = DATA / "kfgqpc_explained.yaml"
-        groups = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else []
+        groups = yamlio.safe_load(f.read_text(encoding="utf-8")) if f.exists() else []
         _EXPLAINED = {(r, s): g["id"] for g in groups or [] for r, ss in g["ruwat"].items() for s in ss}
     return _EXPLAINED
 

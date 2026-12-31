@@ -2,10 +2,9 @@
 //! engine. The stops of a few pages, against whole passages read up to the word, stopped there, and on from the next;
 //! what a stopped word lists; the ways of its end; and how he goes on. `mushaf build` checks whole pages. Needs the
 //! built sources: `../sources`, or `MUSHAF_SOURCES`.
-use mushaf_engine::api::Mushaf;
+use crate::X;
 use mushaf_engine::labels::{Labels, waqf_pages};
-use mushaf_engine::layout::{LAYOUTS, Layout};
-use mushaf_engine::page::{Own, Render, View, WordItem, words_of};
+use mushaf_engine::page::{Own, View, WordItem, words_of};
 use mushaf_engine::pack::{At, packed};
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::slot::Slot;
@@ -14,16 +13,10 @@ use mushaf_engine::stops::checks::{Catalogue, Fault, Whole, base_of, contradicti
 use mushaf_engine::stops::{Again, Bundle, By, Delta, End, PageStops, Reads, SAID, Stop, bundle_name, page_stops};
 use rayon::prelude::*;
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::LazyLock;
 
-static X: LazyLock<Render> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    let m = Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap();
-    let l = Layout::load(Path::new(".."), &sources, m.e, LAYOUTS[0]).unwrap();
-    Render { m, l }
-});
 static LABELS: LazyLock<Labels> = LazyLock::new(|| Labels::load(Path::new("..")).unwrap());
 
 const KHALAF: &str = "khalaf_an_hamzah";

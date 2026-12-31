@@ -52,6 +52,13 @@ pub struct Capture<'e> {
     pub stops: Vec<AyahStop<'e>>,
 }
 
+impl<'e> Capture<'e> {
+    /// With the hash of the sūrah read without marks, which [`capture_seen`] leaves out.
+    pub fn whole(self, plain: &[Word<'e>]) -> Capture<'e> {
+        Capture { plain_sha: digest(plain), ..self }
+    }
+}
+
 /// A choice and the words it changes, or why it may not be read.
 #[derive(Clone, Serialize)]
 pub struct Switch<'e> {
@@ -179,7 +186,7 @@ fn stop_keys(c: &Choices) -> BTreeSet<&'static str> {
 
 pub fn capture<'e>(e: &'e Engine, r: Rawi, sura: u32) -> Res<Capture<'e>> {
     let (c, plain) = capture_seen(e, r, sura, &mut ())?;
-    Ok(Capture { plain_sha: digest(&plain), ..c })
+    Ok(c.whole(&plain))
 }
 
 /// A reading of the passage, shown to who looks on.

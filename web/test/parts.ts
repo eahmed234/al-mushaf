@@ -7,7 +7,7 @@
  * the day it is written, and one that reads a unit it is not named for fails there (corpus.ts `corpus`).
  */
 import { readdirSync } from "node:fs";
-import { UNITS, type Unit } from "./corpus_units.ts";
+import { UNITS, type UnitEntry } from "./corpus_units.ts";
 
 export interface Part { units: string[]; files: string[]; cost: number }
 
@@ -23,7 +23,7 @@ const FILE_COST = 2;
 export const testFiles = (): string[] => readdirSync(import.meta.dirname).filter((f) => f.endsWith(".test.ts")).sort();
 
 /** The units that must run together: those that share a test file, directly or through others. */
-function groups(units: Record<string, Pick<Unit, "tests" | "cost">>): string[][] {
+function groups(units: Record<string, Pick<UnitEntry, "tests" | "cost">>): string[][] {
   const out: string[][] = [];
   for (const id of Object.keys(units)) {
     const near = out.filter((g) => g.some((o) => units[o].tests.some((t) => units[id].tests.includes(t))));
@@ -34,7 +34,7 @@ function groups(units: Record<string, Pick<Unit, "tests" | "cost">>): string[][]
 }
 
 /** The checks in `n` parts. */
-export function parts(n: number, units: Record<string, Pick<Unit, "tests" | "cost">> = UNITS, files: string[] = testFiles()): Part[] {
+export function parts(n: number, units: Record<string, Pick<UnitEntry, "tests" | "cost">> = UNITS, files: string[] = testFiles()): Part[] {
   if (!Number.isInteger(n) || n < 1) throw new Error(`parts: ${n} is no number of parts`);
   const missing = Object.entries(units).flatMap(([id, u]) => u.tests.filter((t) => !files.includes(t)).map((t) => `${id}: ${t}`));
   if (missing.length) throw new Error(`parts: no such test file (corpus_units.ts \`tests\`): ${missing.join(", ")}`);

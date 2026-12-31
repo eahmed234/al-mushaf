@@ -1,12 +1,12 @@
 //! Page packs: a client with no engine resolves any choice on a page to the engine's own view of it; the rows a page
 //! and the whole reading are judged by; and the catalogue of a rāwī's options. `mushaf build` samples every page
 //! (`proof.rs` is the proof's own test). Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
-use mushaf_engine::api::{self, Mushaf};
+use crate::X;
+use mushaf_engine::api;
 use mushaf_engine::catalogue::{Catalogue, Entry, Sort, Wajh, catalogue};
 use mushaf_engine::labels::Labels;
-use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::pack::{self, Constraint, Facts, Kind, Pack, PageKey, Refused, packed};
-use mushaf_engine::page::{Render, words_of};
+use mushaf_engine::page::words_of;
 use mushaf_engine::prove::{self, Case, REFUSED};
 use mushaf_engine::random::Random;
 use mushaf_engine::rawi::Rawi;
@@ -18,15 +18,8 @@ use mushaf_engine::validity;
 use mushaf_engine::vocab::{Val, Vals};
 use rayon::prelude::*;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::LazyLock;
-
-static X: LazyLock<Render> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    let m = Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap();
-    let l = Layout::load(Path::new(".."), &sources, m.e, LAYOUTS[0]).unwrap();
-    Render { m, l }
-});
 
 /// Warsh's badal and what it is read with (3, 19); a farsh khulf (Khallād 1: 1:6:2); stop forms, on a page that ends a
 /// sūrah (Khallād 261); Qālūn 213, where the munfaṣil changes a word only with the ṣilah before a hamzah; al-Sūsī 355,

@@ -24,11 +24,13 @@ export interface ScriptCtx {
   known: ReadonlySet<string>;
   /** Words already looked at (a word is on many pages). */
   seen: Set<string>;
+  /** What was asked of a word and was right, by the section and all that its answer is read from (`right`). */
+  passed?: Set<string>;
   /** Those of the page in hand that were not. */
   fresh: Word[];
 }
-export const scriptCtx = async (): Promise<ScriptCtx> =>
-  ({ shaper: await loadIndopak(), known: new Set(linesOf(readFileSync(TEXT, "utf8")).flatMap(clusters)), seen: new Set(), fresh: [] });
+export const scriptCtx = async (shaper?: Shaper): Promise<ScriptCtx> =>
+  ({ shaper: shaper ?? await loadIndopak(), known: new Set(linesOf(readFileSync(TEXT, "utf8")).flatMap(clusters)), seen: new Set(), fresh: [] });
 
 const PAUSE = /[\u06d6-\u06db\u0614\u0615\u0617\u08d5-\u08d7\u08db\u08dd-\u08df\u08e2\u06dd\u06de\u06e9\u034f]/gu;
 const MARK = /[\u064b-\u065f\u0670\u06dc-\u06ed\u08d3-\u08ff\u089c]/u;
@@ -82,17 +84,29 @@ export const rasm = (t: string): string => t.replace(/[أإآٱ]/gu, "ا").repla
  *  point with its seat. */
 const ENGINE_ONLY = /[\u06e1\u06e0\u06e4\u065e\u0671\u0622-\u0626]/u;
 
+/** Asks `check` of a word unless the same was asked before, of the same `of`, and was right: a word is on many pages and in every
+ *  rāwī's. What was wrong is asked again, so each place that has it is named. */
+function right(ctx: ScriptCtx, section: string, of: string, check: () => void): void {
+  const key = `${section} ${of}`, passed = (ctx.passed ??= new Set());
+  if (passed.has(key)) return;
+  check();
+  passed.add(key);
+}
+
 export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): { words: number; signs: number } {
   const S = sections(), out = { words: 0, signs: 0 };
   const wordsOf = (v: PageView) => textLines(v).flatMap((l) => l.items.filter((i): i is Word => i.t === "word" && (i.text ?? i.hafs) != null));
   const was = wordsOf(engine), now = wordsOf(drawn);
   const at = (it: Word) => `${drawn.rawi} p${drawn.page} ${it.slot} ${it.text ?? it.hafs}`;
   assert.equal(now.length, was.length);
-  S.run("rasm", () => now.forEach((it, k) => assert.equal(rasm((it.text ?? it.hafs)!), rasm((was[k].text ?? was[k].hafs)!), `${at(it)}: other letters`)));
-  S.run("own_signs", () => now.forEach((it) => assert.doesNotMatch((it.text ?? it.hafs)!, ENGINE_ONLY, `${at(it)}: a sign of the engine's`)));
-  S.run("clusters", () => now.forEach((it) => {
-    for (const c of clusters((it.text ?? it.hafs)!)) assert.ok(ctx.known.has(c) || OF_OTHERS.test(c) || OTHER_WORDS.has(c), `${at(it)}: no word of the Indo-Pak text has ${[...c].map((x) => x.codePointAt(0)!.toString(16)).join(" ")} on one letter`);
+  S.run("rasm", () => now.forEach((it, k) => {
+    const text = (it.text ?? it.hafs)!, his = (was[k].text ?? was[k].hafs)!;
+    right(ctx, "rasm", JSON.stringify([text, his]), () => assert.equal(rasm(text), rasm(his), `${at(it)}: other letters`));
   }));
+  S.run("own_signs", () => now.forEach((it) => assert.doesNotMatch((it.text ?? it.hafs)!, ENGINE_ONLY, `${at(it)}: a sign of the engine's`)));
+  S.run("clusters", () => now.forEach((it) => right(ctx, "clusters", (it.text ?? it.hafs)!, () => {
+    for (const c of clusters((it.text ?? it.hafs)!)) assert.ok(ctx.known.has(c) || OF_OTHERS.test(c) || OTHER_WORDS.has(c), `${at(it)}: no word of the Indo-Pak text has ${[...c].map((x) => x.codePointAt(0)!.toString(16)).join(" ")} on one letter`);
+  })));
   S.run("meets", () => now.forEach((it) => {
     out.words++;
     const text = (it.text ?? it.hafs)!, key = JSON.stringify([text, it.dot, it.taqlil]);
@@ -110,7 +124,11 @@ export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): 
     const not = bowlFault(ctx.shaper, text, piecesOf(ctx.shaper, it));
     assert.equal(not, null, `${at(it)}: ${not}`);
   }));
-  S.run("signs_after", () => was.forEach((it) => { const not = signFault(it); assert.equal(not, null, `${at(it)}: ${not}`); }));
+  S.run("signs_after", () => was.forEach((it) => {
+    if (!signed(it)) return;
+    // (all of the word but where it stands)
+    right(ctx, "signs_after", JSON.stringify({ ...it, slot: "" }), () => { const not = signFault(it); assert.equal(not, null, `${at(it)}: ${not}`); });
+  }));
   S.run("drawn", () => ctx.fresh.splice(0).forEach((it) => { const not = undrawn(ctx.shaper, it); assert.equal(not, null, `${at(it)}: ${not}`); }));
   if (S.fails.length) throw new SectionsFailed(S.fails);
   return out;
@@ -120,7 +138,7 @@ export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): 
  *  and the lists draw a word (`spell` of `drawnText`), or null: it is the page's word, respelt first and given its sign after
  *  (`respellWord`), whether stopped on or joined, with its own hamzah's madd or not. */
 export function signFault(it: Word, spell: (text: string, around: Around) => string = (t, a) => respell(t, a).text): string | null {
-  if (!it.pause && it.sajdah === undefined) return null;
+  if (!signed(it)) return null;
   for (const stops of [true, false]) for (const madd of [true, false]) {
     const around: Around = { before: null, after: stops ? null : "قَالَ", begins: true, stops, madd };
     const alone = spell(drawnText(it)!, { ...around, zeros: unreadOwn(drawnItem(it)) }), page = drawnText(respellWord(it, around))!;
@@ -128,6 +146,7 @@ export function signFault(it: Word, spell: (text: string, around: Around) => str
   }
   return null;
 }
+const signed = (it: Word) => !!it.pause || it.sajdah !== undefined;
 const hex = (t: string) => Array.from(t, (c) => c.codePointAt(0)!.toString(16)).join(" ");
 
 /** The signs drawn in, not the font's: `SIGN_GLYPH` (the tas-hīl diamond, the rings) and past them the stand-ins (src/shape.ts). */

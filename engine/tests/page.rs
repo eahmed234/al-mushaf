@@ -1,9 +1,9 @@
 //! The page view (docs/render.md, schema 5): a reshaping of the reading that a renderer with no qirāʾāt draws. Most
 //! tests build a page's lines from the spine (any run of words, cut anywhere, even inside an āyah); the real pages take
 //! theirs from data/layout/madinah15.json. Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
-use mushaf_engine::api::Mushaf;
-use mushaf_engine::layout::{LAYOUTS, Layout, Row, RowKind};
-use mushaf_engine::page::{Item, Line, Read, Render, Rule, View, WordItem, split_pause, words_of};
+use crate::{SOURCES, X};
+use mushaf_engine::layout::{Row, RowKind};
+use mushaf_engine::page::{Item, Line, Read, Rule, View, WordItem, split_pause, words_of};
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::records::Word;
 use mushaf_engine::slot::Slot;
@@ -13,16 +13,6 @@ use rayon::prelude::*;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
-
-static SOURCES: LazyLock<PathBuf> =
-    LazyLock::new(|| std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from));
-static X: LazyLock<Render> = LazyLock::new(|| {
-    let m = Mushaf::load(Path::new(".."), &SOURCES.join("spine/hafs.jsonl")).unwrap();
-    let l = Layout::load(Path::new(".."), &SOURCES, m.e, LAYOUTS[0]).unwrap();
-    Render { m, l }
-});
 
 const KHALAF: &str = "khalaf_an_hamzah";
 /// From inside an āyah to inside another: 2:17-20 are read, the page keeps its words.

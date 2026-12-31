@@ -17,7 +17,8 @@ import { readerGeometry } from "../src/setting.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 import { UNITS } from "./corpus_units.ts";
 import { INK_OPEN, INK_UNITS, inkFaults, inkFound, inkWritten, readRegister, type InkRegister } from "./registers.ts";
-import { checkView, INK_AS_SET, type ViewCtx } from "./view_checks.ts";
+import type { ViewCtx } from "./fits.ts";
+import { checkView, INK_AS_SET } from "./view_checks.ts";
 
 test("a word moved onto its neighbour is found, under the two words' slots (Ḥafṣ, p. 3)", async () => {
   const shaper = await loadShaper(), v = loadView("hafs", 3);

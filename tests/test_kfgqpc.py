@@ -138,6 +138,36 @@ class Load(unittest.TestCase):
                 load(self.package(d, "\ufc00", names=("a.json", "b.json")))
 
 
+class Kept(unittest.TestCase):
+    """`load` answers from what it kept only for the same file read by the same reader."""
+
+    def test_a_changed_file_or_reader_is_read_again(self):
+        from mushaf_core import kfgqpc
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(kfgqpc, "CACHE", Path(d) / "c"), \
+                mock.patch.object(kfgqpc, "SOURCES", Path(d)), mock.patch.object(kfgqpc, "_READ", {}):
+            f = Path(d) / "p.json"
+            write = lambda word: f.write_text(json.dumps([{"sura_no": 1, "aya_no": 1, "aya_text": word}]), encoding="utf-8")
+            read = lambda: kfgqpc.load(f)[0]["aya_text"]
+            write("a")
+            self.assertEqual(read(), "a")
+            kfgqpc.load(f)[0]["aya_text"] = "changed by a caller"
+            self.assertEqual(read(), "a")
+            (kept,) = (Path(d) / "c").iterdir()
+            kept.write_text(json.dumps({**json.loads(kept.read_text(encoding="utf-8")), "verses": [{"aya_text": "kept"}]}),
+                            encoding="utf-8")                                        # planted: tells a kept answer from a new one
+            kfgqpc._READ.clear()
+            self.assertEqual(read(), "kept")
+            with mock.patch.object(kfgqpc, "_reader_hash", lambda: "another reader"):   # planted
+                self.assertEqual(read(), "a")
+            write("b")                                                              # planted
+            self.assertEqual(read(), "b")
+            self.assertEqual(len(list((Path(d) / "c").iterdir())), 1)                   # (one file for a source, replaced)
+            with mock.patch.object(kfgqpc, "SOURCES", Path(d) / "elsewhere"):          # not a file of sources/: nothing is kept
+                n = len(list((Path(d) / "c").iterdir()))
+                write("c")
+                self.assertEqual((read(), len(list((Path(d) / "c").iterdir()))), ("c", n))
+
+
 class LoadWord(unittest.TestCase):
     """KFGQPC's v3.0 is a Word file: its verses, their numbers and its new letters (mushaf_core/kfgqpc.py)."""
 

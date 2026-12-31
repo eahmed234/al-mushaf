@@ -61,10 +61,9 @@ jobs:
       - run: '[ "${{ steps.cargo.outputs.cache-hit }}" != true ] || git ls-files -z engine | xargs -0 touch -d 2000-01-01'
       - run: cargo test --release --locked --manifest-path engine/Cargo.toml
       - run: ./mushaf check
-      # every row of the record (every rāwī, every sūrah) read again
-      - run: ./mushaf record check
-      # what the engine says of a word against itself: its text, its rule lines, its choices (data/audit_open.yaml: what is known)
-      - run: ./mushaf audit
+      # every row of the record (every rāwī, every sūrah) read again, and of the same reading the audit: what the engine says of
+      # a word against itself, its text, its rule lines, its choices (data/audit_open.yaml: what is known)
+      - run: ./mushaf record check --audit
       # books/ and build/ are not here: the tests that need them skip (tests/needs.py).
       # --strict fails on any skipped test tests/ci_skips.txt does not list, and on a module where no test ran
       - run: python tools/test.py -j 4 --strict

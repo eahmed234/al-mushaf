@@ -4,14 +4,17 @@
     python3 tools/ship.py --accept   # the moved readings are right (the maintainer's word): retake the record
     python3 tools/ship.py --site     # the packs and the site too: for a change to how a page is built or drawn
 
-First the engine is built; then, side by side, `report` (tools/check.py: ./mushaf record check, the files well formed,
-and each changed word with KFGQPC's verdict) and `ledger` (checks.ledger: every ruling read off a page that held still
+First the engine is built; then, side by side, `report` (tools/check.py --ship: ./mushaf record check --audit, which
+reads every row once for the record and for the audit, what the engine says of a word against itself; the farsh files
+well formed; and each changed word with KFGQPC's verdict) and `ledger` (checks.ledger: every ruling read off a page that held still
 holds). Where a reading moved and --accept was not given, the report and any lost ruling are shown and the run ends with
-status 2. Otherwise the rest runs side by side, each step once those it needs are done, and the first that fails stops
-the run: the record retaken, the engine's tests, ./mushaf audit (what the engine says of a word against itself),
-./mushaf check, KFGQPC over every sūrah, no book's words in a tracked file, and the Python tests. With --site also the
-packs with their stops, madd data and proofs, the verses that give the rulings, the shaping of every page's text, and
-web's checks: CI makes and checks these on every push, and publishes nothing where one fails.
+status 2; a contradiction the audit found is then among the report's problems, and stops the run once the readings are
+accepted or where none moved (the audit does not read the record, so it is the same after a retake). Otherwise the rest runs side by side, each step once those it needs are done, and the first that fails stops
+the run: the record retaken (once ./mushaf check has passed), the engine's tests, ./mushaf check (the statements and relations), KFGQPC over every sūrah (checks.api), no book's words in
+a tracked file (checks.book_quotes), and the Python tests. With --site also the packs with their stops, madd data and
+proofs, the verses that give the rulings, the shaping of every page's text, and web's checks: CI makes and checks these
+on every push, and publishes nothing where one fails. The Python test modules that read the packs or the page views
+(BUILD_TESTS) then run after the build, the others at once.
 
 Each step's whole output is build/ship/NAME.log. At most CORES cores in all. It commits and deploys nothing: CI checks
 and builds again on the push, and publishes from main.
@@ -38,6 +41,8 @@ CORES = 7   # (the machine is somebody's desktop)
 LAYOUTS = ("madinah15", "indopak13", "indopak16", "indopak15")   # the page layouts `./mushaf build` builds (engine/src/layout.rs LAYOUTS)
 # what `./mushaf build` says of each layout: the line's name, and its end where nothing is wrong
 FOUND = {"proof": ", 0 wrong", "stops": ", 0 faults", "madd": ", 0 problems"}
+# the Python test modules that read what `./mushaf build` makes (build/pack, build/stop, build/page)
+BUILD_TESTS = ("test_madd_data", "test_print_colour", "test_print_margin")
 
 
 class Failed(Exception):
@@ -91,7 +96,7 @@ class Steps:
             raise
         except Exception as e:   # noqa: BLE001 - a fault of the step's own stops the run as a command's does
             self.fail(f"{name}: {type(e).__name__}: {e}")
-        print(f"{name:9} {time.time() - t:4.0f} s, at {time.time() - self.t0:3.0f} s  {line or ''}", flush=True)
+        print(f"{name:11} {time.time() - t:4.0f} s, at {time.time() - self.t0:3.0f} s  {line or ''}", flush=True)
 
     def run(self, steps: dict) -> bool:
         """`steps`: name → (the names it needs, a function giving the line to print). Whether every step was done."""
@@ -160,11 +165,11 @@ def first_steps(S: Steps, py, found: dict) -> dict:
 
     def report():
         REPORT.unlink(missing_ok=True)   # (a report of an earlier run must not stand for this one)
-        code, out = S.sh("report", [py, "tools/check.py"], ok=(0, 1))
+        code, out = S.sh("report", [py, "tools/check.py", "--ship"], ok=(0, 1))
         if not REPORT.exists():
             S.fail(f"report: tools/check.py wrote none (status {code})\n" + "\n".join(out.strip().splitlines()[-25:]))
         rep = found["report"] = json.loads(REPORT.read_text(encoding="utf-8"))
-        return f"{len(rep['record']['moved'])} rows not as recorded, {len(rep['problems'])} problems"
+        return f"{len(rep['record']['moved'])} rows not as recorded, {len(rep['problems'])} problems\n    {rep['audit']}"
 
     def ledger():
         found["ledger"] = S.sh("ledger", [py, "-m", "checks.ledger"], ok=(0, 1))
@@ -184,12 +189,11 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
         return step
 
     def kfgqpc():
-        S.sh("kfgqpc", [py, "-m", "checks.usul_debt"])
-        n = sum(1 for r in json.loads((ROOT / "build/usul_debt.json").read_text()) if not r["explained"])
-        if n:
-            S.fail(f"kfgqpc: {n} words differ from KFGQPC with no explanation in data/kfgqpc_explained.yaml: "
-                   "build/usul_debt.md")
-        return "0 open words"
+        code, out = S.sh("kfgqpc", [py, "-m", "checks.api", "--all", "--jobs", CORES], ok=(0, 1))
+        if code:
+            S.fail("kfgqpc: checks.api failed. `python -m checks.usul_debt` writes the differences sorted for reading "
+                   f"(build/usul_debt.md)  ({LOGS / 'kfgqpc.log'})\n" + "\n".join(out.strip().splitlines()[-25:]))
+        return last(out, r"^of the \d+ that differ")
 
     def build():
         why, line = build_verdict(*S.sh("build", [mushaf, "build"], ok=(0, 1)))
@@ -207,24 +211,29 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
         return last(out, r"^reconciled:")
 
     steps = {"engine tests": ((), one("engine-tests", ["cargo", "test", "--release"], cwd=ROOT / "engine")),
-             "audit": ((), one("audit", [mushaf, "audit"], r"^\d+ rows audited")),
              "data": ((), one("data", [mushaf, "check"], r".")),
              "kfgqpc": ((), kfgqpc),
              "quotes": ((), one("quotes", [py, "-m", "checks.book_quotes"], r"^book quotes")),
              "tests": ((), one("tests", [py, "tools/test.py"], r"^total"))}
     if site:
-        steps |= {"build": ((), build),
+        early = sorted(p.stem for p in (ROOT / "tests").glob("test_*.py") if p.stem not in BUILD_TESTS)
+        steps["tests"] = ((), one("tests", [py, "tools/test.py", *early], r"^total"))
+        steps |= {"built tests": (("build",), one("tests-built", [py, "tools/test.py", *BUILD_TESTS], r"^total")),
+                  "build": ((), build),
                   "shawahid": (("build",), shawahid),
                   "reconciled": ((), reconciled),
                   "shapes": (("build",), one("shapes", [py, "-m", "render.shapes"], r"texts shaped")),
                   "typecheck": ((), one("typecheck", [*npm, "typecheck"], cwd=ROOT / "web")),
-                  "assets": (("build", "shawahid", "shapes"), one("assets", [*npm, "assets"], cwd=ROOT / "web")),
-                  # (web/test/decisions.test.ts makes the page /decisions/ of what `reconciled` wrote)
-                  "web": (("assets", "reconciled"), one("web", ["npm", "test"], r"^ℹ fail", cwd=ROOT / "web"))}
-        steps["tests"] = (("build", "shawahid", "shapes"), steps["tests"][1])   # (a few of them read what was built)
+                  "assets": (("build", "shawahid"), one("assets", [*npm, "assets"], cwd=ROOT / "web")),
+                  # (web/test/decisions.test.ts makes the page /decisions/ of what `reconciled` wrote; the parity and corpus
+                  # tests read what `shapes` wrote)
+                  "web": (("assets", "reconciled", "shapes"), one("web", ["npm", "test"], r"^ℹ fail", cwd=ROOT / "web"))}
     if take:
-        steps["take"] = ((), one("take", [mushaf, "record", "take", "--accept"], r"^recorded"))
-        steps["tests"] = ((*steps["tests"][0], "take"), steps["tests"][1])   # (the tests read the record)
+        # (not before the data is checked: the report, run with --ship, leaves that to `data`)
+        steps["take"] = (("data",), one("take", [mushaf, "record", "take", "--accept"], r"^recorded"))
+        for n in ("tests", "built tests"):
+            if n in steps:
+                steps[n] = ((*steps[n][0], "take"), steps[n][1])   # (the tests read the record)
     return steps
 
 

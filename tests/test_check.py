@@ -173,6 +173,40 @@ class Statements(unittest.TestCase):
         self.assertTrue(any("'no_such_wajh' is not a value of" in m for m in msgs), msgs)
 
 
+class Ship(unittest.TestCase):
+    def test_ship_leaves_out_only_what_its_own_steps_check(self):
+        """--ship: the validator and the book quotes are not run here, and are without it."""
+        for ship in (False, True):
+            with mock.patch.object(C, "changed_files", return_value=["data/statements/x.yaml"]), \
+                    mock.patch.object(C, "base_tree", return_value=Path("/base")), \
+                    mock.patch.object(C, "statements_findings", side_effect=lambda d: []) as st, \
+                    mock.patch.object(C, "book_text_findings", return_value=[]), \
+                    mock.patch.object(C, "book_quote_findings", return_value=([], "")) as bq, \
+                    mock.patch.object(C, "record_check", return_value=(0, said() + (AUDITED if ship else ""))) as rc, \
+                    mock.patch.object(C, "retaken", return_value={}), mock.patch.object(C, "explained", return_value={}):
+                st.__name__ = "statements_findings"
+                rep = C.run(log=lambda s: None, ship=ship)
+            self.assertEqual((st.called, bq.called), (not ship, not ship))
+            self.assertEqual("book quotes: left to checks.book_quotes" in rep["stages"], ship)
+            self.assertEqual((rc.call_args.kwargs["audit"], rep.get("audit"), rep["problems"]), (ship, AUDITED.strip() if ship else None, []))
+
+    def test_a_contradiction_the_audit_found_is_a_problem(self):
+        """The record's lines stay its own; a fault of the audit's is a problem whether a reading moved or not."""
+        fault = "line_says_drawn warsh 104:8:3 hadhf_damm [default]: listed as tahqiq"
+        bad = AUDITED.replace(" 0 contra", " 1 contra")
+        bare = "no row of the record has a rule of: badal\n"
+        for rows in ((), ("warsh 104: default moved",)):
+            out, audit = C.audit_part(said(*rows) + bare + fault + "\n" + bad)
+            self.assertEqual((out, audit), (said(*rows) + bare, fault + "\n" + bad))
+            line, found = C.audit_findings(4 if rows else 3, audit)
+            self.assertEqual((line, [(f["check"], f["message"]) for f in found]), (bad.strip(), [("audit", fault)]))
+        self.assertEqual(C.audit_findings(1, AUDITED), (AUDITED.strip(), []))
+        # no verdict, or one its status contradicts
+        self.assertEqual(len(C.audit_findings(0, "")[1]), 1)
+        self.assertEqual(len(C.audit_findings(3, "not audited: x\n")[1]), 1)
+        self.assertEqual(len(C.audit_findings(3, AUDITED)[1]), 1)
+
+
 def rec(text, alts=(), rules=(), farsh=(), kf=None):
     return [text, list(alts), [list(r) for r in rules], list(farsh), kf]
 
@@ -219,6 +253,10 @@ def said(*rows: str, read: int = 2280, moved: int | None = None) -> str:
     return words + f"{read} rows read, {len(rows) if moved is None else moved} not as recorded, in 9 s\n"
 
 
+# what `--audit` prints after it where nothing is wrong
+AUDITED = "2280 rows audited: 0 contradictions not known, 0 known no longer found, 0 known, in 9 s\n"
+
+
 class Record(unittest.TestCase):
     """The rows compared: those `mushaf record check` names, and those the record was retaken for since the base."""
 
@@ -239,6 +277,11 @@ class Record(unittest.TestCase):
         with done(1):
             self.assertEqual(C.record_check([2, 18]), (1, said()))
         with done(2), self.assertRaises(SystemExit):
+            C.record_check()
+        with done(3) as ran:
+            self.assertEqual(C.record_check(audit=True), (3, said()))
+            self.assertIn("--audit", ran.call_args.args[0])
+        with done(3), self.assertRaises(SystemExit):
             C.record_check()
 
     def test_rows_retaken_since_the_base(self):

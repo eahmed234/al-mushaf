@@ -1,24 +1,16 @@
 //! What a page's view and the catalogue of options say of a key beside its values. Needs the built sources: `../sources`, or
 //! `MUSHAF_SOURCES`.
-use mushaf_engine::api::{self, Mushaf};
+use crate::X as RENDER;
+use mushaf_engine::api;
 use mushaf_engine::catalogue::catalogue;
 use mushaf_engine::labels::Labels;
-use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::pack;
-use mushaf_engine::page::{Render, View, words_of};
+use mushaf_engine::page::{View, words_of};
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::Chosen;
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
-
-static RENDER: LazyLock<Render> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    let m = Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap();
-    let l = Layout::load(Path::new(".."), &sources, m.e, LAYOUTS[0]).unwrap();
-    Render { m, l }
-});
+use std::path::Path;
 
 /// The keys whose rules the web app's checks expect no bar of (`NO_BAR` of web/test/view_checks.ts).
 fn no_bar() -> BTreeSet<String> {

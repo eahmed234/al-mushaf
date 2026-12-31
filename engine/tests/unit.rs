@@ -475,8 +475,9 @@ mod stops_checks {
     }
 }
 
-mod no_test_in_src {
-    //! The crate is built with `test = false` (Cargo.toml), so a test written under `src/` would never run.
+mod no_test_left_out {
+    //! The crate is built with `test = false` and `autotests = false` (Cargo.toml), so a test written under `src/`, or in a file
+    //! of `tests/` that is neither a module of `main.rs` nor a `[[test]]`, would never run.
     use std::path::Path;
 
     /// The lines of a source text that make a test of it.
@@ -501,6 +502,24 @@ mod no_test_in_src {
         let mut out = Vec::new();
         found(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut out);
         assert!(out.is_empty(), "a test under src/ does not run (Cargo.toml, test = false): move it to tests/\n{}", out.join("\n"));
+    }
+
+    /// The files of `tests/` that no program has.
+    fn left_out(files: &[String], main: &str, cargo: &str) -> Vec<String> {
+        let has = |text: &str, line: String| text.lines().any(|l| l == line);
+        files.iter().filter(|f| !has(main, format!("mod {f};")) && !has(cargo, format!("name = \"{f}\""))).cloned().collect()
+    }
+
+    #[test]
+    fn every_file_of_tests_is_run() {
+        let read = |f: &str| std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(f)).unwrap();
+        let dir = std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests")).unwrap().map(|e| e.unwrap().path());
+        let files: Vec<String> = dir.map(|p| p.file_stem().unwrap().to_str().unwrap().to_owned()).collect();
+        let (main, cargo) = (read("tests/main.rs"), read("Cargo.toml"));
+        assert_eq!(left_out(&files, &main, &cargo), Vec::<String>::new(), "name it in tests/main.rs");
+        // broken input: a file nobody names, and a module taken out
+        assert_eq!(left_out(&["not_named".into()], &main, &cargo), ["not_named"]);
+        assert_eq!(left_out(&files, &main.replace("mod stops;\n", ""), &cargo), ["stops"]);
     }
 
     #[test]

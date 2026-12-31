@@ -8,8 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import yaml
-
+from mushaf_core import yamlio
 from mushaf_core.paths import ROOT
 
 WORKFLOW = ROOT / ".github/workflows/ci.yml"
@@ -18,8 +17,8 @@ CHECKS = {"tests", "site", "web"}
 PROOFS = {"build/pack/proof.json", "build/indopak13/pack/proof.json", "build/indopak16/pack/proof.json", "build/indopak15/pack/proof.json"}
 # the commands of each job that checks, each a line of its own: nothing narrows it and nothing hides that it failed
 RUNS = {
-    "tests": ("cargo test --release --locked --manifest-path engine/Cargo.toml", "./mushaf check", "./mushaf record check",
-              "./mushaf audit", "python tools/test.py -j 4 --strict", "python -m checks.ledger", "python -m checks.api --all"),
+    "tests": ("cargo test --release --locked --manifest-path engine/Cargo.toml", "./mushaf check",
+              "./mushaf record check --audit", "python tools/test.py -j 4 --strict", "python -m checks.ledger", "python -m checks.api --all"),
     "site": ("cargo fetch --locked --manifest-path engine/Cargo.toml", "./mushaf build", "python -m render.shapes", "python tools/test.py test_madd_data", "python -m render.shawahid_data build",
              "python -m checks.shawahid_pages", "python -m render.reconciled_data build", "npm run assets", "npm run typecheck", "npm run bundle", "tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public"),
     "web": ("tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/6"),
@@ -172,7 +171,7 @@ def step(job: str, **change):
 
 class DeployGate(unittest.TestCase):
     def setUp(self):
-        self.ci = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+        self.ci = yamlio.safe_load(WORKFLOW.read_text(encoding="utf-8"))
 
     def test_the_workflow_as_it_is(self):
         self.assertEqual(problems(self.ci), [])
@@ -184,7 +183,9 @@ class DeployGate(unittest.TestCase):
             "a deploy on every branch": lambda c: c["jobs"]["deploy"].pop("if"),
             "a deploy after a failure": lambda c: c["jobs"]["deploy"].update(
                 {"if": "always() && github.event_name == 'push' && github.ref == 'refs/heads/main'"}),
-            "a record read in part": rerun("tests", "./mushaf record check", "./mushaf record check --surah 1"),
+            "a record read in part": rerun("tests", "./mushaf record check --audit", "./mushaf record check --audit --surah 1"),
+            "a record that is not checked": rerun("tests", "./mushaf record check --audit", "true"),
+            "a record checked without the audit": rerun("tests", "./mushaf record check --audit", "./mushaf record check"),
             "a test run whose failure is hidden": rerun("tests", "python tools/test.py -j 4 --strict",
                                                         "python tools/test.py -j 4 --strict || true"),
             "tests that let skips pass": rerun("tests", "python tools/test.py -j 4 --strict",
@@ -237,7 +238,7 @@ class DeployGate(unittest.TestCase):
 
     def test_every_action_is_pinned_to_a_commit(self):
         for f in sorted((ROOT / ".github/workflows").glob("*.yml")):
-            self.assertEqual(unpinned(yaml.safe_load(f.read_text(encoding="utf-8"))), [], f.name)
+            self.assertEqual(unpinned(yamlio.safe_load(f.read_text(encoding="utf-8"))), [], f.name)
         for bad in ("actions/checkout@v4", "actions/checkout@3d3c42e", "actions/checkout@main"):
             self.assertEqual(unpinned({"jobs": {"a": {"steps": [{"uses": bad}]}}}), [bad])
 

@@ -1,18 +1,13 @@
 //! The readings beside the twenty: each reads as its rāwī wherever the data does not name it. And the two rules only they
 //! have. Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
-use mushaf_engine::api::Mushaf;
+use crate::M;
 use mushaf_engine::madd_place::{Of, Rule};
 use mushaf_engine::rawi::{BESIDE, Beside, Rawi, Ruwat, inherit, problems};
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::{Chosen, Ref};
 use rayon::prelude::*;
-use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-static M: LazyLock<Mushaf> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap()
-});
 fn hafs() -> Rawi {
     Rawi::parse("hafs-tayyibah").unwrap()
 }

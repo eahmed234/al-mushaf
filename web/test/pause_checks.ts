@@ -10,10 +10,9 @@ import { PAUSE_SIGN_NAMES, type PauseSignName } from "../src/pause_shapes.ts";
 import { table } from "../src/pause_table.ts";
 import { withPauseSigns, type PauseTable } from "../src/pausesigns.ts";
 import { pauseGroupGlyph } from "../src/shape.ts";
-import { layoutSpaced } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { sections, SectionsFailed } from "./sections.ts";
-import type { ViewCtx } from "./view_checks.ts";
+import { spacedFrom, type ViewCtx } from "./fits.ts";
 import { rawiOf } from "../src/ruwat.ts";
 
 export const withTable = (v: PageView): PageView => withPauseSigns(v, table);
@@ -36,11 +35,12 @@ export function wanted(v: PageView, t: PauseTable): { slot: string; g: number }[
 
 export interface PauseContribution { columns: number; rows: number; tails: number; near: number }
 
-/** `drawn`: the view with its signs, in the script it is drawn in. */
-export function checkPauses(c: Pick<ViewCtx, "shaper" | "geom">, engine: PageView, drawn: PageView, fitLine?: FitLine): PauseContribution {
+/** `drawn`: the view with its signs, in the script it is drawn in. `unmarked`: its layout with the marks off at the even pitch
+ *  (view_checks.ts `layoutUnmarked`), where another check of it has made it. */
+export function checkPauses(c: Pick<ViewCtx, "shaper" | "geom">, engine: PageView, drawn: PageView, fitLine?: FitLine, unmarked?: () => DrawList): PauseContribution {
   const S = sections(), out: PauseContribution = { columns: 0, rows: 0, tails: 0, near: 0 }, at = `${drawn.rawi} p${drawn.page}`;
   const opt = { style: SLICE_STYLE, geometry: c.geom, marks: false, ...(fitLine ? { fitLine } : {}) };
-  const dl = layoutSpaced(c.shaper, drawn, opt), signs = dl.glyphs.filter((g) => g.mark === "pause");
+  const dl = spacedFrom(c.shaper, drawn, opt, unmarked ? unmarked() : layoutPage(c.shaper, drawn, opt)), signs = dl.glyphs.filter((g) => g.mark === "pause");
   S.run("table", () => {
     const want = wanted(engine, table);
     assert.deepEqual(signs.map((g) => g.g), want.map((w) => w.g), `${at}: the signs drawn are not the table's`);

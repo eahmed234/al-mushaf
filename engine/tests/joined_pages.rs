@@ -1,21 +1,11 @@
 //! A page where two sūrahs meet, read and packed under the reader's way between them (docs/decisions.md: the reading
 //! shown joins nothing). Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
-use mushaf_engine::api::Mushaf;
+use crate::X;
 use mushaf_engine::joins::KEY;
-use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::pack;
-use mushaf_engine::page::Render;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::span::{Chosen, Ref};
-use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 
-static X: LazyLock<Render> = LazyLock::new(|| {
-    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
-    let m = Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap();
-    let l = Layout::load(Path::new(".."), &sources, m.e, LAYOUTS[0]).unwrap();
-    Render { m, l }
-});
 fn rawi(r: &str) -> Rawi {
     Rawi::parse(r).unwrap()
 }
