@@ -1623,7 +1623,237 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
     }
     return { g: q.g, x: gx, y: gy, scale: sc, ch: q.ch, letter: q.letter, ...(q.ax === 0 ? { over: true as const } : {}) };
   });
+  clearMarks(shaper, cps, out);   // (the last step: it moves only what the placements above left touching)
   return { pieces: out, advance: x };
+}
+
+/** A word's marks stand clear (unit `forms`, web/test/form_checks.ts): where a piece with no advance of its own (a mark, a
+ *  dot, a sign) meets another piece of its word by their outlines, a mark is moved the least that leaves it `clear` units
+ *  (the first of them it can have) from every other piece, by at most `reach`, in steps of `step`. No letter moves and the
+ *  advance stays. A mark above its letter never moves down, one below never up; sideways it goes by `aside` at most, its
+ *  middle no further than `slack` further outside its own letter's ink than it was; it stays inside the word's ink across,
+ *  and keeps its side of every mark it stands over or under. A dot moves only where no mark's move does, and never for a
+ *  pinned sign. Pinned, never moved: the signs the placements before set (`signsAt`), the sakt's sīn, a hamzah on a
+ *  kashida, and the maddah (with a līn's sukūn), which the line places after this. A vowel of a seat whose hamzah a sign stands for goes over that sign (بِاَ), however far, as `placeOnHamzah`
+ *  sets it. A word in which nothing meets is left as it is. Not the IndoPak font, which places its own. `on: false`: the
+ *  font's places (the broken input of web/test/mark_clear.test.ts). */
+export const MARK_CLEAR = { on: true, clear: [20, 10], reach: 280, step: 4, slack: 20, aside: 160 };
+const MARKS_BELOW = /^[\u064d\u0650\u0655\u0656\u065c\u06e3\u06ea\u06ed\u08f2]$/u;
+const MARKS_ABOVE = /^[\u064b\u064c\u064e\u064f\u0651-\u0654\u0657\u0658\u065e\u0670\u06d6-\u06dc\u06df-\u06e2\u06e4\u06e7\u06e8\u06eb\u08f0\u08f1\u08f3]$/u;
+const meetCache = new WeakMap<object, Map<string, boolean>>();
+const movedCache = new WeakMap<object, Map<string, [number, number, number][]>>();
+/** The moves tried, shortest first, of equal ones the more upright. */
+let markMoves: { key: string; moves: Pt[] } | undefined;
+function movesTried(): Pt[] {
+  const R = MARK_CLEAR.reach, S = MARK_CLEAR.step, key = `${R} ${S}`;
+  if (markMoves?.key !== key) {
+    const moves: Pt[] = [], n = Math.floor(R / S);
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) if ((i || j) && Math.hypot(i, j) * S <= R) moves.push([i * S, j * S]);
+    moves.sort((u, v) => Math.hypot(...u) - Math.hypot(...v) || Math.abs(u[0]) - Math.abs(v[0]) || v[1] - u[1] || v[0] - u[0]);
+    markMoves = { key, moves };
+  }
+  return markMoves.moves;
+}
+
+/** A piece's outline where it stands (word units, y up). */
+function piecePolys(shaper: Pick<Shaper, "glyphCommands">, p: Piece, x = p.x, y = p.y): Pt[][] {
+  let m = profileCache.get(shaper);
+  if (!m) profileCache.set(shaper, (m = new Map()));
+  let polys = m.get(p.g);
+  if (!polys) m.set(p.g, (polys = outlinePolys(shaper.glyphCommands(p.g))));
+  return polys.map((c) => c.map(([u, v]): Pt => [x + u * p.scale, y + v * p.scale]));
+}
+
+/** Whether the outlines `marks`, moved by (dx, dy), stand `clear` units from all of `others` and inside none: asked of
+ *  points `clear / 2` apart along the marks' edges. The same answer as outline.ts `clearOf`, quicker over the thousands of
+ *  moves of a search: the others' edges are sorted into squares once, and where no point is near an edge one point of
+ *  each outline tells whether it is inside. */
+function clearance(marks: readonly (readonly Pt[][])[], others: readonly Pt[][], clear: number): (dx: number, dy: number) => boolean {
+  const CELL = 40, at = (i: number, j: number) => i * 100_000 + j;
+  const cells = new Map<number, [number, number, number, number][]>();
+  const points = marks.flatMap((m) => outlinePoints(m, clear / 2)), starts = marks.flatMap((m) => m.map((c) => c[0]));
+  // (only the edges a moved mark can come to)
+  const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]), R = MARK_CLEAR.reach + clear, A = MARK_CLEAR.aside + clear;
+  const x0 = Math.min(...xs) - A, x1 = Math.max(...xs) + A, y0 = Math.min(...ys) - R, y1 = Math.max(...ys) + R;
+  for (const q of others) q.forEach(([ax, ay], k) => {
+    const [bx, by] = q[k + 1 === q.length ? 0 : k + 1], edge: [number, number, number, number] = [ax, ay, bx, by];
+    if ((ax < x0 && bx < x0) || (ax > x1 && bx > x1) || (ay < y0 && by < y0) || (ay > y1 && by > y1)) return;
+    // (in every square it could be `clear` from a point of)
+    for (let i = Math.floor((Math.min(ax, bx) - clear) / CELL); i <= Math.floor((Math.max(ax, bx) + clear) / CELL); i++) {
+      for (let j = Math.floor((Math.min(ay, by) - clear) / CELL); j <= Math.floor((Math.max(ay, by) + clear) / CELL); j++) {
+        const c = cells.get(at(i, j));
+        if (c) c.push(edge);
+        else cells.set(at(i, j), [edge]);
+      }
+    }
+  });
+  const near = (x: number, y: number) => cells.get(at(Math.floor(x / CELL), Math.floor(y / CELL)))?.some(([ax, ay, bx, by]) => {
+    const ux = bx - ax, uy = by - ay, l = ux * ux + uy * uy;
+    const t = l ? Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / l)) : 0;
+    return (x - ax - t * ux) ** 2 + (y - ay - t * uy) ** 2 < clear * clear;
+  }) ?? false;
+  const within = (x: number, y: number, q: readonly Pt[]) => {
+    let c = false;
+    for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
+      const [xi, yi] = q[i], [xj, yj] = q[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  return (dx, dy) => {
+    // the point that was near last is tried first: most moves fail on it too
+    const k = points.findIndex(([x, y]) => near(x + dx, y + dy));
+    if (k > 0) points.unshift(...points.splice(k, 1));
+    return k < 0 && !starts.some(([x, y]) => others.some((q) => within(x + dx, y + dy, q)));
+  };
+}
+
+/** Moves the marks of a word that meet other pieces of it (`MARK_CLEAR`), in place. */
+function clearMarks(shaper: Shaper, cps: readonly string[], ps: Piece[]): void {
+  if (!MARK_CLEAR.on || shaper.config.standIn) return;
+  type Box = [number, number, number, number];
+  const boxOf = (p: Piece): Box => {
+    const [a, b, c, d] = shaper.inkBounds(p.g);
+    return [p.x + a * p.scale, p.y + b * p.scale, p.x + c * p.scale, p.y + d * p.scale];
+  };
+  const boxes = ps.map(boxOf), inked = boxes.map((b) => b[2] > b[0]);
+  let kept = meetCache.get(shaper);
+  if (!kept) meetCache.set(shaper, (kept = new Map()));
+  // (two glyphs the same way apart meet or not whatever word they are in: measured once)
+  const meet = (i: number, j: number) => {
+    const a = ps[i], b = ps[j], p = boxes[i], q = boxes[j];
+    if (q[0] > p[2] || p[0] > q[2] || q[1] > p[3] || p[1] > q[3]) return false;
+    const key = `${a.g} ${a.scale} ${b.g} ${b.scale} ${b.x - a.x} ${b.y - a.y}`;
+    let m = kept.get(key);
+    if (m === undefined) kept.set(key, (m = outlineDist(piecePolys(shaper, a, 0, 0), piecePolys(shaper, b, b.x - a.x, b.y - a.y), 1e-9) === 0));
+    return m;
+  };
+  const touching = () => {
+    const out: [number, number][] = [];
+    for (let i = 0; i < ps.length; i++) {
+      if (!inked[i]) continue;
+      for (let j = i + 1; j < ps.length; j++) if (inked[j] && (ps[i].over || ps[j].over) && meet(i, j)) out.push([i, j]);
+    }
+    return out;
+  };
+  let pairs = touching();
+  if (!pairs.length) return;
+  // a word met again (a page drawn again, a line's trial settings) is moved as before, not searched again
+  let done = movedCache.get(shaper);
+  if (!done) movedCache.set(shaper, (done = new Map()));
+  const asked = `${cps.join("")} ${ps.map((p) => `${p.g},${p.x},${p.y},${p.scale}`).join(" ")}`;
+  const before = done.get(asked);
+  if (before) {
+    for (const [i, x, y] of before) ps[i] = { ...ps[i], x, y };
+    return;
+  }
+  const was = ps.slice();
+  const keep = () => {
+    if (done.size >= 5000) done.clear();
+    done.set(asked, ps.flatMap((p, i): [number, number, number][] => (p === was[i] ? [] : [[i, p.x, p.y]])));
+  };
+
+  const word = boxes.filter((_, i) => inked[i]).reduce<Box>((m, b) => [Math.min(m[0], b[0]), Math.min(m[1], b[1]), Math.max(m[2], b[2]), Math.max(m[3], b[3])],
+    [Infinity, Infinity, -Infinity, -Infinity]);
+  /** The ink of a mark's own letter: its pieces with an advance, else those of the nearest letter before that has one. */
+  const body = (m: Piece): Box | null => {
+    for (let lt = m.letter; lt >= 0; lt--) {
+      const own = boxes.filter((_, i) => inked[i] && !ps[i].over && ps[i].letter === lt);
+      if (own.length) return own.reduce((u, b) => [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])]);
+    }
+    return null;
+  };
+  const midY = (i: number) => (boxes[i][1] + boxes[i][3]) / 2;
+  /** 1: the mark is over its letter (it may go up), -1: under it, 0: neither way up or down. */
+  const side = (i: number): number => {
+    const b = body(ps[i]), c = cps[ps[i].ch];
+    if (!b) return 0;
+    const mid = (b[1] + b[3]) / 2;
+    if (MARKS_BELOW.test(c)) return boxes[i][1] > mid ? 0 : -1;
+    if (MARKS_ABOVE.test(c)) return boxes[i][3] < mid ? 0 : 1;
+    // (a dot, or a sign whose glyph HarfBuzz gave another's place in the text: the side it sticks out of its letter on; of a
+    // letter with no glyph of its own, a kashida in another's stroke, the side of the line)
+    if (!ps.some((p, j) => inked[j] && !p.over && p.letter === ps[i].letter)) return midY(i) > 0 ? 1 : -1;
+    return boxes[i][3] - b[3] > b[1] - boxes[i][1] ? 1 : -1;
+  };
+  /** A letter's dots: its own character's, not a mark written after it. */
+  const dot = (i: number) => { const c = cps[ps[i].ch]; return !MARK.test(c) && !/^[\u0640\u06e5\u06e6]$/u.test(c); };
+
+  // the signs the placements above pin (`signsAt`, `signFaults`; SAKT's sīn) stay; `hamzahs` are those standing for a
+  // hamzah on its seat (HAMZAH_PLACE)
+  const pinned = new Set<number>(), hamzahs: number[] = [], letter = letterIndex(cps), sin = shaper.glyphOf(SMALL_SIN);
+  // (and a hamzah on a kashida, by its ink's size in any of its glyphs: HAMZAH_JOIN's and HAMZAH_UNDER's)
+  const size = (g: number) => { const [a, b, c, d] = shaper.inkBounds(g); return `${c - a} ${d - b}`; }, hz = size(shaper.glyphOf(0x0654)!);
+  // (and the maddah, which the line places: tulMove, MADD_CLEARED; a līn's with its sukūn, MADD_OVER_SUKUN)
+  const maddah = shaper.glyphOf(0x0653), sukun = shaper.glyphOf(0x06e1);
+  ps.forEach((p, i) => {
+    if ((p.g === sin && p.scale !== 1) || (p.over && cps[letter.indexOf(p.letter)].codePointAt(0) === TATWEEL && size(p.g) === hz) ||
+      p.g === maddah || (p.g === sukun && ps.some((q) => q.g === maddah && q.letter === p.letter))) pinned.add(i);
+  });
+  for (const s of signsAt(cps, letter)) {
+    const low = s.side === "below", g = shaper.glyphOf(low ? IMALA : cps[s.sign].codePointAt(0)!);
+    ps.forEach((p, i) => {
+      if (p.letter !== letter[s.sign] || fontGlyph(shaper, p.g) !== g) return;
+      pinned.add(i);
+      if (/^(small (wāw|yāʾ)|tas-hīl dot \/ (alif|wāw))/u.test(s.kind)) hamzahs.push(i);
+    });
+  }
+  const freeOf = (i: number, clear: number) => clearance([piecePolys(shaper, ps[i])], ps.flatMap((p, j) => (inked[j] && j !== i ? piecePolys(shaper, p) : [])), clear);
+  /** A seat's own vowel stands over its hamzah, so over the sign in the hamzah's place (بِاَ), as `placeOnHamzah` raises
+   *  one that meets the sign: the move there, however far, and the shortest on from there, never down, that is clear
+   *  (a kāf's arm: لِاَۧكۡثَرِ); null where mark `i` is no such vowel. */
+  const overHamzah = (i: number): Pt | null => {
+    const h = hamzahs.find((j) => ps[j].letter === ps[i].letter);
+    if (h === undefined || !MARKS_ABOVE.test(cps[ps[i].ch])) return null;
+    const clear = MARK_CLEAR.clear[0], dy = boxes[h][3] + clear + 1 - boxes[i][1];
+    if (dy <= 0) return null;
+    const free = freeOf(i, clear), [x0, , x1] = boxes[i];
+    for (const [ex, ey] of [[0, 0] as Pt, ...movesTried()]) {
+      if (ey >= 0 && Math.abs(ex) <= MARK_CLEAR.aside && x0 + ex >= word[0] && x1 + ex <= word[2] && free(ex, dy + ey)) return [ex, dy + ey];
+    }
+    return null;
+  };
+  /** The shortest move under `under` units that takes mark `i` `clear` units from all other pieces; null where none does. */
+  const search = (i: number, clear: number, under: number): Pt | null => {
+    const dir = side(i), b = body(ps[i]), [x0, , x1] = boxes[i], mid = (x0 + x1) / 2;
+    const outside = (x: number) => (b ? Math.max(0, b[0] - x, x - b[2]) : 0);
+    // the marks it stands over or under, or would once moved across: it keeps its side of each
+    const stacked = ps.flatMap((o, j) => (o.over && inked[j] && j !== i ? [{ box: boxes[j], up: Math.sign(midY(i) - midY(j)) }] : []));
+    const free = freeOf(i, clear);
+    for (const move of movesTried()) {
+      const [dx, dy] = move;
+      if (Math.hypot(dx, dy) >= under) break;
+      if (Math.abs(dx) <= MARK_CLEAR.aside && (dir ? dy * dir >= 0 : dy === 0) && x0 + dx >= word[0] && x1 + dx <= word[2] &&
+        outside(mid + dx) <= outside(mid) + MARK_CLEAR.slack &&
+        stacked.every((o) => !(x1 + dx > o.box[0] && x0 + dx < o.box[2]) || !o.up || Math.sign(midY(i) + dy - (o.box[1] + o.box[3]) / 2) === o.up) &&
+        free(dx, dy)) return move;
+    }
+    return null;
+  };
+
+  for (let t = 0; pairs.length && t < 8; t++) {
+    const movers = [...new Set(pairs.flat())].filter((i) => ps[i].over && !pinned.has(i));
+    let best: { i: number; move: Pt } | undefined;
+    for (const i of movers) {
+      const move = best ? null : overHamzah(i);
+      if (move) best = { i, move };
+    }
+    for (const dots of [false, true]) {
+      for (const clear of MARK_CLEAR.clear) {
+        if (best) break;
+        for (const i of movers.filter((m) => dot(m) === dots && !(dots && pairs.some((p) => p.includes(m) && p.some((q) => pinned.has(q)))))) {
+          const move = search(i, clear, best ? Math.hypot(...best.move) : Infinity);
+          if (move) best = { i, move };
+        }
+      }
+    }
+    if (!best) break;   // (left touching: forms_open.json has it)
+    const { i, move: [dx, dy] } = best;
+    ps[i] = { ...ps[i], x: ps[i].x + dx, y: ps[i].y + dy };
+    boxes[i] = boxOf(ps[i]);
+    pairs = touching();
+  }
+  keep();
 }
 
 /** Feature ranges over `text` → over the ZWNJ-wrapped text (`at`: wrapped index → text index). */
