@@ -473,7 +473,10 @@ fn alif_before_ra(plain: &str, cls: &[Cl]) -> bool {
 pub fn imala_target(class: Imala, cls: &[Cl], at: Option<usize>) -> Option<usize> {
     let n = cls.len();
     let last_but = |k: usize| n.checked_sub(k);
-    let alif_after = |k: usize| cls[k].has(DAGGER) || cls[k + 1].bare('ا');
+    // (a small alif on a kashida of its own, with no vowel, is the alif after the letter before: سَحَّـٰرٍ 7:112:3)
+    let kashida = |k: usize| cls[k].b() == TATWEEL && cls[k].has(DAGGER) && !cls[k].vowel();
+    let on = |k: usize| cls[k].has(DAGGER) && !kashida(k);
+    let alif_after = |k: usize| on(k) || cls[k + 1].bare('ا') || kashida(k + 1);
     let k = match class {
         Imala::FawatihRa | Imala::Adra => return cls.iter().position(|c| c.b() == 'ر'),
         Imala::FawatihTa
@@ -507,7 +510,7 @@ pub fn imala_target(class: Imala, cls: &[Cl], at: Option<usize>) -> Option<usize
         Imala::Tawrah => (1..n).find(|k| cls[*k].b() == 'ى')? - 1,
         Imala::Nas => last_but(3)?,
         Imala::Ra => (0..n.saturating_sub(1)).find(|&k| {
-            alif_after(k) && cls.get(if cls[k].has(DAGGER) { k + 1 } else { k + 2 }).is_some_and(|c| c.b() == 'ر')
+            alif_after(k) && cls.get(if on(k) { k + 1 } else { k + 2 }).is_some_and(|c| c.b() == 'ر')
         })?,
         Imala::Kafirin | Imala::RaaYa | Imala::RaaVerb | Imala::RaaVerbPronoun => {
             (0..n.saturating_sub(1)).find(|k| alif_after(*k))?

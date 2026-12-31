@@ -2,7 +2,7 @@
 //! the yāʾāt al-zawāʾid (`ya_zaida.yaml`): stratum `A`, before the hamzah, the idghām and the madd, so that the madd reads
 //! a kept yāʾ before a hamzah as a munfaṣil, and the idghām the word's real last letter.
 use super::*;
-use crate::sound::{among, before, is};
+use crate::sound::{among, before, is, madd_letter};
 use crate::text::{self, DAMMA, FATHA, KASRA, SHADDA, SUKUN};
 
 pub static RULES: &[Rule] = &[
@@ -41,7 +41,12 @@ fn act_ya_idafa(ctx: &mut Ctx, site: Site, v: Val) -> Option<Touched> {
     let j = site.seg;
     match v {
         Val::Opened => ctx.word_mut()[j].vowel = Some(Vowel::A),
-        Val::Sukun => return Some(vec![]),
+        Val::Sukun => {
+            // (a madd letter after the kasrah of its word; after an alif, 6:162:5, a sākin of its own)
+            let w = ctx.word_mut();
+            w[j].sukun = !madd_letter(w, j);
+            return Some(vec![]);
+        }
         Val::Dropped => drop(ctx.word_mut().remove(j)),
         _ => return None,
     }

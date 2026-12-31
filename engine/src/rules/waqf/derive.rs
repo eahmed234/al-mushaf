@@ -135,7 +135,7 @@ pub struct Derivation {
     /// The clusters written in place of the one before the hamzah and the hamzah; of an initial one, of the hamzah alone.
     /// None for a taḥqīq.
     pub(super) rep: Vec<Cluster>,
-    /// The clusters after the hamzah that `rep` replaces too (idghām).
+    /// The clusters after the hamzah that `rep` replaces too (idghām; the wāw a ḥadhf leaves sākin).
     pub(super) eat: usize,
     /// The clusters before the one before the hamzah that `rep` replaces too.
     pub(super) back: usize,
@@ -201,6 +201,11 @@ fn bare(p: &[Seg], v: Option<Vowel>) -> Cluster {
 
 fn with_shadda(mut c: Cluster) -> Cluster {
     c[0].shadda = true;
+    c
+}
+
+fn with_sukun(mut c: Cluster) -> Cluster {
+    c[0].sukun = true;
     c
 }
 
@@ -734,8 +739,16 @@ impl<'a> At<'a> {
         }
         if v == Some(U) && matches!(pv, Some(A | U)) && no_seat && self.nxt.is_some_and(|n| plain(n, 'و') && vowel(n).is_none()) {
             // no image in the rasm before the wāw: its letter left out, the letter before it as it was (budur 47, 53, 72, 89,
-            // 134, 141, 152, 170, 186, 188, 220, 222, 255, 285, 300, 317, 326, 331)
-            out.extend(pv.map(|pv| Derivation { old: Some("hadhf"), ..hadhf(pv, "budur 47, 53, 72, 300") }));
+            // 134, 141, 152, 170, 186, 188, 220, 222, 255, 285, 300, 317, 326, 331); after a fatḥah the wāw is no madd letter
+            // then, and has its sukūn
+            out.extend(pv.zip(self.nxt).map(|(pv, n)| {
+                let mut d = Derivation { old: Some("hadhf"), ..hadhf(pv, "budur 47, 53, 72, 300") };
+                if pv == A {
+                    d.rep.push(with_sukun(n.clone()));
+                    d.eat = 1;
+                }
+                d
+            }));
         }
         if kasr_damm {
             let rep = self.letter(p, Letter::Waw, v);

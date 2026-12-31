@@ -661,7 +661,7 @@ rulings:
   places: ["1:7:9", "6:162:5", "38:1:1"]
   engine_checked:
   - "warsh 1:7:9 → ٱلضَّآلِّينَ (madd sign)"
-  - "qalun 6:162:5 → وَمَحۡيَآي (ya_idafa_other, sukun; madd sign written)"
+  - "qalun 6:162:5 → وَمَحۡيَآيۡ (ya_idafa_other, sukun; madd sign written)"
   - "warsh 38:1:1 → صٓۚ"
 - page: 79
   n: 2

@@ -555,7 +555,7 @@ rulings:
   ruling: "The seven other than Nāfiʿ open the yāʾ of maḥyāya without khulf, so Qālūn reads it sākinah only."
   places: ["6:162:5"]
   engine_checked:
-  - "qalun 6:162:5 → وَمَحۡيَآي (ya_idafa_other, sukun)"
+  - "qalun 6:162:5 → وَمَحۡيَآيۡ (ya_idafa_other, sukun)"
 - page: 191
   n: 6
   state: "holds"
@@ -564,8 +564,8 @@ rulings:
   ruling: "On the iskān of maḥyāya, whether Warsh's or Qālūn's, the madd before the yāʾ is mushbaʿ only."
   places: ["6:162:5"]
   engine_checked:
-  - "qalun 6:162:5 → وَمَحۡيَآي (the alif carries the madd sign; no madd_lazim record listed on the word)"
-  - "warsh with the sukun choice → وَمَحۡيَآي"
+  - "qalun 6:162:5 → وَمَحۡيَآيۡ (the alif carries the madd sign; no madd_lazim record listed on the word)"
+  - "warsh with the sukun choice → وَمَحۡيَآيۡ"
 - page: 191
   n: 7
   state: "holds"

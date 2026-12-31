@@ -88,8 +88,9 @@ fn lexical_off() -> Tags {
 }
 
 /// A ṣilah of the mīm al-jamʿ the text writes (تَسۡقِيكُمُۥ: the spine never has one, Ḥafṣ reads none) taken off, as a
-/// hāʾ's is: the mīm is left with no vowel, which is what the rule reads.
-fn without_silah_mim(w: &[Seg]) -> Vec<Seg> {
+/// hāʾ's is: the mīm is left with no vowel, which is what the rule reads, and with the sukūn Ḥafṣ's word (`hafs`) has on its
+/// own (none before a bāʾ or a mīm).
+fn without_silah_mim(w: &[Seg], hafs: &[Seg]) -> Vec<Seg> {
     let mut w = w.to_vec();
     if let [.., p, m, s] = &mut w[..]
         && s.small == Some(Small::Waw)
@@ -102,6 +103,7 @@ fn without_silah_mim(w: &[Seg]) -> Vec<Seg> {
         && ((among(p, "كت") && p.vowel == Some(Vowel::U)) || (is(p, 'ه') && matches!(p.vowel, Some(Vowel::U | Vowel::I))))
     {
         m.vowel = None;
+        m.sukun = hafs.last().is_some_and(|x| is(x, 'م') && x.sukun);
         w.pop();
     }
     w
@@ -115,7 +117,8 @@ fn rebuilt(d: &Data, slot: Slot, w: &[Seg]) -> Try<Vec<Seg>> {
 /// letter: هَٰتَيٓنِّ) is not un-applied, since no rule would write it back.
 fn make(d: &Data, slot: Slot, text: &str) -> Try<(Vec<Seg>, bool)> {
     let (w, ordered) = normalise(text)?;
-    let mut made = rebuilt(d, slot, &without_silah_mim(&w))?;
+    let hafs = d.at(slot).map_or(&[][..], |i| &d.decoded[i].segs);
+    let mut made = rebuilt(d, slot, &without_silah_mim(&w, hafs))?;
     for j in 0..w.len().min(made.len()) {
         let m = &made[j];
         if w[j].madd

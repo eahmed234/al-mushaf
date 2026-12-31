@@ -151,7 +151,11 @@ fn own(s: &Seg) -> Result<Cl, Bad> {
         out = Cl::new(T::TATWEEL);
         body(s, v, &mut out);
         put(&mut out, op);
+        // (its madd sign before it, as an attached one's)
+        put(&mut out, s.madd.then_some(T::MADDAH));
         out.push(small_glyph(small));
+        put(&mut out, iqlab(s));
+        return Ok(out);
     }
     put(&mut out, iqlab(s));
     put(&mut out, s.madd.then_some(T::MADDAH));

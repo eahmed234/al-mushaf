@@ -1677,18 +1677,20 @@ function underBowl(shaper: Shaper, cps: readonly string[], ps: Piece[]): void {
  *  maintainer's ruling on the look. The indices returned are what it placed. `on: false`: the font's places (the broken
  *  input of web/test/dot_stack.test.ts). */
 export const DOT_STACK = { on: true, gap: 50 };
-const STACKED = /\u0640\u06ec\u0640\u0670\u0653?\u0648/u;
-function stackOnDot(shaper: Pick<Shaper, "inkBounds">, cps: readonly string[], ps: Piece[]): number[] {
+const STACKED = /\u0640\u06ec\u0640(?:\u0653\u0670|\u0670\u0653?)\u0648/u;   // (the two marks in either order)
+function stackOnDot(shaper: Pick<Shaper, "inkBounds" | "glyphOf">, cps: readonly string[], ps: Piece[]): number[] {
   const at = DOT_STACK.on ? cps.join("").search(STACKED) : -1;
   if (at < 0) return [];
-  const dot = ps.findIndex((q) => q.ch === at + 1), alif = ps.findIndex((q) => q.over && (q.ch === at + 2 || q.ch === at + 3));
+  // (the two marks are told by their glyphs: written maddah first, both are pieces of the kashida's place)
+  const sign = shaper.glyphOf(0x0653), on = (q: Piece) => q.over && q.ch >= at + 2 && q.ch <= at + 4;
+  const dot = ps.findIndex((q) => q.ch === at + 1), alif = ps.findIndex((q) => on(q) && q.g !== sign);
   if (dot < 0 || alif < 0) return [];
   const d = ps[dot], was = ps[alif];
   const [a, , c, top] = shaper.inkBounds(d.g), [e, foot, g] = shaper.inkBounds(was.g);
   const x = d.x + ((a + c) / 2) * d.scale - ((e + g) / 2) * was.scale;
   const y = d.y + top * d.scale + DOT_STACK.gap - foot * was.scale;
   ps[alif] = { ...was, x, y };
-  const maddah = ps.findIndex((q) => cps[q.ch] === "\u0653" && q.ch === at + 4);
+  const maddah = ps.findIndex((q) => on(q) && q.g === sign);
   if (maddah < 0) return [alif];
   const m = ps[maddah], [m0, , m1] = shaper.inkBounds(m.g);
   ps[maddah] = { ...m, x: x + ((e + g) / 2) * was.scale - ((m0 + m1) / 2) * m.scale, y: y + m.y - was.y };

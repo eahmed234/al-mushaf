@@ -816,6 +816,13 @@ Places:
   kasrah at both (wafi 365-366, budur 311). The defaults are al-Dūrī's ḍammah then kasrah, Abū al-Ḥārith's the reverse. The
   tie is the row `kisai_yatmith` of `data/relations/implications.yaml`; choosing one word moves the other, on whatever page
   it is.
+- **How 31 words are written** (the maintainer, 2026-12-31; none a change of reading, each found by `./mushaf audit`): a sākin
+  letter carries its sukūn where it was left bare (the yāʾ of 6:162:5 for Qālūn, Abū Jaʿfar's two and Warsh's sukūn, wafi 79,
+  191, as KFGQPC's Qālūn and Warsh; the mīm of 23:8:3 and 70:32:3 stopped on by Ibn Kathīr's two; the wāw a stop's ḥadhf
+  leaves, 20 words of Ḥamzah's two). al-Dūrī of al-Kisāʾī's imālah at 7:112:3 and 10:79:5 (wafi 273) is the low dot on the
+  ḥāʾ in its fatḥah's place, as on every other letter before an alif read with imālah and as his print's margin has it.
+  The tas-hīl dot is written before the small alif (7:123:3, 20:71:2, 26:49:2, as KFGQPC), the maddah before it
+  (60:4:14 at a stop), and the yāʾ of 20:114:11 for Yaʿqūb's two (idah 312) is U+064A. 39 rows of the record moved.
 
 ## Rendering
 

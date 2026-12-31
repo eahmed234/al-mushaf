@@ -221,8 +221,8 @@ fn find_lazim(ctx: &Ctx) -> Vec<Site> {
 /// A madd letter after a hamzah kept or changed (wafi 75-76), one site a word: the alif's, else the wāw's or the yāʾ's.
 ///
 /// The alif: a hamzah on an alif, on a wāw, on the line or on a kashida followed by the alif of a madd (أٓ, ءَا, ـَٔا, a dagger
-/// alif not before a hamzah: سَوۡءَٰت; or one on a yāʾ: رَأَىٰ 53:18); the eased second of two hamzahs drawn after the alif
-/// (ءَاٰ۬مَنتُم); a listed one. After the hamzah's rules, the madd after a hamzah that was moved away: the alif a naql left with
+/// alif not before a hamzah: سَوۡءَٰت; or one on a yāʾ: رَأَىٰ 53:18); the eased second of two hamzahs with a small alif on
+/// its seat (7:123:3); a listed one. After the hamzah's rules, the madd after a hamzah that was moved away: the alif a naql left with
 /// the madd glyph, or the small alif after the seat it left; and after the second of two hamzahs across words made a wāw or
 /// a yāʾ (يَالِهَةٗ). Not an alif made of a hamzah: that alif is the hamzah itself. Not after a hamzah kept after a sākin ṣaḥīḥ
 /// in its word (wafi 76: القرآن, الظمآن, qaṣr for all, so no choice).
@@ -307,25 +307,15 @@ fn alif_at(w: &[Seg], j: usize) -> usize {
     if on_ya { j + 2 } else { j + 1 }
 }
 
-/// The second of two hamzahs in a word eased and drawn as a mark after the alif of the madd that follows it (ءَاٰ۬مَنتُم,
-/// ءَاٰ۬لِهَتُنَا; wafi 76 names both), or, in a farsh text (43:58:2), on the alif as its seat with the small alif after it. Not
-/// before a sākin or a doubled letter (the lāzim's).
+/// The second of two hamzahs in a word eased on the alif as its seat, the small alif of the madd after it (7:123:3, 43:58:2;
+/// wafi 76 names both). Not before a sākin or a doubled letter (the lāzim's).
 fn eased_before_alif(w: &[Seg], j: usize) -> bool {
     let s = &w[j];
     if s.hamzah.is_none() || !s.tashil {
         return false;
     }
     let on_seat = j >= 1 && s.rasm == Some('ا') && s.vowel.is_none() && w[j - 1].hamzah.is_some();
-    if on_seat && w.get(j + 1).is_some_and(|a| a.attached() && a.small == Some(Small::Alif)) {
-        return !before_sakin(w, j + 1);
-    }
-    s.small == Some(Small::Alif)
-        && j >= 2
-        && is(&w[j - 1], 'ا')
-        && w[j - 1].vowel.is_none()
-        && w[j - 1].hamzah.is_none()
-        && w[j - 2].hamzah.is_some()
-        && !before_sakin(w, j)
+    on_seat && w.get(j + 1).is_some_and(|a| a.attached() && a.small == Some(Small::Alif)) && !before_sakin(w, j + 1)
 }
 
 /// The hamzah at h follows a sākin ṣaḥīḥ joined to it in its word (wafi 76): not a madd or līn letter, not the article's

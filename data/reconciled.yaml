@@ -773,7 +773,7 @@ entries:
   ruled: '2026-12-27'
   words:
   - {rawi: hafs, at: '2:14:5', stop: true, ways: [{text: قَالُوٓاْ}]}
-  - {rawi: ibn_wardan, at: '6:162:5', stop: true, ways: [{text: وَمَحۡيَآي}]}
+  - {rawi: ibn_wardan, at: '6:162:5', stop: true, ways: [{text: وَمَحۡيَآيۡ}]}
 - id: ayn
   group: length
   title: The ʿayn at 19:1 and 42:2

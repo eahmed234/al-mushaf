@@ -82,9 +82,11 @@ test("both mark orders draw the same, and as wide as the font shapes the word", 
 });
 
 test("broken input: the font's own placement (the dot at mid height on the small alif) is caught, in both contexts", () => {
-  const alif = found.find(onAlif)!, other = found.find((f) => !onAlif(f))!;
-  assert.match(seatFault(shaper, alif.text, raw(alif.text)) ?? "", /not above its alif|off its alif|overlaps/);
-  assert.match(seatFault(shaper, other.text, raw(other.text)) ?? "", /not on the line|overlaps|not above/);
+  // (in the order the font sorts the two marks into, each glyph keeps its own place in the text; in the other it gives both one)
+  const sorted = (t: string) => t.replace(new RegExp(`${DOT}${DAGGER}`, "gu"), DAGGER + DOT);
+  const alif = sorted(found.find(onAlif)!.text), other = sorted(found.find((f) => !onAlif(f))!.text);
+  assert.match(seatFault(shaper, alif, raw(alif)) ?? "", /not above its alif|off its alif|overlaps/);
+  assert.match(seatFault(shaper, other, raw(other)) ?? "", /not on the line|overlaps|not above/);
 });
 
 test("broken input: a dot moved back level with the small alif, a small alif left raised, a small alif before its alif", () => {

@@ -339,8 +339,8 @@ fn act_hamzatayn_listed(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
         if v == Tahqiq {
             new.extend([alif, Seg::small(Small::Alif)]);
         } else {
-            let dot = Seg { hamzah: Some(Hamzah::Above), tashil: true, ..Seg::small(Small::Alif) };
-            new.extend([Seg::letter('ا'), dot]);
+            // (the dot on its seat, then the small alif, as KFGQPC's texts write it and as 43:58:2 is typed)
+            new.extend([Seg { vowel: Option::None, tashil: true, ..alif }, Seg::small(Small::Alif)]);
         }
         2
     } else {

@@ -54,19 +54,16 @@ the farsh: `.venv/bin/python tools/editor.py`.
 - **Open in the engine:** Stops inside an āyah are not in the record or the packs; the unplaced آذانهم، آذاننا، البارى، هداى
   are not read; the rasm branches of رأى and نأى are not taken (muradi 109, 213-220). A ledger entry `allows` / `refuses`
   over a farsh word is not asked, and says nothing (`checks/ledger.py`).
-- **The audit's register** (`data/audit_open.yaml`) has 39 words, all of how a word is written, found when the three writing
-  invariants were added on 2026-12-31; none is called a wrong reading, and mending any moves the record, so each waits for the
-  maintainer. `mark_order`: the imālah dot after the dagger alif (7:112:3, 10:79:5, al-Dūrī of al-Kisāʾī); the dagger before
-  the tas-hīl dot (7:123:3, 20:71:2, 26:49:2, ten ruwāt; KFGQPC writes the other order); the fatḥah after the small yāʾ
-  (19:19:6; KFGQPC's al-Sūsī writes it so); the maddah after the small alif (60:4:14 at a stop). `signs_known`: 20:114:11
-  typed U+0649 (Yaʿqūb's two); 35:43:5, a sukūn and a hamzah below on one yāʾ (Ḥamzah's two); two small alifs at 2:72:4
-  stopped on (Ḥamzah's two); the sakt sign kept on 69:28:4 by those who drop its hāʾ; Yaʿqūb's ٱلَّٰٓـِٔ with no yāʾ (33:4:12,
-  58:2:12, 65:4:1, 65:4:12). `bare_letter`: no sukūn on the yāʾ of 6:162:5 (Qālūn, Abū Jaʿfar's two, Warsh's sukūn), on the
-  mīm of 23:8:3 and 70:32:3 stopped on (Ibn Kathīr's two), on the wāw a stop's ḥadhf leaves (20 words, Ḥamzah's two).
+- **The audit's register** (`data/audit_open.yaml`) has eight words, all of how a word is written; none is called a wrong
+  reading, and mending any moves the record, so each waits for the maintainer. `mark_order`: the fatḥah after the small yāʾ
+  (19:19:6; KFGQPC's al-Sūsī writes it so). `signs_known`: 35:43:5, a sukūn and a hamzah below on one yāʾ (Ḥamzah's two); two
+  small alifs at 2:72:4 stopped on (Ḥamzah's two); the sakt sign kept on 69:28:4 by those who drop its hāʾ; Yaʿqūb's ٱلَّٰٓـِٔ
+  with no yāʾ (33:4:12, 58:2:12, 65:4:1, 65:4:12).
 - **Drawing, for the maintainer's eye:** the marks moved clear inside a word (1,170 words) and the two looks ruled on 2026-12-31
   (the iqlāb under a final jīm or ḥāʾ; the small alif over the diamond at 60:4:14) were judged from examples, not every word.
   The IndoPak script still writes the iqlāb of زوج inside the bowl, on the dot (22:5:68, 50:7:10, 54:50:5, 4:114:14): `forms`
   does not read that font. al-Kisāʾī's stop on 53:19:2 with hāʾ is drawn with the font's ligature of the divine name.
+  The imālah dot under a ḥāʾ reads as a jīm's (al-Dūrī of al-Kisāʾī: 3:17:6, 7:112:3, 10:79:5).
 - **A stop by naql does not redraw the word before** (not a contradiction the audit can see): where Khalaf or Khallād stop on a
   word that opens with a hamzah and the form moves its vowel, the stopped word is drawn without the hamzah and the word before
   as in waṣl (2:104:11 before 2:104:12). Drawing it is a change of text, for the maintainer.
