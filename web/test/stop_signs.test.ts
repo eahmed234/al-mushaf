@@ -9,7 +9,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DAGGER_IMALA, DOT, IMALA_CLEAR, JOINED_DOT, joinedDots, NO_JOIN, letterIndex, outlinePolys, pieces, signFaults, signsAt, verticalCut, type Piece } from "../src/layout.ts";
 import { loadIndopak, loadShaper, loadView, viewFiles } from "../scripts/node.ts";
-import { indopakView, respell } from "../src/indopak.ts";
+import { respell } from "../src/indopak.ts";
+import { inIndopak } from "./dressed.ts";
 import { fontGlyph } from "../src/shape.ts";
 /** A piece's glyph as the font's (a sign drawn as an outline of our own, SIGN_FORMS, by the dot it stands in for). */
 const fg = (q: { g: number }) => fontGlyph(shaper, q.g);
@@ -213,7 +214,7 @@ test("al-lāʾī's eased hamzah: a kashida joins the lām to the yāʾ, the dot 
   const words = (vs: typeof views) => vs.flatMap((v) => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])))
     .flatMap((i) => (i.t === "word" && i.text && joined(i.text) ? [i.text] : []));
   for (const [script, sh, texts] of [["madinah", shaper, [...words(views), ...stops]],
-    ["indopak", await loadIndopak(), [...words(views.map((v) => indopakView(v))), ...stops.map((t) => respell(t).text)]]] as const) {
+    ["indopak", await loadIndopak(), [...words(views.map((v) => inIndopak(v))), ...stops.map((t) => respell(t).text)]]] as const) {
     assert.ok(words(views).length >= 8 && stops.length >= 8 && texts.length >= 16, `${script}: ${texts.length} words`);
     const faults = (t: string) => signFaults(sh, t, pieces(sh, t, undefined, DOT, dots(t)).pieces).map((f) => f.fault);
     for (const t of texts) assert.deepEqual(faults(t), [], `${script} ${t}`);

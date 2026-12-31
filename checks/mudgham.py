@@ -32,7 +32,7 @@ from typing import TYPE_CHECKING
 from mushaf_core.paths import BUILD
 from mushaf_core.spine import words
 from mushaf_core.text import clusters
-from mushaf_model.text import skel
+from mushaf_core.text import skel
 
 from .budur_lists import _index, _same, _wskels, align, find_all, lists, rubs
 from .budur_lists import same as _book_same

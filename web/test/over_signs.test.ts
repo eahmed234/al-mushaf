@@ -9,8 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { layoutPage, letterIndex, LINE_END_PAUSE, overFont, overSigns, PAUSE_SIGN, pauseCollisions, saktLetter, type DrawList, type FitLine, type PageView, type Run } from "../src/layout.ts";
 import { bundleOf, resolve } from "../src/pack.ts";
-import { indopakView } from "../src/indopak.ts";
-import { withPauseSigns } from "../src/pausesigns.ts";
+import { dress } from "../src/dress.ts";
 import { table } from "../src/pause_table.ts";
 import { fitMadina, LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
@@ -18,6 +17,7 @@ import { stoppedView, type StopBundle } from "../src/stops.ts";
 import { loadIndopak, loadShaper, loadView, REPO } from "../scripts/node.ts";
 import { PAGES } from "../scripts/page_layouts.ts";
 import { loadPack } from "./packs.ts";
+import { besideOf, inIndopak } from "./dressed.ts";
 import { SectionsFailed } from "./sections.ts";
 import { checkView, onSinLetter } from "./view_checks.ts";
 import { noFailures, usable } from "./corpus.ts";
@@ -33,7 +33,7 @@ test("the sakt's letter: on al- and shayʾ the sākin right before the hamzah, a
   const seen = { sakt_al: 0, sakt_mafsul: 0, silent: 0, tanwin: 0 }, V = [...Array(40)].map((_, i) => loadView("khalaf_an_hamzah", i + 3));
   const last = (text: string) => { const cps = Array.from(text), lt = letterIndex(cps); return Math.max(...lt); };
   for (const ip of [false, true]) for (const v0 of V) {
-    const v = ip ? indopakView(v0) : v0;
+    const v = ip ? inIndopak(v0) : v0;
     for (const w of words(v)) for (const r of v.rules.filter((q) => q.slot === w.slot && q.wajh === "sakt")) {
       if (r.cat !== "sakt_al" && r.cat !== "sakt_mafsul") continue;
       const cps = Array.from(w.text), lt = letterIndex(cps), j = saktLetter(cps, r.cat), at = `${w.slot}${ip ? " IndoPak" : ""}`;
@@ -63,7 +63,7 @@ test("a sakt inside a word (a reading beside the twenty) is on the sākin before
   let n = 0;
   for (const p of key.pages.slice(0, 40)) for (const ip of [false, true]) {
     let v = resolve(loadPack("hafs-tayyibah", p), sakt);
-    if (ip) v = indopakView(v);
+    if (ip) v = inIndopak(v);
     for (const w of words(v)) for (const r of v.rules.filter((q) => q.slot === w.slot && q.cat === "sakt_mawsul" && q.wajh === "sakt")) {
       const cps = Array.from(w.text), lt = letterIndex(cps), j = saktLetter(cps, r.cat), at = `${w.slot}${ip ? " IndoPak" : ""}`;
       assert.ok(j >= 0, `${at}: no letter found`);
@@ -136,7 +136,7 @@ test("the small ḍammah is on the tanwīn's upper stroke, over the letter or un
     }
     assert.deepEqual(seen, want, script === "indopak" ? "IndoPak (14:26:5 writes the nūn itself)" : "Madinah");
     // broken inputs: the sign left out; under the strokes; the strokes left where they were
-    const v0 = loadView(...last!), v = script === "indopak" ? indopakView(v0) : v0, opt = overGeometry(shaper);
+    const v0 = loadView(...last!), v = script === "indopak" ? inIndopak(v0) : v0, opt = overGeometry(shaper);
     const dl = layoutPage(sh, v, opt), without = layoutPage(sh, bare(v), opt), over = dl.glyphs.find((g) => g.mark === "over" && g.g === overFont(sh).damma)!;
     let broken = 0;
     for (const glyphs of [dl.glyphs.filter((g) => g !== over), dl.glyphs.map((g) => (g === over ? { ...g, y: g.y + 400 * dl.scale } : g)), dl.glyphs.map((g) => (g === over ? g : without.glyphs.find((b) => b.slot === g.slot && b.g === g.g && b.x === g.x) ?? g))])
@@ -163,7 +163,8 @@ test("beside an Indo-Pak pause sign the sīn keeps clear of its whole box (Khala
   const hits = (dl: DrawList) => dl.lines.flatMap((l) => pauseCollisions(shaper, { glyphs: dl.glyphs.slice(...l.glyphs), scale: dl.scale }).filter((h) => h.dist < 20));
   let caught = 0;
   for (const p of [354, 369, 474, 524, 549]) {
-    const dl = layoutSpaced(shaper, withPauseSigns(loadView("khalaf_an_hamzah", p), table), opt);
+    const v = loadView("khalaf_an_hamzah", p), signed = dress({ pack: besideOf(v), view: v }, { layout: "madinah15", script: "madinah", pauses: table, print: null });
+    const dl = layoutSpaced(shaper, signed, opt);
     assert.deepEqual(hits(dl), [], `p${p}`);
     // broken input: every sīn a third of its height nearer its pause sign's side
     const near = { ...dl, glyphs: dl.glyphs.map((g) => (g.mark === "over" ? { ...g, x: g.x + (dl.glyphs.find((q) => q.mark === "pause" && q.slot === g.slot)?.x ?? g.x) - g.x } : g)) };
@@ -181,7 +182,7 @@ test("at a line's end a pause sign follows a word with a sakt: the sīn on its l
     const sh = script === "indopak" ? indopak : shaper, at = `${layout} ${script} p${page} ${slot}`;
     const read = layout === "madinah15" ? loadView("khalaf_an_hamzah", page)
       : (JSON.parse(readFileSync(join(REPO, `build/${layout}/page/${layout}/khalaf_an_hamzah_p${String(page).padStart(3, "0")}.json`), "utf8")) as PageView);
-    const v = script === "indopak" ? indopakView(read) : read;
+    const v = script === "indopak" ? inIndopak(read, layout) : read;
     const geom = { ...readerGeometry(sh.upem, textWidthOf(layout), LINE_PITCH), rows: PAGES[layout].rows };
     const dl = layoutPage(sh, v, { ...opt, geometry: geom }), of = (mark: string) => dl.glyphs.find((g) => g.slot === slot && g.mark === mark)!;
     const box = (g: DrawList["glyphs"][number]) => { const [a, b, c] = sh.inkBounds(g.g); return { l: g.x + a * g.scale * (g.sx ?? 1), r: g.x + c * g.scale * (g.sx ?? 1), foot: g.y - b * g.scale }; };

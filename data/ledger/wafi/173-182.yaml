@@ -38,6 +38,8 @@ rulings:
   ruling: "Warsh, in afa-ghayra llāhi, wa-la-dhikru llāhi, dhikri llāhi and the like (a rāʾ he reads with tarqīq before the Name): tafkhīm of the Name with tarqīq of the rāʾ."
   places: ["6:114:2", "29:45:16", "5:91:15"]
   engine_checked:
+  - "warsh 6:114:2 → ٱللَّهِ"
+  partly_asked:
   - "warsh 6:114:2 → ٱللَّهِ [] (no record; no rule reads taghliz_lam)"
 - page: 173
   n: 4
@@ -47,7 +49,7 @@ rulings:
   engine: "not_checked"
   ruling: "Al-Sūsī in ḥattā narā llāha (al-Baqarah): when he reads the rāʾ with fatḥ, tafkhīm of the Name only; when he reads it with imālah, tafkhīm and tarqīq of the Name."
   places: ["2:55:9"]
-  engine_checked:
+  not_asked:
   - "susi 2:55:9 → ٱللَّهَ [] (no record); 2:55:8 نَرَى [('imala_wasl_sakin_ra', 'fath')], choices fath, imala"
 - page: 173
   n: 5
@@ -57,8 +59,11 @@ rulings:
   stop: true
   ruling: "Iskān (stopping on the letter bare of its vowel) is the root of the stop, for every reader; rawm and ishmām are branches of it (explained on 174)."
   engine_checked:
-  - "duri_abuamr 1:5:4 → نَسۡتَعِينُ [('madd_arid', 'qasr')], madd_arid qasr/tawassut/ishba (the stop with iskān)"
+  - "duri_abuamr 1:5:4 → نَسۡتَعِينُ"
+  not_asked:
   - "qalun 1:5:4 → the same"
+  partly_asked:
+  - "duri_abuamr 1:5:4 → نَسۡتَعِينُ [('madd_arid', 'qasr')], madd_arid qasr/tawassut/ishba (the stop with iskān)"
 - page: 174
   n: 1
   state: "holds"
@@ -527,6 +532,8 @@ rulings:
   ruling: "The rest read the hāʾ of ayyuh with fatḥ in waṣl; at a stop they (and Ibn ʿĀmir) make the hāʾ sākin, without alif."
   places: ["43:49:2", "24:31:75", "55:31:3"]
   engine_checked:
+  - "hafs 43:49:2 → يَٰٓأَيُّهَ"
+  partly_asked:
   - "hafs 43:49:2 → يَٰٓأَيُّهَ (fatḥah in waṣl)"
 - page: 182
   n: 4

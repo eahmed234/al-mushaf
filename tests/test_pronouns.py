@@ -346,7 +346,7 @@ class AyyuhIbnAmir(unittest.TestCase):
     PLACES = ("24:31:75", "43:49:2", "55:31:3")
 
     def test_damm_in_wasl(self):
-        from mushaf_model.text import DAMMA, FATHA, letters
+        from mushaf_core.text import DAMMA, FATHA, letters
         for s in self.PLACES:
             for r in ("hisham", "ibn_dhakwan"):
                 ha = letters(word_of(r, s).text)[-1]

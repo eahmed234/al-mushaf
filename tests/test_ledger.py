@@ -43,48 +43,71 @@ def row(**kw):
     return {**base, **kw}
 
 
+# the entries of data/ledger that no question is made of, and those asked in part. Ceilings, pinned from the committed data: an
+# entry leaves when its question is written in a form of checks/ledger.py; neither number is raised without a reason in the commit.
+INERT_MAX = {"not_asked": 1178, "partly_asked": 2281}
+
+
+def ceiling_problems(rows) -> list[str]:
+    return [f"{len(L.inert(rows, field))} entries under {field}: more than {top}" for field, top in INERT_MAX.items()
+            if len(L.inert(rows, field)) > top]
+
+
 class Parse(unittest.TestCase):
-    def test_arrow_form_and_records(self):
-        t = L.parse_entry(f"ruways 17:2:9 \u2192 {W1} (no record)", [])
-        self.assertEqual([(x["rawi"], x["slot"], x["text"]) for x in t], [("ruways", "17:2:9", W1)])
+    """The entries of a word's text, and what is none of the forms."""
 
-    def test_guillemets_take_the_rows_places_by_order(self):
-        t = L.parse_entry(f"hafs \u00ab{W1}\u00bb \u00ab{W2}\u00bb", ["1:1:1", "1:1:2"])
-        self.assertEqual([(x["slot"], x["text"]) for x in t], [("1:1:1", W1), ("1:1:2", W2)])
-        # a text with no place of its own and not as many places as texts is not paired
-        self.assertEqual(L.parse_entry(f"hafs \u00ab{W1}\u00bb \u00ab{W2}\u00bb", ["1:1:1"]), [])
+    def test_the_form(self):
+        self.assertEqual(L.parse_text(f"ruways 17:2:9 \u2192 {W1}"),
+                         [{"rawi": "ruways", "slot": "17:2:9", "text": W1, "stop": None, "choice": {}}])
+        run, t = L.parse(f"hafs, warsh 1:1:2 \u2192 {W2} {W3}")
+        self.assertIs(run, L.run_test)
+        self.assertEqual([(x["rawi"], x["text"]) for x in t], [("hafs", f"{W2} {W3}"), ("warsh", f"{W2} {W3}")])
+        self.assertEqual([x["rawi"] for x in L.parse_text(f"all twenty 1:1:2 \u2192 {W2}")], L.ALL_TWENTY)
 
-    def test_text_before_its_slot_and_slot_before_its_text(self):
-        t = L.parse_entry(f"hafs \u00ab{W1}\u00bb 1:1:1, 1:1:3 \u00ab{W2}\u00bb", [])
-        self.assertEqual([(x["slot"], x["text"]) for x in t], [("1:1:1", W1), ("1:1:3", W1)] + [])  # W2 has no slot of its own
+    def test_a_stop_and_choices(self):
+        t = L.parse_text(f"hafs 1:1:3 at a stop \u2192 {W3}")[0]
+        self.assertEqual((t["stop"], t["choice"]), (True, {}))
+        t = L.parse_text(f"warsh 21:99:4 with badal=tul, lin_hamz@2:20:24=qasr \u2192 {W1}")[0]
+        self.assertEqual((t["stop"], t["choice"]), (None, {"badal": "tul", "lin_hamz@2:20:24": "qasr"}))
+        t = L.parse_text(f"warsh 21:99:4 at a stop with badal=tul \u2192 {W1}")[0]
+        self.assertEqual((t["stop"], t["choice"]), (True, {"badal": "tul"}))
 
-    def test_rawis_before_the_text(self):
-        t = L.parse_entry(f"hafs, warsh 1:1:2 \u2192 {W2}; qalun 1:1:2 \u2192 {W1}", [])
-        self.assertEqual([(x["rawi"], x["text"]) for x in t], [("hafs", W2), ("warsh", W2), ("qalun", W1)])
+    def test_an_entry_of_no_form_is_an_error(self):
+        for bad in (f"ruways 17:2:9 \u2192 {W1} (no record)", f"hafs \u00ab{W1}\u00bb \u00ab{W2}\u00bb", f"hafs \u00ab{W1}\u00bb 1:1:1",
+                    f"hafs 1:1:1 {W1}", f"hafs 1:1:1 \u2192 {W1}; qalun 1:1:1 \u2192 {W2}", f"hafs 1:1:1, 1:1:3 \u2192 {W1}",
+                    f"warsh badal=tul 21:99:4 \u2192 {W1}", f"hafs 1:1:3 --stop \u2192 {W3}", f"hafs 1:1:3 (stop) \u2192 {W3}",
+                    f"hafs 1:1 \u2192 {W1}", f"nobody 1:1:1 \u2192 {W1}", f"warsh 13:5:8 \u2192 {W1} only", "hafs 1:1:1 \u2192 the text",
+                    "khallad 2:104:12 --stop: choice waqf [a, b]", "hafs the same", ""):
+            with self.subTest(ascii(bad)), self.assertRaises(ValueError):
+                L.parse(bad)
 
-    def test_a_semicolon_drops_the_slot_that_had_no_text(self):
-        t = L.parse_entry(f"warsh 13:5:8 \u2192 (rule); warsh 3:15:2 \u2192 {W1}", [])
-        self.assertEqual([x["slot"] for x in t], ["3:15:2"])
-        # (an entry that says a reading holds 'only' somewhere is not asked at all)
-        self.assertEqual(L.parse_entry(f"warsh 13:5:8 \u2192 {W1} only", []), [])
 
-    def test_choice_head_and_cut(self):
-        t = L.parse_entry(f"warsh badal=tul 21:99:4 \u2192 {W1} (x)", [])
-        self.assertEqual(t[0]["choice"], {"badal": "tul"})
-        # a text after 'choice' is another wajh: not asked
-        t = L.parse_entry(f"hisham 7:195:24 \u2192 {W1} (kept_both); choice dropped \u2192 {W2} (dropped)", [])
-        self.assertEqual([x["text"] for x in t], [W1])
+class NotAsked(unittest.TestCase):
+    """What was written in words and no question is made of: counted, listed, never read."""
 
-    def test_what_is_not_the_default_reading_alone_is_not_asked(self):
-        for e in (f"all twenty \u00ab{W1}\u00bb at 1:1:1", f"hafs 1:1:1 \u00ab{W1}\u00bb/\u00ab{W2}\u00bb",
-                  f"warsh 1:1:1 wasl_ibdal_qasr \u2192 {W1}", f"warsh 1:1:1 hamzatayn=ibdal \u2192 {W1}"):
-            self.assertEqual(L.parse_entry(e, ["1:1:1"]), [], e)
+    def test_the_register_only_shrinks(self):
+        self.assertEqual(ceiling_problems(L.load()), [])
 
-    def test_a_text_given_with_an_ayah_only_is_not_asked(self):
-        self.assertEqual(L.parse_entry(f"hafs 1:1 \u00ab{W1}\u00bb", []), [])
+    def test_planted_growth_is_over_the_ceiling(self):
+        for field, top in INERT_MAX.items():
+            rows = [row(**{field: ["x"] * (top - 1)}), row(n=2, **{field: ["x"]})]
+            self.assertEqual(ceiling_problems(rows), [])
+            rows[1][field].append("one more")
+            self.assertEqual(ceiling_problems(rows), [f"{top + 1} entries under {field}: more than {top}"])
 
-    def test_stop_flag(self):
-        self.assertTrue(L.parse_entry(f"hafs 1:1 --stop \u2192 1:1:3 {W3}", [])[0]["stop"])
+    def test_the_words_are_not_asked_even_where_they_would_be_a_question(self):
+        said = f"hafs 1:1:1 \u2192 {W3}"        # (wrong of the engine)
+        r = row(engine_checked=[f"hafs 1:1:1 \u2192 {W1}"], not_asked=[said], partly_asked=[said])
+        self.assertEqual(L.retest(ENGINE, r), {"tests": 1, "same": 1, "moved": [], "unasked": 0})
+        self.assertEqual(L.retest(ENGINE, {**r, "engine_checked": [said]})["moved"], [("hafs", "1:1:1")])
+
+    def test_they_are_listed_and_counted(self):
+        rows = [row(page=5, not_asked=["alpha", "beta"]), row(page=4, engine_checked=["x"], not_asked=["gamma"], partly_asked=["delta"]),
+                row(page=6, book="wafi")]
+        self.assertEqual(L.unasked(rows), ["== not asked: 3", "  idah 4 n1: gamma", "  idah 5 n1: alpha", "  idah 5 n1: beta",
+                                           "== asked in part (the questions are in `engine_checked`): 1", "  idah 4 n1: delta"])
+        self.assertEqual([x[-1] for x in L.unasked(rows, "wafi")], ["0", "0"])
+        self.assertIn("not asked: 3 entries in 2 rulings, 1 of them with nothing else to ask; asked in part: 1", L.unasked_summary(rows))
 
 
 class RunTest(unittest.TestCase):
@@ -145,7 +168,7 @@ class Classify(unittest.TestCase):
         self.assertIn("not_ours", why)
         s, why = L.classify(row(engine="not_checked", stop=True), {"tests": 0, "same": 0, "moved": [], "unasked": 0})
         self.assertIn("stop", why)
-        s, why = L.classify(row(engine_checked=["x"]), {"tests": 0, "same": 0, "moved": [], "unasked": 0})
+        s, why = L.classify(row(not_asked=["x"]), {"tests": 0, "same": 0, "moved": [], "unasked": 0})
         self.assertIn("paired", why)
         s, why = L.classify(row(same_as="p1 n1"), {"tests": 0, "same": 0, "moved": [], "unasked": 0})
         self.assertIn("same_as", why)
@@ -212,7 +235,7 @@ class Files(Tmp):
     def test_the_dump_gives_the_rows_back_and_a_reason_holds_no_arabic(self):
         r = row(state="differs", reason='a, "quoted", reason: yes', stop=False, sura=2, word=W1, ruling="", places=["2:237:20"],
                 readings=[{"ruwat": ["hafs"], "reading": "x: y", "khulf": False}, {"ruwat": "rest", "reading": "z", "khulf": True}],
-                engine_checked=[f"hafs 1:1:1 \u2192 {W1}"])
+                engine_checked=[f"hafs 1:1:1 \u2192 {W1}"], not_asked=["hafs: the same"], partly_asked=[f"hafs 1:1:1 {W1}, a note"])
         ledger(self.tmp, [r])
         got = L.load(self.tmp)[0]
         self.assertEqual(got, {**{k: v for k, v in r.items() if k not in ("stop", "ruling")}, "file": "001-001.yaml"})
@@ -240,6 +263,21 @@ class Files(Tmp):
             (self.tmp / "idah" / "001-001.yaml").write_text(text, encoding="utf-8")
             with self.subTest(words):
                 self.fails(*words)
+
+    def test_an_entry_in_words_is_refused_with_its_row(self):
+        for said in (f"hafs \u00ab{W1}\u00bb 1:1:1", f"hafs 1:1:1 \u2192 {W1} (no record)", "hafs: the same"):
+            ledger(self.tmp, [row(page=9, engine_checked=[said])])
+            with self.subTest(ascii(said)):
+                self.fails("idah/001-001.yaml page 9 n1", "of no form")
+
+    def test_the_run_counts_what_is_not_asked_and_unasked_asks_no_engine(self):
+        ledger(self.tmp, [row(state="not_testable", not_asked=["alpha"])])
+        code, out = run("--ledger", str(self.tmp), "--quick")
+        self.assertIn("not asked: 1 entries in 1 rulings", out)
+        with mock.patch.object(L, "evaluate", side_effect=AssertionError("asked the engine")):
+            code, out = run("--ledger", str(self.tmp), "--unasked", "--book", "idah")
+        self.assertEqual(code, 0, out)
+        self.assertIn("idah 1 n1: alpha", out)
 
     def test_write_stores_the_states_and_a_run_that_changes_nothing_leaves_every_byte(self):
         args = ("--ledger", str(self.tmp))
@@ -288,11 +326,11 @@ class Files(Tmp):
         from mushaf_model.api import Mushaf
         m = Mushaf()
         w = [x for x in m.read("hafs", "2:255", stop=False) if x.slot == "2:255:2"][0]
-        good = row(page=7, n=1, places=["2:255:2"], engine_checked=[f"hafs 2:255:2 \u2192 {w.text} (rec)"])
+        good = row(page=7, n=1, places=["2:255:2"], engine_checked=[f"hafs 2:255:2 \u2192 {L._clean(w.text)}"])
         vowels = [c for c in w.text if c in (FATHA, KASRA, "\u064f")]
         self.assertTrue(vowels)
         bad_text = w.text.replace(vowels[0], KASRA if vowels[0] != KASRA else FATHA, 1)
-        bad = row(page=7, n=2, places=["2:255:2"], engine_checked=[f"hafs 2:255:2 \u2192 {bad_text} (rec)"])
+        bad = row(page=7, n=2, places=["2:255:2"], engine_checked=[f"hafs 2:255:2 \u2192 {L._clean(bad_text)}"])
         ledger(self.tmp, [good, bad])
         st = {e["id"]: e["state"] for e in L.evaluate(L.load(self.tmp), 1) if e["id"][0] == "idah"}
         self.assertEqual(st[("idah", 7, 1)], "holds")
@@ -334,7 +372,7 @@ class Real(Tmp):
                 continue
             e = r["engine_checked"][0]
             i = e.find(FATHA)
-            if i > 0 and L.parse_entry(e, r.get("places") or []):
+            if i > 0 and L.parse(e)[0] is L.run_test:
                 r["engine_checked"][0] = e[:i] + KASRA + e[i + 1:]
                 break
         else:
@@ -358,6 +396,7 @@ class Kinds(unittest.TestCase):
         "offers": ("warsh", "8:43:8", "imala_ya_ra", "taqlil"),
         "ra": ("hafs", "77:32:3", "", "tarqiq ; tarqiq"),
         "lam": ("hafs", "3:18:2", "", "tarqiq"),
+        "labels": ("bazzi", "61:2:4", "", "no_ha_sakt | ha_sakt"),
         "resumes": ("hafs", "17:110:8", "", "the next word"),
         "rule": ("warsh", "2:94:6", "badal started lam with badal=tul", "tul"),
     }
@@ -502,18 +541,18 @@ class Forms(unittest.TestCase):
             self.assertNotEqual(self.state(self.entry("qalun", "53:50:4", "started", wrong)), "holds")
 
     @needs.sources
-    def test_an_older_entry_at_a_stop_inside_the_ayah(self):
+    def test_a_text_at_a_stop_inside_the_ayah(self):
         word = L.engine_forms(self.m, "shuba", "20:58:14", "stopped")[0][0]
-        self.assertEqual(self.state(f"shuba 20:58:14 (stop) \u2192 {word}"), "holds")
-        self.assertNotEqual(self.state(f"shuba 20:58:14 (stop) \u2192 {word.replace(chr(0x65c), '')}"), "holds")
+        self.assertEqual(self.state(f"shuba 20:58:14 at a stop \u2192 {word}"), "holds")
+        self.assertNotEqual(self.state(f"shuba 20:58:14 at a stop \u2192 {word.replace(chr(0x65c), '')}"), "holds")
 
     @needs.sources
-    def test_an_older_list_of_labels(self):
+    def test_a_list_of_labels(self):
         labs = [lab for _, lab in L.engine_forms(self.m, "khallad", "2:104:12", "stopped", offered=True)]
         self.assertGreater(len(labs), 1)
-        say = "khallad 2:104:12 --stop: choice waqf [{}]".format
-        self.assertEqual(self.state(say(", ".join(labs))), "holds")
-        self.assertNotEqual(self.state(say(", ".join(labs[:1]))), "holds")
+        say = "khallad 2:104:12 labels \u2192 {}".format
+        self.assertEqual(self.state(say(" | ".join(labs))), "holds")
+        self.assertNotEqual(self.state(say(" | ".join(labs[:1]))), "holds")
 
     @needs.sources
     def test_a_word_the_rawi_has_not_is_not_asked(self):

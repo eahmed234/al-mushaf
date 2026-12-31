@@ -22,20 +22,13 @@ from functools import lru_cache
 from mushaf_core import counts as C
 from mushaf_core.kfgqpc import load
 from mushaf_core.paths import BUILD, DATA
+from mushaf_core.skeleton import align_skel as skel
 from mushaf_core.spine import wid, words
 from mushaf_core.yamlio import load_cached
 
 from .kfgqpc import FILES, PRINTS
 
 NUM = re.compile("[٠-٩۰-۹]+|[ۖ-۞]")
-_DROP = re.compile("[^ء-غف-ي]")
-_FOLD = str.maketrans("أإآٱىؤئة", "ااااييوه")
-
-
-@lru_cache(maxsize=None)  # a pure function of the word, asked of the spine's 77,430 words once per print
-def skel(w: str) -> str:
-    """Consonantal skeleton for alignment: letters only, hamzah seats and alifs folded, alifs dropped."""
-    return _DROP.sub("", w.translate(_FOLD)).replace("ا", "").replace("ء", "").replace("ي", "").replace("و", "")
 
 
 @lru_cache(maxsize=1)

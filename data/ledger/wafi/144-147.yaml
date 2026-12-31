@@ -7,6 +7,9 @@ rulings:
   engine: "agrees"
   ruling: "Ḥamzah and al-Kisāʾī: the rule of the three-letter word grown by added letters (its alif from wāw turned to yāʾ) covers the past verb, the present verb and the noun alike, though the poem gave examples of the past only."
   engine_checked:
+  - "khalaf_an_hamzah 9:96:11 → يَرۡضٜىٰ"
+  - "duri_kisai 2:61:27 → أَدۡنٜىٰ"
+  partly_asked:
   - "khalaf_an_hamzah 9:96:11 → يَرۡضٜىٰ (imala_ya, imala); shuba same word fath"
   - "duri_kisai 2:61:27 → أَدۡنٜىٰ (imala_ya, imala)"
 - page: 144
@@ -17,6 +20,8 @@ rulings:
   ruling: "Summary (Ḥamzah and al-Kisāʾī): an alif is imāled when it comes from yāʾ (seen in any form of the word) even if not written yāʾ; when it is the feminine alif of fuʿlā (any vowel on the fāʾ) and fuʿālā / faʿālā even if not written yāʾ (al-ḥawāyā); or when it is written yāʾ in the maṣāḥif though of unknown origin or from wāw."
   places: ["6:146:19"]
   engine_checked:
+  - "khalaf_an_hamzah 6:146:19 → ٱلۡحَوَايٜآ"
+  partly_asked:
   - "khalaf_an_hamzah 6:146:19 → ٱلۡحَوَايٜآ (imala_ya, imala); abul_harith same; hafs fath"
 - page: 144
   n: 3
@@ -26,6 +31,9 @@ rulings:
   ruling: "Ḥamzah and al-Kisāʾī imāle aḥyā when it has wāw before it (wa-aḥyā, al-Najm)."
   places: ["53:44:4"]
   engine_checked:
+  - "khalaf_an_hamzah 53:44:4 → وَأَحۡيٜا"
+  - "duri_kisai 53:44:4 → وَأَحۡيٜا"
+  partly_asked:
   - "khalaf_an_hamzah 53:44:4 → وَأَحۡيٜا (imala_listed, imala)"
   - "duri_kisai 53:44:4 → وَأَحۡيٜا (imala_listed, imala)"
 - page: 144
@@ -36,10 +44,14 @@ rulings:
   ruling: "Al-Kisāʾī alone imāles aḥyā with fāʾ, with thumma, or bare (fa-aḥyākum, fa-aḥyā bihi l-arḍ, thumma aḥyāhum, aḥyākum, aḥyāhā); Ḥamzah opens them."
   places: ["2:28:6", "2:164:24", "2:243:17", "5:32:23", "5:32:25", "16:65:6", "22:66:3", "29:63:8", "41:39:15", "45:5:11"]
   engine_checked:
-  - "khalaf_an_hamzah 2:28:6 → فَأَحۡيَٰكُمۡ (imala_listed, fath); 41:39:15, 45:5:11 fath"
-  - "duri_kisai 2:243:17 → أَحۡيٰٜهُمۡ (imala_listed, imala); 22:66:3, 41:39:15, 45:5:11 imala"
+  - "khalaf_an_hamzah 2:28:6 → فَأَحۡيَٰكُمۡ"
+  - "duri_kisai 2:243:17 → أَحۡيٰٜهُمۡ"
+  not_asked:
   - "abul_harith 2:28:6, 16:65:6 imala"
   - "all 5:32:25 (aḥyā l-nās) → fath, imala_wasl_sakin (sākin after it in waṣl)"
+  partly_asked:
+  - "khalaf_an_hamzah 2:28:6 → فَأَحۡيَٰكُمۡ (imala_listed, fath); 41:39:15, 45:5:11 fath"
+  - "duri_kisai 2:243:17 → أَحۡيٰٜهُمۡ (imala_listed, imala); 22:66:3, 41:39:15, 45:5:11 imala"
 - page: 144
   n: 5
   state: "holds"
@@ -48,8 +60,11 @@ rulings:
   ruling: "Al-Kisāʾī alone imāles ruʾyāya (with the first-person yāʾ), its two places in Yūsuf."
   places: ["12:43:20", "12:100:12"]
   engine_checked:
-  - "duri_kisai 12:43:20 → رُءۡيٰٜيَ (imala_listed, imala); 12:100:12 same"
+  - "duri_kisai 12:43:20 → رُءۡيٰٜيَ"
+  not_asked:
   - "abul_harith 12:100:12 imala; khalaf_an_hamzah 12:43:20, 12:100:12 → fath"
+  partly_asked:
+  - "duri_kisai 12:43:20 → رُءۡيٰٜيَ (imala_listed, imala); 12:100:12 same"
 - page: 145
   n: 1
   state: "holds"
@@ -58,8 +73,11 @@ rulings:
   ruling: "Al-Kisāʾī alone imāles al-ruʾyā with the article (Yūsuf lil-ruʾyā taʿburūn, al-Ṣāffāt, al-Fatḥ)."
   places: ["12:43:23", "37:105:3", "48:27:5"]
   engine_checked:
-  - "duri_kisai 12:43:23 → لِلرُّءۡيٜا (imala_alif_tanith, imala); 37:105:3, 48:27:5 imala"
+  - "duri_kisai 12:43:23 → لِلرُّءۡيٜا"
+  not_asked:
   - "khalaf_an_hamzah 12:43:23, 37:105:3, 48:27:5 → fath"
+  partly_asked:
+  - "duri_kisai 12:43:23 → لِلرُّءۡيٜا (imala_alif_tanith, imala); 37:105:3, 48:27:5 imala"
 - page: 145
   n: 2
   state: "not_testable"
@@ -69,7 +87,7 @@ rulings:
   stop: true
   ruling: "Al-Kisāʾī alone imāles al-ruʾyā of al-Isrāʾ (wa-mā jaʿalnā l-ruʾyā) when stopping on it."
   places: ["17:60:10"]
-  engine_checked:
+  not_asked:
   - "duri_kisai 17:60:10 (waṣl) → ٱلرُّءۡيَا (imala_wasl_sakin, fath): no imāla before the sākin, as expected"
 - page: 145
   n: 3
@@ -79,8 +97,11 @@ rulings:
   ruling: "Al-Kisāʾī alone imāles marḍāt wherever it comes, in the accusative or genitive."
   places: ["2:207:7", "2:265:6", "4:114:21", "60:1:32", "66:1:10"]
   engine_checked:
-  - "duri_kisai 60:1:32 → مَرۡضٜاتِي (imala_listed, imala); 66:1:10 imala"
+  - "duri_kisai 60:1:32 → مَرۡضٜاتِي"
+  not_asked:
   - "abul_harith 2:207:7, 4:114:21 imala; khalaf_an_hamzah all five → fath"
+  partly_asked:
+  - "duri_kisai 60:1:32 → مَرۡضٜاتِي (imala_listed, imala); 66:1:10 imala"
 - page: 145
   n: 4
   state: "holds"
@@ -89,8 +110,11 @@ rulings:
   ruling: "Al-Kisāʾī alone imāles khaṭāyā wherever it comes (with -kum, -hum, -nā), the alif after the yāʾ."
   places: ["2:58:18", "20:73:6", "26:51:7", "29:12:9", "29:12:14"]
   engine_checked:
-  - "duri_kisai 2:58:18 → خَطَٰيٰٜكُمۡ (imala_listed, imala); 29:12:14 imala"
+  - "duri_kisai 2:58:18 → خَطَٰيٰٜكُمۡ"
+  not_asked:
   - "abul_harith 20:73:6, 26:51:7 imala; khalaf_an_hamzah 2:58:18, 29:12:14 → fath"
+  partly_asked:
+  - "duri_kisai 2:58:18 → خَطَٰيٰٜكُمۡ (imala_listed, imala); 29:12:14 imala"
 - page: 145
   n: 5
   state: "holds"
@@ -99,6 +123,8 @@ rulings:
   ruling: "Al-Kisāʾī alone imāles maḥyāhum (al-Jāthiyah)."
   places: ["45:21:13"]
   engine_checked:
+  - "duri_kisai 45:21:13 → مَّحۡيٜاهُمۡ"
+  partly_asked:
   - "duri_kisai 45:21:13 → مَّحۡيٜاهُمۡ (imala_listed, imala); khalaf_an_hamzah fath"
 - page: 145
   n: 6
@@ -108,6 +134,8 @@ rulings:
   ruling: "Al-Kisāʾī alone imāles ḥaqqa tuqātihi (Āl ʿImrān)."
   places: ["3:102:7"]
   engine_checked:
+  - "duri_kisai 3:102:7 → تُقٜاتِهِۦ"
+  partly_asked:
   - "duri_kisai 3:102:7 → تُقٜاتِهِۦ (imala_listed, imala); khalaf_an_hamzah fath"
 - page: 145
   n: 7
@@ -117,6 +145,8 @@ rulings:
   ruling: "Ḥamzah and al-Kisāʾī imāle tuqāh in illā an tattaqū minhum tuqāh."
   places: ["3:28:21"]
   engine_checked:
+  - "khalaf_an_hamzah 3:28:21 → تُقٜىٰةٗ"
+  partly_asked:
   - "khalaf_an_hamzah 3:28:21 → تُقٜىٰةٗ (imala_listed, imala); duri_kisai imala"
 - page: 145
   n: 8
@@ -126,6 +156,8 @@ rulings:
   ruling: "Al-Kisāʾī alone imāles wa-qad hadāni (al-Anʿām); Ḥamzah opens it."
   places: ["6:80:8"]
   engine_checked:
+  - "khalaf_an_hamzah 6:80:8 → هَدَىٰنِ"
+  partly_asked:
   - "khalaf_an_hamzah 6:80:8 → هَدَىٰنِ (imala_ya, fath); duri_kisai هَدٜىٰنِ (imala_ya, imala)"
 - page: 145
   n: 9
@@ -135,6 +167,9 @@ rulings:
   ruling: "Ḥamzah and al-Kisāʾī imāle hadānī without qad (qul innanī hadānī rabbī at the end of al-Anʿām; law anna llāha hadānī in al-Zumar)."
   places: ["6:161:3", "39:57:6"]
   engine_checked:
+  - "khalaf_an_hamzah 6:161:3 → هَدٜىٰنِي"
+  - "khalaf_an_hamzah 39:57:6 → هَدٜىٰنِي"
+  partly_asked:
   - "khalaf_an_hamzah 6:161:3, 39:57:6 → هَدٜىٰنِي (imala_ya, imala); duri_kisai same"
 - page: 145
   n: 10
@@ -144,8 +179,11 @@ rulings:
   ruling: "Al-Kisāʾī alone imāles mā ansānīhu (al-Kahf), wa-man ʿaṣānī (Ibrāhīm) and wa-awṣānī (Maryam)."
   places: ["18:63:11", "14:36:12", "19:31:6"]
   engine_checked:
-  - "duri_kisai 18:63:11 → أَنسٜىٰنِيهِ (imala_listed, imala); 14:36:12, 19:31:6 imala"
+  - "duri_kisai 18:63:11 → أَنسٜىٰنِيهِ"
+  not_asked:
   - "khalaf_an_hamzah 18:63:11, 14:36:12, 19:31:6 → fath"
+  partly_asked:
+  - "duri_kisai 18:63:11 → أَنسٜىٰنِيهِ (imala_listed, imala); 14:36:12, 19:31:6 imala"
 - page: 145
   n: 11
   state: "holds"
@@ -154,8 +192,11 @@ rulings:
   ruling: "Al-Kisāʾī alone imāles ātāniya l-kitāb (Maryam) and ātāniya llāh (al-Naml)."
   places: ["19:30:5", "27:36:8"]
   engine_checked:
-  - "duri_kisai 19:30:5 → ءَاتٜىٰنِيَ (imala_ya, imala); 27:36:8 imala"
+  - "duri_kisai 19:30:5 → ءَاتٜىٰنِيَ"
+  not_asked:
   - "khalaf_an_hamzah 19:30:5, 27:36:8 → fath"
+  partly_asked:
+  - "duri_kisai 19:30:5 → ءَاتٜىٰنِيَ (imala_ya, imala); 27:36:8 imala"
 - page: 145
   n: 12
   state: "holds"
@@ -164,6 +205,11 @@ rulings:
   ruling: "Al-Kisāʾī alone imāles talāhā and ṭaḥāhā (al-Shams), sajā (al-Ḍuḥā) and daḥāhā (al-Nāziʿāt); Ḥamzah opens them though they are verse-ends of the eleven sūrahs."
   places: ["91:2:3", "91:6:3", "93:2:3", "79:30:4"]
   engine_checked:
+  - "khalaf_an_hamzah 91:2:3 → تَلَىٰهَا"
+  - "khalaf_an_hamzah 93:2:3 → سَجَىٰ"
+  - "duri_kisai 91:6:3 → طَحٜىٰهَا"
+  - "duri_kisai 93:2:3 → سَجٜىٰ"
+  partly_asked:
   - "khalaf_an_hamzah 91:2:3 → تَلَىٰهَا (imala_ras_ay_ha, fath); 91:6:3, 79:30:4 fath; 93:2:3 سَجَىٰ (imala_ras_ay, fath)"
   - "duri_kisai 91:6:3 → طَحٜىٰهَا imala; 93:2:3 سَجٜىٰ imala; abul_harith 79:30:4 imala"
 - page: 145
@@ -174,8 +220,12 @@ rulings:
   ruling: "Ḥamzah and al-Kisāʾī imāle ḍuḥāhā (al-Shams) and al-ḍuḥā (wa-l-ḍuḥā wa-l-layl), though of wāw origin, for the likeness of the verse-ends."
   places: ["91:1:2", "93:1:1"]
   engine_checked:
-  - "khalaf_an_hamzah 91:1:2 → وَضُحٜىٰهَا (imala_ras_ay_ha, imala); 93:1:1 وَٱلضُّحٜىٰ (imala_ras_ay, imala)"
+  - "khalaf_an_hamzah 91:1:2 → وَضُحٜىٰهَا"
+  - "khalaf_an_hamzah 93:1:1 → وَٱلضُّحٜىٰ"
+  not_asked:
   - "abul_harith 91:1:2, 93:1:1 imala"
+  partly_asked:
+  - "khalaf_an_hamzah 91:1:2 → وَضُحٜىٰهَا (imala_ras_ay_ha, imala); 93:1:1 وَٱلضُّحٜىٰ (imala_ras_ay, imala)"
 - page: 145
   n: 14
   state: "holds"
@@ -184,8 +234,11 @@ rulings:
   ruling: "Ḥamzah and al-Kisāʾī imāle al-ribā wherever it comes."
   places: ["2:275:3", "2:275:20", "2:275:25", "2:276:3", "2:278:10", "3:130:6", "4:161:2"]
   engine_checked:
-  - "khalaf_an_hamzah 2:275:3 → ٱلرِّبٜوٰاْ (imala_listed, imala); 2:278:10, 4:161:2 imala"
+  - "khalaf_an_hamzah 2:275:3 → ٱلرِّبٜوٰاْ"
+  not_asked:
   - "duri_kisai 2:278:10, 4:161:2 imala; abul_harith 2:275:3 imala"
+  partly_asked:
+  - "khalaf_an_hamzah 2:275:3 → ٱلرِّبٜوٰاْ (imala_listed, imala); 2:278:10, 4:161:2 imala"
 - page: 145
   n: 15
   state: "differs"
@@ -195,6 +248,10 @@ rulings:
   ruling: "Ḥamzah and al-Kisāʾī imāle al-quwā in shadīdu l-quwā (al-Najm)."
   places: ["53:5:3"]
   engine_checked:
+  - "khalaf_an_hamzah 53:5:3 → ٱلۡقُوٜىٰ"
+  - "khalaf_an_hamzah, duri_kisai 11:66:17 → ٱلۡقَوِيُّ"
+  - "khalaf_an_hamzah, duri_kisai 22:40:34 → لَقَوِيٌّ"
+  partly_asked:
   - "khalaf_an_hamzah 53:5:3 → ٱلۡقُوٜىٰ (imala_ras_ay, imala); abul_harith, duri_kisai imala"
   - "khalaf_an_hamzah, duri_kisai 11:66:17 ٱلۡقَوِيُّ and 22:40:34 لَقَوِيٌّ → no record"
 - page: 145
@@ -205,8 +262,11 @@ rulings:
   ruling: "Al-Dūrī ʿan al-Kisāʾī alone imāles ruʾyāka (Yūsuf), mathwāya (aḥsana mathwāya, Yūsuf), maḥyāya (al-Anʿām), mishkāt (al-Nūr) and hudāya (al-Baqarah, Ṭāhā); Abū l-Ḥārith and Ḥamzah open them."
   places: ["12:5:5", "12:23:19", "6:162:5", "24:35:7", "2:38:11", "20:123:14"]
   engine_checked:
-  - "duri_kisai 12:5:5 → رُءۡيٜاكَ (imala_listed, imala); 12:23:19, 6:162:5, 24:35:7, 20:123:14 imala"
+  - "duri_kisai 12:5:5 → رُءۡيٜاكَ"
+  not_asked:
   - "abul_harith 12:5:5, 6:162:5, 24:35:7, 2:38:11 → fath; khalaf_an_hamzah 12:23:19, 24:35:7, 2:38:11 → fath"
+  partly_asked:
+  - "duri_kisai 12:5:5 → رُءۡيٜاكَ (imala_listed, imala); 12:23:19, 6:162:5, 24:35:7, 20:123:14 imala"
 - page: 145
   n: 17
   state: "holds"
@@ -215,8 +275,11 @@ rulings:
   ruling: "Ḥamzah and al-Kisāʾī both imāle mathwākum, mathwāhum and mathwāhu."
   places: ["6:128:25", "47:19:14", "12:21:8"]
   engine_checked:
-  - "khalaf_an_hamzah 6:128:25 → مَثۡوٜىٰكُمۡ (imala_ya, imala); 12:21:8, 47:19:14 imala"
+  - "khalaf_an_hamzah 6:128:25 → مَثۡوٜىٰكُمۡ"
+  not_asked:
   - "abul_harith 12:21:8 imala; duri_kisai 47:19:14 imala"
+  partly_asked:
+  - "khalaf_an_hamzah 6:128:25 → مَثۡوٜىٰكُمۡ (imala_ya, imala); 12:21:8, 47:19:14 imala"
 - page: 146
   n: 1
   state: "holds"
@@ -224,6 +287,11 @@ rulings:
   engine: "agrees"
   ruling: "Ḥamzah and al-Kisāʾī imāle the alifs at the verse-ends of eleven sūrahs (Ṭāhā, al-Najm, al-Shams, al-Aʿlā, al-Layl, al-Ḍuḥā, al-ʿAlaq, al-Nāziʿāt, ʿAbasa, al-Qiyāmah, al-Maʿārij), in nouns and verbs, of yāʾ or of wāw origin."
   engine_checked:
+  - "khalaf_an_hamzah 20:4:6 at a stop → ٱلۡعُلٜى"
+  - "khalaf_an_hamzah 93:3:5 at a stop → قَلٜىٰ"
+  - "khalaf_an_hamzah 79:46:9 at a stop → ضُحٜىٰهَا"
+  - "duri_kisai 53:5:3 → ٱلۡقُوٜىٰ"
+  partly_asked:
   - "khalaf_an_hamzah 20:4:6 (stop) → ٱلۡعُلٜى (imala_ras_ay, imala); 93:3:5 قَلٜىٰ imala; 79:46:9 ضُحٜىٰهَا (imala_ras_ay_ha, imala)"
   - "duri_kisai 53:5:3 → ٱلۡقُوٜىٰ (imala_ras_ay, imala); shuba 20:4:6 fath"
 - page: 146
@@ -247,8 +315,12 @@ rulings:
   ruling: "Shuʿbah imāles with Ḥamzah and al-Kisāʾī ramā (al-Anfāl) and the second aʿmā of al-Isrāʾ (fa-huwa fī l-ākhirati aʿmā)."
   places: ["8:17:12", "17:72:9"]
   engine_checked:
-  - "shuba 8:17:12 → رَمٜىٰ (imala_ya, imala); 17:72:9 أَعۡمٜىٰ imala"
+  - "shuba 8:17:12 → رَمٜىٰ"
+  - "shuba 17:72:9 → أَعۡمٜىٰ"
+  not_asked:
   - "khallad 17:72:9 imala; duri_abuamr 17:72:9 fath; hafs 8:17:12 fath"
+  partly_asked:
+  - "shuba 8:17:12 → رَمٜىٰ (imala_ya, imala); 17:72:9 أَعۡمٜىٰ imala"
 - page: 146
   n: 4
   state: "holds"
@@ -269,8 +341,11 @@ rulings:
   ruling: "Ḥamzah alone imāles the rāʾ of tarāʾā (al-Shuʿarāʾ) with the alif after it, in waṣl and at a stop."
   places: ["26:61:2"]
   engine_checked:
-  - "khalaf_an_hamzah 26:61:2 → تَرٰٜٓءَا (imala_listed, imala); khallad same"
+  - "khalaf_an_hamzah 26:61:2 → تَرٰٜٓءَا"
+  not_asked:
   - "duri_kisai, shuba 26:61:2 → fath"
+  partly_asked:
+  - "khalaf_an_hamzah 26:61:2 → تَرٰٜٓءَا (imala_listed, imala); khallad same"
 - page: 147
   n: 1
   state: "not_testable"
@@ -288,6 +363,8 @@ rulings:
   ruling: "Tarāʾat al-fiʾatān (al-Anfāl) is imāled by no one."
   places: ["8:48:17"]
   engine_checked:
+  - "khalaf_an_hamzah, duri_kisai, susi 8:48:17 → تَرَآءَتِ"
+  partly_asked:
   - "khalaf_an_hamzah, duri_kisai, susi 8:48:17 → تَرَآءَتِ, no imāla record"
 - page: 147
   n: 3
@@ -297,8 +374,11 @@ rulings:
   ruling: "Abū ʿAmr, Shuʿbah, Ḥamzah and al-Kisāʾī imāle the first aʿmā of al-Isrāʾ (wa-man kāna fī hādhihi aʿmā); Shuʿbah, Ḥamzah and al-Kisāʾī imāle both places, Abū ʿAmr the first only."
   places: ["17:72:5"]
   engine_checked:
-  - "duri_abuamr 17:72:5 → أَعۡمٜىٰ (imala_ya, imala); susi, shuba, khalaf_an_hamzah, duri_kisai imala; hisham, hafs fath"
+  - "duri_abuamr 17:72:5 → أَعۡمٜىٰ"
+  not_asked:
   - "duri_abuamr, susi 17:72:9 → fath"
+  partly_asked:
+  - "duri_abuamr 17:72:5 → أَعۡمٜىٰ (imala_ya, imala); susi, shuba, khalaf_an_hamzah, duri_kisai imala; hisham, hafs fath"
 - page: 147
   n: 4
   state: "holds"
@@ -307,6 +387,11 @@ rulings:
   ruling: "Abū ʿAmr, Ḥamzah and al-Kisāʾī imāle, with the rāʾ before it, an imālable final alif that comes after a rāʾ, in nouns (yā-bushrā, al-naṣārā, asrā, al-dhikrā) and verbs (ishtarā, narā, tarā)."
   places: ["12:19:8", "2:120:6", "8:70:8", "9:111:3"]
   engine_checked:
+  - "duri_abuamr 2:120:6 → ٱلنَّصَٰرٜىٰ"
+  - "duri_abuamr 8:70:8 → ٱلۡأُسَٰرٜىٰ"
+  - "khalaf_an_hamzah 12:19:8 → يَٰبُشۡرٜىٰ"
+  - "duri_abuamr, susi 12:19:8 → يَٰبُشۡرَٰيَ"
+  partly_asked:
   - "duri_abuamr 2:120:6 → ٱلنَّصَٰرٜىٰ (imala_ya_ra, imala); 9:111:3 imala; 8:70:8 ٱلۡأُسَٰرٜىٰ imala"
   - "khalaf_an_hamzah 12:19:8 → يَٰبُشۡرٜىٰ (imala_ya_ra, imala); shuba, hafs, hisham 2:120:6 fath"
   - "duri_abuamr, susi 12:19:8 → يَٰبُشۡرَٰيَ, no imāla record"
@@ -318,8 +403,11 @@ rulings:
   ruling: "Ḥafṣ imāles the alif after the rāʾ, with the rāʾ, in majrāhā (Hūd); he has no other imāla in the Qurʾān."
   places: ["11:41:6"]
   engine_checked:
-  - "hafs 11:41:6 → مَجۡر۪ىٰهَا (imala_ya_ra, imala)"
+  - "hafs 11:41:6 → مَجۡر۪ىٰهَا"
+  not_asked:
   - "hafs fath at every other word tried on these pages (12:19:8, 2:120:6, 17:72:5, 8:17:12, 33:53:16 …)"
+  partly_asked:
+  - "hafs 11:41:6 → مَجۡر۪ىٰهَا (imala_ya_ra, imala)"
 - page: 147
   n: 6
   state: "holds"
@@ -328,6 +416,9 @@ rulings:
   ruling: "Ḥamzah and al-Kisāʾī imāle the alif after the hamzah, with the hamzah, in naʾā bi-jānibihi in al-Isrāʾ and Fuṣṣilat."
   places: ["17:83:6", "41:51:6"]
   engine_checked:
+  - "khallad 17:83:6 → وَنَـٜٔا"
+  - "khalaf_an_hamzah, abul_harith 41:51:6 → وَنٜـٜٔا"
+  partly_asked:
   - "khallad 17:83:6 → وَنَـٜٔا (imala_listed, imala); 41:51:6 imala"
   - "khalaf_an_hamzah, abul_harith 41:51:6 → وَنٜـٜٔا (imala_both)"
 - page: 147
@@ -338,6 +429,9 @@ rulings:
   ruling: "Shuʿbah imāles the alif with the hamzah in naʾā of al-Isrāʾ only; nothing in Fuṣṣilat."
   places: ["17:83:6", "41:51:6"]
   engine_checked:
+  - "shuba 17:83:6 → وَنَـٜٔا"
+  - "shuba 41:51:6 → وَنَـَٔا"
+  partly_asked:
   - "shuba 17:83:6 → وَنَـٜٔا (imala_listed, imala); 41:51:6 → وَنَـَٔا fath"
 - page: 147
   n: 8
@@ -347,6 +441,10 @@ rulings:
   ruling: "The nūn of naʾā in both places is imāled by Khalaf and al-Kisāʾī (nūn and alif with the hamzah); Khallād imāles only the alif with the hamzah, not the nūn."
   places: ["17:83:6", "41:51:6"]
   engine_checked:
+  - "khalaf_an_hamzah 17:83:6 → وَنٜـٜٔا"
+  - "khallad 17:83:6 → وَنَـٜٔا"
+  - "khallad 41:51:6 → وَنَـٜٔا"
+  partly_asked:
   - "khalaf_an_hamzah 17:83:6 → وَنٜـٜٔا (imala_both); duri_kisai 41:51:6 imala_both; abul_harith 17:83:6 imala_both"
   - "khallad 17:83:6, 41:51:6 → وَنَـٜٔا (imala)"
 - page: 147
@@ -357,6 +455,9 @@ rulings:
   ruling: "The poem's khulf for al-Sūsī in imāla of the hamzah of naʾā is rejected by the shāriḥ: not read, not relied on."
   places: ["17:83:6", "41:51:6"]
   engine_checked:
+  - "susi 17:83:6 → وَنَـَٔا"
+  - "susi 41:51:6 → وَنَـَٔا"
+  partly_asked:
   - "susi 17:83:6, 41:51:6 → وَنَـَٔا (imala_listed, fath)"
 - page: 147
   n: 10
@@ -366,8 +467,11 @@ rulings:
   ruling: "Hishām, Ḥamzah and al-Kisāʾī imāle the alif of ināhu, with the nūn (ghayra nāẓirīna ināhu, al-Aḥzāb)."
   places: ["33:53:16"]
   engine_checked:
-  - "hisham 33:53:16 → إِنٜىٰهُ (imala_ya, imala); khallad, duri_kisai imala"
+  - "hisham 33:53:16 → إِنٜىٰهُ"
+  not_asked:
   - "ibn_dhakwan, shuba 33:53:16 → fath"
+  partly_asked:
+  - "hisham 33:53:16 → إِنٜىٰهُ (imala_ya, imala); khallad, duri_kisai imala"
 - page: 147
   n: 11
   state: "holds"
@@ -376,4 +480,6 @@ rulings:
   ruling: "Ḥamzah and al-Kisāʾī imāle the alif of aw kilāhumā (al-Isrāʾ)."
   places: ["17:23:15"]
   engine_checked:
+  - "khalaf_an_hamzah 17:23:15 → كِلٜاهُمَا"
+  partly_asked:
   - "khalaf_an_hamzah 17:23:15 → كِلٜاهُمَا (imala_listed, imala); abul_harith imala; shuba fath"

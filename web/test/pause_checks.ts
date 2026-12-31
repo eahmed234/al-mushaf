@@ -8,14 +8,12 @@ import { join } from "node:path";
 import { layoutPage, pauseCollisions, type DrawList, type FitLine, type PageView } from "../src/layout.ts";
 import { PAUSE_SIGN_NAMES, type PauseSignName } from "../src/pause_shapes.ts";
 import { table } from "../src/pause_table.ts";
-import { withPauseSigns, type PauseTable } from "../src/pausesigns.ts";
+import type { PauseTable } from "../src/pausesigns.ts";
 import { pauseGroupGlyph } from "../src/shape.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { sections, SectionsFailed } from "./sections.ts";
 import { spacedFrom, type ViewCtx } from "./fits.ts";
 import { rawiOf } from "../src/ruwat.ts";
-
-export const withTable = (v: PageView): PageView => withPauseSigns(v, table);
 
 /** The glyphs the page's signs should be, in the page's order: read off the table and the engine's own view, apart from
  *  `withPauseSigns`. */
@@ -37,9 +35,9 @@ export interface PauseContribution { columns: number; rows: number; tails: numbe
 
 /** `drawn`: the view with its signs, in the script it is drawn in. `unmarked`: its layout with the marks off at the even pitch
  *  (view_checks.ts `layoutUnmarked`), where another check of it has made it. */
-export function checkPauses(c: Pick<ViewCtx, "shaper" | "geom">, engine: PageView, drawn: PageView, fitLine?: FitLine, unmarked?: () => DrawList): PauseContribution {
+export function checkPauses(c: Pick<ViewCtx, "shaper" | "geom" | "options">, engine: PageView, drawn: PageView, fitLine?: FitLine, unmarked?: () => DrawList): PauseContribution {
   const S = sections(), out: PauseContribution = { columns: 0, rows: 0, tails: 0, near: 0 }, at = `${drawn.rawi} p${drawn.page}`;
-  const opt = { style: SLICE_STYLE, geometry: c.geom, marks: false, ...(fitLine ? { fitLine } : {}) };
+  const opt = { style: SLICE_STYLE, geometry: c.geom, marks: false, ...(fitLine ? { fitLine } : {}), ...c.options };
   const dl = spacedFrom(c.shaper, drawn, opt, unmarked ? unmarked() : layoutPage(c.shaper, drawn, opt)), signs = dl.glyphs.filter((g) => g.mark === "pause");
   S.run("table", () => {
     const want = wanted(engine, table);

@@ -1,6 +1,7 @@
 /** The unit `sajdahs`: sajdahs.test.ts, every page with a sajdah of any count, for every rāwī on every layout. */
 import { readFileSync } from "node:fs";
 import { checkSajdahPage, LAYOUTS as SAJDAH_LAYOUTS, SAJDAH_DATA, sajdahPages, sajdahRuwat, SIGNS_DATA, viewFile, type LayoutId } from "../sajdah_checks.ts";
+import { besideOf } from "../dressed.ts";
 import { ctx, fitsOf, indopak, initBoth, viewsDir } from "./drawing.ts";
 import { one, sha256, type Unit } from "./unit.ts";
 
@@ -20,6 +21,6 @@ export const sajdahs: Unit = {
     const dir = id === "madinah15" ? viewsDir() : SAJDAH_LAYOUTS.find((l) => l[0] === id)![1];
     const bytes = readFileSync(viewFile(dir, rawi, +page));
     const fit = (other: boolean) => fitsOf(`${other ? "indopak" : "madinah"} sajdah ${id} ${page}`);
-    return one(sha256(bytes), () => checkSajdahPage({ madinah: ctx().shaper, indopak: indopak(), fit }, JSON.parse(bytes.toString("utf8")), id, rawi));
+    return one(sha256(bytes, JSON.stringify(besideOf({ rawi, page: +page }, id))), () => checkSajdahPage({ madinah: ctx().shaper, indopak: indopak(), fit }, JSON.parse(bytes.toString("utf8")), id, rawi));
   },
 };

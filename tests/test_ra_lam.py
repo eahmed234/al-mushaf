@@ -3,8 +3,8 @@ is typed here but single letters. What makes a rāʾ or a lām one of Warsh's, o
 engine/tests/ra_lam.rs; that a page draws nothing for them: engine/tests/page.rs."""
 import unittest
 
+from mushaf_core.ruwat import RUWAT
 from mushaf_model import relations
-from mushaf_model.sources import RUWAT
 
 from . import needs
 from .shared import mushaf, planted, word, words

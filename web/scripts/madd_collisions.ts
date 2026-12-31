@@ -31,10 +31,9 @@ import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { clearance } from "../src/madd_check.ts";
-import { indopakView, type Beside } from "../src/indopak.ts";
+import { dress, layoutOptions, signsOf, type Dressing } from "../src/dress.ts";
 import { bundleOf } from "../src/pack.ts";
 import { PAUSE_SETS, SCRIPTS, type PauseSet, type Script } from "../src/edition.ts";
-import { signsShown } from "../src/pausesigns.ts";
 import { table as print } from "../src/pause_print16.ts";
 import { table } from "../src/pause_table.ts";
 import type { Shaper } from "../src/shape.ts";
@@ -46,8 +45,7 @@ import { slimCatalogue } from "../src/publish.ts";
 import { settle } from "../src/settle.ts";
 import { GRADED } from "../src/madd.ts";
 import { maddSide } from "../test/madd_built.ts";
-import { STOP_SETS, stopsOf, type StopSet } from "../src/stopset.ts";
-import { composed } from "../src/stops.ts";
+import { STOP_SETS, type StopSet } from "../src/stopset.ts";
 
 export interface Collisions {
   pages: number;
@@ -130,28 +128,16 @@ export async function measureKinds(rawi: string, pages: number[], kinds: readonl
   const maddah = shaper.glyphOf(0x0653);
   const all: ByKind = Object.fromEntries(kinds.map((k): [Signs, Collisions] => [k, { pages: pages.length, signs: 0, within: 0, touching: 0, missing: 0, min: Infinity, worst: [] }]));
   const geometry = readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH, PAGES[layout].rows);
-  // the signs of the pages as the reader has them (the 16-line pages' own set is that print's)
-  const shown = signsShown(layout, pauses === "indopak" ? table : null, print, false);
+  // the reader's settings: the 16-line pages' own set of signs is that print's
+  const settings: Dressing = { layout, script, pauses: pauses === "indopak" ? table : null, print };
   for (const page of pages) {
-    // the stops as the reader keeps them (src/demo.ts `putStops`): a stop on the word before the page is `begun`, no word of it
-    let kept: Pick<Beside, "stops" | "begun"> = {};
-    const r = readerPage(rawi, page, choice, layout, (pack, v, own) => {
-      const b = stops === "joined" ? null : loadStops(rawi, page, layout);
-      if (stops === "joined") return { view: v, on: [] };
-      if (!b) throw new Error(`${rawi} page ${page}: no stop data (./mushaf build)`);
-      const signed = shown?.put(v) ?? v, rows = b.pages[String(page)];
-      const done = composed(pack, own, b, rows, stopsOf(pack, signed, rows, stops, shown?.before(signed)));
-      const on = done.on.filter((x) => x.slot !== rows.b?.[0]);
-      const text = new Map(v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).flatMap((i) => (i.t === "word" ? [[i.slot, i.text ?? undefined] as const] : [])));
-      kept = { stops: new Map(on.map((x) => [x.slot, text.get(x.slot)])), begun: on.length < done.on.length };
-      return done;
-    });
+    const b = stops === "joined" ? null : loadStops(rawi, page, layout);
+    if (stops !== "joined" && !b) throw new Error(`${rawi} page ${page}: no stop data (./mushaf build)`);
+    const r = readerPage(rawi, page, choice, layout, b ? { set: stops, bundle: b, page: b.pages[String(page)], signs: signsOf(settings) } : undefined);
     const lin = new Set(r.madd.placed.filter((p) => p.cat === "lin_hamz" && (p.form === "A" || p.form === "B")).map((p) => p.slot));
     if (!lin.size && kinds.every((k) => k === "lin")) continue;   // (nothing on the page to measure)
-    const own = shown?.put(r.madd.view) ?? r.madd.view;
-    const { before, after } = r.pack;
-    const view = script === "indopak" ? indopakView(own, { before, after, beforeSigns: shown?.before(own), ...kept, lengths: true }) : own;
-    let dl = layoutSpaced(shaper, view, { style: SLICE_STYLE, geometry, legend: false, ...r.madd.layout, ...(fitFor ? { fitLine: fitFor(page) } : {}) });
+    const view = dress({ pack: r.pack, madd: r.madd, stops: r.stops }, settings);
+    let dl = layoutSpaced(shaper, view, { style: SLICE_STYLE, geometry, legend: false, ...layoutOptions(r.madd, settings), ...(fitFor ? { fitLine: fitFor(page) } : {}) });
     if (fault) dl = fault(dl, page);
     for (const [signs, out] of Object.entries(all) as [Signs, Collisions][]) {
       if (signs === "squares") {

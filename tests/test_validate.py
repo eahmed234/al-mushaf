@@ -6,11 +6,12 @@ import unittest
 from pathlib import Path
 
 import yaml
-from mushaf_model import sources, statements
+from mushaf_core.paths import SPINE
+from mushaf_core.spine import words as spine_words
+from mushaf_core.text import letters
+from mushaf_model import statements
 from mushaf_model.api import hafs_text
-from mushaf_model.sources import SPINE
 from mushaf_model.statements import meta
-from mushaf_model.text import letters
 from mushaf_model.validate import (candidate_forms, ends_problems, joins_problems, problems, rasm_problems,
                                    starts_problems, zaid_problems)
 
@@ -187,7 +188,7 @@ class StopEnds(unittest.TestCase):
         self.assertIn("no rule of ends.", broken(lambda t: t["cites"].update(xx=["wafi 1"])))
         self.assertIn("unknown rāwī", broken(lambda t: t["cites"]["ends"].update(nobody=["wafi 1"])))
         self.assertIn("listed twice", broken(lambda t: t["arid"]["words"].append(t["arid"]["words"][0])))
-        w = sources.words()
+        w = spine_words()
         self.assertIn("no word before", broken(lambda t: t["arid"]["words"].append(w["2:20:25"])))
         self.assertIn("does not end in a kasrah", broken(lambda t: t["arid"]["words"].append(w["2:16:3"])))
         self.assertIn("found without the list", broken(lambda t: t["arid"]["words"].append(w["2:173:13"])))

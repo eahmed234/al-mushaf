@@ -6,7 +6,7 @@ from mushaf_core.ruwat import RUWAT
 from mushaf_core.spine import words as spine
 from mushaf_model.api import hafs_text
 from mushaf_model.relations import load
-from mushaf_model.text import IMALA, letters
+from mushaf_core.text import IMALA, letters
 
 from . import needs
 from .needs import sources

@@ -4,9 +4,10 @@
  *  hash. The page knows no qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the
  *  packs'. */
 import { INDOPAK, MADINA, Shaper, SIGN_GLYPH } from "./shape.ts";
-import { indopakView, ownHamzah, respell, respellPhrase, unreadOwn } from "./indopak.ts";
-import { signsShown, usesPrint, type PauseTable, type PrintSigns } from "./pausesigns.ts";
-import { withSajdahs, wordWithSajdah, type SajdahCount } from "./sajdahs.ts";
+import { ownHamzah, respell, respellPhrase, unreadOwn } from "./indopak.ts";
+import { usesPrint, type PauseTable, type PrintSigns } from "./pausesigns.ts";
+import { wordWithSajdah, type SajdahCount } from "./sajdahs.ts";
+import { choiceOn, counted, dress, layoutOptions, signsOf, stopPlaces, withMadd, withStops, type Dressing } from "./dress.ts";
 import { carryHash, compareSlots, EDITION_STORE, findPage, leadsAway, linkLayout, linkSlot, offeredLayouts, onLayout, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type DivisionSet, type Layout, type PauseSet, type SavedPlace, type Flow, type Script } from "./edition.ts";
 import { layoutNotice, pausesNotice, printSignsNotice, scriptNotice } from "./notices.ts";
 import { drawnItem, drawnText, thanksSign, verseOf, fitNatural, layoutPage, type RukuMark, hitTest, pieces, quarterColumnFor, RUKU_BESIDE, RUKU_COL, tulShape, sliceGeometry, widestLine, type DrawList, type Geometry, type Item, type LayoutOptions, type PageView } from "./layout.ts";
@@ -34,7 +35,7 @@ import { BOOKMARK_STORE, listed, readBookmarks, sameMark, toggled, type Bookmark
 import { knownChoices, lentChoices, NAME_MAX, readSets, sameChosen, SET_STORE, shownBoxes, suggestedName, withoutSet, withSet, type Chosen } from "./sets.ts";
 import { ayahLink, placeLink, marksAyah, reportBody, reportUrl, shareText, type Report } from "./share.ts";
 import { quarter, quarterAr, quarterOn, type Quarters } from "./hizb.ts";
-import { juzStartPages, marginWords, partHead, partList, partOn, withoutHizb, type JuzQuarters } from "./juzquarters.ts";
+import { juzStartPages, partHead, partList, partOn, type JuzQuarters } from "./juzquarters.ts";
 import { search, searchable, snippet, type SearchText } from "./search.ts";
 import { stopMarks, waysOf, wordsToMark } from "./stopmarks.ts";
 import { asWritten, clampSize, columnOf, DEFAULT_FREE, eased, endsOpen, firstSlot, freeGeometry, joinViews, largeText, lineOf, numbered, ownAyat, pageEm, pageLines, rowsOf, sameLines, screenBefore, screenFrom, SIZE, SPACING, usualSize, WIDTH, type FreeText, type Lines, type Part, type Place } from "./free.ts";
@@ -43,15 +44,15 @@ import { arDigits, differSaid, isArabic, iso, keepLang, named, num, said, saidCi
 import { announcement, esc, SURAH_WORD, textLayer, textLayerHtml, wordMove } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
 import { LIGHT_LAM_SLOT, lightLamAt } from "./madd.ts";
-import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddShown, squareSlots, type MaddShown } from "./madd_reader.ts";
-import { chosenValue, composed, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, waysAt, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
-import { stopSet, stopsOf, stopWords, type StopChoice } from "./stopset.ts";
+import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, squareSlots, type MaddShown } from "./madd_reader.ts";
+import { chosenValue, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, waysAt, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
+import { stopSet, type StopChoice } from "./stopset.ts";
 import { BESIDE, type RawiEntry, rawiOf, readingFor } from "./ruwat.ts";
 import { apartLine, besideEntry, keptAs, makeBeside, ownEntry, readSoHtml, stillParked, tariqHtml, verseReader } from "./beside.ts";
 import { standing } from "./ways.ts";
 import { eachAlone, stopGroups, type GroupWay, type Name, type StopGroup, type StopSection } from "./stopgroups.ts";
 import { SHAWAHID_SCHEMA, baytsOf, farshShahid, formRules, shahidLine, shahidOf, together, type Shahid, type Shawahid } from "./shawahid.ts";
-import { ayahOf, citeLine, decodeHash, encodeHash, linkWujuh, offered, pageKeys, placeOf, readingChoice, rowWujuh, wholeChoice, type Catalogue, type CatKey, type PageKey } from "./options.ts";
+import { ayahOf, citeLine, decodeHash, encodeHash, linkWujuh, offered, pageKeys, placeOf, readingChoice, rowWujuh, type Catalogue, type CatKey, type PageKey } from "./options.ts";
 import { admit, offer, open, press, settle, type Settled } from "./settle.ts";
 import { pageAt, speed, type Turn } from "./turn.ts";
 import { makeTurner } from "./turner.ts";
@@ -221,7 +222,7 @@ let pauses: PauseTable | null = ipPauses;
 /** The 16-line print's signs, once a page has asked for them (`needPrint`). */
 let print: PrintSigns | null = null;
 /** The signs the pages shown have in place of the text's own (src/pausesigns.ts `signsShown`); null: the text's. */
-const pageSigns = () => signsShown(layout.id, pauses, print, settings.free);
+const pageSigns = () => signsOf({ layout: layout.id, pauses, print, free: settings.free });
 /** Reads the print's table where the pages to be shown take it and it is not in yet; null: nothing to wait for. Where it does
  *  not load, the pages have the text's signs, and say so. */
 function needPrint(): Promise<void> | null {
@@ -1751,7 +1752,7 @@ async function read(rawi: string, page: number): Promise<Reading> {
   if (!got) throw new Error(`the readings have no page ${page} of ${rawi}`);
   const { pack, side } = got, cat = catalogues.get(rawi) ?? await loadCat(rawi), st0 = settled(rawi, cat);
   // the settled choice, tied keys following their parent, is what the page reads; `dropped` speaks of the user's keys
-  const pc = pageChoice(pack, wholeChoice(cat, st0.choice));
+  const pc = choiceOn(pack, cat, st0.choice);
   const r: Reading = { rawi, page, pack, view: null as never, madd: null as never, base: defaultOf(pack), settled: st0, refusal: null, showing: "choice", dropped: pageChoice(pack, choices[rawi] ?? {}).dropped, pageChoice: pc.choice, keys: pageKeys(pack, cat) };
   try {
     r.view = resolve(pack, pc.choice);
@@ -1763,7 +1764,7 @@ async function read(rawi: string, page: number): Promise<Reading> {
     r.view = r.base;
     r.showing = "default";
   }
-  r.madd = maddShown(r.view, side, new Set(r.stops?.on.keys()));
+  r.madd = withMadd(r.view, side, r.stops);
   return r;
 }
 
@@ -1782,20 +1783,9 @@ async function putStops(r: Reading, pack: Pack, choice: Choice) {
   }
   const { bundle, page: rows } = got;
   const over = readOver && readOver.rawi === rawi && readOver.page === page ? readOver.slots : null;
-  const signed = signs ? signs.put(r.view) : r.view;
-  const wanted = stopsOf(pack, signed, rows, set, signs?.before(signed), (slot, row) => stopOf(rawi, slot, row))
-    .filter((x) => !over?.has(x.slot) && x.slot !== asked?.slot);
-  if (asked) wanted.push(asked);
-  const text = r.view;
-  const done = composed(pack, choice, bundle, rows, wanted, asked?.slot);
-  r.view = done.view;
-  const on = done.on.filter((x) => x.slot !== rows.b?.[0]);
-  r.stops = {
-    bundle, asked: asked?.slot ?? null, left: done.left, begun: on.length < done.on.length,
-    on: new Map(on.map((x) => [x.slot, x])),
-    slots: new Set([...done.slots, ...on.map((x) => x.slot)]),
-    joined: new Map(on.map((x) => [x.slot, wordOf(text, x.slot)?.text ?? undefined])),
-  };
+  const { view, ...drawn } = withStops(pack, choice, r.view, signs, { set, bundle, page: rows, asked, over, as: (slot, row) => stopOf(rawi, slot, row) });
+  r.view = view;
+  r.stops = { bundle, asked: asked?.slot ?? null, ...drawn };
 }
 /** A stop as it is first drawn on a word: by the form the reader chose for a sūrah's last word (Options, `waqf`), where this
  *  word has it, else the default; by his own choice at the stops, where the word has that option. */
@@ -2169,21 +2159,18 @@ function pitchHere(pages: number): number {
   const { W, H } = area(pages), outer = outerMargin();
   return pagePitch(W * PAGE_PX / (PAGE_PX + outer), H - headRoom(W, pages), textWidth(layout.id, fitSel.value === "digitalkhatt"), layout.rows);
 }
-/** The page as drawn: `r.madd.view` (the madd signs in, where there are any), in the script chosen. The IndoPak spelling is for
- *  drawing only: `r.view` stays what the options resolved to, and the text layer is the engine's own text (so are the
- *  sajdahs of the count chosen, and the pause signs shown (`pageSigns`), put in first: that spelling goes by them). */
+/** The settings the pages are drawn by now (src/dress.ts). */
+const dressing = (): Dressing => ({ layout: layout.id, script, pauses, print, free: settings.free, sajdahs: settings.sajdahs, quarters: quartersShown() });
+/** The page as drawn (src/dress.ts `dress`): `r.madd.view` (the madd signs in, where there are any), with the settings. The
+ *  IndoPak spelling is for drawing only: `r.view` stays what the options resolved to, and the text layer is the engine's own
+ *  text. */
 function dressed(r: Reading): PageView {
-  const counted = withSajdahs(r.madd.view, settings.sajdahs), own = quartersShown() ? withoutHizb(counted) : counted;
-  const signs = pageSigns(), v = signs ? signs.put(own) : own;
-  if (script !== "indopak") return v;
-  const { before, after } = r.pack;
-  return indopakView(v, { before, after, beforeSigns: signs?.before(v), stops: r.stops?.joined, begun: r.stops?.begun, lengths: true });
+  return dress({ pack: r.pack, madd: r.madd, stops: r.stops }, dressing());
 }
 /** A reading's draw list, of `view` as `geometry` sets it, and the words of it that open their card on a tap. */
 function drawIn(r: Reading, view: PageView, geometry: Geometry, more: Partial<LayoutOptions>) {
   r.shaper = shaper;
-  const q = quartersShown();
-  const set = (v: PageView) => layoutSpaced(shaper, v, { style: PAGE_STYLE, geometry, marks: marks.checked, label: saidLabeller(catalogues.get(r.rawi)!), ruku: rukuBox.checked, legend: false, ...(q ? { quarterWords: marginWords(q) } : {}), ...r.madd.layout, ...more });
+  const set = (v: PageView) => layoutSpaced(shaper, v, { style: PAGE_STYLE, geometry, marks: marks.checked, label: saidLabeller(catalogues.get(r.rawi)!), ruku: rukuBox.checked, legend: false, ...layoutOptions(r.madd, dressing()), ...more });
   r.dl = set(view);
   const own = settings.free ? eased(view, r.dl) : null;
   if (own) r.dl = set(own);
@@ -2544,7 +2531,7 @@ function putText({ el, r }: Section) {
   said.hidden = true;
   said.textContent = t("has choices");
   words.lang = "ar"; words.dir = "rtl";
-  words.innerHTML = textLayerHtml(textLayer(withSajdahs(r.madd.view, settings.sajdahs), (n) => surahName(n)?.name ?? undefined),
+  words.innerHTML = textLayerHtml(textLayer(counted(r.madd.view, settings), (n) => surahName(n)?.name ?? undefined),
     { choices: new Set(r.keys.flatMap((k) => k.slots)), hint });
   layer.append(said, words);
   el.querySelector(".surface")!.before(layer);
@@ -4211,7 +4198,7 @@ const cardFoot = (...acts: string[]) => (acts.join("") ? `<div class="cfoot">${a
 /** A rāwī's page read by the reader's options, joined. */
 async function joinedView(rawi: string, page: number): Promise<PageView> {
   const pack = await loadPack(rawi, page), cat = catalogues.get(rawi) ?? await loadCat(rawi);
-  try { return resolve(pack, pageChoice(pack, wholeChoice(cat, settled(rawi, cat).choice)).choice); }
+  try { return resolve(pack, choiceOn(pack, cat, settled(rawi, cat).choice).choice); }
   catch (e) { if (!(e instanceof Refused)) throw e; return defaultOf(pack); }
 }
 /** The whole āyah of a word, with what of it is on the pages beside. */
@@ -4485,7 +4472,7 @@ function setStopValue(on: Stop, i: number) {
 
 /** The words of a reading the setting puts a stop on, whatever has been read over. */
 const settingStops = (r: Reading): ReadonlySet<string> =>
-  new Set(stopWords(pageSigns()?.put(r.view) ?? r.view, stopSet(settings)));
+  new Set(stopPlaces(r.view, pageSigns(), stopSet(settings)));
 
 function readOn(r: Reading, slot: string) {
   const { rawi, page } = r;

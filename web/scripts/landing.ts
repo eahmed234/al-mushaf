@@ -21,22 +21,18 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { choiceOn, dress, layoutOptions, withMadd, type Dressing } from "../src/dress.ts";
 import { textWidth, type Script } from "../src/edition.ts";
-import { indopakView } from "../src/indopak.ts";
 import { fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import type { DrawGlyph, DrawList, Item, PageView } from "../src/layout.ts";
-import { maddShown } from "../src/madd_reader.ts";
-import { pageChoice, resolve, type Pack } from "../src/pack.ts";
+import { resolve, type Pack } from "../src/pack.ts";
 import { table as print16 } from "../src/pause_print16.ts";
 import { table as pauses13 } from "../src/pause_table.ts";
-import { signsShown } from "../src/pausesigns.ts";
 import { toSVG } from "../src/paint.ts";
-import { wholeChoice } from "../src/options.ts";
 import { publishedReadings } from "./node.ts";
 import { OG_SIZE, ogPicture } from "./og.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
-import { withSajdahs } from "../src/sajdahs.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import type { PageData } from "../src/readings.ts";
 import { settle } from "../src/settle.ts";
@@ -104,21 +100,20 @@ const SHAPERS: Readonly<Record<Script, Shaper>> = {
  *  its draw list. */
 async function page(rawi: string, n: number, layout: string, choice: Record<string, string> = {}, style: Style = STYLE, marks = true, script: Script = "madinah") {
   const pack = await packOf(rawi, n, layout), cat = await catalogueOf(rawi, layout);
-  const view = resolve(pack, pageChoice(pack, wholeChoice(cat, choice)).choice);
+  const view = resolve(pack, choiceOn(pack, cat, choice).choice);
   return { ...await drawn(rawi, pack, view, layout, style, marks, script), view };
 }
 
-/** The draw list of `view`, a resolved view of `pack`'s page (or that page with a stop drawn), as the reader dresses it
- *  (src/demo.ts `dressed`). In the IndoPak script the 13 and the 15 lines have the Indo-Pak pause signs; the 16 have their print's in either. */
+/** The draw list of `view`, a resolved view of `pack`'s page (or that page with a stop drawn), dressed as the reader's is
+ *  (src/dress.ts). In the IndoPak script the 13 and the 15 lines have the Indo-Pak pause signs; the 16 have their print's in either. */
 export async function drawn(rawi: string, pack: Pack, view: PageView, layout = "madinah15", style: Style = STYLE, marks = true, script: Script = "madinah") {
   const shaper = SHAPERS[script];
-  const cat = await catalogueOf(rawi, layout), madd = maddShown(view, (await pageOf(rawi, pack.page, layout)).side);
-  const own = withSajdahs(madd.view, "print");
-  const signs = signsShown(layout, script === "indopak" && (layout === "indopak13" || layout === "indopak15") ? pauses13 : null, print16, false), signed = signs ? signs.put(own) : own;
-  const written = script === "indopak" ? indopakView(signed, { before: pack.before, after: pack.after, beforeSigns: signs?.before(signed), lengths: true }) : signed;
+  const cat = await catalogueOf(rawi, layout), madd = withMadd(view, (await pageOf(rawi, pack.page, layout)).side);
+  const settings: Dressing = { layout, script, pauses: script === "indopak" && (layout === "indopak13" || layout === "indopak15") ? pauses13 : null, print: print16 };
+  const written = dress({ pack, madd }, settings);
   const l = site().layouts.find((x) => x.id === layout)!;
   const geometry = readerGeometry(shaper.upem, textWidth(layout), LINE_PITCH, l.rows);
-  const dl = layoutSpaced(shaper, written, { style, geometry, marks, label: catalogueLabeller(cat), legend: false, ...madd.layout, fitLine: fitMadina });
+  const dl = layoutSpaced(shaper, written, { style, geometry, marks, label: catalogueLabeller(cat), legend: false, ...layoutOptions(madd, settings), fitLine: fitMadina });
   return { dl, shaper };
 }
 

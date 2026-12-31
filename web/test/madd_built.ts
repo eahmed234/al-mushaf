@@ -1,13 +1,14 @@
 /** Test helper: where the madd signs of a page sit, from build/madd_data (`./mushaf build`; the publish holds the reader's own to
- *  it, scripts/shelve.ts), and a page read the way the reader reads it (src/madd_reader.ts). */
+ *  it, scripts/shelve.ts), and a page read the way the reader reads it (src/dress.ts). */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { bundleOf, pageChoice, resolve, type Pack } from "../src/pack.ts";
+import { choiceOn, withMadd, withStops, type StopsAsked, type StopsDrawn } from "../src/dress.ts";
+import { bundleOf, resolve, type Pack } from "../src/pack.ts";
 import type { MaddSide } from "../src/madd.ts";
-import { maddShown, type MaddShown } from "../src/madd_reader.ts";
+import type { MaddShown } from "../src/madd_reader.ts";
+import type { SignsShown } from "../src/pausesigns.ts";
 import type { PageView } from "../src/layout.ts";
 import { slimCatalogue, type SlimCatalogue } from "../src/publish.ts";
-import { wholeChoice } from "../src/options.ts";
 import { REPO } from "../scripts/node.ts";
 import { loadPack, packRoot } from "./packs.ts";
 
@@ -41,11 +42,12 @@ function catalogueOf(rawi: string, layout?: string): SlimCatalogue {
   if (!c) catalogues.set(f, (c = slimCatalogue(JSON.parse(readFileSync(f, "utf8")))));
   return c;
 }
-/** A page as the reader reads it with `choice` (default: the page's own): the pack, the resolved view (`stops` may put stops in
- *  it, and says on which words), and that view with its signs (`maddShown`, the one the reader calls). */
+/** A page as the reader reads it with `choice` (default: the page's own): the pack, the resolved view, the stops drawn in it
+ *  (`stops`, with the pause signs shown), and that view with its madd signs. */
 export function readerPage(rawi: string, page: number, choice: Record<string, string> = {}, layout?: string,
-  stops: (pack: Pack, view: PageView, choice: Record<string, string>) => { view: PageView; on: readonly { slot: string }[] } = (_, view) => ({ view, on: [] })): { pack: Pack; view: PageView; madd: MaddShown } {
+  stops?: StopsAsked & { signs: SignsShown | null }): { pack: Pack; view: PageView; stops: StopsDrawn | null; madd: MaddShown } {
   const cat = catalogueOf(rawi, layout), pack = loadPack(rawi, page, layout);
-  const own = pageChoice(pack, wholeChoice(cat, choice)).choice, { view, on } = stops(pack, resolve(pack, own), own);
-  return { pack, view, madd: maddShown(view, maddSide(rawi, page, layout), new Set(on.map((x) => x.slot))) };
+  const own = choiceOn(pack, cat, choice).choice, resolved = resolve(pack, own);
+  const drawn = stops ? withStops(pack, own, resolved, stops.signs, stops) : null, view = drawn?.view ?? resolved;
+  return { pack, view, stops: drawn, madd: withMadd(view, maddSide(rawi, page, layout), drawn) };
 }

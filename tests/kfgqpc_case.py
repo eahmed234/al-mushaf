@@ -11,7 +11,7 @@ import unittest
 def plant(rawi: str, slot: str, key: str, values: list[str]):
     """The engine over statements that give the rāwī `values` for `key` at the slot (a wrong wajh planted, or the rule's own
     wajh planted out): a statement of that one place, in the stead of any the key has there."""
-    from mushaf_model.sources import load_yaml
+    from mushaf_core import yamlio
     from mushaf_model.statements import DIR, META
 
     from .shared import planted
@@ -23,7 +23,7 @@ def plant(rawi: str, slot: str, key: str, values: list[str]):
                 r["where"]["place"] = [s for s in at if s != slot]
         rows.append({"id": "planted", "rule": key, "kind": "listed", "where": {"place": [slot]}, "values": {rawi: values}})
     file = next(f.name for f in sorted(DIR.glob("*.yaml"))
-                if f.name not in META and any(r["rule"] == key for r in load_yaml(f) or []))
+                if f.name not in META and any(r["rule"] == key for r in yamlio.load(f) or []))
     return planted({f"statements/{file}": edit})
 
 

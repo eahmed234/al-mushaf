@@ -50,7 +50,7 @@ web/public/  hb-madina.otf · site.json · ayat/ · _headers · 404.html
 browser: web/src/web.ts (the guard: a start-up failure shows the error box with what to do and Try again) → web/src/demo.ts
    fetch hb-madina.otf + site.json + data/v6/index.json → shape.ts Shaper.load (harfbuzzjs WASM)
    per page: its page file and text files → readings.ts (the page's pack, as built) → settle.ts settle
-             → options.ts wholeChoice → pack.ts resolve
+             → dress.ts (options.ts wholeChoice → pack.ts resolve → stops → madd → sajdahs → pause signs → IndoPak)
    → setting.ts layoutSpaced → layout.ts layoutPage  (fitLine: justify.ts fitMadina | fitDigitalKhatt |
                             layout.ts fitNatural; style.ts colours, labels.ts legend names)
    → paint.ts toSVG | toCanvas
@@ -61,6 +61,24 @@ browser: web/src/web.ts (the guard: a start-up failure shows the error box with 
   browser puts each page's pack together from them (`readings.ts`), the same pack the engine built. The exported views in
   `build/page/` are not published: they are the reference of the web tests.
 - The shapes (`build/page/shapes.json`) are never published. They are the reference for the shaping parity test.
+
+### From a page's pack to the view drawn
+
+`web/src/dress.ts` is the one way there, with no DOM: the reader (`demo.ts`), the scripts that draw pages (`landing.ts`,
+`madd_collisions.ts`, `render.ts`) and the checks of whole pages call it, and `web/test/dress.test.ts` fails a file that puts
+a page together by hand. In order:
+
+| Step | Call | Takes |
+| --- | --- | --- |
+| the choice resolved | `choiceOn`, then `pack.ts` `resolve` | the pack, the catalogue, the choice (in the reader, the settled one) |
+| the stops | `withStops` | the pause signs shown (`signsOf`), the page's stop data, the setting, the stop asked for and those read over |
+| the madd signs | `withMadd` | the page's `MaddSide`; a word with a stop drawn is read as stopped on |
+| the sajdahs, the pause signs, the IndoPak spelling | `dress` | the settings (layout, script, pause signs, sajdahs, divisions), the pack's `before` and `after`, the stops drawn |
+| the options of the layout | `layoutOptions` | the madd signs' options and, with the Indo-Pak divisions, the margin's words |
+
+`counted` (the sajdahs alone, for the screen reader's text) and `stopPlaces` (the words the setting stops on) are the two
+steps the reader also asks for by themselves. The IndoPak spelling is for drawing only, so `dress` is called at each
+drawing and the reading keeps the view before it.
 
 ## 2. Commands
 
@@ -472,6 +490,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 
 | File | Does |
 | --- | --- |
+| `dress.ts` | a page of the pack made into the view drawn and the options of its layout ([From a page's pack to the view drawn](#from-a-pages-pack-to-the-view-drawn)) |
 | `demo.ts` | the reader: loads font, `site.json` and the index of the readings (from a data source), gets its pages from `readings.ts`; the page, the margin (reader, choices, Go to, key and view), page turns, word card, page colour, URL hash, resume ([§7](#the-readers-shell)) |
 | `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the ways to the front page and to `/about/`, which the app has not) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with what the reader can do and Try again (`startupSaid`, `startupErrorHtml`), never a blank page. The cause, with the file's name, goes to the console, and into the box only with `?dev` |
 | `app.ts` | the app's entry: opens the store of the readings over the build's own copy as the seed (`useSource`), removes what apps before schema 6 stored, starts the background sync and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
@@ -502,7 +521,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `labels.ts`, `labels_said.ts` | `catalogueLabeller`: legend text and bar names (tooltips) from the published catalogue's labels, never an id; `FEATURE_LABELS`. In English, as the checks of every page take it; `labels_said.ts` makes the reader's, in the interface's language, and the words for a farsh form and its feature |
 | `marks_check.ts` | `markOverlaps`: labels, bars, legend entries and glyph ink against each other |
 | `madd.ts`, `madd_shapes.ts`, `madd_check.ts`, `outline.ts` | the madd signs and squares: `maddView` rewrites a resolved view's graded madd places by their length; `madd_shapes.ts` draws the ṭūl sign; `clearance` measures a sign against all other ink by outline ([Madd signs](#madd-signs-and-the-squares)) |
-| `madd_reader.ts` | the reader's path for the madd signs, shared with the tests: `maddShown` (the view drawn and the options added to `layoutPage`'s, from a page's `MaddSide`), `maddBarSlots` and `squareSlots` (the words that had a madd bar and those with a square, words that have a mark), the key's lines (`KEY_SIGNS`, `KEY_SQUARES`, `lengthNames`: the catalogue's own length names) |
+| `madd_reader.ts` | the madd step of the reader's path (`dress.ts` calls it): `maddShown` (the view drawn and the options added to `layoutPage`'s, from a page's `MaddSide`), `maddBarSlots` and `squareSlots` (the words that had a madd bar and those with a square, words that have a mark), the key's lines (`KEY_SIGNS`, `KEY_SQUARES`, `lengthNames`: the catalogue's own length names) |
 | `stops.ts` | the stop on a word: the types of a page's stops (`StopRow`, `StopBundle`, `StopPage`), `stopForms` (default first), `stopValues` and `chosenValue` (the word's own option at a stop), `stopItems`, `stopBlockers` (an option of the reader's that changes a redrawn word), `composed`, `stoppedView` |
 | `stopgroups.ts` | the ways to stop on a word in their groups for the card: `stopGroups` (by ruling, `RULE` and `RULING`), `eachAlone` |
 | `shawahid.ts` | the verse of a ruling: `shahidOf` (an uṣūl rule), `farshShahid` (a farsh word), `formRules` (the rules behind a stop's forms), `shahidLine`; the same lookup as `render/shawahid_data.py`, both held to `tests/fixtures/shawahid_cases.json` |
@@ -596,6 +615,7 @@ every item on each push. Every check has a broken input it must catch.
 | `stopset.test.ts` | the stops drawn unasked: which signs allow one, many stops put together on a page, the pages they change most through the checks of the joined ones |
 | `over_signs.test.ts` (+ `tanwin_checks.ts`) | the sīn of a sakt, the empty diamond of ishmām and ikhtilās, the small ḍammah on a tanwīn: on every page once and clear, on the right letter, gone at a stop with the hamzah or the tanwīn |
 | `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `hamzah_join.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; a hamzah on a join; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
+| `dress.test.ts` (+ `dressed.ts`) | a page is put together by `src/dress.ts` and nothing else; a test's built view written as the reader writes it |
 | `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts`, `madd_lengths.test.ts` (+ `madd_built.ts`) | the madd signs on the built data (skipped where not built): forms and shapes, what the publish refuses, the reader's path, and the pages clear |
 | `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the white page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script, text contrast and the page's marks against `tokens.css` |
 | `tokens.test.ts` | `index.html` names no colour of its own and no old variable; each face of `tokens.css` is in `src/fonts/` and has its licence |
@@ -937,8 +957,8 @@ The data has the page's words, not the stops'. A word stopped on:
 ### The IndoPak script
 
 `indopak.ts`, and `INDOPAK` in `shape.ts`. The engine writes one text, KFGQPC's way, and everything before the drawing works on
-it: packs, options, stops, madd signs. `indopakView` makes the drawn page from that view last of all, so neither the engine nor
-the packs know of the script. What was decided is in [decisions.md](decisions.md), "The 13-line pages and the IndoPak script".
+it: packs, options, stops, madd signs. `indopakView` makes the drawn page from that view last of all (`dress.ts`), so neither the
+engine nor the packs know of the script. What was decided is in [decisions.md](decisions.md), "The 13-line pages and the IndoPak script".
 
 - **The letters stay the rāwī's rasm.** The marks are written by one set of rules for all twenty; the head of `indopak.ts` lists
   them. A hamzah on an alif is not written, a long vowel's wāw or yāʾ has a sukūn, a small wāw or yāʾ of ṣilah is the inverted

@@ -37,6 +37,10 @@ rulings:
   ruling: "Exception 1: Abū Jaʿfar (both rāwīs) reads the yāʾ of wa-liya dīni (al-Kāfirūn 6) with sukūn, against his aṣl from both riwāyahs of Nāfiʿ (p161-162)."
   places: ["109:6:3"]
   engine_checked:
+  - "ibn_wardan 109:6:3 → وَلِي"
+  - "ibn_jammaz 109:6:3 → وَلِي"
+  - "qalun 109:6:3 → وَلِيَ"
+  partly_asked:
   - "ibn_wardan 109:6:3 → وَلِي (ya_idafa_other, sukun)"
   - "ibn_jammaz 109:6:3 → وَلِي (ya_idafa_other, sukun)"
   - "qalun 109:6:3 → وَلِيَ (ya_idafa_other, opened)"
@@ -48,6 +52,10 @@ rulings:
   ruling: "Exception 2: Abū Jaʿfar opens the yāʾ of ikhwatī inna (Yūsuf 100), against Qālūn."
   places: ["12:100:37"]
   engine_checked:
+  - "ibn_wardan 12:100:37 → إِخۡوَتِيَۚ"
+  - "ibn_jammaz 12:100:37 → إِخۡوَتِيَۚ"
+  - "qalun 12:100:37 → إِخۡوَتِيۚ"
+  partly_asked:
   - "ibn_wardan 12:100:37 → إِخۡوَتِيَۚ (ya_idafa_kasr, opened)"
   - "ibn_jammaz 12:100:37 → إِخۡوَتِيَۚ (ya_idafa_kasr, opened)"
   - "qalun 12:100:37 → إِخۡوَتِيۚ (ya_idafa_kasr, sukun)"
@@ -59,6 +67,9 @@ rulings:
   ruling: "Exception 3: Abū Jaʿfar opens the yāʾ of ilā rabbī inna (Fuṣṣilat 50), against Qālūn, who has two wujūh there, fatḥ and sukūn."
   places: ["41:50:19"]
   engine_checked:
+  - "ibn_wardan 41:50:19 → رَبِّيَ"
+  - "ibn_jammaz 41:50:19 → رَبِّيَ"
+  partly_asked:
   - "ibn_wardan 41:50:19 → رَبِّيَ (ya_idafa_kasr, opened)"
   - "ibn_jammaz 41:50:19 → رَبِّيَ (ya_idafa_kasr, opened)"
 - page: 162
@@ -68,7 +79,16 @@ rulings:
   engine: "agrees"
   ruling: "Yaʿqūb (both rāwīs) reads every yāʾ al-iḍāfah with sukūn, whatever follows (hamzat qaṭʿ of any vowel, hamzat waṣl with or without the lām, any other letter), against his aṣl Abū ʿAmr; exceptions follow (p162-165)."
   engine_checked:
+  - "ruways 2:30:24 → إِنِّي"
+  - "ruways 89:16:9 → رَبِّي"
+  - "ruways 71:6:3 → دُعَآءِي"
+  - "ruways 2:40:9 → بِعَهۡدِي"
+  - "rawh 20:41:2 → لِنَفۡسِي"
+  - "rawh 71:28:7 → بَيۡتِي"
+  - "ruways 36:22:1 → وَمَالِي"
+  not_asked:
   - "sweep: ruways and rawh sukun at every place outside the lām class and the page's listed exceptions"
+  partly_asked:
   - "ruways 2:30:24 → إِنِّي (ya_idafa_fath, sukun); 89:16:9 → رَبِّي (ya_idafa_fath, sukun)"
   - "ruways 71:6:3 → دُعَآءِي (ya_idafa_kasr, sukun); 2:40:9 → بِعَهۡدِي (ya_idafa_damm, sukun)"
   - "rawh 20:41:2 → لِنَفۡسِي (ya_idafa_wasl, sukun); 71:28:7 → بَيۡتِي (ya_idafa_other, sukun)"
@@ -81,6 +101,12 @@ rulings:
   ruling: "Exception: Yaʿqūb opens a yāʾ al-iḍāfah followed by the lām of taʿrīf (e.g. ʿahdī al-ẓālimīn, rabbiya alladhī), agreeing with his aṣl."
   places: ["2:124:18", "2:258:16"]
   engine_checked:
+  - "ruways 2:124:18 → عَهۡدِيَ"
+  - "ruways 2:258:16 → رَبِّيَ"
+  - "rawh 7:146:3 → ءَايَٰتِيَ"
+  - "rawh 34:13:18 → عِبَادِيَ"
+  - "ruways 67:28:4 → أَهۡلَكَنِيَ"
+  partly_asked:
   - "ruways 2:124:18 → عَهۡدِيَ (ya_idafa_lam, opened)"
   - "ruways 2:258:16 → رَبِّيَ (ya_idafa_lam, opened)"
   - "rawh 7:146:3 → ءَايَٰتِيَ (ya_idafa_lam, opened); 34:13:18 → عِبَادِيَ (ya_idafa_lam, opened)"
@@ -93,6 +119,11 @@ rulings:
   ruling: "Exception to the exception: Yaʿqūb gives sukūn to a yāʾ before the lām when it is in a vocative: yā ʿibādiya alladhīna āmanū (al-ʿAnkabūt 56) and yā ʿibādiya alladhīna asrafū (al-Zumar 53)."
   places: ["29:56:1", "39:53:2"]
   engine_checked:
+  - "ruways 29:56:1 → يَٰعِبَادِي"
+  - "ruways 39:53:2 → يَٰعِبَادِي"
+  - "rawh 29:56:1 → يَٰعِبَادِي"
+  - "rawh 39:53:2 → يَٰعِبَادِي"
+  partly_asked:
   - "ruways 29:56:1 → يَٰعِبَادِي (ya_idafa_lam, sukun)"
   - "ruways 39:53:2 → يَٰعِبَادِي (ya_idafa_lam, sukun)"
   - "rawh 29:56:1 → يَٰعِبَادِي (ya_idafa_lam, sukun); rawh 39:53:2 → يَٰعِبَادِي (ya_idafa_lam, sukun)"
@@ -104,6 +135,12 @@ rulings:
   ruling: "Exception: Yaʿqūb opens the yāʾ of wa-maḥyāya (al-Anʿām 162) and of min baʿdī ismuhu (al-Ṣaff 6), agreeing with Abū ʿAmr (p163-164)."
   places: ["6:162:5", "61:6:22"]
   engine_checked:
+  - "ruways 6:162:5 → وَمَحۡيَايَ"
+  - "rawh 6:162:5 → وَمَحۡيَايَ"
+  - "rawh 6:162:6 → وَمَمَاتِي"
+  - "ruways 61:6:22 → بَعۡدِيَ"
+  - "rawh 61:6:22 → بَعۡدِيَ"
+  partly_asked:
   - "ruways 6:162:5 → وَمَحۡيَايَ (ya_idafa_other, opened)"
   - "rawh 6:162:5 → وَمَحۡيَايَ (ya_idafa_other, opened); 6:162:6 → وَمَمَاتِي (sukun)"
   - "ruways 61:6:22 → بَعۡدِيَ (ya_idafa_wasl, opened)"
@@ -116,6 +153,8 @@ rulings:
   ruling: "Rawḥ drops the yāʾ of yā ʿibādi lā khawfun (al-Zukhruf 68) in both states (here: in waṣl); the lā fixes this place and leaves ʿibādī elsewhere."
   places: ["43:68:1"]
   engine_checked:
+  - "rawh 43:68:1 → يَٰعِبَادِ"
+  partly_asked:
   - "rawh 43:68:1 → يَٰعِبَادِ (ya_idafa_other, dropped)"
 - page: 164
   n: 2
@@ -134,6 +173,8 @@ rulings:
   ruling: "Ruways keeps the yāʾ of 43:68 with sukūn in both states (known from agreement and from the general sukūn)."
   places: ["43:68:1"]
   engine_checked:
+  - "ruways 43:68:1 → يَٰعِبَادِي"
+  partly_asked:
   - "ruways 43:68:1 → يَٰعِبَادِي (ya_idafa_other, sukun)"
 - page: 164
   n: 4
@@ -143,6 +184,9 @@ rulings:
   ruling: "Rawḥ opens the yāʾ of inna qawmiya ittakhadhū (al-Furqān 30), agreeing with Abū ʿAmr; Ruways keeps Yaʿqūb's sukūn."
   places: ["25:30:5"]
   engine_checked:
+  - "rawh 25:30:5 → قَوۡمِيَ"
+  - "ruways 25:30:5 → قَوۡمِي"
+  partly_asked:
   - "rawh 25:30:5 → قَوۡمِيَ (ya_idafa_wasl, opened)"
   - "ruways 25:30:5 → قَوۡمِي (ya_idafa_wasl, sukun)"
 - page: 165
@@ -153,6 +197,10 @@ rulings:
   ruling: "Ruways and Khalaf open the yāʾ of qul li-ʿibādiya alladhīna āmanū yuqīmū (Ibrāhīm 31)."
   places: ["14:31:2"]
   engine_checked:
+  - "ruways 14:31:2 → لِّعِبَادِيَ"
+  - "ishaq 14:31:2 → لِّعِبَادِيَ"
+  - "idris 14:31:2 → لِّعِبَادِيَ"
+  partly_asked:
   - "ruways 14:31:2 → لِّعِبَادِيَ (ya_idafa_lam, opened)"
   - "ishaq 14:31:2 → لِّعِبَادِيَ (ya_idafa_lam, opened)"
   - "idris 14:31:2 → لِّعِبَادِيَ (ya_idafa_lam, opened)"
@@ -164,6 +212,8 @@ rulings:
   ruling: "Rawḥ gives the yāʾ of 14:31 sukūn: the commentator, after al-Zubaydī's answer, says that the verse names Ruways here to show that Rawḥ leaves the lām exception at this place (stated outright on p168)."
   places: ["14:31:2"]
   engine_checked:
+  - "rawh 14:31:2 → لِّعِبَادِي"
+  partly_asked:
   - "rawh 14:31:2 → لِّعِبَادِي (ya_idafa_lam, sukun)"
 - page: 166
   n: 1
@@ -173,7 +223,13 @@ rulings:
   ruling: "Khalaf opens the yāʾ before the lām of taʿrīf at twelve of the fourteen places where his aṣl (his riwāyah from Ḥamzah) gives sukūn: 2:124, 2:258, 7:33, 7:146, 14:31, 19:30, 21:83, 21:105, 34:13, 38:41, 39:38, 67:28."
   places: ["2:124:18", "2:258:16", "7:33:4", "7:146:3", "14:31:2", "19:30:5", "21:83:6", "21:105:11", "34:13:18", "38:41:8", "39:38:17", "67:28:4"]
   engine_checked:
+  - "ishaq 2:124:18 → عَهۡدِيَ"
+  - "idris 7:146:3 → ءَايَٰتِيَ"
+  - "ishaq 34:13:18 → عِبَادِيَ"
+  - "idris 67:28:4 → أَهۡلَكَنِيَ"
+  not_asked:
   - "sweep: ishaq and idris opened at all 12 places; khalaf_an_hamzah sukun at all 12"
+  partly_asked:
   - "ishaq 2:124:18 → عَهۡدِيَ (ya_idafa_lam, opened)"
   - "idris 7:146:3 → ءَايَٰتِيَ (ya_idafa_lam, opened)"
   - "ishaq 34:13:18 → عِبَادِيَ (ya_idafa_lam, opened)"
@@ -186,6 +242,11 @@ rulings:
   ruling: "Khalaf gives sukūn, as his aṣl, to the two vocatives: yā ʿibādiya alladhīna āmanū (al-ʿAnkabūt 56) and the second in al-Zumar, yā ʿibādiya alladhīna asrafū (53)."
   places: ["29:56:1", "39:53:2"]
   engine_checked:
+  - "ishaq 29:56:1 → يَٰعِبَادِي"
+  - "ishaq 39:53:2 → يَٰعِبَادِي"
+  - "idris 29:56:1 → يَٰعِبَادِي"
+  - "idris 39:53:2 → يَٰعِبَادِي"
+  partly_asked:
   - "ishaq 29:56:1 → يَٰعِبَادِي (ya_idafa_lam, sukun); ishaq 39:53:2 → يَٰعِبَادِي (sukun)"
   - "idris 29:56:1 → يَٰعِبَادِي (ya_idafa_lam, sukun); idris 39:53:2 → يَٰعِبَادِي (sukun)"
 - page: 167
@@ -196,6 +257,10 @@ rulings:
   ruling: "All ten readers drop the yāʾ of qul yā ʿibādi alladhīna āmanū (al-Zumar 10) in waṣl and at a stop."
   places: ["39:10:2"]
   engine_checked:
+  - "ibn_wardan 39:10:2 → يَٰعِبَادِ"
+  - "rawh 39:10:2 → يَٰعِبَادِ"
+  - "idris 39:10:2 → يَٰعِبَادِ"
+  partly_asked:
   - "ibn_wardan 39:10:2 → يَٰعِبَادِ (no record)"
   - "rawh 39:10:2 → يَٰعِبَادِ (no record)"
   - "idris 39:10:2 → يَٰعِبَادِ (no record)"
@@ -230,9 +295,13 @@ rulings:
   engine: "agrees"
   ruling: "Khalaf agrees with his aṣl (his riwāyah from Ḥamzah) in every yāʾ before hamzat qaṭʿ of any vowel: sukūn."
   engine_checked:
+  - "ishaq 2:30:24 → إِنِّيٓ"
+  - "idris 89:16:9 → رَبِّيٓ"
+  not_asked:
   - "sweep: ishaq, idris = khalaf_an_hamzah = sukun at all 179 qaṭʿ places"
-  - "ishaq 2:30:24 → إِنِّيٓ (ya_idafa_fath, sukun); idris 89:16:9 → رَبِّيٓ (ya_idafa_fath, sukun)"
   - "ishaq 71:6:3, 41:50:19: sukun (sweep)"
+  partly_asked:
+  - "ishaq 2:30:24 → إِنِّيٓ (ya_idafa_fath, sukun); idris 89:16:9 → رَبِّيٓ (ya_idafa_fath, sukun)"
 - page: 168
   n: 4
   state: "holds"
@@ -240,6 +309,10 @@ rulings:
   engine: "agrees"
   ruling: "Khalaf agrees with his aṣl in every yāʾ before a hamzat waṣl without the lām: sukūn."
   engine_checked:
+  - "ishaq 20:41:2 → لِنَفۡسِي"
+  - "ishaq 25:30:5 → قَوۡمِي"
+  - "idris 61:6:22 → بَعۡدِي"
+  partly_asked:
   - "ishaq 20:41:2 → لِنَفۡسِي (ya_idafa_wasl, sukun)"
   - "ishaq 25:30:5 → قَوۡمِي (ya_idafa_wasl, sukun)"
   - "idris 61:6:22 → بَعۡدِي (ya_idafa_wasl, sukun)"
@@ -251,6 +324,9 @@ rulings:
   ruling: "In the thirty yāʾs not before a hamzah Khalaf agrees with his aṣl: he opens wa-maḥyāya (al-Anʿām 162) (p168-169)."
   places: ["6:162:5"]
   engine_checked:
+  - "ishaq 6:162:5 → وَمَحۡيَايَ"
+  - "idris 6:162:5 → وَمَحۡيَايَ"
+  partly_asked:
   - "ishaq 6:162:5 → وَمَحۡيَايَ (ya_idafa_other, opened)"
   - "idris 6:162:5 → وَمَحۡيَايَ (ya_idafa_other, opened)"
 - page: 169
@@ -261,6 +337,9 @@ rulings:
   ruling: "Khalaf drops the yāʾ of yā ʿibādi lā khawfun (al-Zukhruf 68) in both states."
   places: ["43:68:1"]
   engine_checked:
+  - "ishaq 43:68:1 → يَٰعِبَادِ"
+  - "idris 43:68:1 → يَٰعِبَادِ"
+  partly_asked:
   - "ishaq 43:68:1 → يَٰعِبَادِ (ya_idafa_other, dropped)"
   - "idris 43:68:1 → يَٰعِبَادِ (ya_idafa_other, dropped)"
 - page: 169
@@ -270,7 +349,12 @@ rulings:
   engine: "agrees"
   ruling: "Khalaf gives sukūn to the rest of the thirty yāʾs not before a hamzah."
   engine_checked:
+  - "ishaq 6:162:6 → وَمَمَاتِي"
+  - "ishaq 71:28:7 → بَيۡتِي"
+  - "ishaq 36:22:1 → وَمَالِي"
+  not_asked:
   - "sweep: ishaq, idris sukun at all 37 places of the other class except 6:162:5 (opened) and 43:68:1 (dropped)"
+  partly_asked:
   - "ishaq 6:162:6 → وَمَمَاتِي (sukun); 71:28:7 → بَيۡتِي (sukun); 36:22:1 → وَمَالِي (sukun)"
 - page: 169
   n: 4

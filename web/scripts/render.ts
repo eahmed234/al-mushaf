@@ -21,7 +21,8 @@ import { fitDigitalKhatt, fitJustified, fitMadina, fitWidth, madinaGeometry } fr
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { catalogueLabeller } from "../src/labels.ts";
-import { DEFAULT_SAJDAHS, SAJDAH_COUNTS, withSajdahs, type SajdahCount } from "../src/sajdahs.ts";
+import { counted } from "../src/dress.ts";
+import { DEFAULT_SAJDAHS, SAJDAH_COUNTS, type SajdahCount } from "../src/sajdahs.ts";
 import { loadShaper, loadView, publishedCatalogue, REPO } from "./node.ts";
 
 const { values: a } = parseArgs({
@@ -49,7 +50,7 @@ const t0 = performance.now();
 const shaper = await loadShaper();
 const t1 = performance.now();
 if (!SAJDAH_COUNTS.includes(a.sajdahs as SajdahCount)) throw new Error(`--sajdahs: one of ${SAJDAH_COUNTS.join(", ")}`);
-const view = withSajdahs(loadView(a.rawi!, page), a.sajdahs as SajdahCount);
+const view = counted(loadView(a.rawi!, page), { sajdahs: a.sajdahs as SajdahCount });
 const fitViews = (a["fit-ruwat"]?.split(",") ?? [a.rawi!]).map((r) => (r === a.rawi ? view : loadView(r, page)));
 const geometry = a.natural
   ? sliceGeometry(a["px-per-unit"] ? +a["px-per-unit"] : 1000 / widestLine(shaper, fitViews), shaper.upem)

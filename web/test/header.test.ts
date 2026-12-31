@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadIndopak, loadShaper, loadView, REPO } from "../scripts/node.ts";
-import { indopakView } from "../src/indopak.ts";
+import { inIndopak } from "./dressed.ts";
 import { DEFAULT_TEXT_WIDTH, LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { layoutPage, type DrawList, type PageView } from "../src/layout.ts";
 import { toSVG } from "../src/paint.ts";
@@ -68,7 +68,7 @@ for (const script of ["madinah", "indopak"] as const)
   test(`the 80 headers of the 16 lines with the basmalah in them (${script}): it and the name, each in the middle of its cartouche`, { skip: !existsSync(VIEWS16) && "no pages of 16 lines: ./mushaf build" }, async (t) => {
     const sh = script === "madinah" ? shaper : await loadIndopak(), geometry = readerGeometry(sh.upem, textWidthOf("indopak16"), LINE_PITCH);
     const view = (p: number): PageView => {
-      const v = JSON.parse(readFileSync(join(VIEWS16, `hafs_p${String(p).padStart(3, "0")}.json`), "utf8")) as PageView, own = script === "madinah" ? v : indopakView(v);
+      const v = JSON.parse(readFileSync(join(VIEWS16, `hafs_p${String(p).padStart(3, "0")}.json`), "utf8")) as PageView, own = script === "madinah" ? v : inIndopak(v, "indopak16");
       return { ...own, lines: own.lines.filter((l) => l.type === "surah_header" && l.text !== undefined) };   // (its headers alone)
     };
     const set = (v: PageView, header: Partial<Style["header"]> = {}) =>

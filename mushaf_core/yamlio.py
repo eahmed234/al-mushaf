@@ -15,6 +15,11 @@ def safe_load(stream):
     return yaml.load(stream, Loader=_Loader)
 
 
+def load(path: Path):
+    """A file, parsed (read each time)."""
+    return safe_load(path.read_text(encoding="utf-8"))
+
+
 @lru_cache(maxsize=None)
 def load_cached(path: str | Path):
     """A file parsed once per process. The result is shared: callers must not change it."""

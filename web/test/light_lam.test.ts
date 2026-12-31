@@ -9,7 +9,7 @@ import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { LIGHT_LAM_SLOT, lightLamAt } from "../src/madd.ts";
-import { indopakView } from "../src/indopak.ts";
+import { inIndopak } from "./dressed.ts";
 import { bundleOf, resolve, type Pack } from "../src/pack.ts";
 import { stoppedView, type StopBundle } from "../src/stops.ts";
 import { drawnPolys, outlineDist } from "../src/outline.ts";
@@ -48,7 +48,7 @@ test("on the page: the square under that lām, at the stop with hāʾ alone", { 
     const row = stops.pages[String(page)].stops[LIGHT_LAM_SLOT];
     const joined = resolve(pack, {}), stopped = stoppedView(pack, {}, stops, row, row.d ?? 0);
     for (const [script, shaper] of shapers) {
-      const draw = (v: PageView) => layoutSpaced(shaper, script === "indopak" ? indopakView(v, {}) : v,
+      const draw = (v: PageView) => layoutSpaced(shaper, script === "indopak" ? inIndopak(v, layout) : v,
         { style: SLICE_STYLE, geometry: readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH, layout === "indopak13" ? 13 : layout === "indopak16" ? 16 : 15), legend: false });
       const squares = (dl: DrawList) => dl.glyphs.filter((g) => g.mark === "sound" && g.slot === LIGHT_LAM_SLOT);
       const at = `${layout} ${rawi} ${script}`, dl = draw(stopped);

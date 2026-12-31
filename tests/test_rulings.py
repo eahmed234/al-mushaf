@@ -74,7 +74,7 @@ SMALL_SIN, TASHIL, TATWEEL, HAMZAH = "\u06dc", "\u06ec", "\u0640", "\u0621"
 
 def marked(text: str, letter: str, marks: str) -> bool:
     """Some letter `letter` of the text carries every one of `marks` (in any order)."""
-    from mushaf_model.text import clusters
+    from mushaf_core.text import clusters
     return any(c[0] == letter and set(marks) <= set(c[1:]) for c in clusters(text))
 
 
@@ -174,7 +174,7 @@ class UsulRulings(unittest.TestCase):
     def test_ha_mim_jam_two_cases(self):
         """ha_mim_jam case 0 is two cases (2026-12-01): Ḥamzah's ḍamm in عليهم إليهم لديهم (wafi 51); Yaʿqūb's ḍamm of the
         hāʾ of a pronoun after a sākin yāʾ (idah 54-55). So فيهم 2:129:3: Yaʿqūb ḍamm, Ḥamzah kasr."""
-        from mushaf_model.text import clusters
+        from mushaf_core.text import clusters
 
         def ha(r, slot):
             return next(c for c in clusters(word(r, slot).text) if c[0] == "\u0647")
@@ -503,7 +503,7 @@ class LaterRulings(unittest.TestCase):
     def test_lanunjiyannahu_bare_nun(self):
         """29:32:10 (2026-12-12; wafi 304, idah 248; the prints p400): the nūn before the light jīm written bare, as the
         prints of Ḥamzah, al-Kisāʾī and Yaʿqūb have it."""
-        from mushaf_model.text import clusters
+        from mushaf_core.text import clusters
         for r in ("khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai", "ruways", "rawh"):
             cs = clusters(word(r, "29:32:10").text)
             j = next(i for i, c in enumerate(cs) if c[0] == "\u062c")

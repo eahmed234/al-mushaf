@@ -14,6 +14,8 @@ export interface ViewCtx {
   fontSha: string;
   /** the layout under test (a test of the checks passes a broken one); default `layoutPage` */
   layout?: typeof realLayout;
+  /** what every drawing of the page takes beside a check's own options (src/dress.ts `layoutOptions`) */
+  options?: Partial<LayoutOptions>;
 }
 
 /** `fit` that fits a line once for every layout that draws the same words in the same width: a view's layouts (marks on,

@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { layoutPage, overFont, overSigns, type DrawList, type FitLine, type PageView } from "../src/layout.ts";
-import { indopakView } from "../src/indopak.ts";
+import { inIndopak } from "./dressed.ts";
 import { DEFAULT_TEXT_WIDTH, LINE_PITCH } from "../src/justify.ts";
 import { readerGeometry } from "../src/setting.ts";
 import type { Shaper } from "../src/shape.ts";
@@ -45,7 +45,7 @@ export const bare = (v: PageView) => ({ ...v, rules: v.rules.filter((r) => !isDa
  *  with ḍammah has its small ḍammah right, and nothing is warned of. The number of each tanwīn measured. `layout` in place of
  *  the real one: how a test makes the fault. */
 export function checkTanwinPage(sh: Shaper, madinah: Shaper, v0: PageView, indopak: boolean, layout: typeof layoutPage = layoutPage, fitLine?: FitLine): { fath: number; kasr: number } {
-  const v = indopak ? indopakView(v0) : v0;
+  const v = indopak ? inIndopak(v0) : v0;
   for (const r of v.rules) if (r.cat === "iltiqa_sakinayn_tanwin" && r.wajh === "kasr") assert.deepEqual(overSigns(overFont(sh), words(v).find((w) => w.slot === r.slot)!.text, [], [r]), []);
   if (!v.rules.some(isDamm)) return { fath: 0, kasr: 0 };
   const opt = { ...overGeometry(madinah), ...(fitLine ? { fitLine } : {}) }, dl = layout(sh, v, opt), f = dammFaults(sh, v, dl, layout(sh, bare(v), opt));

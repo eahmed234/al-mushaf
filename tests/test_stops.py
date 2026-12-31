@@ -4,9 +4,9 @@ import re
 import unittest
 
 from mushaf_core import farsh
-from mushaf_model import sources
-from mushaf_model.sources import words as spine
-from mushaf_model.text import SHADDA, letters
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import words as spine
+from mushaf_core.text import SHADDA, letters
 
 from . import needs
 from .shared import ABU_JAFAR, KHALAF, YAQUB, mushaf, planted, rule, stopped, word_of, words
@@ -118,7 +118,7 @@ class PlaceStops(unittest.TestCase):
     def test_the_four_words_are_every_place_of_them(self):
         """wafi 301: wherever they are in the Qurʾān. The spine's words of those letters are the listed places."""
         want = {"هاد", "وال", "واق", "باق"}
-        got = {s for s, w in sources.words().items() if re.sub("[^\u0621-\u064a]", "", w) in want}
+        got = {s for s, w in spine().items() if re.sub("[^\u0621-\u064a]", "", w) in want}
         self.assertEqual(got, set(self.FOUR))
 
     def test_two_ways_at_50_41(self):   # wafi 363
@@ -131,13 +131,13 @@ class PlaceStops(unittest.TestCase):
         for s in ("12:31:23", "12:51:10"):
             for r in ("duri_abuamr", "susi"):
                 got = stops(r, s)
-                self.assertEqual(got, {"no_alif": sources.words()[s]}, (r, s))
+                self.assertEqual(got, {"no_alif": spine()[s]}, (r, s))
                 self.assertNotEqual(wasl(r, s), got["no_alif"])
 
     def test_qalun_returns_to_the_hamzah(self):   # wafi 204
         for s in ("33:50:33", "33:53:7"):
             self.assertEqual(stops("qalun", s), {"hamz": wasl("warsh", s)}, s)
-            self.assertEqual(wasl("qalun", s), sources.words()[s])
+            self.assertEqual(wasl("qalun", s), spine()[s])
 
     def test_ruways_stops_with_an_alif(self):   # idah 230
         got = stops("ruways", "43:41:2")
@@ -176,7 +176,7 @@ class TableStops(unittest.TestCase):
             self.assertEqual(list(stops(r, slot)), [None] if labs is None else labs, (r, slot))
 
     def test_open_ta(self):   # wafi 180; idah 43 with budur 48
-        for r in sources.RUWAT:
+        for r in RUWAT:
             got = stops(r, "7:56:11")
             self.assertEqual(list(got), ["ha"] if r in self.WITH_HA else [None], r)
             self.assertEqual(got.get("ha", "").endswith(self.HA), r in self.WITH_HA, r)
@@ -207,7 +207,7 @@ class TableStops(unittest.TestCase):
         self.assertStops("3:146:1", {"susi": ["ya_kaayyin"], "rawh": ["ya_kaayyin"], "bazzi": None,
                                      "duri_kisai": None})   # wafi 181
         for s in ("4:78:30", "18:49:10", "25:7:2", "70:36:1"):   # wafi 181, idah 157
-            for r in sources.RUWAT:
+            for r in RUWAT:
                 ma = r in ("duri_abuamr", "susi", "abul_harith", "duri_kisai")
                 self.assertStops(s, {r: ["on_ma_mal", "on_lam"] if ma else ["on_lam", "on_ma_mal"]})
         self.assertTrue(stops("hafs", "25:7:2")["on_ma_mal"].endswith("\u0627"))
@@ -309,10 +309,6 @@ class Shape(unittest.TestCase):
         two = self.problems([self.GOOD, {**self.GOOD, "form": "ya_hadhf"}])
         self.assertTrue(any("khulf" in m for m in two), two)
 
-    def test_the_engine_is_given_every_stop(self):
-        self.assertEqual({s: e["stops"] for s, e in sources.farsh_texts().items() if e.get("stops")},
-                         {s: e["stops"] for s, e in farsh.all_texts().items() if e.get("stops")})
-
 
 @needs.sources
 class RasAyStop(unittest.TestCase):
@@ -355,7 +351,7 @@ class Ends(unittest.TestCase):
         """wafi 177, each kind at a word; an open tāʾ follows how the rāwī stops on it."""
         for slot, why in {"2:7:9": "taa", "2:5:7": "mim_jam", "2:173:13": "arid", "2:237:28": "arid", "4:69:2": "arid",
                           "7:8:2": "idhin", "56:84:2": "idhin"}.items():
-            self.assertEqual(ends("hafs", slot), (["sukun"], [], why), sources.words()[slot])
+            self.assertEqual(ends("hafs", slot), (["sukun"], [], why), spine()[slot])
         self.assertEqual(ends("hafs", "7:41:7")[0], ["sukun", "rawm"])            # ghawāshin, not of that kind
         self.assertEqual(ends("hafs", "11:73:6"), (ALL, [], None))   # raḥmatu, an open tāʾ stopped as a tāʾ
         self.assertEqual(ends("qunbul", "11:73:6"), (["sukun"], [], "taa"))       # and as a hāʾ
@@ -373,7 +369,7 @@ class Ends(unittest.TestCase):
         self.assertEqual(ends("hafs", "2:75:17"), (["sukun"], ["ishmam", "rawm"], "ha"))
         self.assertEqual(ends("hafs", "12:20:1"), (["sukun"], ["ishmam", "rawm"], "ha"))
         for slot in ("16:121:3", "12:21:13"):   # after an alif, after a fatḥah
-            self.assertEqual(ends("hafs", slot), (ALL, [], None), sources.words()[slot])
+            self.assertEqual(ends("hafs", slot), (ALL, [], None), spine()[slot])
 
     def test_the_stops_of_a_hamzah_are_left(self):
         """Ḥamzah's and Hishām's own stops name their rawm: nothing is added; the others have the ordinary ways."""
@@ -398,7 +394,7 @@ class Lengths(unittest.TestCase):
 
     def test_a_lin_before_a_hamzah(self):
         """wafi 83: Warsh his two of waṣl, with rawm too (budur 24: four in the kasrah); the others three."""
-        slot = next(s for s, w in sources.words().items() if s.startswith("2:20:") and w.startswith("شَيۡء"))
+        slot = next(s for s, w in spine().items() if s.startswith("2:20:") and w.startswith("شَيۡء"))
         own = list(mushaf().choices("warsh", "2:20", stop=False)["lin_hamz"])
         own = ["ishba" if v == "tul" else v for v in own]
         self.assertEqual(ways("warsh", slot)[0], pairs(["sukun", "rawm"], own))

@@ -1,12 +1,12 @@
-"""The engine's interface (mushaf_model/api.py): reading, choices, marks and spans, what it leaves out, and the helpers it
-takes from mushaf_core."""
-import re
+"""The engine's interface (mushaf_model/api.py): reading, choices, marks and spans, and what it leaves out."""
 import unittest
 from functools import lru_cache
 from unittest import mock
 
-from mushaf_core import ruwat, spine as OS, text as OT
+from mushaf_core import farsh, spine as OS, text as OT, yamlio
 from mushaf_core.farsh_features import group_key
+from mushaf_core.paths import DATA
+from mushaf_core.ruwat import RUWAT
 from mushaf_core.spine import _projection, wid, words as spine, words as spine_words
 from mushaf_model import api, sources, text as T
 from mushaf_model.api import span
@@ -23,8 +23,8 @@ def _ayah(slot):
 def _khulf() -> dict:
     """rāwī → his first farsh word with more than one text (a `farsh:` key)."""
     out = {}
-    for s in sources.farsh_texts():
-        for r in sources.RUWAT:
+    for s in farsh.all_texts():
+        for r in RUWAT:
             if r not in out and len(mushaf().farsh_texts(r, s)) > 1:
                 out[r] = s
     return out
@@ -308,7 +308,7 @@ class Slots(unittest.TestCase):
     def test_the_slots_of_a_reference(self):
         """The rāwī's words from one āyah to another: over the whole muṣḥaf, those of the shared base
         (mushaf_core.spine)."""
-        for r in sources.RUWAT:
+        for r in RUWAT:
             self.assertEqual(span(r, "1:1-114:6"), list(_projection(r)), r)
         ends = {"1": ((1, 1), (1, 7)), "2": ((2, 1), (2, 286)), "114": ((114, 1), (114, 6)),
                 "2:255": ((2, 255), (2, 255)), "2:1-20": ((2, 1), (2, 20)), "1:1-2:20": ((1, 1), (2, 20)),
@@ -324,7 +324,7 @@ class Slots(unittest.TestCase):
     def test_added_and_dropped_words(self):
         """Ibn Kathīr reads the added من at 9:100 (budur 139), Ḥafṣ does not; a word dropped for a rāwī is not in his
         passage. Without the rows of the data both are as Ḥafṣ's."""
-        dropped = sources.slot_data()["empty"][0]
+        dropped = OS.slot_data()["empty"][0]
         r, slot = dropped["readers"][0], dropped["slot"]
         for stop in (None, True, False):
             self.assertIn("9:100:17a", words("bazzi", "9:100", stop))
@@ -346,7 +346,7 @@ class FarshTexts(unittest.TestCase):
             w = words(r, _ayah(slot), **choice)[slot]
             return w.text, [x.feature for x in w.rules if x.feature], w.wanted
         # (Ibn Jammāz has none: his two ways at 10:81:8 are those of hamzatayn_wasl, not two farsh texts)
-        self.assertEqual(set(sources.RUWAT) - set(_khulf()), {"ibn_jammaz"})
+        self.assertEqual(set(RUWAT) - set(_khulf()), {"ibn_jammaz"})
         for r, slot in _khulf().items():
             key = f"farsh:{slot}"
             texts = list(mushaf().choices(r, _ayah(slot))[key])
@@ -377,19 +377,32 @@ class FarshTexts(unittest.TestCase):
     def test_a_farsh_word_reads_its_text(self):
         """A rāwī whose group at a farsh place is not Ḥafṣ's reads that group's text; Ḥafṣ reads the muṣḥaf's."""
         for slot in ("2:9:6", "2:10:12"):
-            r = next(r for g in sources.farsh_texts()[slot]["groups"] if not g.get("base") for r in g["readers"])
+            r = next(r for g in farsh.texts(2)[slot]["groups"] if not g.get("base") for r in g["readers"])
             self.assertEqual(words(r, _ayah(slot))[slot].source, "farsh_text", (r, slot))
             self.assertNotEqual(words("hafs", _ayah(slot))[slot].source, "farsh_text", slot)
 
     def test_the_books_entries_at_every_place(self):
         """sources.farsh_books has an entry at each slot of its place, not at the first alone."""
         books, many = sources.farsh_books(), 0
-        for f in sorted((sources.DATA / "farsh_books").glob("*.yaml")):
-            for e in sources.load_yaml(f) or []:
+        for f in sorted((DATA / "farsh_books").glob("*.yaml")):
+            for e in yamlio.load(f) or []:
                 many += len(e["place"]) > 1
                 for s in e["place"]:
                     self.assertIn({**e, "file": f.name}, books[s])
         self.assertGreater(many, 0)
+
+    @built
+    def test_the_key_of_a_farsh_text(self):
+        """The engine's `farsh:` values are mushaf_core's keys of the place's groups: the text, and its feature."""
+        featured = None
+        for slot, e in farsh.all_texts().items():
+            groups = [g for g in e["groups"] if g.get("text")]
+            featured = featured or next((g for g in groups if g.get("feature")), None)
+            for r in {g["readers"][0] for g in groups if g["readers"]}:
+                want = {group_key(g) for g in groups if r in g["readers"]}
+                self.assertEqual(set(mushaf().farsh_texts(r, slot)), want, (r, slot))
+        f = featured["feature"]
+        self.assertNotEqual(group_key({**featured, "feature": {**f, "at": f["at"] + 1}}), group_key(featured))
 
 
 @built
@@ -405,48 +418,14 @@ class StoppedSpan(unittest.TestCase):
         self.assertFalse(list(words("hisham", ref, False).values())[-1].stop)
 
 
-class Copies(unittest.TestCase):
-    """The helpers and loaders of mushaf_model (text.py, sources.py) are those of mushaf_core: over the whole spine each gives the
-    same, and a broken copy does not. No Arabic word is typed here."""
-
-    def test_constants(self):
-        self.assertEqual((T.TATWEEL, T._RANK), (OT.TATWEEL, OT._RANK))
-        self.assertEqual(sources.RUWAT, ruwat.RUWAT)
-        self.assertEqual(len(sources.RUWAT), 20)
+class Normalize(unittest.TestCase):
+    """mushaf_model.text.normalize is mushaf_core's over the whole spine; U+0622 is where they differ."""
 
     @built
-    def test_text_helpers(self):
-        from tools import book
-        forms = set(sources.words().values())
-        for w in forms:
-            self.assertEqual(T.clusters(w), OT.clusters(w))
+    def test_the_two_normalizes(self):
+        for w in set(spine().values()):
             self.assertEqual(T.normalize(w), OT.normalize(w))
-            self.assertEqual(T.fold(w), book.fold(w))
-        with mock.patch.object(T, "_MARKS", re.compile("[\u064b-\u065f]")):   # (a narrower mark class)
-            self.assertTrue(any(T.fold(w) != book.fold(w) for w in forms))
-
-    @built
-    def test_loaders(self):
-        self.assertEqual(sources.words(), OS.words())
-        self.assertEqual(len(sources.words()), 77430)
-        self.assertEqual(sources.slot_data(), OS.slot_data())
-        item = {"clusters": [{"cps": "U+0628 U+064E"}]}
-        self.assertEqual(sources._text(item), OS._text(item))
-        with mock.patch.object(sources, "normalize", lambda w: w[::-1]):   # (the spine read again, normalised wrong)
-            self.assertNotEqual(sources.words.__wrapped__(), OS.words())
-
-    @built
-    def test_the_key_of_a_farsh_text(self):
-        """The engine's `farsh:` values are mushaf_core's keys of the place's groups: the text, and its feature."""
-        featured = None
-        for slot, e in sources.farsh_texts().items():
-            groups = [g for g in e["groups"] if g.get("text")]
-            featured = featured or next((g for g in groups if g.get("feature")), None)
-            for r in {g["readers"][0] for g in groups if g["readers"]}:
-                want = {group_key(g) for g in groups if r in g["readers"]}
-                self.assertEqual(set(mushaf().farsh_texts(r, slot)), want, (r, slot))
-        f = featured["feature"]
-        self.assertNotEqual(group_key({**featured, "feature": {**f, "at": f["at"] + 1}}), group_key(featured))
+        self.assertNotEqual(T.normalize("\u0622"), OT.normalize("\u0622"))
 
 
 if __name__ == "__main__":

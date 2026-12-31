@@ -25,11 +25,15 @@ rulings:
     reading: "kasr of the khāʾ, shaddah on the ṣād"
     khulf: false
   engine_checked:
+  - "warsh 36:49:8 → يَخَصِّمُونَ"
+  - "qalun 36:49:8 → يَخَصِّمُونَ"
+  - "susi 36:49:8 → يَخَصِّمُونَ"
+  - "khallad 36:49:8 → يَخۡصِمُونَ"
+  - "hafs 36:49:8 → يَخِصِّمُونَ"
+  partly_asked:
   - "warsh «يَخَصِّمُونَ» no record"
   - "qalun «يَخَصِّمُونَ» farsh_feature ikhtilas (default), wujūh offered «يَخۡصِّمُونَ»"
   - "susi «يَخَصِّمُونَ» farsh_feature ikhtilas"
-  - "khallad «يَخۡصِمُونَ»"
-  - "hafs «يَخِصِّمُونَ»"
 - page: 349
   n: 2
   state: "holds"
@@ -46,8 +50,8 @@ rulings:
     reading: "sukūn of the ghayn"
     khulf: false
   engine_checked:
-  - "hafs «شُغُلٖ»"
-  - "qalun «شُغۡلٖ»"
+  - "hafs 36:55:6 → شُغُلٖ"
+  - "qalun 36:55:6 → شُغۡلٖ"
 - page: 349
   n: 3
   state: "holds"
@@ -64,8 +68,8 @@ rulings:
     reading: "kasr of the ẓāʾ, alif after the lām"
     khulf: false
   engine_checked:
-  - "khallad «ظُلَلٍ»"
-  - "hafs «ظِلَٰلٍ»"
+  - "khallad 36:56:4 → ظُلَلٍ"
+  - "hafs 36:56:4 → ظِلَٰلٍ"
 - page: 349
   n: 4
   state: "holds"
@@ -85,9 +89,9 @@ rulings:
     reading: "ḍamm of the jīm and the bāʾ, lām without shaddah"
     khulf: false
   engine_checked:
-  - "hafs «جِبِلّٗا»"
-  - "susi «جُبۡلٗا»"
-  - "bazzi «جُبُلٗا»"
+  - "hafs 36:62:4 → جِبِلّٗا"
+  - "susi 36:62:4 → جُبۡلٗا"
+  - "bazzi 36:62:4 → جُبُلٗا"
 - page: 349
   n: 5
   state: "holds"
@@ -104,8 +108,10 @@ rulings:
     reading: "fatḥ of the first nūn, sukūn of the second, ḍamm of the kāf without shaddah"
     khulf: false
   engine_checked:
-  - "hafs «نُنَكِّسۡهُ»"
-  - "qalun «نَنۡكُسۡهُ»"
+  - "hafs 36:68:3 → نُنَكِّسۡهُ"
+  - "qalun 36:68:3 → نَنۡكُسۡهُ"
+  - "bazzi 36:68:3 → نَنۡكُسۡهُۥ"
+  partly_asked:
   - "bazzi «نَنۡكُسۡهُۥ» (ṣilah of the hāʾ: uṣūl)"
 - page: 350
   n: 1
@@ -126,8 +132,12 @@ rulings:
     reading: "in al-Ahqaf yāʾ and tāʾ were both reported from him; the page calls tāʾ alone correct there"
     khulf: false
   engine_checked:
+  - "qalun 36:70:1 → لِّتُنذِرَ"
+  - "bazzi 46:12:12 → لِّتُنذِرَ"
+  - "qunbul 36:70:1 → لِّيُنذِرَ"
+  - "hafs 46:12:12 → لِّيُنذِرَ"
+  partly_asked:
   - "36:70:1 qalun «لِّتُنذِرَ», bazzi «لِّيُنذِرَ»"
-  - "46:12:12 bazzi «لِّتُنذِرَ», qunbul «لِّيُنذِرَ», hafs «لِّيُنذِرَ»"
 - page: 350
   n: 2
   state: "holds"
@@ -141,7 +151,12 @@ rulings:
     reading: "the three yāʾāt al-iḍāfah of the sūrah; the page names the words only"
     khulf: false
   engine_checked:
+  - "qalun 36:22:1 → وَمَالِيَ"
+  - "qalun 36:24:1 → إِنِّيَ"
+  - "qalun 36:25:1 → إِنِّيَ"
+  not_asked:
   - "hafs 36:22:1 ya_idafa_other opened; 36:24:1 ya_idafa_kasr sukun; 36:25:1 ya_idafa_fath sukun"
+  partly_asked:
   - "qalun 36:22:1 «وَمَالِيَ», 36:24:1 «إِنِّيَ», 36:25:1 «إِنِّيَ» (all opened)"
 - page: 350
   n: 3
@@ -159,6 +174,9 @@ rulings:
     reading: "iẓhār (implied: the poem names Hamzah only)"
     khulf: false
   engine_checked:
+  - "khalaf_an_hamzah 37:1:1 → وَٱلصَّٰٓفَّٰٓت"
+  - "hafs 37:1:1 → وَٱلصَّٰٓفَّٰتِ"
+  partly_asked:
   - "khalaf_an_hamzah 37:1:1 «وَٱلصَّٰٓفَّٰٓت» + «صَّفّٗا» idgham; 37:2:1, 37:3:1, 51:1:1 idgham"
   - "hafs 37:1:1 «وَٱلصَّٰٓفَّٰتِ» izhar"
 - page: 350
@@ -177,9 +195,12 @@ rulings:
     reading: "iẓhār only"
     khulf: false
   engine_checked:
-  - "khallad 77:5:1 «فَٱلۡمُلۡقِيَٰٓت» + «ذِّكۡرًا» idgham, choices [idgham, izhar]"
+  - "khallad 77:5:1 → فَٱلۡمُلۡقِيَٰٓت"
+  not_asked:
   - "khallad 100:3:1 idgham, choices [idgham, izhar]"
   - "khalaf_an_hamzah 77:5:1, 100:3:1 izhar only"
+  partly_asked:
+  - "khallad 77:5:1 «فَٱلۡمُلۡقِيَٰٓت» + «ذِّكۡرًا» idgham, choices [idgham, izhar]"
 - page: 350
   n: 5
   state: "holds"
@@ -224,8 +245,8 @@ rulings:
     reading: "without tanwīn (iḍāfah)"
     khulf: false
   engine_checked:
-  - "hafs «بِزِينَةٍ»"
-  - "qalun «بِزِينَةِ»"
+  - "hafs 37:6:5 → بِزِينَةٍ"
+  - "qalun 37:6:5 → بِزِينَةِ"
 - page: 351
   n: 2
   state: "holds"
@@ -242,8 +263,8 @@ rulings:
     reading: "khafḍ of the bāʾ"
     khulf: false
   engine_checked:
-  - "shuba «ٱلۡكَوَاكِبَ»"
-  - "hafs «ٱلۡكَوَاكِبِ»"
+  - "shuba 37:6:6 → ٱلۡكَوَاكِبَ"
+  - "hafs 37:6:6 → ٱلۡكَوَاكِبِ"
 - page: 351
   n: 3
   state: "holds"
@@ -260,8 +281,8 @@ rulings:
     reading: "sīn sākinah without shaddah, mīm maftūḥah without shaddah"
     khulf: false
   engine_checked:
-  - "hafs «يَسَّمَّعُونَ»"
-  - "qalun «يَسۡمَعُونَ»"
+  - "hafs 37:8:2 → يَسَّمَّعُونَ"
+  - "qalun 37:8:2 → يَسۡمَعُونَ"
 - page: 351
   n: 4
   state: "holds"
@@ -278,8 +299,8 @@ rulings:
     reading: "fatḥ of the tāʾ"
     khulf: false
   engine_checked:
-  - "khallad «عَجِبۡتُ»"
-  - "hafs «عَجِبۡتَ»"
+  - "khallad 37:12:2 → عَجِبۡتُ"
+  - "hafs 37:12:2 → عَجِبۡتَ"
 - page: 351
   n: 5
   state: "not_testable"
@@ -296,7 +317,7 @@ rulings:
   - ruwat: "rest"
     reading: "fatḥ of the wāw"
     khulf: false
-  engine_checked:
+  not_asked:
   - "qalun «أَوۡءَابَآؤُنَا» (both)"
   - "warsh «أَوَءَابَآؤُنَا» (both)"
 - page: 351
@@ -315,8 +336,8 @@ rulings:
     reading: "fatḥ of the zāy"
     khulf: false
   engine_checked:
-  - "khallad «يُنزِفُونَ»"
-  - "hafs «يُنزَفُونَ»"
+  - "khallad 37:47:7 → يُنزِفُونَ"
+  - "hafs 37:47:7 → يُنزَفُونَ"
 - page: 351
   n: 7
   state: "holds"
@@ -333,8 +354,8 @@ rulings:
     reading: "fatḥ of the zāy"
     khulf: false
   engine_checked:
-  - "hafs «يُنزِفُونَ»"
-  - "qalun «يُنزَفُونَ»"
+  - "hafs 56:19:5 → يُنزِفُونَ"
+  - "qalun 56:19:5 → يُنزَفُونَ"
 - page: 351
   n: 8
   state: "holds"
@@ -351,8 +372,8 @@ rulings:
     reading: "fatḥ of the yāʾ"
     khulf: false
   engine_checked:
-  - "khallad «يُزِفُّونَ»"
-  - "hafs «يَزِفُّونَ»"
+  - "khallad 37:94:3 → يُزِفُّونَ"
+  - "hafs 37:94:3 → يَزِفُّونَ"
 - page: 351
   n: 9
   state: "holds"
@@ -369,8 +390,10 @@ rulings:
     reading: "fatḥ of the tāʾ and the rāʾ"
     khulf: false
   engine_checked:
-  - "khallad «تُرِىۚ»"
-  - "hafs «تَرَىٰۚ»"
+  - "khallad 37:102:15 → تُرِىۚ"
+  - "hafs 37:102:15 → تَرَىٰۚ"
+  - "warsh 37:102:15 → تَرٜىٰۚ"
+  partly_asked:
   - "warsh «تَرٜىٰۚ» (imālah: uṣūl)"
 - page: 351
   n: 10
@@ -388,8 +411,10 @@ rulings:
     reading: "hamzah kept, maksūrah, in waṣl and at a start; this is the second wajh of ibn_dhakwan"
     khulf: false
   engine_checked:
+  - "ibn_dhakwan 37:123:2 → ٱلۡيَاسَ"
+  - "hafs 37:123:2 → إِلۡيَاسَ"
+  partly_asked:
   - "ibn_dhakwan default «ٱلۡيَاسَ», wujūh offered «ٱلۡيَاسَ» | «إِلۡيَاسَ»"
-  - "hafs «إِلۡيَاسَ»"
 - page: 351
   n: 11
   state: "not_testable"
@@ -420,7 +445,7 @@ rulings:
   - ruwat: ["hafs", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
     reading: "naṣb of all three"
     khulf: false
-  engine_checked:
+  not_asked:
   - "qalun «ٱللَّهُ رَبُّكُمۡ وَرَبُّ»"
   - "hafs «ٱللَّهَ رَبَّكُمۡ وَرَبَّ»"
 - page: 352
@@ -439,8 +464,8 @@ rulings:
     reading: "fatḥ of the hamzah, alif after it, kasr of the lām (آل ياسين)"
     khulf: false
   engine_checked:
-  - "hafs «إِلۡ»"
-  - "qalun «ءَالِ»"
+  - "hafs 37:130:3 → إِلۡ"
+  - "qalun 37:130:3 → ءَالِ"
 - page: 352
   n: 3
   state: "holds"
@@ -454,7 +479,12 @@ rulings:
     reading: "the three yāʾāt al-iḍāfah of the sūrah; words only"
     khulf: false
   engine_checked:
+  - "qalun 37:102:7 → إِنِّيَ"
+  - "qalun 37:102:11 → أَنِّيَ"
+  - "qalun 37:102:21 → سَتَجِدُنِيَ"
+  not_asked:
   - "hafs 37:102:7, :11 ya_idafa_fath sukun; :21 ya_idafa_kasr sukun"
+  partly_asked:
   - "qalun «إِنِّيَ» «أَنِّيَ» «سَتَجِدُنِيَ» opened"
 - page: 352
   n: 4
@@ -472,8 +502,8 @@ rulings:
     reading: "fatḥ of the fāʾ"
     khulf: false
   engine_checked:
-  - "khallad «فُوَاقٖ»"
-  - "hafs «فَوَاقٖ»"
+  - "khallad 38:15:10 → فُوَاقٖ"
+  - "hafs 38:15:10 → فَوَاقٖ"
 - page: 352
   n: 5
   state: "holds"
@@ -490,8 +520,8 @@ rulings:
     reading: "with tanwīn"
     khulf: false
   engine_checked:
-  - "qalun «بِخَالِصَةِ»"
-  - "hafs «بِخَالِصَةٖ»"
+  - "qalun 38:46:3 → بِخَالِصَةِ"
+  - "hafs 38:46:3 → بِخَالِصَةٖ"
 - page: 352
   n: 6
   state: "holds"
@@ -508,8 +538,8 @@ rulings:
     reading: "kasr of the ʿayn, fatḥ of the bāʾ, alif after it (plural)"
     khulf: false
   engine_checked:
-  - "bazzi «عَبۡدَنَا»"
-  - "hafs «عِبَٰدَنَآ»"
+  - "bazzi 38:45:2 → عَبۡدَنَا"
+  - "hafs 38:45:2 → عِبَٰدَنَآ"
 - page: 352
   n: 7
   state: "holds"
@@ -526,8 +556,8 @@ rulings:
     reading: "tāʾ (khiṭāb)"
     khulf: false
   engine_checked:
-  - "susi «يُوعَدُونَ»"
-  - "hafs «تُوعَدُونَ»"
+  - "susi 38:53:3 → يُوعَدُونَ"
+  - "hafs 38:53:3 → تُوعَدُونَ"
 - page: 352
   n: 8
   state: "holds"
@@ -544,8 +574,8 @@ rulings:
     reading: "tāʾ (khiṭāb)"
     khulf: false
   engine_checked:
-  - "bazzi «يُوعَدُونَ»"
-  - "susi «تُوعَدُونَ»"
+  - "bazzi 50:32:3 → يُوعَدُونَ"
+  - "susi 50:32:3 → تُوعَدُونَ"
 - page: 352
   n: 9
   state: "holds"
@@ -562,8 +592,11 @@ rulings:
     reading: "sīn without shaddah in both"
     khulf: false
   engine_checked:
-  - "hafs «وَغَسَّاقٞ», «وَغَسَّاقٗا»"
-  - "qalun «وَغَسَاقٞ», «وَغَسَاقٗا»"
+  - "hafs 38:57:4 → وَغَسَّاقٞ"
+  - "hafs 78:25:3 → وَغَسَّاقٗا"
+  - "qalun 38:57:4 → وَغَسَاقٞ"
+  - "qalun 78:25:3 → وَغَسَاقٗا"
+  not_asked:
   - "khalaf_an_hamzah «وَّغَسَّاقٞ» (shaddah on the wāw: idghām of the preceding tanwīn without ghunnah, uṣūl)"
 - page: 353
   n: 1
@@ -581,8 +614,8 @@ rulings:
     reading: "fatḥ of the hamzah, alif after it"
     khulf: false
   engine_checked:
-  - "susi «وَأُخَرُ»"
-  - "hafs «وَءَاخَرُ»"
+  - "susi 38:58:1 → وَأُخَرُ"
+  - "hafs 38:58:1 → وَءَاخَرُ"
 - page: 353
   n: 2
   state: "holds"
@@ -599,8 +632,8 @@ rulings:
     reading: "hamzat qaṭʿ maftūḥah in waṣl and at a start"
     khulf: false
   engine_checked:
-  - "susi «ٱتَّخَذۡنَٰهُمۡ»"
-  - "hafs «أَتَّخَذۡنَٰهُمۡ»"
+  - "susi 38:63:1 → ٱتَّخَذۡنَٰهُمۡ"
+  - "hafs 38:63:1 → أَتَّخَذۡنَٰهُمۡ"
 - page: 353
   n: 3
   state: "not_testable"
@@ -631,8 +664,8 @@ rulings:
     reading: "naṣb of the qāf"
     khulf: false
   engine_checked:
-  - "hafs «فَٱلۡحَقُّ»"
-  - "qalun «فَٱلۡحَقَّ»"
+  - "hafs 38:84:2 → فَٱلۡحَقُّ"
+  - "qalun 38:84:2 → فَٱلۡحَقَّ"
 - page: 353
   n: 5
   state: "not_testable"
@@ -646,7 +679,7 @@ rulings:
   - ruwat: "all"
     reading: "naṣb of the qāf; no khilāf"
     khulf: false
-  engine_checked:
+  not_asked:
   - "all twenty «وَٱلۡحَقَّ» (place 38:84:3: 0 farsh places)"
 - page: 353
   n: 6
@@ -661,7 +694,10 @@ rulings:
     reading: "the six yāʾāt al-iḍāfah of the sūrah; words only"
     khulf: false
   engine_checked:
+  - "qalun 38:23:8 → وَلِي"
+  not_asked:
   - "hafs: 38:23:8 other opened, 38:69:3 other opened, 38:32:2 fath sukun, 38:35:12 kasr sukun, 38:41:8 lam opened, 38:78:3 kasr sukun"
+  partly_asked:
   - "qalun 38:23:8 «وَلِي» sukun"
 - page: 353
   n: 7
@@ -679,8 +715,8 @@ rulings:
     reading: "shaddah on the mīm"
     khulf: false
   engine_checked:
-  - "qalun «أَمَنۡ»"
-  - "hafs «أَمَّنۡ»"
+  - "qalun 39:9:1 → أَمَنۡ"
+  - "hafs 39:9:1 → أَمَّنۡ"
 - page: 353
   n: 8
   state: "holds"
@@ -697,8 +733,8 @@ rulings:
     reading: "no alif, fatḥ of the lām"
     khulf: false
   engine_checked:
-  - "bazzi «سَٰلِمٗا»"
-  - "hafs «سَلَمٗا»"
+  - "bazzi 39:29:9 → سَٰلِمٗا"
+  - "hafs 39:29:9 → سَلَمٗا"
 - page: 353
   n: 9
   state: "holds"
@@ -715,8 +751,8 @@ rulings:
     reading: "fatḥ of the ʿayn, sukūn of the bāʾ, no alif (singular)"
     khulf: false
   engine_checked:
-  - "khallad «عِبَٰدَهُۥۖ»"
-  - "hafs «عَبۡدَهُۥۖ»"
+  - "khallad 39:36:4 → عِبَٰدَهُۥۖ"
+  - "hafs 39:36:4 → عَبۡدَهُۥۖ"
 - page: 353
   n: 10
   state: "not_testable"
@@ -733,7 +769,7 @@ rulings:
   - ruwat: "rest"
     reading: "no tanwīn, khafḍ of the rāʾ and the tāʾ"
     khulf: false
-  engine_checked:
+  not_asked:
   - "susi «كَٰشِفَٰتٞ ضُرَّهُۥ», «مُمۡسِكَٰتٞ رَّحۡمَتَهُۥۚ» (shaddah on the rāʾ: idghām of the tanwīn, uṣūl)"
   - "hafs «كَٰشِفَٰتُ ضُرِّهِۦٓ», «مُمۡسِكَٰتُ رَحۡمَتِهِۦۚ»"
 - page: 354
@@ -752,8 +788,10 @@ rulings:
     reading: "fatḥ of the qāf and the ḍād with alif after; naṣb of the tāʾ of الموت"
     khulf: false
   engine_checked:
-  - "khallad «قُضِيَ … ٱلۡمَوۡتُ»"
-  - "hafs «قَضَىٰ … ٱلۡمَوۡتَ»"
+  - "khallad 39:42:13 → قُضِيَ"
+  - "khallad 39:42:15 → ٱلۡمَوۡتُ"
+  - "hafs 39:42:13 → قَضَىٰ"
+  - "hafs 39:42:15 → ٱلۡمَوۡتَ"
 - page: 354
   n: 2
   state: "holds"
@@ -770,8 +808,8 @@ rulings:
     reading: "no alif (singular)"
     khulf: false
   engine_checked:
-  - "shuba «بِمَفَازَٰتِهِمۡ»"
-  - "hafs «بِمَفَازَتِهِمۡ»"
+  - "shuba 39:61:5 → بِمَفَازَٰتِهِمۡ"
+  - "hafs 39:61:5 → بِمَفَازَتِهِمۡ"
 - page: 354
   n: 3
   state: "holds"
@@ -791,9 +829,11 @@ rulings:
     reading: "one nūn maksūrah with shaddah"
     khulf: false
   engine_checked:
-  - "hisham «تَأۡمُرُونَنِيٓ»"
-  - "qalun «تَأۡمُرُونِيَ»"
-  - "hafs «تَأۡمُرُوٓنِّيٓ»"
+  - "hisham 39:64:4 → تَأۡمُرُونَنِيٓ"
+  - "qalun 39:64:4 → تَأۡمُرُونِيَ"
+  - "hafs 39:64:4 → تَأۡمُرُوٓنِّيٓ"
+  - "bazzi 39:64:4 → تَأۡمُرُوٓنِّيَ"
+  partly_asked:
   - "bazzi «تَأۡمُرُوٓنِّيَ» (yāʾ opened: yāʾ al-iḍāfah)"
 - page: 354
   n: 4
@@ -812,9 +852,13 @@ rulings:
     reading: "shaddah on the tāʾ in the three"
     khulf: false
   engine_checked:
+  - "hafs 39:73:11 → فُتِحَتۡ"
+  - "qalun 39:73:11 → فُتِّحَتۡ"
+  not_asked:
+  - "warsh «فُتِّحَتَ» (naql: uṣūl)"
+  partly_asked:
   - "hafs «فُتِحَتۡ», 39:73:11 «وَفُتِحَتۡ», «وَفُتِحَتِ»"
   - "qalun «فُتِّحَتۡ», 39:73:11 «وَفُتِّحَتۡ», «وَفُتِّحَتِ»"
-  - "warsh «فُتِّحَتَ» (naql: uṣūl)"
 - page: 354
   n: 5
   state: "not_testable"
@@ -828,7 +872,7 @@ rulings:
   - ruwat: "all"
     reading: "the five yāʾāt al-iḍāfah of the sūrah; words only"
     khulf: false
-  engine_checked:
+  not_asked:
   - "hafs: 39:64:4 fath sukun, 39:38:17 lam opened, 39:11:2 damm sukun, 39:13:2 fath sukun, 39:53:2 lam opened"
 - page: 354
   n: 6
@@ -846,8 +890,8 @@ rulings:
     reading: "yāʾ (ghayb)"
     khulf: false
   engine_checked:
-  - "hisham «تَدۡعُونَ»"
-  - "ibn_dhakwan «يَدۡعُونَ»"
+  - "hisham 40:20:5 → تَدۡعُونَ"
+  - "ibn_dhakwan 40:20:5 → يَدۡعُونَ"
 - page: 354
   n: 7
   state: "holds"
@@ -864,8 +908,8 @@ rulings:
     reading: "hāʾ of ghaybah (منهم)"
     khulf: false
   engine_checked:
-  - "hisham «مِنۡكُمۡ»"
-  - "hafs «مِنۡهُمۡ»"
+  - "hisham 40:21:16 → مِنۡكُمۡ"
+  - "hafs 40:21:16 → مِنۡهُمۡ"
 - page: 354
   n: 8
   state: "differs"
@@ -883,7 +927,10 @@ rulings:
     reading: "no hamzah, the wāw maftūḥah (وأن)"
     khulf: false
   engine_checked:
+  - "qalun 40:26:13 → وَأَن"
+  not_asked:
   - "hafs «أَوۡ أَن»"
+  partly_asked:
   - "qalun 40:26:13 (no word) + «وَأَن»"
 - page: 355
   n: 1
@@ -901,8 +948,11 @@ rulings:
     reading: "fatḥ of the yāʾ and the hāʾ (يَظهَر); rafʿ of the dāl"
     khulf: false
   engine_checked:
-  - "hafs «يُظۡهِرَ … ٱلۡفَسَادَ»"
-  - "shuba «يَظۡهَرَ … ٱلۡفَسَادُ»"
+  - "hafs 40:26:15 → يُظۡهِرَ"
+  - "hafs 40:26:18 → ٱلۡفَسَادَ"
+  - "shuba 40:26:15 → يَظۡهَرَ"
+  - "shuba 40:26:18 → ٱلۡفَسَادُ"
+  not_asked:
   - "khalaf_an_hamzah «يَّظۡهَرَ» (idghām of the nūn of أن without ghunnah: uṣūl)"
 - page: 355
   n: 2
@@ -920,8 +970,8 @@ rulings:
     reading: "rafʿ of the ʿayn"
     khulf: false
   engine_checked:
-  - "hafs «فَأَطَّلِعَ»"
-  - "shuba «فَأَطَّلِعُ»"
+  - "hafs 40:37:3 → فَأَطَّلِعَ"
+  - "shuba 40:37:3 → فَأَطَّلِعُ"
 - page: 355
   n: 3
   state: "holds"
@@ -938,8 +988,8 @@ rulings:
     reading: "no tanwīn"
     khulf: false
   engine_checked:
-  - "ibn_dhakwan «قَلۡبٖ»"
-  - "hisham «قَلۡبِ»"
+  - "ibn_dhakwan 40:35:21 → قَلۡبٖ"
+  - "hisham 40:35:21 → قَلۡبِ"
 - page: 355
   n: 4
   state: "holds"
@@ -956,9 +1006,9 @@ rulings:
     reading: "hamzat qaṭʿ maftūḥah in waṣl and at a start, kasr of the khāʾ"
     khulf: false
   engine_checked:
-  - "susi «ٱدۡخُلُواْ»"
-  - "shuba «ٱدۡخُلُوٓاْ»"
-  - "hafs «أَدۡخِلُوٓاْ»"
+  - "susi 40:46:9 → ٱدۡخُلُواْ"
+  - "shuba 40:46:9 → ٱدۡخُلُوٓاْ"
+  - "hafs 40:46:9 → أَدۡخِلُوٓاْ"
 - page: 355
   n: 5
   state: "not_testable"
@@ -989,8 +1039,8 @@ rulings:
     reading: "tāʾ (khiṭāb)"
     khulf: false
   engine_checked:
-  - "qalun «يَتَذَكَّرُونَ»"
-  - "hafs «تَتَذَكَّرُونَ»"
+  - "qalun 40:58:13 → يَتَذَكَّرُونَ"
+  - "hafs 40:58:13 → تَتَذَكَّرُونَ"
 - page: 355
   n: 7
   state: "holds"
@@ -1004,7 +1054,10 @@ rulings:
     reading: "the eight yāʾāt al-iḍāfah the page lists; words only"
     khulf: false
   engine_checked:
+  - "qalun 40:41:3 → لِيَ"
+  not_asked:
   - "hafs: 40:26:3, 40:26:8, 40:30:5, 40:32:2, 40:36:7, 40:41:3, 40:60:3 fath sukun; 40:44:6 kasr sukun"
+  partly_asked:
   - "qalun 40:41:3 «لِيَ» opened"
 - page: 356
   n: 1
@@ -1022,8 +1075,8 @@ rulings:
     reading: "sukūn of the ḥāʾ"
     khulf: false
   engine_checked:
-  - "hafs «نَّحِسَاتٖ»"
-  - "qalun «نَّحۡسَاتٖ»"
+  - "hafs 41:16:7 → نَّحِسَاتٖ"
+  - "qalun 41:16:7 → نَّحۡسَاتٖ"
 - page: 356
   n: 2
   state: "holds"
@@ -1037,6 +1090,8 @@ rulings:
     reading: "the reported imālah of the sīn is rejected, not sound from al-Layth, not read"
     khulf: false
   engine_checked:
+  - "abul_harith 41:16:7 → نَّحِسَاتٖ"
+  partly_asked:
   - "abul_harith 41:16:7 «نَّحِسَاتٖ», no imālah record on the word"
 - page: 356
   n: 3
@@ -1054,7 +1109,7 @@ rulings:
   - ruwat: "rest"
     reading: "yāʾ maḍmūmah, fatḥ of the shīn (يُحشَر); rafʿ of the hamzah"
     khulf: false
-  engine_checked:
+  not_asked:
   - "qalun «نَحۡشُرُ أَعۡدَآءَ»"
   - "hafs «يُحۡشَرُ أَعۡدَآءُ»"
 - page: 356
@@ -1073,8 +1128,8 @@ rulings:
     reading: "no alif (singular)"
     khulf: false
   engine_checked:
-  - "hafs «ثَمَرَٰتٖ»"
-  - "shuba «ثَمَرَتٖ»"
+  - "hafs 41:47:8 → ثَمَرَٰتٖ"
+  - "shuba 41:47:8 → ثَمَرَتٖ"
 - page: 356
   n: 5
   state: "holds"
@@ -1088,7 +1143,10 @@ rulings:
     reading: "a yāʾ al-iḍāfah of the sūrah; the page names the word only"
     khulf: false
   engine_checked:
+  - "qalun 41:47:22 → شُرَكَآءِي"
+  not_asked:
   - "hafs 41:47:22 ya_idafa_other sukun"
+  partly_asked:
   - "qalun «شُرَكَآءِي» sukun"
 - page: 356
   n: 6
@@ -1106,6 +1164,9 @@ rulings:
     reading: "fatḥ, on their aṣl (yāʾ before a hamzah maksūrah)"
     khulf: false
   engine_checked:
+  - "qalun 41:50:19 → رَبِّيَ"
+  - "hafs 41:50:19 → رَبِّيٓ"
+  partly_asked:
   - "qalun «رَبِّيَ» opened, choices [opened, sukun]"
   - "hafs «رَبِّيٓ» sukun"
 - page: 356
@@ -1124,8 +1185,8 @@ rulings:
     reading: "kasr of the ḥāʾ, yāʾ sākinah after it"
     khulf: false
   engine_checked:
-  - "bazzi «يُوحَىٰ»"
-  - "hafs «يُوحِيٓ»"
+  - "bazzi 42:3:2 → يُوحَىٰ"
+  - "hafs 42:3:2 → يُوحِيٓ"
 - page: 356
   n: 8
   state: "holds"
@@ -1142,8 +1203,8 @@ rulings:
     reading: "tāʾ (khiṭāb)"
     khulf: false
   engine_checked:
-  - "shuba «يَفۡعَلُونَ»"
-  - "hafs «تَفۡعَلُونَ»"
+  - "shuba 42:25:12 → يَفۡعَلُونَ"
+  - "hafs 42:25:12 → تَفۡعَلُونَ"
 - page: 356
   n: 9
   state: "holds"
@@ -1160,8 +1221,8 @@ rulings:
     reading: "naṣb of the mīm"
     khulf: false
   engine_checked:
-  - "qalun «وَيَعۡلَمُ»"
-  - "hafs «وَيَعۡلَمَ»"
+  - "qalun 42:35:1 → وَيَعۡلَمُ"
+  - "hafs 42:35:1 → وَيَعۡلَمَ"
 - page: 356
   n: 10
   state: "holds"
@@ -1178,8 +1239,8 @@ rulings:
     reading: "fāʾ before the bāʾ (فبما)"
     khulf: false
   engine_checked:
-  - "qalun «بِمَا»"
-  - "hafs «فَبِمَا»"
+  - "qalun 42:30:5 → بِمَا"
+  - "hafs 42:30:5 → فَبِمَا"
 - page: 357
   n: 1
   state: "not_testable"
@@ -1196,7 +1257,7 @@ rulings:
   - ruwat: "rest"
     reading: "fatḥ of the bāʾ, alif after it, hamzah maksūrah after the alif (كبائر)"
     khulf: false
-  engine_checked:
+  not_asked:
   - "khallad «كَبِيرَ» (both)"
   - "hafs «كَبَٰٓئِرَ» (both)"
 - page: 357
@@ -1215,8 +1276,11 @@ rulings:
     reading: "naṣb of the lām, fatḥ of the yāʾ"
     khulf: false
   engine_checked:
-  - "qalun «يُرۡسِلُ … فَيُوحِي»"
-  - "hafs «يُرۡسِلَ … فَيُوحِيَ»"
+  - "qalun 42:51:14 → يُرۡسِلُ"
+  - "qalun 42:51:16 → فَيُوحِي"
+  - "hafs 42:51:14 → يُرۡسِلَ"
+  - "hafs 42:51:16 → فَيُوحِيَ"
+  not_asked:
   - "susi «يُرۡسِل» (idghām kabīr into رسولا: uṣūl)"
 - page: 357
   n: 3
@@ -1234,8 +1298,10 @@ rulings:
     reading: "fatḥ of the hamzah"
     khulf: false
   engine_checked:
-  - "qalun «إِن»"
-  - "hafs «أَن»"
+  - "qalun 43:5:5 → إِن"
+  - "hafs 43:5:5 → أَن"
+  - "warsh 43:5:5 → اِن"
+  partly_asked:
   - "warsh «اِن» (naql: uṣūl)"
 - page: 357
   n: 4
@@ -1253,7 +1319,10 @@ rulings:
     reading: "fatḥ of the yāʾ, shīn without shaddah, hence sukūn of the nūn"
     khulf: false
   engine_checked:
-  - "hafs «يُنَشَّؤُاْ»"
+  - "hafs 43:18:2 → يُنَشَّؤُاْ"
+  - "qalun 43:18:2 → يَنشَؤُاْ"
+  - "khalaf_an_hamzah 43:18:2 → يُّنَشَّؤُاْ"
+  partly_asked:
   - "qalun «يَنشَؤُاْ» (nūn before shīn unmarked, as the ikhfāʾ is written)"
   - "khalaf_an_hamzah «يُّنَشَّؤُاْ» (idghām without ghunnah: uṣūl)"
 - page: 357
@@ -1272,8 +1341,8 @@ rulings:
     reading: "nūn sākinah in place of the bāʾ, fatḥ of the dāl (عندَ)"
     khulf: false
   engine_checked:
-  - "hafs «عِبَٰدُ»"
-  - "qalun «عِنۡدَ»"
+  - "hafs 43:19:5 → عِبَٰدُ"
+  - "qalun 43:19:5 → عِنۡدَ"
 - page: 357
   n: 6
   state: "holds"
@@ -1311,8 +1380,10 @@ rulings:
     reading: "ḍamm of the qāf, sukūn of the lām (قل, imperative)"
     khulf: false
   engine_checked:
-  - "hafs «قَٰلَ»"
-  - "qalun «قُلۡ»"
+  - "hafs 43:24:1 → قَٰلَ"
+  - "qalun 43:24:1 → قُلۡ"
+  - "warsh 43:24:1 → قُلَ"
+  partly_asked:
   - "warsh «قُلَ» (naql: uṣūl)"
 - page: 358
   n: 1
@@ -1330,8 +1401,8 @@ rulings:
     reading: "fatḥ of the sīn, sukūn of the qāf"
     khulf: false
   engine_checked:
-  - "hafs «سُقُفٗا»"
-  - "susi «سَقۡفٗا»"
+  - "hafs 43:33:12 → سُقُفٗا"
+  - "susi 43:33:12 → سَقۡفٗا"
 - page: 358
   n: 2
   state: "holds"
@@ -1348,8 +1419,9 @@ rulings:
     reading: "alif between the hamzah and the nūn"
     khulf: false
   engine_checked:
-  - "hafs «جَآءَنَا»"
-  - "qalun «جَآءَٰنَا»"
+  - "hafs 43:38:3 → جَآءَنَا"
+  - "qalun 43:38:3 → جَآءَٰنَا"
+  not_asked:
   - "ibn_dhakwan «جٜآءَٰنَا» and khallad «جٜآءَنَا» (imālah of جاء: uṣūl)"
 - page: 358
   n: 3
@@ -1367,8 +1439,8 @@ rulings:
     reading: "fatḥ of the sīn, alif after it"
     khulf: false
   engine_checked:
-  - "hafs «أَسۡوِرَةٞ»"
-  - "shuba «أَسَٰوِرَةٞ»"
+  - "hafs 43:53:4 → أَسۡوِرَةٞ"
+  - "shuba 43:53:4 → أَسَٰوِرَةٞ"
 - page: 358
   n: 4
   state: "holds"
@@ -1385,8 +1457,8 @@ rulings:
     reading: "fatḥ of the sīn and the lām"
     khulf: false
   engine_checked:
-  - "khallad «سُلُفٗا»"
-  - "hafs «سَلَفٗا»"
+  - "khallad 43:56:2 → سُلُفٗا"
+  - "hafs 43:56:2 → سَلَفٗا"
 - page: 358
   n: 5
   state: "holds"
@@ -1403,8 +1475,8 @@ rulings:
     reading: "ḍamm of the ṣād"
     khulf: false
   engine_checked:
-  - "hafs «يَصِدُّونَ»"
-  - "duri_kisai «يَصُدُّونَ»"
+  - "hafs 43:57:9 → يَصِدُّونَ"
+  - "duri_kisai 43:57:9 → يَصُدُّونَ"
 - page: 358
   n: 6
   state: "holds"
@@ -1424,7 +1496,9 @@ rulings:
     reading: "tashīl bayna bayna of the second hamzah"
     khulf: false
   engine_checked:
-  - "hafs «ءَأَٰلِهَتُنَا»"
+  - "hafs 43:58:2 → ءَأَٰلِهَتُنَا"
+  - "qalun 43:58:2 → ءَاٰ۬لِهَتُنَا"
+  partly_asked:
   - "qalun «ءَاٰ۬لِهَتُنَا» (no idkhāl offered at the slot)"
 - page: 358
   n: 7
@@ -1442,8 +1516,8 @@ rulings:
     reading: "the second hāʾ kept (تشتهيه)"
     khulf: false
   engine_checked:
-  - "shuba «تَشۡتَهِي»"
-  - "hafs «تَشۡتَهِيهِ»"
+  - "shuba 43:71:9 → تَشۡتَهِي"
+  - "hafs 43:71:9 → تَشۡتَهِيهِ"
 - page: 358
   n: 8
   state: "holds"
@@ -1460,8 +1534,8 @@ rulings:
     reading: "tāʾ (khiṭāb)"
     khulf: false
   engine_checked:
-  - "bazzi «يُرۡجَعُونَ»"
-  - "hafs «تُرۡجَعُونَ»"
+  - "bazzi 43:85:13 → يُرۡجَعُونَ"
+  - "hafs 43:85:13 → تُرۡجَعُونَ"
 - page: 359
   n: 1
   state: "holds"
@@ -1478,8 +1552,8 @@ rulings:
     reading: "naṣb of the lām, ḍamm of the hāʾ with ṣilah by wāw"
     khulf: false
   engine_checked:
-  - "hafs «وَقِيلِهِۦ»"
-  - "qalun «وَقِيلَهُۥ»"
+  - "hafs 43:88:1 → وَقِيلِهِۦ"
+  - "qalun 43:88:1 → وَقِيلَهُۥ"
 - page: 359
   n: 2
   state: "holds"
@@ -1496,8 +1570,8 @@ rulings:
     reading: "yāʾ (ghayb)"
     khulf: false
   engine_checked:
-  - "hisham «تَعۡلَمُونَ»"
-  - "hafs «يَعۡلَمُونَ»"
+  - "hisham 43:89:6 → تَعۡلَمُونَ"
+  - "hafs 43:89:6 → يَعۡلَمُونَ"
 - page: 359
   n: 3
   state: "holds"
@@ -1511,7 +1585,11 @@ rulings:
     reading: "the two yāʾāt al-iḍāfah of al-Zukhruf; words only"
     khulf: false
   engine_checked:
+  - "qalun 43:51:15 → تَحۡتِيَۚ"
+  - "qalun 43:68:1 → يَٰعِبَادِي"
+  not_asked:
   - "hafs 43:51:15 fath sukun; 43:68:1 other dropped"
+  partly_asked:
   - "qalun «تَحۡتِيَۚ» opened; «يَٰعِبَادِي» sukun"
 - page: 359
   n: 4
@@ -1529,8 +1607,8 @@ rulings:
     reading: "tāʾ (taʾnīth)"
     khulf: false
   engine_checked:
-  - "hafs «يَغۡلِي»"
-  - "shuba «تَغۡلِي»"
+  - "hafs 44:45:2 → يَغۡلِي"
+  - "shuba 44:45:2 → تَغۡلِي"
 - page: 359
   n: 5
   state: "holds"
@@ -1547,8 +1625,8 @@ rulings:
     reading: "rafʿ of the bāʾ"
     khulf: false
   engine_checked:
-  - "hafs «رَبِّ»"
-  - "qalun «رَبُّ»"
+  - "hafs 44:7:1 → رَبِّ"
+  - "qalun 44:7:1 → رَبُّ"
 - page: 359
   n: 6
   state: "holds"
@@ -1565,8 +1643,8 @@ rulings:
     reading: "ḍamm of the tāʾ"
     khulf: false
   engine_checked:
-  - "hafs «فَٱعۡتِلُوهُ»"
-  - "qalun «فَٱعۡتُلُوهُ»"
+  - "hafs 44:47:2 → فَٱعۡتِلُوهُ"
+  - "qalun 44:47:2 → فَٱعۡتُلُوهُ"
 - page: 359
   n: 7
   state: "holds"
@@ -1583,8 +1661,8 @@ rulings:
     reading: "kasr of the hamzah"
     khulf: false
   engine_checked:
-  - "duri_kisai «أَنَّكَ»"
-  - "hafs «إِنَّكَ»"
+  - "duri_kisai 44:49:2 → أَنَّكَ"
+  - "hafs 44:49:2 → إِنَّكَ"
 - page: 359
   n: 8
   state: "holds"
@@ -1598,7 +1676,10 @@ rulings:
     reading: "the two yāʾāt al-iḍāfah of al-Dukhan; words only"
     khulf: false
   engine_checked:
+  - "qalun 44:21:4 → لِي"
+  not_asked:
   - "hafs 44:19:6 fath sukun; 44:21:4 other sukun"
+  partly_asked:
   - "qalun 44:21:4 «لِي» sukun"
 - page: 359
   n: 9
@@ -1616,7 +1697,7 @@ rulings:
   - ruwat: "rest"
     reading: "rafʿ of the tāʾ in both"
     khulf: false
-  engine_checked:
+  not_asked:
   - "khallad «ءَايَٰتٖ» (both)"
   - "hafs «ءَايَٰتٞ» (both)"
 - page: 359
@@ -1632,7 +1713,7 @@ rulings:
   - ruwat: "all"
     reading: "kasr of the tāʾ; no khilāf"
     khulf: false
-  engine_checked:
+  not_asked:
   - "all twenty «لَأٓيَٰتٖ» (place 45:3:5: 0 farsh places)"
 - page: 360
   n: 1
@@ -1650,8 +1731,8 @@ rulings:
     reading: "nūn"
     khulf: false
   engine_checked:
-  - "hafs «لِيَجۡزِيَ»"
-  - "hisham «لِنَجۡزِيَ»"
+  - "hafs 45:14:10 → لِيَجۡزِيَ"
+  - "hisham 45:14:10 → لِنَجۡزِيَ"
 - page: 360
   n: 2
   state: "holds"
@@ -1668,8 +1749,8 @@ rulings:
     reading: "kasr of the ghayn, fatḥ of the shīn, alif after it"
     khulf: false
   engine_checked:
-  - "khallad «غَشۡوَةٗ»"
-  - "hafs «غِشَٰوَةٗ»"
+  - "khallad 45:23:17 → غَشۡوَةٗ"
+  - "hafs 45:23:17 → غِشَٰوَةٗ"
 - page: 360
   n: 3
   state: "holds"
@@ -1686,8 +1767,10 @@ rulings:
     reading: "rafʿ of the tāʾ"
     khulf: false
   engine_checked:
-  - "khallad «وَٱلسَّاعَةَ»"
-  - "hafs «وَٱلسَّاعَةُ»"
+  - "khallad 45:32:7 → وَٱلسَّاعَةَ"
+  - "hafs 45:32:7 → وَٱلسَّاعَةُ"
+  - "khalaf_an_hamzah 45:32:7 → وَّٱلسَّاعَةَ"
+  partly_asked:
   - "khalaf_an_hamzah «وَّٱلسَّاعَةَ» (idghām of tanwīn without ghunnah: uṣūl)"
 - page: 360
   n: 4
@@ -1702,7 +1785,7 @@ rulings:
   - ruwat: "all"
     reading: "rafʿ of the tāʾ; no khilāf"
     khulf: false
-  engine_checked:
+  not_asked:
   - "all twenty «ٱلسَّاعَةُ» (place 45:32:15: 0 farsh places)"
 - page: 360
   n: 5
@@ -1720,8 +1803,8 @@ rulings:
     reading: "ḍamm of the ḥāʾ, sukūn of the sīn, no hamzah and no alif (حسنا)"
     khulf: false
   engine_checked:
-  - "hafs «إِحۡسَٰنًاۖ»"
-  - "qalun «حُسۡنًاۖ»"
+  - "hafs 46:15:4 → إِحۡسَٰنًاۖ"
+  - "qalun 46:15:4 → حُسۡنًاۖ"
 - page: 360
   n: 6
   state: "holds"
@@ -1738,8 +1821,12 @@ rulings:
     reading: "naṣb of the nūn of أحسن; nūn maftūḥah in نتقبل and نتجاوز"
     khulf: false
   engine_checked:
-  - "qalun «يُتَقَبَّلُ … أَحۡسَنُ … وَيُتَجَاوَزُ»"
-  - "hafs «نَتَقَبَّلُ» «أَحۡسَنَ» «وَنَتَجَاوَزُ»"
+  - "qalun 46:16:3 → يُتَقَبَّلُ"
+  - "qalun 46:16:5 → أَحۡسَنُ"
+  - "qalun 46:16:8 → وَيُتَجَاوَزُ"
+  - "hafs 46:16:3 → نَتَقَبَّلُ"
+  - "hafs 46:16:5 → أَحۡسَنَ"
+  - "hafs 46:16:8 → وَنَتَجَاوَزُ"
 - page: 361
   n: 1
   state: "holds"
@@ -1773,8 +1860,8 @@ rulings:
     reading: "nūn"
     khulf: false
   engine_checked:
-  - "hafs «وَلِيُوَفِّيَهُمۡ»"
-  - "ibn_dhakwan «وَلِنُوَفِّيَهُمۡ»"
+  - "hafs 46:19:5 → وَلِيُوَفِّيَهُمۡ"
+  - "ibn_dhakwan 46:19:5 → وَلِنُوَفِّيَهُمۡ"
 - page: 361
   n: 3
   state: "holds"
@@ -1791,8 +1878,11 @@ rulings:
     reading: "tāʾ of khiṭāb maftūḥah; naṣb of the nūn"
     khulf: false
   engine_checked:
-  - "hafs «يُرَىٰٓ … مَسَٰكِنُهُمۡۚ»"
-  - "qalun «تَرَىٰ … مَسَٰكِنَهُمۡۚ»"
+  - "hafs 46:25:8 → يُرَىٰٓ"
+  - "hafs 46:25:10 → مَسَٰكِنُهُمۡۚ"
+  - "qalun 46:25:8 → تَرَىٰ"
+  - "qalun 46:25:10 → مَسَٰكِنَهُمۡۚ"
+  not_asked:
   - "khallad «يُرٜىٰٓ» (imālah: uṣūl)"
 - page: 361
   n: 4
@@ -1807,7 +1897,11 @@ rulings:
     reading: "the four yāʾāt al-iḍāfah the page lists; the readers differ between fatḥ and iskān; words only"
     khulf: false
   engine_checked:
+  - "qalun 46:15:23 → أَوۡزِعۡنِي"
+  - "qalun 46:17:6 → أَتَعِدَانِنِيَ"
+  not_asked:
   - "hafs 46:23:10, 46:17:6, 46:21:20, 46:15:23 fath sukun"
+  partly_asked:
   - "qalun 46:15:23 «أَوۡزِعۡنِي» sukun; qalun 46:17:6 «أَتَعِدَانِنِيَ» opened"
 - page: 361
   n: 5
@@ -1825,8 +1919,8 @@ rulings:
     reading: "fatḥ of the qāf, alif after it, fatḥ of the tāʾ (قاتَلوا)"
     khulf: false
   engine_checked:
-  - "hafs «قُتِلُواْ»"
-  - "qalun «قَٰتَلُواْ»"
+  - "hafs 47:4:32 → قُتِلُواْ"
+  - "qalun 47:4:32 → قَٰتَلُواْ"
 - page: 361
   n: 6
   state: "holds"
@@ -1843,8 +1937,8 @@ rulings:
     reading: "madd of the hamzah"
     khulf: false
   engine_checked:
-  - "bazzi «أَسِنٖ»"
-  - "hafs «ءَاسِنٖ»"
+  - "bazzi 47:15:11 → أَسِنٖ"
+  - "hafs 47:15:11 → ءَاسِنٖ"
 - page: 361
   n: 7
   state: "not_testable"
@@ -1861,5 +1955,5 @@ rulings:
   - ruwat: "all"
     reading: "madd of the hamzah"
     khulf: false
-  engine_checked:
+  not_asked:
   - "all twenty «ءَانِفًاۚ»"

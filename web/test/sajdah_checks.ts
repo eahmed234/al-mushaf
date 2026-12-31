@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { layoutPage, type FitLine, type Item, type PageView } from "../src/layout.ts";
 import { madinaGeometry, textWidthOf } from "../src/justify.ts";
-import { indopakView } from "../src/indopak.ts";
+import { inIndopak } from "./dressed.ts";
 import { changedSlots } from "../src/pack.ts";
 import { withSajdahs, type Madhhab } from "../src/sajdahs.ts";
 import { SIGN_GLYPH, type Shaper } from "../src/shape.ts";
@@ -98,7 +98,7 @@ export function checkSajdahPage(ctx: SajdahCtx, v: PageView, id: LayoutId, rawi:
   for (const c of counts()) {
     const marked = sajdahs(v, c), want = signed(marked), at = `${id} ${rawi} p${v.page} ${c}`;
     for (const shaper of [ctx.madinah, ctx.indopak]) {
-      const shown = shaper === ctx.indopak ? indopakView(marked, {}) : marked;
+      const shown = shaper === ctx.indopak ? inIndopak(marked, id) : marked;
       const fitLine = ctx.fit?.(shaper === ctx.indopak);
       const dl = lay(shaper, shown, { style: SLICE_STYLE, geometry: madinaGeometry(1040, shaper.upem, textWidthOf(id)), marks: false, ...(fitLine ? { fitLine } : {}) });
       const SIGN = shaper.glyphOf(0x06e9);

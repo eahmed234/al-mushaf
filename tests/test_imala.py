@@ -5,10 +5,10 @@ import re
 import unittest
 
 from mushaf_core.farsh_features import check_feature
-from mushaf_core.text import clusters
-from mushaf_model import sources as S, sources
+from mushaf_core import farsh
+from mushaf_core.spine import words as spine_words
+from mushaf_core.text import DAGGER, FATHA, IMALA, SMALL_WAW, SMALL_YEH, clusters, letters
 from mushaf_model.api import FARSH_FEATURE, Mushaf, hafs_text
-from mushaf_model.text import DAGGER, FATHA, IMALA, SMALL_WAW, SMALL_YEH, letters
 
 from .needs import sources as built
 from .shared import (joined_word, kfgqpc_word, mushaf, nfd, nfd_text, planted, rule, rules_at, same_as_kfgqpc,
@@ -36,7 +36,7 @@ def skel(w: str) -> str:
 
 def spelt(pattern: str) -> list[str]:
     """The words of the spine whose letters are these."""
-    return [s for s, w in sources.words().items() if re.fullmatch(pattern, skel(w))]
+    return [s for s, w in spine_words().items() if re.fullmatch(pattern, skel(w))]
 
 
 HAMZAH = ("khalaf_an_hamzah", "khallad")
@@ -278,7 +278,7 @@ class Bushraya(unittest.TestCase):
             self.m.read("duri_abuamr", "12:19", {"farsh:12:19:8": bare + "َ"})
 
     def test_the_feature_needs_the_sign_on_its_letter(self):
-        g = next(g for g in S.farsh_texts()["12:19:8"]["groups"] if "warsh" in g["readers"])
+        g = next(g for g in farsh.texts(12)["12:19:8"]["groups"] if "warsh" in g["readers"])
         self.assertEqual(check_feature(g["text"], g["feature"]), [])
         broken = copy.deepcopy(g["feature"])
         broken["at"] = 1   # (a letter with no imālah sign)
@@ -516,9 +516,8 @@ class TwoRaas(unittest.TestCase):
         return set(e[0]["where"]["place"])
 
     def test_every_word_of_the_shape_is_a_place(self):
-        from mushaf_model import sources
         shape = re.compile("رَ(?:ا|ٰ)ر[ٍِٖ]")   # (an alif between two rāʾs, the second with kasrah or kasr tanwīn)
-        found = {s for s, w in sources.words().items() if shape.search(re.sub("[ۖ-ۭ]", "", w))}
+        found = {s for s, w in spine_words().items() if shape.search(re.sub("[ۖ-ۭ]", "", w))}
         self.assertGreaterEqual(len(found), 9)
         self.assertLessEqual(found, self._entry())
 
@@ -613,7 +612,7 @@ class DuriKisaiList(unittest.TestCase):
         self.assertEqual(word_of("susi", "59:24:4").text, word_of("hafs", "59:24:4").text)
 
     def test_adhanina_the_alif_after_the_dhal(self):
-        from mushaf_model.text import IMALA, letters
+        from mushaf_core.text import IMALA, letters
         for s in ("41:5:9", "2:19:12"):
             cls = letters(word_of("duri_kisai", s).text)
             marked = [c[0] for c in cls if IMALA in c]

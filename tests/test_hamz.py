@@ -8,9 +8,8 @@ from pathlib import Path
 from checks.kfgqpc import key
 from mushaf_core import yamlio
 from mushaf_core.spine import words as spine_words
-from mushaf_model import sources
+from mushaf_core.text import DAGGER, TASHIL
 from mushaf_model.api import Mushaf
-from mushaf_model.text import DAGGER, TASHIL
 
 from . import needs
 from .shared import (ABU_JAFAR, KHALAF, YAQUB, assert_kfgqpc, cached_word, joined_word, kfgqpc_word, mushaf, nfd,
@@ -37,7 +36,7 @@ SEATS = {YA: "ئيى", WAW: "ؤو"}   # the seat → the Ḥafṣ letters that a
 def added(slot: str, text: str) -> bool:
     """The word's dot stands on a yāʾ or wāw that Ḥafṣ's word, so the rasm, does not have."""
     s = seat(text) if TASHIL in text else ""
-    return s in SEATS and not any(c in sources.words()[slot] for c in SEATS[s])
+    return s in SEATS and not any(c in spine_words()[slot] for c in SEATS[s])
 
 
 WITH = [(r, s) for r in ("ibn_wardan", "ibn_jammaz") for s in ("43:19:8", "46:20:7", "68:14:1")] + \

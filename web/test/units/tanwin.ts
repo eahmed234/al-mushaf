@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { VIEW_HOW } from "../../scripts/node.ts";
+import { besideOf } from "../dressed.ts";
 import { checkTanwinPage, TANWINS } from "../tanwin_checks.ts";
 import { ctx, fitsOf, indopak, initBoth, stems, viewsDir } from "./drawing.ts";
 import { one, sha256, type Unit } from "./unit.ts";
@@ -20,6 +21,8 @@ export const tanwin: Unit = {
   prepare(item) {
     const [script, rawi, page] = item.split("|");
     const bytes = readFileSync(join(viewsDir(), `${rawi}_p${page.padStart(3, "0")}.json`)), isIndopak = script === "indopak";
-    return one(sha256(bytes), () => checkTanwinPage(isIndopak ? indopak() : ctx().shaper, ctx().shaper, JSON.parse(bytes.toString("utf8")), isIndopak, undefined, fitsOf(`${script} tanwin ${page}`)));
+    // (the IndoPak script writes a page's first and last word by the words beside it)
+    const key = isIndopak ? sha256(bytes, JSON.stringify(besideOf({ rawi, page: +page }))) : sha256(bytes);
+    return one(key, () => checkTanwinPage(isIndopak ? indopak() : ctx().shaper, ctx().shaper, JSON.parse(bytes.toString("utf8")), isIndopak, undefined, fitsOf(`${script} tanwin ${page}`)));
   },
 };

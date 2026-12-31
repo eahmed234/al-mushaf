@@ -209,7 +209,8 @@ tests every row against the engine ([checks.md](checks.md#the-page-ledger-checks
 | `data`, `engine` | the judgement against the page: of the data (`agrees`, `differs`, `missing`, `not_built`, `not_ours`) and of the engine at the places tried (`agrees`, `differs`, `not_checked`) | yes |
 | `ruling` | what the page rules, in English; a farsh row says it in `readings`, with the `word` and its `sura` | no |
 | `places` | the words the page names, as slot ids | no |
-| `engine_checked` | what the engine gave there when the row was judged: the expected values | no |
+| `engine_checked` | what the engine gave there when the row was judged: the expected values, each entry in a form of `checks/ledger.py` | no |
+| `not_asked`, `partly_asked` | what a row says of the engine in words no question is made of; the words of an entry asked only in part. The check counts and lists them (`--unasked`) and reads neither | no |
 | `stop`, `same_as` | the ruling is about a stop or a start; the rows this one repeats | no |
 
 ## `tahrir/budur.yaml` and `tahrir/dabba.yaml`

@@ -7,15 +7,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { indopakView } from "../src/indopak.ts";
 import { BOWL_IQLAB, pieces, type Item, type PageView, type Piece } from "../src/layout.ts";
 import type { Shaper } from "../src/shape.ts";
 import { loadIndopak, loadShaper, loadView, VIEWS } from "../scripts/node.ts";
+import { inIndopak } from "./dressed.ts";
 import { BOWL_END, bowlFault } from "./indopak_checks.ts";
 
 type Word = Extract<Item, { t: "word" }>;
 const shapers: Record<string, [Shaper, (v: PageView) => PageView]> = {
-  madinah: [await loadShaper(), (v) => v], indopak: [await loadIndopak(), (v) => indopakView(v)],
+  madinah: [await loadShaper(), (v) => v], indopak: [await loadIndopak(), (v) => inIndopak(v)],
 };
 const off = <T>(f: () => T): T => {
   BOWL_IQLAB.on = false;

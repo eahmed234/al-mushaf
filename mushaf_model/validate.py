@@ -12,11 +12,10 @@ import argparse
 import sys
 from pathlib import Path
 
-from .api import _default
-from .sources import RUWAT
-from .statements import DIR
+from mushaf_core.ruwat import RUWAT
 
-HAMZAHS = set("ءأإؤئٕٔ")
+from .api import _default
+from .statements import DIR
 
 
 def _check(of: str, **question):

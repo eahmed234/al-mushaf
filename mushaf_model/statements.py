@@ -10,8 +10,10 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from mushaf_core import yamlio
+from mushaf_core.paths import DATA
+
 from .api import _default
-from .sources import DATA, load_yaml
 
 DIR = DATA / "statements"
 META = ("keys.yaml", "lemmas.yaml", "tags.yaml", "lexicon.yaml", "cases.yaml", "kabir_letters.yaml", "saghir_letters.yaml",
@@ -20,14 +22,14 @@ META = ("keys.yaml", "lemmas.yaml", "tags.yaml", "lexicon.yaml", "cases.yaml", "
 
 def read_dir(path: Path = DIR) -> tuple[list[dict], dict, dict]:
     """(the statements, keys.yaml, lemmas.yaml)"""
-    rows = [s for f in sorted(path.glob("*.yaml")) if f.name not in META for s in load_yaml(f) or []]
-    return rows, load_yaml(path / "keys.yaml") or {}, load_yaml(path / "lemmas.yaml") or {}
+    rows = [s for f in sorted(path.glob("*.yaml")) if f.name not in META for s in yamlio.load(f) or []]
+    return rows, yamlio.load(path / "keys.yaml") or {}, yamlio.load(path / "lemmas.yaml") or {}
 
 
 @lru_cache(maxsize=None)
 def meta(name: str):
     """data/statements/<name>.yaml (shared: not to be changed)."""
-    return load_yaml(DIR / f"{name}.yaml") or {}
+    return yamlio.load(DIR / f"{name}.yaml") or {}
 
 
 @dataclass(frozen=True)

@@ -4,9 +4,9 @@ from the spine by slot."""
 import re
 import unittest
 
-from mushaf_model import sources
 from mushaf_core.ruwat import RUWAT
-from mushaf_model.text import IMALA, letters
+from mushaf_core.spine import words as spine_words
+from mushaf_core.text import IMALA, letters
 
 from . import needs
 from .shared import ABU_JAFAR, YAQUB, mushaf, planted, stopped
@@ -106,7 +106,7 @@ class TwoHamzahs(unittest.TestCase):
         def opens(text: str) -> bool:
             first, second = re.match(CLUSTER * 2, text).groups() if re.match(CLUSTER * 2, text) else ("", "")
             return "\u064e" in first and bool(cls.LIKE & set(first)) and bool(cls.LIKE & set(second))
-        return [s for s, text in sources.words().items() if opens(text)]
+        return [s for s, text in spine_words().items() if opens(text)]
 
     @staticmethod
     def opening(text: str) -> str:

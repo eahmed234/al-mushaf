@@ -23,6 +23,16 @@ rulings:
     reading: "sakt on every letter of the opening letters of the suras, of one letter or more; from it follows izhar of a letter otherwise assimilated (طسم, يس والقرآن), of the hidden letter (طس تلك), and qat of the hamzat al-wasl after them (الم الله, start of Al Imran)"
     khulf: false
   engine_checked:
+  - "ibn_wardan 2:1:1 → اۜلٓۜمٓۜ"
+  - "ibn_wardan 26:1:1 → طۜسٓۜمٓۜ"
+  - "ibn_wardan 36:1:1 → يۜسٓۜ"
+  - "ibn_wardan 27:1:1 → طۜسٓۜۚ"
+  - "ibn_wardan 50:1:1 → قٓۜۚ"
+  - "ibn_wardan 42:2:1 → عٓۜسٓۜقٓۜ"
+  - "ibn_wardan 68:1:1 → نٓۜۚ"
+  - "ibn_wardan 3:2:1 → ٱللَّهُ"
+  - "rawh 2:1:1 → الٓمٓ"
+  partly_asked:
   - "ibn_wardan 2:1:1 «اۜلٓۜمٓۜ» (sakt_huruf, sakt)"
   - "ibn_wardan 26:1:1 «طۜسٓۜمٓۜ» (sakt; idgham_saghir_word izhar)"
   - "ibn_wardan 36:1:1 «يۜسٓۜ» (sakt; izhar)"
@@ -48,9 +58,9 @@ rulings:
     reading: "the same, from his asl (footnote 2: so all three agree)"
     khulf: false
   engine_checked:
-  - "ruways «يَخۡدَعُونَ»"
-  - "ibn_wardan «يَخۡدَعُونَ»"
-  - "ishaq «يَخۡدَعُونَ»"
+  - "ruways 2:9:6 → يَخۡدَعُونَ"
+  - "ibn_wardan 2:9:6 → يَخۡدَعُونَ"
+  - "ishaq 2:9:6 → يَخۡدَعُونَ"
 - page: 189
   n: 2
   state: "holds"
@@ -67,6 +77,9 @@ rulings:
     reading: "pure kasrah, as their asl (p190)"
     khulf: false
   engine_checked:
+  - "ruways 2:11:2 → قِيلَ"
+  - "ibn_wardan 2:11:2 → قِيلَ"
+  partly_asked:
   - "ruways 2:11:2 «قِيلَ» (farsh_feature, ishmam)"
   - "ibn_wardan 2:11:2 «قِيلَ» no ishmam record"
 - page: 190
@@ -85,6 +98,12 @@ rulings:
     reading: "pure kasrah (as their asl)"
     khulf: false
   engine_checked:
+  - "ruways 11:44:7 → وَغِيضَ"
+  - "ruways 39:69:7 → وَجِاْيٓءَ"
+  - "ruways 34:54:1 → وَحِيلَ"
+  - "ruways 39:73:1 → وَسِيقَ"
+  - "ibn_wardan 39:73:1 → وَسِيقَ"
+  partly_asked:
   - "ruways 11:44:7 «وَغِيضَ» (farsh_feature, ishmam)"
   - "ruways 39:69:7 «وَجِاْيٓءَ» (ishmam)"
   - "ruways 34:54:1 «وَحِيلَ» (ishmam)"
@@ -109,12 +128,19 @@ rulings:
     reading: "pure kasrah"
     khulf: false
   engine_checked:
+  - "ruways 11:77:5 → سِيٓءَ"
+  - "ruways 67:27:4 → سِيٓـَٔتۡ"
+  - "ibn_wardan 11:77:5 → سِيٓءَ"
+  - "ibn_wardan 67:27:4 → سِيٓـَٔتۡ"
+  - "rawh 11:77:5 → سِيٓءَ"
+  not_asked:
+  - "rawh 67:27:4 no record"
+  partly_asked:
   - "ruways 11:77:5 «سِيٓءَ» (ishmam)"
   - "ruways 67:27:4 «سِيٓـَٔتۡ» (ishmam)"
   - "ibn_wardan 11:77:5 «سِيٓءَ» (ishmam)"
   - "ibn_wardan 67:27:4 «سِيٓـَٔتۡ» (ishmam)"
   - "rawh 11:77:5 «سِيٓءَ» no record"
-  - "rawh 67:27:4 no record"
 - page: 191
   n: 1
   state: "holds"
@@ -131,11 +157,11 @@ rulings:
     reading: "their asl, except AJ at 11:123 and 28:39 (rows below); Khalaf on his asl everywhere (p192)"
     khulf: false
   engine_checked:
-  - "ruways 2:28:13 «تَرۡجِعُونَ»"
-  - "ruways 2:210:16 «تَرۡجِعُ»"
-  - "ruways 24:64:14 «يَرۡجِعُونَ»"
-  - "ruways 28:39:12 «يَرۡجِعُونَ»"
-  - "hafs 2:28:13 «تُرۡجَعُونَ»"
+  - "ruways 2:28:13 → تَرۡجِعُونَ"
+  - "ruways 2:210:16 → تَرۡجِعُ"
+  - "ruways 24:64:14 → يَرۡجِعُونَ"
+  - "ruways 28:39:12 → يَرۡجِعُونَ"
+  - "hafs 2:28:13 → تُرۡجَعُونَ"
 - page: 191
   n: 2
   state: "holds"
@@ -155,10 +181,10 @@ rulings:
     reading: "his asl (silence, p192)"
     khulf: false
   engine_checked:
-  - "ibn_wardan «يَرۡجِعُ»"
-  - "ruways «يَرۡجِعُ»"
-  - "ishaq «يَرۡجِعُ»"
-  - "hafs «يُرۡجَعُ»"
+  - "ibn_wardan 11:123:6 → يَرۡجِعُ"
+  - "ruways 11:123:6 → يَرۡجِعُ"
+  - "ishaq 11:123:6 → يَرۡجِعُ"
+  - "hafs 11:123:6 → يُرۡجَعُ"
 - page: 191
   n: 3
   state: "holds"
@@ -178,9 +204,9 @@ rulings:
     reading: "fath/kasr by the general rule"
     khulf: false
   engine_checked:
-  - "ibn_wardan «يُرۡجَعُونَ»"
-  - "ruways «يَرۡجِعُونَ»"
-  - "ishaq «يَرۡجِعُونَ»"
+  - "ibn_wardan 28:39:12 → يُرۡجَعُونَ"
+  - "ruways 28:39:12 → يَرۡجِعُونَ"
+  - "ishaq 28:39:12 → يَرۡجِعُونَ"
 - page: 192
   n: 1
   state: "not_testable"
@@ -209,13 +235,13 @@ rulings:
     reading: "his asl: dammah in huwa, kasrah in hiya (footnote 1 p193)"
     khulf: false
   engine_checked:
-  - "ibn_wardan 2:29:16 «وَهۡوَ»"
-  - "ibn_wardan 2:74:7 «فَهۡيَ»"
-  - "ibn_wardan 26:9:3 «لَهۡوَ»"
-  - "ibn_wardan 29:64:11 «لَهۡيَ»"
-  - "ruways 2:29:16 «وَهُوَ»"
-  - "ruways 18:42:10 «وَهِيَ»"
-  - "ishaq 2:29:16 «وَهُوَ»"
+  - "ibn_wardan 2:29:16 → وَهۡوَ"
+  - "ibn_wardan 2:74:7 → فَهۡيَ"
+  - "ibn_wardan 26:9:3 → لَهۡوَ"
+  - "ibn_wardan 29:64:11 → لَهۡيَ"
+  - "ruways 2:29:16 → وَهُوَ"
+  - "ruways 18:42:10 → وَهِيَ"
+  - "ishaq 2:29:16 → وَهُوَ"
 - page: 192
   n: 3
   state: "holds"
@@ -235,10 +261,10 @@ rulings:
     reading: "dammah, his asl (footnote 1 p193)"
     khulf: false
   engine_checked:
-  - "ibn_wardan 2:282:48 «هۡوَ»"
-  - "ruways 2:282:48 «هُوَ»"
-  - "ibn_wardan 28:61:13 «هۡوَ»"
-  - "ishaq 28:61:13 «هُوَ»"
+  - "ibn_wardan 2:282:48 → هۡوَ"
+  - "ruways 2:282:48 → هُوَ"
+  - "ibn_wardan 28:61:13 → هۡوَ"
+  - "ishaq 28:61:13 → هُوَ"
 - page: 193
   n: 1
   state: "not_testable"
@@ -264,10 +290,10 @@ rulings:
     reading: "kasr of the ta, by agreement with their asl (footnote 2)"
     khulf: false
   engine_checked:
-  - "ibn_wardan 2:34:3 «لِلۡمَلَٰٓئِكَةُ»"
-  - "ibn_wardan 20:116:3 «لِلۡمَلَٰٓئِكَةُ»"
-  - "ruways 2:34:3 «لِلۡمَلَٰٓئِكَةِ»"
-  - "ishaq 17:61:3 «لِلۡمَلَٰٓئِكَةِ»"
+  - "ibn_wardan 2:34:3 → لِلۡمَلَٰٓئِكَةُ"
+  - "ibn_wardan 20:116:3 → لِلۡمَلَٰٓئِكَةُ"
+  - "ruways 2:34:3 → لِلۡمَلَٰٓئِكَةِ"
+  - "ishaq 17:61:3 → لِلۡمَلَٰٓئِكَةِ"
 - page: 194
   n: 1
   state: "holds"
@@ -284,8 +310,10 @@ rulings:
     reading: "the same, by agreement (footnote 2)"
     khulf: false
   engine_checked:
-  - "ishaq «فَأَزَلَّهُمَا»"
-  - "ruways «فَأَزَلَّهُمَا»"
+  - "ishaq 2:36:1 → فَأَزَلَّهُمَا"
+  - "ruways 2:36:1 → فَأَزَلَّهُمَا"
+  - "khalaf_an_hamzah 2:36:1 → فَأَزَٰلَهُمَا"
+  partly_asked:
   - "khalaf_an_hamzah «فَأَزَٰلَهُمَا» (out of scope, for contrast)"
 - page: 194
   n: 2
@@ -303,10 +331,12 @@ rulings:
     reading: "raf with tanwin, by agreement (footnote 3)"
     khulf: false
   engine_checked:
-  - "ruways 2:38:13 «خَوۡفَ»"
+  - "ruways 2:38:13 → خَوۡفَ"
+  - "rawh 2:38:13 → خَوۡفَ"
+  - "ibn_wardan 2:38:13 → خَوۡفٌ"
+  - "ruways 3:170:15 → خَوۡفَ"
+  partly_asked:
   - "rawh 2:38:13 «خَوۡفَ» (helper)"
-  - "ibn_wardan 2:38:13 «خَوۡفٌ»"
-  - "ruways 3:170:15 «خَوۡفَ»"
 - page: 194
   n: 3
   state: "differs"
@@ -328,11 +358,11 @@ rulings:
     reading: "with the alif, on his asl (p195)"
     khulf: false
   engine_checked:
-  - "ibn_wardan 2:51:2 «وَعَدۡنَا»"
-  - "ruways 7:142:1 «وَوَعَدۡنَا»"
-  - "ishaq 2:51:2 «وَٰعَدۡنَا»"
-  - "ibn_wardan 20:80:7 «وَوَعَدۡنَٰكُمُۥ»"
-  - "ishaq 20:80:7 «وَوَٰعَدۡتُكُمۡ»"
+  - "ibn_wardan 2:51:2 → وَعَدۡنَا"
+  - "ruways 7:142:1 → وَوَعَدۡنَا"
+  - "ishaq 2:51:2 → وَٰعَدۡنَا"
+  - "ibn_wardan 20:80:7 → وَوَعَدۡنَٰكُمُۥ"
+  - "ishaq 20:80:7 → وَوَٰعَدۡتُكُمۡ"
 - page: 195
   n: 1
   state: "differs"
@@ -355,8 +385,8 @@ rulings:
     reading: "no alif: all ten readers agree"
     khulf: false
   engine_checked:
-  - "ibn_wardan 43:42:4 «وَعَدۡنَٰهُمُۥ»"
-  - "ishaq 28:61:2 «وَعَدۡنَٰهُ»"
+  - "ibn_wardan 43:42:4 → وَعَدۡنَٰهُمُۥ"
+  - "ishaq 28:61:2 → وَعَدۡنَٰهُ"
 - page: 195
   n: 3
   state: "holds"
@@ -370,7 +400,9 @@ rulings:
     reading: "full haraka (kasrah) on the hamzah, both places"
     khulf: false
   engine_checked:
-  - "ruways 2:54:13 «بَارِئِكُمۡ»"
+  - "ruways 2:54:13 → بَارِئِكُمۡ"
+  - "ibn_wardan 2:54:13 → بَارِئِكُمُۥ"
+  partly_asked:
   - "ibn_wardan 2:54:13 «بَارِئِكُمُۥ» (silah is usul)"
 - page: 195
   n: 4
@@ -390,11 +422,13 @@ rulings:
     reading: "the same, by agreement (footnote 1 p196)"
     khulf: false
   engine_checked:
-  - "ruways 2:67:7 «يَأۡمُرُكُمۡ»"
-  - "ruways 7:157:13 «يَأۡمُرُهُم»"
-  - "ruways 67:20:7 «يَنصُرُكُم»"
+  - "ruways 2:67:7 → يَأۡمُرُكُمۡ"
+  - "ruways 7:157:13 → يَأۡمُرُهُم"
+  - "ruways 67:20:7 → يَنصُرُكُم"
+  - "ibn_wardan 52:32:2 → تَامُرُهُمُۥ"
+  - "ishaq 6:109:16 → يُشۡعِرُكُمۡ"
+  partly_asked:
   - "ibn_wardan 52:32:2 «تَامُرُهُمُۥ» (ibdal, silah usul)"
-  - "ishaq 6:109:16 «يُشۡعِرُكُمۡ»"
 - page: 196
   n: 1
   state: "differs"
@@ -420,9 +454,11 @@ rulings:
     reading: "the same, by agreement (footnote 2)"
     khulf: false
   engine_checked:
+  - "ishaq 2:85:17 → أُسَٰرٜىٰ"
+  - "ruways 2:85:17 → أُسَٰرَىٰ"
+  - "ibn_wardan 2:85:17 → أُسَٰرَىٰ"
+  partly_asked:
   - "ishaq «أُسَٰرٜىٰ» (imalah)"
-  - "ruways «أُسَٰرَىٰ»"
-  - "ibn_wardan «أُسَٰرَىٰ»"
 - page: 196
   n: 3
   state: "holds"
@@ -470,8 +506,10 @@ rulings:
     reading: "the same, by agreement (footnote 2)"
     khulf: false
   engine_checked:
-  - "ishaq «تَعۡبُدُونَ»"
-  - "ruways «تَعۡبُدُونَ»"
+  - "ishaq 2:83:7 → تَعۡبُدُونَ"
+  - "ruways 2:83:7 → تَعۡبُدُونَ"
+  - "khalaf_an_hamzah 2:83:7 → يَعۡبُدُونَ"
+  partly_asked:
   - "khalaf_an_hamzah «يَعۡبُدُونَ» (contrast)"
 - page: 197
   n: 3
@@ -489,9 +527,9 @@ rulings:
     reading: "ya of the absent, by agreement (footnote 3)"
     khulf: false
   engine_checked:
-  - "ruways «تَعۡمَلُونَ»"
-  - "ibn_wardan «يَعۡمَلُونَ»"
-  - "ishaq «يَعۡمَلُونَ»"
+  - "ruways 2:96:25 → تَعۡمَلُونَ"
+  - "ibn_wardan 2:96:25 → يَعۡمَلُونَ"
+  - "ishaq 2:96:25 → يَعۡمَلُونَ"
 - page: 197
   n: 4
   state: "holds"
@@ -508,9 +546,9 @@ rulings:
     reading: "ya of the absent (p198); each of the three differs from his asl here"
     khulf: false
   engine_checked:
-  - "ibn_wardan «تَعۡمَلُونَ»"
-  - "ruways «يَعۡمَلُونَ»"
-  - "ishaq «يَعۡمَلُونَ»"
+  - "ibn_wardan 2:85:49 → تَعۡمَلُونَ"
+  - "ruways 2:85:49 → يَعۡمَلُونَ"
+  - "ishaq 2:85:49 → يَعۡمَلُونَ"
 - page: 198
   n: 1
   state: "not_testable"
@@ -539,9 +577,9 @@ rulings:
     reading: "husnan: damm of the ha, sukun of the sin, by agreement with his asl (footnote 3)"
     khulf: false
   engine_checked:
-  - "ruways «حَسَنٗا»"
-  - "ishaq «حَسَنٗا»"
-  - "ibn_wardan «حُسۡنٗا»"
+  - "ruways 2:83:18 → حَسَنٗا"
+  - "ishaq 2:83:18 → حَسَنٗا"
+  - "ibn_wardan 2:83:18 → حُسۡنٗا"
 - page: 198
   n: 3
   state: "holds"
@@ -561,9 +599,9 @@ rulings:
     reading: "tafduhum: fath of the ta, sukun of the fa, no alif, by agreement with his asl (footnote 4)"
     khulf: false
   engine_checked:
-  - "ruways «تُفَٰدُوهُمۡ»"
-  - "ibn_wardan «تُفَٰدُوهُمُۥ»"
-  - "ishaq «تَفۡدُوهُمۡ»"
+  - "ruways 2:85:18 → تُفَٰدُوهُمۡ"
+  - "ibn_wardan 2:85:18 → تُفَٰدُوهُمُۥ"
+  - "ishaq 2:85:18 → تَفۡدُوهُمۡ"
 - page: 198
   n: 4
   state: "holds"
@@ -580,9 +618,9 @@ rulings:
     reading: "the same, by agreement (footnote 5)"
     khulf: false
   engine_checked:
-  - "ruways «نُنسِهَا»"
-  - "ibn_wardan «نُنسِهَا»"
-  - "ishaq «نُنسِهَا»"
+  - "ruways 2:106:6 → نُنسِهَا"
+  - "ibn_wardan 2:106:6 → نُنسِهَا"
+  - "ishaq 2:106:6 → نُنسِهَا"
 - page: 199
   n: 1
   state: "holds"
@@ -602,9 +640,9 @@ rulings:
     reading: "like Abu Jafar, by agreement (footnote 1)"
     khulf: false
   engine_checked:
-  - "ruways «تَسۡـَٔلۡ»"
-  - "ibn_wardan «تُسۡـَٔلُ»"
-  - "ishaq «تُسۡـَٔلُ»"
+  - "ruways 2:119:7 → تَسۡـَٔلۡ"
+  - "ibn_wardan 2:119:7 → تُسۡـَٔلُ"
+  - "ishaq 2:119:7 → تُسۡـَٔلُ"
 - page: 199
   n: 2
   state: "holds"
@@ -621,9 +659,9 @@ rulings:
     reading: "the same, by agreement (footnote 2)"
     khulf: false
   engine_checked:
-  - "ibn_wardan «وَٱتَّخِذُواْ»"
-  - "ruways «وَٱتَّخِذُواْ»"
-  - "ishaq «وَٱتَّخِذُواْ»"
+  - "ibn_wardan 2:125:7 → وَٱتَّخِذُواْ"
+  - "ruways 2:125:7 → وَٱتَّخِذُواْ"
+  - "ishaq 2:125:7 → وَٱتَّخِذُواْ"
 - page: 199
   n: 3
   state: "holds"
@@ -640,11 +678,11 @@ rulings:
     reading: "full kasrah (footnote 1 p200)"
     khulf: false
   engine_checked:
-  - "ruways 2:128:10 «وَأَرۡنَا»"
-  - "ruways 41:29:5 «أَرۡنَا»"
-  - "ruways 7:143:9 «أَرۡنِي»"
-  - "ibn_wardan 41:29:5 «أَرِنَا»"
-  - "ishaq 2:260:5 «أَرِنِي»"
+  - "ruways 2:128:10 → وَأَرۡنَا"
+  - "ruways 41:29:5 → أَرۡنَا"
+  - "ruways 7:143:9 → أَرۡنِي"
+  - "ibn_wardan 41:29:5 → أَرِنَا"
+  - "ishaq 2:260:5 → أَرِنِي"
 - page: 200
   n: 1
   state: "not_testable"
@@ -673,10 +711,10 @@ rulings:
     reading: "ta, on his asl"
     khulf: false
   engine_checked:
-  - "ruways «تَقُولُونَ»"
-  - "rawh «يَقُولُونَ»"
-  - "ibn_wardan «يَقُولُونَ»"
-  - "ishaq «تَقُولُونَ»"
+  - "ruways 2:140:2 → تَقُولُونَ"
+  - "rawh 2:140:2 → يَقُولُونَ"
+  - "ibn_wardan 2:140:2 → يَقُولُونَ"
+  - "ishaq 2:140:2 → تَقُولُونَ"
 - page: 200
   n: 3
   state: "holds"
@@ -693,9 +731,9 @@ rulings:
     reading: "the same, by agreement (footnote 3)"
     khulf: false
   engine_checked:
-  - "ruways «تَعۡمَلُونَ»"
-  - "ibn_wardan «تَعۡمَلُونَ»"
-  - "ishaq «تَعۡمَلُونَ»"
+  - "ruways 2:149:17 → تَعۡمَلُونَ"
+  - "ibn_wardan 2:149:17 → تَعۡمَلُونَ"
+  - "ishaq 2:149:17 → تَعۡمَلُونَ"
 - page: 200
   n: 4
   state: "holds"
@@ -715,7 +753,7 @@ rulings:
     reading: "ya of the absent, on his asl (p201)"
     khulf: false
   engine_checked:
-  - "rawh «تَعۡمَلُونَ»"
-  - "ibn_wardan «تَعۡمَلُونَ»"
-  - "ishaq «يَعۡمَلُونَ»"
-  - "ruways «يَعۡمَلُونَ»"
+  - "rawh 2:144:34 → تَعۡمَلُونَ"
+  - "ibn_wardan 2:144:34 → تَعۡمَلُونَ"
+  - "ishaq 2:144:34 → يَعۡمَلُونَ"
+  - "ruways 2:144:34 → يَعۡمَلُونَ"

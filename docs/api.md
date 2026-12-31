@@ -74,7 +74,7 @@ defaults). `Mushaf.places` is the list of place statements of `data/statements/p
 
 ### Rāwī ids
 
-From `mushaf_core/ruwat.py` (`RUWAT`; `mushaf_model/sources.py` has a copy; in the order of the qurrāʾ; `QARI` maps each qāriʾ to his two).
+From `mushaf_core/ruwat.py` (`RUWAT`, in the order of the qurrāʾ; `QARI` maps each qāriʾ to his two).
 The first fourteen (`SEVEN`) are the Shāṭibiyyah's, the last six the Durrah's.
 
 | Qāriʾ (`QARI` key) | Rāwī ids |

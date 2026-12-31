@@ -12,13 +12,14 @@ from functools import lru_cache
 
 from mushaf_core.kfgqpc import load
 from mushaf_core.paths import SOURCES
+from mushaf_core.skeleton import compare_skel as skel  # noqa: F401  (imported from here by the checks)
+from mushaf_core.skeleton import letters, norm
 
 PRINTS = SOURCES / "kfgqpc"
 # v3.0 of six; KFGQPC has none of Qunbul and al-Dūrī (docs/decisions.md, "Six riwāyāt are read against KFGQPC's v3.0")
 FILES = {"hafs": "official/hafs-3.0.zip", "shuba": "official/shubah-3.0.zip", "warsh": "official/warsh-3.0.zip",
          "qalun": "official/qalun-3.0.zip", "bazzi": "official/bazzi-3.0.zip", "qunbul": "mirror/qumbul/QumbulData_v07.json",
          "duri_abuamr": "mirror/doori/DooriData_v09.json", "susi": "official/susi-3.0.zip"}
-MARKS = re.compile("[\u064b-\u0652\u0653-\u065f\u0670\u06d6-\u06ed\u08f0-\u08f2]")
 
 
 def kwords(rawi: str) -> list[str]:
@@ -32,34 +33,6 @@ def kwords(rawi: str) -> list[str]:
                 if not re.fullmatch("[\u0660-\u0669\u06f0-\u06f9]+|[\u06d6-\u06de]", w):
                     out.append(w)
     return out
-
-
-@lru_cache(maxsize=1 << 18)  # a pure function of the word; the checks ask it of the same words again and again
-def norm(w: str) -> str:
-    """KFGQPC conventions to ours, as far as a reading is concerned."""
-    w = w.replace("\u0622", "\u0627\u0653")  # آ precomposed (KFGQPC's al-Dūrī ءَآلذَّكَرَيۡنِ 6:143) is the alif and its maddah
-    w = w.replace("\u0652", "\u06e1").replace("\u06d2", "\u064a").replace("\u0649", "\u064a")
-    w = re.sub("^([\u0648\u0641\u0628\u0644\u0643]?[\u064e\u0650]?)\u0627[\u064e\u064f\u0650]?[\u06ec\u06ea]", "\\1\u0671", w)  # اَ۬لْكِتَٰبُ
-    # the second hamzah of أَئِنَّكُمۡ / أَئِمَّةَ eased: KFGQPC writes its yāʾ seat with the dot below (أَٰى۪نَّكُمۡ، أَي۪مَّةَ), the engine
-    # with the tas-hīl sign (أَٰي۬نَّكُمۡ): the same reading, not an imālah
-    w = re.sub("^([\u0648\u0641]?[\u0623\u0627]\u064e\u0670?)[\u064a\u0649\u066e]\u0650?\u06ea", "\\1\u064a\u06ec", w)
-    w = w.replace("\u0670\u06ea", "\u065c").replace("\u06ea", "\u065c")  # KFGQPC's imālah mark
-    # al-Dūrī's and al-Sūsī's taqlīl: a small low mīm on the letter before the alif (مُوسۭيٰ, ٱلدُّنۡيۭا);
-    # elsewhere U+06ED is the iqlāb of a kasr tanwīn, which isn't before an alif
-    w = re.sub("\u06ed(?=[\u0670]?[\u064a\u0649\u0627\u0670])|(?<=\u0670)\u06ed", "\u065c", w)  # (بِسِيمٰۭهُمۡ)
-    w = re.sub("\u0635([\u064b-\u0652\u06e1]*)\u06dc([\u064b-\u0652\u06e1]*)", "\u0633\\1\\2", w)  # صۜ: read with sīn (the sign before or after the vowel)
-    w = w.replace("\u064a\u0654", "\u0626")
-    return w
-
-
-def letters(w: str) -> str:
-    w = w.replace("\u0649", "\u064a").replace("\u06d2", "\u064a")
-    w = re.sub("[\u0623\u0625\u0624\u0626\u0621]", "\u0621", w)
-    w = re.sub("[\u0671\u0622]", "\u0627", w)
-    w = w.replace("\u0670", "\u0627")  # dagger alif is an alif
-    w = w.replace("\u0654", "\u0621").replace("\u0655", "\u0621")  # a hamzah above or below its seat (on a kashida: `below`)
-    w = w.replace("\u06e7", "\u064a")  # a small yāʾ added to the rasm is a yāʾ (Ḥafṣ's إِبۡرَٰهِـۧمَ in al-Baqarah, the others' إِبۡرَٰهِيمَ)
-    return re.sub("[^\u0621-\u064a\u06e5\u06e6]", "", MARKS.sub(lambda m: m.group(0) if m.group(0) == "\u0654" else "", w)).replace("\u0640", "")
 
 
 VOWEL = {"\u064e": "a", "\u064f": "u", "\u0650": "i", "\u064b": "an", "\u064c": "un", "\u064d": "in",
@@ -177,8 +150,3 @@ def keys(w: str) -> set:
 def kind(a: tuple, b: tuple) -> str:
     names = ["letters", "madd", "shadda", "imala", "tashil", "vowels"]
     return "+".join(n for n, x, y in zip(names, a, b) if x != y)
-
-
-@lru_cache(maxsize=1 << 18)  # a pure function of the word; the checks ask it of the same words again and again
-def skel(w: str) -> str:
-    return re.sub("[\u0621\u0627\u06e5\u06e6\u0648\u064a]", "", letters(norm(w)))

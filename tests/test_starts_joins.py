@@ -2,7 +2,6 @@
 import unittest
 
 from mushaf_core.ruwat import RUWAT
-from mushaf_model.sources import RUWAT as QURRA_RUWAT
 
 from . import needs
 from .needs import sources
@@ -58,12 +57,12 @@ class Forms(unittest.TestCase):
         self.assertEqual(labels("qalun", "2:71:9"), [None])
 
     def test_al_ism_is_every_readers(self):   # wafi 108-109, budur 301
-        for r in QURRA_RUWAT:
+        for r in RUWAT:
             self.assertEqual(labels(r, "49:11:30"), ["hamzat_wasl", "lam"], r)
 
     def test_a_sakin_hamzah_after_hamzat_al_wasl_is_a_madd_letter_for_all(self):   # wafi 77, 103, budur 57-58
         for s in ("2:283:16", "6:71:29", "9:49:4"):
-            got = {text(r, s) for r in QURRA_RUWAT}
+            got = {text(r, s) for r in RUWAT}
             self.assertEqual(len(got), 1, s)
             self.assertFalse(set(got.pop()) & set("ءأإؤئ"), s)
         self.assertEqual(text("shuba", "18:96:1")[:2], WASL + SMALL_YA)   # wafi 315-316
@@ -104,7 +103,7 @@ class Resumes(unittest.TestCase):
 
     def test_where_he_starts_again(self):
         m = mushaf()
-        for r in QURRA_RUWAT:
+        for r in RUWAT:
             for s in ("17:110:7", "17:110:8"):   # wafi 183, idah 155
                 self.assertEqual(m.resumes(r, s)["slot"], "17:110:7")
             for s in ("4:78:30", "18:49:10", "25:7:2", "70:36:1"):   # wafi 181-182, idah 157

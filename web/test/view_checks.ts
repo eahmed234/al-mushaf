@@ -87,15 +87,19 @@ const MAP = (shaper: Shaper) =>
   Object.fromEntries(Object.entries(shaper.config.map).map(([k, c]) =>
     [`U+${(+k).toString(16).toUpperCase().padStart(4, "0")}`, `U+${c.toString(16).toUpperCase().padStart(4, "0")}`]));
 
+/** The layout a check draws with: the one under test, given what the page's drawing takes beside the check's own options. */
+export const withOptions = ({ layout = realLayout, options }: Pick<ViewCtx, "layout" | "options">): typeof realLayout =>
+  options ? (shaper, v, opt) => layout(shaper, v, { ...opt, ...options }) : layout;
+
 /** The page with its marks off, at the even pitch. */
-export const layoutUnmarked = ({ shaper, geom, layout = realLayout }: ViewCtx, v: PageView, fitLine: FitLine): DrawList =>
-  layout(shaper, v, { style: SLICE_STYLE, geometry: geom, marks: false, fitLine });
+export const layoutUnmarked = (ctx: ViewCtx, v: PageView, fitLine: FitLine): DrawList =>
+  withOptions(ctx)(ctx.shaper, v, { style: SLICE_STYLE, geometry: ctx.geom, marks: false, fitLine });
 
 /** Every per-view assertion of layout.test.ts and parity.test.ts. Throws SectionsFailed; returns the contribution. `unmarked`:
  *  the page's `layoutUnmarked`, where another check of it has made it. */
 export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(), unmarked: () => DrawList = () => layoutUnmarked(ctx, v, fitLine)): ViewContribution {
   const { shaper, geom } = ctx;
-  const layoutPage = ctx.layout ?? realLayout;
+  const layoutPage = withOptions(ctx);
   const S = sections();
   const out: ViewContribution = { words: 0, ranges: 0, shadowed: [], kinds: {}, hizb: 0, shifted: 0, sajdah: 0, rules: 0, overWords: 0, over: 0, unsigned: 0, atEnd: 0, ink: [] };
 
@@ -153,9 +157,10 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   if (dl) S.run("bars", () => {
     const barred = v.rules.filter((r) => r.differs && !r.placed && !r.off_page && !NO_BAR.has(r.cat)), want = barred.length;
     const bars = dl.decorations.filter((d) => d.kind === "bar");
-    // (a sakt has its sīn instead of the bar, a tanwīn's ḍammah the small ḍammah: `over`)
-    const damm = isDamm(v);
-    assert.equal(bars.filter((b) => b.kind === "bar" && !b.dash).length, barred.filter((r) => !isSakt(r) && !damm(r)).length, `${v.rawi} p${v.page} rule bars`);
+    // (a sakt has its sīn instead of the bar, a tanwīn's ḍammah the small ḍammah: `over`; a kind the drawing has a sign for,
+    // as the madd's where the page has its madd signs, has none)
+    const damm = isDamm(v), signed = ctx.options?.noBars;
+    assert.equal(bars.filter((b) => b.kind === "bar" && !b.dash).length, barred.filter((r) => !isSakt(r) && !damm(r) && !signed?.has(r.cat)).length, `${v.rawi} p${v.page} rule bars`);
     const farsh = items(v).filter((i) => i.t === "word" && i.farsh && !i.diff?.length).length;
     const fromView = items(v).reduce((a, i) => a + (i.t === "word" ? i.bars?.length ?? 0 : 0), 0);
     assert.equal(fromView, want, `${v.rawi} p${v.page}: the view's bars are its rules that differ and placed no letter`);

@@ -38,6 +38,8 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
+from mushaf_core.skeleton import compare_skel
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "sources"
 COMMIT = "be4e771fe0fd664042c11cc48c0b846e0e548a9b"
@@ -131,8 +133,7 @@ def parse_widths(src: str) -> dict[tuple[int, int], float]:
 
 
 def skel_of(token: str) -> str:
-    from checks.kfgqpc import skel   # read-only import: the skeleton the KFGQPC checks compare by
-    return skel(token.replace(CGJ, "").replace(HIZB, "").replace(SAJDA, ""))
+    return compare_skel(token.replace(CGJ, "").replace(HIZB, "").replace(SAJDA, ""))
 
 
 # --- the walk -----------------------------------------------------------------------------------

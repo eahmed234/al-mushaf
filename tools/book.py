@@ -13,13 +13,11 @@ import pathlib
 import re
 import sys
 
-BOOKS = pathlib.Path(__file__).resolve().parent.parent / "books"
-_MARKS = re.compile("[ؐ-ًؚ-ٰٟۖ-ۭـ]")
-_ALIF = str.maketrans("أإآٱى", "ااااي")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from mushaf_core.text import fold  # noqa: E402
 
-
-def fold(s):
-    return _MARKS.sub("", s).translate(_ALIF)
+BOOKS = ROOT / "books"
 
 
 @functools.lru_cache(maxsize=None)

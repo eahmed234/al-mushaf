@@ -2,6 +2,7 @@
 
     python3 -m checks.ledger [--write [--accept]] [--show N] [--jobs N]   test every ruling, compare with its stored state
     python3 -m checks.ledger --unbuilt [--book idah|wafi]                 the rulings not built, by page
+    python3 -m checks.ledger --unasked [--book BOOK]                      the entries no question is put for, by page
     python3 -m checks.ledger --quick                                      the first file of each book only
 
 `data/ledger/BOOK/*.yaml` has one row for each ruling of al-Īḍāḥ 38-395 and al-Wāfī 40-382, its id (book, `page`, `n`):
@@ -11,7 +12,9 @@
                      and of the engine at the places tried (`agrees`, `differs`, `not_checked`)
     ruling           what the page rules, in English; a farsh row says it in `readings`, with the `word` and its `sura`
     places           the words the page names, as sūrah:āyah:word
-    engine_checked   what the engine gave there when the row was judged: the expected values
+    engine_checked   what the engine gave there when the row was judged: the expected values, each entry in a form below
+    not_asked        what was written of the engine in words that say no question; never read, only counted and listed
+    partly_asked     the words of an entry that says more than the questions `engine_checked` has from it; never read either
     stop, same_as    the ruling is about a stop or a start; the rows this one repeats
 
 The engine's text at each recorded place is read again (waṣl, at a stop, or by default) and set beside the record:
@@ -21,6 +24,15 @@ The engine's text at each recorded place is read again (waṣl, at a stop, or by
   * a row judged wrong whose places still read as recorded is `not_built` where the data says so, `differs` otherwise. One
     whose text has moved is `not_testable`: a fix may have built it, and the page, not this check, says whether it is right;
   * `not_ours` rows, and rows with nothing that can be paired with a place, are `not_testable`, each with its reason.
+
+**A word's text** is asked with an entry `RĀWĪS PLACE → TEXT`, one text and one place each; RĀWĪS is one name, some with
+commas between, or `all twenty`:
+
+    hisham, hafs 2:9:6 → TEXT                         the word reads so in waṣl, at a stop, or by default
+    hafs 1:1:4 at a stop → TEXT                       … stopped on
+    warsh 21:99:4 with badal=tul → TEXT               … under choices (`at a stop with KEY=VALUE, KEY=VALUE`)
+
+TEXT may run on over the next words, or begin at the word before (a merged pair is written from its first).
 
 **A stop or a start inside an āyah** is asked with an entry of its own form, which says every form the engine offers there, in
 its order, the default first:
@@ -32,7 +44,7 @@ its order, the default first:
 The word is read as the app's stop data reads it: stopped on, as the last of a passage begun two words before it
 in its sūrah (`Mushaf.read`, a run of words); started on, as the first (`Mushaf.starts`). A label in brackets is the
 stop form's own (data/labels.yaml, `waqf`) and is compared too: two forms may have the same letters. A list ending
-`| …` names the first forms only. An entry of this form that cannot be parsed is an error, not a row left out.
+`| …` names the first forms only.
 
 **What is no text of a word** is asked with an entry `RĀWĪS PLACE KIND → ANSWER`, one form a kind (KINDS), each answer in the
 engine's order, the first its default; ` | …` at the end where the list names the first only:
@@ -44,6 +56,7 @@ engine's order, the first its default; ` | …` at the end where the list names 
     warsh 8:43:8 offers imala_ya_ra → taqlil | fath              Mushaf.choices, of a key this word's own record has
     hafs 77:32:3 ra → tafkhim ; tarqiq                           Mushaf.letters, `;` each letter, `|` its wujūh; also `lam`
     hafs 77:32:3 ra stopped → tafkhim ; tafkhim | tarqiq         … stopped on the word (`ra rawm`: with rawm)
+    khallad 2:91:30 labels → a | b                               the labels of the forms at a stop on the word, as offered
     abul_harith 28:82:7 resumes on_ya_wayka → 28:82:7 TEXT       Mushaf.resumes after that stop; the rest of the word
     warsh 69:19-28 refuses → KEY=VALUE, KEY=VALUE                two choices no reading joins, each of them being offered
     warsh 69:19-28 allows → KEY=VALUE, KEY=VALUE
@@ -51,13 +64,15 @@ engine's order, the first its default; ` | …` at the end where the list names 
     khalaf_an_hamzah 93:11:4 in 93:11-94:1 rule sakt_mafsul with bayn_suratayn=wasl → sakt     … in a longer passage, under
                                                                  choices (`rule waqf stopped`: the name of the stop's form)
 
-`offers KEY → not offered` and `rule KEY → none said` say it is not there. An entry of a kind that cannot be read is an error.
+`offers KEY → not offered` and `rule KEY → none said` say it is not there.
 
-Of the older entries, a word given 'at a stop', '(stop)' or '--stop' is read stopped on, and a list 'waqf [a, b]' beside a
-word is compared with the labels offered there; an entry that puts them any other way is left out as before.
+**An entry of `engine_checked` that is of none of these forms is an error**, not a row left out. `not_asked` and
+`partly_asked` have a ceiling each in tests/test_ledger.py and only shrink: an entry leaves when its question is written in a
+form above, from the page.
 
-The recorded text being what the page says was the reader's judgement, never proved here. Failing: a `holds` that is lost; a stored state that is not the one found, or none (`--write` records it); a book with no
-rulings, two rows of one id, a field that is not one of the above. No row holds a book's words (`checks.book_quotes`).
+The recorded text being what the page says was the reader's judgement, never proved here. Failing: a `holds` that is lost; a stored
+state that is not the one found, or none (`--write` records it); a book with no rulings, two rows of one id, a field or an
+entry that is not one of the above. No row holds a book's words (`checks.book_quotes`).
 """
 from __future__ import annotations
 
@@ -79,7 +94,8 @@ LEDGER = DATA / "ledger"
 BOOKS = ("idah", "wafi", "idah_farsh", "wafi_farsh")   # the ledgers: a directory of data/ledger each
 STATES = ("holds", "differs", "not_built", "not_testable")
 FIELDS = ("page", "n", "state", "reason", "data", "engine", "stop", "same_as", "sura", "word", "ruling", "places",
-          "readings", "engine_checked")   # a row's, in the order it is written
+          "readings", "engine_checked", "not_asked", "partly_asked")   # a row's, in the order it is written
+INERT = ("not_asked", "partly_asked")     # words on the engine that no question is made of
 NEEDED = ("page", "n", "data", "engine")
 
 RAWI = ("qalun|warsh|bazzi|qunbul|duri_abuamr|susi|hisham|ibn_dhakwan|shuba|hafs|khalaf_an_hamzah|khallad|abul_harith|"
@@ -87,28 +103,31 @@ RAWI = ("qalun|warsh|bazzi|qunbul|duri_abuamr|susi|hisham|ibn_dhakwan|shuba|hafs
 ALL_TWENTY = RAWI.split("|")
 _AR = "[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufeff]"
 _RUN = f"{_AR}+(?:[ ]{_AR}+)*"
-_TOKEN = re.compile(
-    rf"(?P<rawi>\b(?:{RAWI})\b)"
-    rf"|(?P<guil>«(?P<g>[^»]*)»)"
-    rf"|(?P<arrow>→\s*(?P<a>{_RUN}))"
-    rf"|(?P<slot>\b(?P<s>\d+:\d+:\d+)\b(?:[ ]+(?P<sr>{_RUN}))?)"
-    rf"|(?P<aya>\b(?P<y>\d+:\d+)\b(?!:))"
-    rf"|(?P<cut>;|→(?!\s*{_AR}))")
-_CUT = re.compile(r"\bchoices?\b|--choice|@=|\bwith\b|\boffered\b|\bor\b")
-_CHOICE_HEAD = re.compile(rf"^\s*(?:(?:{RAWI})[ ,]+)+((?:\w+=\w+\s+)+)")
+_WHO = rf"(?P<who>all twenty|(?:{RAWI})(?:\s*,\s*(?:{RAWI}))*)"
+_PICK = r"[a-z_]+(?:[@:]\d+:\d+:\d+)?=[^\s,=]+"
 
 
-_FORMS = re.compile(rf"^\s*(?P<who>all twenty|(?:{RAWI})(?:\s*,\s*(?:{RAWI}))*)\s+(?P<slot>\d+:\d+:\d+)\s+"
-                    rf"(?P<how>stopped|started) on\s*→\s*(?P<forms>.+?)\s*$", re.S)
+def _list(item: str, sep: str = r"\|") -> str:
+    return rf"{item}(?:\s*{sep}\s*{item})*"
+
+
+_TEXT = re.compile(rf"^\s*{_WHO}\s+(?P<slot>\d+:\d+:\d+)(?P<stop>\s+at a stop)?(?:\s+with\s+(?P<picks>{_list(_PICK, ',')}))?"
+                   rf"\s*→\s*(?P<t>{_RUN})\s*$")
+_FORMS = re.compile(rf"^\s*{_WHO}\s+(?P<slot>\d+:\d+:\d+)\s+(?P<how>stopped|started) on\s*→\s*(?P<forms>.+?)\s*$", re.S)
 _FORM = re.compile(rf"^(?P<t>{_RUN})(?:\s*\((?P<lab>[a-z_+]+)\))?$")
 _FORMS_SAID = re.compile(r"\b(?:stopped|started) on\s*→")
-_WAQF_LIST = re.compile(rf"(?P<who>\b(?:{RAWI})(?:\s*,\s*(?:{RAWI}))*)\s+(?P<slot>\d+:\d+:\d+)\b(?![^\[\]]*\d+:\d+)"
-                        r"(?:(?!\bwith\b)[^\[\]×=])*?\bwaqf:?\s*\[(?P<labs>[a-z_+]+(?:\s*,\s*[a-z_+]+)*)\]")
-_SAID_STOP = re.compile(r"\d+:\d+:\d+\s*(?:\((?:āyah-final, )?stop(?: form)?\)|at a stop)\s*(?:→|«)")
 
 
 def _clean(t: str) -> str:
     return unicodedata.normalize("NFC", t.replace("\u200c", "").replace("\u200d", "")).strip()
+
+
+def _ruwat(who: str) -> list[str]:
+    return ALL_TWENTY if who == "all twenty" else re.split(r"\s*,\s*", who)
+
+
+def _picks(text: str | None) -> dict:
+    return dict(p.split("=") for p in re.split(r"\s*,\s*", text)) if text else {}
 
 
 def parse_forms(entry) -> list[dict]:
@@ -129,85 +148,17 @@ def parse_forms(entry) -> list[dict]:
         if not f:
             raise ValueError(f"checks.ledger: {m['slot']}: a form that is not 'TEXT (label)': {p[:60]!a}")
         forms.append((_clean(f["t"]), f["lab"]))
-    who = ALL_TWENTY if m["who"] == "all twenty" else re.split(r"\s*,\s*", m["who"])
-    return [{"rawi": r, "slot": m["slot"], "how": m["how"], "forms": forms, "more": more} for r in who]
+    return [{"rawi": r, "slot": m["slot"], "how": m["how"], "forms": forms, "more": more} for r in _ruwat(m["who"])]
 
 
-def parse_labels(entry) -> list[dict]:
-    """The lists of stop forms an older entry gives by label beside a word, in the order the choice offers them
-    ('khallad 2:91:30 --stop → text; waqf [a, b]')."""
-    return [{"rawi": r, "slot": m["slot"], "how": "stopped", "forms": [(None, x) for x in re.split(r"\s*,\s*", m["labs"])], "more": False,
-             "offered": True}
-            for m in _WAQF_LIST.finditer(str(entry)) for r in re.split(r"\s*,\s*", m["who"])]
-
-
-def parse_entry(entry, places: list[str]) -> list[dict]:
-    """The (rāwī, place, text) tests one `engine_checked` entry carries; [] where it carries none that can be paired.
-
-    Entries are free text written by the readers ('ruways 17:2:9 → text (records)', 'hafs «text» 3:15:19',
-    'ibn_wardan «a» «b»' with the places in the row, 'hisham, hafs 2:9:6 → text; qalun 2:9:6 → text'). A text is the Arabic
-    after an arrow or a slot, or inside «»; it goes with the rāwīs named before it, with the slots beside it, else with the
-    row's places by order (as many places as texts), else it is left out. An entry that speaks of a switched choice, of
-    'all twenty', or gives two texts for a place ('«a»/«b»') is not asked: its text is not the default reading's alone.
-    """
-    entry = str(entry)
-    choice = {}
-    head = _CHOICE_HEAD.match(entry)
-    if head:
-        choice = dict(kv.split("=", 1) for kv in head[1].split())
-        entry = entry[:head.start(1)] + entry[head.end(1):]
-    cut = _CUT.search(entry)
-    if cut:     # what follows 'choice', 'with', '@=' is another wajh than the default one
-        entry = entry[:cut.start()]
-    if entry.lstrip().startswith("all twenty") or re.search(r"»\s*/\s*«", entry) or re.search(r"\w=\w|wasl_|\bonly\b", entry):
-        return []
-    stop = True if "--stop" in entry or _SAID_STOP.search(entry) else None
-    items: list[dict] = []          # {"text", "slots", "aya", "rawis"}
-    rawis: list[str] = []
-    fresh = True                    # the next rāwī named starts a new list
-    pending: list[tuple[str, str]] = []
-    awaiting = None
-    for t in _TOKEN.finditer(entry):
-        if t["rawi"] is not None:
-            if fresh:
-                rawis, fresh = [], False
-            rawis.append(t["rawi"])
-            continue
-        if t["guil"] is not None:
-            parts = [_clean(x) for x in re.split(r"\s*(?:…|\.\.\.)\s*", t["g"]) if x.strip()]
-            parts = [x for x in parts if re.fullmatch(_RUN, x)]
-            for k, x in enumerate(parts):
-                it = {"text": x, "rawis": list(rawis), "slots": [s for kind, s in pending if kind == "slot"] if k == 0 else [],
-                      "aya": [s for kind, s in pending if kind == "aya"] if k == 0 else []}
-                items.append(it)
-                awaiting = it if not it["slots"] and not it["aya"] and len(parts) == 1 else None
-            pending, fresh = [], True
-        elif t["arrow"] is not None:
-            items.append({"text": _clean(t["a"]), "rawis": list(rawis), "slots": [s for kind, s in pending if kind == "slot"],
-                          "aya": [s for kind, s in pending if kind == "aya"]})
-            awaiting, pending, fresh = None, [], True
-        elif t["slot"] is not None:
-            if t["sr"]:
-                items.append({"text": _clean(t["sr"]), "rawis": list(rawis), "slots": [t["s"]], "aya": []})
-                awaiting, pending, fresh = None, [], True
-            elif awaiting is not None:
-                awaiting["slots"].append(t["s"])
-            else:
-                pending.append(("slot", t["s"]))
-        elif t["aya"] is not None:
-            pending.append(("aya", t["y"]))
-        else:       # a ';' or an arrow with no text: what was pending belongs to nothing
-            pending, awaiting, fresh = [], None, True
-    loose = [it for it in items if not it["slots"] and not it["aya"]]
-    if loose and len(loose) == len(places):
-        for it, p in zip(loose, places):
-            it["slots"] = [p]
-    out = []
-    for it in items:
-        for r in it["rawis"]:
-            for s in it["slots"]:        # (a text given with an āyah only, not a word, is not asked)
-                out.append({"rawi": r, "choice": choice, "stop": stop, "text": it["text"], "slot": s})
-    return out
+def parse_text(entry) -> list[dict]:
+    """The tests of an entry 'RĀWĪS S:A:W [at a stop] [with KEY=VALUE, …] → TEXT', one a rāwī: {rawi, slot, text, choice, stop:
+    True, or None for any of the three ways the word is read}; ValueError for one that is not of the form."""
+    m = _TEXT.match(str(entry))
+    if not m:
+        raise ValueError(f"checks.ledger: an entry of no form: {str(entry)[:70]!a}")
+    return [{"rawi": r, "choice": _picks(m["picks"]), "stop": True if m["stop"] else None, "text": _clean(m["t"]), "slot": m["slot"]}
+            for r in _ruwat(m["who"])]
 
 
 _READS: dict = {}
@@ -233,15 +184,9 @@ def _tidy(text: str) -> str:
 
 
 # -- what is no text of a word: one form and one question a kind --------------------------------------------------------
-_WHO = rf"(?P<who>all twenty|(?:{RAWI})(?:\s*,\s*(?:{RAWI}))*)"
 _SLOT, _SPAN = r"\d+:\d+:\d+", r"\d+:\d+(?:-\d+)?(?::\d+)?"
 _END = r"(?:sukun|ishmam|rawm)(?:\+(?:qasr|tawassut|ishba|tul))?"
 _NAME = r"[a-z][a-z_+]*"
-_PICK = r"[a-z_]+(?:[@:]\d+:\d+:\d+)?=[^\s,=]+"
-
-
-def _list(item: str, sep: str = r"\|") -> str:
-    return rf"{item}(?:\s*{sep}\s*{item})*"
 
 
 # kind → (its place, what may follow its name, its answer)
@@ -252,6 +197,7 @@ KINDS = {
     "offers": (_SLOT, r"\s+[a-z_]+(?: stopped)?", rf"(?:not offered|{_list(_NAME)}(?:\s*\|\s*…)?)"),
     "ra": (_SLOT, r"(?: stopped| rawm)?", "none|" + _list(_list("(?:tafkhim|tarqiq)"), ";")),
     "lam": (_SLOT, r"(?: stopped| rawm)?", "none|" + _list(_list("(?:taghliz|tarqiq)"), ";")),
+    "labels": (_SLOT, "", _list(_NAME)),
     "resumes": (_SLOT, r"(?:\s+[a-z_]+)?", rf"(?:the next word|{_SLOT}(?:\s+{_RUN})?)"),
     "refuses": (_SPAN, "", _list(_PICK, ",")),
     "allows": (_SPAN, "", _list(_PICK, ",")),
@@ -277,8 +223,16 @@ def parse_kind(entry) -> list[dict]:
     m = _KIND[said[1]].match(entry)
     if not m:
         raise ValueError(f"checks.ledger: an entry of the kind {said[1]!r} is not of its form: {entry[:70]!a}")
-    who = ALL_TWENTY if m["who"] == "all twenty" else re.split(r"\s*,\s*", m["who"])
-    return [{"rawi": r, "place": m["place"], "kind": said[1], "arg": m["arg"].strip(), "answer": _flat(m["ans"])} for r in who]
+    return [{"rawi": r, "place": m["place"], "kind": said[1], "arg": m["arg"].strip(), "answer": _flat(m["ans"])}
+            for r in _ruwat(m["who"])]
+
+
+def parse(entry) -> tuple:
+    """(how it is asked, its tests) of one entry of `engine_checked`; ValueError for one of no form."""
+    for form, run in ((parse_kind, run_kind), (parse_forms, run_forms)):
+        if tests := form(entry):
+            return run, tests
+    return run_test, parse_text(entry)
 
 
 def _stop_ref(slot: str) -> str:
@@ -320,13 +274,16 @@ def _sounds(letter: str):
     return ask
 
 
+def _labels(m, rawi, slot, arg):
+    forms = engine_forms(m, rawi, slot, "stopped", offered=True)
+    if forms is None:
+        raise ValueError(f"{rawi} has no word {slot}")
+    return " | ".join(label or "none" for _, label in forms)
+
+
 def _resumes(m, rawi, slot, arg):
     r = m.resumes(rawi, slot, arg or None)
     return "the next word" if r is None else r["slot"] + (f" {r['text']}" if r["text"] else "")
-
-
-def _picks(text: str) -> dict:
-    return dict(p.split("=") for p in re.split(r"\s*,\s*", text)) if text else {}
 
 
 def _rule(m, rawi, place, arg):
@@ -356,8 +313,8 @@ def _basmalah(m, rawi, slot, arg):
     return " | ".join(m.basmalah(rawi, slot))
 
 
-_ASK = {"ends": _ends, "between": _between, "basmalah": _basmalah, "offers": _offers, "resumes": _resumes, "rule": _rule,
-        "ra": _sounds("ر"), "lam": _sounds("ل")}
+_ASK = {"ends": _ends, "between": _between, "basmalah": _basmalah, "offers": _offers, "labels": _labels,
+        "resumes": _resumes, "rule": _rule, "ra": _sounds("ر"), "lam": _sounds("ل")}
 
 
 def engine_answer(m, rawi: str, place: str, kind: str, arg: str = "") -> str:
@@ -422,13 +379,13 @@ def engine_forms(m, rawi: str, slot: str, how: str, offered: bool = False) -> li
 
 def run_forms(m, t: dict) -> str:
     """'same' where the engine's forms at the stop or start are the recorded ones in their order, else 'moved'."""
-    got = engine_forms(m, t["rawi"], t["slot"], t["how"], t.get("offered", False))
+    got = engine_forms(m, t["rawi"], t["slot"], t["how"])
     if got is None:
         return "unasked"
     want = t["forms"]
     if len(got) < len(want) or (len(got) != len(want) and not t["more"]):
         return "moved"
-    ok = all((text is None or (g is not None and _key(g) == _key(text))) and (lab is None or lab == glab)
+    ok = all(g is not None and _key(g) == _key(text) and (lab is None or lab == glab)
              for (text, lab), (g, glab) in zip(want, got))
     return "same" if ok else "moved"
 
@@ -485,7 +442,7 @@ HEADER = "# Rulings read off the books' pages. The fields, and the check that wr
 def load(root: Path = LEDGER, quick: bool = False) -> list[dict]:
     """Every ruling, in file order: the row plus `book` (its directory) and `file`. (Pages 199-200 of al-Wāfī are in both
     its ledgers, so the id names the ledger.) ValueError for a book with no rulings, a row without NEEDED, a field that is
-    not one of FIELDS, or two rows of one id."""
+    not one of FIELDS, an entry of `engine_checked` of no form, or two rows of one id."""
     out, seen = [], set()
     for d in BOOKS:
         files = sorted((root / d).glob("*.yaml"))
@@ -497,6 +454,11 @@ def load(root: Path = LEDGER, quick: bool = False) -> list[dict]:
                     raise ValueError(f"{where}: no {', '.join(missing)}")
                 if unknown := [k for k in r if k not in FIELDS]:
                     raise ValueError(f"{where}: a field that is not kept: {', '.join(unknown)}")
+                for e in r.get("engine_checked") or []:
+                    try:
+                        parse(e)
+                    except ValueError as err:
+                        raise ValueError(f"{where}: {err}") from None
                 r = {**r, "book": d, "file": f.name}
                 if row_id(r) in seen:
                     raise ValueError(f"{where}: a second row of this id")
@@ -519,7 +481,7 @@ def dump(rows: list[dict]) -> str:
             v = r.get(k)
             if v is None or v is False or v == "" or v == []:
                 continue
-            if k == "engine_checked":
+            if k == "engine_checked" or k in INERT:
                 out += [f"{lead}{k}:", *(f"  - {json.dumps(x, ensure_ascii=False)}" for x in v)]
             elif k == "readings":
                 out.append(f"{lead}{k}:")
@@ -548,17 +510,10 @@ def write(ev: list[dict], root: Path = LEDGER) -> int:
 
 def retest(m, r: dict) -> dict:
     """What the engine says now at the places the row recorded: {tests, same, moved: [(rāwī, slot)…], unasked}."""
-    tests, forms, kinds = [], [], []
-    for e in r.get("engine_checked") or []:
-        other = parse_kind(e)
-        if other:
-            kinds += other
-            continue
-        said = parse_forms(e)
-        forms += said or parse_labels(e)
-        tests += [] if said else parse_entry(e, [str(p) for p in r.get("places") or []])
-    res = {"tests": len(tests) + len(forms) + len(kinds), "same": 0, "moved": [], "unasked": 0}
-    for t, run in [(t, run_test) for t in tests] + [(t, run_forms) for t in forms] + [(t, run_kind) for t in kinds]:
+    asked = [(run, t) for run, tests in map(parse, r.get("engine_checked") or []) for t in tests]
+    asked.sort(key=lambda x: (run_test, run_forms, run_kind).index(x[0]))
+    res = {"tests": len(asked), "same": 0, "moved": [], "unasked": 0}
+    for run, t in asked:
         v = run(m, t)
         if v == "same":
             res["same"] += 1
@@ -593,9 +548,9 @@ def classify(r: dict, res: dict) -> tuple[str, str]:
                            f"page, first {first}")
     if asked:
         return "holds", ""
-    if r.get("same_as") and not r.get("engine_checked"):
+    if r.get("same_as") and not r.get("engine_checked") and not r.get("not_asked"):
         return "not_testable", "repeats or sums up other rows (same_as); tested there"
-    if res["tests"] == 0 and r.get("engine_checked"):
+    if res["tests"] == 0 and r.get("not_asked"):
         why = "the recorded readings cannot be paired with places"
     elif res["unasked"]:
         why = "the engine refused every place"
@@ -673,6 +628,28 @@ def unbuilt(rows: list[dict], book: str | None = None) -> list[str]:
     return out
 
 
+def inert(rows: list[dict], field: str) -> list[tuple]:
+    """(row, entry) of every entry in one of the INERT fields."""
+    return [(r, e) for r in rows for e in r.get(field) or []]
+
+
+def unasked(rows: list[dict], book: str | None = None) -> list[str]:
+    """Lines for `--unasked`: the entries no question is made of, then those asked in part, by page."""
+    out = []
+    for field, title in (("not_asked", "not asked"), ("partly_asked", "asked in part (the questions are in `engine_checked`)")):
+        sel = sorted((x for x in inert(rows, field) if book is None or x[0]["book"] == book), key=lambda x: row_id(x[0]))
+        out.append(f"== {title}: {len(sel)}")
+        out += [f"  {r['book']} {r['page']} n{r['n']}: {e}" for r, e in sel]
+    return out
+
+
+def unasked_summary(rows: list[dict]) -> str:
+    no = inert(rows, "not_asked")
+    alone = sum(bool(r.get("not_asked")) and not r.get("engine_checked") for r in rows)
+    return (f"not asked: {len(no)} entries in {len({row_id(r) for r, _ in no})} rulings, {alone} of them with nothing else to ask; "
+            f"asked in part: {len(inert(rows, 'partly_asked'))} (`--unasked`)")
+
+
 def summary(ev: list[dict]) -> list[str]:
     out = []
     for b in BOOKS:
@@ -687,6 +664,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--write", action="store_true", help="store in each row the state and reason found now")
     ap.add_argument("--accept", action="store_true", help="with --write: a `holds` that is lost is accepted")
     ap.add_argument("--unbuilt", action="store_true", help="print the rulings not built, by page")
+    ap.add_argument("--unasked", action="store_true", help="print the entries no question is put for, by page")
     ap.add_argument("--book", choices=BOOKS)
     ap.add_argument("--quick", action="store_true", help="the first file of each book only")
     ap.add_argument("--show", type=int, default=15, help="how many lines of problems to print")
@@ -704,8 +682,11 @@ def main(argv: list[str] | None = None) -> int:
     if a.unbuilt:       # from the stored states: no engine run
         print("\n".join(unbuilt(rows, a.book)))
         return 0
+    if a.unasked:
+        print("\n".join(unasked(rows, a.book)))
+        return 0
     ev = evaluate(rows, a.jobs)
-    print("\n".join(summary(ev)))
+    print("\n".join([*summary(ev), unasked_summary(rows)]))
     probs = problems(ev)
     lost = sum(p.startswith("LOST") for p in probs)
     held = sum(e["state"] == "holds" for e in ev)

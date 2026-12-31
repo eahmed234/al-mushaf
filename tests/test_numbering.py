@@ -106,7 +106,7 @@ class Numbering(unittest.TestCase):
             with self.subTest(r):
                 verses = N.kfgqpc_verses(r)
                 self.assertEqual(sorted(verses), list(range(1, 115)))
-                self.assertEqual(N.surah_totals(r), {s: len(v) for s, v in verses.items()})
+                self.assertEqual(Counter(wid(w)[0] for w in N.numbers(r)), {s: len(v) for s, v in verses.items()})
 
     def test_khulf_overrides_follow_the_print(self):
         for r, slot, end in (("qunbul", "78:40:4", True), ("bazzi", "91:14:2", False),

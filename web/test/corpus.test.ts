@@ -13,7 +13,6 @@ import { catalogueLabeller, type RuleLabeller } from "../src/labels.ts";
 import { DEFAULT_TEXT_WIDTH, fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { layoutPage, type DrawGlyph, type DrawList, type FitLine, type PageView } from "../src/layout.ts";
 import { SIGN_GLYPH, type Shaper } from "../src/shape.ts";
-import { indopakView } from "../src/indopak.ts";
 import { layoutSpaced, lineShifts, readerGeometry } from "../src/setting.ts";
 import { globalConflicts } from "../src/options.ts";
 import type { Pack } from "../src/pack.ts";
@@ -22,8 +21,9 @@ import { createHash } from "node:crypto";
 import { fontBytes, loadIndopak, loadShaper, loadShapes, loadView, publishedCatalogue, REPO, VIEWS } from "../scripts/node.ts";
 import { codeFiles, codeKey, ENTRIES, importsOf, jobsOf, runUnits } from "./corpus.ts";
 import { loadUnit, UNITS } from "./corpus_units.ts";
+import { inIndopak, withTable } from "./dressed.ts";
 import { memoFit, spacedFrom, type ViewCtx } from "./fits.ts";
-import { checkPauses, withTable } from "./pause_checks.ts";
+import { checkPauses } from "./pause_checks.ts";
 import { viewsDir } from "./units/drawing.ts";
 import type { Unit } from "./units/unit.ts";
 import { labelsOf } from "./units/views.ts";
@@ -282,7 +282,7 @@ const freeze = <T>(x: T): T => { if (x && typeof x === "object" && !Object.isFro
 test("words placed once are the words placed each time (`Shaper.placed`), in both scripts, with their dots and their imālah signs", async () => {
   const drawn = (s: Shaper, v: PageView) => ["with", "without"].map((marks) => layoutPage(s, v, { style: SLICE_STYLE, geometry: ctx.geom, marks: marks === "with" }));
   let words = 0, placed = 0, dots = 0, taqlils = 0;
-  for (const [load, view] of [[loadShaper, (v: PageView) => v], [loadIndopak, (v: PageView) => indopakView(v)]] as const) {
+  for (const [load, view] of [[loadShaper, (v: PageView) => v], [loadIndopak, (v: PageView) => inIndopak(v)]] as const) {
     const each = await load(), once = await load(), kept = (once.placed = new Map());
     for (const page of [19, 382, 526]) for (const rawi of ["warsh", "duri_abuamr", "khalaf_an_hamzah"]) {   // (dots on p. 382, taqlīl on p. 526)
       const v = view(loadView(rawi, page)), own = drawn(each, v);

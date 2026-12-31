@@ -6,8 +6,7 @@ import unittest
 from pathlib import Path
 
 from checks.farsh_rasm import RASM, skeleton
-from mushaf_core import yamlio
-from mushaf_model import sources
+from mushaf_core import farsh, yamlio
 from mushaf_model.api import hafs_text
 
 from . import shared
@@ -24,7 +23,7 @@ def wujuh(rawi: str, slot: str, m=None) -> list[str]:
 
 def file_order(rawi: str, slot: str) -> list[str]:
     """The same in the order of data/farsh_text."""
-    return [g["text"] for g in sources.farsh_texts()[slot]["groups"] if rawi in g["readers"]]
+    return [g["text"] for g in farsh.texts(int(slot.split(":")[0]))[slot]["groups"] if rawi in g["readers"]]
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -138,7 +137,6 @@ class FarshWanted(unittest.TestCase):
             self.assertIsNone(word_of(r, "18:96:1").wanted, r)
 
     def test_an_empty_one_is_refused(self):
-        from mushaf_core import farsh
         d = farsh.texts(18)["18:96:1"]
         opts = farsh.options("18:96:1", farsh.books(18))
         self.assertEqual(farsh.place_problems("18:96:1", d, opts), [])

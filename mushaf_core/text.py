@@ -4,10 +4,18 @@ Sources write the same thing with different codepoints. Every text read goes thr
 `normalize`, so later comparisons are about readings, not encodings. The target is the KFGQPC
 v2.0 Hafs encoding the spine uses. Each rule says what it changes and why; nothing here changes
 what a word says.
+
+    clusters(word)      one base character and the marks after it
+    normalize(word)     the internal encoding of one word
+    plain(word)         the word's letters only, hamzah forms as alif, ى as ي
+    core(cluster)       a cluster without pause signs
+    letters(word)       the word's clusters without pause signs, empty ones dropped: what the patterns read
+    fold(s), skel(word) the letters a book word is matched by
 """
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from functools import lru_cache
 
@@ -96,3 +104,41 @@ def drop_shadda_first(word: str) -> str:
     if cls:
         cls[0] = cls[0].replace(SHADDA, "")
     return "".join(cls)
+
+
+# --- letters ------------------------------------------------------------------------------
+
+@lru_cache(maxsize=1 << 17)   # (pure: the base words and the rules ask it of the same few thousand texts)
+def plain(w: str) -> str:
+    """The word's letters only (hamzah forms as alif, alif maqṣūrah as yāʾ)."""
+    w = re.sub("[ً-ٰٟۖ-ۭـ]", "", w)
+    return re.sub("[أإآٱ]", "ا", w).replace("ى", "ي")
+
+
+def letters(w: str) -> list[str]:
+    """The word's clusters as the patterns read them: pause signs out, empty clusters dropped (a new list each call;
+    the work is kept per text, `_letters`)."""
+    return list(_letters(w))
+
+
+@lru_cache(maxsize=1 << 17)
+def _letters(w: str) -> tuple[str, ...]:
+    return tuple(c for c in (core(c) for c in clusters(w)) if c)
+
+
+# --- fold and skeleton ----------------------------------------------------------------------
+
+_MARKS = re.compile("[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]")
+_ALIF = str.maketrans("أإآٱى", "ااااي")
+
+
+def fold(s: str) -> str:
+    """Marks and tatweel out, أ إ آ ٱ as ا and ى as ي. (tools.book.fold)"""
+    return _MARKS.sub("", s).translate(_ALIF)
+
+
+def skel(w: str) -> str:
+    """Letters for matching a book word with a Ḥafṣ word: no marks, alifs, hamzah or tatweel."""
+    w = fold(w).replace("ى", "ي")
+    w = re.sub("[أإؤئآ]", "ء", w)  # one hamzah, any seat
+    return re.sub("[^ء-ي]|[اـ]", "", w)

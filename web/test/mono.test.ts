@@ -10,7 +10,7 @@ import { layoutSpaced, LINE_CLEAR, lineNeeds, readerGeometry } from "../src/sett
 import { toSVG } from "../src/paint.ts";
 import type { Shaper } from "../src/shape.ts";
 import { SLICE_STYLE } from "../src/style.ts";
-import { indopakView } from "../src/indopak.ts";
+import { inIndopak } from "./dressed.ts";
 import { loadIndopak, loadShaper, loadView } from "../scripts/node.ts";
 
 const madina = await loadShaper(), indopak = await loadIndopak(), MONO = monoStyle(SLICE_STYLE);
@@ -18,7 +18,7 @@ const geom = readerGeometry(madina.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH);
 const PAGES: [string, number][] = [["warsh", 3], ["khalaf_an_hamzah", 4], ["susi", 200], ["abul_harith", 226], ["ibn_wardan", 235], ["duri_abuamr", 19], ["bazzi", 249], ["ibn_jammaz", 282]];
 const lay = (rawi: string, p: number, style = MONO, ip = false) => {
   const v = loadView(rawi, p);
-  return layoutSpaced(ip ? indopak : madina, ip ? indopakView(v) : v, { style, geometry: geom, legend: false });
+  return layoutSpaced(ip ? indopak : madina, ip ? inIndopak(v) : v, { style, geometry: geom, legend: false });
 };
 const hues = (svg: string) => [...new Set(svg.match(/#[0-9a-f]{6}\b/gi) ?? [])].filter((c) => !(c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7)));
 const lines = (dl: DrawList) => dl.decorations.filter((d) => d.kind === "bar" && d.label === "letter") as Extract<DrawList["decorations"][number], { kind: "bar" }>[];

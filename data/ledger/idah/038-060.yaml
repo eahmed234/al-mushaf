@@ -50,6 +50,9 @@ rulings:
   ruling: "First form of difference: the shaykh with both his ruwāt differs from his aṣl with both of his. Example: Yaʿqūb reads tattakhidhū (al-Isrāʾ 2) with tāʾ of address, Abū ʿAmr with yāʾ (pp41-42)."
   places: ["17:2:9"]
   engine_checked:
+  - "ruways 17:2:9 → تَتَّخِذُواْ"
+  - "rawh 17:2:9 → تَتَّخِذُواْ"
+  partly_asked:
   - "ruways 17:2:9 → تَتَّخِذُواْ (no record)"
   - "rawh 17:2:9 → تَتَّخِذُواْ (no record)"
 - page: 42
@@ -167,6 +170,9 @@ rulings:
   engine: "agrees"
   ruling: "Ruways reads kāfirīn with imālah of the alif, with or without the article."
   engine_checked:
+  - "ruways 2:19:19 → بِٱلۡكٰٜفِرِينَ"
+  - "ruways 2:34:13 → ٱلۡكٰٜفِرِينَ"
+  partly_asked:
   - "ruways 2:19:19 → بِٱلۡكٰٜفِرِينَ (imala_kafirin, imala)"
   - "ruways 2:34:13 → ٱلۡكٰٜفِرِينَ (imala_kafirin, imala)"
 - page: 47
@@ -340,6 +346,9 @@ rulings:
   engine: "agrees"
   ruling: "Khalaf reads al-ṣirāṭ wherever it comes, with or without the article, with pure ṣād, differing from his riwāyah from Ḥamzah."
   engine_checked:
+  - "ishaq 1:6:2 → ٱلصِّرَٰطَ"
+  - "ishaq 1:7:1 → صِرَٰطَ"
+  partly_asked:
   - "ishaq 1:6:2 → ٱلصِّرَٰطَ (no record)"
   - "ishaq 1:7:1 → صِرَٰطَ (no record)"
 - page: 53
@@ -368,6 +377,10 @@ rulings:
   engine: "agrees"
   ruling: "Khalaf reads the hāʾ of ʿalayhim, ilayhim, ladayhim with kasr wherever they come, differing from his aṣl, when a mutaḥarrik follows; before a sākin see page 59."
   engine_checked:
+  - "ishaq 1:7:4 → عَلَيۡهِمۡ"
+  - "ishaq 2:6:5 → عَلَيۡهِمۡ"
+  - "ishaq 3:44:9 → لَدَيۡهِمۡ"
+  partly_asked:
   - "ishaq 1:7:4 → عَلَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
   - "ishaq 2:6:5 → عَلَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
   - "ishaq 3:44:9 → لَدَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
@@ -378,6 +391,9 @@ rulings:
   engine: "agrees"
   ruling: "Yaʿqūb reads with ḍamm every hāʾ of the masculine plural pronoun after a sākin yāʾ: ʿalayhim, ilayhim, ladayhim, fīhim, yuzakkīhim, fa-yuwaffīhim, mithlayhim, ṣayāṣīhim, jannatayhim (pp54-55)."
   engine_checked:
+  - "ruways 1:7:4 → عَلَيۡهُمۡ"
+  - "rawh 2:129:3 → فِيهُمۡ"
+  partly_asked:
   - "ruways 1:7:4 → عَلَيۡهُمۡ (ha_jam_yaa, damm_ha)"
   - "rawh 2:129:3 → فِيهُمۡ (ha_jam_yaqub, damm_ha)"
 - page: 55
@@ -387,6 +403,9 @@ rulings:
   engine: "agrees"
   ruling: "Yaʿqūb likewise reads with ḍamm the hāʾ of the feminine plural pronoun after a sākin yāʾ (ʿalayhinna, ilayhinna, fīhinna, aydīhinna)."
   engine_checked:
+  - "ruways 55:56:1 → فِيهُنَّ"
+  - "rawh 60:12:25 → أَيۡدِيهُنَّ"
+  partly_asked:
   - "ruways 55:56:1 → فِيهُنَّ (ha_jam_yaqub, damm_ha)"
   - "rawh 60:12:25 → أَيۡدِيهُنَّ (ha_jam_yaqub, damm_ha)"
 - page: 55
@@ -396,6 +415,8 @@ rulings:
   engine: "agrees"
   ruling: "Yaʿqūb likewise reads with ḍamm the hāʾ of the dual pronoun after a sākin yāʾ (fīhimā, ʿalayhimā)."
   engine_checked:
+  - "ruways 2:229:31 → عَلَيۡهُمَا"
+  partly_asked:
   - "ruways 2:229:31 → عَلَيۡهُمَا (ha_jam_yaqub, damm_ha)"
 - page: 55
   n: 3
@@ -404,6 +425,8 @@ rulings:
   engine: "agrees"
   ruling: "A hāʾ of these pronouns not after a yāʾ (lahum, minhum, rabbuhum, ʿāshirūhunna, minhunna, abūhumā, minhumā …): Yaʿqūb reads like the other readers."
   engine_checked:
+  - "ruways 2:7:4 → قُلُوبِهِمۡ"
+  partly_asked:
   - "ruways 2:7:4 → قُلُوبِهِمۡ (no ha_jam record)"
 - page: 55
   n: 4
@@ -412,6 +435,9 @@ rulings:
   engine: "agrees"
   ruling: "After a mutaḥarrik yāʾ (ayyuhum, ammāniyyuhum, aydiyahum, aydiyahumā …) Yaʿqūb reads like the others."
   engine_checked:
+  - "ruways 12:31:21 → أَيۡدِيَهُنَّ"
+  - "ruways 76:21:1 → عَٰلِيَهُمۡ"
+  partly_asked:
   - "ruways 12:31:21 → أَيۡدِيَهُنَّ (no record)"
   - "ruways 76:21:1 → عَٰلِيَهُمۡ (no ha_jam record)"
 - page: 55
@@ -421,6 +447,8 @@ rulings:
   engine: "agrees"
   ruling: "The singular pronoun after a sākin yāʾ (ʿalayhi, ilayhi, fīhi, nuṣlīhi, ladayhi, nuʾtīhi): Yaʿqūb does not read it with ḍamm but with kasr, like the other readers."
   engine_checked:
+  - "ruways 48:10:21 → عَلَيۡهِ"
+  partly_asked:
   - "ruways 48:10:21 → عَلَيۡهِ (Ḥafṣ reads عَلَيۡهُ)"
 - page: 56
   n: 1
@@ -430,6 +458,11 @@ rulings:
   ruling: "Ruways alone reads with ḍamm, in waṣl and at a stop, the hāʾ of the plural pronoun after a yāʾ dropped for jazm or the imperative, in fifteen places: al-Aʿrāf 38, 169, 203; al-Tawbah 14, 70; Yūnus 39; al-Ḥijr 3; Ṭāhā 133; al-Nūr 32; al-ʿAnkabūt 51; al-Aḥzāb 68; al-Ṣāffāt 11, 149; Ghāfir 7, 9."
   places: ["7:38:30", "7:169:15", "7:203:3", "9:14:5", "9:70:2", "10:39:8", "15:3:4", "20:133:8", "24:32:11", "29:51:2", "33:68:2", "37:11:1", "37:149:1", "40:7:25", "40:9:1"]
   engine_checked:
+  - "ruways 7:38:30 → فَـَٔاتِهُمۡ"
+  - "ruways 24:32:11 → يُغۡنِهُمُ"
+  - "ruways 37:11:1 → فَٱسۡتَفۡتِهُمۡ"
+  - "ruways 40:9:1 → وَقِهُمُ"
+  partly_asked:
   - "ruways 7:38:30 → فَـَٔاتِهُمۡ (ha_jam_dropped, damm_ha)"
   - "ruways 24:32:11 → يُغۡنِهُمُ (ha_jam_dropped, damm_ha)"
   - "ruways 37:11:1 → فَٱسۡتَفۡتِهُمۡ (ha_jam_dropped, damm_ha)"
@@ -442,6 +475,9 @@ rulings:
   ruling: "Excepted: wa-man yuwallihim (al-Anfāl 16), which Ruways reads with kasr of the hāʾ like the rest."
   places: ["8:16:2"]
   engine_checked:
+  - "ruways 8:16:2 → يُوَلِّهِمۡ"
+  - "rawh 8:16:2 → يُوَلِّهِمۡ"
+  partly_asked:
   - "ruways 8:16:2 → يُوَلِّهِمۡ (no ha_jam record)"
   - "rawh 8:16:2 → يُوَلِّهِمۡ (no ha_jam record)"
 - page: 57
@@ -452,6 +488,10 @@ rulings:
   ruling: "All but Ruways read those fifteen places with kasr; Abū Jaʿfar, Khalaf and Rawḥ read with kasr where Ruways alone reads ḍamm."
   places: ["7:38:30", "24:32:11", "40:9:1"]
   engine_checked:
+  - "rawh 7:38:30 → فَـَٔاتِهِمۡ"
+  - "ishaq 7:38:30 → فَـَٔاتِهِمۡ"
+  - "ibn_wardan 7:38:30 → فَـَٔاتِهِمُۥ"
+  partly_asked:
   - "rawh 7:38:30 → فَـَٔاتِهِمۡ (ha_jam_dropped, kasr_ha)"
   - "ishaq 7:38:30 → فَـَٔاتِهِمۡ (ha_jam_dropped, kasr_ha)"
   - "ibn_wardan 7:38:30 → فَـَٔاتِهِمُۥ (ha_jam_dropped, kasr_ha)"
@@ -462,6 +502,10 @@ rulings:
   engine: "agrees"
   ruling: "Abū Jaʿfar and Khalaf read with kasr everything Yaʿqūb reads with ḍamm (the hāʾ of the plural, feminine plural and dual after a sākin yāʾ, before a mutaḥarrik)."
   engine_checked:
+  - "ishaq 2:129:3 → فِيهِمۡ"
+  - "ibn_wardan 55:56:1 → فِيهِنَّ"
+  - "ibn_wardan 1:7:4 → عَلَيۡهِمُۥ"
+  partly_asked:
   - "ishaq 2:129:3 → فِيهِمۡ (ha_jam_yaqub, kasr_ha)"
   - "ibn_wardan 55:56:1 → فِيهِنَّ (ha_jam_yaqub, kasr_ha)"
   - "ibn_wardan 1:7:4 → عَلَيۡهِمُۥ (ha_jam_yaa, kasr_ha)"
@@ -472,6 +516,9 @@ rulings:
   engine: "agrees"
   ruling: "Abū Jaʿfar reads the mīm of the plural with ḍamm joined to a wāw in waṣl when a mutaḥarrik follows, a hamzah (al-Baqarah 6, 78; al-Māʾidah 105) or another letter (al-Baqarah 7) (pp57-58)."
   engine_checked:
+  - "ibn_wardan 2:6:5 → عَلَيۡهِمُۥ"
+  - "ibn_wardan 2:7:4 → قُلُوبِهِمُۥ"
+  partly_asked:
   - "ibn_wardan 2:6:5 → عَلَيۡهِمُۥ (silah_mim_hamza, silah)"
   - "ibn_wardan 2:7:4 → قُلُوبِهِمُۥ (silah_mim, silah)"
 - page: 58
@@ -489,6 +536,9 @@ rulings:
   engine: "agrees"
   ruling: "From the silence about them, Yaʿqūb and Khalaf agree with their aṣl in leaving the ṣilah (sukūn of the mīm)."
   engine_checked:
+  - "ruways 1:7:4 → عَلَيۡهُمۡ"
+  - "ishaq 2:6:5 → عَلَيۡهِمۡ"
+  partly_asked:
   - "ruways 1:7:4 → عَلَيۡهُمۡ (silah_mim, sukun)"
   - "ishaq 2:6:5 → عَلَيۡهِمۡ (silah_mim_hamza, sukun)"
 - page: 58
@@ -499,6 +549,10 @@ rulings:
   ruling: "Before a sākin Yaʿqūb makes the mīm follow the vowel of the hāʾ: where he reads the hāʾ with ḍamm (after a sākin yāʾ: ʿalayhimu l-qawl al-Qaṣaṣ 63, ilayhimu thnayn Yā Sīn 14, yurīhimu llāh al-Baqarah 167) he reads the mīm with ḍamm."
   places: ["28:63:4", "36:14:3", "2:167:14"]
   engine_checked:
+  - "ruways 2:167:14 → يُرِيهُمُ"
+  - "rawh 36:14:3 → إِلَيۡهُمُ"
+  - "ruways 2:61:38 → عَلَيۡهُمُ"
+  partly_asked:
   - "ruways 2:167:14 → يُرِيهُمُ (ha_jam_sakin_yaa damm_ha, mim_jam_sakin itbaa)"
   - "rawh 36:14:3 → إِلَيۡهُمُ (ha_jam_sakin_yaa damm_ha, mim_jam_sakin itbaa)"
   - "ruways 2:61:38 → عَلَيۡهُمُ (ha_jam_sakin_yaa damm_ha, mim_jam_sakin itbaa)"
@@ -510,9 +564,13 @@ rulings:
   ruling: "Where Yaʿqūb reads the hāʾ with kasr (after a kasrah: fī qulūbihimi l-ʿijl al-Baqarah 93, bihimi l-asbāb al-Baqarah 166, min yawmihimi lladhī al-Dhāriyāt 60) he reads the mīm with kasr; so he differs from his aṣl where a sākin yāʾ precedes the hāʾ (pp58-59)."
   places: ["2:93:17", "2:166:11", "51:60:5"]
   engine_checked:
-  - "ruways 2:93:17 → قُلُوبِهِمِ (ha_jam_sakin_kasra kasr_ha, mim_jam_sakin itbaa)"
+  - "ruways 2:93:17 → قُلُوبِهِمِ"
   - "rawh 2:166:11 → بِهِمِ"
   - "ruways 51:60:5 → يَوۡمِهِمِ"
+  - "rawh 24:32:11 → يُغۡنِهِمِ"
+  - "ruways 24:32:11 → يُغۡنِهُمُ"
+  partly_asked:
+  - "ruways 2:93:17 → قُلُوبِهِمِ (ha_jam_sakin_kasra kasr_ha, mim_jam_sakin itbaa)"
   - "rawh 24:32:11 → يُغۡنِهِمِ (ha_jam_dropped kasr_ha, itbaa)"
   - "ruways 24:32:11 → يُغۡنِهُمُ (ha_jam_dropped damm_ha, itbaa)"
 - page: 59
@@ -522,6 +580,9 @@ rulings:
   engine: "agrees"
   ruling: "Abū Jaʿfar and Khalaf follow their aṣl in the mīm before a sākin: ḍamm always."
   engine_checked:
+  - "ibn_wardan 2:166:11 → بِهِمُ"
+  - "ishaq 2:93:17 → قُلُوبِهُمُ"
+  partly_asked:
   - "ibn_wardan 2:166:11 → بِهِمُ (mim_jam_sakin, damm_mim)"
   - "ishaq 2:93:17 → قُلُوبِهُمُ (mim_jam_sakin, damm_mim)"
 - page: 59
@@ -532,9 +593,12 @@ rulings:
   ruling: "In the hāʾ before that mīm Abū Jaʿfar follows his aṣl: kasr always, after a sākin yāʾ (ʿalayhimu l-qitāl al-Baqarah 246, yurīhimu llāh) or a kasrah (min yawmihimu lladhī). His reading: kasr of the hāʾ, ḍamm of the mīm (waṣl)."
   places: ["2:246:46", "2:167:14", "51:60:5"]
   engine_checked:
+  - "ibn_wardan 2:167:14 → يُرِيهِمُ"
+  - "ibn_wardan 51:60:5 → يَوۡمِهِمُ"
+  - "ibn_wardan 24:32:11 → يُغۡنِهِمُ"
+  partly_asked:
   - "ibn_wardan 2:167:14 → يُرِيهِمُ (ha_jam_sakin_yaa kasr_ha, damm_mim)"
   - "ibn_wardan 51:60:5 → يَوۡمِهِمُ (ha_jam_sakin_kasra kasr_ha, damm_mim)"
-  - "ibn_wardan 24:32:11 → يُغۡنِهِمُ"
 - page: 59
   n: 3
   state: "holds"

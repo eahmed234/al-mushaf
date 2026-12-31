@@ -3,9 +3,8 @@ import itertools
 import unittest
 
 from mushaf_core.ruwat import RUWAT
-from mushaf_core.text import clusters
+from mushaf_core.text import IMALA, clusters
 from mushaf_model import api
-from mushaf_model.text import IMALA
 
 from . import needs
 from .needs import sources
@@ -190,7 +189,6 @@ class Shadowed(unittest.TestCase):
     the place entries (the key's own statement wins, and the value is never offered) is named."""
 
     def test_none_and_planted(self):
-        from mushaf_model.sources import RUWAT
         from mushaf_model.statements import read_dir
         from mushaf_model.validate import shadowed
         sts, keys, lemmas = read_dir()

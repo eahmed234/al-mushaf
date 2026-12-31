@@ -4,7 +4,7 @@ import re
 import unicodedata
 import unittest
 
-from mushaf_model.text import DAMMA, FATHA, KASRA, SHADDA, SUKUN, TANWIN, letters
+from mushaf_core.text import DAMMA, FATHA, KASRA, SHADDA, SUKUN, TANWIN, letters
 
 from . import needs
 from .needs import sources

@@ -31,7 +31,6 @@
 4 test_madd_place.SoundPlace.test_a_lam_after_an_alif_needs_the_alif_passed_over
 14 test_marks.Signs.setUpClass
 9 test_model.AgainstKFGQPC.test_al_fatihah_and_al_baqarah
-4 test_model.Copies.test_loaders
 5 test_model.Slots.test_the_slots_of_a_reference
 7 test_mudgham.MudghamLists.test_a_place_the_book_says_is_not_merged
 6 test_numbering.Numbering.test_khulf_overrides_follow_the_print

@@ -924,18 +924,6 @@ def page_result(rawi: str, page: int, a: np.ndarray, view: dict, minpx: int = MI
 
 # ---------------------------------------------------------------- the sheet
 
-def _engine_png(arch, text: str, sub: str, w: int = 300, h: int = 70):
-    import pymupdf
-    doc = pymupdf.open()
-    pg = doc.new_page(width=w, height=h)
-    css = f"@font-face{{font-family:q;src:url({FONT})}}"
-    html = (f'<div dir="rtl" style="font-family:q;font-size:26px;line-height:1.5">{text}</div>'
-            f'<div dir="rtl" style="font-family:q;font-size:15px;color:#555">{sub}</div>')
-    pg.insert_htmlbox(pymupdf.Rect(0, 0, w, h), html, css=css, archive=arch)
-    pix = pg.get_pixmap(dpi=96)
-    return np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.h, pix.w, pix.n)[:, :, :3]
-
-
 def sheet(res: dict, a: np.ndarray, path: Path, kinds=("print_only", "engine_only"), limit: int = 40) -> bool:
     """One PNG: a row per mismatch, the print's crop of the word (left) beside the engine's word (right), under its
     caption. False (nothing written) when the page has no mismatch."""

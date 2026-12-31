@@ -14,11 +14,12 @@ import { signsBefore, withPauseSigns, type PauseTable } from "../src/pausesigns.
 import { composed, type StopBundle, type StopOn, type StopPage, type StopRow } from "../src/stops.ts";
 import { allowsStop, stopBefore, stopSet, stopsOf, stopWords } from "../src/stopset.ts";
 import { indopakView } from "../src/indopak.ts";
+import { dress, signsOf, withStops, type Dressing } from "../src/dress.ts";
 import { fontBytes, loadShaper, REPO } from "../scripts/node.ts";
 import { DEFAULT_TEXT_WIDTH, LINE_PITCH } from "../src/justify.ts";
 import { readerGeometry } from "../src/setting.ts";
 import { checkView } from "./view_checks.ts";
-import { checkPauses, withTable } from "./pause_checks.ts";
+import { checkPauses } from "./pause_checks.ts";
 import { checkScript, scriptCtx } from "./indopak_checks.ts";
 import { SectionsFailed } from "./sections.ts";
 import { loadPack, loadStops } from "./packs.ts";
@@ -113,7 +114,7 @@ test("a stop an option of the reader's changes is left joined, with the option's
 // --- built pages -------------------------------------------------------------------------------------------------------
 
 const TABLE = JSON.parse(readFileSync(join(REPO, "data", "layout", "pause_indopak13.json"), "utf8")) as PauseTable;
-/** The page with the setting's stops, as the reader draws it. */
+/** The page with the setting's stops, by the functions that draw them one by one. */
 function drawn(rawi: string, n: number, set: "ends" | "firm" | "signs", signs: PauseTable | null, choice: Record<string, string> = {}) {
   const pack = loadPack(rawi, n), b = loadStops(rawi, n)!, page = b.pages[String(n)], v = resolve(pack, choice);
   const signed = signs ? withPauseSigns(v, signs) : v, wanted = stopsOf(pack, signed, page, set, signs ? signsBefore(signed, signs) : undefined);
@@ -163,11 +164,14 @@ const BUSY = [["khalaf_an_hamzah", 582], ["khalaf_an_hamzah", 285], ["warsh", 57
 test("the pages the stops change most pass the checks every joined page is held to, in either script", { skip: !loadStops("hafs", 1) && "no stop data" }, async () => {
   const shaper = await loadShaper(), script = await scriptCtx();
   const ctx = { shaper, geom: readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH), fontSha: createHash("sha256").update(fontBytes()).digest("hex") };
+  const d: Dressing = { layout: "madinah15", script: "indopak", pauses: TABLE, print: null };
   for (const [rawi, n] of BUSY) {
-    const { got } = drawn(rawi, n, "signs", TABLE), pack = loadPack(rawi, n) as Pack & { before?: string; after?: string }, v = withTable(got.view);
+    const pack = loadPack(rawi, n), b = loadStops(rawi, n)!;
+    const stops = withStops(pack, {}, resolve(pack, {}), signsOf(d), { set: "signs", bundle: b, page: b.pages[String(n)] });
+    const v = dress({ pack, view: stops.view }, { ...d, script: "madinah" });
     checkView(ctx, drawn(rawi, n, "signs", null).got.view);
-    checkPauses(ctx, got.view, v);
-    checkScript(script, v, indopakView(v, { before: pack.before, after: pack.after, stops: new Map(got.on.map((x) => [x.slot, undefined])) }));
+    checkPauses(ctx, stops.view, v);
+    checkScript(script, v, dress({ pack, view: stops.view, stops }, d));
   }
   // broken input: a stop form with a mark past its last letter
   const b = structuredClone(loadStops("warsh", 574)!), page = b.pages["574"], pack = loadPack("warsh", 574);

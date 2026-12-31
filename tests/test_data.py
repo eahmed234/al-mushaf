@@ -3,19 +3,19 @@ reading follows them."""
 import re
 import unittest
 
-from mushaf_core.paths import ROOT, SPINE
+from mushaf_core import yamlio
+from mushaf_core.paths import DATA, ROOT, SPINE
 from mushaf_core.ruwat import RUWAT
 from mushaf_core.spine import words
 from mushaf_model import relations as RL
 from mushaf_model.api import Mushaf
-from mushaf_model.sources import DATA, load_yaml
 from mushaf_model.statements import load
 
 from .needs import sources
 from .shared import mushaf, planted, word
 
 
-KEYS = load_yaml(DATA / "statements" / "keys.yaml")
+KEYS = yamlio.load(DATA / "statements" / "keys.yaml")
 
 
 def problems(places: list) -> list:
@@ -127,7 +127,6 @@ class TiedRows(unittest.TestCase):
         return [r["id"] for r in rows if not r.get("cite")]
 
     def rows(self):
-        from mushaf_core import yamlio
         return yamlio.safe_load((DATA / "relations" / "equalities.yaml").read_text(encoding="utf-8"))
 
     def test_only_the_idle_rows_have_no_cite(self):
@@ -265,7 +264,7 @@ class StatementsHoldNoBookText(unittest.TestCase):
         files = [p for p in sorted((ROOT / "data" / "statements").glob("*.yaml")) if p.name not in SHOWN_NAMES]
         self.assertTrue(files)
         for p in files:
-            doc = load_yaml(p)
+            doc = yamlio.load(p)
             self.assertEqual(arabic_runs(doc, p.name if p.name == "lemmas.yaml" else ""), [], p.name)
         three = " ".join(words()[f"2:255:{n}"] for n in (1, 2, 3))
         self.assertTrue(arabic_runs([{"id": "x", "rule": "badal", "where": {}, "values": {}, "cite": [three]}]))

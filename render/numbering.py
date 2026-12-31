@@ -39,6 +39,7 @@ from mushaf_core import counts as C
 from mushaf_core import yamlio
 from mushaf_core.kfgqpc import load
 from mushaf_core.paths import BUILD, DATA, SOURCES
+from mushaf_core.skeleton import align_skel as skel
 from mushaf_core.spine import wid, words
 from mushaf_model.api import Mushaf
 
@@ -46,8 +47,6 @@ from .lines import page_lines, text_words
 
 PATH = DATA / "layout" / "numbering.yaml"
 NUM = re.compile("[٠-٩۰-۹]+|[ۖ-۞]")
-_DROP = re.compile("[^ء-غف-ي]")
-_FOLD = str.maketrans("أإآٱىؤئةے", "ااااييوهي")
 
 
 # --- the data file ----------------------------------------------------------------------------------
@@ -105,20 +104,7 @@ def verses(rawi: str) -> dict[str, int]:
     return out
 
 
-def surah_totals(rawi: str) -> dict[int, int]:
-    out: Counter = Counter()
-    for w in numbers(rawi):
-        out[wid(w)[0]] += 1
-    return dict(out)
-
-
 # --- KFGQPC's prints --------------------------------------------------------------------------------
-
-@lru_cache(maxsize=None)  # a pure function of the word, asked of the spine's 77,430 words once per print
-def skel(w: str) -> str:
-    """Consonantal skeleton: letters only, hamzah seats folded, alif / wāw / yāʾ / hamzah dropped (checks.counts.skel)."""
-    return _DROP.sub("", w.translate(_FOLD)).replace("ا", "").replace("ء", "").replace("ي", "").replace("و", "")
-
 
 @lru_cache(maxsize=1)
 def spine_by_surah() -> dict[int, list[str]]:

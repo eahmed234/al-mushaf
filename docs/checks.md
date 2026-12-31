@@ -160,7 +160,7 @@ KFGQPC), `B` = `books/`.
 | --- | --- | --- | --- |
 | `python3 -m checks.api [--surah N …] [--rawi R …] [--show N] [--jobs N]` | the reading of whole sūrahs against KFGQPC's eight riwāyāt, word by word, vowel-aware; a word agrees if the default or a switch of the rāwī's wujūh gives KFGQPC's form. Default sūrahs 1-3, all eight; `--all`: every sūrah. `--quick`: Warsh, sūrah 3. Exit status 1 on an open word, or on an entry of `data/kfgqpc_explained.yaml` whose rāwī and sūrah were run and that explains no word of the run, or on a rāwī's sūrah with other unaligned words (KFGQPC dividing them otherwise) than `UNALIGNED` lists | S | statements, farsh, engine |
 | `python3 -m checks.usul_debt [--surah …] [--rawi …] [--out build/usul_debt]` | every open `checks.api` difference, split into uṣūl-only and farsh-like and grouped by cause; default all 114 sūrahs | S | statements, engine |
-| `python3 -m checks.ledger [--write [--accept]] [--quick]` / `--unbuilt [--book B]` | every ruling of `data/ledger` against the engine (below) | S | statements, farsh, engine |
+| `python3 -m checks.ledger [--write [--accept]] [--quick]` / `--unbuilt` / `--unasked` `[--book B]` | every ruling of `data/ledger` against the engine (below) | S | statements, farsh, engine |
 | `python3 -m checks.farsh_written [SŪRAH …]` | `data/farsh_books` and `data/farsh_text`: their shape and their agreement with each other; each text's characters, rasm (`checks/farsh_rasm.py`) and the mark on each letter a reading names (`checks/farsh_marks.py`); exit 1 on any problem | S | farsh |
 | `python3 -m checks.farsh --surah N [--show N] [--report]` | `data/farsh_books` against KFGQPC: farsh differences KFGQPC shows that the table lacks, and the reverse; one sūrah a run | S | farsh |
 | `./mushaf check` (or `python3 -m mushaf_model.validate`) | `data/statements` and `data/relations` are well formed ([data.md](data.md#statements)) | S | statements, relations |
@@ -202,7 +202,12 @@ The check holds the engine to the readings the ledger found right. It does not d
 wrong stays so until someone reads its page again and edits the row. An entry of `engine_checked` can ask for a word's
 text, for every form at a stop or a start inside an āyah, and for what is no text (the ends of a stop, the way between
 two sūrahs, a choice, a rule, two choices that are refused together). The forms of each are in the docstring of
-`checks/ledger.py`; an entry that names a form and does not fit it is an error.
+`checks/ledger.py`; an entry that fits none of them is an error, with its row.
+
+**What is not asked is counted.** What a row says of the engine in words that make no question stands under `not_asked`; the
+words of an entry that said more than the questions made of it (a rule's name, another wajh) stand under `partly_asked`. The
+check reads neither: its summary counts them and `--unasked` lists them. Each number has a ceiling in `tests/test_ledger.py`
+and only shrinks: an entry leaves when its question is written in one of the forms, from the page.
 
 The ledger tests what KFGQPC cannot: every ruling of a chapter, not only the words that eight prints write.
 
@@ -317,7 +322,9 @@ over every page (`web/test/units/`) and have a register, as the audit has.
   a word of another line, a pause sign against text. The page is read with its lines set apart as the reader sets them
   (`setting.ts` `layoutSpaced`; `INK_AS_SET` in `view_checks.ts`), not at the even pitch, which no screen shows.
   `web/test/ink_open.json` has the places known, by unit, with the rāwīs that have each, and is empty; each unit's own
-  test file holds its part (`inkHeld`).
+  test file holds its part (`inkHeld`). A page is made into the view drawn as the reader makes it (`web/src/dress.ts`,
+  [render.md](render.md#from-a-pages-pack-to-the-view-drawn)): in the IndoPak script with the words beside it and its madd
+  signs, so its first and last words are the ones read.
 
 ```bash
 cd web && node scripts/registers.ts forms ink    # after a fault is mended: takes entries out and counts down, adds nothing
@@ -329,10 +336,12 @@ registered; an entry no longer found fails too, until it is taken out.
 
 **Not covered.** `forms` places a word alone, so it does not see what the page adds to it (the sīn of a sakt, the
 diamonds, a madd sign's second form); `ink` sees those, on the page as `checkView` draws it: the default reading, joined,
-with no length chosen and no stop. The madd signs at each length and the signs of a stop have their own checks
-(the units `madd` and `madd_lengths`, `stopmarks_line.test.ts`). A count of words is held for a class, not the words: one mended and one new in a
-class pass as none. Neither says a word is drawn as the print draws it where nothing touches: that is still judged by
-eye, the print beside ours ([§6](#6-the-by-eye-check-for-rendering-print-sheets)).
+with no length chosen and no stop, the Madinah-script pages without their madd signs (and, on the 16 lines, without that
+print's pause signs), no page with a count of sajdahs or the quarters of the juzʾ. The madd signs at each length and the
+signs of a stop have their own checks (the units `madd` and `madd_lengths`, `stopmarks_line.test.ts`). A count of words is
+held for a class, not the words: one mended and one new in a class pass as none. Neither says a word is drawn as the print
+draws it where nothing touches: that is still judged by eye, the print beside ours
+([§6](#6-the-by-eye-check-for-rendering-print-sheets)).
 
 **The working rule.** A drawing fault found by eye is first a check of the page pass, or a widening of one, so that the
 run shows every place of its kind. Then it is mended, and its entry leaves the register. The registers only shrink,

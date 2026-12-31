@@ -38,12 +38,12 @@ Rust and Python run at build time only. The browser gets static JSON and the fon
 | --- | --- | --- |
 | `data/` | The facts: what each rāwī reads (statements), which wujūh go together (relations), farsh places and their text, verse counts, page layout. Committed, reviewed, every row cited. Schemas: [data.md](data.md) | yes |
 | `engine/` | The engine (the uṣūl model), in Rust: the rules, the pack, page view, stop data and madd data builds, the record, the validator. Its command is `mushaf`, its tests `engine/tests/`. [usul-model.md](usul-model.md) | yes |
-| `mushaf_model/` | The Python client of the engine: `api.py` (`Mushaf`) asks the compiled library, with small helpers for the checks. [api.md](api.md) | no: the checks and tools use it |
-| `mushaf_core/` | The shared base of the Python tools: the spine, paths, ruwāt, YAML, text, verse counts, farsh features. It holds no rule | yes |
+| `mushaf_model/` | The Python client of the engine: `api.py` (`Mushaf`) asks the compiled library; beside it the data files as they are written, and their check. [api.md](api.md) | no: the checks and tools use it |
+| `mushaf_core/` | The shared base of the Python tools: the spine, paths, ruwāt, YAML, text and word skeletons, verse counts, farsh files and features. It holds no rule; `mushaf_model`, `render`, `checks` and `tools` import it, never the reverse | yes |
 | `render/` | The layout tools: `lines.py` / `lines13.py` / `lines15.py` / `lines16.py` / `numbering.py` / `marks.py` / `ruku*.py` / `pause_signs.py` (layout data), the verses of the rulings, `shapes.py` (the shape dump). [render.md](render.md) | yes |
 | `web/` | The TypeScript client and demo: `src/` is the renderer, `scripts/` are build and report tools, `test/` its tests. [render.md](render.md) | yes |
 | `mobile/` | The apps: a Capacitor shell around `web/`'s app build with the published readings of all twenty ruwāt inside. [mobile/README.md](../mobile/README.md) | yes |
-| `checks/` | The engine against other sources (KFGQPC, the page ledger, al-Budūr's lists). [checks.md](checks.md) | no (one helper, `checks.kfgqpc.skel`, is imported by `render/lines.py`) |
+| `checks/` | The engine against other sources (KFGQPC, the page ledger, al-Budūr's lists). [checks.md](checks.md) | no |
 | `tests/` | `unittest` modules for all of the above. [checks.md](checks.md) | no |
 | `tools/` | Fetching sources and books, building the spine, the test runner, the page reader `book.py`, the farsh editor `editor.py` (with `editor/`), the check of a data edit `check.py` | setup only |
 | `docs/` | These documents | no |

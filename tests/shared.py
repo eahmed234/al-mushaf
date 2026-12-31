@@ -150,9 +150,9 @@ def planted(edits: dict[str, Callable]) -> Iterator[Mushaf]:
 
         with planted({"relations/implications.yaml": lambda rows: rows.pop(0)}) as m: ...
     """
+    from mushaf_core import yamlio
     from mushaf_core.paths import DATA
     from mushaf_model.api import Mushaf
-    from mushaf_model.sources import load_yaml
     import yaml
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
@@ -167,7 +167,7 @@ def planted(edits: dict[str, Callable]) -> Iterator[Mushaf]:
                     for f in whole.iterdir():
                         (at / f.name).symlink_to(f)
                 at /= part
-            doc = load_yaml(at)
+            doc = yamlio.load(at)
             new = edit(doc)
             at.unlink()
             at.write_text(yaml.safe_dump(doc if new is None else new, allow_unicode=True, sort_keys=False), encoding="utf-8")

@@ -24,7 +24,7 @@ from functools import lru_cache
 
 from mushaf_core.paths import SPINE
 from mushaf_core.spine import words
-from mushaf_model.text import skel
+from mushaf_core.text import skel
 from tools import book
 
 HEAD = re.compile("المد[غع]م")

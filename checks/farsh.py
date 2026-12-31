@@ -12,6 +12,15 @@ when one of his options there doesn't include Ḥafṣ. The two should agree:
                 mushaf_core.diff doesn't recognise)
   table only    the table says he differs, KFGQPC's text doesn't (a difference the text can't
                 show, like ishmām, or KFGQPC's wajh is the Ḥafṣ one)
+
+checks.api holds the engine's text against the same prints and checks.farsh_written holds the two
+farsh files to each other. Neither sees these two faults, which this check reports:
+
+  a rāwī wrongly given a reading the text can't show (a `feature`, as ishmām): table only
+  a rāwī's reading lost at a word data/kfgqpc_explained.yaml names for him, both files changed
+  together (checks.api counts whatever differs there as explained): kfgqpc only
+
+Only the tests run it, and they pin al-Fātiḥah to al-Tawbah (sūrahs 1-9).
 """
 from __future__ import annotations
 

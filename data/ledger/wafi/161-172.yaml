@@ -8,6 +8,8 @@ rulings:
   engine: "differs"
   ruling: "Warsh: tarqīq of a maftūḥah or maḍmūmah rāʾ when a yāʾ sākinah (līn or madd) stands before it in the same word, rāʾ medial or final, with or without tanwīn, in waṣl and at a stop (khayrāt, mīrāth, al-mughīrāt, khayr, kabīruhum, al-faqīr, al-khayr, lā ḍayr, nadhīr, qadīr)."
   engine_checked:
+  - "warsh 6:71:23 → حَيۡرَانَ"
+  partly_asked:
   - "warsh 6:71:23 → حَيۡرَانَ [] (no tarqiq_ra record, no tarqiq_ra choice)"
 - page: 161
   n: 2
@@ -17,6 +19,8 @@ rulings:
   ruling: "Warsh: no tarqīq when the yāʾ before the rāʾ is mutaḥarrikah (al-khiyarah, yawma yarawna, yaruddūna): tafkhīm."
   places: ["28:68:9", "33:36:14"]
   engine_checked:
+  - "warsh 28:68:9 → ٱلۡخِيَرَةُ"
+  partly_asked:
   - "warsh 28:68:9 → ٱلۡخِيَرَةُ (idgham_kabir, izhar); no tarqiq_ra record"
 - page: 161
   n: 3
@@ -26,6 +30,8 @@ rulings:
   ruling: "Warsh: no tarqīq when the yāʾ sākinah is in another word than the rāʾ (fī raybin, muqniʿī ruʾūsihim): tafkhīm."
   places: ["2:23:4"]
   engine_checked:
+  - "warsh 2:2:4 → رَيۡبَ"
+  partly_asked:
   - "warsh 2:2:4 → رَيۡبَ [] (no record)"
 - page: 162
   n: 1
@@ -36,6 +42,8 @@ rulings:
   ruling: "Warsh: tarqīq of a maftūḥah or maḍmūmah rāʾ after a lāzim kasrah joined to it in the same word, whether the kasr letter is mustafil or mustaʿlī, rāʾ medial or final, with or without tanwīn (dhirāʿayhi, fa-l-mudabbirāt, qiradah, mirāʾan, yubashshiruhum, al-āmirūn, shākiran, al-sāḥir, mundhir, qāṣirāt, nāḍirah, nāẓirah, qaṭirān)."
   places: ["18:18:12"]
   engine_checked:
+  - "warsh 18:18:12 → ذِرَاعَيۡهِ"
+  partly_asked:
   - "warsh 18:18:12 → ذِرَاعَيۡهِ (silah_ha none); no tarqiq_ra record"
 - page: 162
   n: 2
@@ -45,6 +53,8 @@ rulings:
   ruling: "Warsh: a kasrah in another word does not cause tarqīq (ʿalā l-kuffāri ruḥamāʾu): tafkhīm."
   places: ["48:29:9"]
   engine_checked:
+  - "warsh 48:29:9 → رُحَمَآءُ"
+  partly_asked:
   - "warsh 48:29:9 → رُحَمَآءُ (muttasil ishba); no tarqiq_ra record"
 - page: 162
   n: 3
@@ -55,8 +65,11 @@ rulings:
   ruling: "Warsh: a prefixed bāʾ or lām of jarr counts as a separate word, so no tarqīq after it (bi-rashīd, bi-amri rabbika, bi-rabwah, li-ruqiyyika): tafkhīm."
   places: ["11:97:10", "19:64:5", "2:265:13", "17:93:13"]
   engine_checked:
-  - "warsh 2:265:13 → بِرُبۡوَةٍ (sakt_mafsul none); no tarqiq_ra record"
+  - "warsh 2:265:13 → بِرُبۡوَةٍ"
+  not_asked:
   - "warsh 11:97:10 not read"
+  partly_asked:
+  - "warsh 2:265:13 → بِرُبۡوَةٍ (sakt_mafsul none); no tarqiq_ra record"
 - page: 162
   n: 4
   state: "differs"
@@ -66,6 +79,8 @@ rulings:
   ruling: "Warsh: a sākin letter (not one of the istiʿlāʾ) between the lāzim kasrah and the rāʾ does not stop the tarqīq, rāʾ medial (wizraka, dhikraka, al-miḥrāb, al-ikrām, ikrāha, sidrat, ijrāmī) or final (al-birr, al-dhikr, dhikrukum, siḥr)."
   places: ["94:2:3"]
   engine_checked:
+  - "warsh 94:2:3 → وِزۡرَكَ"
+  partly_asked:
   - "warsh 94:2:3 → وِزۡرَكَ [] (no record)"
 - page: 162
   n: 5
@@ -93,6 +108,8 @@ rulings:
   ruling: "Warsh: a sākin ḥarf istiʿlāʾ between the kasrah and the rāʾ stops the tarqīq: tafkhīm. In the Qurʾān only ṣād (miṣran, iṣran, iṣrahum, bi-miṣra, miṣra), ṭāʾ (qiṭran, fiṭrata) and qāf (wiqran)."
   places: ["2:61:32", "2:286:24", "7:157:26", "10:87:8", "12:99:10", "43:51:10", "18:96:19", "30:30:5", "51:2:2"]
   engine_checked:
+  - "warsh 2:61:32 → مِصۡرٗا"
+  partly_asked:
   - "warsh 2:61:32 → مِصۡرٗا [] (no record)"
 - page: 163
   n: 2
@@ -103,6 +120,9 @@ rulings:
   ruling: "Warsh: the khāʾ is excepted from the istiʿlāʾ letters: a sākin khāʾ between the kasrah and the rāʾ does not stop the tarqīq (ikhrājuhum, ghayra ikhrājin, ikhrājikum, ikhrājan)."
   places: ["2:85:22", "2:240:12", "60:9:14", "71:18:5"]
   engine_checked:
+  - "warsh 2:85:22 → إِخۡرَاجُهُمُۥٓ"
+  - "warsh 9:13:7 → بِإِخۡرَاجِ"
+  partly_asked:
   - "warsh 2:85:22 → إِخۡرَاجُهُمُۥٓ (silah_mim_hamza silah); no tarqiq_ra record"
   - "warsh 9:13:7 → بِإِخۡرَاجِ [] (no record)"
 - page: 163
@@ -120,6 +140,8 @@ rulings:
   ruling: "Warsh: tafkhīm in Iram (Iram dhāt al-ʿimād, al-Fajr), though the kasrah is joined to the rāʾ."
   places: ["89:7:1"]
   engine_checked:
+  - "warsh 89:7:1 → إِرَمَ"
+  partly_asked:
   - "warsh 89:7:1 → إِرَمَ [] (no record)"
 - page: 163
   n: 5
@@ -137,7 +159,7 @@ rulings:
   engine: "differs"
   ruling: "Warsh: in six words, dhikran, sitran, imran, wizran, ḥijran, ṣihran, two wujūh: tafkhīm (the majority of ahl al-adāʾ, put first in adāʾ and preferred by the poem) and tarqīq."
   places: ["2:200:10", "18:70:12", "18:83:9", "20:99:13", "20:113:14", "21:48:7", "33:41:6", "37:3:2", "37:168:4", "65:10:16", "77:5:2", "18:90:15", "18:71:15", "20:100:8", "25:22:9", "25:53:14", "25:54:9"]
-  engine_checked:
+  not_asked:
   - "no tarqiq_ra choice offered (rule not built): the tarqīq wajh cannot be read"
 - page: 164
   n: 2
@@ -156,6 +178,8 @@ rulings:
   ruling: "Warsh: tarqīq of the first (maftūḥah) rāʾ of bi-shararin (al-Mursalāt), by all his ruwāt, in waṣl and at a stop: an exception, the cause being the kasrah after it."
   places: ["77:32:3"]
   engine_checked:
+  - "warsh 77:32:3 → بِشَرَرٖ"
+  partly_asked:
   - "warsh 77:32:3 → بِشَرَرٖ [] (no record)"
 - page: 164
   n: 4
@@ -200,6 +224,8 @@ rulings:
   ruling: "Warsh: in ḥayrāna two wujūh: tafkhīm, received by some of ahl al-adāʾ, and tarqīq by the aṣl (yāʾ sākinah) by the others."
   places: ["6:71:23"]
   engine_checked:
+  - "warsh 6:71:23 → حَيۡرَانَ"
+  partly_asked:
   - "warsh 6:71:23 → حَيۡرَانَ []; no tarqiq_ra choice"
 - page: 165
   n: 1
@@ -267,8 +293,11 @@ rulings:
   ruling: "Warsh: an istiʿlāʾ letter in the next word does not stop the tarqīq, with or without a barrier between (ḥaṣirat ṣudūruhum, al-dhikra ṣafḥan, yā ayyuhā l-muddaththiru qum, li-tundhira qawman)."
   places: ["4:90:11", "43:5:3", "74:1:2", "28:46:11", "32:3:9", "36:6:1"]
   engine_checked:
-  - "warsh 4:90:11 → حَصِرَتۡ (idgham_taa_sad izhar); no tarqiq_ra record"
+  - "warsh 4:90:11 → حَصِرَتۡ"
+  not_asked:
   - "warsh 74:1:2: no record"
+  partly_asked:
+  - "warsh 4:90:11 → حَصِرَتۡ (idgham_taa_sad izhar); no tarqiq_ra record"
 - page: 166
   n: 4
   state: "differs"
@@ -278,6 +307,8 @@ rulings:
   ruling: "Warsh and the others: likewise a sākin rāʾ after a kasrah keeps its tarqīq before an istiʿlāʾ letter of the next word (an andhir qawmaka, wa-lā tuṣaʿʿir khaddaka, fa-ṣbir ṣabran jamīlan)."
   places: ["71:1:7", "31:18:2", "70:5:1"]
   engine_checked:
+  - "hafs 31:18:2 → تُصَعِّرۡ"
+  partly_asked:
   - "hafs 31:18:2 → تُصَعِّرۡ [] (no record)"
 - page: 166
   n: 5
@@ -288,6 +319,8 @@ rulings:
   ruling: "All readers: in firqin (al-Shuʿarāʾ) two wujūh, both correct: tafkhīm for the istiʿlāʾ letter after it, tarqīq for that letter being maksūr."
   places: ["26:63:11"]
   engine_checked:
+  - "warsh 26:63:11 → فِرۡقٖ"
+  partly_asked:
   - "warsh 26:63:11 → فِرۡقٖ []; no tarqiq_ra choice"
 - page: 166
   n: 6
@@ -347,6 +380,8 @@ rulings:
   ruling: "Warsh: a prefixed bāʾ or lām is a separate kasrah: tafkhīm (bi-rasūlin, bi-rāziqīn, bi-ruʾūsikum, bi-rashīd, li-rabbika, li-ruqiyyika, wa-li-rasūlihi)."
   places: ["61:6:19", "15:20:8", "5:6:14", "11:97:10", "108:2:2", "17:93:13", "63:8:12"]
   engine_checked:
+  - "warsh 108:2:2 → لِرَبِّكَ"
+  partly_asked:
   - "warsh 108:2:2 → لِرَبِّكَ [] (no record)"
 - page: 167
   n: 6
@@ -429,6 +464,8 @@ rulings:
   ruling: "All readers, at a stop on ʿayna l-qiṭr (a ḥaṣīn istiʿlāʾ letter between): two wujūh, tarqīq and tafkhīm, tarqīq the better."
   places: ["34:12:10"]
   engine_checked:
+  - "hafs 34:12:10 → ٱلۡقِطۡرِ"
+  partly_asked:
   - "hafs 34:12:10 → ٱلۡقِطۡرِ [] (no record); inside the āyah, the stop cannot be asked"
 - page: 169
   n: 3
@@ -457,7 +494,7 @@ rulings:
   engine: "differs"
   stop: true
   ruling: "All readers, at a stop: tarqīq of a final rāʾ, maksūrah, maftūḥah or maḍmūmah, after a yāʾ sākinah (min bashīrin wa-lā nadhīr, min khayr, lā ḍayr, wa-fʿalū l-khayr, fa-huwa khayr, wa-llāhu qadīr)."
-  engine_checked:
+  not_asked:
   - "hafs 11:49 --stop: no tarqiq_ra record"
 - page: 169
   n: 6
@@ -467,7 +504,7 @@ rulings:
   engine: "differs"
   stop: true
   ruling: "All readers, at a stop: tarqīq of a final maftūḥah or maḍmūmah rāʾ after a kasrah (min asāwira, wa-zdujir, innamā anta mundhir, wa-kullu amrin mustaqirr), also with an istifāl sākin between (wa-mā ʿallamnāhu l-shiʿr, in huwa illā dhikr)."
-  engine_checked:
+  not_asked:
   - "hafs 74:1 --stop → ٱلۡمُدَّثِّرُ [] (no record)"
 - page: 169
   n: 7
@@ -520,6 +557,8 @@ rulings:
   engine: "differs"
   ruling: "Warsh: taghlīẓ of a maftūḥah lām after ṣād, ṭāʾ or ẓāʾ, the letter maftūḥ or sākin; the lām light or doubled, medial or final."
   engine_checked:
+  - "warsh 97:5:4 → مَطۡلَعِ"
+  partly_asked:
   - "warsh 97:5:4 → مَطۡلَعِ [] ; warsh 4:160:1, 81:4:3: no taghliz_lam record or choice"
 - page: 171
   n: 1
@@ -528,7 +567,7 @@ rulings:
   data: "agrees"
   engine: "differs"
   ruling: "Warsh: taghlīẓ after a maftūḥah ṣād (al-ṣalāh, ṣalawāt, ṣalāḥ, faṣalat, yūṣal, faṣl, mufaṣṣalan, mufaṣṣalāt, wa-mā ṣalabūhu; doubled: muṣallan, fa-ṣallā, yuṣallā, aw yuṣallabū) and a sākinah ṣād (yaṣlā, sa-yaṣlā, yaṣlāhā, wa-sa-yaṣlawna, yaṣlawnahā, iṣlawhā, fa-yuṣlabu, aṣlābikum, aṣlaḥa, aṣlaḥū, iṣlāḥan, al-iṣlāḥ, wa-faṣla l-khiṭāb)."
-  engine_checked:
+  not_asked:
   - "no taghliz_lam record anywhere (header)"
 - page: 171
   n: 2
@@ -539,6 +578,8 @@ rulings:
   ruling: "Warsh: taghlīẓ after a maftūḥah ṭāʾ (al-ṭalāq, inṭalaqa, fa-nṭalaqū, aṭṭalaʿa, fa-ṭṭalaʿa, wa-baṭala, muʿaṭṭalah, ṭalaban; doubled: al-muṭallaqāt, ṭallaqtum, ṭallaqakunna, ṭallaqtumūhunna) and after a sākinah ṭāʾ in its one place, ḥattā maṭlaʿi l-fajr."
   places: ["97:5:4"]
   engine_checked:
+  - "warsh 97:5:4 → مَطۡلَعِ"
+  partly_asked:
   - "warsh 97:5:4 → مَطۡلَعِ [] (no record)"
 - page: 171
   n: 3
@@ -548,6 +589,8 @@ rulings:
   engine: "differs"
   ruling: "Warsh: taghlīẓ after a maftūḥah ẓāʾ (ẓalama, ẓalamū, wa-mā ẓalamūnā; doubled: wa-ẓallalnā, fa-ẓalta, ẓalla wajhuhu) and a sākinah ẓāʾ (wa-man aẓlamu, wa-idhā aẓlama, wa-lā yuẓlamūna, fa-yaẓlalna)."
   engine_checked:
+  - "warsh 4:160:1 → فَبِظُلۡمٖ"
+  partly_asked:
   - "warsh 4:160:1 → فَبِظُلۡمٖ [] (lām sākinah, rightly no taghlīẓ; nothing either way)"
 - page: 171
   n: 4
@@ -565,6 +608,8 @@ rulings:
   ruling: "Warsh: no taghlīẓ when the letter comes after the lām (li-sallaṭahum, wa-l-yatalaṭṭaf, fa-staghlaẓa, innahā laẓā)."
   places: ["70:15:3"]
   engine_checked:
+  - "warsh 70:15:3 → لَظٜىٰ"
+  partly_asked:
   - "warsh 70:15:3 → لَظٜىٰ (imala_ras_ay taqlil); no taghliz_lam record"
 - page: 171
   n: 6
@@ -575,6 +620,8 @@ rulings:
   ruling: "Warsh: no taghlīẓ when the ṣād, ṭāʾ or ẓāʾ is maḍmūm (al-ẓullah, ẓulal) or maksūr (fuṣṣilat, ʿuṭṭilat, ẓilāl)."
   places: ["81:4:3", "11:1:6", "41:3:2"]
   engine_checked:
+  - "warsh 81:4:3 → عُطِّلَتۡ"
+  partly_asked:
   - "warsh 81:4:3 → عُطِّلَتۡ [] (no record)"
 - page: 172
   n: 1
@@ -599,6 +646,8 @@ rulings:
   ruling: "Warsh: a final maftūḥah lām after one of the three letters, when stopped on (an yūṣala in al-Baqarah and al-Raʿd, lammā faṣala, qad faṣṣala lakum, wa-baṭala, ẓalla wajhuhu in al-Naḥl and al-Zukhruf, wa-faṣla l-khiṭāb): two wujūh, taghlīẓ the more preferred."
   places: ["2:27:14", "13:21:8", "13:25:14", "2:249:2", "6:119:11", "7:118:3", "16:58:5", "43:17:8", "38:20:5"]
   engine_checked:
+  - "warsh 2:27:14 → يُوصَلَ"
+  partly_asked:
   - "warsh 2:27:14 → يُوصَلَ [] (no record); all nine inside an āyah, the stop cannot be asked"
 - page: 172
   n: 3
@@ -609,10 +658,15 @@ rulings:
   ruling: "Warsh: a lām after ṣād followed by an alif from yāʾ, not at a rāʾs āyah (muṣallā at a stop, yaṣlāhā in al-Isrāʾ, yuṣallā saʿīran, yaṣlā l-nār, taṣlā nāran, lā yaṣlāhā in al-Layl, sa-yaṣlā): two wujūh, taghlīẓ with fatḥ, and tarqīq with taqlīl (the two never mixed, by agreement); the first preferred."
   places: ["2:125:11", "17:18:16", "84:12:1", "87:12:2", "88:4:1", "92:15:2", "111:3:1"]
   engine_checked:
+  - "warsh 84:12:1 → وَيُصَلَّىٰ"
+  - "warsh 17:18:16 → يَصۡلَىٰهَا"
+  - "warsh 92:15:2 → يَصۡلَىٰهَآ"
+  not_asked:
+  - "warsh 87:12:2 → يَصۡلَى (imala_wasl_sakin fath) in waṣl"
+  partly_asked:
   - "warsh 84:12:1 → وَيُصَلَّىٰ (imala_ya, fath); choices imala_ya [fath, taqlil]; no taghliz_lam"
   - "warsh 17:18:16 → يَصۡلَىٰهَا (imala_ya, fath); choices [fath, taqlil]"
   - "warsh 92:15:2 → يَصۡلَىٰهَآ (imala_ya, fath); choices [fath, taqlil]"
-  - "warsh 87:12:2 → يَصۡلَى (imala_wasl_sakin fath) in waṣl"
 - page: 172
   n: 4
   state: "differs"
@@ -621,7 +675,7 @@ rulings:
   engine: "not_checked"
   ruling: "Warsh: where that alif is a rāʾs āyah he has taqlīl only, so the lām has tarqīq only: ṣallā in al-Qiyāmah, fa-ṣallā in al-Aʿlā, idhā ṣallā in al-ʿAlaq."
   places: ["75:31:4", "87:15:4", "96:10:3"]
-  engine_checked:
+  not_asked:
   - "warsh 75:31:4 → صَلّٜىٰ (imala_ras_ay, taqlil only)"
   - "warsh 87:15:4 → فَصَلّٜىٰ (imala_ras_ay, taqlil only)"
   - "warsh 96:10:3 → صَلّٜىٰٓ (imala_ras_ay, taqlil only)"

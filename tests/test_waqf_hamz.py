@@ -4,7 +4,7 @@ them: engine/tests/stops.rs. No Arabic word is typed here: words come from the s
 import unittest
 
 from mushaf_model.api import hafs_text
-from mushaf_model.text import IMALA, TASHIL, letters
+from mushaf_core.text import IMALA, TASHIL, letters
 
 from . import needs
 from .shared import mushaf, planted, stopped, word_of, words

@@ -7,7 +7,6 @@ from pathlib import Path
 
 from mushaf_core.ruwat import RUWAT
 from mushaf_model import relations
-from mushaf_model.sources import RUWAT as QURRA_RUWAT
 from render import madd_place as P
 
 from . import needs, shared
@@ -467,14 +466,14 @@ class TheLinOfTheLazim(unittest.TestCase):
     """The līn letter of the madd lāzim, the full madd then the tawassuṭ (`madd_lazim_lin`; wafi 81, idah 85)."""
 
     def test_every_rawi_at_the_ayn(self):
-        for r in QURRA_RUWAT:
+        for r in RUWAT:
             for ref in ("19:1", "42:1-2"):
                 self.assertEqual(list(mushaf().choices(r, ref)["madd_lazim_lin"]), ["ishba", "tawassut"], (r, ref))
 
     def test_ibn_kathirs_two_words_and_his_alone(self):
         """With the shaddah of the nūn; the others read the words without it, and have no key."""
         for ref in ("28:27", "41:29"):
-            for r in QURRA_RUWAT:
+            for r in RUWAT:
                 self.assertEqual("madd_lazim_lin" in mushaf().choices(r, ref), r in ("bazzi", "qunbul"), (r, ref))
 
     def test_the_other_letters_have_one_length(self):
@@ -490,7 +489,7 @@ class TheOtherSecondWays(unittest.TestCase):
 
     def test_nakhluqkum(self):
         key = "idgham_saghir_word@77:20:2"
-        for r in QURRA_RUWAT:
+        for r in RUWAT:
             got = mushaf().choices(r, "77:20").get(key)
             self.assertEqual(list(got or ["idgham"]), ["idgham"] if r == "susi" else ["idgham", "naqis"], r)
         full, part = text("hafs", "77:20:2"), text("hafs", "77:20:2", {key: "naqis"})

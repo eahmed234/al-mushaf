@@ -50,6 +50,9 @@ rulings:
   ruling: "The rasm madhhab does not mean every word whose hamzah is drawn on waw, ya' or nothing is stopped on with that waw, ya' or hadhf: only words with a sound transmission. Not read so: nisa'ukum, abna'ukum, awliya'uhum with a pure waw; kha'ifin, al-mala'ikah, min nisa'ihim with a pure ya'; yura'una al-nas, idh ja'ukum with hadhf."
   places: ["2:223:1", "2:31:8", "4:142:13", "107:6:3", "4:90:10"]
   engine_checked:
+  - "khallad 107:6:3 labels → tashil_madd | tashil_qasr"
+  - "khallad 107:6:3 at a stop → يُرَآـ۬ونَ"
+  partly_asked:
   - "khallad 107:6:3 --stop → يُرَآـ۬ونَ, choice waqf: [tashil_madd, tashil_qasr] (no hadhf, no waw form)"
 - page: 119
   n: 2
@@ -59,6 +62,9 @@ rulings:
   stop: true
   ruling: "Most people of ada' (the 'Iraqis, the Easterners and many Westerners) did not transmit the rasm easing from Hamzah at all, only the qiyasi easing."
   engine_checked:
+  - "khalaf_an_hamzah 2:14:16 labels → tashil | ibdal_ya | hadhf"
+  - "khalaf_an_hamzah 2:14:16 at a stop → مُسۡتَهۡزِـ۬ونَ"
+  partly_asked:
   - "khalaf_an_hamzah 2:14:16 --stop → مُسۡتَهۡزِـ۬ونَ (tas-hil, qiyasi) by default; choice waqf: [tashil, ibdal_ya, hadhf]"
 - page: 119
   n: 3
@@ -132,8 +138,12 @@ rulings:
   ruling: "Al-Akhfash made a damm hamzah after a kasrah a pure ya' (sanuqri'uka, al-khati'un, fa-mali'un)."
   places: ["69:37:4", "37:66:4"]
   engine_checked:
-  - "khalaf_an_hamzah 69:37:4 --stop → ٱلۡخَٰطِـ۬ونَ (tas-hil) by default; choice waqf: [tashil, ibdal_ya, hadhf]"
+  - "khalaf_an_hamzah 69:37:4 labels → tashil | ibdal_ya | hadhf"
+  - "khalaf_an_hamzah 69:37:4 at a stop → ٱلۡخَٰطِـ۬ونَ"
+  not_asked:
   - "khalaf_an_hamzah 2:14:16, 36:56:7 --stop → choice waqf: [tashil, ibdal_ya, hadhf]"
+  partly_asked:
+  - "khalaf_an_hamzah 69:37:4 --stop → ٱلۡخَٰطِـ۬ونَ (tas-hil) by default; choice waqf: [tashil, ibdal_ya, hadhf]"
 - page: 120
   n: 8
   state: "not_testable"
@@ -152,6 +162,8 @@ rulings:
   ruling: "Whoever reports tas-hil of sanuqri'uka toward the ya' and of su'ilu toward the waw (toward the letter of the vowel before) brought a mu'dal: no imam of qira'ah took it (ends on wafi 121)."
   places: ["69:37:4", "33:14:7"]
   engine_checked:
+  - "khalaf_an_hamzah 69:37:4 labels → tashil | ibdal_ya | hadhf"
+  partly_asked:
   - "khalaf_an_hamzah 69:37:4 --stop → choice waqf: [tashil, ibdal_ya, hadhf] (no tas-hil toward the ya')"
 - page: 121
   n: 1
@@ -162,9 +174,11 @@ rulings:
   ruling: "Rasm madhhab: in mustahzi'un and every damm hamzah with no image after a kasrah and before a madd waw (fa-mali'un, muttaki'un, al-khati'un, li-yuwati'u, anbi'uni, yastanbi'unaka, li-yutfi'u), the hamzah is dropped and the letter before it takes damm."
   places: ["2:14:16", "37:66:4", "36:56:7", "69:37:4", "9:37:14", "2:31:10", "10:53:1", "61:8:2"]
   engine_checked:
-  - "khalaf_an_hamzah 2:14:16 --stop → choice waqf: [tashil, ibdal_ya, hadhf]"
-  - "khalaf_an_hamzah 36:56:7 --stop → choice waqf: [tashil, ibdal_ya, hadhf]"
-  - "khalaf_an_hamzah 69:37:4 --stop → choice waqf: [tashil, ibdal_ya, hadhf]"
+  - "khalaf_an_hamzah 2:14:16 labels → tashil | ibdal_ya | hadhf"
+  - "khalaf_an_hamzah 36:56:7 labels → tashil | ibdal_ya | hadhf"
+  - "khalaf_an_hamzah 69:37:4 labels → tashil | ibdal_ya | hadhf"
+  - "hisham 2:14:16 at a stop → مُسۡتَهۡزِءُونَ"
+  partly_asked:
   - "hisham 2:14:16 --stop → مُسۡتَهۡزِءُونَ unchanged (medial hamzah, not his)"
 - page: 121
   n: 2
@@ -175,6 +189,8 @@ rulings:
   ruling: "The other report, keeping the kasr on the letter before after the hamzah is dropped, the poem calls fallen (akhmala): against the language and hard to say."
   places: ["2:14:16"]
   engine_checked:
+  - "khalaf_an_hamzah 2:14:16 labels → tashil | ibdal_ya | hadhf"
+  partly_asked:
   - "khalaf_an_hamzah 2:14:16 --stop → choice waqf: [tashil, ibdal_ya, hadhf] (no kasr form)"
 - page: 121
   n: 3
@@ -196,8 +212,18 @@ rulings:
   ruling: "A hamzah first in its word made medial by a za'id letter that can be removed without breaking the word (ha of tanbih, ya of the vocative, lam, ba', waw, fa', kaf, sin, the hamzah of istifham, the lam of the article): two wujuh for Hamzah at a stop, its easing by the rules of a medial hamzah (Faris b. Ahmad and others) and its tahqiq (Tahir b. Ghalbun and others)."
   places: ["20:71:26", "12:45:11", "2:166:12", "3:66:2", "2:31:12", "11:43:2"]
   engine_checked:
+  - "khalaf_an_hamzah 20:71:26 labels → tahqiq | tashil"
+  - "khalaf_an_hamzah 20:71:26 at a stop → وَّأَبۡقٜىٰ"
+  - "khallad 20:71:26 labels → tashil | tahqiq"
+  - "khallad 20:71:26 at a stop → وَا۬بۡقٜىٰ"
+  - "khalaf_an_hamzah 12:45:11 labels → tahqiq | tashil"
+  - "khalaf_an_hamzah 12:45:11 at a stop → فَأَرۡسِلُونِ"
+  - "khalaf_an_hamzah 2:166:12 labels → tahqiq | naql"
+  - "khalaf_an_hamzah 2:166:12 at a stop → ٱلۡأَسۡبَابُ"
+  - "khallad 2:166:12 labels → tahqiq | naql"
+  - "khallad 2:166:12 at a stop → ٱلَاسۡبَابُ"
+  partly_asked:
   - "khalaf_an_hamzah 20:71:26 --stop → وَّأَبۡقٜىٰ (tahqiq) by default; choice waqf: [tahqiq, tashil]"
-  - "khallad 20:71:26 --stop → وَا۬بۡقٜىٰ; choice waqf: [tashil, tahqiq]"
   - "khalaf_an_hamzah 12:45:11 --stop → فَأَرۡسِلُونِ (tahqiq) by default; choice waqf: [tahqiq, tashil]"
   - "khalaf_an_hamzah 2:166:12 --stop → ٱلۡأَسۡبَابُ (tahqiq); choice waqf: [tahqiq, naql]"
   - "khallad 2:166:12 --stop → ٱلَاسۡبَابُ (naql) by default; choice waqf: [tahqiq, naql]"
@@ -210,6 +236,9 @@ rulings:
   ruling: "Where the added letter cannot be removed without breaking the word (the prefix of the mudari' as in yu'minu, the mim of the participle as in al-mu'min, of ma'tiyya, of the place noun ma'manah), the hamzah is only eased."
   places: ["2:6:11", "2:91:30"]
   engine_checked:
+  - "khallad 2:6:11 at a stop → يُومِنُونَ"
+  - "khallad 2:91:30 at a stop → مُّومِنِينَ"
+  partly_asked:
   - "khallad 2:6:11 --stop → يُومِنُونَ (no waqf choice)"
   - "khallad 2:91:30 --stop → مُّومِنِينَ (no waqf choice)"
 - page: 122
@@ -288,8 +317,11 @@ rulings:
   ruling: "Recap of the final hamzah sakin'd for the stop (earlier pages): after a vowel it becomes the madd letter of that vowel (ansha'a, yunshi'u, lu'lu'); after an alif an alif (ja'a, min al-sama'i, yasha'u); after a sakin, sound, lin or madd (mil'u, dif'un, al-mar'i, al-saw'i, shay'un, la-tanu'u, si'a), its vowel moves to that letter and it is dropped."
   places: ["6:141:3", "85:13:3", "52:24:6", "3:40:17", "3:38:15", "16:5:5", "2:102:41", "48:6:9", "19:9:14", "28:76:15", "11:77:5"]
   engine_checked:
+  - "khalaf_an_hamzah 3:40:17 at a stop → يَشَآ"
+  - "khalaf_an_hamzah 19:9:14 labels → naql | idgham"
+  - "khalaf_an_hamzah 19:9:14 at a stop → شَيَا"
+  partly_asked:
   - "khalaf_an_hamzah 3:40:17 --stop → يَشَآ (ibdal_madd first)"
-  - "khalaf_an_hamzah 19:9:14 --stop → شَيَا; choice waqf: [naql, idgham]"
 - page: 124
   n: 2
   state: "holds"
@@ -320,6 +352,9 @@ rulings:
   ruling: "Some of the people of ada' treat an original sakin waw or ya' (madd or lin) like the za'id: the hamzah after it, medial or final, made that letter and merged. So after an original waw or ya' two wujuh: first naql and hadhf, second ibdal and idgham (al-su'a, si'at, saw'ah, ka-hay'ati, la-tanu'u, si'a, zanna al-saw'i, shay')."
   places: ["67:27:4", "5:31:10", "3:49:16", "28:76:15", "11:77:5", "48:6:9", "19:9:14"]
   engine_checked:
+  - "khalaf_an_hamzah 19:9:14 labels → naql | idgham"
+  - "khalaf_an_hamzah 19:9:14 at a stop → شَيَا"
+  partly_asked:
   - "khalaf_an_hamzah 19:9:14 --stop → شَيَا (naql) by default; choice waqf: [naql, idgham]"
 - page: 126
   n: 1
@@ -341,7 +376,7 @@ rulings:
   engine: "agrees"
   stop: true
   ruling: "Two other madhhabs on that hamzah, both judged shadhdh by the poem: one allows no tas-hil with rawm at all (ibdal only, in all three vowels); the other allows tas-hil with rawm in the fath too. The first madhhab (rawm in damm and kasr only) is the chosen one (wafi 128)."
-  engine_checked:
+  not_asked:
   - "khalaf_an_hamzah 3:40:17 --stop → tas-hil with rawm offered (against the first shadhdh view)"
 - page: 128
   n: 1
@@ -374,7 +409,7 @@ rulings:
   engine: "agrees"
   ruling: "Nafi', Ibn Kathir and 'Asim show the dhal of idh at all six letters."
   places: ["20:40:1", "33:10:8", "46:29:1", "24:12:2", "38:22:1", "33:10:1"]
-  engine_checked:
+  not_asked:
   - "qalun and warsh at 20:40:1, 33:10:8, 46:29:1, 24:12:2, 38:22:1, 33:10:1 → izhar at each"
 - page: 130
   n: 2
@@ -384,7 +419,7 @@ rulings:
   engine: "agrees"
   ruling: "Al-Kisa'i and Khallad show it at the jim only and merge it at the other five."
   places: ["33:10:1", "20:40:1", "33:10:8", "46:29:1", "24:12:2", "38:22:1"]
-  engine_checked:
+  not_asked:
   - "khallad, duri_kisai 33:10:1 → izhar; 20:40:1, 33:10:8, 46:29:1, 24:12:2, 38:22:1 → idgham"
 - page: 130
   n: 3
@@ -394,7 +429,7 @@ rulings:
   engine: "agrees"
   ruling: "Khalaf merges it in the ta' and the dal, and shows it at the other four."
   places: ["20:40:1", "38:22:1", "33:10:8", "46:29:1", "24:12:2", "33:10:1"]
-  engine_checked:
+  not_asked:
   - "khalaf_an_hamzah 20:40:1, 38:22:1 → idgham; 33:10:8, 46:29:1, 24:12:2, 33:10:1 → izhar"
 - page: 130
   n: 4
@@ -404,7 +439,7 @@ rulings:
   engine: "agrees"
   ruling: "Ibn Dhakwan merges it in the dal only and shows it at the rest."
   places: ["38:22:1", "20:40:1", "33:10:8", "46:29:1", "24:12:2", "33:10:1"]
-  engine_checked:
+  not_asked:
   - "ibn_dhakwan 38:22:1 → idgham; 20:40:1, 33:10:8, 46:29:1, 24:12:2, 33:10:1 → izhar"
 - page: 130
   n: 5
@@ -414,7 +449,7 @@ rulings:
   engine: "agrees"
   ruling: "The rest, Abu 'Amr and Hisham, merge it in all six."
   places: ["20:40:1", "33:10:8", "46:29:1", "24:12:2", "38:22:1", "33:10:1"]
-  engine_checked:
+  not_asked:
   - "hisham, susi at the six places → idgham at each"
 - page: 130
   n: 6
@@ -432,7 +467,7 @@ rulings:
   engine: "agrees"
   ruling: "Qalun, Ibn Kathir and 'Asim show the dal of qad at all eight letters."
   places: ["58:1:1", "7:179:1", "30:58:1", "2:231:18", "67:5:1", "10:108:4", "17:89:1", "12:30:11"]
-  engine_checked:
+  not_asked:
   - "qalun at the eight places and 38:24:2 → izhar at each"
 - page: 131
   n: 2
@@ -442,7 +477,7 @@ rulings:
   engine: "agrees"
   ruling: "Warsh merges it in the dad and the za' only and shows it at the other six."
   places: ["30:58:1", "2:231:18", "58:1:1", "7:179:1", "67:5:1", "10:108:4", "17:89:1", "12:30:11"]
-  engine_checked:
+  not_asked:
   - "warsh 30:58:1, 2:231:18, 38:24:2 → idgham; 58:1:1, 12:30:11, 7:179:1, 67:5:1, 17:89:1, 10:108:4 → izhar"
 - page: 131
   n: 3
@@ -452,7 +487,7 @@ rulings:
   engine: "agrees"
   ruling: "Ibn Dhakwan merges it in the dad, the dhal, the zay and the za', and shows it at the other four."
   places: ["30:58:1", "7:179:1", "67:5:1", "2:231:18", "58:1:1", "10:108:4", "17:89:1", "12:30:11"]
-  engine_checked:
+  not_asked:
   - "ibn_dhakwan 30:58:1, 2:231:18, 7:179:1, 38:24:2 → idgham; 58:1:1, 12:30:11, 17:89:1, 10:108:4 → izhar"
 - page: 131
   n: 4
@@ -462,6 +497,8 @@ rulings:
   ruling: "Ibn Dhakwan has two wujuh in wa-laqad zayyanna al-sama'a al-dunya (al-Mulk), idgham and izhar, in that order."
   places: ["67:5:1"]
   engine_checked:
+  - "ibn_dhakwan 67:5:1 → وَلَقَد"
+  partly_asked:
   - "ibn_dhakwan 67:5:1 → وَلَقَد idgham; choice idgham_qad_dhal_zay@67:5:1: [idgham, izhar]; with izhar → وَلَقَدۡ (izhar)"
 - page: 131
   n: 5
@@ -471,6 +508,8 @@ rulings:
   ruling: "Hisham shows it in laqad zalamaka (Sad) and merges it at all eight letters elsewhere."
   places: ["38:24:2", "30:58:1", "2:231:18", "7:179:1", "67:5:1", "58:1:1", "10:108:4", "17:89:1", "12:30:11"]
   engine_checked:
+  - "hisham 38:24:2 → لَقَدۡ"
+  partly_asked:
   - "hisham 38:24:2 → لَقَدۡ izhar; 30:58:1, 2:231:18, 7:179:1, 67:5:1, 58:1:1, 12:30:11, 17:89:1, 10:108:4 → idgham"
 - page: 131
   n: 6
@@ -480,7 +519,7 @@ rulings:
   engine: "agrees"
   ruling: "Those not named, Abu 'Amr, Hamzah and al-Kisa'i, merge it in all eight."
   places: ["58:1:1", "7:179:1", "30:58:1", "2:231:18", "67:5:1", "10:108:4", "17:89:1", "12:30:11"]
-  engine_checked:
+  not_asked:
   - "susi, khalaf_an_hamzah, khallad, duri_kisai at the eight places and 38:24:2 → idgham at each"
 - page: 131
   n: 7
@@ -498,7 +537,7 @@ rulings:
   engine: "agrees"
   ruling: "Ibn Kathir, 'Asim and Qalun show the ta' al-ta'nith at all six letters."
   places: ["2:261:10", "26:141:1", "4:90:11", "17:97:25", "21:11:5", "4:56:9"]
-  engine_checked:
+  not_asked:
   - "qalun at the six places, 22:40:18, 22:36:16 → izhar at each"
 - page: 132
   n: 2
@@ -508,7 +547,7 @@ rulings:
   engine: "agrees"
   ruling: "Warsh merges it in the za' only and shows it at the other five."
   places: ["21:11:5", "2:261:10", "26:141:1", "4:90:11", "17:97:25", "4:56:9"]
-  engine_checked:
+  not_asked:
   - "warsh 21:11:5 → idgham; 2:261:10, 26:141:1, 4:90:11, 17:97:25, 4:56:9 → izhar"
 - page: 132
   n: 3
@@ -518,7 +557,7 @@ rulings:
   engine: "agrees"
   ruling: "Ibn 'Amir (both his ruwat) shows it at the sin, jim and zay and merges it in the tha', za' and sad."
   places: ["2:261:10", "4:56:9", "17:97:25", "26:141:1", "21:11:5", "4:90:11"]
-  engine_checked:
+  not_asked:
   - "hisham, ibn_dhakwan 2:261:10, 17:97:25, 4:56:9 → izhar; 26:141:1, 4:90:11, 21:11:5 → idgham"
 - page: 132
   n: 4
@@ -528,8 +567,11 @@ rulings:
   ruling: "Hisham shows it in lahuddimat sawami' (al-Hajj) and merges it in hasirat suduruhum."
   places: ["22:40:18", "4:90:11"]
   engine_checked:
-  - "hisham 22:40:18 → لَّهُدِّمَتۡ izhar; 4:90:11 → idgham"
+  - "hisham 22:40:18 → لَّهُدِّمَتۡ"
+  not_asked:
   - "ibn_dhakwan 22:40:18 → idgham"
+  partly_asked:
+  - "hisham 22:40:18 → لَّهُدِّمَتۡ izhar; 4:90:11 → idgham"
 - page: 132
   n: 5
   state: "holds"
@@ -538,6 +580,8 @@ rulings:
   ruling: "Ibn Dhakwan is reported with izhar and idgham in wajabat junubuha (al-Hajj); but the verifiers hold the idgham not sound from him: only izhar."
   places: ["22:36:16"]
   engine_checked:
+  - "ibn_dhakwan 22:36:16 → وَجَبَتۡ"
+  partly_asked:
   - "ibn_dhakwan 22:36:16 → وَجَبَتۡ izhar, no choice (idgham_taa_jim_zay_sin: [izhar])"
 - page: 132
   n: 6
@@ -547,7 +591,7 @@ rulings:
   engine: "agrees"
   ruling: "The rest, Abu 'Amr, Hamzah and al-Kisa'i, merge it in all six."
   places: ["2:261:10", "26:141:1", "4:90:11", "17:97:25", "21:11:5", "4:56:9"]
-  engine_checked:
+  not_asked:
   - "susi, khalaf_an_hamzah, khallad, duri_kisai at the six places, 22:40:18, 22:36:16 → idgham at each"
 - page: 132
   n: 7
@@ -565,7 +609,7 @@ rulings:
   engine: "agrees"
   ruling: "Al-Kisa'i merges the lam of bal and hal in all eight letters (ta', tha', za', zay, sin, nun, ta', dad), as they occur: bal before all but the tha', hal before the nun, ta' and tha' only."
   places: ["46:28:10", "4:155:14", "48:12:1", "13:33:25", "12:18:7", "21:18:1", "21:40:1", "18:103:2", "67:3:15", "69:8:1", "83:36:1"]
-  engine_checked:
+  not_asked:
   - "duri_kisai at the eleven places → idgham at each"
 - page: 133
   n: 2
@@ -575,7 +619,7 @@ rulings:
   engine: "agrees"
   ruling: "Hamzah merges it in the tha', sin and ta', and shows it at the other five."
   places: ["83:36:1", "12:18:7", "21:40:1", "67:3:15", "46:28:10", "4:155:14", "48:12:1", "13:33:25", "21:18:1", "18:103:2"]
-  engine_checked:
+  not_asked:
   - "khalaf_an_hamzah, khallad 83:36:1, 12:18:7, 21:40:1, 67:3:15, 69:8:1 → idgham; 46:28:10, 4:155:14, 48:12:1, 13:33:25, 21:18:1, 18:103:2 → izhar"
 - page: 133
   n: 3
@@ -585,8 +629,11 @@ rulings:
   ruling: "Khallad has izhar and idgham in bal taba'a allahu 'alayha (al-Nisa'), izhar named first."
   places: ["4:155:14"]
   engine_checked:
-  - "khallad 4:155:14 → بَلۡ izhar; choice idgham_hal_bal_za_zay_tah@4:155:14: [izhar, idgham]; with idgham → بَل طَّبَعَ"
+  - "khallad 4:155:14 → بَلۡ"
+  not_asked:
   - "khalaf_an_hamzah 4:155:14 → izhar, no choice"
+  partly_asked:
+  - "khallad 4:155:14 → بَلۡ izhar; choice idgham_hal_bal_za_zay_tah@4:155:14: [izhar, idgham]; with idgham → بَل طَّبَعَ"
 - page: 133
   n: 4
   state: "not_testable"
@@ -595,7 +642,7 @@ rulings:
   engine: "agrees"
   ruling: "Abu 'Amr merges only hal tara, in its two places (al-Mulk, al-Haqqah), and shows it elsewhere."
   places: ["67:3:15", "69:8:1", "21:40:1", "83:36:1", "12:18:7"]
-  engine_checked:
+  not_asked:
   - "susi 67:3:15, 69:8:1 → idgham; 21:40:1, 83:36:1, 12:18:7, 4:155:14, 13:16:25 → izhar"
 - page: 133
   n: 5
@@ -605,6 +652,9 @@ rulings:
   ruling: "Hisham shows it at the nun and dad everywhere and at the ta' in am hal tastawi al-zulumat (al-Ra'd), and merges it in the other six, the ta' outside al-Ra'd among them."
   places: ["13:16:25", "46:28:10", "21:18:1", "18:103:2", "21:40:1", "67:3:15", "69:8:1", "83:36:1", "12:18:7", "4:155:14", "48:12:1", "13:33:25"]
   engine_checked:
+  - "hisham 13:16:25 → هَلۡ"
+  - "khallad 13:16:25 → هَلۡ يَسۡتَوِي"
+  partly_asked:
   - "hisham 13:16:25 → هَلۡ izhar; 46:28:10, 21:18:1, 18:103:2 → izhar; 21:40:1, 67:3:15, 69:8:1, 83:36:1, 12:18:7, 4:155:14, 48:12:1, 13:33:25 → idgham"
   - "khallad 13:16:25 → هَلۡ يَسۡتَوِي, no idgham record (his ya' reading)"
 - page: 133
@@ -615,7 +665,7 @@ rulings:
   engine: "agrees"
   ruling: "Nafi', Ibn Kathir, Ibn Dhakwan and 'Asim show it at all the letters."
   places: ["46:28:10", "4:155:14", "48:12:1", "13:33:25", "12:18:7", "21:18:1", "21:40:1", "18:103:2", "67:3:15", "69:8:1", "83:36:1"]
-  engine_checked:
+  not_asked:
   - "qalun, warsh, ibn_dhakwan at the eleven places and 13:16:25 → izhar at each"
 - page: 133
   n: 7

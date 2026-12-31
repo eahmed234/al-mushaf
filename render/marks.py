@@ -36,10 +36,11 @@ import sys
 from mushaf_core.kfgqpc import load
 from mushaf_core.paths import BUILD, DATA, SOURCES
 from mushaf_core.ruwat import RUWAT
+from mushaf_core.skeleton import align_skel as skel
 from mushaf_core.spine import items, words
 
 from . import numbering
-from .numbering import skel, spine_by_surah
+from .numbering import spine_by_surah
 
 OUT = DATA / "layout" / "signs.json"
 PROOF = BUILD / "signs_proof.json"

@@ -25,7 +25,7 @@ from functools import lru_cache
 from mushaf_core.kfgqpc import load
 from mushaf_core.spine import _projection, projection, slot_data, words
 
-from mushaf_model.text import skel as _skel  # letters, wāw kept (kfgqpc.skel drops it: أَوَ would vanish)
+from mushaf_core.text import skel as _skel  # letters, wāw kept (kfgqpc.skel drops it: أَوَ would vanish)
 
 from .kfgqpc import FILES, PRINTS
 

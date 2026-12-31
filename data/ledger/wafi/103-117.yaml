@@ -8,6 +8,9 @@ rulings:
   ruling: "The rest (all but Abū ʿAmr) read yalitkum (49:14) without the added hamzah; al-Dūrī keeps it and al-Sūsī turns it into alif (the sentence begins on wafi 102)."
   places: ["49:14:20"]
   engine_checked:
+  - "hafs 49:14:20 → يَلِتۡكُم"
+  - "susi 49:14:20 → يَـٰلِتۡكُم"
+  partly_asked:
   - "hafs 49:14:20 → يَلِتۡكُم (no hamzah)"
   - "susi 49:14:20 → يَـٰلِتۡكُم (ibdal_sakin, ibdal)"
 - page: 103
@@ -18,6 +21,10 @@ rulings:
   ruling: "Warsh reads li-allā with its hamzah turned into an open yāʾ, at its three places (2:150, 4:165, 57:29)."
   places: ["2:150:15", "4:165:4", "57:29:1"]
   engine_checked:
+  - "warsh 2:150:15 → لِيَلَّا"
+  - "warsh 4:165:4 → لِيَلَّا"
+  - "warsh 57:29:1 → لِّيَلَّا"
+  partly_asked:
   - "warsh 2:150:15 → لِيَلَّا (hamz_mufrad_listed, ibdal_ya_maftuha)"
   - "warsh 4:165:4 → لِيَلَّا (same)"
   - "warsh 57:29:1 → لِّيَلَّا (same)"
@@ -29,6 +36,8 @@ rulings:
   ruling: "Warsh reads al-nasīʾ (9:37) with the hamzah turned into yāʾ and the yāʾ before it merged into it (a doubled yāʾ)."
   places: ["9:37:2"]
   engine_checked:
+  - "warsh 9:37:2 → ٱلنَّسِيُّ"
+  partly_asked:
   - "warsh 9:37:2 → ٱلنَّسِيُّ (hamz_mufrad_listed, ibdal_ya_idgham)"
 - page: 103
   n: 4
@@ -37,6 +46,9 @@ rulings:
   engine: "agrees"
   ruling: "For all readers, where two hamzahs meet in one word and the second is sākin, the second is turned into the madd letter of the first's vowel (Ādam, ūtiya, ūdhiya, īmān, li-īlāf)."
   engine_checked:
+  - "warsh 5:27:5 → اٰدَمَ"
+  - "warsh 2:136:2 → ءَامَنَّا"
+  partly_asked:
   - "warsh 5:27:5 → اٰدَمَ (badal, qasr; naql_word)"
   - "warsh 2:136:2 → ءَامَنَّا (badal, qasr)"
 - page: 103
@@ -57,6 +69,17 @@ rulings:
   ruling: "Warsh moves the vowel of a hamzah that opens a word onto a sākin ṣaḥīḥ letter (not a madd letter) that ends the word before, and drops the hamzah: on tanwīn, nūn, tāʾ al-taʾnīth, a līn letter, lām al-taʿrīf (counted a word of its own, footnote 1) or any other letter (kufuwan aḥad, mataʿun ilā ḥīn, man āmana, qālat ummah, ibnay Ādam, taʿālaw atlu, dhawātay ukul, al-arḍ, qad aflaḥa, irjiʿ ilayhim)."
   places: ["112:4:5", "2:36:18", "77:12:3", "2:62:9", "7:164:3", "5:27:5", "6:151:3", "34:16:10", "2:36:15", "23:1:2", "27:37:2"]
   engine_checked:
+  - "warsh 112:4:5 → اَحَدُۢ"
+  - "warsh 2:36:18 → اِلَىٰ"
+  - "warsh 5:27:5 → اٰدَمَ"
+  - "warsh 6:151:3 → اَتۡلُ"
+  - "warsh 34:16:10 → اُكۡلٍ"
+  - "warsh 7:164:3 → اُمَّةٞ"
+  - "warsh 2:36:15 → ٱلَارۡضِ"
+  - "warsh 23:1:2 → اَفۡلَحَ"
+  - "warsh 27:37:2 → اِلَيۡهِمۡ"
+  - "warsh 77:12:3 → اُجِّلَتۡ"
+  partly_asked:
   - "warsh 112:4:5 → اَحَدُۢ (naql_word, naql) after كُفُؤًا"
   - "warsh 2:36:18 → اِلَىٰ (naql_word, naql) after وَمَتَٰعٌ"
   - "warsh 5:27:5 → اٰدَمَ (naql_word, naql) after ٱبۡنَيۡ"
@@ -70,6 +93,8 @@ rulings:
   ruling: "Warsh in alif-lām-mīm aḥasiba (29:1-2), moving the hamzah's vowel onto the mīm: the mīm may be read with long madd (by the origin) or with qaṣr (counting the vowel of the naql)."
   places: ["29:1:1", "29:2:1"]
   engine_checked:
+  - "warsh 29:2:1 → أَحَسِبَ"
+  partly_asked:
   - "warsh 29:2:1 → أَحَسِبَ (no record): 29:1 is an āyah of its own, read stopped"
 - page: 104
   n: 3
@@ -79,6 +104,10 @@ rulings:
   ruling: "Warsh does not move the hamzah's vowel onto a letter that has a vowel (fa-nattabiʿa āyātika, fīhi āyātun), nor within one word (al-qurʾān, al-ẓamʾān, madhʾūman, masʾūlan)."
   places: ["3:97:2", "2:185:6", "17:34:17"]
   engine_checked:
+  - "warsh 3:97:2 → ءَايَٰتُۢ"
+  - "warsh 2:185:6 → ٱلۡقُرۡءَانُ"
+  - "warsh 17:34:17 → مَسۡـُٔولٗا"
+  partly_asked:
   - "warsh 3:97:2 → ءَايَٰتُۢ (badal, qasr; no naql)"
   - "warsh 2:185:6 → ٱلۡقُرۡءَانُ (badal, qasr; no naql)"
   - "warsh 17:34:17 → مَسۡـُٔولٗا (no naql)"
@@ -90,6 +119,12 @@ rulings:
   ruling: "Warsh does not move the vowel onto a madd letter ending a word (qūlū āmannā, fī anfusikum, bihi an yūṣal), nor onto mīm al-jamʿ, which he joins with a wāw before a hamzah (footnote 2)."
   places: ["2:136:2", "15:30:4", "2:6:7"]
   engine_checked:
+  - "warsh 2:136:2 → ءَامَنَّا"
+  - "warsh 15:30:3 → كُلُّهُمُۥٓ"
+  - "warsh 15:30:4 → أَجۡمَعُونَ"
+  - "warsh 2:6:6 → ءَا۬نذَرۡتَهُمُۥٓ"
+  - "warsh 2:6:7 → أَمۡ"
+  partly_asked:
   - "warsh 2:136:2 → ءَامَنَّا (badal, qasr) after قُولُوٓاْ (munfasil, ishba): no naql"
   - "warsh 15:30:3 → كُلُّهُمُۥٓ (silah_mim_hamza, silah), 15:30:4 أَجۡمَعُونَ: no naql"
   - "warsh 2:6:6 → ءَا۬نذَرۡتَهُمُۥٓ (silah_mim_hamza, silah), 2:6:7 أَمۡ: no naql"
@@ -102,9 +137,12 @@ rulings:
   ruling: "Ḥamzah, stopping on a word whose opening hamzah Warsh moves: the transmitters differ; some read the naql as Warsh, the others leave it and pronounce the hamzah."
   places: ["2:104:12", "93:4:5"]
   engine_checked:
+  - "khalaf_an_hamzah 2:104:12 labels → tahqiq | naql+tahqiq"
+  - "khallad 2:104:12 labels → tahqiq | naql+tahqiq"
+  - "khalaf_an_hamzah 93:4:5 labels → tahqiq | naql"
+  partly_asked:
   - "khalaf_an_hamzah 2:104:12 --stop: choice waqf [tahqiq, naql+tahqiq]; naql+tahqiq → اَلِيمٞ"
   - "khallad 2:104:12 --stop: choice waqf [tahqiq, naql+tahqiq]; default → أَلِيمٞ"
-  - "khalaf_an_hamzah 93:4:5 --stop: choice waqf [tahqiq, naql]"
 - page: 105
   n: 2
   state: "holds"
@@ -114,8 +152,11 @@ rulings:
   ruling: "At this stop Ḥamzah does not move a hamzah's vowel onto mīm al-jamʿ: he moves only where Warsh moves (footnote 1)."
   places: ["15:30:4"]
   engine_checked:
-  - "khalaf_an_hamzah 15:30 --stop: 15:30:4 أَجۡمَعُونَ, no waqf choice offered"
+  - "khalaf_an_hamzah 15:30:4 at a stop → أَجۡمَعُونَ"
+  not_asked:
   - "khallad 15:30 --stop: same"
+  partly_asked:
+  - "khalaf_an_hamzah 15:30 --stop: 15:30:4 أَجۡمَعُونَ, no waqf choice offered"
 - page: 105
   n: 3
   state: "holds"
@@ -124,11 +165,15 @@ rulings:
   ruling: "Khalaf (Abū l-Fatḥ Fāris's way) makes a short sakt without breath on a sākin that ends a word before a hamzah opening the next word, in waṣl of the two words (min āmana, ʿadhābun alīm), whether or not he stops on the hamzah word."
   places: ["2:104:11", "2:36:17", "2:20:19", "2:14:8", "2:185:20"]
   engine_checked:
+  - "khalaf_an_hamzah 2:104:11 → عَذَابٌ"
+  - "khalaf_an_hamzah 2:36:17 → وَّمَتَٰعٌ"
+  - "khalaf_an_hamzah 2:20:19 → وَأَبۡصَٰرِهِمۡۚ"
+  - "khalaf_an_hamzah 2:14:8 offers sakt_mafsul → sakt | none"
+  - "khalaf_an_hamzah 2:185:20 offers sakt_mafsul → sakt | none"
+  partly_asked:
   - "khalaf_an_hamzah 2:104:11 → عَذَابٌ (sakt_mafsul, sakt); choice sakt_mafsul [sakt, none]"
   - "khalaf_an_hamzah 2:36:17 → وَّمَتَٰعٌ (sakt_mafsul, sakt) before إِلَىٰ"
   - "khalaf_an_hamzah 2:20:19 → وَأَبۡصَٰرِهِمۡۚ (sakt_mafsul, sakt) before إِنَّ"
-  - "khalaf_an_hamzah 2:14:8 offers sakt_mafsul → sakt | none"
-  - "khalaf_an_hamzah 2:185:20 offers sakt_mafsul → sakt | none"
 - page: 105
   n: 4
   state: "holds"
@@ -137,6 +182,10 @@ rulings:
   ruling: "Khalaf (Abū l-Fatḥ's way) also makes the sakt on lām al-taʿrīf before a hamzah (al-ūlā, al-ākhirah, al-insān) and on the yāʾ of shayʾ (marfūʿ, majrūr) and shayʾan in waṣl, though Warsh moves nothing in shayʾ."
   places: ["2:36:15", "2:20:24", "2:48:8"]
   engine_checked:
+  - "khalaf_an_hamzah 2:36:15 → ٱلۡأَرۡضِ"
+  - "khalaf_an_hamzah 2:20:24 → شَيۡءٖ"
+  - "khalaf_an_hamzah 2:48:8 → شَيۡـٔٗا"
+  partly_asked:
   - "khalaf_an_hamzah 2:36:15 → ٱلۡأَرۡضِ (naql, none), (sakt_al, sakt)"
   - "khalaf_an_hamzah 2:20:24 → شَيۡءٖ (sakt_al, sakt)"
   - "khalaf_an_hamzah 2:48:8 → شَيۡـٔٗا (sakt_al, sakt)"
@@ -148,6 +197,9 @@ rulings:
   ruling: "No sakt within one word (al-qurʾān, al-ẓamʾān) for Khalaf (footnote 2); the stop on shayʾ and shayʾan has another rule, in the chapter of Ḥamzah's stop (footnote 3)."
   places: ["2:185:6"]
   engine_checked:
+  - "khalaf_an_hamzah 2:185:6 → ٱلۡقُرۡءَانُ"
+  - "khallad 2:185:6 → ٱلۡقُرۡءَانُ"
+  partly_asked:
   - "khalaf_an_hamzah 2:185:6 → ٱلۡقُرۡءَانُ (badal, qasr): no sakt record"
   - "khallad 2:185:6 → ٱلۡقُرۡءَانُ (badal, qasr): no sakt record"
 - page: 105
@@ -157,7 +209,10 @@ rulings:
   engine: "agrees"
   ruling: "On Abū l-Fatḥ's way Khallād makes no sakt anywhere (neither the article, shayʾ nor the separate word)."
   engine_checked:
+  - "khallad 2:104:11 → عَذَابٌ"
+  not_asked:
   - "khallad 2:48:8 with choice sakt_al=none → شَيۡـٔٗا (sakt_al, none)"
+  partly_asked:
   - "khallad 2:104:11 → عَذَابٌ (sakt_mafsul, none); choice sakt_mafsul [none]"
 - page: 106
   n: 1
@@ -167,6 +222,10 @@ rulings:
   ruling: "On Ibn Ghalbūn's way both Khalaf and Khallād make the sakt on lām al-taʿrīf and on shayʾ / shayʾan only (shayʾ joined to what follows), never on the separate word (min āmana)."
   places: ["2:36:15", "2:20:24", "2:104:11"]
   engine_checked:
+  - "khallad 2:36:15 → ٱلۡأَرۡضِ"
+  - "khallad 2:20:24 → شَيۡءٖ"
+  - "khallad 2:104:11 → عَذَابٌ"
+  partly_asked:
   - "khallad 2:36:15 → ٱلۡأَرۡضِ (sakt_al, none); choice sakt_al [none, sakt]"
   - "khallad 2:20:24 → شَيۡءٖ (sakt_al, none); choice sakt_al [none, sakt]"
   - "khallad 2:104:11 → عَذَابٌ (sakt_mafsul, none)"
@@ -195,7 +254,7 @@ rulings:
   stop: true
   ruling: "Khalaf stopping on a separate-word case (min āmana, ʿadhābun alīm): three wujūh, the naql, the sakt, and neither."
   places: ["2:104:12"]
-  engine_checked:
+  not_asked:
   - "khalaf_an_hamzah 2:104 --stop: sakt_mafsul [sakt, none] × waqf [tahqiq, naql+tahqiq]"
   - "with sakt_mafsul=sakt, waqf=naql+tahqiq → عَذَابٌ (sakt) اَلِيمٞ: accepted"
 - page: 106
@@ -207,7 +266,7 @@ rulings:
   stop: true
   ruling: "Khalaf stopping on an article word (al-ūlā, al-ākhirah, al-arḍ, al-insān): two wujūh only, the naql and the sakt."
   places: ["93:4:5"]
-  engine_checked:
+  not_asked:
   - "khalaf_an_hamzah 93:4:5 --stop: sakt_al [sakt]; waqf [tahqiq, naql] (tahqiq here is with the sakt)"
 - page: 106
   n: 6
@@ -218,7 +277,7 @@ rulings:
   stop: true
   ruling: "Khallād stopping on a separate-word case (min āmana): two wujūh, the naql and leaving it, without sakt."
   places: ["2:104:12"]
-  engine_checked:
+  not_asked:
   - "khallad 2:104 --stop: sakt_mafsul [none]; waqf [tahqiq, naql+tahqiq]"
 - page: 106
   n: 7
@@ -229,7 +288,7 @@ rulings:
   stop: true
   ruling: "Khallād stopping on an article word: by derivation three (naql, sakt, neither), but the muḥaqqiqūn forbid the third, leaving the naql and the sakt; read with the sakt on the article: naql or sakt; read without it: the naql only."
   places: ["93:4:5"]
-  engine_checked:
+  not_asked:
   - "khallad 93:4:5 --stop: sakt_al [none, sakt]; waqf [tahqiq, naql]"
   - "khallad 93:4 sakt_al=none, waqf=tahqiq → refused (taḥrīr: not an allowed combination)"
   - "khallad 93:4 sakt_al=none (default stop form) → ٱلُاولٜىٰ (naql)"
@@ -249,6 +308,10 @@ rulings:
   ruling: "Āl-āna, both places in Yūnus (10:51, 10:91): Nāfiʿ, both Qālūn and Warsh, move the vowel of the second hamzah onto the lām and drop it; Warsh by his rule, Qālūn against his."
   places: ["10:51:7", "10:91:1"]
   engine_checked:
+  - "qalun 10:51:7 → ءَآلَٰنَ"
+  - "warsh 10:91:1 → ءَآلَٰنَ"
+  - "hafs 10:91:1 → ءَآلۡـَٰٔنَ"
+  partly_asked:
   - "qalun 10:51:7 → ءَآلَٰنَ (naql, naql); qalun 10:91:1 same"
   - "warsh 10:91:1 → ءَآلَٰنَ (naql, naql)"
   - "hafs 10:91:1 → ءَآلۡـَٰٔنَ (naql, none)"
@@ -260,6 +323,9 @@ rulings:
   ruling: "ʿĀdan al-ūlā (53:50): Ibn ʿĀmir, Ibn Kathīr and the Kūfīs read the lām of al-ūlā sākin with the tanwīn of ʿĀdan given a kasrah."
   places: ["53:50:3", "53:50:4"]
   engine_checked:
+  - "hafs 53:50:4 → ٱلۡأُولَىٰ"
+  - "khallad 53:50:4 → ٱلۡأُولٜىٰ"
+  partly_asked:
   - "hafs 53:50:4 → ٱلۡأُولَىٰ (naql, none)"
   - "khallad 53:50:4 → ٱلۡأُولٜىٰ (naql, none; sakt_al, none)"
 - page: 107
@@ -270,6 +336,10 @@ rulings:
   ruling: "ʿĀdan al-ūlā: Nāfiʿ and Abū ʿAmr move the vowel of al-ūlā's hamzah onto the lām and merge the tanwīn into it, in waṣl (and at a start, see next rows)."
   places: ["53:50:3", "53:50:4"]
   engine_checked:
+  - "warsh 53:50:4 → ٱلُّاولٜىٰ"
+  - "duri_abuamr 53:50:4 → ٱلُّاولٜىٰ"
+  - "qalun 53:50:4 → ٱلُّاؤۡلَىٰ"
+  partly_asked:
   - "warsh 53:50:4 → ٱلُّاولٜىٰ (naql, naql)"
   - "duri_abuamr 53:50:4 → ٱلُّاولٜىٰ (naql, naql); susi same"
   - "qalun 53:50:4 → ٱلُّاؤۡلَىٰ (naql, naql; hamz_mufrad_listed, hamz_sakina_for_waw)"
@@ -292,6 +362,8 @@ rulings:
   ruling: "Warsh reads ʿĀdan al-ūlā with the naql both in waṣl and when starting on al-ūlā."
   places: ["53:50:4"]
   engine_checked:
+  - "warsh 53:50:4 → ٱلُّاولٜىٰ"
+  partly_asked:
   - "warsh 53:50:4 → ٱلُّاولٜىٰ (naql, naql)"
 - page: 108
   n: 2
@@ -301,6 +373,8 @@ rulings:
   ruling: "Qālūn reads a sākin hamzah in place of the wāw of al-ūlā when he reads the naql, joined or starting; when he starts on the origin without the naql he reads the wāw."
   places: ["53:50:4"]
   engine_checked:
+  - "qalun 53:50:4 → ٱلُّاؤۡلَىٰ"
+  partly_asked:
   - "qalun 53:50:4 → ٱلُّاؤۡلَىٰ (hamz_mufrad_listed, hamz_sakina_for_waw)"
 - page: 108
   n: 3
@@ -396,6 +470,9 @@ rulings:
   ruling: "Nāfiʿ (Qālūn and Warsh) reads ridʾan yuṣaddiqunī (28:34) with the hamzah's vowel moved onto the dāl."
   places: ["28:34:9"]
   engine_checked:
+  - "qalun 28:34:9 → رِدٗا"
+  - "hafs 28:34:9 → رِدۡءٗا"
+  partly_asked:
   - "qalun 28:34:9 → رِدٗا (naql_listed, naql); warsh same"
   - "hafs 28:34:9 → رِدۡءٗا (naql_listed, none); khalaf_an_hamzah same"
 - page: 109
@@ -415,6 +492,9 @@ rulings:
   ruling: "Warsh in kitābiyah innī (69:19-20): the hāʾ sākin with the hamzah of innī pronounced, as the others read, is the sounder (first); the naql of the hamzah's vowel onto the hāʾ is also sound and read. Both are in waṣl only."
   places: ["69:19:9", "69:20:1"]
   engine_checked:
+  - "warsh 69:19:9 → كِتَٰبِيَهۡ"
+  - "warsh 69:20:1 → إِنِّي"
+  partly_asked:
   - "warsh 69:19:9 → كِتَٰبِيَهۡ (no record); 69:20:1 → إِنِّي (no record); choice naql_word [naql] only"
 - page: 110
   n: 1
@@ -446,6 +526,10 @@ rulings:
   ruling: "Ḥamzah at a stop changes a hamzah in the middle or at the end of the word (by bayna bayna, naql, ibdāl or ḥadhf); he does not change a hamzah that opens the word."
   places: ["23:101:10", "3:40:17", "11:119:15"]
   engine_checked:
+  - "khalaf_an_hamzah 23:101:10 at a stop → يَتَسَآـ۬لُونَ"
+  - "khalaf_an_hamzah 3:40:17 at a stop → يَشَآ"
+  - "khalaf_an_hamzah 11:119:15 at a stop → أَجۡمَعِينَ"
+  partly_asked:
   - "khalaf_an_hamzah 23:101:10 --stop → يَتَسَآـ۬لُونَ (medial changed)"
   - "khalaf_an_hamzah 3:40:17 --stop → يَشَآ (final changed)"
   - "khalaf_an_hamzah 11:119:15 --stop → أَجۡمَعِينَ (initial after a vowel: unchanged, no waqf choice)"
@@ -473,8 +557,12 @@ rulings:
   ruling: "Ḥamzah at a stop turns a sākin hamzah (sākin in the word, middle or end, or made sākin by the stop) after a vowel into the madd letter of that vowel: alif after fatḥ, wāw after ḍamm, yāʾ after kasr (pages 110-112: yaʾkulūn, tuʾwīhi, al-dhiʾb, yuʾfak, al-muʾminūn; iqraʾ, nabbiʾ, yashaʾ; badaʾa, al-nabaʾ, yubdiʾu, imruʾun, al-luʾluʾ)."
   places: ["2:6:11", "12:47:14", "19:61:11", "70:13:3", "15:5:7"]
   engine_checked:
-  - "khalaf_an_hamzah 2:6:11 --stop → يُومِنُونَ"
-  - "khalaf_an_hamzah 12:47:14 --stop → تَاكُلُونَ; 19:61:11 → مَاتِيّٗا"
+  - "khalaf_an_hamzah 2:6:11 at a stop → يُومِنُونَ"
+  - "khalaf_an_hamzah 12:47:14 at a stop → تَاكُلُونَ"
+  - "khalaf_an_hamzah 19:61:11 at a stop → مَاتِيّٗا"
+  - "khalaf_an_hamzah 70:13:3 at a stop → تُـࣳوِيهِ"
+  - "khalaf_an_hamzah 15:5:7 at a stop → يَسۡتَـٰخِرُونَ"
+  partly_asked:
   - "khalaf_an_hamzah 70:13:3 --stop → تُـࣳوِيهِ (small wāw); 15:5:7 → يَسۡتَـٰخِرُونَ"
 - page: 111
   n: 1
@@ -492,6 +580,9 @@ rulings:
   ruling: "Ḥamzah reads makra l-sayyiʾ (35:43, the first) with a sākin hamzah (an example of a final hamzah sākin in itself)."
   places: ["35:43:5"]
   engine_checked:
+  - "khalaf_an_hamzah 35:43:5 → ٱلسَّيِّئۡۚ"
+  - "hafs 35:43:5 → ٱلسَّيِّيِٕۚ"
+  partly_asked:
   - "khalaf_an_hamzah 35:43:5 → ٱلسَّيِّئۡۚ (sākin); hafs → ٱلسَّيِّيِٕۚ"
 - page: 112
   n: 2
@@ -502,9 +593,9 @@ rulings:
   ruling: "Ḥamzah at a stop, a moving hamzah after a sākin ṣaḥīḥ, medial or final (shaṭʾahu, al-qurʾān, al-ẓamʾān, juzʾan, al-nashʾah, yasʾamūn, yajʾarūn, al-afʾidah, masʾūlan, madhʾūman; al-khabʾ, al-marʾ, milʾ, difʾ): its vowel is moved onto the sākin and the hamzah dropped."
   places: ["21:13:10", "17:34:17", "23:64:8"]
   engine_checked:
-  - "khalaf_an_hamzah 21:13:10 --stop → تُسَلُونَ"
-  - "khalaf_an_hamzah 17:34:17 --stop → مَسُولٗا"
-  - "khalaf_an_hamzah 23:64:8 --stop → يَجَرُونَ"
+  - "khalaf_an_hamzah 21:13:10 at a stop → تُسَلُونَ"
+  - "khalaf_an_hamzah 17:34:17 at a stop → مَسُولٗا"
+  - "khalaf_an_hamzah 23:64:8 at a stop → يَجَرُونَ"
 - page: 112
   n: 3
   state: "holds"
@@ -514,7 +605,11 @@ rulings:
   ruling: "The same naql after a līn letter (an original wāw or yāʾ sākin after a fatḥah), medial or final (sawʾah, mawʾilan, sawʾātikum, shayʾan, ka-hayʾati, istayʾas; zanna l-sawʾ, shayʾ)."
   places: ["18:58:19", "19:9:14"]
   engine_checked:
-  - "khalaf_an_hamzah 18:58:19 --stop → مَوِيْلٗا; waqf [naql, idgham]"
+  - "khalaf_an_hamzah 18:58:19 labels → naql | idgham"
+  - "khalaf_an_hamzah 18:58:19 at a stop → مَوِيْلٗا"
+  - "khalaf_an_hamzah 19:9:14 labels → naql | idgham"
+  - "khalaf_an_hamzah 19:9:14 at a stop → شَيَا"
+  partly_asked:
   - "khalaf_an_hamzah 19:9:14 --stop → شَيَا; waqf [naql, idgham]; khallad same"
 - page: 112
   n: 4
@@ -541,9 +636,14 @@ rulings:
   ruling: "Ḥamzah at a stop, a medial hamzah after an alif (duʿāʾan, nidāʾan, tarāʾat, abnāʾanā, jāʾakum; khāʾifīn, al-qalāʾid, al-malāʾikah, isrāʾīl; ābāʾukum, hāʾumu, jāʾūkum, yurāʾūn) is eased bayna bayna, and the alif before it takes madd (six ḥarakāt) or qaṣr (two), by the rule of a madd letter before a changed hamzah."
   places: ["23:101:10", "7:97:9", "7:105:18", "56:35:3"]
   engine_checked:
-  - "khalaf_an_hamzah 23:101:10 --stop → يَتَسَآـ۬لُونَ; waqf [tashil_madd, tashil_qasr]"
+  - "khalaf_an_hamzah 23:101:10 labels → tashil_madd | tashil_qasr"
+  - "khalaf_an_hamzah 23:101:10 at a stop → يَتَسَآـ۬لُونَ"
+  - "khalaf_an_hamzah 7:97:9 → نَآي۬مُونَ"
+  - "khalaf_an_hamzah 7:105:18 → إِسۡرَٰٓـ۬يلَ"
+  - "khalaf_an_hamzah 56:35:3 labels → tashil_madd | tashil_qasr"
+  - "khalaf_an_hamzah 56:35:3 → إِنشَآـ۬ا"
+  partly_asked:
   - "khalaf_an_hamzah 7:97:9 → نَآي۬مُونَ; 7:105:18 → إِسۡرَٰٓـ۬يلَ (same two)"
-  - "khalaf_an_hamzah 56:35:3 → إِنشَآـ۬ا; waqf [tashil_madd, tashil_qasr]"
 - page: 114
   n: 1
   state: "holds"
@@ -591,8 +691,8 @@ rulings:
   ruling: "Ḥamzah at a stop, an open hamzah after a kasrah is read as a pure yāʾ (khāṭiʾah, nāshiʾah, miʾah, fiʾah, li-allā, li-ahaba), after a ḍammah as a pure wāw (yuʾayyidu, muʾadhdhin, fuʾādak, yuʾallif, yuʾakhkhir, luʾluʾan, muʾajjalan)."
   places: ["69:9:6", "96:16:3"]
   engine_checked:
-  - "khalaf_an_hamzah 69:9:6 --stop → بِٱلۡخَاطِيَةِ"
-  - "khalaf_an_hamzah 96:16:3 --stop → خَاطِيَةٖ"
+  - "khalaf_an_hamzah 69:9:6 at a stop → بِٱلۡخَاطِيَةِ"
+  - "khalaf_an_hamzah 96:16:3 at a stop → خَاطِيَةٖ"
 - page: 116
   n: 1
   state: "holds"
@@ -602,10 +702,17 @@ rulings:
   ruling: "Ḥamzah at a stop, the seven other kinds of a moving hamzah after a moving letter are eased bayna bayna: fatḥ after fatḥ (saʾala, maʾāb), kasr after fatḥ (yawmaʾidh, muṭmaʾinn), kasr after kasr (khāṭiʾīn, bāriʾikum), kasr after ḍamm (suʾilū), ḍamm after fatḥ (raʾūf, yaʾūsā), ḍamm after kasr (anbiʾūnī, mustahziʾūn), ḍamm after ḍamm (bi-ruʾūsikum)."
   places: ["13:29:8", "89:27:3", "12:91:9", "81:8:3", "17:83:12", "2:14:16"]
   engine_checked:
-  - "khalaf_an_hamzah 13:29:8 --stop → مَـ۬ابٖ; 89:27:3 → ٱلۡمُطۡمَي۬نَّةُ; 17:83:12 → يَـ۬وسٗا"
+  - "khalaf_an_hamzah 13:29:8 at a stop → مَـ۬ابٖ"
+  - "khalaf_an_hamzah 89:27:3 at a stop → ٱلۡمُطۡمَي۬نَّةُ"
+  - "khalaf_an_hamzah 17:83:12 at a stop → يَـ۬وسٗا"
+  - "khalaf_an_hamzah 12:91:9 labels → tashil | hadhf"
+  - "khalaf_an_hamzah 12:91:9 → لَخَٰطِـ۬ينَ"
+  - "khalaf_an_hamzah 81:8:3 labels → tashil | ibdal_waw"
+  - "khalaf_an_hamzah 81:8:3 → سُي۬لَتۡ"
+  - "khalaf_an_hamzah 2:14:16 labels → tashil | ibdal_ya | hadhf"
+  - "khalaf_an_hamzah 2:14:16 → مُسۡتَهۡزِـ۬ونَ"
+  partly_asked:
   - "khalaf_an_hamzah 12:91:9 → لَخَٰطِـ۬ينَ; waqf [tashil, hadhf]; khallad same"
-  - "khalaf_an_hamzah 81:8:3 → سُي۬لَتۡ; waqf [tashil, ibdal_waw]"
-  - "khalaf_an_hamzah 2:14:16 → مُسۡتَهۡزِـ۬ونَ; waqf [tashil, ibdal_ya, hadhf]"
 - page: 117
   n: 1
   state: "holds"
@@ -631,9 +738,12 @@ rulings:
   ruling: "Ḥamzah stopping on riʾyā (19:74): after turning the sākin hamzah into yāʾ, two wujūh, the yāʾ shown (izhār) or merged into the yāʾ after it (idghām)."
   places: ["19:74:9"]
   engine_checked:
-  - "khalaf_an_hamzah 19:74:9 --stop → وَّرِۦيٗا (izhār); no waqf choice offered"
+  - "khalaf_an_hamzah 19:74:9 at a stop → وَّرِۦيٗا"
+  not_asked:
   - "khalaf_an_hamzah 19:74 with waqf=idgham → refused: has ['ibdal']; waqf=idgham/ي/q → refused"
   - "khallad 19:74:9 --stop → وَرِۦيٗا (izhār only)"
+  partly_asked:
+  - "khalaf_an_hamzah 19:74:9 --stop → وَّرِۦيٗا (izhār); no waqf choice offered"
 - page: 117
   n: 3
   state: "differs"
@@ -644,8 +754,11 @@ rulings:
   ruling: "The same two wujūh (the wāw from the hamzah shown, or merged into the wāw after it) at a stop on wa-tuʾwī (33:51) and tuʾwīhi (70:13)."
   places: ["33:51:5", "70:13:3"]
   engine_checked:
-  - "khalaf_an_hamzah 70:13:3 --stop → تُـࣳوِيهِ (izhār); choices: no waqf key"
+  - "khalaf_an_hamzah 70:13:3 at a stop → تُـࣳوِيهِ"
+  not_asked:
   - "khalaf_an_hamzah 70:13 with waqf=idgham → refused: has ['ibdal']"
+  partly_asked:
+  - "khalaf_an_hamzah 70:13:3 --stop → تُـࣳوِيهِ (izhār); choices: no waqf key"
 - page: 117
   n: 4
   state: "not_testable"

@@ -15,6 +15,9 @@ rulings:
   ruling: "Abū Jaʿfar (both rāwīs) and Ruways ease the second hamzah bayna bayna where both hamzahs have fatḥ (jāʾa ajaluhum, shāʾa ansharahu), in waṣl."
   places: ["7:34:5", "80:22:3"]
   engine_checked:
+  - "ibn_wardan 7:34:5 → جَآءَ"
+  - "ruways 80:22:3 → شَآءَ"
+  partly_asked:
   - "ibn_wardan 7:34:5 → جَآءَ + ا۬جَلُهُمُۥ (hamzatayn_kal_fath, tashil_thaniya)"
   - "ruways 80:22:3 → شَآءَ + ا۬نشَرَهُۥ (hamzatayn_kal_fath, tashil_thaniya)"
 - page: 96
@@ -25,6 +28,9 @@ rulings:
   ruling: "Abū Jaʿfar (both rāwīs) and Ruways ease the second hamzah bayna bayna where both hamzahs have kasr (hāʾulāʾi in, al-bighāʾi in), in waṣl."
   places: ["2:31:12", "24:33:32"]
   engine_checked:
+  - "ibn_wardan 2:31:12 → هَٰؤُلَآءِ"
+  - "ruways 24:33:32 → ٱلۡبِغَآءِ"
+  partly_asked:
   - "ibn_wardan 2:31:12 → هَٰؤُلَآءِ + ا۬ن (hamzatayn_kal_kasr, tashil_thaniya)"
   - "ruways 24:33:32 → ٱلۡبِغَآءِ (hamzatayn_kal_kasr, tashil_thaniya)"
 - page: 96
@@ -35,8 +41,12 @@ rulings:
   ruling: "Abū Jaʿfar (both rāwīs) and Ruways ease the second hamzah bayna bayna where both have ḍamm, which occurs only at awliyāʾu ulāʾika (al-Aḥqāf 32), in waṣl."
   places: ["46:32:14"]
   engine_checked:
-  - "ibn_wardan 46:32:14 → أَوۡلِيَآءُۚ + ا۬وْلَٰٓئِكَ (hamzatayn_kal_kasr, tashil_thaniya)"
+  - "ibn_wardan 46:32:14 → أَوۡلِيَآءُۚ"
+  - "rawh 46:32:14 → أَوۡلِيَآءُۚ أُوْلَٰٓئِكَ"
+  not_asked:
   - "ruways 46:32:14 → (hamzatayn_kal_kasr, tashil_thaniya)"
+  partly_asked:
+  - "ibn_wardan 46:32:14 → أَوۡلِيَآءُۚ + ا۬وْلَٰٓئِكَ (hamzatayn_kal_kasr, tashil_thaniya)"
   - "rawh 46:32:14 → أَوۡلِيَآءُۚ أُوْلَٰٓئِكَ (hamzatayn_kal_kasr, tahqiq)"
 - page: 96
   n: 4
@@ -53,9 +63,13 @@ rulings:
   engine: "agrees"
   ruling: "Rawḥ reads both hamzahs with taḥqīq where they agree in vowel, as he does where they differ (the sentence ends on page 97)."
   engine_checked:
+  - "rawh 7:34:5 → جَآءَ أَجَلُهُمۡ"
+  - "rawh 2:31:12 → هَٰؤُلَآءِ"
+  not_asked:
+  - "rawh 46:32:14 → (hamzatayn_kal_kasr, tahqiq)"
+  partly_asked:
   - "rawh 7:34:5 → جَآءَ أَجَلُهُمۡ (hamzatayn_kal_fath, tahqiq)"
   - "rawh 2:31:12 → هَٰؤُلَآءِ (hamzatayn_kal_kasr, tahqiq)"
-  - "rawh 46:32:14 → (hamzatayn_kal_kasr, tahqiq)"
 - page: 97
   n: 1
   state: "not_testable"
@@ -72,7 +86,7 @@ rulings:
   engine: "agrees"
   ruling: "Rawḥ reads both hamzahs with taḥqīq in the three agreeing kinds and in the five differing kinds."
   places: ["49:9:17", "23:44:7", "12:43:17", "26:4:6", "2:142:18"]
-  engine_checked:
+  not_asked:
   - "rawh 49:9:17 → (hamzatayn_kal_d1, tahqiq)"
   - "rawh 23:44:7 → (hamzatayn_kal_d2, tahqiq)"
   - "rawh 12:43:17 → (hamzatayn_kal_d3, tahqiq)"
@@ -85,6 +99,9 @@ rulings:
   ruling: "Abū Jaʿfar and Ruways, unnamed for the differing kinds, follow their aṣl: first kind (fatḥ then kasr) the second eased between hamzah and yāʾ (tafīʾa ilā, wa-jāʾa ikhwatu)."
   places: ["49:9:17", "12:58:1"]
   engine_checked:
+  - "ibn_wardan 49:9:17 → تَفِيٓءَ ا۬لَىٰ"
+  - "ruways 12:58:1 → وَجَآءَ"
+  partly_asked:
   - "ibn_wardan 49:9:17 → تَفِيٓءَ ا۬لَىٰ (hamzatayn_kal_d1, tashil_ya)"
   - "ruways 12:58:1 → وَجَآءَ (hamzatayn_kal_d1, tashil_ya)"
 - page: 98
@@ -95,8 +112,11 @@ rulings:
   ruling: "Abū Jaʿfar and Ruways, second kind (fatḥ then ḍamm, only jāʾa ummatan al-Muʾminūn 44): the second eased between hamzah and wāw."
   places: ["23:44:7"]
   engine_checked:
-  - "ibn_wardan 23:44:7 → جَآءَ ا۬مَّةٗ (hamzatayn_kal_d2, tashil_waw)"
+  - "ibn_wardan 23:44:7 → جَآءَ ا۬مَّةٗ"
+  not_asked:
   - "ruways 23:44:7 → (hamzatayn_kal_d2, tashil_waw)"
+  partly_asked:
+  - "ibn_wardan 23:44:7 → جَآءَ ا۬مَّةٗ (hamzatayn_kal_d2, tashil_waw)"
 - page: 98
   n: 4
   state: "holds"
@@ -105,6 +125,9 @@ rulings:
   ruling: "Abū Jaʿfar and Ruways, third kind (ḍamm then fatḥ: al-malaʾu aftūnī, al-sufahāʾu alā): the second changed to a pure wāw."
   places: ["12:43:17", "27:32:4", "2:13:12"]
   engine_checked:
+  - "ibn_wardan 12:43:17 → ٱلۡمَلَأُ اَࣳفۡتُونِي"
+  - "ruways 2:13:12 → ٱلسُّفَهَآءُۗ"
+  partly_asked:
   - "ibn_wardan 12:43:17 → ٱلۡمَلَأُ اَࣳفۡتُونِي (hamzatayn_kal_d3, ibdal_waw)"
   - "ruways 2:13:12 → ٱلسُّفَهَآءُۗ (hamzatayn_kal_d3, ibdal_waw)"
 - page: 98
@@ -115,6 +138,9 @@ rulings:
   ruling: "Abū Jaʿfar and Ruways, fourth kind (kasr then fatḥ: min al-samāʾi āyatan, al-nisāʾi aw): the second changed to a pure yāʾ."
   places: ["26:4:6", "2:235:9"]
   engine_checked:
+  - "ibn_wardan 26:4:6 → ٱلسَّمَآءِ ۦَايَةٗ"
+  - "ruways 2:235:9 → ٱلنِّسَآءِ"
+  partly_asked:
   - "ibn_wardan 26:4:6 → ٱلسَّمَآءِ ۦَايَةٗ (hamzatayn_kal_d4, ibdal_ya)"
   - "ruways 2:235:9 → ٱلنِّسَآءِ (hamzatayn_kal_d4, ibdal_ya)"
 - page: 98
@@ -125,6 +151,9 @@ rulings:
   ruling: "Abū Jaʿfar and Ruways, fifth kind (ḍamm then kasr: yashāʾu ilā, al-fuqarāʾu ilā): two wujūh, the second eased between hamzah and yāʾ, or changed to a pure wāw; the page says the second wajh (wāw) is the view of most of the ahl al-adāʾ."
   places: ["2:142:18", "35:15:4"]
   engine_checked:
+  - "ibn_wardan 2:142:18 → يَشَآءُ ا۬لَىٰ"
+  - "ruways 35:15:4 → ٱلۡفُقَرَآءُ ا۬لَى"
+  partly_asked:
   - "ibn_wardan 2:142:18 → يَشَآءُ ا۬لَىٰ (hamzatayn_kal_d5, tashil_ya)"
   - "ruways 35:15:4 → ٱلۡفُقَرَآءُ ا۬لَى (hamzatayn_kal_d5, tashil_ya)"
 - page: 99
@@ -135,10 +164,13 @@ rulings:
   ruling: "Khalaf (both rāwīs), left unnamed, follows his aṣl: taḥqīq of both hamzahs in the agreeing and the differing kinds."
   places: ["7:34:5", "46:32:14", "23:44:7", "2:142:18"]
   engine_checked:
-  - "ishaq 7:34:5 → جٜآءَ أَجَلُهُمۡ (hamzatayn_kal_fath, tahqiq)"
+  - "ishaq 7:34:5 → جٜآءَ أَجَلُهُمۡ"
+  not_asked:
   - "ishaq 46:32:14 → (hamzatayn_kal_kasr, tahqiq)"
   - "ishaq 23:44:7 → (hamzatayn_kal_d2, tahqiq)"
   - "ishaq 2:142:18 → (hamzatayn_kal_d5, tahqiq)"
+  partly_asked:
+  - "ishaq 7:34:5 → جٜآءَ أَجَلُهُمۡ (hamzatayn_kal_fath, tahqiq)"
 - page: 100
   n: 1
   state: "not_testable"
@@ -160,6 +192,11 @@ rulings:
   engine: "agrees"
   ruling: "Yaʿqūb (both rāwīs) reads every sākin hamzah with taḥqīq, whether fāʾ, ʿayn or lām of the word (yaʾlamūna, al-raʾsu, biʾsa, wa-biʾrin, al-dhiʾbu, iqraʾ, tasuʾhum ...)."
   engine_checked:
+  - "ruways 4:104:10 → يَأۡلَمُونَ"
+  - "ruways 19:4:8 → ٱلرَّأۡسُ"
+  - "ruways 12:13:10 → ٱلذِّئۡبُ"
+  - "ruways 9:50:4 → تَسُؤۡهُمۡ"
+  partly_asked:
   - "ruways 4:104:10 → يَأۡلَمُونَ (ibdal_sakin, tahqiq)"
   - "ruways 19:4:8 → ٱلرَّأۡسُ (ibdal_sakin_ayn, tahqiq)"
   - "ruways 12:13:10 → ٱلذِّئۡبُ (ibdal_sakin_ayn, tahqiq)"
@@ -172,6 +209,9 @@ rulings:
   ruling: "Yaʿqūb excepts only yaʾjūja wa-maʾjūja (al-Kahf 94, al-Anbiyāʾ 96): he changes their hamzah, agreeing with his aṣl."
   places: ["18:94:5", "18:94:6", "21:96:4", "21:96:5"]
   engine_checked:
+  - "ruways 18:94:5 → يَاجُوجَ"
+  - "ruways 21:96:4 → يَاجُوجُ"
+  partly_asked:
   - "ruways 18:94:5 → يَاجُوجَ (no record; text from the farsh)"
   - "ruways 21:96:4 → يَاجُوجُ (no record)"
 - page: 102
@@ -209,6 +249,9 @@ rulings:
   ruling: "Where a sākin hamzah is followed by a sākin and is moved to avoid the meeting of two sākins in waṣl (man yashaʾi llāhu yuḍlilhu al-Anʿām 39, fa-in yashaʾi llāhu yakhtim al-Shūrā 24), Abū Jaʿfar reads it with taḥqīq, because of its vowel (the sentence begins on page 102)."
   places: ["6:39:9", "42:24:8"]
   engine_checked:
+  - "ibn_wardan 6:39:9 → يَشَإِ"
+  - "ibn_wardan 42:24:8 → يَشَإِ"
+  partly_asked:
   - "ibn_wardan 6:39:9 → يَشَإِ (no record: hamzah read with its kasrah)"
   - "ibn_wardan 42:24:8 → يَشَإِ (no record)"
 - page: 103
@@ -230,6 +273,8 @@ rulings:
   ruling: "A hamzah that is mutaḥarrik in its origin and sākin only for the stop is not changed by Abū Jaʿfar (qāla l-malaʾu, li-kulli mriʾin, min shāṭiʾi, luʾluʾ, at a stop on them and the like)."
   places: ["28:30:5"]
   engine_checked:
+  - "ibn_wardan 28:30:5 → شَٰطِيِٕ"
+  partly_asked:
   - "ibn_wardan 28:30:5 → شَٰطِيِٕ (no record, waṣl)"
 - page: 103
   n: 4
@@ -239,6 +284,9 @@ rulings:
   ruling: "Abū Jaʿfar excepts from his ibdāl the hamzah of anbiʾhum (al-Baqarah 33) and nabbiʾhum (al-Ḥijr 51, al-Qamar 28): taḥqīq."
   places: ["2:33:3", "15:51:1", "54:28:1"]
   engine_checked:
+  - "ibn_wardan 2:33:3 → أَنۢبِئۡهُمُۥ"
+  - "ibn_wardan 54:28:1 → وَنَبِّئۡهُمُۥ"
+  partly_asked:
   - "ibn_wardan 2:33:3 → أَنۢبِئۡهُمُۥ (ibdal_sakin_lam, tahqiq)"
   - "ibn_wardan 54:28:1 → وَنَبِّئۡهُمُۥ (ibdal_sakin_lam, tahqiq)"
 - page: 103
@@ -250,6 +298,10 @@ rulings:
   ruling: "Abū Jaʿfar does change the hamzah of nabbiʾnā bi-taʾwīlihi and illā nabbaʾtukumā bi-taʾwīlihi (Yūsuf 36, 37)."
   places: ["12:36:22", "12:37:7"]
   engine_checked:
+  - "ibn_wardan 12:36:22 → نَبِّينَا"
+  - "ibn_wardan 12:37:7 → نَبَّاتُكُمَا"
+  - "ibn_wardan 71:17:2 → أَنۢبَتَكُمُۥ"
+  partly_asked:
   - "ibn_wardan 12:36:22 → نَبِّينَا (ibdal_sakin_lam, ibdal)"
   - "ibn_wardan 12:37:7 → نَبَّاتُكُمَا (ibdal_sakin_lam, ibdal)"
   - "ibn_wardan 71:17:2 → أَنۢبَتَكُمُۥ (no ibdal record)"
@@ -269,8 +321,10 @@ rulings:
   ruling: "Abū Jaʿfar reads riʾyan (Maryam 74) with idghām: the hamzah changed to yāʾ and merged into the yāʾ after it."
   places: ["19:74:9"]
   engine_checked:
-  - "ibn_wardan 19:74:9 → وَرِيّٗا (no uṣūl record; farsh)"
+  - "ibn_wardan 19:74:9 → وَرِيّٗا"
   - "ibn_jammaz 19:74:9 → وَرِيّٗا"
+  partly_asked:
+  - "ibn_wardan 19:74:9 → وَرِيّٗا (no uṣūl record; farsh)"
 - page: 104
   n: 2
   state: "holds"
@@ -279,6 +333,10 @@ rulings:
   ruling: "Abū Jaʿfar reads al-ruʾyā with idghām wherever it comes, with or without the article (ruʾyāka, ruʾyā included): the hamzah changed to wāw, the wāw to yāʾ, merged into the yāʾ after it."
   places: ["12:5:5", "12:43:20", "12:43:23", "12:100:12", "17:60:10", "37:105:3", "48:27:5"]
   engine_checked:
+  - "ibn_wardan 12:5:5 → رُيَّاكَ"
+  - "ibn_jammaz 12:43:20 → رُيَّٰيَ"
+  - "ibn_wardan 37:105:3 → ٱلرُّيَّاۚ"
+  partly_asked:
   - "ibn_wardan 12:5:5 → رُيَّاكَ (ibdal_sakin_ayn, ibdal_idgham)"
   - "ibn_jammaz 12:43:20 → رُيَّٰيَ (ibdal_sakin_ayn, ibdal_idgham)"
   - "ibn_wardan 37:105:3 → ٱلرُّيَّاۚ (ibdal_sakin_ayn, ibdal_idgham)"
@@ -290,6 +348,9 @@ rulings:
   ruling: "Abū Jaʿfar changes the hamzah of tuʾwī (al-Aḥzāb 51) and tuʾwīhi (al-Maʿārij 13) to wāw without idghām: two plain wāws."
   places: ["33:51:5", "70:13:3"]
   engine_checked:
+  - "ibn_wardan 33:51:5 → وَتُـࣳوِي"
+  - "ibn_jammaz 70:13:3 → تُـࣳوِيهِ"
+  partly_asked:
   - "ibn_wardan 33:51:5 → وَتُـࣳوِي (ibdal_sakin, ibdal)"
   - "ibn_jammaz 70:13:3 → تُـࣳوِيهِ (ibdal_sakin, ibdal)"
 - page: 104
@@ -300,6 +361,8 @@ rulings:
   ruling: "Ibn Jammāz changes the hamzah of yuʾayyidu (Āl ʿImrān 13) to a pure wāw."
   places: ["3:13:20"]
   engine_checked:
+  - "ibn_jammaz 3:13:20 → يُوَيِّدُ"
+  partly_asked:
   - "ibn_jammaz 3:13:20 → يُوَيِّدُ (hamz_mufrad_fa_damm, ibdal_waw)"
 - page: 105
   n: 1
@@ -309,6 +372,10 @@ rulings:
   ruling: "Ibn Wardān reads yuʾayyidu (Āl ʿImrān 13) with taḥqīq; footnote 1: so do the other two (Yaʿqūb and Khalaf)."
   places: ["3:13:20"]
   engine_checked:
+  - "ibn_wardan 3:13:20 → يُؤَيِّدُ"
+  - "ruways 3:13:20 → يُؤَيِّدُ"
+  - "ishaq 3:13:20 → يُؤَيِّدُ"
+  partly_asked:
   - "ibn_wardan 3:13:20 → يُؤَيِّدُ (hamz_mufrad_fa_damm, tahqiq)"
   - "ruways 3:13:20 → يُؤَيِّدُ (hamz_mufrad_fa_damm, tahqiq)"
   - "ishaq 3:13:20 → يُؤَيِّدُ (hamz_mufrad_fa_damm, tahqiq)"
@@ -320,6 +387,11 @@ rulings:
   ruling: "Abū Jaʿfar (both rāwīs) changes to wāw a hamzah with fatḥ after a ḍammah when it is the fāʾ of the word, in nouns (muʾajjalan, muʾadhdhin, al-muʾallafah) and verbs (yuʾallifu, yuʾākhidhu, yuʾakhkhiru), everywhere; his rāwīs differ only in yuʾayyidu."
   places: ["3:145:10", "7:44:22", "9:60:7", "24:43:8"]
   engine_checked:
+  - "ibn_wardan 3:145:10 → مُّوَجَّلٗاۗ"
+  - "ibn_jammaz 7:44:22 → مُوَذِّنُۢ"
+  - "ibn_wardan 9:60:7 → وَٱلۡمُوَلَّفَةِ"
+  - "ibn_jammaz 35:45:14 → يُوَخِّرُهُمُۥ"
+  partly_asked:
   - "ibn_wardan 3:145:10 → مُّوَجَّلٗاۗ (hamz_mufrad_fa_damm, ibdal_waw)"
   - "ibn_jammaz 7:44:22 → مُوَذِّنُۢ (hamz_mufrad_fa_damm, ibdal_waw)"
   - "ibn_wardan 9:60:7 → وَٱلۡمُوَلَّفَةِ (ibdal_waw)"
@@ -332,6 +404,10 @@ rulings:
   ruling: "Not included: al-fuʾād, fuʾādaka, bi-suʾāli, where the hamzah with fatḥ after ḍamm is not the fāʾ: Abū Jaʿfar and the others read taḥqīq."
   places: ["53:11:3", "17:36:11", "11:120:10", "25:32:13", "38:24:4"]
   engine_checked:
+  - "ibn_wardan 53:11:3 → ٱلۡفُؤَادُ"
+  - "ibn_jammaz 11:120:10 → فُؤَادَكَۚ"
+  - "ibn_wardan 38:24:4 → بِسُؤَالِ"
+  partly_asked:
   - "ibn_wardan 53:11:3 → ٱلۡفُؤَادُ (no record)"
   - "ibn_jammaz 11:120:10 → فُؤَادَكَۚ (no record)"
   - "ibn_wardan 38:24:4 → بِسُؤَالِ (no record)"
@@ -344,6 +420,13 @@ rulings:
   ruling: "Abū Jaʿfar changes to an open yāʾ a hamzah with fatḥ after a kasrah in thirteen words; the nine of verse 30 are named with places on pages 105-106: quriʾa (al-Aʿrāf 204, al-Inshiqāq 21), istuhziʾa (al-Anʿām 10, al-Raʿd 32, al-Anbiyāʾ 41), nāshiʾata l-layl (al-Muzzammil 6), riʾāʾa l-nās (al-Baqarah 264, al-Nisāʾ 38, al-Anfāl 47), la-nubawwiʾannahum (al-Naḥl 41, al-ʿAnkabūt 58), la-yubaṭṭiʾanna (al-Nisāʾ 72), shāniʾaka (al-Kawthar 3), khāsiʾan (al-Mulk 4), muliʾat (al-Jinn 8). Footnote 1 (page 106): the other two read all of them with taḥqīq."
   places: ["7:204:2", "84:21:2", "6:10:2", "13:32:2", "21:41:2", "73:6:2", "2:264:12", "4:38:4", "8:47:8", "16:41:9", "29:58:5", "4:72:4", "108:3:2", "67:4:8", "72:8:5"]
   engine_checked:
+  - "ibn_wardan 84:21:2 → قُرِيَ"
+  - "ibn_jammaz 72:8:5 → مُلِيَتۡ"
+  - "ibn_wardan 16:41:9 → لَنُبَوِّيَنَّهُمُۥ"
+  - "ibn_jammaz 108:3:2 → شَانِيَكَ"
+  - "ruways 7:204:2 → قُرِئَ"
+  - "ibn_wardan 18:18:20 → وَلَمُلِّيتَ"
+  partly_asked:
   - "ibn_wardan 84:21:2 → قُرِيَ (hamz_mufrad_listed, ibdal_ya_maftuha)"
   - "ibn_jammaz 72:8:5 → مُلِيَتۡ (ibdal_ya_maftuha)"
   - "ibn_wardan 16:41:9 → لَنُبَوِّيَنَّهُمُۥ (ibdal_ya_maftuha)"
@@ -393,6 +476,10 @@ rulings:
   ruling: "Footnote 1: the nine words of verse 30 with the three of verse 31 (khāṭiʾah, miʾah, fiʾah) make the thirteen, with mawṭiʾan by khulf; the other two (Yaʿqūb, Khalaf) read taḥqīq in all those places."
   places: ["7:204:2", "69:9:6", "8:65:17", "9:120:33"]
   engine_checked:
+  - "ruways 69:9:6 → بِٱلۡخَاطِئَةِ"
+  - "ishaq 8:65:17 → مِّاْئَةٞ"
+  - "ruways 9:120:33 → مَوۡطِئٗا"
+  partly_asked:
   - "ruways 69:9:6 → بِٱلۡخَاطِئَةِ (hamz_mufrad_listed, tahqiq)"
   - "ishaq 8:65:17 → مِّاْئَةٞ (hamz_mufrad_listed, tahqiq)"
   - "ruways 9:120:33 → مَوۡطِئٗا (tahqiq); ishaq likewise"
@@ -412,6 +499,9 @@ rulings:
   ruling: "Abū Jaʿfar has two wujūh in mawṭiʾan (al-Tawbah 120): ibdāl and taḥqīq (the khulf of verse 31)."
   places: ["9:120:33"]
   engine_checked:
+  - "ibn_wardan 9:120:33 → مَوۡطِيٗا"
+  - "ibn_jammaz 9:120:33 → مَوۡطِيٗا"
+  partly_asked:
   - "ibn_wardan 9:120:33 → مَوۡطِيٗا (hamz_mufrad_listed, ibdal); choices hamz_mufrad_listed@9:120:33 [ibdal, tahqiq]"
   - "ibn_jammaz 9:120:33 → مَوۡطِيٗا (hamz_mufrad_listed, ibdal)"
 - page: 107
@@ -429,6 +519,11 @@ rulings:
   ruling: "Abū Jaʿfar (both rāwīs) drops the hamzah of mustahziʾūn and its bāb, every hamzah with ḍamm after a kasrah and followed by a sākin madd wāw (muttakiʾūn, fa-māliʾūn, al-khāṭiʾūn, anbiʾūnī, li-yuwāṭiʾū, an yuṭfiʾū, qul istahziʾū), giving the letter before it ḍamm; in both waṣl and stop (footnote 2)."
   places: ["2:14:16", "36:56:7", "37:66:4", "69:37:4", "2:31:10", "9:37:14", "9:32:3", "9:64:12"]
   engine_checked:
+  - "ibn_wardan 2:14:16 → مُسۡتَهۡزُونَ"
+  - "ibn_jammaz 37:66:4 → فَمَالُونَ"
+  - "ibn_wardan 2:31:10 → أَنۢبُونِي"
+  - "ibn_jammaz 9:64:12 → ٱسۡتَهۡزُواْ"
+  partly_asked:
   - "ibn_wardan 2:14:16 → مُسۡتَهۡزُونَ (hadhf_damm, hadhf)"
   - "ibn_jammaz 37:66:4 → فَمَالُونَ (hadhf_damm, hadhf)"
   - "ibn_wardan 2:31:10 → أَنۢبُونِي (hadhf_damm, hadhf)"
@@ -441,6 +536,9 @@ rulings:
   ruling: "In al-ṣābiʾūn Abū Jaʿfar drops the hamzah too, and there he is on his aṣl (Nāfiʿ, footnote 1 quotes al-Shāṭibī)."
   places: ["5:69:6"]
   engine_checked:
+  - "ibn_wardan 5:69:6 → وَٱلصَّٰبُونَ"
+  - "ruways 5:69:6 → وَٱلصَّٰبِـُٔونَ"
+  partly_asked:
   - "ibn_wardan 5:69:6 → وَٱلصَّٰبُونَ (no uṣūl record; farsh)"
   - "ruways 5:69:6 → وَٱلصَّٰبِـُٔونَ (hadhf_damm, tahqiq)"
 - page: 108
@@ -451,6 +549,10 @@ rulings:
   ruling: "Footnote 2: the other two (Yaʿqūb, Khalaf) read all these words with taḥqīq in both waṣl and stop."
   places: ["2:14:16", "36:56:7", "9:64:12"]
   engine_checked:
+  - "ruways 2:14:16 → مُسۡتَهۡزِءُونَ"
+  - "ishaq 36:56:7 → مُتَّكِـُٔونَ"
+  - "ishaq 9:64:12 → ٱسۡتَهۡزِءُوٓاْ"
+  partly_asked:
   - "ruways 2:14:16 → مُسۡتَهۡزِءُونَ (hadhf_damm, tahqiq)"
   - "ishaq 36:56:7 → مُتَّكِـُٔونَ (hadhf_damm, tahqiq)"
   - "ishaq 9:64:12 → ٱسۡتَهۡزِءُوٓاْ (hadhf_damm, tahqiq)"
@@ -462,6 +564,11 @@ rulings:
   ruling: "Abū Jaʿfar drops the hamzah with ḍamm after a fatḥah, leaving the letter before it as it is, in three words: yaṭaʾūna (al-Tawbah 120), lam taṭaʾūhā (al-Aḥzāb 27), an taṭaʾūhum (al-Fatḥ 25); in both states, the other two with taḥqīq (footnote 4)."
   places: ["9:120:32", "33:27:7", "48:25:21"]
   engine_checked:
+  - "ibn_wardan 9:120:32 → يَطَوۡنَ"
+  - "ibn_jammaz 33:27:7 → تَطَوۡهَاۚ"
+  - "ibn_wardan 48:25:21 → تَطَوۡهُمُۥ"
+  - "ruways 33:27:7 → تَطَـُٔوهَاۚ"
+  partly_asked:
   - "ibn_wardan 9:120:32 → يَطَوۡنَ (hadhf_damm, hadhf)"
   - "ibn_jammaz 33:27:7 → تَطَوۡهَاۚ (hadhf_damm, hadhf)"
   - "ibn_wardan 48:25:21 → تَطَوۡهُمُۥ (hadhf_damm, hadhf)"
@@ -474,5 +581,8 @@ rulings:
   ruling: "Abū Jaʿfar drops the hamzah with fatḥ after a fatḥah in muttakaʾan, in Yūsuf 31 only."
   places: ["12:31:8"]
   engine_checked:
+  - "ibn_wardan 12:31:8 → مُتَّكٗا"
+  - "ruways 12:31:8 → مُتَّكَـٔٗا"
+  partly_asked:
   - "ibn_wardan 12:31:8 → مُتَّكٗا (hadhf_damm, hadhf)"
   - "ruways 12:31:8 → مُتَّكَـٔٗا (hadhf_damm, tahqiq)"

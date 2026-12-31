@@ -12,7 +12,7 @@ Licences since 2026-12-27: the code MIT, the data and the published readings CC 
 |---|---|---|
 | Uṣūl | the whole Qurʾān, all twenty ruwāt: `data/statements`, `data/relations`. A change is shown by the record (2,280 rows: every rāwī, every sūrah) | `./mushaf check`; `./mushaf record check` |
 | Farsh | all 114 sūrahs: `data/farsh_books` (what the books say), `data/farsh_text` (the word as each group reads it) | `.venv/bin/python -m checks.farsh_written` |
-| Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,528 hold, 187 differ with a reason, 7 not built, 598 not testable | `.venv/bin/python -m checks.ledger` (`--unbuilt`) |
+| Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,528 hold, 187 differ with a reason, 7 not built, 598 not testable. 1,178 entries say something of the engine in words no question is made of (351 rulings have nothing else), 2,281 are asked in part: counted, and only fewer | `.venv/bin/python -m checks.ledger` (`--unbuilt`, `--unasked`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,764 of 619,400 agree, the 636 others explained (`data/kfgqpc_explained.yaml`), none open, 18 more not compared where KFGQPC divides the words otherwise (`UNALIGNED` in `checks/api.py`); six against v3.0, Qunbul and al-Dūrī, which have none, against the 2021-22 texts | `.venv/bin/python -m checks.api --all`; `.venv/bin/python -m checks.usul_debt` |
 | Audit | what the engine says of a word against itself (text, rule lines, choices, and how it is written: the order of a letter's marks, the marks a letter may carry, no read letter bare), eleven invariants; the contradictions not yet mended go in `data/audit_open.yaml`, which is empty; run by ship and CI ([docs/checks.md](docs/checks.md#the-engine-against-itself-mushaf-audit)) | `./mushaf audit` |
 | Drawn page | all ink against itself, for every rāwī: `forms`, every form of every word (default, options, stops: 2,545,770 items), marks against marks and letters; `ink`, every page of every layout and script, no two runs touching. The renderer keeps both: a word's marks are moved clear (`MARK_CLEAR`), neighbouring words keep an ink floor (`INK_FLOOR`). Nothing is known and open: `web/test/forms_open.json` and `web/test/ink_open.json` are empty ([docs/checks.md](docs/checks.md#the-drawn-page-against-itself-forms-and-ink)) | `npm test` in `web/`; `node scripts/registers.ts` |
@@ -50,10 +50,16 @@ the farsh: `.venv/bin/python tools/editor.py`.
   hāʾ al-taʾnīth are chosen on the card, not in the link or the options panel; the record holds the default way between
   two sūrahs only (`tests/` and the pack proof hold the others).
 - **Left by the ledger:** the bare pronoun places cited to wafi 202 and idah 192-193
-  (unpinning them reorders about 210 places).
+  (unpinning them reorders about 210 places); of the 1,178 entries no question is made of (`checks.ledger --unasked`), 305 are plainly
+  askable (a text with its place for all twenty, a choice written another way, a rule with its value, a text whose āyah has
+  one word of the row): asked on trial, about 20 do not give what the entry says. Each needs its page read before the row's
+  state is changed, so none is converted.
 - **Open in the engine:** Stops inside an āyah are not in the record or the packs; the unplaced آذانهم، آذاننا، البارى، هداى
   are not read; the rasm branches of رأى and نأى are not taken (muradi 109, 213-220). A ledger entry `allows` / `refuses`
   over a farsh word is not asked, and says nothing (`checks/ledger.py`).
+- **Not drawn by the page pass**, though the reader draws them (`web/src/dress.ts` is the one way to a drawn page since
+  2026-12-31): the 16-line print's pause signs on Madinah-script pages, the sajdah counts and the juzʾ quarters; the IndoPak
+  script check reads the spelling without the madd signs (with them 272 pages differ, the maddah being written short by design).
 - **Drawing, for the maintainer's eye:** the marks moved clear inside a word (1,170 words) and the two looks ruled on 2026-12-31
   (the iqlāb under a final jīm or ḥāʾ, in both scripts; the small alif over the diamond at 60:4:14) were judged from examples, not every word.
   The imālah dot under a ḥāʾ reads as a jīm's (al-Dūrī of al-Kisāʾī: 3:17:6, 7:112:3, 10:79:5).

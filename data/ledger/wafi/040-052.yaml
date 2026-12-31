@@ -261,6 +261,8 @@ rulings:
   - "hafs 1:4:1 → مَٰلِكِ"
   - "abul_harith 1:4:1 → مَٰلِكِ"
   - "shuba 1:4:1 → مَٰلِكِ"
+  - "qunbul 1:4:1 → مَلِكِ"
+  partly_asked:
   - "qunbul 1:4:1 → مَلِكِ ; warsh → مَلِكِ ; khallad → مَلِكِ"
 - page: 50
   n: 4
@@ -273,7 +275,8 @@ rulings:
   - "qunbul 1:6:2 → ٱلصِّۜرَٰطَ"
   - "qunbul 1:7:1 → صِۜرَٰطَ"
   - "qunbul 6:153:3 → صِۜرَٰطِي"
-  - "qunbul 37:118:2 → ٱلصِّۜرَٰطَ ; 2:142:20 → صِۜرَٰطٖ"
+  - "qunbul 37:118:2 → ٱلصِّۜرَٰطَ"
+  - "qunbul 2:142:20 → صِۜرَٰطٖ"
 - page: 50
   n: 5
   state: "holds"
@@ -282,6 +285,11 @@ rulings:
   ruling: "Khalaf reads the ṣād of ṣirāṭ / al-ṣirāṭ with ishmām of the sound of zāy wherever it comes, in all its forms."
   places: ["1:6:2", "1:7:1", "6:153:3", "67:22:11"]
   engine_checked:
+  - "khalaf_an_hamzah 1:6:2 → ٱلصِّرَٰطَ"
+  - "khalaf_an_hamzah 1:7:1 → صِرَٰطَ"
+  - "khalaf_an_hamzah 6:153:3 → صِرَٰطِي"
+  - "khalaf_an_hamzah 67:22:11 → صِرَٰطٖ"
+  partly_asked:
   - "khalaf_an_hamzah 1:6:2 → ٱلصِّرَٰطَ (farsh_feature, ishmam)"
   - "khalaf_an_hamzah 1:7:1 → صِرَٰطَ (farsh_feature, ishmam)"
   - "khalaf_an_hamzah 6:153:3 → صِرَٰطِي (farsh_feature, ishmam)"
@@ -294,7 +302,12 @@ rulings:
   ruling: "Khallād reads ishmām of the ṣād only in the first place, ihdinā l-ṣirāṭa l-mustaqīm (al-Fātiḥah 6); pure ṣād in the rest."
   places: ["1:6:2"]
   engine_checked:
+  - "khallad 1:7:1 → صِرَٰطَ"
+  - "khallad 6:153:3 → صِرَٰطِي"
+  - "khallad 37:118:2 → ٱلصِّرَٰطَ"
+  not_asked:
   - "khallad 1:6:2 choice farsh:1:6:2=…+ishmam@2 → ٱلصِّرَٰطَ (farsh_feature, ishmam)"
+  partly_asked:
   - "khallad 1:7:1 → صِرَٰطَ (no record)"
   - "khallad 6:153:3 → صِرَٰطِي (no record) ; 37:118:2 → ٱلصِّرَٰطَ (no record)"
 - page: 51
@@ -306,8 +319,11 @@ rulings:
   ruling: "Editor's footnote: at ihdinā l-ṣirāṭ Khallād has both ishmām and pure ṣād; the poem's naming ishmām alone falls short."
   places: ["1:6:2"]
   engine_checked:
-  - "khallad 1:6:2 → ٱلصِّرَٰطَ (no record); choices farsh:1:6:2 ['ٱلصِّرَٰطَ', 'ٱلصِّرَٰطَ +ishmam@2']"
+  - "khallad 1:6:2 → ٱلصِّرَٰطَ"
+  not_asked:
   - "khallad 1:6:2 with the second choice → (farsh_feature, ishmam)"
+  partly_asked:
+  - "khallad 1:6:2 → ٱلصِّرَٰطَ (no record); choices farsh:1:6:2 ['ٱلصِّرَٰطَ', 'ٱلصِّرَٰطَ +ishmam@2']"
 - page: 51
   n: 2
   state: "holds"
@@ -316,7 +332,9 @@ rulings:
   ruling: "The other readers read pure ṣād in every place."
   places: ["1:6:2", "1:7:1"]
   engine_checked:
-  - "hafs 1:6:2 → ٱلصِّرَٰطَ ; 1:7:1 → صِرَٰطَ ; 2:142:20 → صِرَٰطٖ"
+  - "hafs 1:6:2 → ٱلصِّرَٰطَ"
+  - "hafs 1:7:1 → صِرَٰطَ"
+  - "hafs 2:142:20 → صِرَٰطٖ"
   - "duri_kisai 1:7:1 → صِرَٰطَ"
 - page: 51
   n: 3
@@ -341,6 +359,11 @@ rulings:
   ruling: "All but Ḥamzah read these three words with kasr of the hāʾ throughout the Qurʾān."
   places: ["1:7:4", "3:44:9"]
   engine_checked:
+  - "duri_kisai 1:7:4 → عَلَيۡهِمۡ"
+  - "duri_kisai 3:44:9 → لَدَيۡهِمۡ"
+  - "susi 1:7:4 → عَلَيۡهِمۡ"
+  - "hafs 3:44:9 → لَدَيۡهِمۡ"
+  partly_asked:
   - "duri_kisai 1:7:4 → عَلَيۡهِمۡ (ha_jam_yaa, kasr_ha) ; 3:44:9 → لَدَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
   - "susi 1:7:4 → عَلَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
   - "hafs 3:44:9 → لَدَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
@@ -352,10 +375,16 @@ rulings:
   ruling: "Ibn Kathīr (al-Bazzī, Qunbul): ḍamm of mīm al-jamʿ joined with a wāw (ṣilah) before a mutaḥarrik, a hamzah or any other letter, throughout the Qurʾān."
   places: ["1:7:4", "2:6:5", "5:105:4"]
   engine_checked:
+  - "bazzi 1:7:4 → عَلَيۡهِمُۥ"
+  - "bazzi 2:6:5 → عَلَيۡهِمُۥ"
+  - "bazzi 5:105:4 → عَلَيۡكُمُۥ"
+  - "bazzi 5:105:5 → أَنفُسَكُمُۥۖ"
+  - "qunbul 1:7:4 → عَلَيۡهِمُۥ"
+  - "qunbul 2:6:5 → عَلَيۡهِمُۥ"
+  partly_asked:
   - "bazzi 1:7:4 → عَلَيۡهِمُۥ (silah_mim, silah)"
   - "bazzi 2:6:5 → عَلَيۡهِمُۥ (silah_mim_hamza, silah)"
   - "bazzi 5:105:4 → عَلَيۡكُمُۥ ; 5:105:5 → أَنفُسَكُمُۥۖ (silah_mim, silah)"
-  - "qunbul 1:7:4 → عَلَيۡهِمُۥ ; 2:6:5 → عَلَيۡهِمُۥ"
 - page: 51
   n: 6
   state: "holds"
@@ -364,6 +393,10 @@ rulings:
   ruling: "All readers: no ṣilah of mīm al-jamʿ before a sākin, though it takes ḍamm for the sākin (ʿalaykumu l-ṣiyām, minhumu lladhīna)."
   places: ["2:183:5", "9:61:1"]
   engine_checked:
+  - "bazzi 2:183:5 → عَلَيۡكُمُ"
+  - "qalun 2:183:5 → عَلَيۡكُمُ"
+  - "susi 9:61:1 → وَمِنۡهُمُ"
+  partly_asked:
   - "bazzi 2:183:5 → عَلَيۡكُمُ (no record)"
   - "qalun 2:183:5 → عَلَيۡكُمُ ; warsh the same"
   - "susi 9:61:1 → وَمِنۡهُمُ ; khalaf_an_hamzah the same"
@@ -375,7 +408,10 @@ rulings:
   ruling: "All readers: when a pronoun is joined to the mīm (anulzimukumūhā, fa-ttakhadhtumūhum, fa-idhā dakhaltumūhu), it is joined with a wāw."
   places: ["11:28:16", "23:110:1", "5:23:13"]
   engine_checked:
-  - "hafs 11:28:16 → أَنُلۡزِمُكُمُوهَا ; 23:110:1 → فَٱتَّخَذۡتُمُوهُمۡ ; 5:23:13 → دَخَلۡتُمُوهُ"
+  - "hafs 11:28:16 → أَنُلۡزِمُكُمُوهَا"
+  - "hafs 23:110:1 → فَٱتَّخَذۡتُمُوهُمۡ"
+  - "hafs 5:23:13 → دَخَلۡتُمُوهُ"
+  not_asked:
   - "qalun 11:28:16, 23:110:1, 5:23:13 the same wāw"
 - page: 51
   n: 8
@@ -385,9 +421,12 @@ rulings:
   ruling: "Qālūn has two wujūh in every mīm al-jamʿ before a mutaḥarrik in the Qurʾān: ṣilah and sukūn (the poem: Qālūn's choice). The jīm of jalā is not a symbol for Warsh, since Qālūn is named."
   places: ["1:7:4", "2:6:5"]
   engine_checked:
-  - "qalun 1:7:4 → عَلَيۡهِمۡ (silah_mim, sukun); choice silah_mim ['sukun', 'silah']"
+  - "qalun 1:7:4 → عَلَيۡهِمۡ"
+  not_asked:
   - "qalun 1:7:4 choice silah_mim=silah → عَلَيۡهِمُۥ (silah_mim, silah)"
   - "qalun 2:6:5 choice silah_mim=silah → عَلَيۡهِمُۥ (silah_mim_hamza, silah), ءَٰا۬نذَرۡتَهُمُۥ (silah_mim_hamza, silah)"
+  partly_asked:
+  - "qalun 1:7:4 → عَلَيۡهِمۡ (silah_mim, sukun); choice silah_mim ['sukun', 'silah']"
 - page: 52
   n: 1
   state: "holds"
@@ -396,6 +435,11 @@ rulings:
   ruling: "Warsh: ḍamm of mīm al-jamʿ joined with a wāw before a hamzat qaṭʿ (ʿalaykum anfusakum, minhum ummiyyūn)."
   places: ["5:105:4", "2:78:1", "2:6:5"]
   engine_checked:
+  - "warsh 5:105:4 → عَلَيۡكُمُۥٓ"
+  - "warsh 2:78:1 → وَمِنۡهُمُۥٓ"
+  - "warsh 2:6:5 → عَلَيۡهِمُۥٓ"
+  - "warsh 1:7:4 → عَلَيۡهِمۡ"
+  partly_asked:
   - "warsh 5:105:4 → عَلَيۡكُمُۥٓ (silah_mim_hamza, silah)"
   - "warsh 2:78:1 → وَمِنۡهُمُۥٓ (silah_mim_hamza, silah)"
   - "warsh 2:6:5 → عَلَيۡهِمُۥٓ, ءَا۬نذَرۡتَهُمُۥٓ (silah_mim_hamza, silah)"
@@ -408,6 +452,10 @@ rulings:
   ruling: "The rest (all but Ibn Kathīr, Qālūn and Warsh) read sukūn of mīm al-jamʿ; and Warsh sukūn where no hamzat qaṭʿ follows."
   places: ["2:6:5", "1:7:4"]
   engine_checked:
+  - "hafs 3:44:9 → لَدَيۡهِمۡ"
+  - "khalaf_an_hamzah 2:6:5 → عَلَيۡهُمۡ"
+  - "duri_kisai 1:7:4 → عَلَيۡهِمۡ"
+  partly_asked:
   - "hafs 3:44:9 → لَدَيۡهِمۡ (silah_mim_hamza, sukun) ; 1:7:4 (silah_mim, sukun)"
   - "khalaf_an_hamzah 2:6:5 → عَلَيۡهُمۡ (silah_mim_hamza, sukun)"
   - "duri_kisai 1:7:4 → عَلَيۡهِمۡ (silah_mim, sukun)"
@@ -420,6 +468,8 @@ rulings:
   ruling: "All readers: at a stop on mīm al-jamʿ it is sākin; the difference in ṣilah is only in waṣl."
   places: ["47:1:8"]
   engine_checked:
+  - "bazzi 47:1:8 at a stop → أَعۡمَٰلَهُمۡ"
+  partly_asked:
   - "bazzi 47:1 --stop → 47:1:8 أَعۡمَٰلَهُمۡ (no record)"
 - page: 52
   n: 4
@@ -429,8 +479,12 @@ rulings:
   ruling: "All readers: mīm al-jamʿ before a sākin takes ḍamm without ṣilah (wa-antumu l-aʿlawn, minhumu l-muʾminūn)."
   places: ["3:139:5", "3:110:20"]
   engine_checked:
-  - "susi 3:139:5 → وَأَنتُمُ ; 3:110:20 → مِّنۡهُمُ (no record)"
+  - "susi 3:139:5 → وَأَنتُمُ"
+  - "susi 3:110:20 → مِّنۡهُمُ"
+  not_asked:
   - "khalaf_an_hamzah, duri_kisai, hafs 3:139:5 and 3:110:20 the same"
+  partly_asked:
+  - "susi 3:139:5 → وَأَنتُمُ ; 3:110:20 → مِّنۡهُمُ (no record)"
 - page: 52
   n: 5
   state: "holds"
@@ -439,6 +493,16 @@ rulings:
   ruling: "Abū ʿAmr (al-Dūrī, al-Sūsī) reads mīm al-jamʿ before a sākin with kasr when it comes after a hāʾ that has a kasrah before it (fī qulūbihimi l-ʿijl, wa-qatlihimi l-anbiyāʾ) or a sākin yāʾ (yuwaffīhimu llāh, yurīhimu llāh, ʿalayhimu l-qitāl, ilayhimu thnayn); he makes it sākin at a stop."
   places: ["2:93:17", "4:155:7", "24:25:2", "2:167:14", "2:246:46", "36:14:3"]
   engine_checked:
+  - "susi 2:93:17 → قُلُوبِهِمِ"
+  - "susi 4:155:7 → وَقَتۡلِهِمِ"
+  - "susi 24:25:2 → يُوَفِّيهِمِ"
+  - "susi 2:167:14 → يُرِيهِمِ"
+  - "susi 2:246:46 → عَلَيۡهِمِ"
+  - "susi 36:14:3 → إِلَيۡهِمِ"
+  - "duri_abuamr 2:93:17 → قُلُوبِهِمِ"
+  - "duri_abuamr 4:155:7 → وَقَتۡلِهِمِ"
+  - "hafs 2:93:17 → قُلُوبِهِمُ"
+  partly_asked:
   - "susi 2:93:17 → قُلُوبِهِمِ (mim_jam_sakin, kasr_mim) ; 4:155:7 → وَقَتۡلِهِمِ"
   - "susi 24:25:2 → يُوَفِّيهِمِ ; 2:167:14 → يُرِيهِمِ ; 2:246:46 → عَلَيۡهِمِ ; 36:14:3 → إِلَيۡهِمِ (all kasr_mim)"
   - "duri_abuamr 2:93:17 → قُلُوبِهِمِ ; 4:155:7 → وَقَتۡلِهِمِ (kasr_mim)"
@@ -451,6 +515,15 @@ rulings:
   ruling: "Ḥamzah and al-Kisāʾī (Khalaf, Khallād, Abū l-Ḥārith, al-Dūrī) read, in waṣl only, the hāʾ of these words (a kasrah or sākin yāʾ before the hāʾ, a sākin after the mīm) with ḍamm, with ḍamm of the mīm."
   places: ["2:93:17", "4:155:7", "24:25:2", "2:167:14", "2:246:46", "36:14:3"]
   engine_checked:
+  - "khalaf_an_hamzah 2:93:17 → قُلُوبِهُمُ"
+  - "khalaf_an_hamzah 4:155:7 → وَقَتۡلِهُمُ"
+  - "khalaf_an_hamzah 24:25:2 → يُّوَفِّيهُمُ"
+  - "khalaf_an_hamzah 2:167:14 → يُرِيهُمُ"
+  - "duri_kisai 2:246:46 → عَلَيۡهُمُ"
+  - "duri_kisai 36:14:3 → إِلَيۡهُمُ"
+  - "duri_kisai 2:93:17 → قُلُوبِهُمُ"
+  - "hafs 2:167:14 → يُرِيهِمُ"
+  partly_asked:
   - "khalaf_an_hamzah 2:93:17 → قُلُوبِهُمُ (ha_jam_sakin_kasra, damm_ha), (mim_jam_sakin, damm_mim) ; 4:155:7 → وَقَتۡلِهُمُ"
   - "khalaf_an_hamzah 24:25:2 → يُّوَفِّيهُمُ ; 2:167:14 → يُرِيهُمُ (ha_jam_sakin_yaa, damm_ha)"
   - "duri_kisai 2:246:46 → عَلَيۡهُمُ ; 36:14:3 → إِلَيۡهُمُ ; 2:93:17 → قُلُوبِهُمُ (damm_ha, damm_mim)"
