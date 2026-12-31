@@ -123,6 +123,7 @@ jobs:
       - run: python tools/test.py test_madd_data
       # the verse of each ruling: every rule on every word of the packs and the stop data has one, or the reason it has none
       - run: python -m render.shawahid_data build
+      - run: python -m checks.shawahid_pages
       # where the books differ, the page /decisions/: its words are held to the engine's readings
       - run: python -m render.reconciled_data build
       - name: Publish the readings and build the site

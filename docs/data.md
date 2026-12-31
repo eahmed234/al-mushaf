@@ -19,6 +19,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`tahrir/budur.yaml`, `tahrir/dabba.yaml`](#tahrirbuduryaml-and-tahrirdabbayaml) | taḥrīr statements from al-Budūr and al-Ḍabbāʿ (candidates, not enforced) | by hand | the engine attaches `budur.yaml`'s rows to results; nothing reads `dabba.yaml` |
 | [`matn/shatibiyyah.yaml`, `matn/durrah.yaml`](#matn) | the text of the two poems, the one book text here | by hand | `render/shawahid_data.py`, `checks/matn.py` |
 | [`shawahid/farsh.yaml`, `shawahid/usul.yaml`](#shawahid) | the verse that gives each farsh word and each uṣūl rule | by hand | `render/shawahid_data.py` |
+| [`shawahid/pages.yaml`, `shawahid/pages_except.yaml`](#shawahid) | where al-Wāfī and al-Īḍāḥ print and comment each verse; the verses right though no cite fits | `checks.shawahid_pages index`; by hand | `checks/shawahid_pages.py` |
 | [`labels.yaml`](#labelsyaml) | per rule table, its `what` and the Arabic and English label of each wajh | by hand | `engine/src/labels.rs`, `catalogue.rs` |
 | [`counts.yaml`](#countsyaml) | ʿadd al-āy: where the seven verse counts differ | by hand | `engine/src/layout.rs`, `render/numbering.py`, `checks/counts.py` |
 | [`spine/slots.yaml`](#spineslotsyaml) | word slots some ruwāt add to or drop from Ḥafṣ's text | by hand | the engine, `mushaf_core/spine.py` |
@@ -677,6 +678,11 @@ Which verse gives which ruling. al-Shāṭibiyyah's are for the seven, the Durra
 | `shatibiyyah`, `durrah` | list of entries | `verses`, and what narrows them: `readers` (ruwāt or imāms), `wujuh`, `words` (slots), `but_wujuh`, `but_words`; `note` is for the editor. A reader is shown the verses of **every** entry that fits him, the way he reads and the word |
 | `silent` | list of imāms or ruwāt | whom the Durrah does not speak of where none of its entries fits: they take their aṣl's verses |
 | `none` | str, or a list | what no verse gives and where it is said: for the whole rule, or `{why, readers?, wujuh?, words?}`. The site shows the page there |
+
+`pages.yaml`: for each poem, `verse: [the page that prints it, the last page of its commentary]`, in al-Wāfī for
+al-Shāṭibiyyah and al-Īḍāḥ for the Durrah; made by `python3 -m checks.shawahid_pages index`, not edited by hand.
+`pages_except.yaml`: a list of `{poem, verses, why, at}`, `at` being `farsh S:A:W` (a row's first word) or `usul RULE`:
+the verses no cite of that ruling fits and that are right all the same ([checks.md](checks.md#the-verses-of-the-rulings-and-the-two-poems)).
 
 ## `reconciled.yaml`
 

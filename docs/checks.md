@@ -120,6 +120,7 @@ places it again (its line `madd:`). `./mushaf madd check` does the second part a
 ```bash
 python3 -m render.shawahid_data check        # data/shawahid against every farsh place and every rule on every word of the site
 python3 -m render.shawahid_data build        # the same, then build/shawahid/shawahid.json; the publish needs it
+python3 -m checks.shawahid_pages             # each verse of data/shawahid on the pages its ruling cites
 python3 -m checks.matn                       # the poems of data/matn: the count and the metre
 ```
 
@@ -127,6 +128,18 @@ The first two need `./mushaf build`. The check exits 1 on a farsh word the seven
 al-Shāṭibiyyah, an imām who leaves his aṣl and is not named under `durrah`, a verse the poem does not have, or a rule
 the site shows with no verse for a reader and no `none` saying why. It says that a verse is given, not that it is the
 right one.
+
+`checks.shawahid_pages` holds each verse to the pages its ruling cites. `data/shawahid/pages.yaml` (numbers only, made by
+`python3 -m checks.shawahid_pages index` from `books/`) gives, for each verse of the two poems, the page of al-Wāfī or
+al-Īḍāḥ that prints it and the last page of its commentary: al-Wāfī comments verse by verse, al-Īḍāḥ prints a block of
+verses and then comments on all of them. A verse fits a cite inside that range: a farsh verse against the cites of its
+row's places, an uṣūl verse against the cites of every ruling of its rule that it is shown for (read from `build/`, so
+`./mushaf build` comes first). What is right and does not fit is listed with its reason in
+`data/shawahid/pages_except.yaml` (a farsh word whose reading an uṣūl verse gives; a verse said once for every place of
+a word; a rule stated once and cited elsewhere), and a listing no longer needed fails. Where `books/` is here,
+`pages.yaml` is made again and compared; in CI that part is skipped and the line says so. 2,684 farsh and 743 uṣūl verses
+are held, 111 listed. It holds a verse to a page, not to a word: a wrong verse commented on the same page passes, and so
+does a verse too many from the same block.
 
 `checks.matn` holds the count (1,173 and 241 verses, each two halves) and the metre. The metre catches a lost or doubled
 word and a vowel on a sukūn almost always, a lost shaddah two times in three, and one short vowel for another almost
@@ -218,7 +231,7 @@ new `tests/recorded/model.json` with the change that moved it.
 The engine writes a word's text, lists its rule lines with a value each, and offers choices. Where two of these
 contradict each other one is wrong, and no book is needed to see it. The audit (`engine/src/audit.rs`) reads what the
 record reads, for every rāwī and sūrah, and also each word inside an āyah that has a hamzah or a stop of its own, stopped
-on in each of its forms. It holds eight invariants (`CHECKS`):
+on in each of its forms. It holds eleven invariants (`CHECKS`):
 
 - `dead_choice`: a value offered changes what is read, and no two values of a key are one reading;
 - `twice_offered`: no two keys offer one reading;
@@ -230,6 +243,22 @@ on in each of its forms. It holds eight invariants (`CHECKS`):
 - `farsh_tie`: of farsh words a row of `data/relations` ties to one another (55:56:5 and 55:74:2), the defaults stand together, each
   way offered stands with some way of the others, and what the row does not allow is refused, in one passage and over the whole
   reading. A row that is written and not enforced is found by it; a row nobody wrote is not.
+
+Three hold how a word is written, which for the twelve readings KFGQPC does not print is held to no outside text:
+
+- `mark_order`: of two marks on one letter, one order is written in every reading, option and stop form. The order fewer
+  distinct words have is the one reported, which does not say it is the wrong one. Not counted: a dagger alif before the
+  tas-hīl dot on a consonant, where the dot is the small alif's (KFGQPC's Qālūn at 6:40:2);
+- `signs_known`: the marks a letter carries are a set that one of the eight readings held to KFGQPC writes, read on.
+  Consonants are one kind; seats, hamzahs, vowel letters, the kashida and tāʾ marbūṭah are each their own; whether the
+  letter ends its word counts, the letter after it does not. What is right and proper to one reading is a row of `PROPER`
+  (`audit.rs`): who, where, whether at a stop only, and why, with its page. A row its reading no longer writes is a fault;
+- `bare_letter`: a letter read as a sākin of its own has a mark. "Read" is the engine's own model (`sound.rs`): not a madd
+  letter, not merged, not unread, not an alif, not an opening letter; nor what the ḍabṭ leaves bare (a hidden or merged
+  nūn, a mīm before bāʾ, ط before ت, ق before ك, the letter a stop's ḥadhf leaves last).
+
+The first two compare every word with every other, so they are held on a whole run only; a partial run skips them and
+does not call their entries stale.
 
 ```bash
 ./mushaf audit                           # every rāwī and sūrah

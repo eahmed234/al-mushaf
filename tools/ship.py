@@ -199,7 +199,8 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
 
     def shawahid():
         out = S.sh("shawahid", [py, "-m", "render.shawahid_data", "build"])[1]
-        return last(out, r"^shawahid:")
+        pages = S.sh("shawahid-pages", [py, "-m", "checks.shawahid_pages"])[1]   # each verse on the page its ruling cites
+        return f'{last(out, r"^shawahid:")}\n    {last(pages, r"^shawahid pages:")}'
 
     def reconciled():
         out = S.sh("reconciled", [py, "-m", "render.reconciled_data", "build"])[1]

@@ -1,0 +1,140 @@
+# The verses no cite of their ruling fits and that are right all the same (checks/shawahid_pages.py): every verse of `verses`
+# at every ruling of `at` ("farsh S:A:W", a row's first word; "usul RULE"), with why. A verse listed and not needed is a finding.
+
+# No cite of the book: a farsh word whose reading a verse of the uṣūl gives, its places citing no page of al-Īḍāḥ
+- poem: durrah
+  verses: [35]
+  why: "the prophethood words (uṣūl)"
+  at: ["farsh 2:61:52", "farsh 3:79:9", "farsh 5:44:9", "farsh 7:157:4", "farsh 29:27:8", "farsh 33:50:33", "farsh 33:53:7", "farsh 39:69:8"]
+- poem: durrah
+  verses: [33, 34]
+  why: "single hamzahs (uṣūl)"
+  at: ["farsh 6:40:2", "farsh 10:50:2", "farsh 17:62:2", "farsh 18:63:2", "farsh 19:77:1", "farsh 26:75:2", "farsh 33:4:12", "farsh 65:4:1"]
+- poem: durrah
+  verses: [28, 29]
+  why: "the sākin hamzah (uṣūl)"
+  at: ["farsh 19:74:9"]
+- poem: durrah
+  verses: [44, 45]
+  why: "imālah and fatḥ (uṣūl)"
+  at: ["farsh 12:19:8"]
+- poem: durrah
+  verses: [198, 199]
+  why: "the place cites al-Wāfī only, though Yaʿqūb leaves his aṣl there (idah 354); 199 names him for the three rulings before its sign"
+  at: ["farsh 40:26:14"]
+
+# A verse said once for every place of a word, the page cited being a later sūrah's
+- poem: durrah
+  verses: [63]
+  why: "the verbs of returning, said at their first (idah 188)"
+  at: ["farsh 3:83:14", "farsh 43:85:13"]
+- poem: durrah
+  verses: [83]
+  why: "the sīn of the verbs of reckoning, said at their first (idah 219)"
+  at: ["farsh 3:178:2", "farsh 3:188:2"]
+
+# A verse that states the rule once; the rulings cite the pages where it is worked, or another part of it
+- poem: shatibiyyah
+  verses: [105]
+  why: "that there is no basmalah (wafi 48); the cite is for the ways of joining (wafi 50)"
+  at: ["usul bayn_anfal_tawbah"]
+- poem: shatibiyyah
+  verses: [176]
+  why: "the lengths before a stop's sukūn (wafi 78)"
+  at: ["usul form:ibdal_tawassut", "usul form:rasm_tawassut", "usul form:rasm_ishmam_tawassut"]
+- poem: shatibiyyah
+  verses: [208]
+  why: "the length before a changed hamzah (wafi 94)"
+  at: ["usul form:tashil_rawm_madd", "usul form:tashil_rawm_qasr", "usul form:tashil_madd", "usul form:tashil_qasr"]
+- poem: shatibiyyah
+  verses: [227]
+  why: "Ḥamzah's two ways at a stop on a word apart (wafi 105)"
+  at: ["usul waqf", "usul form:tahqiq", "usul form:naql"]
+- poem: shatibiyyah
+  verses: [242]
+  why: "that Hishām does as Ḥamzah at the end of a word (wafi 116)"
+  at: ["usul form:tashil_rawm_madd", "usul form:tashil_rawm_qasr", "usul form:ibdal_madd", "usul form:ibdal_tawassut", "usul form:ibdal_qasr", "usul form:ibdal", "usul form:tashil_rawm", "usul form:idgham", "usul form:naql_rawm", "usul form:naql_ishmam", "usul form:idgham_rawm", "usul form:idgham_ishmam", "usul form:rasm", "usul form:rasm_rawm", "usul form:rasm_ishmam", "usul form:rasm_madd", "usul form:rasm_tawassut", "usul form:rasm_qasr", "usul form:rasm_rawm_qasr", "usul form:rasm_ishmam_madd", "usul form:rasm_ishmam_tawassut", "usul form:rasm_ishmam_qasr", "usul form:tahqiq", "usul form:naql"]
+- poem: shatibiyyah
+  verses: [244]
+  why: "the stop by the letter the script writes (wafi 118)"
+  at: ["usul form:ibdal_alif"]
+- poem: shatibiyyah
+  verses: [244, 245]
+  why: "the stop by the letter the script writes (wafi 118)"
+  at: ["usul form:rasm", "usul form:rasm_madd", "usul form:rasm_tawassut", "usul form:rasm_qasr"]
+- poem: shatibiyyah
+  verses: [245]
+  why: "the stop by the letter the script writes (wafi 118)"
+  at: ["usul form:rasm_rawm", "usul form:rasm_ishmam", "usul form:rasm_rawm_qasr", "usul form:rasm_ishmam_madd", "usul form:rasm_ishmam_tawassut", "usul form:rasm_ishmam_qasr"]
+- poem: shatibiyyah
+  verses: [250]
+  why: "rawm and ishmām on a changed hamzah (wafi 123)"
+  at: ["usul form:naql_rawm", "usul form:naql_ishmam", "usul form:rasm_ishmam_madd", "usul form:rasm_ishmam_tawassut", "usul form:rasm_ishmam_qasr"]
+- poem: shatibiyyah
+  verses: [252]
+  why: "rawm with easing (wafi 125)"
+  at: ["usul form:tashil_rawm_madd", "usul form:tashil_rawm_qasr"]
+- poem: shatibiyyah
+  verses: [297]
+  why: "the words of more than three letters (wafi 142); the ruling cites the listed word"
+  at: ["usul imala_listed"]
+- poem: shatibiyyah
+  verses: [337, 338]
+  why: "the stop on a word with tanwīn (wafi 156); his ruling there cites the word lists"
+  at: ["usul imala_listed"]
+- poem: shatibiyyah
+  verses: [339]
+  why: "al-Kisāʾī's stop on the hāʾ of the feminine (wafi 157)"
+  at: ["usul stopopt:imala_ha_tanith_all"]
+- poem: shatibiyyah
+  verses: [349]
+  why: "the sākin rāʾ after a kasrah (wafi 165); the word's ruling cites its two ways"
+  at: ["usul tarqiq_ra"]
+- poem: shatibiyyah
+  verses: [376, 377]
+  why: "stopping as the script is written (wafi 179), for words no verse names"
+  at: ["usul ya_zaida_listed"]
+- poem: shatibiyyah
+  verses: [420]
+  why: "the head of the chapter of the extra yāʾs (wafi 192); the rulings cite its places"
+  at: ["usul ya_zaida_listed"]
+
+# A farsh verse under an uṣūl rule, whose rulings cite the pages of the rule
+- poem: shatibiyyah
+  verses: [543, 544]
+  why: "2:284 (wafi 229): who does not make the verb jussive has no idghām there"
+  at: ["usul idgham_saghir"]
+- poem: shatibiyyah
+  verses: [1079]
+  why: "69:28 (wafi 372): Ḥamzah drops the hāʾ"
+  at: ["usul idgham_saghir"]
+- poem: durrah
+  verses: [84]
+  why: "2:284 (idah 220): who does not make the verb jussive has no idghām there"
+  at: ["usul idgham_saghir"]
+- poem: durrah
+  verses: [62]
+  why: "Abū Jaʿfar's sakt on the opening letters (idah 188); the rulings cite what follows from it"
+  at: ["usul madd_lazim_haraka", "usul idgham_saghir_word"]
+
+# No cite of the book: the rulings the verse is shown for cite other books, or the other poem's commentary only
+- poem: durrah
+  verses: [174]
+  why: "the light lām of 27:25, from which the start follows"
+  at: ["usul start:command"]
+- poem: durrah
+  verses: [46]
+  why: "the rāʾ and lām as Qālūn has them"
+  at: ["usul taghliz_lam"]
+- poem: durrah
+  verses: [45]
+  why: "imālah and fatḥ"
+  at: ["usul imala_listed"]
+- poem: durrah
+  verses: [44]
+  why: "imālah and fatḥ"
+  at: ["usul imala_wasl_sakin_ra"]
+- poem: shatibiyyah
+  verses: [652, 653]
+  why: "the hāʾ of 6:90"
+  at: ["usul ways:iqtadih"]
