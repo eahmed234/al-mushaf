@@ -19,6 +19,10 @@ Read [`STATUS.md`](../STATUS.md) (short: state, open questions, next steps) and 
 - **An engine fault found by eye is first an invariant of `./mushaf audit`** (new or widened), which shows every place of
   its kind; then it is mended, and its entry leaves `data/audit_open.yaml`, which only shrinks
   ([`docs/checks.md`](../docs/checks.md#the-engine-against-itself-mushaf-audit)).
+- **A drawing fault found by eye is first a check of the page pass** (new or widened: `forms`, `ink`, or a section of
+  `web/test/view_checks.ts`), which shows every place of its kind; then it is mended, and its entry leaves
+  `web/test/forms_open.json` or `web/test/ink_open.json`, which only shrink
+  ([`docs/checks.md`](../docs/checks.md#the-drawn-page-against-itself-forms-and-ink)).
 - **A new test takes under a second**; what must cover every page or rāwī goes in Rust or in the pass over the pages that is
   there ([`docs/checks.md`](../docs/checks.md#what-a-new-test-may-cost)). The runs fail one over five.
 - **A test that states a reading is never edited to make a change pass.** Where it fails the change is wrong, or the

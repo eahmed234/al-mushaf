@@ -18,6 +18,7 @@
 10 test_farsh_ledger.import
 3 test_idgham_kabir.AgainstKFGQPC.test_ha_mim_jam_kasr_of_the_mim
 15 test_idgham_kabir.AgainstKFGQPC.test_planted_twins
+3 test_idgham_saghir.IkhfaGhaynKha.test_the_rule_is_named  # 3.1 alone; 5.3 and 5.6 in two runs beside a web pass that drew every page again (2026-12-31)
 4 test_idgham_saghir.Maliyah.test_a_pair_taken_out_of_the_table_is_seen
 3 test_idgham_saghir.Ruya.test_every_place_of_the_word
 4 test_imala.import

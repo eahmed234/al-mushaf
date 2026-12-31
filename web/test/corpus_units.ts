@@ -3,7 +3,7 @@
  * one item.
  * test/corpus.ts runs them over worker threads and keeps a pass cache; the tests read the totals
  * (test/layout.test.ts, labels.test.ts, parity.test.ts, indopak.test.ts, lines.test.ts, pause_signs.test.ts, pause_lines.test.ts, madd_collisions.test.ts, madd_lengths.test.ts, global.test.ts, reading.test.ts,
- * sajdahs.test.ts, over_signs.test.ts).
+ * sajdahs.test.ts, over_signs.test.ts, forms.test.ts).
  *
  * `prepare(id)` reads what the check reads and returns its `key` (the sha256 of those bytes) and `run`: the cached
  * contribution of an item whose key is unchanged is used instead of running. Whatever else decides a verdict (the modules
@@ -30,6 +30,8 @@ import { allRuwat, lengthChoices, measureKinds, mergeKinds, PAGES, pagesOf, unit
 import { builtFiles, builtMadd } from "./madd_built.ts";
 import { checkSajdahPage, LAYOUTS as SAJDAH_LAYOUTS, SAJDAH_DATA, SIGNS_DATA, sajdahPages, sajdahRuwat, viewFile, type LayoutId } from "./sajdah_checks.ts";
 import { checkTanwinPage, TANWINS } from "./tanwin_checks.ts";
+import { checkForms } from "./form_checks.ts";
+import { PACK_HOW, packRoot } from "./packs.ts";
 import type { Shaper } from "../src/shape.ts";
 import { allPacks, brokenCatalogue, cat, checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, mismatchesIn, modelCatalogue, MODEL, OPT, partialMismatches, randomChoices, readVectors, ruwatWithConstraints, skipUnset, unboundOf, vectorData, type Vec } from "./pack_checks.ts";
 import type { Catalogue } from "../src/options.ts";
@@ -474,7 +476,32 @@ const indopak = pairUnit("indopak", "madinah15", true, 221), lines13 = pairUnit(
 const lines16 = pairUnit("lines16", "indopak16", false, 58), lines16_indopak = pairUnit("lines16_indopak", "indopak16", true, 54);
 const lines15 = pairUnit("lines15", "indopak15", false, 57), lines15_indopak = pairUnit("lines15_indopak", "indopak15", true, 50);
 const pauses = pairUnit("pauses", "madinah15", false, 114, true), pauses13_indopak = pairUnit("pauses13_indopak", "indopak13", true, 103, true), pauses16_indopak = pairUnit("pauses16_indopak", "indopak16", true, 95, true), pauses15_indopak = pairUnit("pauses15_indopak", "indopak15", true, 89, true);
-export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, lines16, lines16_indopak, lines15, lines15_indopak, pauses, pauses13_indopak, pauses16_indopak, pauses15_indopak, madd, madd_lengths, sajdahs, tanwin, shapes, global, reading };
+// --- forms: forms.test.ts, every word form a rāwī's packs and stop data draw, placed alone ------------------------------------
+
+/** An item is a rāwī's bundle of eight pages, `rawi|001`, the readings beside the twenty as any other; the rāwīs of a bundle
+ *  stand together, so that a job places a word they share once. */
+const forms: Unit = {
+  id: "forms",
+  tests: ["forms.test.ts"],
+  files: [],
+  cost: 46,
+  items() {
+    const root = need(packRoot(), PACK_HOW);
+    return readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory())
+      .flatMap((d) => readdirSync(join(root, d.name)).flatMap((f) => (/^p\d{3}-\d{3}\.json$/.test(f) ? [`${d.name}|${f.slice(1, 4)}`] : [])))
+      .map((id) => { const [rawi, first] = id.split("|"); return [`${first} ${rawi}`, id]; }).sort(([a], [b]) => (a < b ? -1 : 1)).map(([, id]) => id);
+  },
+  chunk: 22,
+  weight: 5,
+  init: initCtx,
+  prepare(id) {
+    const [rawi, first] = id.split("|"), file = `${bundleOf(+first)}.json`;
+    const pack = readFileSync(join(packRoot(), rawi, file)), stops = readFileSync(join(packRoot(), "../../stop/madinah15", rawi, file));
+    return one(sha256(pack, stops), () => checkForms(ctx().shaper, JSON.parse(pack.toString("utf8")), JSON.parse(stops.toString("utf8"))));
+  },
+};
+
+export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, lines16, lines16_indopak, lines15, lines15_indopak, pauses, pauses13_indopak, pauses16_indopak, pauses15_indopak, madd, madd_lengths, sajdahs, tanwin, forms, shapes, global, reading };
 
 // --- one job: what a worker (or the main thread, inline) does ---------------------------------------------------------------
 

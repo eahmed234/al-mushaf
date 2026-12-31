@@ -13,6 +13,7 @@ import { readerGeometry } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 import { noFailures, signsOver, total, usable } from "./corpus.ts";
+import { inkHeld } from "./registers.ts";
 import { SectionsFailed } from "./sections.ts";
 import { checkView, items, undrawn } from "./view_checks.ts";
 
@@ -151,3 +152,6 @@ test("the quarters of the juzʾ: each of the ninety words is drawn once in every
   // (broken input: a page whose word is left out or set elsewhere fails in corpus.test.ts; here, a quarter no page holds)
   assert.equal(total(r, (c) => c.quarters.n), 90 * (r.items / 604));
 });
+
+for (const id of ["views"])
+  test(`every page (${id}): no two inks of different runs touch but where ink_open.json has it`, async (t) => t.diagnostic(`${await inkHeld(id)} places`));

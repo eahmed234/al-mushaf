@@ -16,6 +16,7 @@ import { SLICE_STYLE } from "../src/style.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import type { Shapes } from "../scripts/node.ts";
 import { sections, SectionsFailed } from "./sections.ts";
+import { inkTouches, type InkTouch } from "./ink_checks.ts";
 
 export const textLines = (v: PageView) => v.lines.filter((l): l is Extract<ViewLine, { type: "text" }> => l.type === "text");
 /** The rules the word card lists and the page draws nothing for, not even a bar: engine/src/page.rs `SAID_ONLY` and `NO_BAR`
@@ -83,6 +84,8 @@ export interface ViewContribution {
   atEnd: number;
   /** `ayah` section: the words with a pause sign of the text's that the rāwī's āyah ends on, which is not drawn */
   unsigned: number;
+  /** `ink` section: the glyphs of different runs that touch (ink_checks.ts), held to ink_open.json by the unit's test */
+  ink: InkTouch[];
 }
 
 const MAP = (shaper: Shaper) =>
@@ -129,7 +132,7 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   const { shaper, geom } = ctx;
   const layoutPage = ctx.layout ?? realLayout;
   const S = sections();
-  const out: ViewContribution = { words: 0, ranges: 0, shadowed: [], kinds: {}, hizb: 0, shifted: 0, sajdah: 0, rules: 0, overWords: 0, over: 0, unsigned: 0, atEnd: 0 };
+  const out: ViewContribution = { words: 0, ranges: 0, shadowed: [], kinds: {}, hizb: 0, shifted: 0, sajdah: 0, rules: 0, overWords: 0, over: 0, unsigned: 0, atEnd: 0, ink: [] };
 
   // each line's last run as it was fitted, and the line's horizontal scale (a sakt's letter is found in it)
   const ends = new Map<number, { run: Run; xs: number }>();
@@ -239,6 +242,7 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
       }
     }
   });
+  if (dl) S.run("ink", () => { out.ink = inkTouches(shaper, dl); });
   if (dl && off) S.run("bars_off", () => {
     // with marks off only line numbers, sūrah headers (frames, ground, cartouche, stars) and the print's sajdah lines remain
     const headerDeco = (d: (typeof off.decorations)[number]) => d.kind === "frame" || d.kind === "poly" || (d.kind === "rect" && d.colour === SLICE_STYLE.header.ground);

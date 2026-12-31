@@ -89,7 +89,39 @@ function nearer(p: Pt, b: Box, lim: number): boolean {
 /** Whether `p` is in the box, its edges with it. */
 const boxed = (p: Pt, b: Box) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
 
-/** The distance between two outlines (0 where they meet or overlap), px. With `below`, a distance that is not below it
+/** Whether an edge of `a` crosses one of `b`. Two outlines can cross with no corner of either inside the other (two thin
+ *  strokes, as a plus), which neither `inside` nor a corner's distance shows. Only the edges that reach the part the two
+ *  boxes share are tried. */
+function crossing(a: readonly Pt[], ab: Box, b: readonly Pt[], bb: Box): boolean {
+  const x0 = Math.max(ab[0], bb[0]), y0 = Math.max(ab[1], bb[1]), x1 = Math.min(ab[2], bb[2]), y1 = Math.min(ab[3], bb[3]);
+  if (x0 > x1 || y0 > y1) return false;
+  const edges = (p: readonly Pt[]) => {
+    const out: number[] = [];
+    for (let i = 0; i < p.length; i++) {
+      const [px, py] = p[i], [qx, qy] = p[i + 1 === p.length ? 0 : i + 1];
+      if ((px < x0 && qx < x0) || (px > x1 && qx > x1) || (py < y0 && qy < y0) || (py > y1 && qy > y1)) continue;
+      out.push(px, py, qx, qy);
+    }
+    return out;
+  };
+  const ea = edges(a);
+  if (!ea.length) return false;
+  const eb = edges(b);
+  for (let i = 0; i < ea.length; i += 4) {
+    const ax = ea[i], ay = ea[i + 1], dx = ea[i + 2] - ax, dy = ea[i + 3] - ay;
+    for (let j = 0; j < eb.length; j += 4) {
+      const cx = eb[j], cy = eb[j + 1], ex = eb[j + 2] - cx, ey = eb[j + 3] - cy;
+      // (each edge's ends on the two sides of the other: an end on the other edge is a distance of nothing, found as one)
+      const s1 = dx * (cy - ay) - dy * (cx - ax), s2 = dx * (cy + ey - ay) - dy * (cx + ex - ax);
+      if (!((s1 > 0 && s2 < 0) || (s1 < 0 && s2 > 0))) continue;
+      const s3 = ex * (ay - cy) - ey * (ax - cx), s4 = ex * (ay + dy - cy) - ey * (ax + dx - cx);
+      if ((s3 > 0 && s4 < 0) || (s3 < 0 && s4 > 0)) return true;
+    }
+  }
+  return false;
+}
+
+/** The distance between two outlines (0 where they meet, overlap or cross), px. With `below`, a distance that is not below it
  *  may be given as Infinity: pieces whose boxes are `below` apart or more are not measured (the answer under `below` is
  *  exact). */
 export function outlineDist(A: readonly Pt[][], B: readonly Pt[][], below = Infinity): number {
@@ -111,7 +143,7 @@ export function outlineDist(A: readonly Pt[][], B: readonly Pt[][], below = Infi
     for (let k = 0; k < B.length; k++) {
       const b = B[k], [bx0, by0, bx1, by1] = bb[k];
       if (Math.hypot(Math.max(0, ab[0] - bx1, bx0 - ab[2]), Math.max(0, ab[1] - by1, by0 - ab[3])) >= Math.min(best, below)) continue;
-      if (within(a, b, bb[k]) || within(b, a, ab)) return 0;
+      if (within(a, b, bb[k]) || within(b, a, ab) || crossing(a, ab, b, bb[k])) return 0;
       near(a, b, bb[k]);
       near(b, a, ab);
     }

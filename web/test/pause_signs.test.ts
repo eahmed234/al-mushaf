@@ -21,6 +21,7 @@ import { fileText, shapesOf } from "../scripts/pause_shapes.ts";
 import { loadIndopak, loadShaper, loadView, REPO } from "../scripts/node.ts";
 import { checkView } from "./view_checks.ts";
 import { signsOver, total, usable } from "./corpus.ts";
+import { inkHeld } from "./registers.ts";
 import { checkPauses } from "./pause_checks.ts";
 import { SectionsFailed } from "./sections.ts";
 
@@ -338,3 +339,6 @@ test("the print's mīm is drawn once over its circle, in the app's own glyph, in
     assert.equal(lay(own).glyphs.filter((g) => g.mark === "pause" && g.slot === null).length, 0, name);
   }
 });
+
+for (const id of ["pauses"])
+  test(`every page (${id}): no two inks of different runs touch but where ink_open.json has it`, async (t) => t.diagnostic(`${await inkHeld(id)} places`));

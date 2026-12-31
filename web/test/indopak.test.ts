@@ -13,6 +13,7 @@ import { SLICE_STYLE } from "../src/style.ts";
 import { align, compare, hafsWords, linesOf, printWords } from "../scripts/indopak_text.ts";
 import { FONT_INDOPAK, loadShaper, loadView, REPO } from "../scripts/node.ts";
 import { noFailures, signsOver, total, usable } from "./corpus.ts";
+import { inkHeld } from "./registers.ts";
 import { checkScript, meeting, piecesOf, scriptCtx, signFault, undrawn } from "./indopak_checks.ts";
 import { SectionsFailed } from "./sections.ts";
 
@@ -257,3 +258,6 @@ test("where the lengths are shown every maddah is the one form, and a word's sig
   const put = (x: PageView) => ({ ...x, lines: x.lines.map((l) => (l.type === "text" ? { ...l, items: l.items.map((i) => (i.t === "word" && i.slot === "2:85:3" ? { ...i, maddB: [[at[1], at[1] + 1], [at[0], at[0] + 1]] as [number, number][] } : i)) } : l)) });
   assert.equal(wordAt(indopakView(put(loadView("hafs", 13)), { lengths: true }), "2:85:3").maddB?.length, 2);
 });
+
+for (const id of ["indopak"])
+  test(`every page (${id}): no two inks of different runs touch but where ink_open.json has it`, async (t) => t.diagnostic(`${await inkHeld(id)} places`));
