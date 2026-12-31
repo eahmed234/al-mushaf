@@ -302,7 +302,7 @@ over every page (`web/test/corpus_units.ts`) and have a register, as the audit h
   once, alone, as the page places it, and its marks, dots and signs are held against each other and against its letters.
   A touch has a class, the two pieces' relation and their characters (`mark on another letter U+064F U+06E5`), which
   reads the same when the font changes. 2,545,770 word items; `web/test/forms_open.json` has the classes known and the
-  number of distinct words of each: one word (2:98:8), whose maddah the line moves after the word is placed.
+  number of distinct words of each: it has none.
 - **`ink`** (`web/test/ink_checks.ts`, the section `ink` of `checkView`): on every page of every unit that draws page
   views, in its layout and script, no two glyphs of different runs touch: a word against its neighbour, a sign against
   a word of another line, a pause sign against text. The page is read with its lines set apart as the reader sets them

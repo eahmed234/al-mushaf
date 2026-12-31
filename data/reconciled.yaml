@@ -1283,7 +1283,7 @@ entries:
   why: 'The letters of the muṣḥaf are kept and the reading is still shown.'
   ruled: '2026-12-12'
   words:
-  - {rawi: warsh, at: '19:19:6', ways: [{text: لِاَۧهَبَ}]}
+  - {rawi: warsh, at: '19:19:6', ways: [{text: لِاَۧهَبَ}]}
 
 # ---- counts
 - id: whose-count

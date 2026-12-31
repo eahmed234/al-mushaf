@@ -580,7 +580,7 @@ every item on each push. Every check has a broken input it must catch.
 | `budget.test.ts` | what a test may cost (`budget.ts`, `slow.txt`; [checks.md](checks.md#what-a-new-test-may-cost)) |
 | `parity.test.ts` | harfbuzzjs against Python HarfBuzz's shapes of every view text, glyph for glyph; the font's sha256 |
 | `layout.test.ts` | layout invariants over every exported view (a differing rule is drawn, or lies under a later rule's colour: `undrawn` names them); the tas-hīl dot against the committed reference `dot_reference.json` |
-| `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another |
+| `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another, the iqlāb's marks under a last jīm or ḥāʾ |
 | `lines.test.ts` | the pages of the three Indo-Pak prints in both scripts, with the same checks: every page of Ḥafṣ and, of the other nineteen, each page in a fifth of them |
 | `pause_signs.test.ts`, `pause_lines.test.ts` (+ `pause_checks.ts`) | the Indo-Pak pause signs: every page of Ḥafṣ and a fifth of the other nineteen's, on the Madinah print's pages in the Madinah script and on the three Indo-Pak prints' in the IndoPak one: the table's signs, each once and in its place, on no letter, the lines full; Ḥafṣ's words written with them as the Indo-Pak text writes them; the outlines against the font; the 16-line print's signs on its pages, at each place of their table and no other |
 | `justify.test.ts` | justification invariants on a fixed sample |
@@ -827,10 +827,13 @@ The last step of `placeWord` (`clearMarks`, `MARK_CLEAR`): where a mark, a dot o
 it by their outlines, a mark is moved the least that leaves it clear (20 units, else 10), by at most 280. No letter moves
 and the advance stays; a mark over its letter never goes down, one under it never up; a dot moves only where no mark can.
 Pinned: the signs the placements before it set, the sakt's sīn, a hamzah on a kashida, the maddah and a līn's sukūn (the
-line places those). A seat's vowel goes over the sign that stands for its hamzah. A word in which nothing meets is left
-as the font set it. Two placements by ruling come before it (decisions.md, "Rendering"): `underBowl` (`BOWL_IQLAB`) sets
-the kasrah and low mīm of an iqlāb under a final jīm or ḥāʾ, and `stackOnDot` (`DOT_STACK`) the small alif and maddah
-over the diamond at 60:4:14. Not the IndoPak font. The unit `forms` holds all of it (checks.md).
+line places those). A maddah that still meets other ink when the other marks are moved is set clear by the word itself,
+by the line's own rule (`tulMove`, `MADDAH_OWN`; the long kāf's arm, 2:98:8, p. 15). A seat's vowel goes over the sign that
+stands for its hamzah. A word in which nothing meets is left as the font set it. Not the IndoPak font. Two placements by
+ruling come before it (decisions.md, "Rendering"): `underBowl` (`BOWL_IQLAB`, in both scripts) sets the kasrah and low mīm
+of an iqlāb under a final jīm or ḥāʾ, and `stackOnDot` (`DOT_STACK`) the small alif and maddah over the diamond at
+60:4:14. The unit `forms` holds all of it for the Madinah font (checks.md); in the IndoPak script the iqlāb is held by
+`bowlFault` (`web/test/indopak_checks.ts`).
 
 #### The stretched tatweel and the word's own kashida
 

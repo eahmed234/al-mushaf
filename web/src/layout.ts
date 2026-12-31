@@ -1319,7 +1319,7 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
   dot: readonly (readonly [number, number])[] = [], taqlil: readonly (readonly [number, number])[] = []): { pieces: Piece[]; advance: number } {
   const kept = p === DOT ? shaper.placed : undefined;
   if (!kept) return placeWord(shaper, text, features, p, dot, taqlil);
-  const key = features?.length || dot.length || taqlil.length ? JSON.stringify([text, features ?? [], dot, taqlil]) : text;
+  const key = (MADDAH_OWN.on ? "" : "\u0001") + (features?.length || dot.length || taqlil.length ? JSON.stringify([text, features ?? [], dot, taqlil]) : text);
   let w = kept.get(key);
   if (!w) kept.set(key, (w = placeWord(shaper, text, features, p, dot, taqlil)));
   return w;
@@ -1635,16 +1635,17 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
 
 /** The kasrah and low mīm of an iqlāb on a word's last jīm, ḥāʾ or khāʾ (زَوۡجِۭ 22:5:68, لَمۡحِۭ 54:50:5, إِصۡلَٰحِۭ 4:114:14)
  *  stand under the whole letter, as the font writes the pair under another: the kasrah `gap` font units under the letter's
- *  foot, centred on the bottom of its bowl, the mīm under the kasrah. The letter's dot stands where it does with no mark
- *  under it (the font lifts it to make room in the bowl). The maintainer's ruling on the look. Not the IndoPak font.
+ *  foot, centred on the bottom of its bowl, the mīm from it as under a bāʾ. The letter's dot stands where it does with no mark
+ *  under it (the font lifts it to make room in the bowl). The maintainer's ruling on the look, the same in both scripts (the
+ *  IndoPak script writes the vowel as kasratan).
  *  `on: false`: the font's places, in the bowl (the broken input of web/test/bowl_iqlab.test.ts). */
 export const BOWL_IQLAB = { on: true, gap: 50 };
 const BOWL_LETTER = /^[\u062c-\u062e]$/u;
 function underBowl(shaper: Shaper, cps: readonly string[], ps: Piece[]): void {
   const mim = cps.indexOf("\u06ed");
-  if (mim < 0 || !BOWL_IQLAB.on || shaper.config.standIn) return;
+  if (mim < 0 || !BOWL_IQLAB.on) return;
   const letter = letterIndex(cps), lt = letter[mim], at = letter.indexOf(lt);
-  const kasrah = cps.findIndex((c, j) => c === "\u0650" && letter[j] === lt);
+  const kasrah = cps.findIndex((c, j) => (c === "\u0650" || c === "\u064d") && letter[j] === lt);
   if (kasrah < 0 || !BOWL_LETTER.test(cps[at]) || lt !== Math.max(...letter)) return;
   const base = ps.find((q) => q.ch === at && !q.over), k = ps.find((q) => q.ch === kasrah), m = ps.find((q) => q.ch === mim);
   if (!base || !k || !m) return;
@@ -1666,8 +1667,9 @@ function underBowl(shaper: Shaper, cps: readonly string[], ps: Piece[]): void {
   const [x0, , x1, top] = shaper.inkBounds(k.g);
   k.x = base.x + (Math.min(...low) + Math.max(...low)) / 2 - (x0 + x1) / 2;
   k.y = base.y + foot - BOWL_IQLAB.gap - top;
-  // the mīm from the kasrah as under a bāʾ
-  const pair = placed("\u0628\u0650\u06ed"), pk = pair.find((g) => g.g === k.g), pm = pair.find((g) => g.g === m.g);
+  // the mīm from the kasrah as under a bāʾ: under it in the Madinah font, beside it and lower in the IndoPak one (whose
+  // kasratan under a jīm is another glyph, so the two are found by their places in the text)
+  const pair = placed(`\u0628${cps[kasrah]}\u06ed`), pk = pair.find((g) => g.cl === 1), pm = pair.find((g) => g.cl === 2);
   if (pk && pm) Object.assign(m, { x: k.x + pm.x - pk.x, y: k.y + pm.y - pk.y });
 }
 
@@ -1704,10 +1706,15 @@ function stackOnDot(shaper: Pick<Shaper, "inkBounds" | "glyphOf">, cps: readonly
  *  middle no further than `slack` further outside its own letter's ink than it was; it stays inside the word's ink across,
  *  and keeps its side of every mark it stands over or under. A dot moves only where no mark's move does, and never for a
  *  pinned sign. Pinned, never moved: the signs the placements before set (`signsAt`), the sakt's sīn, a hamzah on a
- *  kashida, and the maddah (with a līn's sukūn), which the line places after this. A vowel of a seat whose hamzah a sign stands for goes over that sign (بِاَ), however far, as `placeOnHamzah`
+ *  kashida, and the maddah (with a līn's sukūn), which the line places after this; a maddah left touching at the end is set
+ *  by `MADDAH_OWN`. A vowel of a seat whose hamzah a sign stands for goes over that sign (بِاَ), however far, as `placeOnHamzah`
  *  sets it. A word in which nothing meets is left as it is. Not the IndoPak font, which places its own. `on: false`: the
  *  font's places (the broken input of web/test/mark_clear.test.ts). */
 export const MARK_CLEAR = { on: true, clear: [20, 10], reach: 280, step: 4, slack: 20, aside: 160 };
+/** A maddah that meets its own letter once the other marks are moved is set clear of it there, by the line's own rule
+ *  (`tulMove`), the maintainer's ruling on the look; not a līn's. `on: false`: it stays where the font sets it, for the line to move where
+ *  madd signs are drawn (the broken input of web/test/mark_clear.test.ts). */
+export const MADDAH_OWN = { on: true };
 const MARKS_BELOW = /^[\u064d\u0650\u0655\u0656\u065c\u06e3\u06ea\u06ed\u08f2]$/u;
 const MARKS_ABOVE = /^[\u064b\u064c\u064e\u064f\u0651-\u0654\u0657\u0658\u065e\u0670\u06d6-\u06dc\u06df-\u06e2\u06e4\u06e7\u06e8\u06eb\u08f0\u08f1\u08f3]$/u;
 const meetCache = new WeakMap<object, Map<string, boolean>>();
@@ -1811,7 +1818,7 @@ function clearMarks(shaper: Shaper, cps: readonly string[], ps: Piece[], held: r
   // a word met again (a page drawn again, a line's trial settings) is moved as before, not searched again
   let done = movedCache.get(shaper);
   if (!done) movedCache.set(shaper, (done = new Map()));
-  const asked = `${cps.join("")} ${ps.map((p) => `${p.g},${p.x},${p.y},${p.scale}`).join(" ")}`;
+  const asked = `${MADDAH_OWN.on} ${cps.join("")} ${ps.map((p) => `${p.g},${p.x},${p.y},${p.scale}`).join(" ")}`;
   const before = done.get(asked);
   if (before) {
     for (const [i, x, y] of before) ps[i] = { ...ps[i], x, y };
@@ -1923,6 +1930,15 @@ function clearMarks(shaper: Shaper, cps: readonly string[], ps: Piece[], held: r
     boxes[i] = boxOf(ps[i]);
     pairs = touching();
   }
+  // a maddah still on its own letter's ink is set here as the line would set it (`tulMove`), not left to the line: the
+  // font's place is on the arm of the long kāf of وَمِيكَٰٓـِٔيلَ (2:98:8). Not a līn's (with its sukūn): the line places those
+  const onArm = (i: number, j: number) => ps[i].g === maddah && !ps[j].over && ps[j].letter === ps[i].letter &&
+    !ps.some((q) => q.g === sukun && q.letter === ps[i].letter);
+  if (MADDAH_OWN.on) for (const i of new Set(pairs.flatMap(([a, b]) => (onArm(a, b) ? [a] : onArm(b, a) ? [b] : [])))) {
+    const flat = (p: Piece): DrawGlyph => ({ g: p.g, x: p.x, y: -p.y, scale: p.scale, colour: "", slot: null });
+    const [mx, up] = tulMove(shaper, flat(ps[i]), ps.flatMap((p, j) => (j !== i && inked[j] ? [flat(p)] : [])));
+    ps[i] = { ...ps[i], x: ps[i].x + mx * ps[i].scale, y: ps[i].y + up * ps[i].scale };
+  }
   keep();
 }
 
@@ -2025,7 +2041,7 @@ export interface LayoutOptions {
  *  does not place them; the IndoPak font does (اَنِّيْٓ), and its place is kept. */
 export const MADD_OVER_SUKUN = 88;
 /** Font units a ṭūl sign keeps from the other ink of its word (the next where no place in reach has the first), and the
- *  steps and the furthest it is moved for them (that far for Ḥamzah's 2:98:8, p. 15, off the kāf's arm). */
+ *  steps and the furthest it is moved for them (that far for the maddah of 2:98:8, p. 15, off the kāf's arm). */
 const TUL_CLEAR = [20, 14, 8], TUL_STEP = 12, TUL_REACH = 156;
 /** An ordinary maddah is moved the same way where it comes nearer than the ṭūl sign's clearance to other ink: the short form
  *  that stands for the length in the IndoPak script, where the font has room for its long one alone (18:98:11, 37:31:6), and

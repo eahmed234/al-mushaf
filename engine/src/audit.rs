@@ -914,7 +914,7 @@ pub const PROPER: &[Proper] = &[
     Proper {
         signs: &["letter U+06E0 end"],
         who: "hamzah kisai yaqub khalaf_ashir",
-        at: &["2:259:42", "6:90:6", "69:19:9", "69:20:5", "69:25:10", "69:26:4", "69:29:3", "101:10:4"],
+        at: &["2:259:42", "6:90:6", "69:19:9", "69:20:5", "69:25:10", "69:26:4", "69:28:4", "69:29:3", "101:10:4"],
         more: false,
         stop: false,
         why: "a hāʾ al-sakt read at a stop only (wafi 223, 372; idah 152)",

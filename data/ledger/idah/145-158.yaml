@@ -247,10 +247,10 @@ rulings:
   ruling: "Yaʿqūb drops the hāʾ al-sakt in waṣl, as Ḥamzah, in sulṭāniyah and māliyah (al-Ḥāqqah 29, 28) and mā hiyah (al-Qāriʿah 10); at the stop he keeps it in all three."
   places: ["69:29:3", "69:28:4", "101:10:4"]
   engine_checked:
-  - "ruways 69:28:4 → مَالِيَه۠ۜ [] (hāʾ with the small rectangular zero: dropped in waṣl, read at the stop)"
+  - "ruways 69:28:4 → مَالِيَه۠ [] (hāʾ with the small rectangular zero: dropped in waṣl, read at the stop)"
   - "ruways 69:29:3 --stop → سُلۡطَٰنِيَه۠ []"
   - "ruways 101:10:4 --stop → هِيَه۠ []"
-  - "rawh 69:28:4 → مَالِيَه۠ۜ []"
+  - "rawh 69:28:4 → مَالِيَه۠ []"
 - page: 152
   n: 3
   state: "holds"
@@ -272,7 +272,7 @@ rulings:
   ruling: "(Footnote 2.) At the stop all agree on keeping the hāʾ in the three words; Abū Jaʿfar and Khalaf also keep it in waṣl."
   places: ["69:29:3", "69:28:4", "101:10:4"]
   engine_checked:
-  - "ruways 69:28:4 --stop → مَالِيَه۠ۜ (hāʾ read at the stop)"
+  - "ruways 69:28:4 --stop → مَالِيَهۡۜ (hāʾ read at the stop)"
 - page: 152
   n: 5
   state: "holds"

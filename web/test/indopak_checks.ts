@@ -2,15 +2,17 @@
  * What the IndoPak script must keep and must have, on every word of a page view (test/corpus_units.ts, unit `indopak`): the
  * rāwī's own letters, no sign of the engine's that the script has another for, no letter with signs the Indo-Pak text never
  * writes together, every sign the font lacks drawn as itself, no drawn-in sign that meets another mark, and no dagger alif on
- * its letter's shaddah; and a word written with its pause sign in it is the page's word (`signFault`).
+ * its letter's shaddah; the iqlāb's kasrah and low mīm under a last jīm or ḥāʾ (`bowlFault`, broken in bowl_iqlab.test.ts);
+ * and a word written with its pause sign in it is the page's word (`signFault`).
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { drawnItem, drawnText, lineRuns, outlinePolys, type Item, type PageView } from "../src/layout.ts";
+import { drawnItem, drawnText, lineRuns, outlinePolys, type Item, type PageView, type Piece } from "../src/layout.ts";
 import { respell, respellWord, unreadOwn, type Around } from "../src/indopak.ts";
 import { INDOPAK, type Shaper } from "../src/shape.ts";
 import { linesOf, TEXT } from "../scripts/indopak_text.ts";
 import { loadIndopak } from "../scripts/node.ts";
+import { touches } from "./form_checks.ts";
 import { sections, SectionsFailed } from "./sections.ts";
 import { textLines } from "./view_checks.ts";
 
@@ -38,6 +40,27 @@ const OF_OTHERS = /[\u065c\u06ea\u06ec\u06e5\u06e6\u06e7\u06e8\u08f3\u06dc\u06e3
  *  inverted ḍammah on one with shaddah (al-Sūsī's الرّيا, Qunbul's يوجهه); a letter that is not read when joined (the hāʾ of
  *  يتسنه); a wāw's hamzah with kasrah (اللؤلؤ, whose hamzah the text writes after the wāw). */
 const OTHER_WORDS = new Set(["ـ\u0654\u0656", "ـ\u0655\u0656", "ء\u0656", "ب\u0651\u0656", "ب\u0651\u0657", "ب\u06df", "و\u0654\u0650", "و\u0654\u064d"]);
+
+/** A word that ends in a jīm, ḥāʾ or khāʾ with the iqlāb's low mīm (and its kasrah: kasratan in the IndoPak script). */
+export const BOWL_END = /[\u062c-\u062e][\u064b-\u065f]*\u06ed[\u06d6-\u06dc]*$/u;
+/** What is wrong with the kasrah and low mīm of such a word as its pieces stand, or null: both are under the letter's ink and
+ *  within it across, the mīm no higher than the kasrah, and nothing in the word meets anything (src/layout.ts `BOWL_IQLAB`). */
+export function bowlFault(shaper: Shaper, text: string, ps: readonly Piece[]): string | null {
+  const cps = Array.from(text), mim = ps.find((p) => cps[p.ch] === "\u06ed");
+  const kasrah = mim && ps.find((p) => p.letter === mim.letter && (cps[p.ch] === "\u0650" || cps[p.ch] === "\u064d"));
+  const base = mim && ps.find((p) => p.letter === mim.letter && !p.over);
+  if (!mim || !kasrah || !base) return "no letter, kasrah and low mīm to look at";
+  const box = (p: Piece) => { const [a, b, c, d] = shaper.inkBounds(p.g); return [p.x + a * p.scale, p.y + b * p.scale, p.x + c * p.scale, p.y + d * p.scale]; };
+  const [left, foot, right] = box(base);
+  for (const [name, m] of [["kasrah", kasrah], ["low mīm", mim]] as const) {
+    const [a, , c, top] = box(m);
+    if (!(top < foot)) return `the ${name} is not under the letter`;
+    if (!(a > left && c < right)) return `the ${name} reaches past the letter`;
+  }
+  if (!(box(mim)[3] <= box(kasrah)[3])) return "the low mīm stands higher than the kasrah";
+  const met = touches(shaper, text, ps);
+  return met.length ? `ink meets: ${met.join(", ")}` : null;
+}
 
 /** A text's letters, each with its signs; the letters that carry a length or a hamzah by name, any other as one. (The text writes a
  *  last yāʾ with one code point or the other, which the font draws alike, and an iqlāb's small mīm high or low.) */
@@ -79,6 +102,13 @@ export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): 
     ctx.fresh.push(it);
     const met = meeting(ctx.shaper, it);
     assert.equal(met, null, `${at(it)}: ${met}`);
+  }));
+  S.run("bowl", () => now.forEach((it) => {
+    const text = (it.text ?? it.hafs)!, key = `bowl ${text}`;
+    if (!BOWL_END.test(text) || ctx.seen.has(key)) return;
+    ctx.seen.add(key);
+    const not = bowlFault(ctx.shaper, text, piecesOf(ctx.shaper, it));
+    assert.equal(not, null, `${at(it)}: ${not}`);
   }));
   S.run("signs_after", () => was.forEach((it) => { const not = signFault(it); assert.equal(not, null, `${at(it)}: ${not}`); }));
   S.run("drawn", () => ctx.fresh.splice(0).forEach((it) => { const not = undrawn(ctx.shaper, it); assert.equal(not, null, `${at(it)}: ${not}`); }));

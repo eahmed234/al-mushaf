@@ -202,8 +202,8 @@ rulings:
   ruling: "Abū Jaʿfar reads al-lāʾī with tashīl of the hamzah (al-Aḥzāb 4, al-Mujādalah 2, al-Ṭalāq 4 twice)."
   places: ["33:4:12", "58:2:12", "65:4:1", "65:4:12"]
   engine_checked:
-  - "ibn_wardan 33:4:12 → ٱلَّٰٓـِ۬ (muttasil, tawassut; hamz_mufrad_listed, tashil_hadhf_ya)"
-  - "ibn_wardan 65:4:1 → وَٱلَّٰٓـِ۬"
+  - "ibn_wardan 33:4:12 → ٱلَّٰٓـِ۬يْ (muttasil, tawassut; hamz_mufrad_listed, tashil_hadhf_ya)"
+  - "ibn_wardan 65:4:1 → وَٱلَّٰٓـِ۬يْ"
 - page: 113
   n: 1
   state: "holds"
@@ -225,10 +225,10 @@ rulings:
   ruling: "At a stop on al-lāʾī Abū Jaʿfar has three wujūh: the hamzah changed to a sākin yāʾ with full madd; tashīl with rawm with tawassuṭ; and tashīl with rawm with qaṣr."
   places: ["33:4:12", "58:2:12", "65:4:1", "65:4:12"]
   engine_checked:
-  - "ibn_wardan, ibn_jammaz 33:4:12 stopped on → ٱلَّٰٓيۡ (ya_sakinah_madd) | ٱلَّٰٓـِ۬ (tashil_rawm_tawassut) | ٱلَّٰـِ۬ (tashil_rawm_qasr)"
-  - "ibn_wardan, ibn_jammaz 58:2:12 stopped on → ٱلَّٰٓيۡ (ya_sakinah_madd) | ٱلَّٰٓـِ۬ (tashil_rawm_tawassut) | ٱلَّٰـِ۬ (tashil_rawm_qasr)"
-  - "ibn_wardan, ibn_jammaz 65:4:1 stopped on → وَٱلَّٰٓيۡ (ya_sakinah_madd) | وَٱلَّٰٓـِ۬ (tashil_rawm_tawassut) | وَٱلَّٰـِ۬ (tashil_rawm_qasr)"
-  - "ibn_wardan, ibn_jammaz 65:4:12 stopped on → وَٱلَّٰٓيۡ (ya_sakinah_madd) | وَٱلَّٰٓـِ۬ (tashil_rawm_tawassut) | وَٱلَّٰـِ۬ (tashil_rawm_qasr)"
+  - "ibn_wardan, ibn_jammaz 33:4:12 stopped on → ٱلَّٰٓيۡ (ya_sakinah_madd) | ٱلَّٰٓـِ۬يْ (tashil_rawm_tawassut) | ٱلَّٰـِ۬يْ (tashil_rawm_qasr)"
+  - "ibn_wardan, ibn_jammaz 58:2:12 stopped on → ٱلَّٰٓيۡ (ya_sakinah_madd) | ٱلَّٰٓـِ۬يْ (tashil_rawm_tawassut) | ٱلَّٰـِ۬يْ (tashil_rawm_qasr)"
+  - "ibn_wardan, ibn_jammaz 65:4:1 stopped on → وَٱلَّٰٓيۡ (ya_sakinah_madd) | وَٱلَّٰٓـِ۬يْ (tashil_rawm_tawassut) | وَٱلَّٰـِ۬يْ (tashil_rawm_qasr)"
+  - "ibn_wardan, ibn_jammaz 65:4:12 stopped on → وَٱلَّٰٓيۡ (ya_sakinah_madd) | وَٱلَّٰٓـِ۬يْ (tashil_rawm_tawassut) | وَٱلَّٰـِ۬يْ (tashil_rawm_qasr)"
 - page: 113
   n: 3
   state: "holds"
@@ -237,7 +237,7 @@ rulings:
   ruling: "In al-lāʾī Abū Jaʿfar is on his aṣl in deleting the yāʾ after the hamzah; so the nāẓim did not mention it. He is named here for his difference from Qālūn."
   places: ["33:4:12"]
   engine_checked:
-  - "ibn_wardan 33:4:12 → ٱلَّٰٓـِ۬ (no yāʾ after the hamzah)"
+  - "ibn_wardan 33:4:12 → ٱلَّٰٓـِ۬يْ (no yāʾ read after the hamzah)"
 - page: 113
   n: 4
   state: "holds"
@@ -264,9 +264,9 @@ rulings:
   ruling: "Yaʿqūb reads al-lāʾī with the hamzah (taḥqīq), against his aṣl; he is on his aṣl in deleting the yāʾ after it."
   places: ["33:4:12", "58:2:12", "65:4:1", "65:4:12"]
   engine_checked:
-  - "ruways 33:4:12 → ٱلَّٰٓـِٔ (hamz_mufrad_listed, tahqiq_hadhf_ya)"
-  - "ruways 65:4:12 → وَٱلَّٰٓـِٔ"
-  - "rawh 58:2:12 → ٱلَّٰٓـِٔ"
+  - "ruways 33:4:12 → ٱلَّٰٓـِٔيْ (hamz_mufrad_listed, tahqiq_hadhf_ya)"
+  - "ruways 65:4:12 → وَٱلَّٰٓـِٔيْ"
+  - "rawh 58:2:12 → ٱلَّٰٓـِٔيْ"
 - page: 114
   n: 3
   state: "holds"

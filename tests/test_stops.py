@@ -542,9 +542,18 @@ class HaOfSaktInWasl(unittest.TestCase):
         zero = "۠"
         for s in ("69:19:9", "69:20:5", "69:25:10", "69:26:4", "69:28:4"):
             for r in YAQUB:
-                self.assertIn(zero, word_of(r, s).text, (r, s))
+                self.assertIn(zero, word_of(r, s, stop=False).text, (r, s))
             for r in ABU_JAFAR + KHALAF + ("hafs",):
-                self.assertNotIn(zero, word_of(r, s).text, (r, s))
+                self.assertNotIn(zero, word_of(r, s, stop=False).text, (r, s))
+
+    def test_the_sakt_sign_of_maliyah_is_where_its_ha_is_read(self):
+        """69:28:4 (2026-12-31; wafi 372, idah 152): the four who drop the hāʾ when they join have no sign of the sakt there; at a
+        stop they read it, and it is written as the others' is."""
+        sakt, s = "\u06dc", "69:28:4"
+        for r in YAQUB + ("khalaf_an_hamzah", "khallad"):
+            self.assertNotIn(sakt, word_of(r, s, stop=False).text, r)
+            self.assertEqual(word_of(r, s, stop=True).text, word_of("hafs", s, stop=True).text, r)
+        self.assertIn(sakt, word_of("hafs", s, stop=True).text)
 
 
 if __name__ == "__main__":

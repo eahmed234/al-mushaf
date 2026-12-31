@@ -469,12 +469,16 @@ impl<'a> At<'a> {
     /// A sākin hamzah, or a final one, after the vowel `pv`: the ibdāl into its madd letter.
     fn sakin_after_vowel(&self, pv: Vowel) -> Vec<Derivation> {
         let (h, p, v, lt) = (&self.h, self.p, self.hz.vowel, Letter::of_vowel(pv));
+        // a hamzah with no seat after a letter that has its small alif already: the two alifs meet, and one is written (as the
+        // ibdāl in waṣl, `act_ibdal_sakin`)
+        let meets = lt == Letter::Alif && seat(h).is_none() && p.iter().any(|s| s.small == Some(Small::Alif));
+        let made = if meets { vec![p.clone()] } else { self.letter(p, lt, None) };
         let ibdal = Derivation {
             mode: self.is_final.then_some(Iskan),
             letter: Some(lt),
             old: Some("ibdal"),
             cite: "muradi 79-80; wafi 110-112",
-            ..Derivation::new(Ibdal, Both, self.letter(p, lt, None))
+            ..Derivation::new(Ibdal, Both, made.clone())
         };
         let mut out = vec![ibdal];
         if let Some(n) = self.nxt.filter(|n| !self.is_final && pv == I && n[0].rasm == Some('ه') && vowel(n) == Some(U)) {
@@ -488,7 +492,7 @@ impl<'a> At<'a> {
                 cite: "wafi 118",
                 vowel: Some(I),
                 eat: 1,
-                ..Derivation::new(Ibdal, Both, [self.letter(p, lt, None), vec![ha]].concat())
+                ..Derivation::new(Ibdal, Both, [made, vec![ha]].concat())
             });
         }
         if self.rawm() {

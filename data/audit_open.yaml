@@ -4,40 +4,4 @@
 # the last letter of a word, `letter` for a plain consonant; of bare_letter none), what is wrong, under what it is read (default; the key of a
 # choice; `stop` with the form's name, a last * for any ending), and by rāwī the words, or the count of them where the
 # fault is of every word of a kind.
-- check: mark_order
-  key: U+06E7 U+064E
-  why: "the fatḥah after the small yāʾ over the alif, and before it wherever a rule writes one (2:235:10)"
-  places:
-    qalun: ['19:19:6']
-    warsh: ['19:19:6']
-    duri_abuamr: ['19:19:6']
-    susi: ['19:19:6']
-    ruways: ['19:19:6']
-    rawh: ['19:19:6']
-- check: signs_known
-  key: letter U+064E U+0670 U+0670
-  why: "two small alifs on the rāʾ, where al-Sūsī's and Abū Jaʿfar's texts write the same ibdāl with one"
-  under: [stop]
-  places:
-    khalaf_an_hamzah: ['2:72:4']
-    khallad: ['2:72:4']
-- check: signs_known
-  key: U+0640 U+0650 U+0654 end
-  why: "the yāʾ after the hamzah is not written; Qālūn's and Qunbul's texts write the same word with it and a round zero"
-  places:
-    ruways: ['33:4:12', '58:2:12', '65:4:1', '65:4:12']
-    rawh: ['33:4:12', '58:2:12', '65:4:1', '65:4:12']
-- check: signs_known
-  key: U+064A U+0655 U+06E1 end
-  why: "a sukūn and a hamzah below on one yāʾ, which no other word has"
-  places:
-    khalaf_an_hamzah: ['35:43:5']
-    khallad: ['35:43:5']
-- check: signs_known
-  key: letter U+06DC U+06E0 end
-  why: "the sign of the sakt on a hāʾ that is not read on (wafi 372, idah 152)"
-  places:
-    khalaf_an_hamzah: ['69:28:4']
-    khallad: ['69:28:4']
-    ruways: ['69:28:4']
-    rawh: ['69:28:4']
+[]

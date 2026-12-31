@@ -823,6 +823,16 @@ Places:
   ḥāʾ in its fatḥah's place, as on every other letter before an alif read with imālah and as his print's margin has it.
   The tas-hīl dot is written before the small alif (7:123:3, 20:71:2, 26:49:2, as KFGQPC), the maddah before it
   (60:4:14 at a stop), and the yāʾ of 20:114:11 for Yaʿqūb's two (idah 312) is U+064A. 39 rows of the record moved.
+- **The last eight words of the audit's register** (the maintainer, 2026-12-31; how each is written, no reading changed):
+  - 19:19:6: the fatḥah before the small yāʾ, as every rule writes the pair.
+  - 2:72:4 stopped on by Ḥamzah's two: one small alif on the rāʾ, as al-Sūsī's text has the same ibdāl.
+  - 35:43:5 for Ḥamzah's two (wafi 348): the sākin hamzah over its yāʾ with its sukūn, as 15:49:1 is written.
+  - 69:28:4 for Ḥamzah's two and Yaʿqūb's two, who drop the hāʾ when they join (wafi 372, idah 152): no sign of the
+    sakt there; where they stop they read it, and the stop is written as the others' is. The other sixteen keep the
+    sign wherever the reading is iẓhār with the sakt.
+  - 33:4:12, 58:2:12, 65:4:1, 65:4:12 for Yaʿqūb's two and Abū Jaʿfar's two (idah 113-114, budur 253): the yāʾ of the
+    rasm is written after the hamzah with the round zero of a letter not read, as Qālūn's and Qunbul's texts have it;
+    Abū Jaʿfar's two stops with the tas-hīl keep it too. 24 rows of the record moved.
 
 ## Rendering
 
@@ -831,7 +841,12 @@ Places:
   it there. How: [render.md](render.md), "Pause signs".
 - **The iqlāb under a final jīm or ḥāʾ** (the maintainer, 2026-12-31): the kasrah and the low mīm stand together under the
   whole letter, below its stroke, and the jīm's dot where it stands with no mark under it; the font set both marks inside
-  the bowl, the mīm on the stroke (22:5:68, 50:7:10, 54:50:5, 4:114:14). A look, not a reading (`BOWL_IQLAB`).
+  the bowl, the mīm on the stroke (22:5:68, 50:7:10, 54:50:5, 4:114:14). A look, not a reading (`BOWL_IQLAB`). The
+  IndoPak script matches the Madinah one (the maintainer, 2026-12-31): the same two marks under the letter, the mīm from
+  the vowel as its font writes the pair under a bāʾ, which is beside it and lower.
+- **The maddah on the long kāf of 2:98:8** (the maintainer, 2026-12-31): where the font sets it on the kāf's arm
+  (al-Kisāʾī's, Ḥamzah's and others' وَمِيكَٰٓـِٔيلَ, p. 15) it looks ugly; it is set clear of the arm in the word itself, with the
+  madd signs or without (`MADDAH_OWN`).
 - **The small alif over the diamond at 60:4:14** (the maintainer, 2026-12-31): in the stop forms of Khalaf and Khallād that
   ease the hamzah, the small alif and its maddah are stacked over the diamond, so that they are not read as the wāw's.
   The Warsh print sets the two side by side on a seat (pp. 165, 301); no print has this stop form. A look, for this

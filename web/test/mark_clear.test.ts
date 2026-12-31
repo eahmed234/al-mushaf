@@ -4,8 +4,8 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MARK_CLEAR, pieces, type Piece } from "../src/layout.ts";
-import { loadShaper } from "../scripts/node.ts";
+import { MADDAH_OWN, MARK_CLEAR, pieces, type Item, type Piece } from "../src/layout.ts";
+import { loadShaper, loadView } from "../scripts/node.ts";
 import { touches } from "./form_checks.ts";
 
 const shaper = await loadShaper();
@@ -38,4 +38,16 @@ test("a mark that met another piece of its word stands clear: only marks move, n
 test("a word in which nothing meets is the same with the step on and off", () => {
   const text = "\u0628\u0651\u064e";   // bāʾ, shaddah, fatḥah
   assert.deepEqual(pieces(shaper, text), off(() => pieces(shaper, text)));
+});
+
+test("a maddah on the arm of a long kāf is set clear by the word's own placement, no other piece moved", () => {
+  const word = loadView("abul_harith", 15).lines.flatMap((l) => (l.type === "text" ? l.items : []))
+    .find((i): i is Extract<Item, { t: "word" }> => i.t === "word" && i.slot === "2:98:8")!, text = word.text!;
+  const is = pieces(shaper, text);
+  MADDAH_OWN.on = false;
+  const was = (() => { try { return pieces(shaper, text); } finally { MADDAH_OWN.on = true; } })();
+  assert.deepEqual(touches(shaper, text, was.pieces), ["mark on its own letter U+0643 U+0653"]);
+  assert.deepEqual(touches(shaper, text, is.pieces), []);
+  const moved = is.pieces.filter((p, i) => p.x !== was.pieces[i].x || p.y !== was.pieces[i].y);
+  assert.deepEqual(moved.map((p) => p.g), [shaper.glyphOf(0x0653)]);
 });

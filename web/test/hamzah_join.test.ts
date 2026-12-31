@@ -165,8 +165,11 @@ function underFault(w: string): string | null {
 }
 
 test("a hamzah below the line on a kashida stands under the stroke, its kasrah under it, clear, in either order of the two", () => {
-  assert.ok(UNDER.length >= 30 && UNDER.some((w) => w.endsWith("\u0640\u0655\u0650")), `${UNDER.length} words`);
-  for (const w of UNDER) {
+  // no word ends at such a hamzah since the yāʾ of the rasm is written after it (33:4:12): one is cut there, so the
+  // stroke at a word's end is still held
+  const ends = UNDER.map((w) => /^(.*\u0640\u0655\u0650)\u064a\u0652?$/u.exec(w)?.[1]).filter((w): w is string => !!w);
+  assert.ok(UNDER.length >= 30 && ends.length >= 1, `${UNDER.length} words, ${ends.length} cut at the hamzah`);
+  for (const w of [...UNDER, ...new Set(ends)]) {
     assert.equal(underFault(w), null, w);
     const other = w.replace(/\u0655\u0650/gu, "\u0650\u0655"), at = (t: string) => pieces(shaper, t).pieces.map((p) => [p.g, p.x, p.y]);
     assert.deepEqual(at(other), at(w), w);

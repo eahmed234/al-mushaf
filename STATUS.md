@@ -14,8 +14,8 @@ Licences since 2026-12-27: the code MIT, the data and the published readings CC 
 | Farsh | all 114 sūrahs: `data/farsh_books` (what the books say), `data/farsh_text` (the word as each group reads it) | `.venv/bin/python -m checks.farsh_written` |
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,528 hold, 187 differ with a reason, 7 not built, 598 not testable | `.venv/bin/python -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,764 of 619,400 agree, the 636 others explained (`data/kfgqpc_explained.yaml`), none open; six against v3.0, Qunbul and al-Dūrī, which have none, against the 2021-22 texts | `.venv/bin/python -m checks.api --surah $(seq 1 114)`; `.venv/bin/python -m checks.usul_debt` |
-| Audit | what the engine says of a word against itself (text, rule lines, choices, and how it is written: the order of a letter's marks, the marks a letter may carry, no read letter bare), eleven invariants; the contradictions not yet mended are in `data/audit_open.yaml`; run by ship and CI ([docs/checks.md](docs/checks.md#the-engine-against-itself-mushaf-audit)) | `./mushaf audit` |
-| Drawn page | all ink against itself, for every rāwī: `forms`, every form of every word (default, options, stops: 2,545,770 items), marks against marks and letters; `ink`, every page of every layout and script, no two runs touching. The renderer keeps both: a word's marks are moved clear (`MARK_CLEAR`), neighbouring words keep an ink floor (`INK_FLOOR`). Known and open: one word in `web/test/forms_open.json` (2:98:8, a maddah the line places); `web/test/ink_open.json` is empty ([docs/checks.md](docs/checks.md#the-drawn-page-against-itself-forms-and-ink)) | `npm test` in `web/`; `node scripts/registers.ts` |
+| Audit | what the engine says of a word against itself (text, rule lines, choices, and how it is written: the order of a letter's marks, the marks a letter may carry, no read letter bare), eleven invariants; the contradictions not yet mended go in `data/audit_open.yaml`, which is empty; run by ship and CI ([docs/checks.md](docs/checks.md#the-engine-against-itself-mushaf-audit)) | `./mushaf audit` |
+| Drawn page | all ink against itself, for every rāwī: `forms`, every form of every word (default, options, stops: 2,545,770 items), marks against marks and letters; `ink`, every page of every layout and script, no two runs touching. The renderer keeps both: a word's marks are moved clear (`MARK_CLEAR`), neighbouring words keep an ink floor (`INK_FLOOR`). Nothing is known and open: `web/test/forms_open.json` and `web/test/ink_open.json` are empty ([docs/checks.md](docs/checks.md#the-drawn-page-against-itself-forms-and-ink)) | `npm test` in `web/`; `node scripts/registers.ts` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems and the words a farsh cite names a reading by | `.venv/bin/python -m checks.mudgham`; `.venv/bin/python -m checks.counts`; `.venv/bin/python -m checks.book_quotes` |
 | Tests | the engine's, the Python ones (some are expected failures, each an open item) and the web's; none fails | `cargo test --release` in `engine/`; `.venv/bin/python tools/test.py`; `npm test` in `web/` |
 
@@ -54,15 +54,8 @@ the farsh: `.venv/bin/python tools/editor.py`.
 - **Open in the engine:** Stops inside an āyah are not in the record or the packs; the unplaced آذانهم، آذاننا، البارى، هداى
   are not read; the rasm branches of رأى and نأى are not taken (muradi 109, 213-220). A ledger entry `allows` / `refuses`
   over a farsh word is not asked, and says nothing (`checks/ledger.py`).
-- **The audit's register** (`data/audit_open.yaml`) has eight words, all of how a word is written; none is called a wrong
-  reading, and mending any moves the record, so each waits for the maintainer. `mark_order`: the fatḥah after the small yāʾ
-  (19:19:6; KFGQPC's al-Sūsī writes it so). `signs_known`: 35:43:5, a sukūn and a hamzah below on one yāʾ (Ḥamzah's two); two
-  small alifs at 2:72:4 stopped on (Ḥamzah's two); the sakt sign kept on 69:28:4 by those who drop its hāʾ; Yaʿqūb's ٱلَّٰٓـِٔ
-  with no yāʾ (33:4:12, 58:2:12, 65:4:1, 65:4:12).
 - **Drawing, for the maintainer's eye:** the marks moved clear inside a word (1,170 words) and the two looks ruled on 2026-12-31
-  (the iqlāb under a final jīm or ḥāʾ; the small alif over the diamond at 60:4:14) were judged from examples, not every word.
-  The IndoPak script still writes the iqlāb of زوج inside the bowl, on the dot (22:5:68, 50:7:10, 54:50:5, 4:114:14): `forms`
-  does not read that font. al-Kisāʾī's stop on 53:19:2 with hāʾ is drawn with the font's ligature of the divine name.
+  (the iqlāb under a final jīm or ḥāʾ, in both scripts; the small alif over the diamond at 60:4:14) were judged from examples, not every word.
   The imālah dot under a ḥāʾ reads as a jīm's (al-Dūrī of al-Kisāʾī: 3:17:6, 7:112:3, 10:79:5).
 - **A stop by naql does not redraw the word before** (not a contradiction the audit can see): where Khalaf or Khallād stop on a
   word that opens with a hamzah and the form moves its vowel, the stopped word is drawn without the hamzah and the word before

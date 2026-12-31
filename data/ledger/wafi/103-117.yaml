@@ -425,7 +425,7 @@ rulings:
   places: ["69:28:4", "69:29:1"]
   engine_checked:
   - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai 69:28:4 stopped on → مَالِيَهۡۜ"
-  - "khalaf_an_hamzah, khallad 69:28:4 stopped on → مَالِيَه۠ۜ"
+  - "khalaf_an_hamzah, khallad 69:28:4 stopped on → مَالِيَهۡۜ"
 - page: 110
   n: 2
   state: "holds"
@@ -492,7 +492,7 @@ rulings:
   ruling: "Ḥamzah reads makra l-sayyiʾ (35:43, the first) with a sākin hamzah (an example of a final hamzah sākin in itself)."
   places: ["35:43:5"]
   engine_checked:
-  - "khalaf_an_hamzah 35:43:5 → ٱلسَّيِّيٕۡۚ (sākin); hafs → ٱلسَّيِّيِٕۚ"
+  - "khalaf_an_hamzah 35:43:5 → ٱلسَّيِّئۡۚ (sākin); hafs → ٱلسَّيِّيِٕۚ"
 - page: 112
   n: 2
   state: "holds"

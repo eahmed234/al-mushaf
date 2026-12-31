@@ -252,7 +252,7 @@ class Texts(unittest.TestCase):
 
     # slot → (rāwī, marks his text has as his print writes them, a spelling that leaves the rasm)
     RASM = {"1:6:2": ("qunbul", "صۜ", "ٱلسِّرَٰطَ"), "16:121:6": ("ruways", "صۜ", "سِرَٰطٖ"), "5:89:10": ("ibn_dhakwan", "عَٰ", "عَاقَدتُّمُ"),
-            "10:16:8": ("qunbul", "اْ", "وَلَ"), "8:42:29": ("qalun", "ـۧ", "حَيِيَ"), "19:19:6": ("warsh", "اَۧ", "لِيَهَبَ"),
+            "10:16:8": ("qunbul", "اْ", "وَلَ"), "8:42:29": ("qalun", "ـۧ", "حَيِيَ"), "19:19:6": ("warsh", "اَۧ", "لِيَهَبَ"),
             "9:19:2": ("ibn_wardan", "يْ", "سُقَاةَ"), "9:19:4": ("ibn_wardan", "اْ", "وَعَمَرَةَ")}
 
     def test_spelt_with_marks_on_hafss_letters(self):

@@ -4,7 +4,7 @@
  *  and the madd data (`./mushaf build`). From the command line: `node scripts/madd_collisions.ts --rawi all --lengths`. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LINE_CLEARED, MADD_CLEARED, SMALL_CENTRED, type DrawList } from "../src/layout.ts";
+import { LINE_CLEARED, MADD_CLEARED, MADDAH_OWN, SMALL_CENTRED, type DrawList } from "../src/layout.ts";
 import { lineNeeds } from "../src/setting.ts";
 import { lengthChoices, measure, type ByKind } from "../scripts/madd_collisions.ts";
 import { loadIndopak } from "../scripts/node.ts";
@@ -80,11 +80,12 @@ test("a sign with little room in the font's place is moved clear, or the dot ove
     (await measure("warsh", [165], undefined, { signs: "tawassut", choice: two, script: "indopak" })).min,   // between a small alif and a dot
   ];
   for (const min of await at()) assert.ok(min >= 19, `closest ${min}`);
-  MADD_CLEARED.on = false;
+  // (the kāf's arm is cleared by the word itself, so that step is off too)
+  MADD_CLEARED.on = MADDAH_OWN.on = false;
   try {
     for (const min of await at()) assert.ok(min < 11, `closest ${min}`);
   } finally {
-    MADD_CLEARED.on = true;
+    MADD_CLEARED.on = MADDAH_OWN.on = true;
   }
 });
 

@@ -120,7 +120,7 @@
     margin p. 306): the word takes the spelling of the rāwī's print, the small yāʾ for a yāʾ the rasm lacks written as
     at 8:42:29 (docs/decisions.md); the alif is the small yāʾ's seat there, so no round zero.
   groups:
-  - text: لِاَۧهَبَ
+  - text: لِاَۧهَبَ
     readers: [qalun, warsh, duri_abuamr, susi, ruways, rawh]
     khulf: [qalun]
     from:

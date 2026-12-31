@@ -137,8 +137,11 @@
     - 'idah 153: بإثبات هاء السكت في الحالين'
 '69:28:4':
   hafs: مَالِيَهۡۜ
+  note: >-
+    The four who drop the hāʾ in waṣl (wafi 372, idah 152) have no sakt on it there, so no sign of one; where they
+    stop they read it, and the stop is written as the others' (the maintainer, 2026-12-31).
   groups:
-  - text: مَالِيَه۠ۜ
+  - text: مَالِيَه۠
     readers: [khalaf_an_hamzah, khallad, ruways, rawh]
     from:
     - 'wafi 372: بحذف هاء السكت'
@@ -152,6 +155,17 @@
     from:
     - 'wafi 372: بإثبات هاء السكت في الحالين'
     - 'idah 152: بإثبات هاء السكت في الحالين'
+  stops:
+  - readers: [khalaf_an_hamzah, khallad]
+    reading: بإثبات هاء السكت في الوقف
+    cite: wafi 372
+    form: ha_sakt
+    text: مَالِيَهۡۜ
+  - readers: [ruways, rawh]
+    reading: بإثبات هاء السكت في الوقف
+    cite: idah 152
+    form: ha_sakt
+    text: مَالِيَهۡۜ
 '69:29:3':
   hafs: سُلۡطَٰنِيَهۡ
   groups:

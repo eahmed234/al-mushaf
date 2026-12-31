@@ -546,10 +546,12 @@ start:lam:
   - {words: ['49:11:29', '49:11:30'], why: "al-ism (49:11), for every reader: wafi 109, budur 301"}
 form:ha_sakt:
   shatibiyyah:
-  - {verses: [386]}
+  - {verses: [386], but_words: ['69:28:4']}
+  - {verses: [1079], readers: [hamzah], words: ['69:28:4'], note: "it drops the hāʾ when he joins: at a stop he reads it (wafi 372)"}
   durrah:
-  - {verses: [46, 47], readers: [yaqub], but_words: ['5:31:13', '11:72:2', '25:28:1', '12:84:4', '39:56:4', '2:115:6', '26:64:2', '76:20:3', '81:21:2']}
+  - {verses: [46, 47], readers: [yaqub], but_words: ['5:31:13', '11:72:2', '25:28:1', '12:84:4', '39:56:4', '2:115:6', '26:64:2', '76:20:3', '81:21:2', '69:28:4']}
   - {verses: [48], readers: [ruways], words: ['5:31:13', '11:72:2', '25:28:1', '12:84:4', '39:56:4', '2:115:6', '26:64:2', '76:20:3', '81:21:2']}
+  - {verses: [48, 49], readers: [yaqub], words: ['69:28:4'], note: "they drop the hāʾ when he joins: at a stop he reads it (idah 152)"}
 form:no_ha_sakt:
   shatibiyyah:
   - {verses: [386]}

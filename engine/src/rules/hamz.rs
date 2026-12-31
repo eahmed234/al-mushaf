@@ -401,7 +401,8 @@ fn listed_letter(w: &[Seg], v: Val) -> Option<usize> {
 }
 
 /// A listed word's hamzah: a yāʾ or wāw with its vowel, a yāʾ merged into the yāʾ before it, gone with the zāy doubled, a
-/// madd letter, eased (the word's last hamzah), the yāʾ after it dropped, or a sākin hamzah for a wāw.
+/// madd letter, eased or kept (the word's last hamzah) with the yāʾ after it under the round zero, or a sākin hamzah for a
+/// wāw.
 fn act_hamz_mufrad_listed(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
     if kept(v) {
         return Some(vec![]);
@@ -428,8 +429,8 @@ fn act_hamz_mufrad_listed(ctx: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
                 let (hamzah, vowel) = (Some(Hamzah::Below), Some(Vowel::I));
                 w[k] = Seg { tatweel: true, hamzah, vowel, tashil: true, ..made_of(&w[k]) };
             }
-            let mut at = 0..;
-            w.retain(|s| at.next().is_some_and(|n| n <= k) || !among(s, "يى"));
+            // (written and not read, as Qālūn's and Qunbul's farsh texts write the word)
+            w[k + 1..].iter_mut().filter(|s| among(s, "يى")).for_each(|s| s.silent = Some(Silent::Always));
             return Some(vec![(i, k)]);
         }
         Val::HamzSakinaForWaw => {

@@ -493,15 +493,26 @@ fn the_silah_of_the_mim_and_the_madd_of_a_lin() {
 }
 
 /// Each text that is a problem is read as it is typed, by every rāwī who has one there and under each of his choices of
-/// it.
+/// it. The data has none, so one is planted: the yāʾ of 19:19:6 with its fatḥah typed after the small yāʾ.
 #[test]
 fn a_text_that_is_a_problem_is_read() {
+    let mut e = Engine::load(Path::new(".."), &spine_file()).unwrap();
+    let s = slot("19:19:6");
+    let ya = e.d.farsh.get_mut(&s).unwrap().groups.iter_mut().find(|g| g.text.contains('\u{6e7}')).unwrap();
+    let typed = ya.text.replace("\u{64e}\u{6e7}", "\u{6e7}\u{64e}");
+    assert_ne!(typed, ya.text);
+    ya.text = typed;
+    let (vs, problems) = variants::of_slot(&e.d, s);
+    assert!(problems.iter().any(|p| p.kind == Kind::SmallVowel));
+    e.variants.insert(s, vs);
+    e.problems.extend(problems);
+    let m = Mushaf::new(Box::leak(Box::new(e)));
     let mut n = 0;
-    for s in M.e.problems.iter().map(|p| p.slot) {
+    for s in m.e.problems.iter().map(|p| p.slot) {
         for r in Rawi::all() {
-            for k in M.farsh_texts(r, s).into_keys() {
+            for k in m.farsh_texts(r, s).into_keys() {
                 let choice = Chosen::from_iter([(format!("farsh:{s}"), k)]);
-                M.read(r, Ref::ayah(s.surah(), s.ayah()), None, &choice, true)
+                m.read(r, Ref::ayah(s.surah(), s.ayah()), None, &choice, true)
                     .unwrap_or_else(|e| panic!("{r:?} {s}: {e}"));
                 n += 1;
             }

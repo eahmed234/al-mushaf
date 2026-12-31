@@ -23,10 +23,11 @@ write:
   on_ya_wayka: {keep: 2}
   on_kaf: {keep: 3}
   ya_sakinah_madd: {cut: 1, madd: true, add: يۡ, lengths: false}
+  ya_sakinah_madd_rasm: {label: ya_sakinah_madd, cut: 2, madd: true, add: يۡ, lengths: false}
   tashil_rawm_madd: {cut: 1, madd: true, add: ى۬, lengths: false}
   tashil_rawm_qasr: {cut: 1, madd: false, add: ى۬, lengths: false}
-  tashil_rawm_tawassut_kashida: {label: tashil_rawm_tawassut, cut: 1, madd: true, add: ـِ۬, lengths: false}
-  tashil_rawm_qasr_kashida: {label: tashil_rawm_qasr, cut: 1, madd: false, add: ـِ۬, lengths: false}
+  tashil_rawm_tawassut_kashida: {label: tashil_rawm_tawassut, cut: 2, madd: true, add: ـِ۬يْ, lengths: false}
+  tashil_rawm_qasr_kashida: {label: tashil_rawm_qasr, cut: 2, madd: false, add: ـِ۬يْ, lengths: false}
   ibdal_alif: {cut: 1, add: ا, lengths: false}
 
 rows:
@@ -117,12 +118,13 @@ rows:
 - id: allai
   what: >-
     al-lāʾī: the yāʾ sākin with the full madd, or the tashīl with the rawm with the madd or the qaṣr. The yāʾ first, as the
-    pages of the stop name it (wafi 342-343, idah 113). Abū Jaʿfar's madd is his tawassuṭ (idah 113)
+    pages of the stop name it (wafi 342-343, idah 113). Abū Jaʿfar's madd is his tawassuṭ (idah 113).
+    His eased hamzah has the rasm's yāʾ after it, written and not read: two letters go, and it is written with the tashīl
   place: ['33:4:12', '58:2:12', '65:4:1', '65:4:12']
   who:
   - {readers: warsh, forms: [ya_sakinah_madd, tashil_rawm_madd, tashil_rawm_qasr], cite: [wafi 342, wafi 343, budur 253]}
   - {readers: bazzi abu_amr, forms: [ya_sakinah_madd, tashil_rawm_madd, tashil_rawm_qasr], cite: [wafi 342, wafi 343, budur 253]}
-  - {readers: abu_jafar, forms: [ya_sakinah_madd, tashil_rawm_tawassut_kashida, tashil_rawm_qasr_kashida], cite: [idah 113, budur 253]}
+  - {readers: abu_jafar, forms: [ya_sakinah_madd_rasm, tashil_rawm_tawassut_kashida, tashil_rawm_qasr_kashida], cite: [idah 113, budur 253]}
 - id: yasha_majzum
   what: >-
     a hamzah sākin by its iʿrāb, vowelled in waṣl for the sākin after it: a stop gives it back its sukūn, and Abū Jaʿfar
