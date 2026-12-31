@@ -2,7 +2,7 @@
 //! one broken, which it names; and the register: a contradiction it lacks fails the run, so does one it has that is gone,
 //! and a register that is not well formed is an error. Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
 use mushaf_engine::api::Mushaf;
-use mushaf_engine::audit::{self, Asks, Did, Fault, Line, Offer, Register, Seen, Tie};
+use mushaf_engine::audit::{self, Asks, Did, Fault, Line, Offer, Proper, Register, Seen, Tie, Written};
 use mushaf_engine::decode::decode;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::records;
@@ -290,6 +290,77 @@ fn a_text_is_its_letters() {
     assert!(audit::round_trip("\u{64e}", &w).unwrap().contains("does not decode"));
 }
 
+/// A sākin letter that is read: without its sukūn it is named, and an alif, a madd letter and one merged are not.
+#[test]
+fn a_read_letter_is_not_bare() {
+    let bare = |w: &[Seg]| {
+        let (slots, words) = ([slot("2:7:1")], Cow::Owned(vec![Word::new(w.to_vec())]));
+        let (under, first) = (String::new(), &[1][..]);
+        let s = Seen { under, slots: &slots, words, first, lines: vec![], unlisted: vec![], stop: None, before: None };
+        audit::bare_letter(&s, 0)
+    };
+    for sound in ["1:2:1", "1:4:1", "1:6:2", "2:3:2", "2:264:12"] {
+        assert_eq!(bare(&letters(sound)), None, "{sound}");
+    }
+    let mut w = letters("1:2:1");
+    let j = w.iter().position(|s| s.sukun).unwrap();
+    w[j].sukun = false;
+    assert!(bare(&w).is_some());
+}
+
+// --- a word's writing against every other's ---------------------------------------------------------------------------
+
+fn written(r: &str, s: &str, under: &str, text: &str) -> Written {
+    Written { rawi: rawi(r), slot: slot(s), under: under.into(), text: text.into() }
+}
+fn keys(f: &[(Rawi, Fault)]) -> Vec<String> {
+    f.iter().map(|(r, f)| format!("{} {} {}", r.name(), f.slot, f.key)).collect()
+}
+
+/// Of two orders the one fewer words have is named, however many readings have it.
+#[test]
+fn two_marks_have_one_order() {
+    let (one, other) = ("ب\u{651}\u{64E}", "ب\u{64E}\u{651}");
+    let mut rows = vec![
+        vec![written("hafs", "2:1:1", "", one), written("hafs", "2:2:1", "", one)],
+        vec![written("rawh", "2:1:1", "", one), written("rawh", "2:3:1", "", one)],
+    ];
+    assert_eq!(keys(&audit::mark_order(&rows)), [""; 0]);
+    rows[1].push(written("rawh", "2:4:1", "stop", other));
+    rows.push(vec![written("ruways", "2:4:1", "", other), written("shuba", "2:4:1", "", other), written("warsh", "2:4:1", "", other)]);
+    let named = ["rawh", "ruways", "shuba", "warsh"].map(|r| format!("{r} 2:4:1 U+064E U+0651"));
+    assert_eq!(keys(&audit::mark_order(&rows)), named);
+    // as many of each: neither is the order
+    let two = [vec![written("hafs", "2:1:1", "", one), written("hafs", "2:2:1", "", other)]];
+    assert_eq!(audit::mark_order(&two).len(), 2);
+}
+
+#[test]
+fn a_letter_has_signs_that_are_known() {
+    let of = |who: &str, s: &str, under: &str| {
+        let sound = vec![written("hafs", "2:1:1", "", "ب\u{650}ي\u{64E}")];
+        vec![sound, vec![written(who, s, under, "ت\u{650}ي\u{64E}"), written(who, s, under, "ى\u{64E}")]]
+    };
+    let row = |more, stop| Proper { signs: &["U+0649 U+064E end"], who: "yaqub", at: &["2:2:1"], more, stop, why: "planted" };
+    let rawh = "rawh 2:2:1 U+0649 U+064E end";
+    assert_eq!(keys(&audit::signs_known(&of("rawh", "2:2:1", ""), &[])), [rawh]);
+    // a held reading's own stop is no witness, for its signs or another's
+    let stops = [vec![written("hafs", "2:1:2", "stop", "ى\u{64E}")], vec![written("rawh", "2:2:1", "", "ى\u{64E}")]];
+    assert_eq!(audit::signs_known(&stops, &[]).len(), 2);
+    let both = |s: &str, under: &str| [of("rawh", s, under), of("ruways", s, under)].concat();
+    assert_eq!(keys(&audit::signs_known(&both("2:2:1", ""), &[row(false, false)])), [""; 0]);
+    // proper to the word, to the reading, to a stop
+    assert_eq!(audit::signs_known(&both("2:3:1", ""), &[row(true, false)]).len(), 0);
+    assert!(keys(&audit::signs_known(&both("2:3:1", ""), &[row(false, false)])).contains(&rawh.replace("2:2", "2:3")));
+    assert!(keys(&audit::signs_known(&of("ishaq", "2:2:1", ""), &[row(true, false)])).contains(&rawh.replace("rawh", "ishaq")));
+    assert_eq!(audit::signs_known(&both("2:2:1", "stop"), &[row(true, true)]).len(), 0);
+    assert!(keys(&audit::signs_known(&both("2:2:1", ""), &[row(true, true)])).contains(&rawh.into()));
+    // a row one of its readings no longer needs
+    let v = audit::signs_known(&of("rawh", "2:2:1", ""), &[row(false, false)]);
+    assert_eq!(keys(&v), ["ruways 2:2:1 U+0649 U+064E end"]);
+    assert!(v[0].1.what.contains("PROPER"));
+}
+
 fn read(at: Ref) -> Vec<records::Word<'static>> {
     M.read(rawi("warsh"), at, Some(false), &Chosen::new(), true).unwrap()
 }
@@ -461,9 +532,25 @@ fn a_register_that_is_not_well_formed_is_an_error() {
     ] {
         assert!(bad(&KNOWN.replacen(was, is, 1)).contains(says), "{says}: {}", bad(&KNOWN.replacen(was, is, 1)));
     }
+    // of the signs of a letter, the key is the signs
+    let signs = KNOWN.replacen("line_says_drawn", "signs_known", 1);
+    assert_eq!(bad(&signs.replacen("hadhf_damm", "letter U+0651 U+065E end", 1)), "");
+    assert!(bad(&signs).contains("no signs"), "{}", bad(&signs));
     // and the run stops there
     root.register("- nothing\n");
     assert_eq!(said(&root.audit()).0, Some(2));
+}
+
+/// What is held across every reading is not missed where part of them was read.
+#[test]
+fn an_entry_of_the_writing_waits_for_the_whole_run() {
+    let root = Root::new("across");
+    root.register("- {check: mark_order, key: U+0670 U+065C, why: x, places: {warsh: ['2:4:10']}}\n");
+    let reg = Register::load(&root.0.join("data/audit_open.yaml"), M.e).unwrap();
+    let all: Vec<(Rawi, u32)> = Rawi::twenty().flat_map(|r| (1..=114).map(move |s| (r, s))).collect();
+    assert!(audit::every(&all) && !audit::every(&all[1..]));
+    assert!(reg.verdict(&all[1..], &[]).stale.is_empty());
+    assert_eq!(reg.verdict(&all, &[]).stale.len(), 2);
 }
 
 /// The register of the repository is well formed.

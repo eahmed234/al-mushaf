@@ -8,6 +8,10 @@
 //! hands it a broken reading. What is found and known is in `data/audit_open.yaml` ([`Register`]); the run fails on what is
 //! not there, and on what is there and no longer found.
 //!
+//! The last three are of the writing alone, and hold most for the twelve readings no outside text covers. `mark_order` and
+//! `signs_known` ([`ACROSS`]) hold a word against every other word of every reading, so they are asked only where all is
+//! read. What a reading writes that no other does is a row of [`PROPER`] with its reason, or a contradiction.
+//!
 //! `line_says_drawn` rests on [`claims`]: for a rule's value, the states of letters the rule's `act` leaves. A letter is
 //! followed by its id ([`Id`]). It says nothing of these, whose values name no state of one letter:
 //!
@@ -24,7 +28,7 @@ use crate::data::{Res, yaml};
 use crate::decode::decode;
 use crate::engine::Engine;
 use crate::pack::product;
-use crate::rawi::Rawi;
+use crate::rawi::{Rawi, Ruwat};
 use crate::record::{Under, Watch, capture_seen};
 use crate::records::{FARSH_FEATURE, Word};
 use crate::relations::{FarshRead, Offered, Scope, Selection, farsh_key};
@@ -32,9 +36,11 @@ use crate::rules::hamz::article_lam;
 use crate::rules::{Ctx, Passage, RULES, Site, waqf};
 use crate::seg::{self, *};
 use crate::slot::Slot;
+use crate::sound::{self, among, is, last_sounding, madd_letter, merged, unread};
 use crate::span::{Chosen, Ref};
 use crate::statements::ChoiceKey;
 use crate::stops::{self, Unread, WRITING_AT_STOP, hamzah_rules, hamzah_site};
+use crate::text::Cl;
 use crate::vocab::{Key, Val};
 use crate::{diff, text, write};
 use foldhash::{HashMap, HashSet};
@@ -45,7 +51,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 /// What is held, by name.
-pub const CHECKS: [(&str, &str); 8] = [
+pub const CHECKS: [(&str, &str); 11] = [
     ("dead_choice", "a value offered changes what is read, and no two values of a key are one reading"),
     ("twice_offered", "no two keys offer one reading"),
     ("lost_line", "a letter a rule decided, and left as it was, has the rule's line"),
@@ -54,7 +60,14 @@ pub const CHECKS: [(&str, &str); 8] = [
     ("round_trip", "a word's text is its letters, and a mark is on a letter it has"),
     ("neighbours_only", "a word is read the same with only the words beside it"),
     ("farsh_tie", "what a relation says of farsh words is what may be read of them, and leaves every way offered"),
+    ("bare_letter", "a sākin letter that is read has a mark, but where the writing leaves one bare"),
+    (MARK_ORDER, "of two marks on a letter, one order is written"),
+    (SIGNS_KNOWN, "a letter has signs that a reading held to an outside text writes, or that are proper to its own"),
 ];
+const MARK_ORDER: &str = "mark_order";
+const SIGNS_KNOWN: &str = "signs_known";
+/// Those that hold a word against every other word of every reading: a run over part of them says nothing of these.
+const ACROSS: [&str; 2] = [MARK_ORDER, SIGNS_KNOWN];
 
 // --- what was read ---------------------------------------------------------------------------------------------------
 
@@ -63,7 +76,7 @@ pub const CHECKS: [(&str, &str); 8] = [
 pub struct Fault {
     pub check: &'static str,
     pub slot: Slot,
-    /// The rule or the choice, without its place.
+    /// The rule or the choice, without its place; of [`ACROSS`], the signs by their code points.
     pub key: String,
     /// The choice or the stop form it was read under; empty for the default.
     pub under: String,
@@ -674,6 +687,60 @@ pub fn round_trip(text: &str, letters: &[Seg]) -> Option<String> {
     (a != b).then(|| format!("its text is read as other letters than it was written from, from letter {}", n + 1))
 }
 
+/// The letters of a nūn's iẓhār that Abū Jaʿfar's value leaves as they are (`rules::idgham::next_class`).
+const THROAT: &str = "هعح";
+/// A letter left bare before another. The first two are merged with something of the letter left, so that the second has no
+/// shaddah; the ḍād is the rasm's, under the ẓāʾ that is read (81:24:5, as KFGQPC's Bazzī, Qunbul and al-Dūrī write it).
+const LEFT_BARE: [(char, char); 3] = [('ط', 'ت'), ('ق', 'ك'), ('ض', 'ظ')];
+
+/// A letter that is read as a sākin of its own has a mark. What is no such letter, by the model's own words (`sound.rs`): a
+/// madd letter, one merged into a doubled letter, one written and not read, an alif, a name of the opening letters. And a
+/// sākin has none where the ḍabṭ says so by leaving it bare: a nūn hidden or merged, a mīm before bāʾ, [`LEFT_BARE`], and the
+/// letter that has become a stopped word's last because the stop took its hamzah.
+pub fn bare_letter(s: &Seen, i: usize) -> Option<String> {
+    let w = &s.words[i][..];
+    let last = last_sounding(w);
+    // (the last of a sūrah is written for the basmalah after it, which is no word here)
+    let next = s.words.get(i + 1).filter(|_| s.slots.get(i + 1).is_some_and(|x| x.surah() == s.slots[i].surah()));
+    let hides_ghayn = s.lines.iter().any(|l| l.i == i && l.key == Key::Dabt && l.value == Val::IkhfaGhaynKha);
+    let bare = |j: usize| {
+        let x = &w[j];
+        let marked = x.vowel.is_some() || x.sukun || x.shadda || x.silent.is_some() || x.madd || x.iqlab || x.sakt;
+        let small = x.small.is_some() || w.get(j + 1).is_some_and(Seg::attached);
+        let other = small || x.tatweel || x.wasl || x.tashil || x.imala || x.has(tag::FAWATIH);
+        let alif = x.hamzah.is_none() && matches!(x.rasm, Some('ا' | 'ى'));
+        !(marked || other || alif || unread(x) || merged(w, j) || long(w, j))
+    };
+    let j = (0..w.len()).filter(|j| bare(*j)).find(|j| {
+        let at_end = last == Some(*j);
+        let after = if at_end { next.and_then(|w| w.first()) } else { sound::after(w, *j).next() };
+        let Some(n) = after else { return !at_end || next.is_some() };
+        let throat = n.hamzah.is_some() || n.wasl || among(n, THROAT) || (among(n, "غخ") && !hides_ghayn);
+        let hidden = match w[*j].rasm {
+            Some('ن') => !throat,
+            Some('م') => is(n, 'ب'),
+            Some(c) => LEFT_BARE.iter().any(|p| *p == (c, n.rasm.unwrap_or_default())),
+            None => false,
+        };
+        // (of a stop form: the letter that is the last now stood before the hamzah, or is its seat)
+        let took = at_end
+            && s.stop == Some(i)
+            && s.before.as_ref().is_some_and(|b| last_sounding(b).is_some_and(|k| b[k].hamzah.is_some()));
+        !(hidden || took || (at_end && n.shadda))
+    })?;
+    Some(format!("letter {} of {} is a sākin with no mark", j + 1, write::bare(w).unwrap_or_default()))
+}
+/// A madd letter, also one whose vowel is on a letter `sound::madd_letter` does not look back to: the seat of a hamzah that
+/// went, hamzat al-waṣl, an eased hamzah, which is written with no vowel.
+fn long(w: &[Seg], j: usize) -> bool {
+    let of = |v: Option<Vowel>| matches!((w[j].rasm, v), (Some('و'), Some(Vowel::U)) | (Some('ي'), Some(Vowel::I)));
+    madd_letter(w, j)
+        || (matches!(w[j].rasm, Some('و' | 'ي')) && w[j].hamzah.is_none())
+            && w[..j].iter().rev().find(|s| !unread(s) && !(s.attached() && s.vowel.is_none())).is_some_and(|p| {
+                p.wasl || p.tashil || of(p.vowel)
+            })
+}
+
 /// The marks that are on no letter of the words read.
 pub fn marks_off(words: &[Word], out: &mut Vec<(Slot, String, String)>) {
     let mut len: HashMap<Slot, usize> = HashMap::default();
@@ -700,6 +767,308 @@ pub fn neighbours_only(whole: &Word, near: &Word) -> Option<String> {
     (a != b).then(|| format!("lines {a:?}, and with only the words beside it {b:?}"))
 }
 
+// --- a word's writing against every other's ----------------------------------------------------------------------------
+
+/// A text a word has in a reading, and under what it was first read so.
+#[derive(Clone)]
+pub struct Written {
+    pub rawi: Rawi,
+    pub slot: Slot,
+    pub under: String,
+    pub text: String,
+}
+
+/// The readings `checks/kfgqpc.py` holds to KFGQPC's texts (`FILES`), read on: of a stop they print nothing.
+const HELD: &str = "hafs shuba warsh qalun bazzi qunbul duri_abuamr susi";
+
+/// What stands for a letter that has no writing of its own.
+const ANY: char = 'x';
+/// The letters that are more than one consonant: seats, hamzahs, vowel letters, the kashida, tāʾ marbūṭah.
+const OWN: &str = "اوىيأإؤئءةـٱۥۦ";
+
+/// A letter's signs: the letter if it is of [`OWN`], its marks by code point ([`mark_order`] holds their order), and whether it
+/// ends its word.
+type Signs = (Cl, bool);
+fn signs(text: &str) -> impl Iterator<Item = Signs> {
+    let cls = text::letters(text);
+    let n = cls.len();
+    cls.into_iter().enumerate().map(move |(i, c)| {
+        let b = if OWN.contains(c.b()) { c.b() } else { ANY };
+        let mut marks = c.marks().to_vec();
+        marks.sort_unstable();
+        (marks.iter().fold(Cl::new(b), |k, m| k.with(*m)), i + 1 == n)
+    })
+}
+fn point(c: char) -> String {
+    format!("U+{:04X}", c as u32)
+}
+/// `U+0649 U+064E end`; `letter U+0651 U+065E`.
+fn said_signs((c, end): &Signs) -> String {
+    let base = if c.b() == ANY { "letter".into() } else { point(c.b()) };
+    let end = end.then(|| "end".into());
+    std::iter::once(base).chain(c.marks().iter().map(|m| point(*m))).chain(end).collect::<Vec<_>>().join(" ")
+}
+/// It is a key [`said_signs`] or [`mark_order`] writes.
+fn is_signs(key: &str) -> bool {
+    let hex = |w: &str| w.strip_prefix("U+").is_some_and(|h| h.len() == 4 && u32::from_str_radix(h, 16).is_ok());
+    let words: Vec<&str> = key.split(' ').collect();
+    !key.is_empty() && words.iter().enumerate().all(|(i, w)| hex(w) || (i == 0 && *w == "letter") || (i > 0 && *w == "end"))
+}
+
+/// Each two marks of a letter as they follow one another. Not the dot over a small alif that is itself the eased hamzah, on
+/// the letter before it (KFGQPC's Qālūn writes 6:40:2 so): that dot is the small letter's, and has no order with it.
+fn pairs(text: &str) -> Vec<(char, char)> {
+    let mut out = vec![];
+    for c in text::letters(text) {
+        for (i, a) in c.marks().iter().enumerate() {
+            let own = |b: &char| !OWN.contains(c.b()) && (*a, *b) == (text::DAGGER, text::TASHIL);
+            out.extend(c.marks()[i + 1..].iter().filter(|b| !own(b)).map(|b| (*a, *b)));
+        }
+    }
+    out
+}
+
+fn union<T: Eq + std::hash::Hash>(a: HashSet<T>, b: HashSet<T>) -> HashSet<T> {
+    let (mut a, b) = if a.len() < b.len() { (b, a) } else { (a, b) };
+    a.extend(b);
+    a
+}
+
+/// Of two marks on a letter, one order is written: of two, the one fewer words have is the fault (both, where as many do).
+pub fn mark_order(rows: &[Vec<Written>]) -> Vec<(Rawi, Fault)> {
+    type At = HashSet<(Slot, (char, char))>;
+    let of = |row: &Vec<Written>| -> At { row.iter().flat_map(|x| pairs(&x.text).into_iter().map(|p| (x.slot, p))).collect() };
+    let at = rows.par_iter().map(of).reduce(HashSet::default, union);
+    let mut n: HashMap<(char, char), usize> = HashMap::default();
+    at.iter().for_each(|x| *n.entry(x.1).or_default() += 1);
+    let bad = |p: &(char, char)| n.get(&(p.1, p.0)).is_some_and(|other| n[p] <= *other && p.0 != p.1);
+    faults(rows, MARK_ORDER, |x| {
+        let of: BTreeSet<(char, char)> = pairs(&x.text).into_iter().filter(|p| bad(p)).collect();
+        of.into_iter()
+            .map(|p| (format!("{} {}", point(p.0), point(p.1)), format!("in {} words the other way", n[&(p.1, p.0)])))
+            .collect()
+    })
+}
+
+/// The faults of one of [`ACROSS`]: `of` says a text's keys and what is wrong.
+fn faults(
+    rows: &[Vec<Written>],
+    check: &'static str,
+    of: impl Fn(&Written) -> Vec<(String, String)> + Sync,
+) -> Vec<(Rawi, Fault)> {
+    let one = |x: &Written| {
+        let f = |(key, what)| (x.rawi, Fault { check, slot: x.slot, key, under: x.under.clone(), what });
+        of(x).into_iter().map(f).collect::<Vec<_>>()
+    };
+    rows.par_iter().flat_map_iter(|row| row.iter().flat_map(one)).collect()
+}
+
+/// Signs that no reading of [`HELD`] writes and that are right, being proper to the readings that have them.
+pub struct Proper {
+    /// As [`said_signs`] names them.
+    pub signs: &'static [&'static str],
+    pub who: &'static str,
+    /// The only words that have them; where a rule writes them, one such word and `more`.
+    pub at: &'static [&'static str],
+    pub more: bool,
+    /// They have them at a stop alone.
+    pub stop: bool,
+    pub why: &'static str,
+}
+pub const PROPER: &[Proper] = &[
+    Proper {
+        signs: &[
+            "U+0627 U+06DC", "U+064A U+06DC", "letter U+06DC", "letter U+06DC end", "letter U+0653 U+06DC",
+            "letter U+0653 U+06DC end",
+        ],
+        who: "abu_jafar",
+        at: &["19:1:1"],
+        more: true,
+        stop: false,
+        why: "his sakt on each of the opening letters (idah 188)",
+    },
+    Proper {
+        signs: &["U+0640 U+0650 U+06EC"],
+        who: "abu_jafar",
+        at: &["2:40:2"],
+        more: true,
+        stop: false,
+        why: "an eased hamzah inside the word that has no seat: the dot on its kashida, with its kasrah (idah 112-113)",
+    },
+    Proper {
+        signs: &["U+0640 U+08F3"],
+        who: "abu_jafar",
+        at: &["33:51:5", "70:13:3"],
+        more: false,
+        stop: false,
+        why: "a sākin hamzah changed to a wāw (idah 102) before the wāw of the rasm: a small wāw on the hamzah's kashida",
+    },
+    Proper {
+        signs: &["U+064A U+064E U+0651 U+0653 U+0670"],
+        who: "khalaf_an_hamzah",
+        at: &["2:21:1"],
+        more: true,
+        stop: false,
+        why: "his idghām without ghunnah doubles the yāʾ (wafi 138), here the vocative's, which has a madd",
+    },
+    Proper {
+        signs: &["letter U+06E0 end"],
+        who: "hamzah kisai yaqub khalaf_ashir",
+        at: &["2:259:42", "6:90:6", "69:19:9", "69:20:5", "69:25:10", "69:26:4", "69:29:3", "101:10:4"],
+        more: false,
+        stop: false,
+        why: "a hāʾ al-sakt read at a stop only (wafi 223, 372; idah 152)",
+    },
+    Proper {
+        signs: &["letter U+0651 U+065E"],
+        who: "ibn_amir",
+        at: &["57:10:30"],
+        more: false,
+        stop: false,
+        why: "the rafʿ (wafi 367) of a word whose rasm has the naṣb's alif after it",
+    },
+    Proper {
+        signs: &["letter U+0657 end"],
+        who: "yaqub",
+        at: &["4:90:11"],
+        more: false,
+        stop: false,
+        why: "the naṣb with tanwīn of a tāʾ al-taʾnīth written open, so with no alif after it (idah 233)",
+    },
+    Proper {
+        signs: &["U+0648 U+064E U+0651 U+06E2"],
+        who: "yaqub",
+        at: &["6:108:10"],
+        more: false,
+        stop: false,
+        why: "a doubled wāw with a fatḥ tanwīn (idah 250) before a bāʾ",
+    },
+    Proper {
+        signs: &["letter U+0653 U+065C U+0670"],
+        who: "hamzah khalaf_ashir",
+        at: &["26:61:2"],
+        more: false,
+        stop: false,
+        why: "a tilted rāʾ whose small alif has a madd (budur 232)",
+    },
+    // of a stop: decisions.md, "Stop forms keep the rasm"
+    Proper {
+        signs: &[
+            "U+0627 U+065C", "U+0627 U+065C end", "U+0627 U+06EC end", "U+0648 U+06EC end", "U+064A U+06EC end",
+            "U+0648 U+0651", "U+0648 U+0651 end", "U+064A U+0651 end",
+        ],
+        who: "hamzah hisham",
+        at: &["5:29:4"],
+        more: true,
+        stop: true,
+        why: "a hamzah stopped on: eased, its seat with the dot, below an alif for a kasrah; or merged into the wāw or \
+              yāʾ before it",
+    },
+    Proper {
+        signs: &[
+            "U+0627 U+064F U+06E7", "U+0640 U+064E U+06E7", "U+0640 U+064F U+06E7", "U+0640 U+08F3", "U+0648 U+06E7",
+            "U+0649 U+0650 U+08F3", "U+0649 U+08F3", "U+0671 U+0670", "U+06E6 U+064F",
+        ],
+        who: "hamzah",
+        at: &["2:283:16"],
+        more: true,
+        stop: true,
+        why: "a hamzah changed at a stop to another letter than its seat's: that letter small, over the seat, a \
+              kashida or the hamzat al-waṣl, or in its place",
+    },
+    Proper {
+        signs: &["U+0627 U+065C U+06EC", "U+0640 U+065C U+06EC"],
+        who: "hamzah",
+        at: &["53:11:5"],
+        more: true,
+        stop: true,
+        why: "a hamzah eased at a stop that keeps its imālah (budur 232)",
+    },
+    Proper {
+        signs: &["U+0640 U+0653 U+0670"],
+        who: "hamzah",
+        at: &["60:4:14"],
+        more: false,
+        stop: true,
+        why: "the small alif after a hamzah eased on a kashida has a kashida of its own, and its madd",
+    },
+    Proper {
+        signs: &["letter U+0657 U+065C", "letter U+0651 U+0657 U+065C"],
+        who: "warsh abu_amr hamzah kisai khalaf_ashir",
+        at: &["20:129:9"],
+        more: true,
+        stop: true,
+        why: "the alif under a fatḥ tanwīn, tilted at a stop alone (wafi 156-157), where the word keeps its tanwīn as written on",
+    },
+    Proper {
+        signs: &["U+0648 U+0657 U+065C", "letter U+064B U+065C"],
+        who: "warsh abu_amr shuba hamzah kisai khalaf_ashir",
+        at: &["20:58:14", "75:36:5"],
+        more: true,
+        stop: true,
+        why: "the same",
+    },
+    Proper {
+        signs: &["U+0648 U+064B U+065C"],
+        who: "hamzah kisai khalaf_ashir",
+        at: &["79:16:6"],
+        more: false,
+        stop: true,
+        why: "the same",
+    },
+    Proper {
+        signs: &["U+0626 U+065C", "U+064A U+0651 U+065C"],
+        who: "kisai",
+        at: &["98:6:16"],
+        more: true,
+        stop: true,
+        why: "the letter before a hāʾ al-taʾnīth, tilted at a stop (wafi 158)",
+    },
+    Proper {
+        signs: &["U+0649 U+0653 U+0670"],
+        who: "ruways",
+        at: &["5:31:13", "11:72:2", "12:84:4", "25:28:1", "39:56:4"],
+        more: false,
+        stop: true,
+        why: "the hāʾ al-sakt of the lament at a stop, the alif before it with its full madd (idah 151)",
+    },
+];
+
+/// A letter's signs are some that a reading of [`HELD`] writes, or of `proper`; and each of those readings writes each of
+/// these.
+pub fn signs_known(rows: &[Vec<Written>], proper: &[Proper]) -> Vec<(Rawi, Fault)> {
+    let held = Ruwat::named(HELD).expect("readings");
+    let stopped = |under: &str| under == "end" || under.starts_with("stop");
+    let read_on = |x: &&Written| held.has(x.rawi) && !stopped(&x.under);
+    let of = |row: &Vec<Written>| row.iter().filter(read_on).flat_map(|x| signs(&x.text)).collect::<HashSet<Signs>>();
+    let known: HashSet<Signs> = rows.par_iter().map(of).reduce(HashSet::default, union);
+    let slots = |p: &Proper| p.at.iter().map(|s| Slot::parse(s).expect("a slot")).collect::<Vec<_>>();
+    let proper: Vec<(&Proper, Ruwat, Vec<Slot>)> =
+        proper.iter().map(|p| (p, Ruwat::named(p.who).expect("readings"), slots(p))).collect();
+    let mut out = faults(rows, SIGNS_KNOWN, |x| {
+        let new: BTreeSet<String> = signs(&x.text).filter(|s| !known.contains(s)).map(|s| said_signs(&s)).collect();
+        new.into_iter().map(|k| (k, format!("{} has a letter with signs no held reading writes", x.text))).collect()
+    });
+    let mut used: HashSet<(Rawi, usize, String)> = HashSet::default();
+    out.retain(|(r, f)| {
+        let of = |(p, who, at): &&(&Proper, Ruwat, Vec<Slot>)| {
+            p.signs.contains(&&*f.key) && who.has(*r) && (p.more || at.contains(&f.slot)) && (!p.stop || stopped(&f.under))
+        };
+        let Some(n) = proper.iter().position(|p| of(&p)) else { return true };
+        used.insert((*r, n, f.key.clone()));
+        false
+    });
+    for (n, (p, who, at)) in proper.iter().enumerate() {
+        for (r, k) in who.iter().filter(|r| r.parent().is_none()).flat_map(|r| p.signs.iter().map(move |k| (r, k))) {
+            if !used.contains(&(r, n, k.to_string())) {
+                let what = "proper to the reading (`PROPER`), and it does not write them".into();
+                out.push((r, Fault { check: SIGNS_KNOWN, slot: at[0], key: k.to_string(), under: String::new(), what }));
+            }
+        }
+    }
+    out
+}
+
 // --- a row read ------------------------------------------------------------------------------------------------------
 
 /// One rāwī's sūrah, looked at as it is read.
@@ -711,6 +1080,7 @@ struct Row<'e> {
     default: HashMap<Slot, (Option<String>, Vec<(&'e str, &'e str)>)>,
     offer: Offer,
     texts: HashSet<(Slot, String)>,
+    written: Vec<Written>,
     /// What [`Line::about`] and the values' own are, by the word before the rules: the places of letters.
     about: HashMap<(Key, Slot, Vec<Seg>), About>,
 }
@@ -905,11 +1275,15 @@ impl<'e> Row<'e> {
         choice_said(&asks(c, words, r, &|a| new[a.i]), &Chosen::new(), &name, &mut self.out);
         for (i, w) in words.iter().enumerate().filter(|(i, _)| new[*i]) {
             let Some(t) = &w.text else { continue };
-            if self.texts.insert((w.slot, t.clone()))
-                && let Some(what) = round_trip(t, &seen.words[i])
-            {
-                self.out.push(Fault { check: "round_trip", slot: w.slot, key: String::new(), under: name.clone(), what });
+            if !self.texts.insert((w.slot, t.clone())) {
+                continue;
             }
+            for (check, what) in [("round_trip", round_trip(t, &seen.words[i])), ("bare_letter", bare_letter(&seen, i))] {
+                if let Some(what) = what {
+                    self.out.push(Fault { check, slot: w.slot, key: String::new(), under: name.clone(), what });
+                }
+            }
+            self.written.push(Written { rawi: self.rawi, slot: w.slot, under: name.clone(), text: t.clone() });
         }
         let mut off = vec![];
         marks_off(words, &mut off);
@@ -1133,10 +1507,10 @@ impl<'e> Watch<'e> for Looking<'e> {
     }
 }
 
-/// What is found in a rāwī's sūrah.
-pub fn row(e: &Engine, rawi: Rawi, sura: u32) -> Res<Vec<Fault>> {
+/// What is found in a rāwī's sūrah, and every text its words have.
+pub fn row(e: &Engine, rawi: Rawi, sura: u32) -> Res<(Vec<Fault>, Vec<Written>)> {
     let (default, texts, about, offer) = Default::default();
-    let row = Row { e, rawi, out: vec![], default, offer, texts, about };
+    let row = Row { e, rawi, out: vec![], default, offer, texts, written: vec![], about };
     let mut l = Looking { row, failed: None };
     let (c, plain) = capture_seen(e, rawi, sura, &mut l)?;
     if let Some(e) = l.failed {
@@ -1161,7 +1535,7 @@ pub fn row(e: &Engine, rawi: Rawi, sura: u32) -> Res<Vec<Fault>> {
     row.stops(&o.order)?;
     row.ties(sura)?;
     row.context(&plain)?;
-    Ok(row.out)
+    Ok((row.out, row.written))
 }
 
 /// The faults of rāwī and sūrah, by rāwī, in the order of the rows.
@@ -1169,10 +1543,25 @@ pub fn find(e: &Engine, rows: &[(Rawi, u32)]) -> Res<Vec<(Rawi, Fault)>> {
     let len = |s: u32| e.d.spine.iter().filter(|w| w.slot.surah() == s).count();
     let mut order: Vec<usize> = (0..rows.len()).collect();
     order.sort_by_cached_key(|i| std::cmp::Reverse(len(rows[*i].1)));
-    let mut all: Vec<(usize, Vec<Fault>)> =
+    let mut all: Vec<(usize, (Vec<Fault>, Vec<Written>))> =
         order.into_par_iter().with_max_len(1).map(|i| row(e, rows[i].0, rows[i].1).map(|f| (i, f))).collect::<Res<_>>()?;
     all.sort_by_key(|x| x.0);
-    Ok(all.into_iter().flat_map(|(i, f)| f.into_iter().map(move |f| (rows[i].0, f))).collect())
+    let (mut out, mut written) = (vec![], vec![]);
+    for (i, (found, texts)) in all {
+        out.extend(found.into_iter().map(|f| (rows[i].0, f)));
+        written.push(texts);
+    }
+    if every(rows) {
+        out.extend(mark_order(&written));
+        out.extend(signs_known(&written, PROPER));
+    }
+    Ok(out)
+}
+
+/// Every sūrah of the twenty is there.
+pub fn every(rows: &[(Rawi, u32)]) -> bool {
+    let rows: HashSet<(Rawi, u32)> = rows.iter().copied().collect();
+    Rawi::twenty().all(|r| (1..=114).all(|s| rows.contains(&(r, s))))
 }
 
 // --- what is known ----------------------------------------------------------------------------------------------------
@@ -1186,7 +1575,7 @@ pub struct Register(Vec<Known>);
 #[serde(deny_unknown_fields)]
 struct Known {
     check: String,
-    /// The rule or choice of the faults; none for `round_trip`'s and `neighbours_only`'s.
+    /// The rule or choice of the faults, or their signs; none for `round_trip`'s, `neighbours_only`'s and `bare_letter`'s.
     #[serde(default)]
     key: String,
     /// What is wrong, in a line.
@@ -1255,7 +1644,11 @@ impl Register {
             if !CHECKS.iter().any(|c| c.0 == k.check) {
                 return bad(format!("no invariant {:?}", k.check));
             }
-            if !k.key.is_empty() && k.key != "farsh" && k.key != "waqf" && Key::parse(&k.key).is_none() {
+            if ACROSS.contains(&&*k.check) {
+                if !is_signs(&k.key) {
+                    return bad(format!("no signs {:?}", k.key));
+                }
+            } else if !k.key.is_empty() && k.key != "farsh" && k.key != "waqf" && Key::parse(&k.key).is_none() {
                 return bad(format!("no key {:?}", k.key));
             }
             if k.why.trim().is_empty() || k.under.is_empty() || (k.places.is_empty() && k.counts.is_empty()) {
@@ -1282,7 +1675,7 @@ impl Register {
     }
 
     /// The faults of some rows held to the register: of the entries, the places in those rows; a count and an `under` only
-    /// where every sūrah of the rāwī was read.
+    /// where every sūrah of the rāwī was read, and an entry of [`ACROSS`] where every reading was.
     pub fn verdict(&self, rows: &[(Rawi, u32)], found: &[(Rawi, Fault)]) -> Verdict {
         let mut out = Verdict::default();
         let mut hit: Vec<Vec<&(Rawi, Fault)>> = vec![vec![]; self.0.len()];
@@ -1294,9 +1687,10 @@ impl Register {
             }
             if any { out.known += 1 } else { out.new.push(x.1.line(x.0)) }
         }
+        let every = every(rows);
         let rows: HashSet<(&str, u32)> = rows.iter().map(|r| (r.0.name(), r.1)).collect();
         let whole = |r: &str| (1..=114).all(|s| rows.contains(&(r, s)));
-        for (k, hit) in self.0.iter().zip(&hit) {
+        for (k, hit) in self.0.iter().zip(&hit).filter(|(k, _)| every || !ACROSS.contains(&&*k.check)) {
             let at: HashSet<(&str, Slot)> = hit.iter().map(|x| (x.0.name(), x.1.slot)).collect();
             for (r, slots) in &k.places {
                 for s in slots.iter().filter(|s| rows.contains(&(r.as_str(), s.surah())) && !at.contains(&(r.as_str(), **s)))

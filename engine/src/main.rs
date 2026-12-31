@@ -20,6 +20,7 @@ const HELP: &str = "\
 ./mushaf record take  [RAWI …] [--surah …] [--accept]         the record written again; --accept: also where a reading moved
 ./mushaf audit [RAWI …] [--surah 2,18-20] [--show N]
     every word's text, rule lines and choices held against each other; the contradictions known are in data/audit_open.yaml
+    (the order of marks and the signs of a letter are held only where every rāwī and sūrah is read)
 ./mushaf build [RAWI …] [--out build] [--stop-pages N] [--layout NAME]…
     the packs, options, vectors, page views, stops and madd data of each layout, and their proof: madinah15's in build/,
     another's in build/NAME/; no --layout: every layout

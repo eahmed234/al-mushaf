@@ -1,5 +1,105 @@
 # The contradictions `./mushaf audit` finds in what the engine says of a word, known and not yet mended (engine/src/audit.rs
 # names what is held, `CHECKS`). The run fails on one that is not here, and on one here that is no longer found: an entry goes
-# with its fault. An entry: the invariant, the rule's key, what is wrong, under what it is read (default; the key of a
+# with its fault. An entry: the invariant, the rule's key (of mark_order and signs_known the signs, by code point; `end` for
+# the last letter of a word, `letter` for a plain consonant; of bare_letter none), what is wrong, under what it is read (default; the key of a
 # choice; `stop` with the form's name, a last * for any ending), and by rāwī the words, or the count of them where the
 # fault is of every word of a kind.
+- check: mark_order
+  key: U+0670 U+065C
+  why: "the imālah dot after the dagger alif, which here is on a kashida, and before it everywhere else"
+  places:
+    duri_kisai: ['7:112:3', '10:79:5']
+- check: mark_order
+  key: U+0670 U+06EC
+  why: "the tas-hīl dot over the alif after the dagger alif, and before it at 43:58:2 and in every stop form a rule writes (2:279:4)"
+  under: [default, silah_mim, stop]
+  places:
+    qalun: ['7:123:3', '20:71:2', '26:49:2']
+    warsh: ['7:123:3', '20:71:2', '26:49:2']
+    bazzi: ['7:123:3', '20:71:2', '26:49:2']
+    qunbul: ['7:123:3', '26:49:2']
+    duri_abuamr: ['7:123:3', '20:71:2', '26:49:2']
+    susi: ['7:123:3', '20:71:2', '26:49:2']
+    hisham: ['7:123:3', '20:71:2', '26:49:2']
+    ibn_dhakwan: ['7:123:3', '20:71:2', '26:49:2']
+    ibn_wardan: ['7:123:3', '20:71:2', '26:49:2']
+    ibn_jammaz: ['7:123:3', '20:71:2', '26:49:2']
+- check: mark_order
+  key: U+06E7 U+064E
+  why: "the fatḥah after the small yāʾ over the alif, and before it wherever a rule writes one (2:235:10)"
+  places:
+    qalun: ['19:19:6']
+    warsh: ['19:19:6']
+    duri_abuamr: ['19:19:6']
+    susi: ['19:19:6']
+    ruways: ['19:19:6']
+    rawh: ['19:19:6']
+- check: mark_order
+  key: U+0670 U+0653
+  why: "the maddah after the small alif where that has a kashida of its own, and before it everywhere else"
+  under: [stop, stop tashil+tashil_rawm_madd, stop tashil+rasm_madd, stop tashil+rasm_ishmam_madd]
+  places:
+    khalaf_an_hamzah: ['60:4:14']
+    khallad: ['60:4:14']
+- check: signs_known
+  key: letter U+064E U+0670 U+0670
+  why: "two small alifs on the rāʾ, where al-Sūsī's and Abū Jaʿfar's texts write the same ibdāl with one"
+  under: [stop]
+  places:
+    khalaf_an_hamzah: ['2:72:4']
+    khallad: ['2:72:4']
+- check: signs_known
+  key: U+0640 U+065C U+0670
+  why: "the imālah dot is on the kashida of the small alif, and elsewhere on the letter before the alif, in its fatḥah's place"
+  places:
+    duri_kisai: ['7:112:3', '10:79:5']
+- check: signs_known
+  key: U+0649 U+064E end
+  why: "the word's last letter typed U+0649 with a fatḥah; every other such word has U+064A"
+  places:
+    ruways: ['20:114:11']
+    rawh: ['20:114:11']
+- check: signs_known
+  key: U+0640 U+0650 U+0654 end
+  why: "the yāʾ after the hamzah is not written; Qālūn's and Qunbul's texts write the same word with it and a round zero"
+  places:
+    ruways: ['33:4:12', '58:2:12', '65:4:1', '65:4:12']
+    rawh: ['33:4:12', '58:2:12', '65:4:1', '65:4:12']
+- check: signs_known
+  key: U+064A U+0655 U+06E1 end
+  why: "a sukūn and a hamzah below on one yāʾ, which no other word has"
+  places:
+    khalaf_an_hamzah: ['35:43:5']
+    khallad: ['35:43:5']
+- check: signs_known
+  key: letter U+06DC U+06E0 end
+  why: "the sign of the sakt on a hāʾ that is not read on (wafi 372, idah 152)"
+  places:
+    khalaf_an_hamzah: ['69:28:4']
+    khallad: ['69:28:4']
+    ruways: ['69:28:4']
+    rawh: ['69:28:4']
+- check: bare_letter
+  why: "the wāw after a fatḥah that the ḥadhf of the hamzah leaves has no sukūn; every other such wāw has it"
+  under: [stop hadhf]
+  places:
+    khalaf_an_hamzah: ['2:167:11', '2:255:46', '3:168:10', '9:13:10', '9:120:32', '10:94:10', '11:9:10', '13:22:13',
+      '17:71:11', '17:83:12', '23:108:2', '24:26:10', '28:54:7', '33:27:7', '41:49:10', '48:25:21', '59:9:2',
+      '69:19:8', '73:20:26', '73:20:49']
+    khallad: ['2:167:11', '2:255:46', '3:168:10', '9:13:10', '9:120:32', '10:94:10', '11:9:10', '13:22:13',
+      '17:71:11', '17:83:12', '23:108:2', '24:26:10', '28:54:7', '33:27:7', '41:49:10', '48:25:21', '59:9:2',
+      '69:19:8', '73:20:26', '73:20:49']
+- check: bare_letter
+  why: "the sākin yāʾ after the alif has no sukūn; KFGQPC's Qālūn and Warsh write it"
+  under: [default, ya_idafa_other, imala_listed ya_idafa_other]
+  places:
+    qalun: ['6:162:5']
+    warsh: ['6:162:5']
+    ibn_wardan: ['6:162:5']
+    ibn_jammaz: ['6:162:5']
+- check: bare_letter
+  why: "the mīm of the plural stopped on has no sukūn; every other the two ruwāt stop on has it"
+  under: [stop]
+  places:
+    bazzi: ['23:8:3', '70:32:3']
+    qunbul: ['23:8:3', '70:32:3']
