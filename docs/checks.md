@@ -272,12 +272,14 @@ over every page (`web/test/corpus_units.ts`) and have a register, as the audit h
   rāwī: the default reading's, each item of a page's option tables, and each a stop draws in its place. Each is placed
   once, alone, as the page places it, and its marks, dots and signs are held against each other and against its letters.
   A touch has a class, the two pieces' relation and their characters (`mark on another letter U+064F U+06E5`), which
-  reads the same when the font changes. 2,545,770 word items; `web/test/forms_open.json` has the 36 classes known and
-  the number of distinct words of each (1,183 in all).
+  reads the same when the font changes. 2,545,770 word items; `web/test/forms_open.json` has the classes known and the
+  number of distinct words of each: one word (2:98:8), whose maddah the line moves after the word is placed.
 - **`ink`** (`web/test/ink_checks.ts`, the section `ink` of `checkView`): on every page of every unit that draws page
   views, in its layout and script, no two glyphs of different runs touch: a word against its neighbour, a sign against
-  a word of another line, a pause sign against text. `web/test/ink_open.json` has the places known, by unit, with the
-  rāwīs that have each; each unit's own test file holds its part (`inkHeld`).
+  a word of another line, a pause sign against text. The page is read with its lines set apart as the reader sets them
+  (`setting.ts` `layoutSpaced`; `INK_AS_SET` in `view_checks.ts`), not at the even pitch, which no screen shows.
+  `web/test/ink_open.json` has the places known, by unit, with the rāwīs that have each, and is empty; each unit's own
+  test file holds its part (`inkHeld`).
 
 ```bash
 cd web && node scripts/registers.ts forms ink    # after a fault is mended: takes entries out and counts down, adds nothing
@@ -285,8 +287,7 @@ cd web && node scripts/registers.ts ink --add    # only for a check that is new 
 ```
 
 **The registers.** A class or a place found that is not registered fails, and so does more words of a class than
-registered; an entry no longer found fails too, until it is taken out. An entry is a fault not yet mended or a habit of
-the font the maintainer has seen; nothing says which yet.
+registered; an entry no longer found fails too, until it is taken out.
 
 **Not covered.** `forms` places a word alone, so it does not see what the page adds to it (the sīn of a sakt, the
 diamonds, a madd sign's second form); `ink` sees those, on the page as `checkView` draws it: the default reading, joined,

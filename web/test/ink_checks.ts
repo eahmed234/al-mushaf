@@ -1,6 +1,6 @@
 /**
  * The inks of a drawn page against one another (view_checks.ts `ink`, so in every unit that checks page views, in its own
- * layout and script): no two glyphs of different runs touch. A run here is the glyphs of one slot on one line, apart from
+ * layout and script, its lines set apart as the reader sets them): no two glyphs of different runs touch. A run here is the glyphs of one slot on one line, apart from
  * those that are a sign or an edition mark of their own (a pause sign, a square, a sign over a letter, a ruku mark, a maddah
  * in its second form). What the touches within a word are, forms.test.ts holds.
  *

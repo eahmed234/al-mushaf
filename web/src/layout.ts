@@ -1623,8 +1623,72 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
     }
     return { g: q.g, x: gx, y: gy, scale: sc, ch: q.ch, letter: q.letter, ...(q.ax === 0 ? { over: true as const } : {}) };
   });
-  clearMarks(shaper, cps, out);   // (the last step: it moves only what the placements above left touching)
+  underBowl(shaper, cps, out);
+  // (the last step: it moves only what the placements above left touching, and not the stack)
+  clearMarks(shaper, cps, out, stackOnDot(shaper, cps, out));
   return { pieces: out, advance: x };
+}
+
+/** The kasrah and low mīm of an iqlāb on a word's last jīm, ḥāʾ or khāʾ (زَوۡجِۭ 22:5:68, لَمۡحِۭ 54:50:5, إِصۡلَٰحِۭ 4:114:14)
+ *  stand under the whole letter, as the font writes the pair under another: the kasrah `gap` font units under the letter's
+ *  foot, centred on the bottom of its bowl, the mīm under the kasrah. The letter's dot stands where it does with no mark
+ *  under it (the font lifts it to make room in the bowl). The maintainer's ruling on the look. Not the IndoPak font.
+ *  `on: false`: the font's places, in the bowl (the broken input of web/test/bowl_iqlab.test.ts). */
+export const BOWL_IQLAB = { on: true, gap: 50 };
+const BOWL_LETTER = /^[\u062c-\u062e]$/u;
+function underBowl(shaper: Shaper, cps: readonly string[], ps: Piece[]): void {
+  const mim = cps.indexOf("\u06ed");
+  if (mim < 0 || !BOWL_IQLAB.on || shaper.config.standIn) return;
+  const letter = letterIndex(cps), lt = letter[mim], at = letter.indexOf(lt);
+  const kasrah = cps.findIndex((c, j) => c === "\u0650" && letter[j] === lt);
+  if (kasrah < 0 || !BOWL_LETTER.test(cps[at]) || lt !== Math.max(...letter)) return;
+  const base = ps.find((q) => q.ch === at && !q.over), k = ps.find((q) => q.ch === kasrah), m = ps.find((q) => q.ch === mim);
+  if (!base || !k || !m) return;
+  /** A shaped word's glyphs where they stand. */
+  const placed = (text: string) => {
+    let x = 0;
+    return shaper.shapeWord(text).glyphs.map((g) => { const q = { g: g.g, cl: g.cl, ax: g.ax, x: x + g.dx, y: g.dy }; x += g.ax; return q; });
+  };
+  const dot = ps.find((q) => q !== base && q.over && q.ch === at);
+  if (dot) {
+    // (the two marks come after the letter, so its index is the same without them)
+    const bare = placed(cps.filter((_, j) => j !== kasrah && j !== mim).join(""));
+    const b = bare.find((g) => g.cl === at && g.ax > 0), d = bare.find((g) => g.cl === at && g.ax === 0 && g.g === dot.g);
+    if (b && d) Object.assign(dot, { x: base.x + d.x - b.x, y: base.y + d.y - b.y });
+  }
+  const [, foot] = shaper.inkBounds(base.g);
+  // the middle of the bowl's bottom: of the outline's points near the letter's foot
+  const low = shaper.glyphCommands(base.g).flatMap((c) => c.values.flatMap((v, i) => (i % 2 === 0 && c.values[i + 1] < foot + 30 ? [v] : [])));
+  const [x0, , x1, top] = shaper.inkBounds(k.g);
+  k.x = base.x + (Math.min(...low) + Math.max(...low)) / 2 - (x0 + x1) / 2;
+  k.y = base.y + foot - BOWL_IQLAB.gap - top;
+  // the mīm from the kasrah as under a bāʾ
+  const pair = placed("\u0628\u0650\u06ed"), pk = pair.find((g) => g.g === k.g), pm = pair.find((g) => g.g === m.g);
+  if (pk && pm) Object.assign(m, { x: k.x + pm.x - pk.x, y: k.y + pm.y - pk.y });
+}
+
+/** A small alif on its kashida between a standing dot and a wāw (بُرَـ۬ـٰٓوُاْ, the stop of Khalaf and Khallād on 60:4:14)
+ *  stands over the dot, its maddah over it: the dot where it was, the alif centred `gap` units over it, the maddah centred
+ *  over the alif at the font's height from it. Over the wāw, where the font sets them, they read as the wāw's. The
+ *  maintainer's ruling on the look. The indices returned are what it placed. `on: false`: the font's places (the broken
+ *  input of web/test/dot_stack.test.ts). */
+export const DOT_STACK = { on: true, gap: 50 };
+const STACKED = /\u0640\u06ec\u0640\u0670\u0653?\u0648/u;
+function stackOnDot(shaper: Pick<Shaper, "inkBounds">, cps: readonly string[], ps: Piece[]): number[] {
+  const at = DOT_STACK.on ? cps.join("").search(STACKED) : -1;
+  if (at < 0) return [];
+  const dot = ps.findIndex((q) => q.ch === at + 1), alif = ps.findIndex((q) => q.over && (q.ch === at + 2 || q.ch === at + 3));
+  if (dot < 0 || alif < 0) return [];
+  const d = ps[dot], was = ps[alif];
+  const [a, , c, top] = shaper.inkBounds(d.g), [e, foot, g] = shaper.inkBounds(was.g);
+  const x = d.x + ((a + c) / 2) * d.scale - ((e + g) / 2) * was.scale;
+  const y = d.y + top * d.scale + DOT_STACK.gap - foot * was.scale;
+  ps[alif] = { ...was, x, y };
+  const maddah = ps.findIndex((q) => cps[q.ch] === "\u0653" && q.ch === at + 4);
+  if (maddah < 0) return [alif];
+  const m = ps[maddah], [m0, , m1] = shaper.inkBounds(m.g);
+  ps[maddah] = { ...m, x: x + ((e + g) / 2) * was.scale - ((m0 + m1) / 2) * m.scale, y: y + m.y - was.y };
+  return [alif, maddah];
 }
 
 /** A word's marks stand clear (unit `forms`, web/test/form_checks.ts): where a piece with no advance of its own (a mark, a
@@ -1709,7 +1773,7 @@ function clearance(marks: readonly (readonly Pt[][])[], others: readonly Pt[][],
 }
 
 /** Moves the marks of a word that meet other pieces of it (`MARK_CLEAR`), in place. */
-function clearMarks(shaper: Shaper, cps: readonly string[], ps: Piece[]): void {
+function clearMarks(shaper: Shaper, cps: readonly string[], ps: Piece[], held: readonly number[] = []): void {
   if (!MARK_CLEAR.on || shaper.config.standIn) return;
   type Box = [number, number, number, number];
   const boxOf = (p: Piece): Box => {
@@ -1781,7 +1845,7 @@ function clearMarks(shaper: Shaper, cps: readonly string[], ps: Piece[]): void {
 
   // the signs the placements above pin (`signsAt`, `signFaults`; SAKT's sīn) stay; `hamzahs` are those standing for a
   // hamzah on its seat (HAMZAH_PLACE)
-  const pinned = new Set<number>(), hamzahs: number[] = [], letter = letterIndex(cps), sin = shaper.glyphOf(SMALL_SIN);
+  const pinned = new Set<number>(held), hamzahs: number[] = [], letter = letterIndex(cps), sin = shaper.glyphOf(SMALL_SIN);
   // (and a hamzah on a kashida, by its ink's size in any of its glyphs: HAMZAH_JOIN's and HAMZAH_UNDER's)
   const size = (g: number) => { const [a, b, c, d] = shaper.inkBounds(g); return `${c - a} ${d - b}`; }, hz = size(shaper.glyphOf(0x0654)!);
   // (and the maddah, which the line places: tulMove, MADD_CLEARED; a līn's with its sukūn, MADD_OVER_SUKUN)
@@ -2343,6 +2407,72 @@ function rowFloor(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, a: Run, b: Run)
   }
   return need;
 }
+// --- neighbouring words stand clear ---------------------------------------------------------------
+
+/** The least distance between the ink of two neighbouring runs of a justified line, font units before any xScale (which
+ *  narrows glyphs and gaps alike, so what is clear before it is clear after it): a mark that overhangs its word, the round
+ *  zero of وا over the next word's kāf (2:171:3-4), the dash under a waṣl alif against the descender before it (Warsh's
+ *  قُلِ اِنَّمَا). `on: false`: the gaps as the spacing sets them (the broken input of web/test/ink_floor.test.ts). */
+export const INK_FLOOR = { on: true, clear: 20 };
+const nearCache = new WeakMap<object, Map<string, boolean>>();
+type Inked = { p: Piece; x0: number; x1: number; y0: number; y1: number };
+/** A run's pieces that have ink, `dx` to the right; not its maddahs, which the line places after this (`tulMove`,
+ *  `clearOfLine`), over the neighbours it then has. */
+function inked(shaper: Pick<Shaper, "inkBounds" | "glyphOf">, pcs: readonly Piece[], dx: number): Inked[] {
+  const out: Inked[] = [], maddah = shaper.glyphOf(0x0653);
+  for (const p of pcs) {
+    const [a, b, c, d] = shaper.inkBounds(p.g);
+    if (c > a && p.g !== maddah) out.push({ p, x0: dx + p.x + a * p.scale, x1: dx + p.x + c * p.scale, y0: p.y + b * p.scale, y1: p.y + d * p.scale });
+  }
+  return out;
+}
+/** The gap that run `a` and run `b` after it (to its left) need between them, in place of `gap`: `gap` itself where their
+ *  outlines stand `INK_FLOOR.clear` units apart there, else the least wider one at which they do. A floor alone: it never
+ *  narrows a gap. Boxes first: most pairs of words are settled by them. */
+export function inkGap(shaper: Pick<Shaper, "inkBounds" | "glyphCommands" | "glyphOf">, a: Pick<Run, "pieces">, b: Pick<Run, "pieces" | "advance">, gap: number): number {
+  if (!INK_FLOOR.on) return gap;
+  const C = INK_FLOOR.clear, B = inked(shaper, b.pieces, -b.advance);
+  let right = -Infinity;
+  for (const q of B) right = Math.max(right, q.x1);
+  const pairs: [Inked, Inked, number][] = [];   // of a, of b, and the gap from which their boxes are clear
+  for (const p of inked(shaper, a.pieces, 0)) {
+    if (right + C - p.x0 <= gap) continue;
+    for (const q of B) {
+      const clear = q.x1 + C - p.x0;
+      if (clear > gap && p.y0 - q.y1 < C && q.y0 - p.y1 < C) pairs.push([p, q, clear]);
+    }
+  }
+  if (!pairs.length) return gap;
+  let kept = nearCache.get(shaper);
+  if (!kept) nearCache.set(shaper, (kept = new Map()));
+  const near = ([p, q]: [Inked, Inked, number], g: number): boolean => {
+    if (Math.hypot(Math.max(0, p.x0 - q.x1 + g, q.x0 - g - p.x1), Math.max(0, p.y0 - q.y1, q.y0 - p.y1)) >= C) return false;
+    // (two glyphs the same way apart are as near whatever words they are in: measured once)
+    const dx = q.p.x - b.advance - g - p.p.x, dy = q.p.y - p.p.y, key = `${C} ${p.p.g} ${p.p.scale} ${q.p.g} ${q.p.scale} ${dx} ${dy}`;
+    let is = kept.get(key);
+    if (is === undefined) {
+      if (kept.size >= 100_000) kept.clear();
+      kept.set(key, (is = outlineDist(piecePolys(shaper, p.p, 0, 0), piecePolys(shaper, q.p, dx, dy), C) < C));
+    }
+    return is;
+  };
+  let g = gap;
+  for (let again = true; again;) {
+    again = false;
+    for (const pair of pairs) {
+      if (pair[2] <= g || !near(pair, g)) continue;
+      let lo = g, hi = pair[2];   // (near at `lo`, clear at `hi`)
+      while (hi - lo > 1) {
+        const mid = (lo + hi) / 2;
+        if (near(pair, mid)) lo = mid; else hi = mid;
+      }
+      g = hi;
+      again = true;
+    }
+  }
+  return g;
+}
+
 /** The app's own sign at a line's end. `after: false`: it stands over the word's end, its left edge at the word's
  *  leftmost ink. `room: false`: no room is kept for it, and it hangs past the text's edge (the broken inputs of
  *  web/test/layout.test.ts and over_signs.test.ts). The Indo-Pak signs are after their word with room kept either way. */

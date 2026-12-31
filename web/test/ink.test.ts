@@ -17,7 +17,7 @@ import { readerGeometry } from "../src/setting.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 import { UNITS } from "./corpus_units.ts";
 import { INK_OPEN, INK_UNITS, inkFaults, inkFound, inkWritten, readRegister, type InkRegister } from "./registers.ts";
-import { checkView, type ViewCtx } from "./view_checks.ts";
+import { checkView, INK_AS_SET, type ViewCtx } from "./view_checks.ts";
 
 test("a word moved onto its neighbour is found, under the two words' slots (Ḥafṣ, p. 3)", async () => {
   const shaper = await loadShaper(), v = loadView("hafs", 3);
@@ -32,6 +32,15 @@ test("a word moved onto its neighbour is found, under the two words' slots (Ḥa
   };
   const touches = checkView({ ...ctx, layout: moved }, v).ink.filter(between);
   assert.ok(touches.some((x) => x.kinds === "text~text" && x.rel === "line"), JSON.stringify(touches));
+});
+
+test("the lines are read where the reader sets them: Khalaf's sīn of a sakt, p. 216, meets the line above only at the even pitch", async () => {
+  const shaper = await loadShaper(), v = loadView("khalaf_an_hamzah", 216);
+  const ctx: ViewCtx = { shaper, geom: readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH), fontSha: v.font.sha256 };
+  const sign = () => checkView(ctx, v).ink.filter((x) => x.kinds === "text~over" && x.rel === "lines").map((x) => `${x.a}/${x.b}`);
+  assert.deepEqual(sign(), []);
+  INK_AS_SET.on = false;
+  try { assert.deepEqual(sign(), ["10:65:9/10:66:9"]); } finally { INK_AS_SET.on = true; }
 });
 
 /** Two rāwīs drew p. 3 and one p. 4; the first two have a touch on p. 3, the first alone one on p. 4. */

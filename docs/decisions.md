@@ -822,6 +822,13 @@ Places:
 - **A pause sign follows its word** (the maintainer, 2026-12-30): it is not on the last letter and does not belong to
   it. It stands after the word at its usual height, within a line and at a line's end alike, and the line keeps room for
   it there. How: [render.md](render.md), "Pause signs".
+- **The iqlāb under a final jīm or ḥāʾ** (the maintainer, 2026-12-31): the kasrah and the low mīm stand together under the
+  whole letter, below its stroke, and the jīm's dot where it stands with no mark under it; the font set both marks inside
+  the bowl, the mīm on the stroke (22:5:68, 50:7:10, 54:50:5, 4:114:14). A look, not a reading (`BOWL_IQLAB`).
+- **The small alif over the diamond at 60:4:14** (the maintainer, 2026-12-31): in the stop forms of Khalaf and Khallād that
+  ease the hamzah, the small alif and its maddah are stacked over the diamond, so that they are not read as the wāw's.
+  The Warsh print sets the two side by side on a seat (pp. 165, 301); no print has this stop form. A look, for this
+  word's eight forms (`DOT_STACK`).
 - **Squares for the lām and the rāʾ** (the maintainer, 2026-12-23): a lām read with taghlīẓ has a full square under
   it, a rāʾ read with tarqīq an empty one. The other reading of each (the lām's tarqīq, the rāʾ's tafkhīm) is not
   signed, nor is a rāʾ with a kasrah, which all read thin (wafi 164). Drawn with the madd signs, from the same data,

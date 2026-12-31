@@ -821,6 +821,17 @@ letter. The text, the view and the packs are as they were; the sign is a glyph o
   Khalaf's where such a word ends a line is drawn besides (`corpus_units.ts` `saktMeetsPause`).
   `web/test/over_signs.test.ts`: the letter, the forms of a stop, the pause signs, the small ḍammah at each of its places.
 
+#### A word's marks clear of each other
+
+The last step of `placeWord` (`clearMarks`, `MARK_CLEAR`): where a mark, a dot or a sign of a word meets another piece of
+it by their outlines, a mark is moved the least that leaves it clear (20 units, else 10), by at most 280. No letter moves
+and the advance stays; a mark over its letter never goes down, one under it never up; a dot moves only where no mark can.
+Pinned: the signs the placements before it set, the sakt's sīn, a hamzah on a kashida, the maddah and a līn's sukūn (the
+line places those). A seat's vowel goes over the sign that stands for its hamzah. A word in which nothing meets is left
+as the font set it. Two placements by ruling come before it (decisions.md, "Rendering"): `underBowl` (`BOWL_IQLAB`) sets
+the kasrah and low mīm of an iqlāb under a final jīm or ḥāʾ, and `stackOnDot` (`DOT_STACK`) the small alif and maddah
+over the diamond at 60:4:14. Not the IndoPak font. The unit `forms` holds all of it (checks.md).
+
 #### The stretched tatweel and the word's own kashida
 
 - **Under a small (dagger) alif** (`withKashidaAlif` in `shape.ts`; `kashida_alif` in `render/shapes.py`, the same rule
@@ -969,6 +980,7 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `spaceFloor` | 50 | an overfull line first tightens its spaces until neighbouring words' ink would come closer than this; only the rest is scaled. At DigitalKhatt's width many of Ḥafṣ's lines are wider than the line, and the font's own space shrink (`shr2`) is not run by stock HarfBuzz |
 | `silahPad` | 60 | more on the gap after a word ending in the small wāw or yāʾ, a spacing glyph with no side bearing |
 | `pauseGap` | on | the pause sign's gap keeps its floor at every width |
+| `inkFloor` | on | after the fit, a gap that leaves two neighbouring words' ink nearer than 20 units (`INK_FLOOR`, layout.ts `inkGap`: a mark that overhangs, the round zero of وا over a kāf) is opened to what they need; the other gaps give it up, and what they cannot, the letters (`xScale`). The line's width stays. A line with no such gap is set as without it. Maddahs are not counted: the line places them after |
 | `skipOverflow` | on | a feature step that would overflow is skipped and the passes go on |
 | `spaceCap`, `ayaCap` | 80, 140 | a stretched line's spaces stop here (the second beside an āyah end) before the kashidas |
 | `softStretch` | 1.02 | letters may widen by up to 2% before the kashidas take the rest |

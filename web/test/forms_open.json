@@ -1,7 +1,6 @@
 {
  "about": "The touches within a word that are known (unit forms, form_checks.ts): by class, the number of distinct word texts that have it, and one of them. A class is added only when the check is new or widened; the register only shrinks (node scripts/registers.ts forms).",
  "classes": {
-  "mark on its own letter U+062C U+06ED": {"n":1,"example":"abul_harith p332 22:5:68 زَوۡجِۭ"},
   "mark on its own letter U+0643 U+0653": {"n":1,"example":"abul_harith p15 2:98:8 وَمِيكَٰٓـِٔيلَ"}
  }
 }

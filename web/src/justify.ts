@@ -39,6 +39,9 @@
  *   kashidas, and its letters may widen up to `softStretch` first; an overfull line tightens its spaces to `comfort`,
  *   then narrows its letters to `softScale`, and only then goes on to `spaceFloor`; `optical` shares a line's white out
  *   by the ink of its words (src/optical.ts). So a full line and a loose one look alike.
+ * - ink: no gap leaves two neighbouring words' ink nearer than `INK_FLOOR.clear` units (layout.ts `inkGap`, asked of the
+ *   words as fitted). A floor alone: a line in which no gap is nearer is set as without it; else the other gaps give up
+ *   what the floor takes, and what they cannot, the letters.
  * - width (geometry, not a `JustifyOptions`): the default text block is DEFAULT_TEXT_WIDTH (17,500 font units), not
  *   DigitalKhatt's MADINA_TEXT_WIDTH (15,437.65). DigitalKhatt's exact fit (DK_JUSTIFY) is drawn at its own width
  *   (`fitWidth`).
@@ -48,7 +51,7 @@
  */
 import type { FeatureRange } from "./shape.ts";
 import { opticalOffsets } from "./optical.ts";
-import { DOT, fitNatural, pieces, sliceGeometry, type Fit, type FitContext, type FitLine, type Geometry, type Run } from "./layout.ts";
+import { DOT, fitNatural, inkGap, pieces, sliceGeometry, type Fit, type FitContext, type FitLine, type Geometry, type Run } from "./layout.ts";
 
 // --- geometry ---------------------------------------------------------------------------------
 
@@ -585,13 +588,15 @@ export interface JustifyOptions {
   softStretch?: number;
   /** DEVIATION (even spaces): each gap moved by what the ink of its two words leaves between them (optical.ts). */
   optical?: boolean;
+  /** DEVIATION (ink): no gap narrower than keeps its two words' ink apart (layout.ts `inkGap`). */
+  inkFloor?: boolean;
 }
 
 /** The fit this renderer uses by default: DigitalKhatt's, plus the DEVIATIONs above that keep the page's
  *  proportions. */
 export const DEFAULT_JUSTIFY: Readonly<JustifyOptions> = {
   spaceFloor: 50, silahPad: 60, skipOverflow: true, pauseGap: true,
-  spaceCap: 80, ayaCap: 140, softStretch: 1.02, comfort: 90, softScale: 0.95, optical: true,
+  spaceCap: 80, ayaCap: 140, softStretch: 1.02, comfort: 90, softScale: 0.95, optical: true, inkFloor: true,
 };
 /** DigitalKhatt's fit exactly as ported (no space tightening, no ṣilah pad). */
 export const DK_JUSTIFY: Readonly<JustifyOptions> = {};
@@ -755,8 +760,22 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
     const s = shape(w, fontFeatures);
     return { ...run, pieces: s.pieces, advance: s.advance, features: s.fs };
   });
-  const gaps = tightGaps ?? li.gapTypes.map((t, k) => (t === SpaceType.Aya ? ayaSpacing : simpleSpacing) + extra[k]);
-  const width = (fitted.reduce((a, r) => a + r.advance, 0) + gaps.reduce((a, g) => a + g, 0)) * xScale;
+  let gaps = tightGaps ?? li.gapTypes.map((t, k) => (t === SpaceType.Aya ? ayaSpacing : simpleSpacing) + extra[k]);
+  const words = fitted.reduce((a, r) => a + r.advance, 0), sum = (xs: readonly number[]) => xs.reduce((a, g) => a + g, 0);
+  if (opt.inkFloor) {
+    // DEVIATION (ink): a gap too narrow for its words' ink is opened to what they need; the others give that up
+    const need = gaps.map((g, k) => inkGap(shaper, fitted[k], fitted[k + 1], g));
+    if (need.some((n, k) => n > gaps[k])) {
+      const before = (words + sum(gaps)) * xScale, bs = fitted.map((r) => bearings(shaper, r));
+      // (no other gap below what the shrink may take it to, or what its own words need there)
+      const mins = gaps.map((g, k) => (need[k] > g ? need[k]
+        : Math.min(g, inkGap(shaper, fitted[k], fitted[k + 1], Math.min(g, Math.max(0, (opt.spaceFloor ?? spaceWidth) + silah[k] - bs[k].end - bs[k + 1].start, gapMin[k]))))));
+      gaps = tighten(need, mins, sum(need) - sum(gaps));
+      xScale = Math.min(xScale, Math.max(before, desiredWidth) / (words + sum(gaps)));
+      out.xScale = xScale;
+    }
+  }
+  const width = (words + sum(gaps)) * xScale;
   const start = ctx.centred ? (desiredWidth - width) / 2 : 0;
   return { runs: fitted, gaps, start, xScale, just: out };
 }

@@ -30,6 +30,9 @@ const isDamm = (v: PageView) => {
   const strokes = new Set(items(v).flatMap((i) => (i.t === "word" && /[\u064b\u064d]/u.test(i.text ?? "") ? [i.slot] : [])));
   return (r: PageView["rules"][number]): boolean => r.cat === "iltiqa_sakinayn_tanwin" && r.wajh === "damm" && strokes.has(r.slot);
 };
+/** `on: false`: the `ink` section reads the lines at the even pitch, where one line's ink can meet the next's, which the reader
+ *  never shows (the broken input of web/test/ink.test.ts). */
+export const INK_AS_SET = { on: true };
 /** Font units a sign over a letter keeps from other ink at the least (layout.ts `OVER_SIGN.clear`, less the outline's step). */
 const OVER_CLEAR = 11;
 export const items = (v: PageView): Item[] => textLines(v).flatMap((l) => l.items);
@@ -242,7 +245,12 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
       }
     }
   });
-  if (dl) S.run("ink", () => { out.ink = inkTouches(shaper, dl); });
+  // the page as the reader sets it (setting.ts `layoutSpaced`): a line whose ink would come too near the next's is moved
+  // away, so two lines' ink is held against each other where it stands on the screen
+  if (dl) S.run("ink", () => {
+    const shift = INK_AS_SET.on ? lineShifts(lineNeeds(shaper, dl), geom.lineHeight / dl.scale) : null;
+    out.ink = inkTouches(shaper, shift ? layoutPage(shaper, v, { style: SLICE_STYLE, geometry: { ...geom, shift: shift.map((x) => x * dl.scale) }, fitLine }) : dl);
+  });
   if (dl && off) S.run("bars_off", () => {
     // with marks off only line numbers, sūrah headers (frames, ground, cartouche, stars) and the print's sajdah lines remain
     const headerDeco = (d: (typeof off.decorations)[number]) => d.kind === "frame" || d.kind === "poly" || (d.kind === "rect" && d.colour === SLICE_STYLE.header.ground);
