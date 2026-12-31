@@ -38,3 +38,14 @@ test("the small alif stands over the dot, the maddah over it, nothing over the w
     assert.deepEqual([s.damma.x - s.waw.x, s.damma.y - s.waw.y], [b.damma.x - b.waw.x, b.damma.y - b.waw.y], text);
   }
 });
+
+test("a wāw with the round zero has no stroke before it: the small alif is not there to be cleared", () => {
+  // (SEAT_ZERO lengthens the join before such a wāw when the letter before crowds the zero; here that letter joins nothing)
+  for (const text of ["بُرَـ۬ـٰٓوْاْ", "بُرَـ۬ـٰوْاْ"]) {
+    const cps = Array.from(text), stroke = (ps: readonly Piece[]) => ps.filter((p) => !p.over && cps[p.ch] === "ـ" && box(p)[2] > box(p)[0]).length;
+    const is = pieces(shaper, text), was = off(() => pieces(shaper, text));
+    assert.equal(stroke(is.pieces), 0, `${text}: a stroke is drawn`);
+    assert.equal(stroke(was.pieces), 1, `${text}: the step off, the tatweel that clears the zero`);
+    assert.deepEqual(touches(shaper, text, is.pieces), [], text);
+  }
+});

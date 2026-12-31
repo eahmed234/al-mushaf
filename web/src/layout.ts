@@ -1556,10 +1556,14 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
   });
   if (seatZeros.length) {
     const kash = new Map<number, number>();
+    // (not after a small alif that will stand over the dot, DOT_STACK: nothing of it is left by the wāw, and its kashida
+    // joins no letter before it, so a tatweel there is a stroke on its own that makes the wāw look joined)
+    const stacked = DOT_STACK.on ? cps.join("").search(STACKED) : -1;
     for (let t = 0; t < 3; t++) {
       let grow = false;
       for (const j of seatZeros) {
         const o = ps.find((q) => q.ch === j), lt = letter[j] - 1;
+        if (stacked >= 0 && letter.indexOf(lt) === stacked + 2) continue;
         if (!o || !(DUAL_JOINING.test(cps[letter.indexOf(lt)]) || cps[letter.indexOf(lt)].codePointAt(0) === TATWEEL)) continue;
         const [ox0, oy0, ox1, oy1] = shaper.inkBounds(o.g), C = SEAT_ZERO.clear;
         if (ps.some((q) => q.letter === lt && q.ax === 0 && inkMeets(shaper, q, o.x + ox0 - C, o.x + ox1 + C, o.y + oy0 - C, o.y + oy1 + C))) {
