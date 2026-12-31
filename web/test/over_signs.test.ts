@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layoutPage, letterIndex, overFont, overSigns, PAUSE_SIGN, pauseCollisions, SAKT_PAUSE, saktLetter, type DrawList, type FitLine, type PageView, type Run } from "../src/layout.ts";
+import { layoutPage, letterIndex, LINE_END_PAUSE, overFont, overSigns, PAUSE_SIGN, pauseCollisions, saktLetter, type DrawList, type FitLine, type PageView, type Run } from "../src/layout.ts";
 import { bundleOf, resolve } from "../src/pack.ts";
 import { indopakView } from "../src/indopak.ts";
 import { withPauseSigns } from "../src/pausesigns.ts";
@@ -193,10 +193,10 @@ test("beside an Indo-Pak pause sign the sīn keeps clear of its whole box (Khala
   assert.ok(caught >= 3, `${caught} of 5 pages`);
 });
 
-/** The places where the sign over the word's end would be on the sīn or send it past: layout, script, page, word. */
+/** Lines that end in a word with a sakt and a pause sign: layout, script, page, word. */
 const AT_END = [["madinah15", "madinah", 406, "30:21:14"], ["madinah15", "madinah", 100, "4:140:25"], ["indopak16", "madinah", 248, "16:71:19"],
   ["indopak16", "indopak", 293, "21:30:16"]] as const;
-test("at a line's end a pause sign follows its word and is not on a sakt's sīn: the sīn on its letter, nothing past the edge", async () => {
+test("at a line's end a pause sign follows a word with a sakt: the sīn on its letter, clear of the sign, nothing past the edge", async () => {
   const indopak = await loadIndopak();
   for (const [layout, script, page, slot] of AT_END) {
     const sh = script === "indopak" ? indopak : shaper, at = `${layout} ${script} p${page} ${slot}`;
@@ -214,12 +214,12 @@ test("at a line's end a pause sign follows its word and is not on a sakt's sīn:
     if (page !== 406 && page !== 100) continue;
     const ctx = { shaper: sh, geom, fontSha: sh.config.sha256! };
     const fails = () => {
-      try { checkView(ctx, v); return []; } catch (e) { assert.ok(e instanceof SectionsFailed); return e.fails.filter((f) => f.startsWith("over:")); }
+      try { checkView(ctx, v); return []; } catch (e) { assert.ok(e instanceof SectionsFailed); return e.fails.filter((f) => /^(over|line_end):/u.test(f)); }
     };
-    // the sign over the word's end (on the sīn, or sending it out), and after the word with no room kept for it
-    for (const [flag, want] of page === 100 ? [["after", /the pause sign is over its sīn/]] as const : [["after", /out at the page's edge/], ["room", /past the text's edge/]] as const) {
-      SAKT_PAUSE[flag] = false;
-      try { assert.match(fails().join("\n"), want, `${at}: ${flag}`); } finally { SAKT_PAUSE[flag] = true; }
+    // the sign over the word's end, on the sīn, and after the word with no room kept for it
+    for (const [flag, want] of [["after", /the pause sign is not clear of the sīn/], ["room", /past the text's edge/]] as const) {
+      LINE_END_PAUSE[flag] = false;
+      try { assert.match(fails().join("\n"), want, `${at}: ${flag}`); } finally { LINE_END_PAUSE[flag] = true; }
     }
     if (page !== 406) continue;
     assert.deepEqual(fails(), [], at);

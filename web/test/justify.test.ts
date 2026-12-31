@@ -58,7 +58,15 @@ test("each page layout has its text width; an unknown layout has none", () => {
   assert.throws(() => textWidthOf("indopak14"), /no text width/);
 });
 
-test("every text line ends within ±0.5 font units of its target; headers and basmalahs as before", (t) => {
+/** A text line is its target wide, less the room kept for a pause sign after its last word, and no room is kept with no
+ *  such sign: what is wrong, or null. */
+function unfilled(l: Extract<PageView["lines"][number], { type: "text" }>, d: { width: number; target: number; tail?: number }): string | null {
+  const last = l.items.findLast((i) => i.t !== "empty");
+  if (d.tail && !(last?.t === "word" && last.pause)) return `room kept with no sign (${d.tail})`;
+  return Math.abs(d.width - (d.target - (d.tail ?? 0))) <= 0.5 ? null : `width ${d.width} target ${d.target} less ${d.tail ?? 0}`;
+}
+
+test("every text line ends within ±0.5 font units of its target, less the room for a pause sign after its last word; headers and basmalahs as before", (t) => {
   let n = 0, shrunk = 0;
   for (const v of views) {
     const dl = lay(v);
@@ -67,7 +75,11 @@ test("every text line ends within ±0.5 font units of its target; headers and ba
       const d = dl.lines[k];
       if (l.type === "text") {
         n++;
-        assert.ok(Math.abs(d.width - d.target) <= 0.5, `${v.rawi} p${v.page}:${l.n} width ${d.width} target ${d.target}`);
+        assert.equal(unfilled(l, d), null, `${v.rawi} p${v.page}:${l.n}`);
+        // broken inputs: the line short of its target, and room taken from a line with no sign at its end
+        assert.ok(unfilled(l, { ...d, width: d.width - 1 }));
+        const end = l.items.findLast((i) => i.t !== "empty");
+        if (!(end?.t === "word" && end.pause)) assert.ok(unfilled(l, { width: d.target - 500, target: d.target, tail: 500 }));
         assert.ok(Math.abs(d.target - DEFAULT_TEXT_WIDTH * (l.width ?? 1)) < 1e-6);
         assert.ok(Math.abs(d.x1 - d.x0 - d.width * dl.scale) < 1e-6, `${v.rawi} p${v.page}:${l.n} drawn extent`);
         if (d.xScale < 1) shrunk++;

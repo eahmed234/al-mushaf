@@ -662,13 +662,10 @@ The sign follows its word, between the words: it is not on the last letter and d
   white each word has there at its edge). The default fit starts that gap at its floor and never tightens it below
   (`JustifyOptions.pauseGap`, a DEVIATION), so it is not the first to shrink; `fitNatural` and `naturalWidth` use the
   floor too. Before an āyah end or a ḥizb sign the same holds (the āyah end is tall: its gap widens).
-- **A line's end.** No gap: the sign stands over the word's end, its left ink edge at the word's leftmost ink, its foot
-  `clear` over the ink under it, as the prints set it there.
-- **A line's end over a sakt's sīn.** Where the sīn's own place (centred over its letter) comes within 25 units of the sign over
-  the word's end, the sign follows the word instead: at its usual height, `clear` sideways from the word's ink and from the
-  sīn, and the line is fitted to its width less that room (`saktUnderPause`, `sinLeft`, `tailRoom`; `SAKT_PAUSE`), so nothing
-  is past the text's edge. The sīn stays over its letter and does not move back toward the sign. Khalaf's, as at 30:21:14
-  (Madinah p. 406) and 16:71:19 (16-line p. 248). Other lines are as they were.
+- **A line's end.** The same: the sign follows its word at the same height, `clear` sideways from the word's ink there, and
+  the line is fitted to its width less that room (`tailRoom`, `DrawLine.tail`; `LINE_END_PAUSE`), so nothing is past the
+  text's edge. Where the word has a sakt the room is past its sīn too (`sinLeft`): the sīn stays over its letter and does
+  not move back toward the sign. Khalaf's, as at 30:21:14 (Madinah p. 406) and 16:71:19 (16-line p. 248).
 - **No sign before an āyah end.** The text's signs are those of the Kūfī count's print. Where the rāwī's own count ends an
   āyah on the word, none is drawn there and the gap before the circle is the ordinary one (`withoutEndSigns`; `END_SIGNS`):
   Warsh's 2:255:7 (p. 42), Qunbul's 2:219:17 (p. 34). So also for the 16-line print's signs. A sign before a ḥizb sign with
@@ -678,7 +675,8 @@ The sign follows its word, between the words: it is not on the last letter and d
 - **DigitalKhatt's fit** keeps the sign in the word (`fitDigitalKhatt.pause` "word": its text writes it there, and its
   gaps stay one width); so does a custom `--fit` without `"pauseGap": true`. `LayoutOptions.pause` or `npm run render --
   --pause word` force either. The shaping parity test shapes the view's words with the sign in them.
-- **Check.** `pauseCollisions`: every sign's ink box at least 40 units from every other glyph's box.
+- **Check.** `pauseCollisions`: every sign's ink box at least 40 units from every other glyph's box. At a line's end,
+  in the pass over the pages: after the word, at its height, inside the text's edge (`view_checks.ts` `line_end`).
 
 #### The Indo-Pak pause signs
 
@@ -807,8 +805,8 @@ letter. The text, the view and the packs are as they were; the sign is a glyph o
 - **Place.** After the line's ink is laid: centred over the letter's highest mark, `gap` 40 above it; from there the least way up or
   aside (`reach` 400) that is 40 units clear of the line's ink by its outline, else 25, else 12, and 25 from the whole box of an
   Indo-Pak pause sign. The letters are not moved for it. No clear place is a warning of the layout, which no page gives.
-- **A pause sign at a line's end** that would stand on the sīn follows the word instead, and the sīn keeps its letter
-  ([Pause signs](#pause-signs), "A line's end over a sakt's sīn").
+- **A pause sign at a line's end** stands past the sīn, which keeps its letter ([Pause signs](#pause-signs), "A line's
+  end").
 - **The small ḍammah** (`TANWIN_DAMM`) is on the tanwīn's upper stroke, `gap` 24 from it by the outlines, at 0.85 of the font's ḍammah
   (a little larger than the prints', to be seen in black and white on a screen 600 pixels wide). Over the letter the strokes
   stay where they are. Under it the ḍammah is between the letter and the strokes, and the two go down together the least way

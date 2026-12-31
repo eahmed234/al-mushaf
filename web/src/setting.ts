@@ -21,8 +21,8 @@ export const PITCH_MAX = 2400;
 export const PAGE_PX = 1040, MARGIN_PX = 20;
 /** The lines of a muṣḥaf page: the Madinah print's, where a layout names no other (src/edition.ts). */
 export const ROWS = 15;
-/** Space over the first line box and under the last, font units: room for the highest mark (1,640 over the baseline,
- *  p. 82) and the deepest (802 under it, p. 294), of all pages of Ḥafṣ and Warsh. */
+/** Space over the first line box and under the last, font units: room for the highest mark of a first line (1,373 over
+ *  the baseline, p. 581) and the deepest (802 under it, p. 294), of all pages of Ḥafṣ and Warsh, with some to spare. */
 export const PAGE_TOP = 260, PAGE_BOTTOM = 400;
 /** The least white between a line's ink and the next's, font units. */
 export const LINE_CLEAR = 60;

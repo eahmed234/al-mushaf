@@ -6,12 +6,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { drawnItem, layoutPage, lineRuns, naturalWidth, pieces, sliceGeometry } from "../src/layout.ts";
+import { drawnItem, layoutPage, LINE_END_PAUSE, lineRuns, naturalWidth, pieces, sliceGeometry } from "../src/layout.ts";
 import { toSVG } from "../src/paint.ts";
+import { DEFAULT_TEXT_WIDTH, LINE_PITCH } from "../src/justify.ts";
+import { readerGeometry } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 import { noFailures, signsOver, total, usable } from "./corpus.ts";
-import { items, undrawn } from "./view_checks.ts";
+import { SectionsFailed } from "./sections.ts";
+import { checkView, items, undrawn } from "./view_checks.ts";
 
 const shaper = await loadShaper();
 const geom = sliceGeometry(0.05, shaper.upem);
@@ -25,6 +28,22 @@ test("every word item yields glyphs; every cp mark range colours a glyph", async
 });
 
 test(`every page of every rāwī: each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver("views")} signs`));
+
+test("every page of every rāwī: at a line's end a pause sign follows its word, at its height, clear and inside the text's edge", async (t) => {
+  const r = await usable("views");
+  noFailures(r, "line_end");
+  const n = total(r, (c) => c.views.atEnd);
+  assert.ok(n > 10000, `${n} line ends`);
+  t.diagnostic(`${n} line ends`);
+  // broken inputs (Ḥafṣ, p. 3): the sign over the word's end, and no room kept for it
+  const v = loadView("hafs", 3), ctx = { shaper, geom: readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH), fontSha: v.font.sha256 };
+  const fails = () => { try { checkView(ctx, v); return ""; } catch (e) { assert.ok(e instanceof SectionsFailed); return e.fails.filter((f) => f.startsWith("line_end:")).join("\n"); } };
+  assert.equal(fails(), "");
+  for (const [flag, want] of [["after", /not after its word/], ["room", /past the text's edge/]] as const) {
+    LINE_END_PAUSE[flag] = false;
+    try { assert.match(fails(), want, flag); } finally { LINE_END_PAUSE[flag] = true; }
+  }
+});
 
 test("undrawn: a rule under a later rule's colour is named; a differing rule left in ink is a fault", () => {
   const v = loadView("duri_abuamr", 6);

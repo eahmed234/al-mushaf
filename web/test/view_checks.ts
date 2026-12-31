@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict";
 import { outlineDist } from "../src/outline.ts";
-import { drawnItem, layoutPage as realLayout, letterIndex, lineRuns, overSigns, overFont, pastPause, QUARTER, quarterColumnFor, RUKU_BESIDE, verseOf, sliceGeometry, type DrawList, type Fit, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
+import { drawnItem, layoutPage as realLayout, letterIndex, lineRuns, overSigns, overFont, pastPause, PAUSE_SIGN, QUARTER, quarterColumnFor, RUKU_BESIDE, verseOf, sliceGeometry, type DrawList, type Fit, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import { fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { LINE_CLEAR, lineNeeds, lineShifts } from "../src/setting.ts";
@@ -79,6 +79,8 @@ export interface ViewContribution {
   overWords: number;
   /** `over` section: the signs over letters that the text does not write */
   over: number;
+  /** `line_end` section: the lines whose last word has the app's own pause sign */
+  atEnd: number;
   /** `ayah` section: the words with a pause sign of the text's that the rāwī's āyah ends on, which is not drawn */
   unsigned: number;
 }
@@ -113,7 +115,7 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   const { shaper, geom } = ctx;
   const layoutPage = ctx.layout ?? realLayout;
   const S = sections();
-  const out: ViewContribution = { words: 0, ranges: 0, shadowed: [], kinds: {}, hizb: 0, shifted: 0, sajdah: 0, rules: 0, overWords: 0, over: 0, unsigned: 0 };
+  const out: ViewContribution = { words: 0, ranges: 0, shadowed: [], kinds: {}, hizb: 0, shifted: 0, sajdah: 0, rules: 0, overWords: 0, over: 0, unsigned: 0, atEnd: 0 };
 
   // each line's last run as it was fitted, and the line's horizontal scale (a sakt's letter is found in it)
   const ends = new Map<number, { run: Run; xs: number }>();
@@ -178,7 +180,7 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   // over_signs.test.ts: every sakt before a hamzah has the small sīn, every ishmām and ikhtilās the empty diamond, every
   // ḍammah of a tanwīn the small ḍammah, once, over its own word, its middle inside the text and not past the word's pause
   // sign, and clear of all ink of its line; no other word has one. On a line's last word with a pause sign, a sakt's sīn is
-  // over its letter, the sign is not over it (it follows the word: layout.ts `saktUnderPause`), and neither is past the edge
+  // over its letter still (where the sign is: `line_end`)
   if (dl) S.run("over", () => {
     const words = new Set(items(v).flatMap((i) => (i.t === "word" && i.text != null ? [i.slot] : []))), at = `${v.rawi} p${v.page}`, damm = isDamm(v);
     const want = v.rules.filter((r) => words.has(r.slot) && !r.off_page && (isSakt(r) || damm(r) || (r.cat === "farsh_feature" && /^(ishmam|ikhtilas)$/.test(r.wajh) && r.slot !== "12:11:6")));
@@ -194,21 +196,33 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
       const pause = dl.glyphs.slice(...l.glyphs).find((o) => o.mark === "pause" && o.slot === g.slot);
       assert.ok(!pause || !pastPause(shaper, g, pause), `${at} ${g.slot}: its sign is past the pause sign`);
       const end = ends.get(l.n);
-      if (pause && g.g === sin && end?.run.item.t === "word" && end.run.item.slot === g.slot) {
-        const across = (o: typeof g) => { const [x0, , x1] = shaper.inkBounds(o.g), k = o.scale * (o.sx ?? 1); return [o.x + x0 * k, o.x + x1 * k]; };
-        const [sl, sr] = across(g), [pl, pr] = across(pause);
-        assert.ok(pr <= sl || pl >= sr, `${at} ${g.slot}: the pause sign is over its sīn`);
-        // (the edge, or the word's own ink where a tail of it hangs past: a sign over the word's end is level with that. The
-        // Indo-Pak set's sign, which follows every word, is held by its room, not here: on a stretched line it hangs some 11
-        // units past the edge)
-        const own = !(end.run.item as Extract<Item, { t: "word" }>).pause?.set;
-        const edge = Math.min(geom.marginLeft, ...dl.glyphs.slice(...l.glyphs).filter((o) => o.slot === g.slot && !o.mark).map((o) => across(o)[0]));
-        assert.ok(Math.min(sl, own ? pl : sl) >= edge - 0.5, `${at} ${g.slot}: the sīn or the pause sign is past the text's edge`);
-        const onIt = onSinLetter(shaper, v.rules, end.run, dl.words.find((q) => q.slot === g.slot && q.line === l.n)!.x0, dl.scale, end.xs, x);
-        assert.ok(onIt, `${at} ${g.slot}: its sīn is not over its letter`);
-      }
+      if (pause && g.g === sin && end?.run.item.t === "word" && end.run.item.slot === g.slot)
+        assert.ok(onSinLetter(shaper, v.rules, end.run, dl.words.find((q) => q.slot === g.slot && q.line === l.n)!.x0, dl.scale, end.xs, x), `${at} ${g.slot}: its sīn is not over its letter`);
       const others = dl.glyphs.slice(...l.glyphs).filter((o) => o !== g).flatMap((o) => drawnPolys(shaper, o));
       assert.ok(clearOf(drawnPolys(shaper, g).flatMap((p) => outlinePoints([p], 10 * dl.scale)), others, OVER_CLEAR * dl.scale, [[0, 0]]), `${at} ${g.slot}: its sign touches other ink`);
+    }
+  });
+  // layout.test.ts "at a line's end a pause sign follows its word": at every line whose last word has the app's own sign,
+  // it stands at its usual height, after the word: `PAUSE_SIGN.clear` left of all the word's ink at that height and of a
+  // sakt's sīn, and inside the text's edge
+  if (dl) S.run("line_end", () => {
+    const sin = shaper.glyphOf(0x06dc);
+    for (const l of dl.lines) {
+      const end = ends.get(l.n), it = end?.run.item;
+      if (it?.t !== "word" || !it.pause || it.pause.set) continue;
+      out.atEnd++;
+      const at = `${v.rawi} p${v.page} ${it.slot}`, ink = dl.glyphs.slice(...l.glyphs).filter((o) => o.slot === it.slot);
+      const box = (o: (typeof ink)[number]) => { const [a, b, c, d] = shaper.inkBounds(o.g), k = o.scale * (o.sx ?? 1); return { l: o.x + a * k, r: o.x + c * k, top: o.y - d * o.scale, foot: o.y - b * o.scale }; };
+      const sign = ink.find((o) => o.mark === "pause");
+      assert.ok(sign, `${at}: no pause sign`);
+      const s = box(sign), clear = PAUSE_SIGN.clear * dl.scale * end!.xs - 0.5;
+      assert.ok(Math.abs((l.y - s.foot) / dl.scale - PAUSE_SIGN.foot) < 1, `${at}: the pause sign is not at its height`);
+      assert.ok(s.l >= geom.marginLeft - 0.5, `${at}: the pause sign is past the text's edge`);
+      for (const o of ink) {
+        const q = box(o);
+        if (o.mark === "over" && o.g === sin) assert.ok(q.l - s.r >= clear, `${at}: the pause sign is not clear of the sīn`);
+        else if (!o.mark && q.foot > s.top && q.top < s.foot) assert.ok(q.l - s.r >= clear, `${at}: the pause sign is not after its word`);
+      }
     }
   });
   if (dl && off) S.run("bars_off", () => {

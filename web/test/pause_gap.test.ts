@@ -54,25 +54,21 @@ test("broken input: a sign moved back over its word's last letter, or onto the n
   assert.ok(pauseCollisions(shaper, moved(right.x, right.y - 150 * dl.scale)).length > 0);
 });
 
-test("the sign stands in the gap after its word, at the print's height; at a line's end over the word's end", () => {
+test("the sign stands after its word, at the print's height: in the gap, and at a line's end inside the text", () => {
   for (const [r, p] of SAMPLE) {
     const dl = lay(loadView(r, p));
     const words = dl.words;
     for (const g of dl.glyphs.filter((d) => d.mark === "pause")) {
       const [x0, y0, x1] = shaper.inkBounds(g.g);
       const gx0 = g.x + x0 * g.scale * (g.sx ?? 1), gx1 = g.x + x1 * g.scale * (g.sx ?? 1);
-      // its foot at PAUSE_SIGN.foot (or higher at a line's end)
+      // its foot at PAUSE_SIGN.foot
       const line = dl.lines.find((l) => l.glyphs[0] <= dl.glyphs.indexOf(g) && dl.glyphs.indexOf(g) < l.glyphs[1])!;
       const foot = (line.y - (g.y - y0 * g.scale)) / dl.scale;
-      assert.ok(foot >= PAUSE_SIGN.foot - 0.5, `${r} p${p} ${g.slot}: foot ${foot}`);
+      assert.ok(Math.abs(foot - PAUSE_SIGN.foot) < 0.5, `${r} p${p} ${g.slot}: foot ${foot}`);
       const k = words.findIndex((w) => w.slot === g.slot && w.line === line.n);
       const w = words[k], after = words[k + 1];
-      const lastOnLine = !after || after.line !== w.line;
-      if (lastOnLine && Math.abs(line.x0 - w.x0) < 2) {
-        // the line's end: over the word's end, not in the margin
-        assert.ok(gx0 >= w.x0 - 1 && gx1 <= w.x1, `${r} p${p} ${g.slot}: at the line's end`);
-        continue;
-      }
+      // (the line's end: not past the text's edge)
+      if (!after || after.line !== w.line) assert.ok(gx0 >= geom.marginLeft - 0.5, `${r} p${p} ${g.slot}: past the edge`);
       // its middle left of the word's left edge (in the gap), not over the word (within a px of the edge: the gap after a
       // word that ends in white is a little narrower, src/optical.ts)
       assert.ok((gx0 + gx1) / 2 < w.x0 + 1, `${r} p${p} ${g.slot}: sign centre ${(gx0 + gx1) / 2} over the word (${w.x0})`);

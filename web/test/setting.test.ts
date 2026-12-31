@@ -143,7 +143,7 @@ test("no line touches the next, nor a bar the marks under it: the tight pages, f
     return Math.min(...n.map((x, i) => (x ? (dl.lines[i + 1].y - dl.lines[i].y) / dl.scale - x : Infinity)));
   };
   let tight = 0;
-  for (const [r, p] of [["warsh", 84], ["hafs", 84], ["hafs", 95], ["susi", 321], ["hafs", 538], ["hafs", 539], ["warsh", 7], ["warsh", 418], ["khalaf_an_hamzah", 7], ["warsh", 3]] as const) {
+  for (const [r, p] of [["warsh", 7], ["warsh", 94], ["warsh", 245], ["warsh", 418], ["warsh", 566], ["susi", 440], ["susi", 555], ["khalaf_an_hamzah", 7], ["khalaf_an_hamzah", 86], ["hafs", 84]] as const) {
     const v = loadView(r, p), dl = layoutSpaced(shaper, v, opt), even = layoutPage(shaper, v, opt);
     assert.ok(room(dl) >= LINE_CLEAR - 1e-6, `${r} p${p}: ${room(dl).toFixed(0)}`);
     assert.equal(dl.height, even.height);
@@ -179,13 +179,13 @@ test("pages 1 and 2: the few lines in the middle of a page as tall as the others
 });
 
 test("the margins hold the highest mark of a first line and the deepest letter of a last one", () => {
-  for (const [r, p] of [["hafs", 82], ["warsh", 353], ["hafs", 294], ["warsh", 378]] as const) {
+  for (const [r, p] of [["khalaf_an_hamzah", 171], ["khalaf_an_hamzah", 225], ["hafs", 581], ["hafs", 294], ["warsh", 378]] as const) {
     const dl = layoutSpaced(shaper, loadView(r, p), { ...opt, style: { ...SLICE_STYLE, lineNumbers: null } });
     let y0 = Infinity, y1 = -Infinity;
     for (const g of dl.glyphs) { const [a, b, c, d] = shaper.inkBounds(g.g); if (a !== c) { y0 = Math.min(y0, g.y - d * g.scale); y1 = Math.max(y1, g.y - b * g.scale); } }
     assert.ok(y0 >= 0 && y1 <= dl.height, `${r} p${p}: ${y0} ${dl.height - y1}`);
     // broken input: no margin at all
-    if (p === 82 || p === 353) assert.ok(y0 - geom.top < 0);
+    if (p === 171 || p === 225) assert.ok(y0 - geom.top < 0);
   }
 });
 

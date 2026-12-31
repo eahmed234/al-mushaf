@@ -153,7 +153,7 @@ test("no pause sign stands on a word the rāwī's āyah ends on: the text's, the
   assert.equal(drawn(loadView("warsh", 30), "2:196:44"), 1);
 });
 
-test("a sign after a line's last word has room in the line; the app's own stands over the word", () => {
+test("a sign after a line's last word has room in the line: an Indo-Pak one, and the app's own", () => {
   const geometry = madinaGeometry(1040, madina.upem, textWidthOf("madinah15")), v = withPauseSigns(loadView("hafs", 42), table);
   const dl = layoutPage(madina, v, { style: SLICE_STYLE, geometry });
   const k = dl.lines.findIndex((l) => l.tail), line = dl.lines[k];
@@ -161,8 +161,11 @@ test("a sign after a line's last word has room in the line; the app's own stands
   const g = dl.glyphs.slice(...line.glyphs).findLast((x) => x.mark === "pause")!, left = g.x + madina.inkBounds(g.g)[0] * g.scale * (g.sx ?? 1);
   assert.ok(left >= geometry.marginLeft - 1, "it stands in the margin");
   assert.ok(left < dl.words.findLast((w) => w.line === line.n)!.x0, "it is not after the word");
-  // no room is kept for the app's own sign, nor with none
-  for (const l of loadView("hafs", 42).lines) assert.equal(tailRoom(madina, lineRuns(madina, l)), 0);
+  // room is kept for the app's own sign too, where it ends a line, and none with no sign
+  for (const l of loadView("hafs", 42).lines) {
+    const runs = lineRuns(madina, l), end = runs.at(-1)?.item;
+    assert.equal(tailRoom(madina, runs) > 0, end?.t === "word" && !!end.pause);
+  }
 });
 
 test("where a rukūʿ ends under a sign, the two stand side by side, the sign at the right (3:171, 13-line p. 100)", () => {

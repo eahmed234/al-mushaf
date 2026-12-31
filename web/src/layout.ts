@@ -12,11 +12,10 @@
  * - A word's pause sign (`pause`) is drawn in the gap after the word, not on its last letter: its own glyph at the
  *   font's size, its foot `PAUSE_SIGN.foot` units up (about the alif's top: where the font and the print raise it),
  *   centred in the gap, `clear` units from any ink at its height on either side; the gap gets a floor that makes that
- *   room (`Run.gapMin`, kept by every fit). At a line's end it stands over the word's end, raised over the ink under
- *   it (as the print sets it there) rather than in the margin; where that is over a sakt's sīn it follows the word, in
- *   room kept for it (`SAKT_PAUSE`). On a word the rāwī's āyah ends on there is none (`withoutEndSigns`). `PauseMode`
- *   "word" (DigitalKhatt's fit) keeps the old way: the sign put back into the text (`drawnItem`) and shaped with the
- *   word, where the font sets it.
+ *   room (`Run.gapMin`, kept by every fit). At a line's end it follows the word the same way, at the same height,
+ *   `clear` from its ink and from a sakt's sīn, the line kept shorter by that much (`tailRoom`; `LINE_END_PAUSE`). On a
+ *   word the rāwī's āyah ends on there is none (`withoutEndSigns`). `PauseMode` "word" (DigitalKhatt's fit) keeps the
+ *   old way: the sign put back into the text (`drawnItem`) and shaped with the word, where the font sets it.
  * - The Indo-Pak muṣḥafs' pause signs (`Pause.set`, put in by src/pausesigns.ts; `INDOPAK_PAUSE`) are set as their print sets
  *   them: low in the gap after the word, several in a column, the line kept shorter for one after its last word; and over
  *   an āyah's circle, several in a row, beside the small ع where a rukūʿ ends there and is drawn. The app's own sign stands
@@ -99,8 +98,8 @@ export interface Mark {
 export type Item =
   | {
     t: "word"; slot: string; text: string | null; hafs?: string | null; added?: boolean; farsh?: boolean; marks?: Mark[];
-    /** The pause sign over the word's end: `mark` (U+06D6-U+06DB) stands at code-point index `at` of the drawn text
-     *  (`text`, else `hafs`). */
+    /** The word's pause sign: `mark` (U+06D6-U+06DB) stands at code-point index `at` of the drawn text (`text`, else
+     *  `hafs`). */
     pause?: Pause;
     /** Ids of this word's rules that differ from Ḥafṣ but placed no letter. */
     bars?: number[];
@@ -1835,7 +1834,7 @@ function liftDot(shaper: Pick<Shaper, "glyphCommands">, sign: DrawGlyph, word: r
     for (let by = TUL_FINE; by <= TUL_NEAR; by += TUL_FINE) if (clear({ ...dot, y: dot.y - by * s })) { dot.y -= by * s; break; }
   }
 }
-/** Font units a pause sign over a ṭūl sign keeps from it, at the least. */
+/** Font units an Indo-Pak pause sign lifted over a ṭūl sign keeps from it, at the least. */
 const TUL_UNDER_PAUSE = 24;
 
 /** The square under a lām with taghlīẓ (full) or a rāʾ with tarqīq (empty), font units: centred under its letter's ink and as
@@ -1873,7 +1872,7 @@ const OVER_MOVES = (() => {
   return out.sort((a, b) => Math.hypot(...a) - Math.hypot(...b) || b[1] - a[1] || b[0] - a[0]);
 })();
 /** Sets `sign` (its place not given yet) over the letter whose drawn glyphs are `own`, clear of `ink` (page px), its left edge not left
- *  of `from` (a pause sign that follows the word keeps its distance: `SAKT_PAUSE`). False where no place in reach is clear: it is then
+ *  of `from` (a pause sign after the word at a line's end keeps its distance). False where no place in reach is clear: it is then
  *  left right over its letter. */
 export function placeOver(shaper: Pick<Shaper, "glyphCommands" | "inkBounds">, sign: DrawGlyph, own: readonly DrawGlyph[], ink: readonly DrawGlyph[], from = -Infinity): boolean {
   const s = sign.scale / (sign.g < 0x10000 ? SAKT.scale : 1), sx = sign.scale * (sign.sx ?? 1), [a, b, c] = shaper.inkBounds(sign.g);
@@ -2040,8 +2039,8 @@ export function naturalWidth(runs: readonly Run[], space: number): number {
 /** The pause sign drawn apart (the module's docstring): its foot `foot` font units over the baseline (the alif is 783
  *  high; the font sets the sign at 800-920 over the last letter), at `scale` of the font's size, `clear` units sideways
  *  from every glyph of either word that reaches above `reach` units (so it stands between the words, not over a
- *  letter's body: only a low tail or a mark under the line may run under it). At a line's end, over the word's end:
- *  `clear` units over the ink under it. */
+ *  letter's body: only a low tail or a mark under the line may run under it). At a line's end as between two words:
+ *  after the word, `clear` from its ink there. */
 export const PAUSE_SIGN = { foot: 850, clear: 80, scale: 1, reach: 200 } as const;
 const PAUSE_CP = /^[\u06d6-\u06db]$/u;
 /** The Indo-Pak muṣḥafs' signs, as their print sets them: in the gap after the word like the app's own, but low, their foot
@@ -2114,10 +2113,10 @@ function rowFloor(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, a: Run, b: Run)
   }
   return need;
 }
-/** `after: false`: at a line's end the app's own sign stands over the word's end also where a sakt's sīn is there.
- *  `room: false`: no room is kept for a sign that follows the word, and it hangs past the edge (the broken inputs of
- *  web/test/over_signs.test.ts). */
-export const SAKT_PAUSE = { after: true, room: true };
+/** The app's own sign at a line's end. `after: false`: it stands over the word's end, its left edge at the word's
+ *  leftmost ink. `room: false`: no room is kept for it, and it hangs past the text's edge (the broken inputs of
+ *  web/test/layout.test.ts and over_signs.test.ts). The Indo-Pak signs are after their word with room kept either way. */
+export const LINE_END_PAUSE = { after: true, room: true };
 /** The left edge of the sīn of a sakt of run `a`'s word where `placeOver` first puts it, centred over the highest glyph of
  *  its letter (of two sakts, the leftmost): font units from the run's left; null where the word has none. `rules`: the
  *  view's; `xs`: the line's horizontal scale, which moves the letters and leaves the sīn its width. */
@@ -2139,58 +2138,37 @@ export function sinLeft(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, a: Run, r
   }
   return left;
 }
-/** For the word of run `a` at a line's end, with the app's own sign: the left edge of a sakt's sīn (`sinLeft`) where the
- *  sign's place over the word's end is over it (nearer than `OVER_SIGN.pause`), else null. The sign belongs after the word,
- *  not on a letter of it, so there it follows the word, and keeps clear of the sīn as of the word's own glyphs. */
-export function saktUnderPause(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, a: Run, rules: readonly ViewRule[], xs = 1): number | null {
-  const it = a.item;
-  if (!SAKT_PAUSE.after || it.t !== "word" || !it.pause || it.pause.set) return null;
-  const left = sinLeft(shaper, a, rules, xs), upA = left === null ? null : bandInk(shaper, a.pieces, 1, Infinity);
-  if (left === null || !upA) return null;
-  const { box } = pauseGlyph(shaper, it.pause);
-  return left < upA[0] + box[2] - box[0] + OVER_SIGN.pause ? left : null;
-}
-/** The room at a line's end for a sign that stands after its last word, font units (0 for none): an Indo-Pak sign, or the
- *  app's own where `sin` is the sīn it follows past (`saktUnderPause`). The line is fitted to that much less. */
-export function tailRoom(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, runs: readonly Run[], sin: number | null = null): number {
+/** The room at a line's end for the pause sign after its last word, font units (0 where it has none): the sign's width
+ *  and `clear`, less the white the word has there at its edge at the sign's height; with the app's own sign, past a
+ *  sakt's sīn as well (`sinLeft`; `rules`: the view's, `xs`: the line's horizontal scale). The line is fitted to that
+ *  much less. */
+export function tailRoom(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, runs: readonly Run[], rules: readonly ViewRule[] = [], xs = 1): number {
   const a = runs[runs.length - 1], it = a?.item;
-  if (it?.t !== "word" || !it.pause || (!it.pause.set && (sin === null || !SAKT_PAUSE.room))) return 0;
+  if (it?.t !== "word" || !it.pause || (!it.pause.set && !LINE_END_PAUSE.room)) return 0;
   const { box, foot } = pauseGlyph(shaper, it.pause);
-  const ink = bandInk(shaper, a.pieces, ...pauseBand(box, foot));
+  const ink = bandInk(shaper, a.pieces, ...pauseBand(box, foot)), sin = it.pause.set ? null : sinLeft(shaper, a, rules, xs);
   return Math.max(0, box[2] - box[0] + PAUSE_SIGN.clear - Math.min(ink ? ink[0] : 0, sin ?? Infinity));
 }
 /** Where the sign of run `a` is drawn: its glyph origin, font units, x from `a`'s left edge (negative: into the gap),
  *  y up from the baseline. In a gap of `gap` units before run `b`: centred between the two runs' ink over the
  *  baseline, then moved to keep `clear` from both runs' glyphs above `reach` (the gap's floor makes room for that). With
- *  no `b` (the line's end): its left ink edge at the word's leftmost ink over the baseline, over the word's end, its
- *  foot `clear` over the ink under it. After the word there, at its usual height and in the room of `tailRoom`: an
- *  Indo-Pak sign, and the app's own where `sin` is the left edge of a sakt's sīn (`sinLeft`). */
+ *  no `b` (the line's end): after the word, in the room of `tailRoom`, `clear` from its ink at the sign's height and from
+ *  `sin`, the left edge of a sakt's sīn (`sinLeft`). */
 export function placePause(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, a: Run, b: Run | null, gap: number, pause: Pause, sin: number | null = null): { g: number; x: number; y: number } {
   const { g, box, foot: at } = pauseGlyph(shaper, pause);
   const w = box[2] - box[0];
   const C = PAUSE_SIGN.clear;
   const [y0, y1] = pauseBand(box, at);
-  const upA = bandInk(shaper, a.pieces, 1, Infinity);
-  const aUp = upA ? upA[0] : 0;
-  if (!b && (pause.set || sin !== null)) {
-    const ink = bandInk(shaper, a.pieces, y0, y1);
-    return { g, x: Math.min(ink ? ink[0] : 0, sin ?? Infinity) - C - w - box[0], y: at - box[1] };
-  }
+  const ia = bandInk(shaper, a.pieces, y0, y1);
   if (!b) {
-    // over the word's end: clear of everything under the sign
-    const x0 = aUp;
-    let foot = at;
-    for (const p of a.pieces) {
-      const [pa, , pc, pd] = shaper.inkBounds(p.g);
-      if (pa === pc || p.x + pc * p.scale <= x0 - C || p.x + pa * p.scale >= x0 + w + C) continue;
-      foot = Math.max(foot, p.y + pd * p.scale + C);
-    }
-    return { g, x: x0 - box[0], y: foot - box[1] };
+    const ink = ia ? ia[0] : 0;
+    if (!pause.set && !LINE_END_PAUSE.after) return { g, x: ink - box[0], y: at - box[1] };
+    return { g, x: Math.min(ink, sin ?? Infinity) - C - w - box[0], y: at - box[1] };
   }
-  const upB = bandInk(shaper, b.pieces, 1, Infinity);
-  const bUp = -gap - b.advance + (upB ? upB[1] : b.advance);
+  const upA = bandInk(shaper, a.pieces, 1, Infinity), upB = bandInk(shaper, b.pieces, 1, Infinity);
+  const aUp = upA ? upA[0] : 0, bUp = -gap - b.advance + (upB ? upB[1] : b.advance);
   let x0 = (aUp + bUp) / 2 - w / 2;
-  const ia = bandInk(shaper, a.pieces, y0, y1), ib = bandInk(shaper, b.pieces, y0, y1);
+  const ib = bandInk(shaper, b.pieces, y0, y1);
   if (ia && x0 + w > ia[0] - C) x0 = ia[0] - C - w;
   if (ib && x0 < -gap - b.advance + ib[1] + C) x0 = -gap - b.advance + ib[1] + C;
   return { g, x: x0 - box[0], y: at - box[1] };
@@ -2201,7 +2179,7 @@ export function widestLine(shaper: Shaper, views: readonly PageView[]): number {
   const sp = shaper.shapeWord(" ").advance;
   // a line with a `width` must fit its share of the line: it counts as natural width / width
   return Math.max(...views.map((v) => withSignForms(withoutEndSigns(v))).flatMap((v) => v.lines.filter((l) => l.type === "text")
-    .map((l) => { const rs = lineRuns(shaper, l), end = rs[rs.length - 1]; return (naturalWidth(rs, sp) + tailRoom(shaper, rs, end && saktUnderPause(shaper, end, v.rules))) / (l.width ?? 1); })), 1);
+    .map((l) => { const rs = lineRuns(shaper, l); return (naturalWidth(rs, sp) + tailRoom(shaper, rs, v.rules)) / (l.width ?? 1); })), 1);
 }
 
 export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions): DrawList {
@@ -2253,15 +2231,12 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
     const lineTarget = target * (line.width ?? 1);
     const centred = line.width !== undefined || line.type === "basmalah";
     const fitted = (room: number) => fit(runs0, { shaper, space, target: lineTarget - room, naturalWidth: nat, centred, type: line.type, page: view.page, line });
-    let tail = tailRoom(shaper, runs0), f = fitted(tail);
-    // the app's own sign on the line's last word, where over the word's end it would be on a sakt's sīn (the word as fitted):
-    // it follows the word, and the line is fitted again with room for it
-    const last = f.runs[f.runs.length - 1], under = last ? saktUnderPause(shaper, last, view.rules, f.xScale) : null;
-    // (the room by the word as fitted, which a fit with the room may set a little anew; a line stretched sideways stretches the
-    // sign too)
-    for (let k = 0; under !== null && k < 3; k++) {
-      const end = f.runs[f.runs.length - 1], xs = f.xScale ?? 1;
-      const need = tailRoom(shaper, f.runs, sinLeft(shaper, end, view.rules, xs)) * Math.max(1, xs);
+    let tail = tailRoom(shaper, runs0, view.rules), f = fitted(tail);
+    // (the app's own sign: the room by the word as fitted, which a fit with the room may set a little anew; a line
+    // stretched sideways stretches the sign too)
+    const end = f.runs[f.runs.length - 1]?.item, own = end?.t === "word" && !!end.pause && !end.pause.set;
+    for (let k = 0; own && k < 3; k++) {
+      const xs = f.xScale ?? 1, need = tailRoom(shaper, f.runs, view.rules, xs) * Math.max(1, xs);
       if (need <= tail + 0.5) break;
       f = fitted((tail = need));
     }
@@ -2275,7 +2250,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
       decorations.push({ kind: "label", x: ln.x, y: Math.round(y), text: String(line.n), size: ln.size, colour: ln.colour, anchor: "start", font: style.bar.labelFont, role: "line" });
     }
     let over: [number, number] | null = null;   // the sajdah line being drawn: [right, left] px
-    let followed = null as DrawGlyph | null;   // the app's own pause sign that follows the line's last word (`SAKT_PAUSE`)
+    let followed = null as DrawGlyph | null;   // the app's own pause sign after the line's last word
     const squares: { g: number; base: DrawGlyph; slot: string }[] = [];   // the line's squares, set once its ink is
     const madds: { dg: DrawGlyph; word: [number, number]; upOnly: boolean }[] = [];   // the madd signs, held to the line's ink once it is all drawn
     const signsOver: { sign: DrawGlyph; own: DrawGlyph[]; low?: boolean }[] = [];   // the signs over its letters, the same (`overSigns`); `low`: the small ḍammah of a tanwīn, under its letter or over it
@@ -2400,15 +2375,17 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
         // the pause sign, in the gap after the word (PAUSE_SIGN), in the word's ink (black; grey for a word drawn
         // from Ḥafṣ's text)
         const next = f.runs[i + 1] ?? null;
-        const pp = placePause(shaper, run, next, next ? f.gaps[i] : 0, it.pause, !next && under !== null ? sinLeft(shaper, run, view.rules, xs) : null);
+        const ends = !next && !it.pause.set;
+        const pp = placePause(shaper, run, next, next ? f.gaps[i] : 0, it.pause, ends ? sinLeft(shaper, run, view.rules, xs) : null);
         const dg: DrawGlyph = { g: pp.g, x: x + pp.x * s * xs, y: y - pp.y * s, scale: s * PAUSE_SIGN.scale, colour: base, slot, mark: "pause" };
         if (xs !== 1) dg.sx = xs;
-        // over the word (a line's end) its place is by the font's maddah: clear of the taller ṭūl sign
+        // an Indo-Pak column's place is by the font's maddah: where the taller ṭūl sign reaches into it, it goes over that
+        // (the app's own sign, beside the word, never meets one)
         const [px0, py0, px1] = shaper.inkBounds(pp.g);
-        for (const [l, r, top] of tops) if (l < dg.x + px1 * dg.scale * xs && r > dg.x + px0 * dg.scale * xs)
+        if (it.pause.set) for (const [l, r, top] of tops) if (l < dg.x + px1 * dg.scale * xs && r > dg.x + px0 * dg.scale * xs)
           dg.y = Math.min(dg.y, top - TUL_UNDER_PAUSE * s + py0 * dg.scale);
         glyphs.push(dg);
-        if (!next && under !== null) followed = dg;
+        if (ends) followed = dg;
       }
       const row = rowOver(shaper, run);
       if (row) {
@@ -2473,7 +2450,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
     }
     for (const q of signsOver) {
       const ink = glyphs.slice(g0);
-      // (a sakt's sīn does not come back towards the pause sign that follows its word)
+      // (a sakt's sīn does not come back towards the pause sign after its word at a line's end)
       const sign = q.sign.g === sinG && followed?.slot === q.sign.slot ? followed : null;
       const from = sign ? sign.x + shaper.inkBounds(sign.g)[2] * sign.scale * (sign.sx ?? 1) + PAUSE_SIGN.clear * s * xs : undefined;
       const clear = q.low === undefined ? placeOver(shaper, q.sign, q.own, ink, from) : placeDamma(shaper, q.sign, q.own[0], q.low, ink, s);

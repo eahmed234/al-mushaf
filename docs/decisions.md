@@ -819,6 +819,9 @@ Places:
 
 ## Rendering
 
+- **A pause sign follows its word** (the maintainer, 2026-12-30): it is not on the last letter and does not belong to
+  it. It stands after the word at its usual height, within a line and at a line's end alike, and the line keeps room for
+  it there. How: [render.md](render.md), "Pause signs".
 - **Squares for the lām and the rāʾ** (the maintainer, 2026-12-23): a lām read with taghlīẓ has a full square under
   it, a rāʾ read with tarqīq an empty one. The other reading of each (the lām's tarqīq, the rāʾ's tafkhīm) is not
   signed, nor is a rāʾ with a kasrah, which all read thin (wafi 164). Drawn with the madd signs, from the same data,
