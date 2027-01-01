@@ -549,7 +549,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `send.ts` | a text or a file handed to the share sheet: the app's Share plugin, else the browser's |
 | `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, whole in the Settings tab, with the privacy page and the address to write to under it; at `/about/` without the lines that page says itself (ours, and the books). A line's sentence of what it is there for is optional; Noto Sans Arabic has none yet |
 | `bookmarks.ts`, `sets.ts` | the bookmarks, and the saved sets of choices, as kept in `localStorage`: read back whatever is there, added to, taken from. `sets.ts` also reads a link's choices beside the reader's own (`lentChoices`, `knownChoices`) and says which view boxes are ticked (`shownBoxes`) |
-| `name.ts` | the name in both languages, the site's address (`SITE`) and the address to write to (`CONTACT`) |
+| `name.ts` | the name in both languages, the site's address (`SITE`), the address to write to (`CONTACT`) and the mail link of a report (`mailUrl`) |
 | `search.ts` | the search of the text: `searchText` (written by `assets.mjs`), letters folded to their skeleton, whole words first, then words near them |
 | `hizb.ts` | the 240 quarters of the ḥizb and where each begins; `quarterOn` a page |
 | `juzquarters.ts`, `margin_words.ts` | the 30 juzʾ in four parts, as an Indo-Pak print has them: the table of `site.json`, the part a page is in, the running head, Go to's list and the margin's words; their outlines in Amiri Bold, written by `scripts/margin_words.ts` |
@@ -1606,8 +1606,9 @@ words is kept on one of them, and the other's card names it "with the next word"
 the reading's, not the drawn page's (no sign added, no maddah taken off).
 
 The card's foot bookmarks the āyah, shares it, or reports a mistake. A report is the place, the word, the choices and the build
-(`reportBody`), handed over three ways: shared by the device's own sheet (`send.ts`; for whoever has no GitHub account), put in the form
-for a new issue on the project's GitHub page, or copied. Nothing is sent from the reader.
+(`reportBody`), handed over four ways: by email to `CONTACT` (a `mailto:` link, `mailUrl` in `name.ts`; the device's mail app opens with
+the details in it), shared by the device's own sheet (`send.ts`), put in the form for a new issue on the project's GitHub page, or copied.
+Nothing is sent from the reader.
 
 **Stop here**, at the card's foot (the verses over it can be longer than a phone's card), with the number of ways where there are several, redraws
 the word in its stop form and the next word as a fresh start, the word framed by a dashed box. A stop of the setting has no box; its

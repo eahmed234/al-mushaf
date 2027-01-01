@@ -26,7 +26,7 @@ export const LANDING_AR: Readonly<Record<string, string>> = {
   "No other reader has this page.": "ولا يشاركه في هذه الصفحة راوٍ آخر.",
   "Press a letter to change the reader": "اضغط على حرف لتغيير الراوي",
   "Tap a word to see why it is read that way": "المس كلمة لتعرف وجه قراءتها",
-  "Words that differ from Ḥafṣ are coloured. Tap one for the rule, with its line from the Shāṭibiyyah or the Durrah.": "الكلمات التي تخالف رواية حفص ملونة. المس إحداها يظهر لك حكمها مع شاهده من الشاطبية أو الدرة.",
+  "Words that differ from Ḥafṣ are marked. Tap one for the rule, with its line from the Shāṭibiyyah or the Durrah.": "الكلمات التي تخالف رواية حفص مميّزة. المس إحداها يظهر لك حكمها مع شاهده من الشاطبية أو الدرة.",
   "Three lines of al-Baqarah as Warsh reads them, with one word pressed": "ثلاثة أسطر من سورة البقرة برواية ورش، وقد اختيرت فيها كلمة",
   "The word as Warsh reads it": "الكلمة برواية ورش",
   "The same word as Ḥafṣ reads it": "الكلمة نفسها برواية حفص",

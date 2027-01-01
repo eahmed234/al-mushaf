@@ -7,3 +7,7 @@ export const NAME_AR = "وجوه";
 export const SITE = "https://wujuh.app";
 /** Where to write: shown on the page about the muṣḥaf, the privacy page and in the app's credits. */
 export const CONTACT = "support@wujuh.app";
+/** A mail to it about a word: the subject names the reading and the place, as the report's form does, and the body is the
+ *  report's own text, its lines broken as a mail link breaks them (RFC 6068). Nothing else is put in it. */
+export const mailUrl = (r: { rawi: string; place: string }, body: string): string =>
+  `mailto:${CONTACT}?subject=${encodeURIComponent(`${r.rawi}, ${r.place}`)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;

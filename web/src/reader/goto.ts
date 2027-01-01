@@ -231,7 +231,7 @@ function renderMarks() {
     return `<li class="bm"><button data-bm="${i}"><span class="sa" lang="ar" dir="rtl">${esc(surahName(b.surah)?.name ?? "")}</span>` +
       `<span class="se"><b>${esc(markPlace(b))}</b><small>${esc(NAMES[here(b.rawi) ?? b.rawi] ?? b.rawi)}</small></span>${page ? `<span class="sp">${t("p. {0}", page)}</span>` : ""}</button>` +
       `<button class="x" data-bm-x="${i}" aria-label="${esc(t("Remove the bookmark {0}", markPlace(b)))}">${CLOSE_ICON}</button></li>`;
-  }).join("") || `<li class="empty">${t("No bookmarks yet. Bookmark a page here, or an āyah from the card of any of its words (press a word and hold).")}</li>`;
+  }).join("") || `<li class="empty">${t("No bookmarks yet. Bookmark a page here, or an āyah from the card of any of its words (tap a word).")}</li>`;
 }
 /** A list's `i`th control after one was taken from it or put back: that one, else the last, else `other`. */
 export function focusAt(box: HTMLElement, selector: string, i: number, other: string) {

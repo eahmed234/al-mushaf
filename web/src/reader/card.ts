@@ -13,6 +13,7 @@ import { ayahPage, type AyahIndex } from "../nav.ts";
 import { ayahAt, ayatOf, type PageAyah } from "../ayat.ts";
 import { toggled, type Bookmark } from "../bookmarks.ts";
 import { reportUrl, reportBody, shareText, ayahLink, type Report } from "../share.ts";
+import { mailUrl } from "../name.ts";
 import { waysOf } from "../stopmarks.ts";
 import { num, said, t, arDigits, term, saidCites, isArabic, named } from "../i18n.ts";
 import { esc, SURAH_WORD } from "../a11y.ts";
@@ -327,8 +328,9 @@ function reportOf(r: Reading, slot: string): Report {
 async function actOn(r: Reading, slot: string, act: Act) {
   const say = (html: string) => { const n = card.querySelector(".act-note"); if (n) { n.innerHTML = html; n.scrollIntoView({ block: "nearest" }); } };
   if (act === "report") {
-    say(`<p>${t("Share this word’s details with someone who can pass them on to us, or send them by a form on GitHub, which is public and needs an account. Nothing is sent until you send it.")}</p>` +
-      `<div class="acts"><button data-act="send">${t("Share the details")}</button><a class="btn" target="_blank" rel="noopener" href="${esc(reportUrl(reportOf(r, slot)))}">${t("Open the form")}</a><button data-act="copy">${t("Copy the details")}</button></div>`);
+    const rep = reportOf(r, slot);
+    say(`<p>${t("Send this word’s details to us by email, share them with someone who can pass them on, or use a form on GitHub, which is public and needs an account. Nothing is sent until you send it.")}</p>` +
+      `<div class="acts"><a class="btn" href="${esc(mailUrl(rep, reportBody(rep)))}">${t("Email")}</a><button data-act="send">${t("Share the details")}</button><a class="btn" target="_blank" rel="noopener" href="${esc(reportUrl(rep))}">${t("Open the form")}</a><button data-act="copy">${t("Copy the details")}</button></div>`);
     for (const x of ["send", "copy"] as const) card.querySelector<HTMLElement>(`.act-note [data-act=${x}]`)!.addEventListener("click", () => void actOn(r, slot, x));
     return;
   }

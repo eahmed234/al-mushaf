@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { cardRules, placeLine, wordPlace } from "../src/card.ts";
 import { verseOf, type Item, type PageView } from "../src/layout.ts";
 import { loadView } from "../scripts/node.ts";
+import { CONTACT, mailUrl } from "../src/name.ts";
+import { reportBody, reportUrl, type Report } from "../src/share.ts";
 
 const words = (v: PageView) => v.lines.flatMap((l) => (l.type === "text" ? l.items : []));
 
@@ -77,4 +79,25 @@ test("the head keeps a gap under its names, where the body scrolled under it is 
   const gap = (text: string) => Number(/#card \.ch \{[^}]*padding-block: \d+px (\d+)/.exec(text)?.[1]);
   assert.ok(gap(css) >= 4, `${gap(css)} px`);
   assert.equal(gap(css.replace("padding-block: 8px 6px", "padding-block: 8px 0")), 0, "broken input: a line cut off against the names");
+});
+
+const MAIL: Report = { rawi: "Warsh ʿan Nāfiʿ", page: "page 3, 15 lines", place: "Āyah 2:8 · word 3 [2:8:3]", word: "x & y?", choices: ["a: b #1"], stop: null, shown: "madinah script", version: "v %" };
+/** What keeps a mail link from saying a report to the project, and no more than it. */
+function mailFaults(link: string, r: Report): string[] {
+  const out: string[] = [];
+  const m = /^mailto:([^?]*)\?subject=([^&#? \n]*)&body=([^&#? \n]*)$/.exec(link);
+  if (!m) return ["not an address, a subject and a body, each encoded"];
+  if (m[1] !== CONTACT) out.push("address");
+  if (decodeURIComponent(m[2]) !== `${r.rawi}, ${r.place}`) out.push("subject");
+  if (decodeURIComponent(m[3]) !== reportBody(r).replace(/\n/g, "\r\n")) out.push("body");
+  return out;
+}
+
+test("a report by mail goes to the project, named as the form names it, with what \"Copy the details\" copies", () => {
+  const link = mailUrl(MAIL, reportBody(MAIL));
+  assert.deepEqual(mailFaults(link, MAIL), []);
+  assert.equal(new URL(reportUrl(MAIL)).searchParams.get("title"), `${MAIL.rawi}, ${MAIL.place}`);
+  assert.deepEqual(mailFaults(link.replace(CONTACT, "someone@example.com"), MAIL), ["address"]);
+  assert.deepEqual(mailFaults(link.slice(0, link.indexOf("&body=")) + `&body=${reportBody(MAIL)}`, MAIL), ["not an address, a subject and a body, each encoded"]);
+  assert.deepEqual(mailFaults(link + "&cc=x%40example.com", MAIL), ["not an address, a subject and a body, each encoded"]);
 });

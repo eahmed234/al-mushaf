@@ -385,6 +385,8 @@ button.rw[aria-disabled=true] { color: var(--dim); cursor: default; }
 .tabs button { height: 44px; flex: 1 1 0; border: 0; border-radius: 9px; background: none; font-size: var(--f14); font-weight: 500; }
 .tabs button[aria-selected=true] { background: var(--ink); color: var(--on); font-weight: 600; }
 .tabs button:hover:not([aria-selected=true]) { background: var(--table); }
+/* (on the narrowest phones four labels of equal width do not fit in Arabic: each takes what its word needs) */
+@media (max-width: 359px) { .tabs { gap: 3px; } .tabs button { flex: 1 1 auto; min-width: 0; padding: 0 4px; } }
 .gp { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .gp[hidden] { display: none; }
 .fields { display: flex; gap: 8px; align-items: flex-end; }
@@ -645,7 +647,7 @@ details.shahid > summary.cites { min-height: 44px; padding-block: 8px 19px; marg
 #card .other small { flex: 1 1 100%; font-size: var(--f125); color: var(--mute); }
 #card .acts { display: flex; flex-wrap: wrap; gap: 6px; }
 #card .acts button, #card .acts .btn { min-height: 44px; padding: 0 12px; font-size: var(--f13); }
-#card .acts .btn { display: inline-flex; align-items: center; border: 1.5px solid var(--ink); border-radius: 12px; color: var(--ink); font-weight: 600; text-decoration: none; }
+#card .acts .btn { display: inline-flex; align-items: center; border: 1.5px solid var(--ink); border-radius: 12px; color: var(--ink); font-weight: 500; text-decoration: none; }
 #card .cfoot { flex: none; display: flex; border-top: 1px solid var(--line); padding: 4px 8px; }
 #card .cfoot button { flex: 1 1 0; min-width: 0; height: auto; min-height: 50px; flex-direction: column; gap: 2px; padding: 4px 2px; border: 0; background: none;
   font-size: var(--f125); line-height: var(--lh15); font-weight: 500; text-align: center; overflow-wrap: anywhere; }
@@ -655,7 +657,8 @@ details.shahid > summary.cites { min-height: 44px; padding-block: 8px 19px; marg
 #card .act-note { font-size: var(--f13); margin-top: 8px; scroll-margin-bottom: 72px; }   /* (clear of the foot) */
 #card .act-note:empty { display: none; }
 #card .act-note p { margin: 0; }
-#card .act-note .acts { margin-top: 8px; }
+#card .act-note .acts { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; }   /* (a report's four ways, two and two) */
+#card .act-note .acts .btn { justify-content: center; text-align: center; }
 :is(#card, #tour) ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
 :is(#card, #tour) li { font-size: 15px; line-height: var(--lh14); padding-block: 8px; }
 :is(#card, #tour) li + li { border-top: 1px solid var(--line); }
