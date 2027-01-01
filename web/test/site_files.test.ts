@@ -2,7 +2,7 @@
  *  `npm run assets` has run, that the published tree carries them. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { MARK } from "../src/mark.ts";
 import { appSiteProblems, assetHeaders, baseOf, buildStamp, juzProblems, layoutCredit, LAYOUTS, notFoundPage, securityHeaders, siteLayout, STAMP_INPUTS } from "../scripts/site_files.ts";
@@ -162,4 +162,32 @@ test("only where the apps fetch may another site read an answer", () => {
   assert.equal(originProblems(apps + all).length, 3, "the rules before what takes the header away");
   assert.equal(originProblems(headers.replace("  ! Access-Control-Allow-Origin\n", "")).length, 6, "nothing taken away");
   assert.deepEqual(originProblems(`${headers}/pack/*\n  Access-Control-Allow-Origin: *\n`), ["any site can read /pack/v5/index.json"], "a path no app asks for");
+});
+
+/** What a page, stylesheet or script names that the policy above would refuse: a data: URL, or a file of another origin
+ *  taken as a style, a font, a picture or a script (a link a person follows is not fetched by the page). */
+function refusedSources(text: string): string[] {
+  const other = `["']?(?:https?:)?//`;
+  const forms = [
+    /\bdata:(?:[a-z]+\/[\w.+-]+)?[;,][^"')\s]{0,30}/giu,
+    new RegExp(`(?:url\\(|@import)\\s*${other}[^"')\\s]*`, "giu"),
+    new RegExp(`<(?:script|img|source|iframe|video|audio)\\b[^>]*\\ssrc=${other}[^"'\\s>]*`, "giu"),
+    new RegExp(`<link\\b(?=[^>]*\\brel=["'](?:stylesheet|preload|modulepreload|icon|apple-touch-icon|manifest)["'])[^>]*\\bhref=${other}[^"'\\s>]*`, "giu"),
+  ];
+  return forms.flatMap((f) => text.match(f) ?? []);
+}
+
+test("no page, style or script names a source the site's policy refuses", () => {
+  assert.match(securityHeaders([]), /Content-Security-Policy: default-src 'self'; script-src/);
+  assert.ok(!/img-src|font-src/.test(securityHeaders([])), "pictures and fonts go by default-src");
+  const web = fileURLToPath(new URL("..", import.meta.url));
+  const files = [...readdirSync(web).filter((f) => f.endsWith(".html")), ...readdirSync(`${web}src`, { recursive: true, encoding: "utf8" }).filter((f) => /\.(css|ts|html)$/.test(f)).map((f) => `src/${f}`)];
+  assert.ok(files.includes("index.html") && files.includes("src/app.css") && files.length > 50, String(files.length));
+  assert.deepEqual(files.flatMap((f) => refusedSources(readFileSync(web + f, "utf8")).map((m) => `${f}: ${m}`)), []);
+  // broken inputs: the search field's cross as it was, and what else the policy refuses
+  assert.equal(refusedSources(`mask: url("data:image/svg+xml,%3Csvg xmlns='x'%3E") center;`).length, 1);
+  for (const bad of [`@import "https://fonts.example/x.css";`, `src: url(//fonts.example/a.woff2)`, `<img alt="" src="https://example.com/a.png">`, `<link rel="stylesheet" href="https://example.com/a.css">`])
+    assert.equal(refusedSources(bad).length, 1, bad);
+  for (const fine of [`<a href="https://archive.org/x">`, `<link rel="canonical" href="https://wujuh.app/">`, `writeFile({ data: text })`, `url("./fonts/amiri.woff2")`])
+    assert.deepEqual(refusedSources(fine), [], fine);
 });

@@ -1,6 +1,7 @@
 /** A word drawn beside the page as the mushaf writes it, and how a reading's keys and wujūh are named. */
 import { unreadOwn, respellPhrase, respell } from "../indopak.ts";
-import { drawnText, drawnItem, pieces, thanksSign, type Item } from "../layout.ts";
+import { drawnText, drawnItem, pieces, thanksSign, type Item, type ViewRule } from "../layout.ts";
+import { FEATURE_CAT, FEATURE_LABELS, type RuleLabeller } from "../labels.ts";
 import { featureName } from "../labels_said.ts";
 import { farshFeature, farshText } from "../pack.ts";
 import { isArabic, t, said, term } from "../i18n.ts";
@@ -70,6 +71,16 @@ export function keyText(k: CatKey | undefined): string {
   if (!k) return t("An option");
   if (k.kind === "farsh") return `${wordSVG(k.word)} ${k.slot ? `<span class="where">${esc(said(placeOf(k)))}</span>` : ""}`;
   return `<span title="${esc(term(k.sublabel ?? ""))}">${k.label ? esc(cap(term(k.label))) : t("An option")}</span>`;
+}
+/** A rule's name and value, as its card and the differences say them (HTML): the key's, else the stop data's name (`own`),
+ *  else the catalogue's own labels (`labelled`). Null: it has none, and is not said. */
+export function ruleSaid(k: CatKey | undefined, x: ViewRule, labelled: RuleLabeller, own?: { ar?: string | null; en?: string | null }): { head: string; name: string } | null {
+  // a farsh feature (ishmām, ikhtilās) has no catalogue key: its name from labels.ts FEATURE_LABELS
+  const feat = x.cat === FEATURE_CAT && Object.hasOwn(FEATURE_LABELS, x.wajh) ? featureName(x.wajh)! : null;
+  const name = feat ? esc(feat) : own ? dataName(own) : k && (k.kind === "farsh" || k.labels?.[x.wajh]) ? wajhText(k, x.wajh) : "";
+  if (name) return { head: k ? keyText(k) : feat ? t("farsh") : "", name };
+  const l = labelled(x);
+  return l ? { head: "", name: esc(l.legend) } : null;
 }
 /** A key's cites (every wajh's), or one wajh's: one line, the pages of a book together. */
 export const citesOf = (k: CatKey, w?: string): string => citeLine(k.wujuh.filter((x) => w === undefined || x.wajh === w).flatMap((x) => x.cites));

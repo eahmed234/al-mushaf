@@ -1,7 +1,7 @@
 /** Go to: a sūrah and an āyah, words in Arabic, a juzʾ, a page, and the bookmarks. */
 import { stepTo } from "../roving.ts";
 import type { PageView } from "../layout.ts";
-import { ayahPage, ownOf, splitQuery, matchSurahs, noSuchAyah, hafsOf, type HafsAyat, type AyahIndex } from "../nav.ts";
+import { ayahPage, pageAsked, ownOf, splitQuery, matchSurahs, noSuchAyah, hafsOf, type HafsAyat, type AyahIndex } from "../nav.ts";
 import { ayatOf, wordsOfAyah } from "../ayat.ts";
 import { BOOKMARK_STORE, sameMark, listed, readBookmarks, toggled, type Bookmark } from "../bookmarks.ts";
 import { quarterOn, quarter } from "../hizb.ts";
@@ -21,7 +21,7 @@ import { ayahNow } from "./card.ts";
 
 /** What this asks of the rest of the reader. */
 export interface GotoDeps {
-  jump: (page: number, seek?: { page: number; words: (v: PageView) => string[]; } | null, slot?: string | undefined) => void;
+  jump: (page: number, seek?: { page: number; words: (v: PageView) => string[]; } | null, slot?: string | undefined, frame?: boolean) => void;
   juzOf: (page: number) => number | null;
   openPlace: (rawi: string, slot: string, mark: boolean) => Promise<void>;
   paint: (turning?: boolean, come?: string, ahead?: Section[] | undefined) => void;
@@ -106,8 +106,10 @@ const countSaid = (s: Site["surahs"][number], total: number) => {
   const who = NAMES[rawiSel.value] ?? rawiSel.value;
   return t("{0} has {1} āyāt in {2}’s count: choose 1 to {3}.", surahSaid(s), total, who, total);
 };
-/** What a row of the list is of: its sūrah, or the word found. */
-const rowOf = (b: HTMLElement | null): string => (b ? b.dataset.surah ?? b.dataset.hit ?? "" : "");
+/** The words for a page that may stand before a number in the search, in either language of the interface. */
+const PAGE_WORDS = ["page", "p.", "صفحة", "الصفحة"];
+/** What a row of the list is of: its sūrah, the word found, or the page asked for. */
+const rowOf = (b: HTMLElement | null): string => (b ? b.dataset.surah ?? b.dataset.hit ?? (b.dataset.page ? `p${b.dataset.page}` : "") : "");
 const listRows = () => [...gList.querySelectorAll<HTMLButtonElement>("button")];
 /** The list of sūrahs and what is found is one Tab stop: on `keep`, else where the page is, else the first. */
 function restList(keep: string) {
@@ -118,8 +120,13 @@ function renderSurahList() {
   const kept = rowOf(listRows().find((b) => b.tabIndex === 0 && b === document.activeElement) ?? null);
   const here = surahAt(+pageIn.value), { ayah } = splitQuery(gq.value);
   const ss = matchSurahs(site.surahs, gq.value), hits = hitsHtml(gq.value);
+  const asked = pageAsked(gq.value, PAGE_WORDS), last = +gPage.max;
+  const toPage = asked && asked.page >= layout.first && asked.page <= last
+    ? `<li><button data-page="${asked.page}"><span class="no"></span><span class="se">${t("page {0}", asked.page)}</span></button></li>` : "";
+  const nothing = asked ? t("There is no page {0}: choose {1} to {2}.", asked.page, layout.first, last) : t("No sūrah matches “{0}”.", esc(gq.value.trim()));
   const near = (s: Site["surahs"][number]) => (ayah !== null && ss.length <= HAFS_ROWS ? hafsRow(s, ayah) : ""), ix = ayahNow.get(numberingOf(rawiSel.value)?.file ?? "");
-  gList.innerHTML = ss.map((s) => {
+  // (a page asked for by name stands first, for Enter; a number alone lists its sūrahs first)
+  gList.innerHTML = (asked?.named ? toPage : "") + ss.map((s) => {
     // his count has no āyah of that number: where Ḥafṣ's has, his is offered alone; else the sūrah's count is said
     const other = near(s), total = ayah !== null ? noSuchAyah(ix, s.n, ayah) : null;
     if (total !== null) return other || `<li class="empty" data-none="${s.n}">${esc(countSaid(s, total))}</li>`;
@@ -130,7 +137,7 @@ function renderSurahList() {
     return `<li><button data-surah="${s.n}"${s.n === here ? ` aria-current="true"` : ""}>` +
       `<span class="no">${num(s.n)}</span><span class="sa" lang="ar" dir="rtl">${esc(s.name ?? "")}</span>` +
       `<span class="se">${esc(beside)}${s.n === here && ayah === null ? ` <span class="here">${t("you are here")}</span>` : ""}</span><span class="sp">${t("p. {0}", page)}</span></button></li>${other}`;
-  }).join("") + hits || `<li class="empty">${t("No sūrah matches “{0}”.", esc(gq.value.trim()))}</li>`;
+  }).join("") + hits + (asked?.named ? "" : toPage) || `<li class="empty">${nothing}</li>`;
   restList(kept);
   if (kept) listRows().find((b) => b.tabIndex === 0)?.focus({ preventScroll: true });
 }
@@ -280,7 +287,7 @@ async function gotoSurah(n: number) {
   const s = site.surahs.find((x) => x.n === n);
   if (!s) return;
   const raw = gAyah.value.trim() || String(splitQuery(gq.value).ayah ?? "");
-  if (!raw) { leaveGoto(); jump(s.page, null, `${n}:1:1`); return; }
+  if (!raw) { leaveGoto(); jump(s.page, null, `${n}:1:1`, true); return; }
   const a = Number(raw);
   let ix: AyahIndex | null = null;
   try { ix = await ayahIndexOf(rawiSel.value); } catch { /* below */ }
@@ -379,6 +386,7 @@ export function mountGoto() {
     const b = (e.target as Element).closest<HTMLButtonElement>("button");
     if (b?.dataset.surah) void gotoSurah(+b.dataset.surah);
     else if (b?.dataset.hit) { leaveGoto(); void openPlace(rawiSel.value, b.dataset.hit, true); }
+    else if (b?.dataset.page) { leaveGoto(); jump(+b.dataset.page); }
   });
   $("goto-juz").addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>("button[data-page]");

@@ -3,8 +3,8 @@ import { ownHamzah } from "../indopak.ts";
 import { usesPrint, type SignsShown } from "../pausesigns.ts";
 import { choiceOn, stopPlaces } from "../dress.ts";
 import { drawnText, type PageView, type Item, type RukuMark } from "../layout.ts";
-import { FEATURE_CAT, FEATURE_LABELS } from "../labels.ts";
-import { saidLabeller, featureName } from "../labels_said.ts";
+import { FEATURE_CAT } from "../labels.ts";
+import { saidLabeller } from "../labels_said.ts";
 import type { SlimCatalogue } from "../publish.ts";
 import { changedSlots, farshText, resolve, Refused } from "../pack.ts";
 import { sendText } from "../send.ts";
@@ -31,7 +31,7 @@ import type { Section, Reading, StopNote, Stop } from "./types.ts";
 import { state } from "./state.ts";
 import { holdFlash } from "./flash.ts";
 import { numberingOf, ayahIndexOf, catalogues, beside, NAMES, loadPack, loadCat, defaultOf, allPages, site, layout, settings, readingsOf, RAWI } from "./book.ts";
-import { citesOf, keyText, dataName, wajhText, wordSVG, itemSVG } from "./words.ts";
+import { citesOf, ruleSaid, keyText, dataName, wordSVG, itemSVG } from "./words.ts";
 import { needShawahid, keyOf, farshVerse, ruleVerse, shahidHtml, keyShahid } from "./shawahid.ts";
 import { setMargin, openKey } from "./sheet.ts";
 import { keyName, wajhName, inList } from "./notes.ts";
@@ -212,20 +212,12 @@ export function cardItems(r: Reading, slot: string, it: Extract<Item, { t: "word
     const k = keyOf(r.rawi, `${x.cat}@${x.slot}`) ?? keyOf(r.rawi, x.cat);
     const cites = k ? citesOf(k, x.wajh) : ofOwn(x) ? citeLine(own1![1][0][1]) : "";
     const verse = x.cat === FEATURE_CAT ? farshVerse(x.slot, r.rawi) : ruleVerse(x.cat, r.rawi, x.wajh, x.slot);
-    // a farsh feature (ishmām, ikhtilās) has no catalogue key: its name from labels.ts FEATURE_LABELS
-    const feat = x.cat === FEATURE_CAT && Object.hasOwn(FEATURE_LABELS, x.wajh) ? featureName(x.wajh)! : null;
     // a rule of a stop that he reads one way has no key: its name from the stop data (src/stops.ts `rule_names`)
     const own = !k && r.stops?.slots.has(slot) ? r.stops.bundle?.rule_names?.[x.cat]?.[x.wajh] : undefined;
-    let head = k ? keyText(k) : feat ? t("farsh") : "";
-    let name = feat ? esc(feat) : own ? dataName(own)
-      : k && (k.kind === "farsh" || k.labels?.[x.wajh]) ? wajhText(k, x.wajh) : "";
-    if (!name) {
-      // a place past the catalogue's own: the labels of its category (labels.ts); never an id
-      const l = labelled(x);
-      if (!l) return "";
-      head = "";
-      name = esc(l.legend);
-    }
+    // (a place past the catalogue's own: the labels of its category; never an id)
+    const said = ruleSaid(k, x, labelled, own);
+    if (!said) return "";
+    const { head, name } = said;
     const beside = !x.with ? "" : x.with === "next" ? t(", with the next word") : t(", with the word before");
     return `<li>${head ? `<h3>${head}</h3>` : ""}<p>${name}${beside}${x.differs ? ` <span class="from">${t("differs from Ḥafṣ")}</span>` : ""}</p>` +
       `${shahidHtml(verse, cites, shown, change(k))}</li>`;

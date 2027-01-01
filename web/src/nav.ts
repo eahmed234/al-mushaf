@@ -161,6 +161,14 @@ export function foldArabic(s: string): string {
 export const latinDigits = (s: string): string =>
   s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
 
+/** The page a query of Go to's search asks for: a number alone, or one after the word for a page (`words`, in either language;
+ *  never the letter "ص", which is a sūrah's name). `named`: the word was typed, so a page is all that is asked for. */
+export function pageAsked(query: string, words: readonly string[]): { page: number; named: boolean } | null {
+  const m = /^(\D*?)\s*(\d+)$/.exec(latinDigits(query).trim().toLowerCase());
+  if (!m || (m[1] && !words.includes(m[1]))) return null;
+  return { page: Number(m[2]), named: !!m[1] };
+}
+
 /** A query's sūrah and the āyah after it: "2:255", "2 255", "Kahf 10", "٢:٢٥٥". `ayah` null: it names a sūrah alone ("2:",
  *  half typed, too). */
 export function splitQuery(query: string): { surah: string; ayah: number | null } {

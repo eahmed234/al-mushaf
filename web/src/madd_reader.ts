@@ -27,26 +27,6 @@ export function maddShown(view: PageView, side: MaddSide, stopped?: ReadonlySet<
   return { view: m.view, placed: m.placed, alifs: side.alifs, layout: { maddSign: true, noBars: MADD_CATS, squares: true } };
 }
 
-/** The words that carry a bar of a madd kind in `view` (what the bars made tappable on a phone, and which the signs
- *  replace): the view's own rules, so a word `maddView` left as its text has it (no side row) is included too. */
-export function maddBarSlots(view: PageView): Set<string> {
-  const cats = new Map<number, string>(view.rules.map((r) => [r.id, r.cat]));
-  const out = new Set<string>();
-  for (const ln of view.lines) {
-    if (ln.type !== "text") continue;
-    for (const it of ln.items) {
-      if (it.t !== "word" || !it.slot) continue;
-      if ((it.bars ?? []).some((id) => MADD_CATS.has(cats.get(id) ?? ""))) out.add(it.slot);
-    }
-  }
-  return out;
-}
-
-/** The words with a square drawn under a letter of theirs: tappable too (a rule without a bar marks nothing else). */
-export function squareSlots(dl: Pick<DrawList, "glyphs">): Set<string> {
-  return new Set(dl.glyphs.filter((g) => g.mark === "sound" && g.slot).map((g) => g.slot!));
-}
-
 /** What the key says of each sign, by the number of alifs: 1 no maddah, 2 the ordinary maddah, 3 the ṭūl sign (decisions.md,
  *  "Marks, not bars"). */
 export const KEY_SIGNS: readonly { alifs: 1 | 2 | 3; how: string }[] = [

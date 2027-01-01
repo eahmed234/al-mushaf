@@ -7,14 +7,14 @@ import { catalogueLabeller } from "../../src/labels.ts";
 import type { SlimCatalogue } from "../../src/publish.ts";
 import { need, publishedCatalogue, REPO, SHAPES, SHAPES_HOW, VIEW_HOW, type Shapes } from "../../scripts/node.ts";
 import { memoFit } from "../fits.ts";
-import { checkLabels, checkQuarters, checkShaped, checkView } from "../view_checks.ts";
+import { checkCompare, checkLabels, checkQuarters, checkShaped, checkView } from "../view_checks.ts";
 import { byPage, ctx, initCtx, pageOf, stems, viewsDir } from "./drawing.ts";
 import { sha256, type Part, type Unit } from "./unit.ts";
 
 // The twenty ruwāt's views of a page are one job: the lines they share are fitted once (fits.ts `memoFit`), and a
 // view is parsed once for its layouts. Part `views` reads the view alone;
 // part `shaped` the view and HarfBuzz's file; part `labels` the view and its rāwī's published catalogue: a catalogue
-// whose labels change re-runs only that part.
+// whose labels change re-runs only that part; part `compare` the view and Ḥafṣ's of the same page.
 
 /** Every answer labels.ts `catalogueLabeller` can give from a catalogue: per category or key and wajh, and per place
  *  only where the place's answer is another (a place entry that labels as its category does changes nothing drawn). */
@@ -69,6 +69,15 @@ function quarterWords(): { words: ReadonlyMap<string, string>; hash: string } {
   }
   return quarters;
 }
+/** Ḥafṣ's view of a page, which the other nineteen are compared with. */
+let beside: { page: string; view: PageView; hash: string } | undefined;
+function hafsAt(page: string): { view: PageView; hash: string } {
+  if (beside?.page !== page) {
+    const bytes = readFileSync(join(viewsDir(), `hafs_p${page}.json`));
+    beside = { page, view: JSON.parse(bytes.toString("utf8")) as PageView, hash: sha256(bytes) };
+  }
+  return beside;
+}
 let fits: { page: string; fit: FitLine } | undefined;
 export const views: Unit = {
   id: "views",
@@ -88,6 +97,10 @@ export const views: Unit = {
     const parts: Part[] = [{ name: "views", key: hash, run: () => checkView(ctx(), parsed(), fitLine) },
       { name: "shaped", key: sha256(hash, shaped().hash), run: () => checkShaped(shaped().texts, parsed()) },
       { name: "quarters", key: sha256(hash, quarterWords().hash), run: () => checkQuarters(ctx(), parsed(), quarterWords().words, fitLine) }];
+    if (!id.startsWith("hafs_p")) {
+      const hafs = hafsAt(pageOf(id));
+      parts.push({ name: "compare", key: sha256(hash, hafs.hash), run: () => checkCompare(parsed(), hafs.view) });
+    }
     const published = publishedOf(id.replace(/_p\d{3}$/, ""));
     if (published) parts.push({ name: "labels", key: sha256(hash, published.hash), run: () => checkLabels(ctx(), parsed(), published.cat, fitLine) });
     return { parts };

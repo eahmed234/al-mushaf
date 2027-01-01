@@ -22,3 +22,12 @@ test("only the words read otherwise than before the press are marked, and only f
   // broken: a page held after the press has nothing to tell it by
   assert.equal(flashed({ was: new Map([[key, after]]), at: 1000 }, key, after, 1000).slots.size, 0);
 });
+
+test("a word gone to is marked on the page that has it, as it is read", () => {
+  const flash: Flash = { was: new Map(), at: null, only: new Set([word.t === "word" ? word.slot : ""]) };
+  assert.deepEqual([...flashed(flash, flashKey("warsh", 3), before, 0).slots], [...flash.only!]);
+  assert.equal(flashed(flash, flashKey("warsh", 4), loadView("warsh", 4), 0).slots.size, 0, "a page without it starts no moment");
+  assert.equal(flashed({ ...flash, at: 0 }, flashKey("warsh", 3), before, FLASH_MS).slots.size, 0);
+  // broken: told as a choice's marks are, by what the page read before, nothing is marked on a page just gone to
+  assert.equal(flashed({ was: flash.was, at: null }, flashKey("warsh", 3), before, 0).slots.size, 0);
+});

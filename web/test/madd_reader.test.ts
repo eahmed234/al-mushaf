@@ -11,7 +11,7 @@ import { slimCatalogue } from "../src/publish.ts";
 import { changedSlots, defaultView } from "../src/pack.ts";
 import { decodeHash, encodeHash } from "../src/options.ts";
 import { MADD_CATS } from "../src/madd.ts";
-import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, squareSlots, type MaddShown } from "../src/madd_reader.ts";
+import { KEY_SIGNS, KEY_SQUARES, lengthNames, type MaddShown } from "../src/madd_reader.ts";
 import { loadShaper, REPO } from "../scripts/node.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -46,27 +46,19 @@ test("Warsh p3, p77, p497: the data, maddView and layoutPage give the signs and 
   }
 });
 
-test("the reader's consumers: the highlight of changed words reads the resolved view, not the drawn one; the words that had madd bars stay tappable", { skip }, async () => {
+test("the reader's consumers: the highlight of changed words reads the resolved view, not the drawn one; a square is drawn for every word that has one", { skip }, async () => {
   const r = readerPage("warsh", 77);
   const base = defaultView(r.pack);
   assert.equal(changedSlots(base, r.view).size, 0);
   // (the drawn view differs from the default's in each word whose maddah moved: using it would tint them all)
   assert.ok(changedSlots(base, r.madd.view).size > 0);
-  const tap = maddBarSlots(r.madd.view);
-  assert.ok(tap.size > 0);
-  assert.deepEqual([...tap].sort(), [...maddBarSlots(r.view)].sort());
-  // every word with a drawn sign is among them, but where the sign is of a length no rule of the word names (the lāzim's: no rule, no bar)
-  // or the word has its marks in colour (the ṣilah's)
-  const marked = new Set(r.madd.view.lines.flatMap((l) => (l.type === "text" ? l.items : [])).flatMap((i) => (i.t === "word" && i.marks?.length ? [i.slot] : [])));
-  for (const x of r.madd.placed) if ((x.form === "A" || x.form === "B") && x.cat !== "madd_lazim") assert.ok(tap.has(x.slot) || marked.has(x.slot), x.slot);
-  // and so is every word with a square, which had no bar (`bar` in engine/src/keys.rs); the page without signs has none
-  const sq = squareSlots(await draw("warsh", r.madd));
+  // every word with a square, and no other (`bar` in engine/src/keys.rs); the page without signs has none
+  const squares = async (side: Parameters<typeof draw>[1]) => new Set((await draw("warsh", side)).glyphs.filter((g) => g.mark === "sound" && g.slot).map((g) => g.slot!));
+  const sq = await squares(r.madd);
   assert.ok(sq.size > 0);
   assert.deepEqual([...sq].sort(), r.madd.view.lines.flatMap((l) => (l.type === "text" ? l.items : [])).flatMap((i) => (i.t === "word" && (i.thick || i.thin) ? [i.slot] : [])).sort());
-  assert.ok([...sq].some((s) => !tap.has(s)), "the squares add no word of their own");
-  assert.equal(squareSlots(await draw("warsh", { view: r.view })).size, 0);
-  // broken input: a view with no rules has no madd bars
-  assert.equal(maddBarSlots({ ...r.view, rules: [] }).size, 0);
+  // broken input: the view with no signs put in draws no square
+  assert.equal((await squares({ view: r.view })).size, 0);
 });
 
 test("the key names the three signs by the catalogue's own length names", { skip }, () => {

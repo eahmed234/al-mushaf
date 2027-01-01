@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { outlineDist } from "../src/outline.ts";
 import { drawnItem, layoutPage as realLayout, letterIndex, lineRuns, overSigns, overFont, pastPause, PAUSE_SIGN, QUARTER, quarterColumnFor, RUKU_BESIDE, verseOf, type DrawList, type FitContext, type FitLine, type Item, type PageView, type Run, type ViewLine } from "../src/layout.ts";
+import { compareReadings, NOTHING_DONE } from "../src/compare.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import { LINE_PITCH } from "../src/justify.ts";
 import { LINE_CLEAR, lineNeeds, lineShifts } from "../src/setting.ts";
@@ -467,4 +468,46 @@ export function onSinLetter(shaper: Shaper, rules: PageView["rules"], run: Run, 
     });
     return q.g === font.sin && x >= Math.min(...ink) - 0.5 && x <= Math.max(...ink) + 0.5;
   });
+}
+
+/** What a view says of each word: how it is written, and by rule the values its lines give, those that say nothing is
+ *  done left out (a reader with no line does nothing either). */
+function readBy(v: PageView): Map<string, { text: string | null; rules: Map<string, string> }> {
+  const rules = new Map<string, Map<string, Set<string>>>();
+  for (const r of v.rules) if (!NOTHING_DONE.has(r.wajh)) {
+    const at = rules.get(r.slot) ?? new Map<string, Set<string>>();
+    rules.set(r.slot, at.set(r.cat, (at.get(r.cat) ?? new Set()).add(r.wajh)));
+  }
+  return new Map(items(v).flatMap((i) => (i.t === "word" && i.slot ? [[i.slot, { text: i.text, rules: new Map([...(rules.get(i.slot) ?? [])].map(([c, w]) => [c, [...w].sort().join(" ")])) }] as const] : [])));
+}
+
+/** Compare (src/compare.ts), a rāwī's page beside Ḥafṣ's: every word written otherwise is listed; a listed word is written
+ *  otherwise or has a rule that gives the two different values, and then each of its rows sets one value against another;
+ *  a rule both have with different values lists its word. Throws SectionsFailed (tag `compare`); returns the words listed.
+ *  `compare`: the function under test. */
+export function checkCompare(v: PageView, hafs: PageView, compare = compareReadings): { listed: number } {
+  const S = sections();
+  let listed = 0;
+  S.run("compare", () => {
+    const a = readBy(v), b = readBy(hafs), out = compare(v, hafs);
+    listed = out.size;
+    const bad: string[] = [];
+    for (const slot of new Set([...a.keys(), ...b.keys(), ...out.keys()])) {
+      const x = a.get(slot), y = b.get(slot), u = out.get(slot), at = `${v.rawi} p${v.page} ${slot}`;
+      const written = !x || !y || x.text !== y.text || x.text === null;
+      const cats = new Set([...(x?.rules.keys() ?? []), ...(y?.rules.keys() ?? [])]);
+      const values = [...cats].some((c) => x?.rules.get(c) !== y?.rules.get(c));
+      const both = [...cats].some((c) => x?.rules.has(c) && y?.rules.has(c) && x.rules.get(c) !== y.rules.get(c));
+      if (!u) {
+        if (written) bad.push(`${at}: written otherwise, not listed`);
+        else if (both) bad.push(`${at}: a rule gives the two different values, not listed`);
+      } else if (!written) {
+        if (!values) bad.push(`${at}: listed, written the same with the same values`);
+        else if (!u.rules.length || u.rules.some(([p, q]) => p?.wajh === q?.wajh)) bad.push(`${at}: listed with nothing to tell the two apart`);
+      }
+    }
+    assert.equal(bad.length, 0, `${bad.length} words; ${bad.slice(0, 5).join("; ")}`);
+  });
+  if (S.fails.length) throw new SectionsFailed(S.fails);
+  return { listed };
 }

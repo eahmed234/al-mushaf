@@ -22,7 +22,7 @@ export interface UnitEntry {
   module: string;
 }
 export const UNITS: Record<string, UnitEntry> = {
-  views: { module: "views.ts", cost: 334, tests: ["layout.test.ts", "parity.test.ts", "labels.test.ts", "setting.test.ts"] },
+  views: { module: "views.ts", cost: 334, tests: ["layout.test.ts", "parity.test.ts", "labels.test.ts", "setting.test.ts", "compare.test.ts"] },
   indopak: { module: "indopak.ts", cost: 221, tests: ["indopak.test.ts"] },
   lines13: { module: "lines.ts", cost: 62, tests: ["lines.test.ts"] },
   lines13_indopak: { module: "lines_indopak.ts", cost: 56, tests: ["lines.test.ts"] },

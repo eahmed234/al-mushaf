@@ -8,7 +8,8 @@ import { join } from "node:path";
 import { num } from "../src/i18n.ts";
 import { pageKeys, type Catalogue } from "../src/options.ts";
 import { cardRules } from "../src/card.ts";
-import { changedSlots, resolve, type Bundle, type Pack } from "../src/pack.ts";
+import { resolve, type Bundle, type Pack } from "../src/pack.ts";
+import { compareReadings } from "../src/compare.ts";
 import type { PageView } from "../src/layout.ts";
 import { settle } from "../src/settle.ts";
 import { choose, firstOpening, move, read, says, startTour, stepNumber, proposed, ringed, PICKED, TOUR_FIRST, TOUR_KEYS, TOUR_RAWI, TOUR_RULE, TOUR_WORD, type Move, type Tour, type TourKey } from "../src/tour.ts";
@@ -168,9 +169,9 @@ test("step 3's sentences name the ways it was pressed with and moved to", () => 
 
 test("step 4 counts the words the two read differently on the page", () => {
   const mine = resolve(page, {}), theirs = resolve(pageOf(TOUR_FIRST), {});
-  const n = changedSlots(mine, theirs).size;
+  const n = compareReadings(mine, theirs).size;
   assert.ok(n > 0, "the two differ");
-  assert.equal(changedSlots(mine, mine).size, 0);
+  assert.equal(compareReadings(mine, mine).size, 0);
   const shown = twoStep(["Warsh", "Ḥafṣ"], ["", ""], n, false);
   assert.ok(shown.includes(`${num(n)} words differ`));
   assert.ok(!twoStep(["Warsh", "Ḥafṣ"], ["", ""], null, false).includes("words differ"));

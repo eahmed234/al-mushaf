@@ -5,7 +5,7 @@
    page are src/style.ts's. */
 :root { --ease: cubic-bezier(.2, 0, 0, 1); font-family: var(--ui); accent-color: var(--ink); scrollbar-color: var(--line) transparent;
   /* the interface's sizes under 15 px, and their leadings */
-  --f115: 11.5px; --f125: 12.5px; --f13: 13px; --f135: 13.5px; --f14: 14px;
+  --f125: 12.5px; --f13: 13px; --f135: 13.5px; --f14: 14px;
   --lh135: 1.35; --lh14: 1.4; --lh145: 1.45; --lh15: 15px; --lh16: 16px; --lh17: 17px; --lh18: 18px; }
 /* The web view's own flash over what is touched is off: on a screen that redraws slowly it flickers the whole page at every
    touch of a word. A press is answered by the app: a button gives a little (button:active), the word in hand is framed. */
@@ -36,12 +36,12 @@ body.dev .dev-only { display: flex !important; }
 [dir=rtl] .turn { direction: ltr; }
 
 /* --- controls --- */
-select, input[type=number], button { font: inherit; color: var(--ink); height: 44px; padding: 0 12px;
+select, input.numf, button { font: inherit; color: var(--ink); height: 44px; padding: 0 12px;
   background: var(--page); border: 1.5px solid var(--ink); border-radius: 12px;
   transition: border-color .15s var(--ease), background-color .15s var(--ease); }
-select, input[type=number], button, .opt-h .reset, .opt .ex, .seg button, .dots button, .filter input { min-height: 44px; }
+select, input.numf, button, .opt-h .reset, .opt .ex, .seg button, .dots button, .filter input { min-height: 44px; }
 /* (no specificity but the :hover's, so that whatever is chosen keeps its ink) */
-@media (hover: hover) { :where(select, input[type=number], button):where(:not(:disabled)):hover { background: var(--table); } }
+@media (hover: hover) { :where(select, input.numf, button):where(:not(:disabled)):hover { background: var(--table); } }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 /* the first Tab stop: to the page's words, past what stands before them; seen only while it has the focus */
 .skip { position: fixed; z-index: 20; top: calc(8px + env(safe-area-inset-top)); inset-inline-start: 8px; padding: 12px 16px;
@@ -49,7 +49,7 @@ select, input[type=number], button, .opt-h .reset, .opt .ex, .seg button, .dots 
 .skip:not(:focus) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* the word the keys are on, framed on the drawing (its own element is in the hidden text layer) */
 .surface rect.wfocus { fill: none; stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; }
-input[type=number] { width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; }
+input.numf { width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; }
 input[type=checkbox] { accent-color: var(--ink); width: 20px; height: 20px; margin: 0; flex: none; }
 button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-weight: 500; }
 button:active:not(:disabled) { transform: scale(.98); }
@@ -68,12 +68,22 @@ button.link { display: inline; height: auto; min-height: 0; padding: 0; border: 
 /* at rest under the page: the foot line, or comparing, the switch between the two */
 #rest { border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #foot { display: flex; align-items: center; gap: 10px; height: 58px; padding-block: 0; padding-inline: 12px 8px; }
-#rawi-open { flex: 1 1 0; min-width: 0; height: 48px; padding: 0; border: 0; background: none; justify-content: flex-start; gap: 10px; text-align: start; }
+#rawi-open { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0; border: 0; background: none; justify-content: flex-start; gap: 10px; text-align: start; }
 #rawi-open > span:last-of-type { min-width: 0; }
-#foot-name, #foot-place { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#foot-name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #foot-name { font-weight: 600; font-size: 16px; line-height: 19px; }
-#foot-place { font-weight: 400; font-size: var(--f125); line-height: var(--lh16); color: var(--mute); }
+/* (the place is never cut short: where there is no room, as for a long sūrah name on a narrow phone, it takes a second
+   line, and the two still stand within the foot line) */
+#foot-place { display: block; font-weight: 400; font-size: var(--f125); line-height: 15px; color: var(--mute); }
+:root[lang=ar] #foot-place { line-height: 1.3; }
 #options-open { flex: none; font-size: var(--f14); font-weight: 600; white-space: nowrap; }
+/* the narrowest phones: the room between the foot line's parts goes to the place's words, as the arrow that says it opens does */
+@media (max-width: 359.98px) {
+  #foot { gap: 6px; padding-inline: 8px 4px; }
+  #rawi-open { gap: 8px; }
+  #rawi-open .open-chev { display: none; }
+  #options-open { padding-inline: 8px; }
+}
 #cmpbar { display: none; flex-direction: column; gap: 10px; padding: 10px 12px; }
 body.comparing #foot { display: none; }
 body.comparing #cmpbar { display: flex; }
@@ -85,7 +95,9 @@ body.comparing #cmpbar { display: flex; }
 #cmp-switch .seal { --seal: 34px; }
 #cmp-switch .nm, .tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmp-row { display: flex; align-items: center; gap: 6px; }
-#cmp-count { flex: 1 1 0; min-width: 0; }
+/* the count is the way to its list: a press opens it (underlined, so that it is seen to be pressed) */
+#cmp-count { flex: 1 1 0; min-width: 0; height: auto; min-height: 44px; padding: 0; border: 0; background: none; justify-content: flex-start;
+  text-align: start; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
 #cmp-count .short { display: none; }
 #cmp-next-msg:empty { display: none; }
 
@@ -162,7 +174,7 @@ main[data-over=x] { touch-action: pan-x pan-y pinch-zoom; }
 .page.turn { animation: rise .28s var(--ease) both; }
 .page.in-left { animation: in-left .2s var(--ease) both; }
 .page.in-right { animation: in-right .2s var(--ease) both; }
-.page h2 { margin: 0 0 2px; font-size: clamp(12px, calc(var(--pw) * .022), 15px); font-weight: 600; color: var(--mute); max-width: 100%; overflow: hidden;
+.page h2 { margin: 0 0 2px; font-size: clamp(12.5px, calc(var(--pw) * .022), 15px); font-weight: 600; color: var(--mute); max-width: 100%; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; }
 .page h2 .ref { font-weight: 400; font-variant-numeric: tabular-nums; }
 :is(main, .leaf):not(.two) .page h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -381,14 +393,16 @@ button.rw[aria-disabled=true] { color: var(--dim); cursor: default; }
 .f { position: relative; display: flex; flex-direction: column; gap: 3px; font-size: var(--f125); line-height: var(--lh16); color: var(--mute); }
 .f.grow { flex: 1 1 0; min-width: 0; }
 .f.ay { width: 96px; flex: none; }
-#goto input[type=search], #goto input[type=number] { height: 44px; width: 100%; text-align: start; padding: 0 12px; font-size: 16px;
+#goto input[type=search], #goto input.numf { height: 44px; width: 100%; text-align: start; padding: 0 12px; font-size: 16px;
   border: 1.5px solid var(--ink); border-radius: 12px; background: var(--page); color: var(--ink); }
 #goto input::placeholder { color: var(--mute); }
 /* a search field's cross is the interface's, not the browser's blue: a mask over the ink, so night and black and white follow; the
-   box is the field's height inside its border, to be pressed */
-input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 32px; height: 41px; margin: 0; cursor: pointer; background: var(--ink);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat; }
+   box is the field's height inside its border, to be pressed. Its two strokes are gradients: the site's policy
+   (`default-src 'self'`) lets no image be fetched, a data: URL's neither */
+input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 44px; height: 41px; margin: 0; cursor: pointer; background: var(--ink);
+  -webkit-mask: var(--cross); mask: var(--cross);
+  --cross: linear-gradient(to top right, transparent calc(50% - 1px), var(--ink) 0 calc(50% + 1px), transparent 0) center / 13px 13px no-repeat,
+    linear-gradient(to bottom right, transparent calc(50% - 1px), var(--ink) 0 calc(50% + 1px), transparent 0) center / 13px 13px no-repeat; }
 #goto input[aria-invalid=true] { border-style: dashed; }
 button.primary { height: 44px; min-width: 72px; background: var(--ink); color: var(--on); font-weight: 600; }
 /* a refusal (and what a button did): said in ink, in a box of its own */
@@ -404,6 +418,7 @@ button.primary { height: 44px; min-width: 72px; background: var(--ink); color: v
 .slist .no { width: 28px; flex: none; font-size: var(--f13); color: var(--mute); font-variant-numeric: tabular-nums; }
 .slist .sa { font-family: var(--poem); font-size: 21px; line-height: 32px; font-weight: 400; }
 .slist .se { flex: 1 1 0; min-width: 0; font-size: var(--f13); color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slist button[data-page] .se { color: var(--ink); }
 .slist .here { font-size: var(--f125); font-weight: 600; color: var(--ink); margin-inline-start: 6px; }
 .slist .sp { font-size: var(--f13); color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .slist .empty { padding: 12px 10px; color: var(--mute); }
@@ -442,7 +457,8 @@ button.primary { height: 44px; min-width: 72px; background: var(--ink); color: v
 .turnrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .turnrow button { min-width: 112px; height: 48px; gap: 4px; font-weight: 600; }
 .turnrow span { font-variant-numeric: tabular-nums; }
-#who-one { min-height: 24px; font-size: var(--f13); font-weight: 600; }
+#who-one { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; font-size: var(--f13); font-weight: 600; }
+#who-one[hidden] { display: none; }
 /* links that stand alone as buttons: 44 px to the finger, their words where they were */
 :is(#marks-msg button.link, #cmp-cancel):not([hidden]) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 10px; margin-inline: -10px; }
 @media (min-width: 960.02px) { :is(#marks-msg button.link, #cmp-cancel):not([hidden]) { margin-block: -13px; } }
@@ -477,7 +493,7 @@ details.all { margin-top: auto; border-top: 1px solid var(--line); }
 /* the way to the key, at the foot of the choices */
 .kfoot { margin-top: auto; padding: 0 16px; border-top: 1px solid var(--line); }
 details.all + .kfoot { margin-top: 0; }
-.kfoot button.link { display: inline-flex; align-items: center; min-height: 44px; color: var(--mute); }
+.kfoot button.link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--mute); }
 details.all > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 16px;
   cursor: pointer; font-size: 15px; font-weight: 600; list-style: none; }
 details.all > summary::-webkit-details-marker { display: none; }
@@ -513,6 +529,11 @@ details.grp > summary { cursor: pointer; padding: 0 16px; min-height: 44px; line
 .diffs .pairs .qw { justify-self: center; height: 38px; width: auto; max-width: 100%; fill: currentColor; stroke: none; }
 .diffs .pairs .o { display: flex; justify-content: center; color: var(--mute); }
 .diffs .pairs .m { display: flex; justify-content: center; }
+/* a pair written the same: the rule that tells the two apart, and each reader's value under his form */
+.diffs .pairs b { grid-column: 2 / -1; text-align: center; font-size: var(--f13); line-height: var(--lh16); font-weight: 600; }
+.diffs .pairs :is(.vm, .vo) { text-align: center; font-size: var(--f13); line-height: var(--lh16); font-weight: 400; overflow-wrap: anywhere; }
+.diffs .pairs .vm { grid-column: 2; }
+.diffs .pairs .vo { grid-column: 3; color: var(--mute); }
 .diffs .nextbar { position: sticky; bottom: 0; margin-inline: -16px; padding: 10px 16px; background: var(--page); }
 .diffs .nextbar button { width: 100%; height: 48px; gap: 8px; font-weight: 600; }
 .diffs .nextbar .note { margin: 0; }
@@ -691,6 +712,12 @@ body[data-tour].comparing #foot { display: flex; }
 .st button.link { display: inline-flex; min-height: 44px; min-width: 52px; color: var(--mute); text-decoration: none; }
 #tour .tbody { display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 12px; }
 #tour .tbody > * { flex: none; }
+/* a step longer than the screen, as the twenty are on a small phone: its scroll bar is drawn while it overflows, not only
+   while it is scrolled, so that a list that goes on is seen to (where the browser draws a bar of the page's own) */
+#tour .tbody { scrollbar-color: auto; }
+#tour .tbody::-webkit-scrollbar { width: 6px; }
+#tour .tbody::-webkit-scrollbar-track { background: var(--table); }
+#tour .tbody::-webkit-scrollbar-thumb { background: var(--mute); border-radius: 3px; }
 #tour h2 { margin: 0; font-size: 23px; line-height: 27px; font-weight: 650; font-variation-settings: "FLAR" 100; text-wrap: balance; }
 #tour h2:focus { outline: none; }
 #tour p { margin: 0; font-size: 15.5px; }
@@ -769,7 +796,7 @@ body[data-tour].comparing #foot { display: flex; }
 .works a { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .credits .cl { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; min-height: 40px; font-size: var(--f13); }
 .credits .cl > :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink); font-size: var(--f13); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-.credits pre { max-height: 260px; overflow: auto; margin: 4px 0 12px; padding: 10px; border: 1px solid var(--line); font-size: var(--f115); line-height: var(--lh145); white-space: pre-wrap; overflow-wrap: anywhere; }
+.credits pre { max-height: 260px; overflow: auto; margin: 4px 0 12px; padding: 10px; border: 1px solid var(--line); font-size: var(--f125); line-height: var(--lh145); white-space: pre-wrap; overflow-wrap: anywhere; }
 /* the Settings tab's foot: the first opening again, and on the site the page about it */
 .more { display: flex; flex-wrap: wrap; column-gap: 24px; padding: 4px 16px 16px; }
 .more button.link, .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }

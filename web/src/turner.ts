@@ -25,7 +25,7 @@ export interface TurnerEnv {
   fill(d: Turn): void;
   /** Empty the leaf. */
   clear(): void;
-  /** The turn is done: show that page. `fromPage`: a swipe or an edge tap, not a button. */
+  /** The turn is done: show that page. `fromPage`: a swipe, not a button or a key. */
   commit(d: Turn, fromPage: boolean): void;
   reduced(): boolean;
   timer?: (f: () => void, ms: number) => unknown;
@@ -105,7 +105,7 @@ export function makeTurner(env: TurnerEnv) {
       if (x === 0) { reset(); return; }
       run(0, settleMs(x, env.width()), reset);
     },
-    /** One turn for a key, a button or an edge tap. */
+    /** One turn for a key or a button. */
     slide(d: Turn, fromPage: boolean) {
       finish();
       if (!d || !env.can(d)) return;

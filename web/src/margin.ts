@@ -52,28 +52,16 @@ export function tabAfter(tab: Tab, key: string): Tab | null {
   return j === undefined ? null : TABS[j];
 }
 
-/** The outer share of the page on either side where a phone turns it. */
-export const EDGE = 0.15;
 export interface Tap {
-  /** On a word; and on one that has a mark. */
+  /** On a word. */
   word: boolean;
-  marked: boolean;
-  /** How far across the reading area, 0 (left) to 1. */
-  at: number;
-  /** A phone, whose edges turn the page; and pages that are turned, not scrolled. */
-  phone: boolean;
-  turned: boolean;
   /** The margin is open over the page's place, or a card is up. */
   open: boolean;
 }
-export type Act = "card" | "next" | "previous" | "close" | "nothing";
-/** What a tap on the page does: any word opens its card, but at a phone's edges an unmarked one turns the page; off the
- *  words it shuts what is open, else turns at the edges. The muṣḥaf turns right to left: the left edge is onward. */
-export function tap({ word, marked, at, phone, turned, open }: Tap): Act {
-  const edge = !phone || !turned ? null : at < EDGE ? "next" : at > 1 - EDGE ? "previous" : null;
-  if (word) return edge && !marked ? edge : "card";
-  return open ? "close" : edge ?? "nothing";
-}
+export type Act = "card" | "close" | "nothing";
+/** What a tap on the page does: a word opens its card, wherever on the page it is; off the words it shuts what is open.
+ *  A tap never turns the page: swipes, the keys and the margin's controls do. */
+export const tap = ({ word, open }: Tap): Act => (word ? "card" : open ? "close" : "nothing");
 
 /** What takes the arrows itself: a text field, the slider, a select, the tabs, a radio group, the lists moved in by
  *  arrows. Anywhere else they turn the page, so a button left with the focus in the margin does not swallow them. */
@@ -123,9 +111,15 @@ export function room(total: number, rest: number, need: number, ends: readonly n
   const least = line === null || !ends.length ? 0 : ends[line] - (line > 0 ? ends[line - 1] : 0);
   return Math.min(total, Math.max(least, total + rest - need));
 }
-/** The line the cut must move to after a choice that changed the words on `lines`: null where one of them is in the part
- *  shown (`view`, as `cut` gave it) or nothing changed here, so the page stays as it is; else the first of them. */
+/** The line the cut must move to after a choice that changed the words on `lines`: the first of them, where it is not in
+ *  the part shown (`view`, as `cut` gave it); null where it is, or nothing changed here, so the page stays as it is. */
 export function seek(lines: readonly number[], ends: readonly number[], view: { top: number; height: number }): number | null {
-  const seen = (n: number) => (n > 0 ? ends[n - 1] : 0) >= view.top && ends[n] <= view.top + view.height;
-  return lines.length && !lines.some(seen) ? Math.min(...lines) : null;
+  if (!lines.length) return null;
+  const first = Math.min(...lines), from = first > 0 ? ends[first - 1] : 0;
+  return from >= view.top && ends[first] <= view.top + view.height ? null : first;
 }
+/** What `bring` moved: the reading area's scroll before the margin opened over it, and where it was left. */
+export interface Brought { from: number; to: number }
+/** The scroll to put back when the margin is shut: where the page was, unless the reader has scrolled it since (or nothing
+ *  was moved). Null: leave it. */
+export const unbring = (kept: Brought | null, now: number): number | null => (kept && Math.abs(now - kept.to) < 1 ? kept.from : null);

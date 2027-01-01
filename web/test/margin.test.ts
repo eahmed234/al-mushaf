@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { arrowsTurn, AT_REST, bring, close, COLUMN, cut, escape, followFields, holdsBack, openCard, openTab, pressTab, room, seek, SHORT, showing, tabAfter, tap, TABS, typedPage, whole, type Margin, type Tap, notesIn } from "../src/margin.ts";
+import { arrowsTurn, AT_REST, bring, close, COLUMN, cut, escape, followFields, holdsBack, openCard, openTab, pressTab, room, seek, SHORT, showing, tabAfter, tap, TABS, typedPage, unbring, whole, type Margin, notesIn } from "../src/margin.ts";
 import { PHONE } from "../src/screen.ts";
 
 const up = (tab: Margin["tab"]): Margin => ({ tab, open: true, card: false });
@@ -55,21 +55,17 @@ test("the arrows move along the tabs", () => {
   assert.equal(tabAfter("goto", "a"), null);
 });
 
-test("a tap: a word's card, but a phone's edges turn on an unmarked one; off the words it shuts first", () => {
-  const at = (more: Partial<Tap>) => tap({ word: true, marked: false, at: 0.5, phone: true, turned: true, open: false, ...more });
-  assert.equal(at({}), "card");
-  assert.equal(at({ at: 0.1 }), "next");
-  assert.equal(at({ at: 0.9 }), "previous");
-  assert.equal(at({ at: 0.1, marked: true }), "card");
-  assert.equal(at({ at: 0.1, open: true }), "next", "as with no margin up");
-  assert.equal(at({ at: 0.1, phone: false }), "card");
-  assert.equal(at({ at: 0.1, turned: false }), "card", "scrolled pages are not turned");
-  assert.equal(at({ word: false }), "nothing");
-  assert.equal(at({ word: false, at: 0.1 }), "next");
-  assert.equal(at({ word: false, open: true }), "close");
-  assert.equal(at({ word: false, at: 0.9, open: true }), "close");
-  // broken input: inside the edge's 15% and just past it
-  assert.notEqual(at({ at: 0.16 }), at({ at: 0.14 }));
+test("a tap: a word opens its card wherever it is; off the words it shuts what is open; it never turns the page", () => {
+  assert.equal(tap({ word: true, open: false }), "card");
+  assert.equal(tap({ word: true, open: true }), "card");
+  assert.equal(tap({ word: false, open: true }), "close");
+  assert.equal(tap({ word: false, open: false }), "nothing");
+  // neither does the reader ask where across the page the tap fell, nor turn on one
+  const keys = readFileSync(new URL("../src/reader/keys.ts", import.meta.url), "utf8");
+  const turnsOnTap = (src: string) => /mg\.tap\([^;]*\bat:|act === "(next|previous)"/.test(src);
+  assert.ok(!turnsOnTap(keys));
+  // broken input: the rule as it was, an unmarked word in the outer 15% turned the page
+  assert.ok(turnsOnTap(`const act = mg.tap({ word: !!hit, marked: false, at: 0.1 }); if (act === "next") turnBy(1);`));
 });
 
 /** Fifteen lines of 50 px under a head of 30 px, in an area of 800. */
@@ -108,15 +104,26 @@ test("the margin leaves the word's line whole, however much it needs", () => {
   assert.notEqual(total + 60 - 850, room(total, 60, 850, ends, 5));
 });
 
-test("after a choice the cut moves only where none of the changed words is in view", () => {
+test("after a choice the cut moves to the first changed word where it is not in view", () => {
   const view = cut(ends, total, 300, null);   // lines 0 to 4
-  assert.equal(seek([9, 3], ends, view), null, "one of them is in view");
+  assert.equal(seek([9, 3], ends, view), null, "the first of them is in view");
   assert.equal(seek([], ends, view), null);
   assert.equal(seek([12, 9], ends, view), 9, "the first of them");
   assert.deepEqual(wrong(cut(ends, total, 300, 9), 300, 9), []);
-  assert.equal(seek([0], ends, cut(ends, total, 300, 12)), 0, "one above the view");
+  const low = cut(ends, total, 300, 12);
+  assert.equal(seek([0], ends, low), 0, "one above the view");
+  // broken input: one of the later words showing does not do for the first, above the view
+  assert.equal(seek([12, 1], ends, low), 1);
   // broken input: a line cut through is not in view
   assert.equal(seek([4], ends, { top: 0, height: 279 }), 4);
+});
+
+test("the margin shut, a page that was scrolled for it is put back, unless the reader has scrolled it since", () => {
+  assert.equal(unbring({ from: 0, to: 240 }, 240), 0);
+  assert.equal(unbring({ from: 35, to: 240 }, 240.4), 35);
+  assert.equal(unbring(null, 240), null);
+  // broken input: putting back whatever was kept would undo the reader's own scrolling
+  assert.equal(unbring({ from: 0, to: 240 }, 300), null);
 });
 
 test("the app's style asks for the column at the same width, and for a low screen at the same height", () => {

@@ -13,7 +13,7 @@ import { settings, allPages, pageOfSlot, RAWI, catalogues } from "./book.ts";
 import { needShawahid, keyOf } from "./shawahid.ts";
 import { shut, column, fitMargin, setMargin, tabOf, lineEnds } from "./sheet.ts";
 import * as mg from "../margin.ts";
-import { wayShown, optRow, setExplicit } from "./panel.ts";
+import { wayShown, optRow, setExplicit, showChanged } from "./panel.ts";
 import { endStop, closeCard, cardWords, cardItems } from "./card.ts";
 import { showRawi, readerTable, tableKeys } from "./rawis.ts";
 
@@ -147,6 +147,7 @@ async function pressTour(b: HTMLElement) {
   await setExplicit(TOUR_RAWI, after);
   if (!state.tour) return;
   renderTour();
+  showChanged(r.view);
   live.textContent = [...tourEl.querySelectorAll("h2, .says")].map((x) => x.textContent).join(" ");
   tourEl.querySelector<HTMLElement>(`[data-key="${key}"][data-w="${i}"]`)?.focus({ preventScroll: true });
 }

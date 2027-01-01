@@ -195,13 +195,12 @@ export const signed = (r: Reading): string[] => {
   if (r.parts) { const here = new Set(r.dl!.words.map((w) => w.slot)); return r.parts.flatMap(signed).filter((s) => here.has(s)); }
   return settings.stopMarks && r.toSign ? [...r.toSign].filter((s) => !r.stops?.on.has(s)) : [];
 };
-/** The signs put under them (src/stopmarks.ts): a tap on such a word opens its card. */
+/** The signs put under them (src/stopmarks.ts). */
 export function signStops(r: Reading) {
   const dl = r.dl!, on = new Set(signed(r));
   dl.decorations = dl.decorations.filter((x) => !(x.kind === "poly" && x.slot));
   if (!on.size) return;
   dl.decorations.push(...stopMarks(dl, r.shaper!, on, PAGE_MARKS[state.theme].sign));
-  for (const s of on) r.marked!.add(s);
 }
 /** The reading area changed (a window, a phone turned, a note over the page): where it asks for another pitch, the pages are
  *  laid out again, once it has stopped changing. */

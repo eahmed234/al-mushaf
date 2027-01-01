@@ -22,10 +22,12 @@ import { toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 import { saidLabeller } from "./labels_said.ts";
 import { pageChoice, resolve, Refused, changedSlots, type Pack, type Choice } from "./pack.ts";
+import { compareReadings } from "./compare.ts";
 import type { Readings } from "./readings.ts";
 import { firstThatLoads, LoadError } from "./load.ts";
 import { versionLine } from "./version.ts";
-import { carriedWord, surahOfPage } from "./nav.ts";
+import { carriedWord, surahOfPage, latinDigits } from "./nav.ts";
+import { ownDigits } from "./digits.ts";
 import { ayahAt, ayatOf, runsOf } from "./ayat.ts";
 import { lentChoices, knownChoices, shownBoxes } from "./sets.ts";
 import { marksAyah, placeLink } from "./share.ts";
@@ -35,7 +37,6 @@ import { largeText, firstSlot, eased, endsOpen, type Place } from "./free.ts";
 import { startLang, said, t, iso, isArabic, arDigits, num } from "./i18n.ts";
 import { esc, announcement, textLayerHtml, textLayer } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
-import { maddBarSlots, squareSlots } from "./madd_reader.ts";
 import { chosenValue, type AtStop, type StopRow, type StopOn } from "./stops.ts";
 import { stopSet } from "./stopset.ts";
 import { BESIDE, rawiOf } from "./ruwat.ts";
@@ -52,7 +53,7 @@ import { nightStyle } from "./night.ts";
 import { wakeKeeper, browserWake } from "./wake.ts";
 import * as mg from "./margin.ts";
 import { firstOpening, ringed, TOUR_RAWI, TOUR_WORD, startTour } from "./tour.ts";
-import { flashOf } from "./reader/flash.ts";
+import { flashOf, holdSlots } from "./reader/flash.ts";
 import { opened as openingIn } from "./opening.ts";
 import { wireToolbars } from "./roving.ts";
 import { DEV, $, rawiSel, marks, hlBox, rukuBox, pageIn, fitSel, next, main, prev, painter, copyBtn, linkNote, noteLive, RUKU_MARGIN, pageInfo, card, errorBox, stats, phone, live } from "./reader/dom.ts";
@@ -90,6 +91,8 @@ const NIGHT_STYLE = nightStyle(DAY_STYLE), MONO_STYLE = monoStyle(DAY_STYLE);
 let PAGE_STYLE = DAY_STYLE;
 // the interface's language (Settings, "Language"): set, and the markup put in it, before anything is drawn (src/i18n.ts)
 startLang(document);
+// the page and āyah fields show their numbers in the interface's digits (src/digits.ts)
+if (isArabic()) for (const el of [pageIn, gPage, $<HTMLInputElement>("goto-ayah")]) ownDigits(el, arDigits, latinDigits);
 wireToolbars(document);
 
 const t0 = performance.now();
@@ -350,11 +353,12 @@ function nearest(p: number): number {
   return allPages.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a), allPages[0]);
 }
 const surahAt = (page: number) => surahOfPage(site.surahs, site.pageSurah, page);
-/** A page turn from the page itself (a swipe or an edge tap) hides the phone's bars; the bar's own buttons keep them. */
+/** A page turn from the page itself (a swipe) hides the phone's bars; the bar's own buttons keep them. */
 function go(page: number, fromPage = false, seek: typeof state.sought = null, goal: Goal = { page }) {
   if (+pageIn.value !== page || goal.line !== undefined) { endStop(); state.why = null; }
   state.sought = seek;
   state.goTo = goal;
+  state.brought = null;
   showPage(page);
   if (fromPage) pushNext = false;
   state.selected = null;
@@ -367,10 +371,10 @@ function step(d: Turn, fromPage = false) {
 }
 /** A deliberate jump (Go to, a sūrah, a juzʾ, an example page): a history entry, so Back returns. `slot`: the word gone to, where the
  *  page is more than the screen shows. */
-function jump(page: number, seek: typeof state.sought = null, slot?: string) {
+function jump(page: number, seek: typeof state.sought = null, slot?: string, frame?: boolean) {
   turner.cancel();
   pushNext = true;
-  go(page, false, seek, { page, slot });
+  go(page, false, seek, { page, slot, frame });
 }
 /** Open a word's page in a rāwī's muṣḥaf, with the āyah it is in marked (a bookmark, what a search found). */
 async function openPlace(rawi: string, slot: string, mark: boolean) {
@@ -409,6 +413,12 @@ addEventListener("keydown", (e) => {
   // a muṣḥaf turns right to left: ← is the next page
   if (e.key === "ArrowLeft") turnBy(1);
   if (e.key === "ArrowRight") turnBy(-1);
+  // Page Down and Page Up turn the page too; a pane keeps them to scroll itself, a scrolled or free text to move a screen
+  if ((e.key === "PageDown" || e.key === "PageUp") && !(e.ctrlKey || e.metaKey || e.altKey || scrolling() || settings.free) && !at?.closest?.("#drawer")) {
+    e.preventDefault();
+    turnBy(e.key === "PageDown" ? 1 : -1);
+    return;
+  }
   if (at?.closest?.("button, a, #drawer")) return;   // (Space is theirs; up and down are a pane's own scrolling)
   const on = { ArrowDown: 0.12, ArrowUp: -0.12, PageDown: 0.88, PageUp: -0.88, " ": e.shiftKey ? -0.88 : 0.88 }[e.key];
   if (on === undefined || e.ctrlKey || e.metaKey || e.altKey || !(scrolling() || settings.free)) return;
@@ -682,7 +692,8 @@ async function draw() {
   showPage(page);
   showPosition(page);
   saveState(page);
-  if (scrolling()) { await drawScroll(seq, page, to); return; }
+  const frame = to?.frame ? to.slot : undefined;
+  if (scrolling()) { if (frame) holdSlots([frame]); await drawScroll(seq, page, to); return; }
   const cmp = state.cmpRawi, who = `${rawi}|${cmp ?? ""}`;
   // free text: the line its screen begins on, where that is known without looking for a word
   const line = !free ? 0 : to && to.slot === undefined && !state.sought ? to.line ?? 0 : undefined;
@@ -690,6 +701,8 @@ async function draw() {
   const turning = free ? !state.shownKey.startsWith(`${who}|`) || (!!to && !to.quiet) : key !== state.shownKey;
   // the page turned away from is kept, so that turning back is at once
   if (turning) { state.flash = null; keepDrawn(); }
+  // a sūrah gone to: its first word framed for a moment, as a changed word is (src/reader/flash.ts)
+  if (frame) holdSlots([frame]);
   // a page drawn ahead is shown in this same task: no placeholder, no frame of the old page (one the reader stopped on is never ahead)
   const as = state.stop || state.readOver || line === undefined ? "" : keyFor(page, line);
   const ahead = as ? spreads.get(as) : undefined;
@@ -918,20 +931,20 @@ const turner = makeTurner({
   reduced: () => still(),
 });
 
-/** One page on or back, for a key, a button or an edge tap. */
-function turnBy(d: 1 | -1, fromPage = false) {
+/** One page on or back, for a key or a button. */
+function turnBy(d: 1 | -1) {
   if (scrolling()) { flowBy(d); return; }
   turner.finish();
   if (!neighbour(d)) return;
   // a page wider than the area is panned, not slid
-  if (main.dataset.over === "x") { step(d, fromPage); return; }
+  if (main.dataset.over === "x") { step(d); return; }
   // a wide screen with a mouse: the page is there at once, and settles from its side
   if (!phone() && matchMedia("(hover: hover) and (pointer: fine)").matches) {
     enter = d > 0 ? "in-left" : "in-right";
-    step(d, fromPage);
+    step(d);
     return;
   }
-  turner.slide(d, fromPage);
+  turner.slide(d, false);
 }
 /** The running head and the folio over and under a page `w` px wide, each px, and on a pair the rāwī's name over it. */
 const headRoom = (w: number, pages: number) => 2 * Math.min(22, Math.max(13, w * 0.026)) * 1.7 + (pages > 1 ? 20 : 0);
@@ -948,24 +961,19 @@ const dressing = (): Dressing => ({ layout: layout.id, script: state.script, pau
 function dressed(r: Reading): PageView {
   return dress({ pack: r.pack, madd: r.madd, stops: r.stops }, dressing());
 }
-/** A reading's draw list, of `view` as `geometry` sets it, and the words of it that open their card on a tap. */
+/** A reading's draw list, of `view` as `geometry` sets it. */
 function drawIn(r: Reading, view: PageView, geometry: Geometry, more: Partial<LayoutOptions>) {
   r.shaper = state.shaper;
   const set = (v: PageView) => layoutSpaced(state.shaper, v, { style: PAGE_STYLE, geometry, marks: marks.checked, label: saidLabeller(catalogues.get(r.rawi)!), ruku: rukuBox.checked, legend: false, ...layoutOptions(r.madd, dressing()), ...more });
   r.dl = set(view);
   const own = settings.free ? eased(view, r.dl) : null;
   if (own) r.dl = set(own);
-  r.marked = markedSlots(r.dl);
-  // the madd bars are gone, the signs being drawn: a word that had one is still marked (a tap opens its card), and so is one
-  // with a square
-  if (marks.checked) for (const s of [...maddBarSlots(r.madd.view), ...squareSlots(r.dl)]) r.marked.add(s);
-  for (const s of r.differs ?? []) r.marked.add(s);
   signStops(r);
 }
 /** Two readings of the same words: what each has otherwise, and the other beside it. */
 function compared(rs: Reading[]) {
   if (rs.length < 2) return;
-  const differs = changedSlots(rs[0].view, rs[1].view);
+  const differs = new Set(compareReadings(rs[0].view, rs[1].view).keys());
   rs.forEach((r, i) => { r.differs = differs; r.beside = rs[1 - i]; });
 }
 /** The readings' draw lists, at the pitch of the reading area, which it returns. */
@@ -980,15 +988,6 @@ function layOut(rs: Reading[]): number {
   compared(rs);
   for (const [i, r] of rs.entries()) drawIn(r, views[i], geometry, { fitLine: natural ? fitNatural : dk ? fitDigitalKhatt : fitMadina });
   return pitch;
-}
-
-/** The words a mark is drawn on: a letter in another colour than the ink (or the grey of a word with no text), a sign over one
- *  that its text does not write, a bar (in black and white, the line under such a letter is one). */
-function markedSlots(dl: DrawList): Set<string> {
-  const out = new Set<string>();
-  for (const g of dl.glyphs) if (g.slot && (g.mark === "over" ? g.rule !== undefined : !g.mark && g.colour !== PAGE_STYLE.ink && g.colour !== PAGE_STYLE.missing)) out.add(g.slot);
-  for (const d of dl.decorations) if (d.kind === "bar" && d.slot) out.add(d.slot);
-  return out;
 }
 
 function placeholderHtml(page: number): string {

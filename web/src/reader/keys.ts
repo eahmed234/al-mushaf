@@ -20,7 +20,7 @@ export interface KeysDeps {
   paint: (turning?: boolean, come?: string, ahead?: Section[] | undefined) => void;
   scrolling: () => boolean;
   surfaces: () => { el: HTMLElement; r: Reading; }[];
-  turnBy: (d: 1 | -1, fromPage?: boolean) => void;
+  turnBy: (d: 1 | -1) => void;
   turner: ReturnType<typeof makeTurner>;
 }
 let neighbour: KeysDeps["neighbour"];
@@ -247,12 +247,9 @@ export function mountKeys() {
     const hit = wordAt(e.clientX, e.clientY);
     // a touch on the page: the āyah asked for has been found
     if (state.sought) { state.sought = null; paint(); }
-    // any word opens its card, but a phone's edges turn the page on an unmarked one (src/margin.ts `tap`)
-    const b = main.getBoundingClientRect();
-    const act = mg.tap({ word: !!hit, marked: !!hit?.r.marked?.has(hit.slot), at: (e.clientX - b.left) / b.width, phone: phone(), turned: !scrolling(), open: state.margin.card || mg.holdsBack(state.margin, column()) });
+    // any word opens its card; a tap turns no page (src/margin.ts `tap`)
+    const act = mg.tap({ word: !!hit, open: state.margin.card || mg.holdsBack(state.margin, column()) });
     if (act === "card") showWord(hit);
-    else if (act === "next") turnBy(1, true);
-    else if (act === "previous") turnBy(-1, true);
     else if (act === "close") shut();
   });
   main.addEventListener("contextmenu", (e) => { if (phone()) e.preventDefault(); });

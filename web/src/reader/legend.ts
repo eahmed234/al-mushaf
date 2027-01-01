@@ -1,9 +1,9 @@
 /** The key: what the page's marks say, and the next page where two readings differ. */
+import { compareReadings } from "../compare.ts";
 import { SIGN_GLYPH } from "../shape.ts";
 import { compareSlots } from "../edition.ts";
 import { tulShape, type PageView, type Item, type DrawList } from "../layout.ts";
 import { publicLabel } from "../publish.ts";
-import { changedSlots } from "../pack.ts";
 import { t, isArabic, said, num, differSaid } from "../i18n.ts";
 import { esc } from "../a11y.ts";
 import { LIGHT_LAM_SLOT } from "../madd.ts";
@@ -113,7 +113,7 @@ export async function nextDiffering() {
     for (const p of ps.slice(ps.indexOf(+pageIn.value) + 1)) {
       const [a, b] = await Promise.all([joinedView(own, p), joinedView(other, p)]);
       if (seq !== seeking || state.cmpRawi !== other || rawiSel.value !== own) return;
-      const first = [...changedSlots(a, b)].sort(compareSlots)[0];
+      const first = [...compareReadings(a, b).keys()].sort(compareSlots)[0];
       if (!first) continue;
       say("");
       shut();

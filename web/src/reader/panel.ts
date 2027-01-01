@@ -1,12 +1,13 @@
 /** The Choices tab: every option the rāwī has on the page, pressed, explained and searched. */
 import { compareSlots } from "../edition.ts";
-import { verseOf, type PageView, type Item } from "../layout.ts";
+import { verseOf, type PageView, type Item, type ViewRule } from "../layout.ts";
 import { wordPlace, placeLine } from "../card.ts";
 import { seal } from "../letters.ts";
 import { stepTo } from "../roving.ts";
 import { maddLength } from "../labels.ts";
-import { farshSaid } from "../labels_said.ts";
+import { farshSaid, saidLabeller } from "../labels_said.ts";
 import { changedSlots, indices, farshText } from "../pack.ts";
+import { compareReadings } from "../compare.ts";
 import { surahPlaces, placeAsked, foldArabic, foldLatin } from "../nav.ts";
 import { sameChosen, withoutSet, type lentChoices, type Chosen } from "../sets.ts";
 import { said, t, isArabic, term, saidCites, num, differSaid } from "../i18n.ts";
@@ -22,7 +23,7 @@ import type { Reading } from "./types.ts";
 import { state } from "./state.ts";
 import { holdFlash } from "./flash.ts";
 import { catalogues, ways, site, NAMES } from "./book.ts";
-import { wordSVG, featureLabel, wajhText, itemSVG } from "./words.ts";
+import { wordSVG, featureLabel, wajhText, itemSVG, ruleSaid } from "./words.ts";
 import { keyOf, rowShahid, openVerses } from "./shawahid.ts";
 import { column, inMargin, lineEnds, fitMargin, SEGMENT_CHARS, setMargin, openKey } from "./sheet.ts";
 import { setsHtml, nameSet, saveSet, chosenNow, keepSets } from "./sets.ts";
@@ -65,6 +66,7 @@ let wordOf: PanelDeps["wordOf"];
 
 /** The reader set or cleared something: `next` is the whole explicit choice; done once the page is drawn by it. */
 export function setExplicit(rawi: string, next: Record<string, string>, back: typeof state.undo = null) {
+  const before = state.current[0]?.view;
   state.toggleAt = performance.now();
   state.undo = back;
   endStop();
@@ -73,13 +75,14 @@ export function setExplicit(rawi: string, next: Record<string, string>, back: ty
   if (!state.tour && lent.keep(rawi)) showLinkNote(null);
   choices[rawi] = next;
   holdFlash();
-  return draw();
+  // (the first opening draws its step after this, and asks then)
+  return draw().then(() => { if (before && !state.tour) showChanged(before); });
 }
-/** After a choice: where none of the words it changed is in the part of the page shown, the cut moves to the first of
- *  them (src/margin.ts `seek`). */
-function showChanged(before: PageView) {
+/** After a choice: where the first word it changed is not in the part of the page shown, the cut moves to it
+ *  (src/margin.ts `seek`). */
+export function showChanged(before: PageView) {
   const r = state.current[0];
-  if (column() || inMargin() !== "choices" || !r) return;
+  if (column() || !(state.tour || inMargin() === "choices") || !r) return;
   const changed = changedSlots(before, r.view), { ends, lines } = lineEnds(changed);
   const to = mg.seek(lines.map((l) => l.line), ends, state.shownPart);
   if (to === null) return;
@@ -337,21 +340,42 @@ const ayahRef = (v: PageView, slot: string): string => {
   const p = wordPlace(v, slot);
   return said(placeLine({ ...p, word: null, hafs: p.ayah === null ? p.hafs : `${p.surah}:${p.ayah}` }, undefined));
 };
+/** A rule that tells two readers apart at a word, as the card names it: its name and each one's value ("—" where he has no
+ *  line of it and the view does not say what he reads). */
+function ruleRow(a: Reading, b: Reading, x: ViewRule | null, y: ViewRule | null): { head: string; mine: string; his: string } {
+  const side = (r: Reading, o: Reading, rule: ViewRule | null) => {
+    if (!rule) return null;
+    // (a value read off the other's line is named by his key)
+    const k = keyOf(r.rawi, `${rule.cat}@${rule.slot}`) ?? keyOf(r.rawi, rule.cat) ?? keyOf(o.rawi, `${rule.cat}@${rule.slot}`) ?? keyOf(o.rawi, rule.cat);
+    const own = !k && r.stops?.slots.has(rule.slot) ? r.stops.bundle?.rule_names?.[rule.cat]?.[rule.wajh] : undefined;
+    return ruleSaid(k, rule, saidLabeller(catalogues.get(r.rawi)!), own);
+  };
+  const m = side(a, b, x), h = side(b, a, y), head = m?.head || h?.head || "";
+  // (the catalogue's "name · value" under a head that says the name already: the value alone)
+  const value = (s: typeof m) => (!s ? "—" : head && !s.head ? s.name.replace(/^[^·<]* · /, "") : s.name);
+  return { head, mine: value(m), his: value(h) };
+}
 /** Comparing: the words of this page the two read differently, under each reader's seal and name, a pair to a row with
  *  its āyah, over the choices; a press opens the word's card on both pages. */
 function diffsHtml(): string {
   const r = state.current[0];
   if (!state.cmpRawi || !r?.differs || !r.beside) return "";
-  const other = r.beside.view;
+  const other = r.beside.view, otherRawi = r.beside.rawi;
+  const unlike = compareReadings(r.view, other);
   const rows = [...r.differs].sort(compareSlots).flatMap((slot) => {
     const a = wordOf(r.view, slot), b = wordOf(other, slot);
     return a && b ? [{ slot, a, b }] : [];
   });
   const at = rows.some((x) => x.slot === diffAt) ? diffAt : rows[0]?.slot;
+  const beside = r.beside;
   const pairs = rows.map(({ slot, a, b }) => {
     const ref = ayahRef(r.view, slot), both = t("{0} and {1}", a.text ?? "", b.text ?? "");
-    return `<button data-diff="${esc(slot)}" tabindex="${slot === at ? 0 : -1}" aria-label="${esc(`${ref}${t(", ")}${both}`)}"><span class="ref">${esc(ref)}</span>` +
-      `<span class="m">${itemSVG(a)}</span><span class="o">${itemSVG(b)}</span></button>`;
+    // two written the same: the rules that tell them apart, each reader's value under his form
+    const u = unlike.get(slot), how = u && !u.written ? u.rules.map(([x, y]) => ruleRow(r, beside, x, y)) : [];
+    const heard = how.map((h) => `${h.head}${h.head ? ": " : ""}${t("{0} and {1}", h.mine, h.his)}`.replace(/<[^>]*>/g, ""));
+    return `<button data-diff="${esc(slot)}" tabindex="${slot === at ? 0 : -1}" aria-label="${esc([ref, both, ...heard].join(t(", ")))}"><span class="ref">${esc(ref)}</span>` +
+      `<span class="m">${itemSVG(a)}</span><span class="o">${itemSVG(b)}</span>` +
+      how.map((h) => `${h.head ? `<b>${h.head}</b>` : ""}<span class="vm">${h.mine}</span><span class="vo">${h.his}</span>`).join("") + "</button>";
   }).join("");
   const whose = (id: string, on: boolean) => `<span>${seal(id, on)}<b>${esc(NAMES[id] ?? id)}</b></span>`;
   const n = r.differs.size;
@@ -432,8 +456,7 @@ export function mountPanel() {
         line?.scrollIntoView({ block: "nearest" });
       } else if (b.getAttribute("aria-checked") === "true") closeWhy();
       else {
-        const before = state.current[0].view;
-        void setExplicit(rawi, press(catalogues.get(rawi)!, choices[rawi] ?? {}, k.key, w, pk ? pk.here[0] : k.wujuh[0].wajh)).then(() => showChanged(before));
+        void setExplicit(rawi, press(catalogues.get(rawi)!, choices[rawi] ?? {}, k.key, w, pk ? pk.here[0] : k.wujuh[0].wajh));
       }
     } else if (b.dataset.switch !== undefined) {
       const { k, pk, w } = rowOf(b.dataset.switch, +b.dataset.to!);

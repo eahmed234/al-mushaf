@@ -57,7 +57,7 @@ async function inScratch<T>(fn: (dir: string, viewsDir: string) => Promise<T>): 
   const dir = mkdtempSync(join(tmpdir(), "corpus-test-"));
   const views = join(dir, "views");
   mkdirSync(views);
-  for (const f of ["hafs_p001", "hafs_p002", "warsh_p019"]) copyFileSync(join(VIEWS, `${f}.json`), join(views, `${f}.json`));
+  for (const f of ["hafs_p001", "hafs_p002", "hafs_p019", "warsh_p019"]) copyFileSync(join(VIEWS, `${f}.json`), join(views, `${f}.json`));
   process.env.WEB_CORPUS_VIEWS = views;
   process.env.WEB_CACHE_DIR = join(dir, "cache");
   delete process.env.WEB_NO_CACHE;
@@ -74,49 +74,49 @@ test("the cache: a page that passed is not checked again, its contribution to th
   await inScratch(async (dir, views) => {
     assert.equal(viewsDir(), views);
     const r1 = await run();
-    assert.deepEqual([r1.items, r1.hits, r1.ran, r1.failures.length], [3, 0, 3, 0]);
+    assert.deepEqual([r1.items, r1.hits, r1.ran, r1.failures.length], [4, 0, 4, 0]);
     const words = Object.values(r1.contrib).reduce((a, c) => a + c.views.words, 0);
     assert.ok(words > 100, `${words} words`);
     // the second run checks nothing, and the totals are the same
     const r2 = await run();
-    assert.deepEqual([r2.hits, r2.ran, r2.failures.length], [3, 0, 0]);
+    assert.deepEqual([r2.hits, r2.ran, r2.failures.length], [4, 0, 0]);
     assert.deepEqual(r2.contrib, r1.contrib);
     // a page altered after its cached pass: its key changed, so it is checked, and the check fails
     const f = join(views, "hafs_p002.json");
     const good = readFileSync(f, "utf8");
     writeFileSync(f, JSON.stringify({ ...JSON.parse(good), schema: 4 }));
     const r3 = await run();
-    assert.deepEqual([r3.hits, r3.ran], [2, 0]);
+    assert.deepEqual([r3.hits, r3.ran], [3, 0]);
     assert.equal(r3.failures.length, 1);
     assert.equal(r3.failures[0].id, "hafs_p002");
     assert.ok(r3.failures[0].fails.some((m) => m.startsWith("schema5:")), JSON.stringify(r3.failures));
     assert.ok(!("hafs_p002" in JSON.parse(readFileSync(join(dir, "cache/views.json"), "utf8")).items), "the failure is not in the cache");
     // still broken: checked again, still fails (nothing served from the cache)
     assert.equal((await run()).failures.length, 1);
-    // put right: checked again and passes; the other two stay cached
+    // put right: checked again and passes; the other three stay cached
     writeFileSync(f, good);
     const r5 = await run();
-    assert.deepEqual([r5.hits, r5.ran, r5.failures.length], [2, 1, 0]);
+    assert.deepEqual([r5.hits, r5.ran, r5.failures.length], [3, 1, 0]);
   });
 });
 
 test("the cache: WEB_NO_CACHE reads and writes none; a cache made under other code is not used", async () => {
   await inScratch(async (dir) => {
     process.env.WEB_NO_CACHE = "1";
-    assert.deepEqual([(await run()).ran, existsSync(join(dir, "cache"))], [3, false]);
+    assert.deepEqual([(await run()).ran, existsSync(join(dir, "cache"))], [4, false]);
     delete process.env.WEB_NO_CACHE;
-    assert.equal((await run()).ran, 3);
+    assert.equal((await run()).ran, 4);
     const file = join(dir, "cache/views.json");
     const made = readFileSync(file, "utf8");
     process.env.WEB_NO_CACHE = "1";
     const off = await run();
-    assert.deepEqual([off.hits, off.ran], [0, 3]);
+    assert.deepEqual([off.hits, off.ran], [0, 4]);
     assert.equal(readFileSync(file, "utf8"), made, "left as it was");
     delete process.env.WEB_NO_CACHE;
     writeFileSync(file, JSON.stringify({ ...JSON.parse(made), code: "some other code" }));
     const other = await run();
-    assert.deepEqual([other.hits, other.ran], [0, 3]);
-    assert.equal((await run()).hits, 3);
+    assert.deepEqual([other.hits, other.ran], [0, 4]);
+    assert.equal((await run()).hits, 4);
   });
 });
 
@@ -128,10 +128,10 @@ test("the cache: no pass is kept of a unit whose code was changed while it ran",
     try {
       views.files = [...files, f];
       views.init = async () => { await init!(); writeFileSync(f, "b"); };   // (after the key is made, before the first page is checked)
-      assert.deepEqual([(await runs()).ran, existsSync(join(dir, "cache/views.json"))], [3, false]);
+      assert.deepEqual([(await runs()).ran, existsSync(join(dir, "cache/views.json"))], [4, false]);
       assert.match(logged.join("\n"), /changed while it ran/);
       // left alone, the next run keeps its passes
-      assert.deepEqual([(await runs()).ran, (await runs()).hits], [3, 3]);
+      assert.deepEqual([(await runs()).ran, (await runs()).hits], [4, 4]);
     } finally {
       Object.assign(views, { files, init });
     }

@@ -77,7 +77,7 @@ export function setMargin(to: mg.Margin) {
   $("mhead").inert = $("rest").inert = !column() && now !== null;
   $("skip").hidden = reader.inert;
   rawiBtn.setAttribute("aria-expanded", String(now === "reader"));
-  optBtn.setAttribute("aria-expanded", String(now === "choices"));
+  for (const b of [optBtn, $("cmp-count")]) b.setAttribute("aria-expanded", String(now === "choices"));
   for (const b of [gotoBtn, $("cmp-menu")]) b.setAttribute("aria-expanded", String(now === "goto"));
   if (now !== was) {
     if (now !== "choices") state.held = null;
@@ -135,12 +135,25 @@ export function fitMargin() {
   state.shownPart = { top: 0, height: main.offsetHeight };
   // what lies over the page: the drawer, or in the first opening its step (the first and last take the whole height)
   const over = state.tour ? tourEl : drawer;
-  if (column() || (state.tour ? state.tour.at === "reader" || state.tour.at === "done" : inMargin() === null || mg.whole(state.margin, column(), short()))) return;
+  if (column() || (state.tour ? state.tour.at === "reader" || state.tour.at === "done" : inMargin() === null || mg.whole(state.margin, column(), short()))) {
+    // the margin shut: the page is put back where it was
+    if (!state.tour && inMargin() === null) {
+      const back = mg.unbring(state.brought, main.scrollTop);
+      if (back !== null) main.scrollTo({ top: back, behavior: "instant" });
+      state.brought = null;
+    }
+    return;
+  }
   const total = main.offsetHeight, rest = $("rest").offsetHeight, need = Math.max(rest, over.offsetHeight);
   let { ends, line } = lineEnds();
   // the word's line is brought into the area first, at once: the cut shows nothing that is outside it
-  const by = mg.bring(ends, total, line);
-  if (by) { main.scrollBy({ top: by, behavior: "instant" }); ({ ends, line } = lineEnds()); }
+  const by = mg.bring(ends, total, line), at = main.scrollTop;
+  if (by) {
+    main.scrollBy({ top: by, behavior: "instant" });
+    ({ ends, line } = lineEnds());
+    // (moved again while it is open: still put back to where it was at first)
+    state.brought = { from: mg.unbring(state.brought, at) ?? at, to: main.scrollTop };
+  }
   const view = state.shownPart = mg.cut(ends, total, mg.room(total, rest, need, ends, line), line);
   if (view.height >= total) return;
   over.style.maxHeight = "none";
@@ -188,7 +201,8 @@ export function mountSheet() {
     setMargin(mg.openTab(state.margin, to, column()));
     tabOf(to).focus();
   });
-  optBtn.addEventListener("click", () => { openFrom(optBtn, "choices"); tabOf("choices").focus({ preventScroll: true }); });
+  // (comparing, the choices' tab is the differences': the count opens it)
+  for (const b of [optBtn, $("cmp-count")]) b.addEventListener("click", () => { openFrom(b, "choices"); tabOf("choices").focus({ preventScroll: true }); });
   // the margin dragged down by its tabs or the card's head, as a sheet is (src/sheetdrag.ts)
   dragToClose(drawer, { active: () => !column(), handle: (e) => !!(e.target as Element).closest("#mtabs, #card .ch"), dir: () => 1, close: () => shut() });
 }

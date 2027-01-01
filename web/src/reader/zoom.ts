@@ -1,7 +1,7 @@
 /** The size of the pages shown, and the ?dev canvas painter. */
 import type { Shaper } from "../shape.ts";
 import type { DrawList } from "../layout.ts";
-import { defaultWidth } from "../screen.ts";
+import { defaultWidth, fittedWidth } from "../screen.ts";
 import { toCanvas } from "../paint.ts";
 import { pageEm, SIZE, clampSize, type FreeText } from "../free.ts";
 import { t } from "../i18n.ts";
@@ -98,14 +98,12 @@ export function sizePages(secs: HTMLElement[]) {
     const sf = sec.querySelector<HTMLElement>(".surface")!;
     const pw = +sec.dataset.w!, ph = +sec.dataset.h!;
     const frame = sf.offsetWidth - sf.clientWidth;   // the surface's border
-    // the running head and folio scale with the page: measured at the fitted size (two passes; the second settles it)
-    let w0 = 0;
-    for (let i = 0; i < 2; i++) {
-      const extra = sec.offsetHeight - sf.offsetHeight + frame;
-      w0 = Math.max(120, Math.floor(pw * Math.min((W - frame) / pw, (H - extra) / ph) + frame));
-      sec.style.setProperty("--pw", `${w0}px`);
-    }
-    const def = defaultWidth(w0, W, H, { scrolls: scrolling(), column: column(), phone: phone() });
+    // the running head and folio scale with the page: measured at the width in hand
+    const w0 = fittedWidth(pw, ph, W, H, frame, (at) => {
+      if (at !== null) sec.style.setProperty("--pw", `${at}px`);
+      return sec.offsetHeight - sf.offsetHeight + frame;
+    });
+    const def = defaultWidth(w0, W, H, { scrolls: scrolling(), column: column() });
     const max = Math.max(w0, ZOOM_MAX);
     const w = !state.zoom ? def : state.zoom.mode === "page" ? w0 : state.zoom.mode === "width" ? Math.max(w0, Math.floor(Math.min(W, FIT_WIDTH_MAX)))
       : Math.min(max, Math.max(w0, Math.round(w0 * state.zoom.f)));

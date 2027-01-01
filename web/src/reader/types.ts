@@ -42,7 +42,9 @@ export type StopNote = { rawi: string; page: number; slot: string; kind: "loadin
 export type Zoom = { mode: "page" } | { mode: "width" } | { mode: "scale"; f: number };
 /** Where the next draw goes: a page, or a word on it, or (free text turned) a line of it. `share`: how far down the view, where it scrolls, as a
  *  share of its height. `quiet`: no page turn, only another setting of the same words. */
-export interface Goal { page: number; slot?: string; line?: number; share?: number; quiet?: boolean }
+/** (`frame`: the slot is framed for a moment as it is drawn, as a changed word is: a sūrah gone to, where it may begin far
+ *  down its page.) */
+export interface Goal { page: number; slot?: string; line?: number; share?: number; quiet?: boolean; frame?: boolean }
 
 // --- the reading of the open page ----------------------------------------------------------------------
 
@@ -66,8 +68,6 @@ export interface Reading {
   shaper?: Shaper;
   /** What is drawn: `view` with the madd signs put in (src/madd_reader.ts). */
   madd: MaddShown;
-  /** The words drawn with a mark (a coloured letter or a bar): a tap on one opens its card (a phone). */
-  marked?: Set<string>;
   /** The page's stops, read to sign the words a stop changes (src/stopmarks.ts). */
   rows?: Readonly<Record<string, StopRow>>;
   /** Of those, the words to sign (`wordsToMark`). */

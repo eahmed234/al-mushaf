@@ -62,6 +62,8 @@ interface State {
   /** A word a choice changed out of the view, kept in it (with the page it is on); and the part of the page last shown. */
   held: { page: number; slot: string } | null;
   shownPart: { top: number; height: number; };
+  /** The page as it was scrolled before the margin opened over it (src/margin.ts `unbring`). */
+  brought: mg.Brought | null;
   margin: mg.Margin;
   pickMode: "read" | "compare";
   bookmarks: Bookmark[];
@@ -130,6 +132,7 @@ export const state: State = {
   linked: null,
   leaving: false,
   held: null,
+  brought: null,
   shownPart: undefined!,
   margin: undefined!,
   pickMode: "read",

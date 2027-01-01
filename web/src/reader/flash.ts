@@ -10,6 +10,10 @@ const partsOf = (r: Reading): Reading[] => r.parts ?? [r];
 export function holdFlash(): void {
   state.flash = { was: new Map(state.current.flatMap(partsOf).map((r) => [flashKey(r.rawi, r.page), r.view])), at: null };
 }
+/** These words are to be marked for a moment as their page is drawn, whatever they read. */
+export function holdSlots(slots: readonly string[]): void {
+  state.flash = { was: new Map(), at: null, only: new Set(slots) };
+}
 /** The marks are over. */
 function end(flash: Flash): void {
   if (state.flash !== flash) return;
