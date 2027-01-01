@@ -28,7 +28,6 @@ export const LANDING_AR: Readonly<Record<string, string>> = {
   "Three lines of al-Baqarah as Warsh reads them, with one word pressed": "ثلاثة أسطر من سورة البقرة برواية ورش، وقد اختيرت فيها كلمة",
   "The word as Warsh reads it": "الكلمة برواية ورش",
   "The same word as Ḥafṣ reads it": "الكلمة نفسها برواية حفص",
-  "al-Shāṭibiyyah 445": "الشاطبية ٤٤٥",
   "See which wujūh go together": "اعرف ما يجتمع من الأوجه",
   "A reader may have more than one wajh, or way, for a rule, and not every combination is valid. Choose one, and the muṣḥaf shows which of the others can be read with it.": "قد يكون للراوي في الحكم الواحد أكثر من وجه، وليس كل وجه يُقرأ به مع غيره. اختر وجهًا يظهر لك ما يصح معه من الأوجه.",
   "Badal and imālah together": "البدل مع الإمالة",
@@ -61,7 +60,8 @@ export const LANDING_AR: Readonly<Record<string, string>> = {
   "15 lines, Madinah": "١٥ سطرًا، المدينة",
   "15 lines, Indo-Pak": "١٥ سطرًا، الهندية",
   "A page of 15 lines, Madinah": "صفحة من ١٥ سطرًا، المدينة",
-  "You can also put two readers side by side. Free, no account, and it works offline.": "ويمكنك أن تقارن بين روايتين جنبًا إلى جنب. وهو مجاني، بلا حساب، ويعمل بلا اتصال.",
+  "You can also put two readers side by side.": "ويمكنك أن تقارن بين روايتين جنبًا إلى جنب.",
+  "Free, no account, and it works offline.": "وهو مجاني، بلا حساب، ويعمل بلا اتصال.",
 
   // about
   "About {{name}}": "عن وجوه",

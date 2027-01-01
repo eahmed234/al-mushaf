@@ -9,10 +9,14 @@
  * - two lines of Warsh's page 3 (the badal's and the alif from yāʾ's) for each pair of badal and imālah that the page
  *   offers. The pairs go through src/settle.ts and src/pack.ts: one the data refuses fails this script, and so does a pair
  *   the page calls "not read" that the data takes;
- * - the word of 2:9 that Warsh and Ḥafṣ read otherwise, alone and pressed on its page;
+ * - each word marked in the three lines of page 3 round 2:9 that Warsh and Ḥafṣ read otherwise, alone and pressed in those
+ *   lines, with the verse that rules it (as the app finds it, src/shawahid.ts);
  * - a page of each layout as its print has it: the 15 lines in the Madinah script, the 13 and the 16 in the IndoPak one, each
  *   with the pause signs of its print;
  * - the picture a link to the site is shown with (og.ts).
+ *
+ * With the pictures of al-Fātiḥah and of the two lines go their words' boxes, in shares of the picture, and a short hash of
+ * what each word reads: the page marks the words that a press has changed (src/landing.ts).
  *
  * A picture is cropped round its ink, never inside it, and named by a hash of its content (scripts/landing_html.ts puts
  * the names into the HTML). Nothing here decides a reading.
@@ -22,15 +26,19 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { choiceOn } from "../src/dress.ts";
+import type { WordShare } from "../src/landing.ts";
 import type { Script } from "../src/edition.ts";
 import { LINE_PITCH } from "../src/justify.ts";
-import type { DrawGlyph, DrawList, Item } from "../src/layout.ts";
+import { verseOf, type DrawGlyph, type DrawList, type PageView, type WordBox } from "../src/layout.ts";
+import type { WordItem } from "../src/layout/types.ts";
 import { resolve } from "../src/pack.ts";
 import { toSVG } from "../src/paint.ts";
 import { catalogueOf, drawn, packOf, PUB, SHAPERS, site, STYLE, type Rawi } from "./drawn.ts";
+import { publishedFile, publishedIndex } from "./node.ts";
 import { OG_SIZE, ogPicture } from "./og.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { settle } from "../src/settle.ts";
+import { farshShahid, shahidOf, type Shahid, type Shawahid } from "../src/shawahid.ts";
 import type { Shaper } from "../src/shape.ts";
 import type { Style } from "../src/style.ts";
 import { PAGE_MARKS } from "../src/theme.ts";
@@ -52,6 +60,9 @@ export const PAGES: Readonly<Record<string, { page: number; script: Script }>> =
   madinah15: { page: 3, script: "madinah" }, indopak13: { page: 4, script: "indopak" }, indopak16: { page: 4, script: "indopak" }, indopak15: { page: 4, script: "indopak" } };
 
 export interface Picture { src: string; w: number; h: number }
+/** A word pressed in the three lines of the word figure: how Warsh reads it (`text`), Warsh's and Ḥafṣ's picture of it, the
+ *  lines with it in hand, its box in them, its verse by the rāwī's count, and the verse that rules it. */
+export interface Card { slot: string; ayah: number; text: string; warsh: Picture; hafs: Picture; tap: Picture; box: [x: number, y: number, w: number, h: number]; shahid: Shahid }
 export interface Manifest {
   /** Per rāwī, in the picker's order: his al-Fātiḥah, his name, and who else has the same page. */
   fatihah: Record<string, Picture & { full: string; same: string }>;
@@ -60,9 +71,13 @@ export interface Manifest {
   /** The pairs the data refuses. */
   refused: string[];
   pages: Record<string, Picture>;
+  /** The words of each picture of al-Fātiḥah and of the two lines, by its `src`. */
+  words: Record<string, WordShare[]>;
   word: { warsh: Picture; hafs: Picture };
   /** Warsh's word in hand: its line and the ones round it. */
   tap: Picture;
+  /** The words of those lines that can be pressed, in reading order; one of them is `word` and `tap`. */
+  cards: Card[];
   og: Picture;
 }
 
@@ -72,6 +87,35 @@ async function page(rawi: string, n: number, layout: string, choice: Record<stri
   const pack = await packOf(rawi, n, layout), cat = await catalogueOf(rawi, layout);
   const view = resolve(pack, choiceOn(pack, cat, choice).choice);
   return { ...await drawn(rawi, pack, view, layout, style, marks, script), view };
+}
+
+// --- the words -----------------------------------------------------------------------------------------------------------
+
+/** What a word reads, whatever the line does to its shape: its letters, the signs on them and the rules that mark it (by
+ *  name, a view's ids being its own), hashed short. Two pictures' words with the same hash are read alike. */
+export function readingOf(it: WordItem, rules: PageView["rules"]): string {
+  const name = (id: number) => { const r = rules.find((x) => x.id === id); return r ? `${r.cat}:${r.wajh}` : String(id); };
+  const said = [it.text ?? it.hafs, it.dot, it.taqlil, it.maddB, it.thick, it.thin, it.marks?.map((m) => [name(m.rule), m.cp]).sort(), it.bars?.map(name).sort()];
+  return createHash("sha256").update(JSON.stringify(said)).digest("hex").slice(0, 6);
+}
+/** The word items of a view, by slot. */
+const wordsBySlot = (v: Pick<PageView, "lines">) =>
+  new Map(v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).filter((it): it is WordItem => it.t === "word").map((it) => [it.slot, it]));
+/** A word's box in shares of the picture cut at `frame`, as the app frames the word in hand (3 px beside it, 4 px inside its
+ *  line's box above and below), kept within the picture. */
+export function shareOf(w: WordBox, [x0, y0, x1, y1]: Box): [number, number, number, number] {
+  const at = (v: number, from: number, size: number) => Math.round(Math.min(1, Math.max(0, (v - from) / size)) * 1000) / 1000;
+  const a = at(w.x0 - 3, x0, x1 - x0), b = at(w.y0 + 4, y0, y1 - y0), c = at(w.x1 + 3, x0, x1 - x0), d = at(w.y1 - 4, y0, y1 - y0);
+  return [a, b, Math.round((c - a) * 1000) / 1000, Math.round((d - b) * 1000) / 1000];
+}
+/** The words of a picture cut at `frame` out of a page drawn as `written`: of one line, or of all. */
+export function wordsOf(dl: Pick<DrawList, "words">, written: PageView, frame: Box, line?: number): WordShare[] {
+  const items = wordsBySlot(written);
+  return dl.words.filter((w) => line === undefined || w.line === line).map((w) => {
+    const it = items.get(w.slot);
+    if (!it) throw new Error(`no word ${w.slot} in the view that was drawn`);
+    return [w.slot, ...shareOf(w, frame), readingOf(it, written.rules)];
+  });
 }
 
 // --- the crop ----------------------------------------------------------------------------------------------------------
@@ -157,33 +201,45 @@ export async function pictures(): Promise<Drawn> {
   const files = new Map<string, string | Buffer>(), write = writer(files);
   const { ruwat } = site();
 
-  const fatihas: DrawList[] = [];
-  for (const r of ruwat) fatihas.push((await page(r.id, 1, "madinah15")).dl);
+  const fatihas: DrawList[] = [], written: PageView[] = [];
+  for (const r of ruwat) { const p = await page(r.id, 1, "madinah15"); fatihas.push(p.dl); written.push(p.written); }
   // one box for all, so that the page does not move under the reader's eye from one rāwī to the next
   const frame = framed(union(fatihas.map((dl) => inkBox(dl))), 2, fatihas[0].width);
   const fatihah: Manifest["fatihah"] = {};
-  ruwat.forEach((r, i) => (fatihah[r.id] = { ...write("fatihah", fatihas[i], frame), full: r.full, same: "" }));
+  const words: Manifest["words"] = {};
+  /** One picture's words: the same whoever's page it is. */
+  const keep = (src: string, of: WordShare[]) => {
+    if (words[src] && JSON.stringify(words[src]) !== JSON.stringify(of)) throw new Error(`${src} is drawn alike and read otherwise`);
+    words[src] = of;
+  };
+  ruwat.forEach((r, i) => {
+    fatihah[r.id] = { ...write("fatihah", fatihas[i], frame), full: r.full, same: "" };
+    keep(fatihah[r.id].src, wordsOf(fatihas[i], written[i], frame));
+  });
   const srcs = Object.fromEntries(ruwat.map((r) => [r.id, fatihah[r.id].src]));
   for (const r of ruwat) fatihah[r.id].same = sameAs(r.id, srcs, ruwat);
 
   const cat = await catalogueOf("warsh"), wrong = pairFaults(cat);
   if (wrong.length) throw new Error(wrong.join("; "));
-  const drawn: { id: string; lines: Record<"a" | "b", DrawList> }[] = [];
+  const drawn: { id: string; lines: Record<"a" | "b", DrawList>; written: PageView }[] = [];
   for (const pair of SHOWN) {
     const settled = settle(cat, { badal: pair[0], imala_ya: pair[1] });
     if (!settled) throw new Error(`the data refuses ${pairId(pair)}`);
-    const { dl } = await page("warsh", 3, "madinah15", settled.choice);
+    const { dl, written } = await page("warsh", 3, "madinah15", settled.choice);
     const line = (n: number): DrawList => {
       const l = dl.lines.find((x) => x.n === n);
       if (!l) throw new Error(`Warsh's page 3 has no line ${n}`);
       // its own glyphs, and the bars in its box
       return { ...dl, glyphs: dl.glyphs.slice(...l.glyphs), decorations: dl.decorations.filter((d) => d.kind === "bar" && d.y >= l.y && d.y < l.y + LINE_PITCH * dl.scale / 2) };
     };
-    drawn.push({ id: pairId(pair), lines: { a: line(LINES.a), b: line(LINES.b) } });
+    drawn.push({ id: pairId(pair), lines: { a: line(LINES.a), b: line(LINES.b) }, written });
   }
   const pairs: Manifest["pairs"] = {};
   const boxes = { a: framed(union(drawn.map((d) => inkBox(d.lines.a))), 3, drawn[0].lines.a.width), b: framed(union(drawn.map((d) => inkBox(d.lines.b))), 3, drawn[0].lines.b.width) };
-  for (const d of drawn) pairs[d.id] = { a: write("badal", d.lines.a, boxes.a), b: write("imalah", d.lines.b, boxes.b) };
+  for (const d of drawn) {
+    pairs[d.id] = { a: write("badal", d.lines.a, boxes.a), b: write("imalah", d.lines.b, boxes.b) };
+    for (const l of ["a", "b"] as const) keep(pairs[d.id][l].src, wordsOf(d.lines[l], d.written, boxes[l], LINES[l]));
+  }
 
   const pages: Manifest["pages"] = {};
   for (const [layout, { page: n, script }] of Object.entries(PAGES)) {
@@ -192,39 +248,56 @@ export async function pictures(): Promise<Drawn> {
   }
 
   // the word of 2:9 that the two read otherwise: Warsh's farsh word of that āyah
-  const marked = (await page("warsh", 3, "madinah15")).view.lines.flatMap((l) => (l.type === "text" ? l.items : []))
-    .filter((it): it is Extract<Item, { t: "word" }> => it.t === "word" && it.slot.startsWith("2:9:") && !!it.farsh);
+  const third = await page("warsh", 3, "madinah15"), marked = [...wordsBySlot(third.view).values()].filter((it) => it.slot.startsWith("2:9:") && !!it.farsh);
   if (marked.length !== 1) throw new Error(`2:9 has ${marked.length} words read otherwise by Warsh, not one`);
   const slot = marked[0].slot;
-  const word = async (rawi: string, ink: string) => {
-    const { dl, view } = await page(rawi, 3, "madinah15", {}, { ...STYLE, ink }, false);
-    const text = view.lines.flatMap((l) => (l.type === "text" ? l.items : [])).find((it) => it.t === "word" && it.slot === slot);
-    return { dl: { ...dl, glyphs: dl.glyphs.filter((g) => g.slot === slot), decorations: [] } as DrawList, text: (text as { text?: string } | undefined)?.text };
-  };
-  const w = await word("warsh", STYLE.ink), h = await word("hafs", MUTE);
-  if (w.text === h.text) throw new Error(`Warsh and Ḥafṣ read ${slot} alike`);
-  // the same top and bottom for both, so that the two stand on one line at one size
-  const [wb, hb] = [inkBox(w.dl), inkBox(h.dl)], [, top, , bottom] = union([wb, hb]);
-  const two = {
-    warsh: write("word-warsh", w.dl, framed([wb[0], top, wb[2], bottom], 2)),
-    hafs: write("word-hafs", h.dl, framed([hb[0], top, hb[2], bottom], 2)),
-  };
-
-  // that word pressed, as the reader draws it (src/reader.ts `buildSection`), with the line over it and the line under it
-  const { dl: whole } = await page("warsh", 3, "madinah15"), at = whole.words.find((x) => x.slot === slot);
+  // that word's line, with the line over it and the line under it, as the reader draws them
+  const whole = third.dl, place = (of: string) => whole.words.find((x) => x.slot === of);
+  const at = place(slot);
   if (!at) throw new Error(`Warsh's page 3 has no ${slot}`);
   const near = whole.lines.filter((l) => Math.abs(l.n - at.line) <= 1), [from, to] = [near[0], near[near.length - 1]];
   const lines: DrawList = { ...whole, glyphs: whole.glyphs.slice(from.glyphs[0], to.glyphs[1]),
     decorations: whole.decorations.filter((d) => d.kind === "bar" && d.y >= from.y && d.y < to.y + LINE_PITCH * whole.scale / 2) };
-  const { chosen, line } = PAGE_MARKS.day;
-  const tap = write("tap", lines, framed(inkBox(lines), 3, whole.width),
-    `<rect x="${(at.x0 - 3).toFixed(1)}" y="${(at.y0 + 4).toFixed(1)}" width="${(at.x1 - at.x0 + 6).toFixed(1)}" height="${(at.y1 - at.y0 - 8).toFixed(1)}" rx="6" fill="${chosen}" stroke="${line}" stroke-width="2"/>`);
+  const linesAt = framed(inkBox(lines), 3, whole.width);
+  /** Those lines with a word in hand, as the reader draws it (src/reader.ts `buildSection`). */
+  const pressed = (w: WordBox) => {
+    const { chosen, line } = PAGE_MARKS.day;
+    return write("tap", lines, linesAt,
+      `<rect x="${(w.x0 - 3).toFixed(1)}" y="${(w.y0 + 4).toFixed(1)}" width="${(w.x1 - w.x0 + 6).toFixed(1)}" height="${(w.y1 - w.y0 - 8).toFixed(1)}" rx="6" fill="${chosen}" stroke="${line}" stroke-width="2"/>`);
+  };
+
+  /** A word alone, as Warsh and as Ḥafṣ read it: the same top and bottom for both, so that the two stand on one line. */
+  const alone = async (of: string) => {
+    const one = async (rawi: string, ink: string) => {
+      const { dl, view } = await page(rawi, 3, "madinah15", {}, { ...STYLE, ink }, false);
+      const text = wordsBySlot(view).get(of)?.text;
+      return { dl: { ...dl, glyphs: dl.glyphs.filter((g) => g.slot === of), decorations: [] } as DrawList, text };
+    };
+    const w = await one("warsh", STYLE.ink), h = await one("hafs", MUTE);
+    const [wb, hb] = [inkBox(w.dl), inkBox(h.dl)], [, top, , bottom] = union([wb, hb]);
+    return { alike: w.text === h.text, warsh: write("word-warsh", w.dl, framed([wb[0], top, wb[2], bottom], 2)), hafs: write("word-hafs", h.dl, framed([hb[0], top, hb[2], bottom], 2)) };
+  };
+
+  // every marked word of the three lines that has a verse to show, each with its own card
+  const verses = publishedFile<Shawahid>(publishedIndex()!.more.shawahid.file), cards: Card[] = [];
+  const cat3 = third.view.rules;
+  for (const w of whole.words.filter((x) => x.line >= from.n && x.line <= to.n)) {
+    const it = wordsBySlot(third.view).get(w.slot)!;
+    if (!it.farsh && !it.marks?.length) continue;
+    const shahid = it.farsh ? farshShahid(verses, w.slot, "warsh")
+      : it.marks!.map((m) => cat3.find((r) => r.id === m.rule)!).map((r) => shahidOf(verses, r.cat, "warsh", r.wajh, w.slot)).find((x) => x);
+    const two = shahid && await alone(w.slot), ayah = verseOf(third.view, w.slot);
+    if (!shahid || !two || two.alike || ayah === null || !it.text) continue;
+    cards.push({ slot: w.slot, ayah, text: it.text, warsh: two.warsh, hafs: two.hafs, tap: pressed(w), box: shareOf(w, linesAt), shahid });
+  }
+  const farsh = cards.find((c) => c.slot === slot);
+  if (!farsh) throw new Error(`Warsh and Ḥafṣ read ${slot} alike, or no verse rules it`);
 
   const png = ogPicture(readFileSync(TEMPLATE, "utf8")), file = named("og", png, "png");
   files.set(file, png);
   const og = { src: `/landing/${file}`, ...OG_SIZE };
 
-  return { files, manifest: { fatihah, pairs, refused: pairsOf(cat).refused, pages, word: two, tap, og } };
+  return { files, manifest: { fatihah, pairs, refused: pairsOf(cat).refused, pages, words, word: { warsh: farsh.warsh, hafs: farsh.hafs }, tap: farsh.tap, cards, og } };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

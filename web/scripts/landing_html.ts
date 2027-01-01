@@ -8,7 +8,9 @@
  * - the bibliography, `<!--books-->` (src/books.ts), and the credits, `<!--credits-->` (src/credits.ts), on the page about it, each
  *   title a link to the copy that was read, each licence to its text;
  * - the pictures' names, sizes and what is computed of them (`{{fatihah.warsh.same}}`), from
- *   web/public/landing/pictures.json (scripts/landing.ts draws them: run it first).
+ *   web/public/landing/pictures.json (scripts/landing.ts draws them: run it first); the words of those pictures,
+ *   `<!--words-->`; and for each word of the word figure (`{{cards.0}}`) its verse of a poem and its cite;
+ * - `<!--theme-->`, the app's first script (web/index.html), so that these pages take the page colour chosen in the app.
  *
  * The app's page, web/index.html, has one such part, `<!--preview-->`: what a link to it is shown with.
  *
@@ -24,14 +26,17 @@ import { WORKS, workUrl } from "../src/books.ts";
 import { CREDITS, unbroken } from "../src/credits.ts";
 import { MARK, MARK_BOX } from "../src/mark.ts";
 import { CONTACT, NAME, NAME_AR, SITE } from "../src/name.ts";
-import { saidFull, saidQari, useLang } from "../src/i18n.ts";
+import { arDigits, said, saidFull, saidQari, useLang } from "../src/i18n.ts";
 import { LANG_NAMES, SITE_PAGES, type Lang } from "../src/lang.ts";
+import { shahidLine } from "../src/shawahid.ts";
 import { site, type Rawi } from "./drawn.ts";
 import type { Manifest } from "./landing.ts";
 import { aloneAr, ANALYTICS, andAr, LANDING_AR } from "./landing_ar.ts";
 
 const MANIFEST = fileURLToPath(new URL("../public/landing/pictures.json", import.meta.url));
 const MATN = fileURLToPath(new URL("../../data/matn/", import.meta.url));
+const APP = fileURLToPath(new URL("../index.html", import.meta.url));
+const TOKENS = fileURLToPath(new URL("../src/tokens.css", import.meta.url));
 
 /** The two halves of a verse of a poem (data/matn/{poem}.yaml). */
 export function verse(poem: "shatibiyyah" | "durrah", n: number): { a: string; b: string } {
@@ -85,6 +90,58 @@ export function arabicPage(template: string, used: Set<string> = new Set()): str
   });
 }
 
+/** The script that sets a page's colour before anything is painted: the app's own (web/index.html), run again when the
+ *  device turns to night or back and when Back brings the page out of the browser's memory. `opening`: the browser's bars
+ *  take the ground of the front page's opening (tokens.css `--madder`), not the page's. */
+export function themeScript(opening: boolean, app = readFileSync(APP, "utf8"), tokens = readFileSync(TOKENS, "utf8")): string {
+  const sets = /<script>\n([\s\S]*?)<\/script>/.exec(app)?.[1];
+  if (!sets?.includes('"data-theme"')) throw new Error("index.html's first script does not set the page colour");
+  const ground = (theme: string) => {
+    const colour = new RegExp(`:root\\[data-theme=${theme}\\] \\{[^}]*?--opening: (#[0-9a-fA-F]{6})`).exec(tokens)?.[1];
+    if (!colour) throw new Error(`tokens.css has no --opening for ${theme}`);
+    return colour;
+  };
+  const over = opening ? { night: ground("night"), mono: ground("mono") } : {};
+  return `<script>
+(function () {
+  var root = document.documentElement, meta = document.querySelector("meta[name=theme-color]"), day = meta.getAttribute("content"), over = ${JSON.stringify(over)};
+  function set() {
+    root.removeAttribute("data-theme");
+    meta.setAttribute("content", day);
+${sets}    var o = over[root.getAttribute("data-theme")];
+    if (o) meta.setAttribute("content", o);
+  }
+  set();
+  window.addEventListener("pageshow", set);
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", set); } catch (e) {}
+})();
+</script>`;
+}
+
+/** The cards of the word figure: for each word, what the page says of it in `lang`, its verse and where its press lies in
+ *  the picture (the middle and the size, in hundredths). The words alone are all set at one scale. */
+function cardValues(manifest: Manifest, lang: Lang) {
+  const cards = manifest.cards ?? [], widest = Math.max(...cards.flatMap((c) => [c.warsh.w, c.hafs.w]));
+  const { ruwat, surahs } = site(), warsh = ruwat.find((r) => r.id === "warsh")!;
+  const pct = (v: number) => (100 * v).toFixed(1);
+  useLang(lang);
+  try {
+    return cards.map((c) => {
+      if (c.shahid.verses.length !== 1) throw new Error(`${c.slot}: the card shows one verse, not ${c.shahid.verses.length}`);
+      const surah = surahs[Number(c.slot.split(":")[0]) - 1], [x, y, w, h] = c.box;
+      return {
+        ...c,
+        // (two words of one āyah are told apart by the word itself)
+        name: lang === "ar" ? `${c.text} · ${surah.name} ${arDigits(c.ayah)} · ${saidFull(warsh)}` : `${c.text} · ${surah.en} ${c.ayah} · ${warsh.full}`,
+        cite: said(shahidLine(c.shahid)),
+        verse: verse(c.shahid.poem, c.shahid.verses[0]),
+        at: { x: pct(x + w / 2), y: pct(y + h / 2), w: pct(w), h: pct(h) },
+        share: { warsh: `${pct(c.warsh.w / widest)}%`, hafs: `${pct(c.hafs.w / widest)}%` },
+      };
+    });
+  } finally { useLang("en"); }
+}
+
 /** What the places of the page are filled with. */
 export function values(manifest: Manifest, lang: Lang = "en") {
   const [x0, y0, x1, y1] = MARK_BOX, other = lang === "ar" ? "en" : "ar", { ruwat } = site();
@@ -101,11 +158,9 @@ export function values(manifest: Manifest, lang: Lang = "en") {
     name: lang === "ar" ? NAME_AR : NAME,
     name_ar: NAME_AR,
     mark: { d: MARK, box: `${x0 - 1} ${y0 - 1} ${x1 - x0 + 2} ${y1 - y0 + 2}` },
-    verse: verse("shatibiyyah", 445),
+    cards: cardValues(manifest, lang),
     // the pages of the layouts are shown in one frame, the tallest one's
     sheet: Object.values(manifest.pages).reduce((a, p) => (p.h / p.w > a.h / a.w ? p : a)),
-    // the two words are set at one scale: each one's width as a share of the wider's
-    word_share: Object.fromEntries(Object.entries(manifest.word).map(([k, p]) => [k, `${(100 * p.w / Math.max(manifest.word.warsh.w, manifest.word.hafs.w)).toFixed(1)}%`])),
   };
 }
 
@@ -127,7 +182,10 @@ export const landingCredits = (lang: Lang = "en"): string => `<ul class="credits
 
 /** `html` with every `{{path}}` filled from `from`, and the books and the credits put in; fails on one that names nothing. */
 export function fillLanding(html: string, from: object, lang: Lang = "en"): string {
-  return html.replace("<!--books-->", () => landingBooks(lang)).replace("<!--credits-->", () => landingCredits(lang)).replace(/\{\{([\w.-]+)\}\}/g, (all, path: string) => {
+  const words = () => JSON.stringify((from as { words?: unknown }).words ?? {});
+  return html.replace("<!--books-->", () => landingBooks(lang)).replace("<!--credits-->", () => landingCredits(lang))
+    .replace("<!--theme-->", () => themeScript(false)).replace("<!--theme:opening-->", () => themeScript(true)).replace("<!--words-->", words)
+    .replace(/\{\{([\w.-]+)\}\}/g, (all, path: string) => {
     const v = path.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" && Object.hasOwn(o, k) ? (o as Record<string, unknown>)[k] : undefined), from);
     if (typeof v !== "string" && typeof v !== "number") throw new Error(`nothing for ${all}`);
     return escape(String(v));

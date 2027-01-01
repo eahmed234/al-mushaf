@@ -1,6 +1,7 @@
 /** The landing page and the page about the muṣḥaf (web/landing.html, web/about.html, scripts/landing.ts, scripts/landing_html.ts):
  *  what they say of the pictures and of the data is what they are, the only figures are the layouts' pages, on the page about it,
- *  and the one book text is a verse of data/matn/. The
+ *  and the only book text is verses of data/matn/. What a press does (the words marked, the reader kept), the page colour, and
+ *  the ways in and about on a page are held here too. The
  *  pictures are drawn here from the published readings (web/public/, `npm run assets`); none need be on disk. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,14 +13,16 @@ import { keysOf, OG_SIZE, ogPixels, polygons } from "../scripts/og.ts";
 import { CUT_FOR } from "../scripts/og_name.ts";
 import { catalogueOf, packOf, site } from "../scripts/drawn.ts";
 import { NOT_READ, pairFaults, pairId, pairsOf, pictures, SHOWN, type Manifest } from "../scripts/landing.ts";
-import { arabicPage, fillLanding, landingBooks, values, verse } from "../scripts/landing_html.ts";
+import { arabicPage, fillLanding, landingBooks, themeScript, values, verse } from "../scripts/landing_html.ts";
+import { scriptHashes, securityHeaders } from "../scripts/site_files.ts";
+import { readColour, THEME_COLOR, themeOf } from "../src/theme.ts";
 import { WORKS } from "../src/books.ts";
 import { creditsHtml } from "../src/credits.ts";
 import { LANDING_AR } from "../scripts/landing_ar.ts";
 import { REPO } from "../scripts/node.ts";
 import { pageChoice, Refused, resolve } from "../src/pack.ts";
 import { arDigits, saidFull, useLang } from "../src/i18n.ts";
-import { step } from "../src/landing.ts";
+import { changed, PICKED, start, step, type WordShare } from "../src/landing.ts";
 import { kept } from "../src/site_lang.ts";
 import { NAME, NAME_AR, SITE } from "../src/name.ts";
 
@@ -238,13 +241,14 @@ test("the landing page is about what the muṣḥaf does: figures, books and nam
 /** The Arabic in a source of the page: there is to be none, so that no book text is kept in it. */
 const arabic = (source: string) => source.match(/\p{Script=Arabic}+/gu) ?? [];
 
-test("the one book text is al-Shāṭibiyyah 445, read from data/matn/ when the page is built", () => {
-  const v = verse("shatibiyyah", 445);
-  assert.ok(html.includes(v.a) && html.includes(v.b));
+test("the only book text is the cards' verses, read from data/matn/ when the page is built", () => {
+  const cited = manifest.cards.map((c) => c.shahid.verses[0]);
+  assert.ok(cited.includes(445) && cited.length === 3, String(cited));
+  for (const v of cited.map((n) => verse("shatibiyyah", n))) assert.ok(html.includes(v.a) && html.includes(v.b));
   for (const f of ["landing.html", "about.html", "src/landing.ts", "src/landing.css", "scripts/landing.ts", "scripts/drawn.ts", "scripts/landing_html.ts", "privacy.html", "src/site_lang.ts", "scripts/og.ts", "scripts/og_name.ts"]) {
     assert.deepEqual(arabic(readFileSync(join(REPO, "web", f), "utf8")), [], f);
   }
-  assert.deepEqual(arabic(broken("{{verse.a}}", "وجوه", template)), ["وجوه"]);
+  assert.deepEqual(arabic(broken("{{cards.2.verse.a}}", "وجوه", template)), ["وجوه"]);
   assert.throws(() => verse("shatibiyyah", 99_999), /no verse/);
 });
 
@@ -343,7 +347,7 @@ function arabicFaults(page: string): string[] {
     ...(read.join(" ").replace(LATIN, " ").match(/(?<![\d.{])\d+(?![\d.])/g) ?? []).map((n) => `the figure ${n}`),
     ...(page.includes('<html lang="ar" dir="rtl">') ? [] : ["it does not run from the right"]),
     ...[...page.matchAll(/<a (?![^>]*data-lang)[^>]*href="(\/(?!ar\/|read\/)[^"]*(?<!\.txt))"/g)].map((m) => `a way to ${m[1]}`),
-    ...(/<script>/.test(page) ? ["it sends its visitor on"] : []),
+    ...(/\bappAddress\b|location\.replace/.test(page) ? ["it sends its visitor on"] : []),
   ];
 }
 
@@ -358,10 +362,11 @@ test("the Arabic pages are the same pages in Arabic: every sentence, digit and w
   // the figures are the English page's, in Arabic digits
   assert.deepEqual((words(unlisted(aboutAr)).replace(/الشاطبية [٠-٩–]+(?: و[٠-٩]+)?/g, " ").match(/[٠-٩]{3}/g) ?? []).slice(0, 3), figures(unlisted(about)).slice(0, 3).map(arDigits));
   // broken: a sentence with no Arabic; one left in English; a figure; a way to the English page
-  assert.throws(() => arabicPage(broken("Free, no account", "Free, with no account", template)), /no Arabic for "You can also/);
+  assert.throws(() => arabicPage(broken("Free, no account", "Free, with no account", template)), /no Arabic for "Free, with/);
   assert.deepEqual(arabicFaults(broken(LANDING_AR["See which wujūh go together"], "Choose yours", ar)), ["Choose", "yours"]);
   assert.deepEqual(arabicFaults(broken("٦٠٤", "604", aboutAr)), ["the figure 604"]);
   assert.deepEqual(arabicFaults(broken('class="nm" href="/ar/"', 'class="nm" href="/?home"', aboutAr)), ["a way to /?home"]);
+  assert.deepEqual(arabicFaults(broken("</head>", '<script>location.replace("/read/")</script></head>', ar)), ["it sends its visitor on"]);
 });
 
 test("each page leads to itself in the other language, says so to a search engine, and a press keeps the language", () => {
@@ -396,4 +401,204 @@ test("with no script no choice that does nothing is shown, and the way to the ap
     assert.match(page, /<a class="cta" href="\/read\/">/);
   }
   assert.deepEqual(noScriptFaults(html, css.replace(".keys,.mx{display:none}", "")), [".keys is shown with no script", ".mx is shown with no script"]);
+});
+
+// --- a press ----------------------------------------------------------------------------------------------------------
+
+/** A stand-in for an element: what src/landing.ts asks of one. */
+function element(attrs: Record<string, string> = {}, children: object[] = []) {
+  const on: Record<string, () => void> = {};
+  return {
+    on, children, textContent: "", tabIndex: 0, previousElementSibling: null, alt: "",
+    dataset: Object.fromEntries(Object.entries(attrs).filter(([k]) => k.startsWith("data-")).map(([k, v]) => [k.slice(5), v])),
+    getAttribute: (k: string) => attrs[k] ?? null,
+    setAttribute: (k: string, v: string) => { attrs[k] = v; },
+    toggleAttribute: () => {},
+    addEventListener: (type: string, f: () => void) => { on[type] = f; },
+    querySelectorAll: () => children,
+    focus: () => {},
+  };
+}
+/** What is wrong with what `begin` keeps: nothing as the page is taken up, the pressed reader at a press, and nothing else. */
+function keptFaults(begin: typeof start): string[] {
+  const reader = (id: string, checked: boolean) => element({ "aria-checked": String(checked), "data-rawi": id, "data-src": `/x/${id}.svg`, "aria-label": id, "data-same": "" });
+  const buttons = [reader("warsh", true), reader("qalun", false)];
+  const elements: Record<string, ReturnType<typeof element>> = { readers: element({ "data-says": "{0}" }, buttons), pairs: element(), layouts: element(), taps: element(), cards: element() };
+  const doc = { documentElement: { classList: { add: () => {} }, dir: "ltr" }, getElementById: (id: string) => (elements[id] ??= element({ src: "/x/warsh.svg" })) };
+  const held = new Map<string, string>(), had = (globalThis as { Image?: unknown }).Image;
+  (globalThis as { Image?: unknown }).Image = class { src = ""; decode = () => Promise.resolve(); };
+  try {
+    begin(doc as unknown as Document, () => ({ setItem: (k: string, v: string) => { held.set(k, v); } }));
+    const atLoad = held.size;
+    buttons[1].on.click?.();
+    const pressed = [...held].join(" ");
+    return [...(atLoad ? ["kept before any press"] : []), ...(pressed === `${PICKED},qalun` ? [] : [`kept after a press: ${pressed || "nothing"}`])];
+  } finally { (globalThis as { Image?: unknown }).Image = had; }
+}
+
+test("the reader pressed is kept for the muṣḥaf to propose, and does not make a visitor one who has been here", () => {
+  assert.equal(PICKED, "al-mushaf:picked:v1");
+  assert.deepEqual(keptFaults(start), []);
+  assert.deepEqual(keptFaults((d, s) => { s().setItem(PICKED, "warsh"); start(d, s); }), ["kept before any press"], "broken input: kept on load");
+  assert.deepEqual(keptFaults(() => {}), ["kept after a press: nothing"], "broken input: a page that takes nothing up");
+  // a store that refuses is let be
+  assert.doesNotThrow(() => keptFaults((d) => start(d, () => { throw new Error("SecurityError"); })));
+  // / sends on whoever has a stored place (web/landing.html's first script); the pressed reader is none
+  const first = template.match(/<script>\n([\s\S]*?)<\/script>/)![1];
+  const sentOn = (code: string) => {
+    let to: string | null = null;
+    new Function("location", "localStorage", "navigator", "matchMedia", "performance", "document", code)(
+      { search: "", hash: "", replace: (u: string) => { to = u; } }, { getItem: (k: string) => (k === PICKED ? "warsh" : null) }, { languages: ["en"] },
+      () => ({ matches: false }), { getEntriesByType: () => [] }, { documentElement: {} });
+    return to;
+  };
+  assert.equal(sentOn(first), null);
+  assert.equal(sentOn(first.replace("al-mushaf:reader:v1", PICKED)), "/read/", "broken input: taken for the stored place");
+});
+
+/** What is wrong with the words' boxes: a picture of the page with none, a box that leaves its picture, two readers of one
+ *  picture with a word changed between them. */
+function boxFaults(words: Record<string, WordShare[]>, m: Manifest = manifest): string[] {
+  const srcs = [...new Set([...Object.values(m.fatihah).map((p) => p.src), ...Object.values(m.pairs).flatMap((p) => [p.a.src, p.b.src])])];
+  return [
+    ...srcs.filter((src) => !words[src]?.length).map((src) => `no words: ${src}`),
+    ...Object.values(words).flat().filter(([, x, y, w, h]) => !(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1.0000001 && y + h <= 1.0000001)).map(([slot]) => `${slot} leaves its picture`),
+    ...ruwat.flatMap((r) => ruwat.filter((o) => m.fatihah[o.id].src === m.fatihah[r.id].src).flatMap((o) => changed(words[m.fatihah[r.id].src], words[m.fatihah[o.id].src]).map(([slot]) => `${r.id} to ${o.id}: ${slot}`))),
+  ];
+}
+
+test("a press marks the words now read otherwise: each picture has its words' boxes, within it", () => {
+  assert.deepEqual(boxFaults(manifest.words), []);
+  const of = (r: string) => manifest.words[manifest.fatihah[r].src];
+  // Warsh's and Ḥafṣ's al-Fātiḥah differ in the one word of 1:4, and readers of one picture in none
+  assert.deepEqual(changed(of("warsh"), of("hafs")).map((w) => w[0]), ["1:4:1"]);
+  assert.deepEqual(changed(of("warsh"), of("qalun")), []);
+  assert.deepEqual(changed(undefined, of("warsh")), []);
+  // on the two lines, another way changes the words it is a way of
+  const line = (pair: string, l: "a" | "b") => manifest.words[manifest.pairs[pair][l].src];
+  assert.deepEqual(changed(line("qasr-fath", "a"), line("tul-taqlil", "a")).map((w) => w[0]), ["2:8:5", "2:8:8"]);
+  assert.deepEqual(changed(line("qasr-fath", "b"), line("tul-taqlil", "b")).map((w) => w[0]), ["2:16:5"]);
+  // the page holds them
+  assert.deepEqual(JSON.parse(html.match(/<script type="application\/json" id="words">([\s\S]*?)<\/script>/)![1]), manifest.words);
+  // broken: a box off its picture; a picture left out
+  const src = manifest.fatihah.warsh.src, [first, ...rest] = manifest.words[src];
+  assert.deepEqual(boxFaults({ ...manifest.words, [src]: [[first[0], 0.99, first[2], first[3], first[4], first[5]], ...rest] }), [`${first[0]} leaves its picture`]);
+  const { [src]: _gone, ...less } = manifest.words;
+  assert.ok(boxFaults(less).includes(`no words: ${src}`));
+});
+
+/** What is wrong with the word figure: each card's button by its word's name, one of them on, its lines the picture shown. */
+function tapFaults(page: string, names: readonly string[]): string[] {
+  const buttons = [...page.matchAll(/<button [^>]*aria-checked="(\w+)" aria-label="([^"]*)" data-word="(\d)" data-src="([^"]*)"[^>]*>/g)];
+  const on = buttons.filter((b) => b[1] === "true"), shown = page.match(/<img src="([^"]*)"[^>]* id="tapped"/)?.[1];
+  const open = [...page.matchAll(/<div class="card"( data-off)?>/g)].map((m) => !m[1]);
+  return [
+    ...(buttons.map((b) => b[2]).join("; ") === names.join("; ") ? [] : [`the words are ${buttons.map((b) => b[2]).join("; ")}`]),
+    ...(on.length === 1 && on[0][4] === shown ? [] : ["the word in hand is not the one shown"]),
+    ...(on.length === 1 && open.join() === buttons.map((b) => b === on[0]).join() ? [] : ["another card is open"]),
+  ];
+}
+
+test("each marked word of the three lines has its button and its card, by the rāwī's verse number", () => {
+  // (each is named by the word itself, as the data has it, then its āyah and the reader: two words of one āyah differ)
+  const names = manifest.cards.map((c) => `${c.text} · Al-Baqarah ${c.ayah} · Warsh ʿan Nāfiʿ`);
+  assert.deepEqual(manifest.cards.map((c) => [c.slot, c.ayah]), [["2:8:8", 7], ["2:8:11", 7], ["2:9:6", 8]]);
+  assert.equal(new Set(names).size, names.length, "no two words have one name");
+  assert.deepEqual(tapFaults(html, names), []);
+  assert.equal(tapFaults(html, names.map((n) => n.slice(n.indexOf("Al-Baqarah")))).length, 1, "broken input: the names without their words");
+  for (const c of manifest.cards) {
+    for (const p of [c.warsh, c.hafs, c.tap]) assert.ok(files.has(p.src.slice("/landing/".length)), p.src);
+    const [x, y, w, h] = c.box;
+    assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1.0000001 && y + h <= 1.0000001, c.slot);
+  }
+  assert.ok(ar.includes("<figcaption>الشاطبية ٤٤٥</figcaption>") && ar.includes("<figcaption>الشاطبية ٢١٤</figcaption>"), "the cites, as the app says them");
+  assert.equal(tapFaults(broken('<div class="card" data-off>', '<div class="card">'), names).length, 1, "broken input: two cards open");
+  assert.equal(tapFaults(broken(/(<img src=")[^"]*("[^>]* id="tapped")/, "$1/landing/none.svg$2"), names).length, 1);
+});
+
+// --- the ways in, the narrow page, and the colour -------------------------------------------------------------------------
+
+/** What is wrong with the ways in the opening and its bar: one way into the muṣḥaf, and a way to the page about it. */
+function wayFaults(page: string): string[] {
+  const opening = page.match(/<header class="hero">[\s\S]*?<\/header>/)?.[0] ?? "", bar = opening.match(/<nav [\s\S]*?<\/nav>/)?.[0] ?? "";
+  const ways = opening.match(/href="\/read\/"/g)?.length ?? 0;
+  const css = readFileSync(join(REPO, "web/src/landing.css"), "utf8");
+  return [...(ways === 1 && !bar.includes('href="/read/"') ? [] : [`${ways} ways into the muṣḥaf in the opening`]),
+    ...(/href="(\/ar)?\/about\/"/.test(bar) && !/about-link[^{]*\{display:none/.test(css) ? [] : ["no way to the page about it in the bar"])];
+}
+
+test("the opening has one way in, and its bar the way to the page about it, at every width", () => {
+  assert.deepEqual(wayFaults(html), []);
+  assert.deepEqual(wayFaults(ar), []);
+  assert.deepEqual(wayFaults(broken("</nav>", '<a class="cta small" href="/read/">x</a></nav>')), ["2 ways into the muṣḥaf in the opening"]);
+  assert.deepEqual(wayFaults(broken('href="/about/">About</a>', 'href="/x/">About</a>')), ["no way to the page about it in the bar"]);
+});
+
+/** What could make the choice of layouts wider than a window of 320 px: a width set in px, or two columns as wide as their
+ *  words where the window is narrow. */
+function widthFaults(css: string): string[] {
+  const narrow = /@media \(max-width:360px\)\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+  const wide = [...css.matchAll(/([^{}]*\.pick[^{}]*)\{([^{}]*)\}/g)].flatMap((m) => [...m[2].matchAll(/(?<![\w-])(?:min-)?width:(\d+)px/g)].filter((w) => Number(w[1]) > 288).map((w) => `${w[1]}px`));
+  return [...wide, ...(/\.js \.pick\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(narrow) ? [] : ["two columns as wide as their words"])];
+}
+
+test("the choice of layouts fits a window of 320 px", () => {
+  const css = readFileSync(join(REPO, "web/src/landing.css"), "utf8");
+  assert.deepEqual(widthFaults(css), []);
+  assert.deepEqual(widthFaults(css.replace(".js .pick{display:grid", ".pick{min-width:340px}.js .pick{display:grid")), ["340px"]);
+  assert.deepEqual(widthFaults(css.replace(".js .pick{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}", "")), ["two columns as wide as their words"]);
+});
+
+/** The two halves of what was one sentence: under the opening's button, and in the closing band. */
+const halves = (page: string) => [page.match(/<section class="sec last"[\s\S]*?<p>([^<]*)<\/p>/)?.[1], page.match(/<p class="free">([^<]*)<\/p>/)?.[1]].join(" ");
+
+test("what the muṣḥaf costs stands under the opening's button, each half in its approved words", () => {
+  const en = "You can also put two readers side by side. Free, no account, and it works offline.";
+  const both = "ويمكنك أن تقارن بين روايتين جنبًا إلى جنب. وهو مجاني، بلا حساب، ويعمل بلا اتصال.";
+  assert.equal(halves(html), en);
+  assert.equal(halves(ar), both);
+  assert.match(html, /href="\/read\/">Open the muṣḥaf<\/a>\s*<p class="free">/);
+  assert.notEqual(halves(broken(", and it works offline", "")), en);
+  assert.notEqual(halves(broken(LANDING_AR["Free, no account, and it works offline."], "x", ar)), both);
+});
+
+/** What is wrong with the page's colour: its first paint as the app's (src/theme.ts) for what is stored and what the device
+ *  says, the browser's bars the ground at the top of the page, and the script allowed to run. */
+function colourFaults(page: string, bars: Record<"day" | "night" | "mono", string>): string[] {
+  const code = [...page.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((c) => c.includes("data-theme"));
+  if (!code) return ["no script for the page colour"];
+  const out: string[] = [];
+  if (page.indexOf(code) > page.indexOf('<link rel="stylesheet"')) out.push("painted before it");
+  if (!securityHeaders(scriptHashes(page)).includes(createHash("sha256").update(`\n${code}`).digest("base64"))) out.push("not allowed to run");
+  for (const colour of [null, "paper", "night", "mono", "auto"]) for (const dark of [false, true]) {
+    const attrs: Record<string, string> = {}, meta = { content: bars.day };
+    const doc = { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v; }, getAttribute: (k: string) => attrs[k] ?? null, removeAttribute: (k: string) => { delete attrs[k]; } },
+      querySelector: () => ({ getAttribute: () => meta.content, setAttribute: (_: string, v: string) => { meta.content = v; } }) };
+    new Function("localStorage", "matchMedia", "document", "window", code)({ getItem: () => colour && JSON.stringify({ colour }) }, (q: string) => ({ matches: dark && q === "(prefers-color-scheme: dark)", addEventListener: () => {} }), doc, { addEventListener: () => {} });
+    const want = themeOf(readColour(colour === null ? null : { colour }), dark), got = attrs["data-theme"] ?? "day";
+    if (got !== want || meta.content.toUpperCase() !== bars[want].toUpperCase()) out.push(`${colour}, dark ${dark}: ${got} ${meta.content}`);
+  }
+  return out;
+}
+
+test("the front page, about and privacy take the page colour chosen in the app, before anything is painted", () => {
+  // (the opening's ground, --opening: deep by day and by night, black where there is no colour)
+  const madder = { day: "#7d1128", night: "#7d1128", mono: "#000000" };
+  for (const page of [html, ar]) assert.deepEqual(colourFaults(page, madder), []);
+  for (const page of [about, aboutAr, privacy, privacyAr]) assert.deepEqual(colourFaults(page, THEME_COLOR), []);
+  assert.deepEqual(colourFaults(broken(themeScript(true), ""), madder), ["no script for the page colour"]);
+  assert.ok(colourFaults(broken('over = {"night"', 'over = {"nigh"'), madder).length > 0, "broken input: white bars over the opening");
+  assert.throws(() => themeScript(false, "<script>\n</script>"), /does not set the page colour/);
+});
+
+/** The parts of the page about it: a link to each of its headings, in the headings' own words. */
+function partFaults(page: string): string[] {
+  const headings = [...page.matchAll(/<h2 class="disp" id="([\w-]+)">([^<]*)<\/h2>/g)].map((m) => `#${m[1]} ${m[2]}`);
+  const links = [...(page.match(/<ul class="parts">[\s\S]*?<\/ul>/)?.[0] ?? "").matchAll(/<a href="(#[\w-]+)">([^<]*)<\/a>/g)].map((m) => `${m[1]} ${m[2]}`);
+  return headings.length === (page.match(/<h2[ >]/g)?.length ?? 0) && headings.join() === links.join() ? [] : [`${links.length} links for ${headings.length} headings`];
+}
+
+test("the page about it opens with a link to each of its parts", () => {
+  for (const page of [about, aboutAr]) assert.deepEqual(partFaults(page), []);
+  assert.deepEqual(partFaults(broken('<li><a href="#checked">How they are checked</a></li>', "", about)), ["4 links for 5 headings"]);
 });

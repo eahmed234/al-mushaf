@@ -20,6 +20,7 @@
 <meta property="og:image:alt" content="{{name}}, with the letters of the twenty readers">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF">
+<!--theme-->
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icons/tab-2.svg" type="image/svg+xml">
@@ -38,24 +39,33 @@
   </nav>
 </header>
 <main class="wrap" id="main" tabindex="-1">
-  <h1 class="disp">About {{name}}</h1>
+  <h1 class="disp" id="about-h">About {{name}}</h1>
   <p>{{name}} is a muṣḥaf you can read in any of the twenty riwāyāt. The name is Arabic for the ways a place may be read.</p>
   <p>It is made by Eisa and Yusuf, and its code was written by Claude. It is free, and so are its code and its readings, for anyone to use.</p>
+  <nav aria-labelledby="about-h">
+    <ul class="parts">
+      <li><a href="#sources">Where the readings come from</a></li>
+      <li><a href="#checked">How they are checked</a></li>
+      <li><a href="#mistake">If you find a mistake</a></li>
+      <li><a href="#layouts">The page layouts</a></li>
+      <li><a href="#credits">Credits and licences</a></li>
+    </ul>
+  </nav>
 
-  <h2 class="disp">Where the readings come from</h2>
+  <h2 class="disp" id="sources">Where the readings come from</h2>
   <p>The rules are read from printed books, and each is kept with its page number. Most come from two of them: al-Wāfī for the seven readers, and al-Īḍāḥ for the three after them. Each title below opens the copy we read.</p>
   <!--books-->
   <p class="note">Warsh’s lengths for the badal and his two ways with the alif from yāʾ, the example on the front page, are in al-Shāṭibiyyah 171–172 and 314. Which of them go together is in al-Budūr al-Zāhirah, p. 30.</p>
 
-  <h2 class="disp">How they are checked</h2>
+  <h2 class="disp" id="checked">How they are checked</h2>
   <p>The King Fahd Complex prints eight of the twenty riwāyāt. We compared all eight with its texts, word by word, and wherever ours differs we have written down why.</p>
   <p>The Complex prints no text of the other twelve. Those are checked against the books.</p>
 
-  <h2 class="disp">If you find a mistake</h2>
+  <h2 class="disp" id="mistake">If you find a mistake</h2>
   <p>If a word looks wrong to you, tap it in the muṣḥaf and choose Report. If you can, name a book and page that has it otherwise.</p>
   <p>You can also write to <!--email_off--><a href="mailto:{{contact}}">{{contact}}</a><!--/email_off-->.</p>
 
-  <h2 class="disp">The page layouts</h2>
+  <h2 class="disp" id="layouts">The page layouts</h2>
   <ul>
     <li><b>15 lines</b> the Madinah print, 604 pages</li>
     <li><b>15 lines</b> an Indo-Pak print, 610 pages (numbered 2 to 611)</li>

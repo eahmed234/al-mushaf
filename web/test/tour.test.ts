@@ -11,7 +11,8 @@ import { cardRules } from "../src/card.ts";
 import { changedSlots, resolve, type Bundle, type Pack } from "../src/pack.ts";
 import type { PageView } from "../src/layout.ts";
 import { settle } from "../src/settle.ts";
-import { choose, firstOpening, move, read, says, startTour, stepNumber, proposed, ringed, TOUR_FIRST, TOUR_KEYS, TOUR_RAWI, TOUR_RULE, TOUR_WORD, type Move, type Tour, type TourKey } from "../src/tour.ts";
+import { choose, firstOpening, move, read, says, startTour, stepNumber, proposed, ringed, PICKED, TOUR_FIRST, TOUR_KEYS, TOUR_RAWI, TOUR_RULE, TOUR_WORD, type Move, type Tour, type TourKey } from "../src/tour.ts";
+import { PICKED as PRESSED } from "../src/landing.ts";
 import { doneStep, saysText, twoStep } from "../src/tour_view.ts";
 import { cat, PACKS } from "./pack_checks.ts";
 import { readerSource } from "./reader_sources.ts";
@@ -34,6 +35,10 @@ test("the first step proposes the reader pressed on the front page, where there 
   const src = readerSource();
   assert.match(src, /proposed\(picked\(\), \(id\) => RAWI\.has\(id\)\)/);
   assert.match(src, /localStorage\.removeItem\(PICKED\)/, "gone once the introduction is over");
+  // the front page keeps it under the key the introduction reads (two bundles, so each names it itself)
+  const keys = (read: string, kept: string) => (read === kept ? [] : [`read ${read}, kept ${kept}`]);
+  assert.deepEqual(keys(PICKED, PRESSED), []);
+  assert.deepEqual(keys(PICKED, "al-mushaf:picked:v2"), ["read al-mushaf:picked:v1, kept al-mushaf:picked:v2"], "broken input: the front page keeps it elsewhere");
 });
 
 test("step 2 frames its word, and step 3 the word its choice changes", () => {

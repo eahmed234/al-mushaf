@@ -28,7 +28,7 @@ export const PUB = fileURLToPath(new URL("../public/", import.meta.url));
 export const STYLE: Style = { ...SLICE_STYLE, lineNumbers: null, header: { ...SLICE_STYLE.header, rule: SLICE_STYLE.ink, ground: "#ffffff", panel: "#ffffff" } };
 
 export interface Rawi { id: string; full: string; label: string; ar: string; qari: string; qariEn: string }
-interface Site { ruwat: Rawi[]; layouts: { id: string; base: string; first: number; last: number; rows: number }[] }
+interface Site { ruwat: Rawi[]; surahs: { n: number; name: string; en: string }[]; layouts: { id: string; base: string; first: number; last: number; rows: number }[] }
 
 /** A file of web/public/ that must be there: its path. */
 export const need = (path: string): string => {
@@ -51,7 +51,7 @@ export const SHAPERS: Readonly<Record<Script, Shaper>> = {
   madinah: await Shaper.load(readFileSync(need("hb-madina.otf")), MADINA), indopak: await Shaper.load(readFileSync(need("indopak.otf")), INDOPAK) };
 
 /** The draw list of `view`, a resolved view of `pack`'s page (or that page with a stop drawn), dressed as the reader's is
- *  (src/dress.ts). In the IndoPak script the 13 and the 15 lines have the Indo-Pak pause signs; the 16 have their print's in either. */
+ *  (src/dress.ts), and `written`, the view so dressed. In the IndoPak script the 13 and the 15 lines have the Indo-Pak pause signs; the 16 have their print's in either. */
 export async function drawn(rawi: string, pack: Pack, view: PageView, layout = "madinah15", style: Style = STYLE, marks = true, script: Script = "madinah") {
   const shaper = SHAPERS[script];
   const cat = await catalogueOf(rawi, layout), madd = withMadd(view, (await pageOf(rawi, pack.page, layout)).side);
@@ -60,5 +60,5 @@ export async function drawn(rawi: string, pack: Pack, view: PageView, layout = "
   const l = site().layouts.find((x) => x.id === layout)!;
   const geometry = readerGeometry(shaper.upem, textWidth(layout), LINE_PITCH, l.rows);
   const dl = layoutSpaced(shaper, written, { style, geometry, marks, label: catalogueLabeller(cat), legend: false, ...layoutOptions(madd, settings), fitLine: fitMadina });
-  return { dl, shaper };
+  return { dl, shaper, written };
 }

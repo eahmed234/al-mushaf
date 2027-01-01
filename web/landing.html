@@ -52,6 +52,8 @@ function inArabic(kept, device) {
 <meta property="og:image:alt" content="{{name}}, with the letters of the twenty readers">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#7d1128">
+<!--theme:opening-->
+<script type="application/json" id="words"><!--words--></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icons/tab-2.svg" type="image/svg+xml">
@@ -84,16 +86,19 @@ function inArabic(kept, device) {
     <nav aria-label="Site">
       <a class="nm" href="#top"><svg width="36" height="36" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</a>
       <a class="o" data-lang="{{other.lang}}" lang="{{other.lang}}" hreflang="{{other.lang}}" href="{{other.home}}">{{other.name}}</a>
-      <a class="o about-link" href="{{here.about}}">About</a>
-      <a class="cta small" href="/read/">Open the muṣḥaf</a>
+      <a class="o" href="{{here.about}}">About</a>
     </nav>
     <div class="hg">
       <div>
         <h1 class="disp">Read the Qurʾān in any of the twenty riwāyāt</h1>
         <p class="ld">Pick a reader and every page changes to that reading, laid out like a printed muṣḥaf.</p>
         <a class="cta" href="/read/">Open the muṣḥaf</a>
+        <p class="free">Free, no account, and it works offline.</p>
       </div>
-      <div class="paper"><img src="{{fatihah.warsh.src}}" width="{{fatihah.warsh.w}}" height="{{fatihah.warsh.h}}" alt="Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it" id="fatihah" fetchpriority="high"></div>
+      <!-- (under 900 px the page stays in sight while the letters are pressed) -->
+      <div class="stick">
+        <div class="paper"><span class="pic"><span class="marks" aria-hidden="true"></span><img src="{{fatihah.warsh.src}}" width="{{fatihah.warsh.w}}" height="{{fatihah.warsh.h}}" alt="Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it" id="fatihah" fetchpriority="high"></span></div>
+      </div>
     </div>
     <div class="cap" aria-live="polite">
       <p><b id="who">Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it</b><span id="same"><span class="js-only">Press a letter to change the reader</span></span></p>
@@ -148,16 +153,48 @@ function inArabic(kept, device) {
       <h2 class="disp" id="word-h">Tap a word to see why it is read that way</h2>
       <p class="tx">Words that differ from Ḥafṣ are coloured. Tap one for the rule, with its line from the Shāṭibiyyah or the Durrah.</p>
       <div class="app">
-        <div class="app-p"><img src="{{tap.src}}" width="{{tap.w}}" height="{{tap.h}}" alt="Three lines of al-Baqarah as Warsh reads them, with one word pressed" loading="lazy"></div>
-        <div class="app-c">
-          <div class="wd">
-            <figure><img src="{{word.warsh.src}}" width="{{word.warsh.w}}" height="{{word.warsh.h}}" alt="The word as Warsh reads it" loading="lazy" style="width:{{word_share.warsh}}"><figcaption>Warsh</figcaption></figure>
-            <figure class="second"><img src="{{word.hafs.src}}" width="{{word.hafs.w}}" height="{{word.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy" style="width:{{word_share.hafs}}"><figcaption>Ḥafṣ</figcaption></figure>
+        <div class="app-p"><div class="leaf"><span class="pic">
+          <img src="{{tap.src}}" width="{{tap.w}}" height="{{tap.h}}" alt="Three lines of al-Baqarah as Warsh reads them, with one word pressed" id="tapped" loading="lazy">
+          <!-- the marked words of the three lines, in reading order: each shows its card -->
+          <div class="taps" id="taps" role="radiogroup" aria-labelledby="word-h">
+            <button type="button" role="radio" aria-checked="false" aria-label="{{cards.0.name}}" data-word="0" data-src="{{cards.0.tap.src}}" style="left:{{cards.0.at.x}}%;top:{{cards.0.at.y}}%;width:{{cards.0.at.w}}%;height:{{cards.0.at.h}}%"></button>
+            <button type="button" role="radio" aria-checked="false" aria-label="{{cards.1.name}}" data-word="1" data-src="{{cards.1.tap.src}}" style="left:{{cards.1.at.x}}%;top:{{cards.1.at.y}}%;width:{{cards.1.at.w}}%;height:{{cards.1.at.h}}%"></button>
+            <button type="button" role="radio" aria-checked="true" aria-label="{{cards.2.name}}" data-word="2" data-src="{{cards.2.tap.src}}" style="left:{{cards.2.at.x}}%;top:{{cards.2.at.y}}%;width:{{cards.2.at.w}}%;height:{{cards.2.at.h}}%"></button>
           </div>
-          <figure>
-            <blockquote class="poem" lang="ar" dir="rtl"><span>{{verse.a}}</span><span class="b2">{{verse.b}}</span></blockquote>
-            <figcaption>al-Shāṭibiyyah 445</figcaption>
-          </figure>
+        </span></div></div>
+        <div class="app-c">
+          <div class="cards" id="cards" aria-live="polite">
+            <div class="card" data-off>
+              <div class="wd">
+                <figure style="width:{{cards.0.share.warsh}}"><img src="{{cards.0.warsh.src}}" width="{{cards.0.warsh.w}}" height="{{cards.0.warsh.h}}" alt="The word as Warsh reads it" loading="lazy"><figcaption>Warsh</figcaption></figure>
+                <figure class="second" style="width:{{cards.0.share.hafs}}"><img src="{{cards.0.hafs.src}}" width="{{cards.0.hafs.w}}" height="{{cards.0.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy"><figcaption>Ḥafṣ</figcaption></figure>
+              </div>
+              <figure>
+                <blockquote class="poem" lang="ar" dir="rtl"><span>{{cards.0.verse.a}}</span><span class="b2">{{cards.0.verse.b}}</span></blockquote>
+                <figcaption>{{cards.0.cite}}</figcaption>
+              </figure>
+            </div>
+            <div class="card" data-off>
+              <div class="wd">
+                <figure style="width:{{cards.1.share.warsh}}"><img src="{{cards.1.warsh.src}}" width="{{cards.1.warsh.w}}" height="{{cards.1.warsh.h}}" alt="The word as Warsh reads it" loading="lazy"><figcaption>Warsh</figcaption></figure>
+                <figure class="second" style="width:{{cards.1.share.hafs}}"><img src="{{cards.1.hafs.src}}" width="{{cards.1.hafs.w}}" height="{{cards.1.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy"><figcaption>Ḥafṣ</figcaption></figure>
+              </div>
+              <figure>
+                <blockquote class="poem" lang="ar" dir="rtl"><span>{{cards.1.verse.a}}</span><span class="b2">{{cards.1.verse.b}}</span></blockquote>
+                <figcaption>{{cards.1.cite}}</figcaption>
+              </figure>
+            </div>
+            <div class="card">
+              <div class="wd">
+                <figure style="width:{{cards.2.share.warsh}}"><img src="{{cards.2.warsh.src}}" width="{{cards.2.warsh.w}}" height="{{cards.2.warsh.h}}" alt="The word as Warsh reads it" loading="lazy"><figcaption>Warsh</figcaption></figure>
+                <figure class="second" style="width:{{cards.2.share.hafs}}"><img src="{{cards.2.hafs.src}}" width="{{cards.2.hafs.w}}" height="{{cards.2.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy"><figcaption>Ḥafṣ</figcaption></figure>
+              </div>
+              <figure>
+                <blockquote class="poem" lang="ar" dir="rtl"><span>{{cards.2.verse.a}}</span><span class="b2">{{cards.2.verse.b}}</span></blockquote>
+                <figcaption>{{cards.2.cite}}</figcaption>
+              </figure>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -182,8 +219,8 @@ function inArabic(kept, device) {
           <button type="button" role="radio" aria-checked="false" aria-label="ṭūl with taqlīl" data-pair="tul-taqlil" data-badal="ṭūl" data-imala="taqlīl" data-a="{{pairs.tul-taqlil.a.src}}" data-b="{{pairs.tul-taqlil.b.src}}">Choose</button>
         </div>
         <div class="ln">
-          <img src="{{pairs.qasr-fath.a.src}}" width="{{pairs.qasr-fath.a.w}}" height="{{pairs.qasr-fath.a.h}}" alt="A line of page 3 with the badal: qaṣr" id="line-a" loading="lazy">
-          <img src="{{pairs.qasr-fath.b.src}}" width="{{pairs.qasr-fath.b.w}}" height="{{pairs.qasr-fath.b.h}}" alt="A line of page 3 with the alif from yāʾ: fatḥ" id="line-b" loading="lazy">
+          <span class="pic"><span class="marks" aria-hidden="true"></span><img src="{{pairs.qasr-fath.a.src}}" width="{{pairs.qasr-fath.a.w}}" height="{{pairs.qasr-fath.a.h}}" alt="A line of page 3 with the badal: qaṣr" id="line-a" loading="lazy"></span>
+          <span class="pic"><span class="marks" aria-hidden="true"></span><img src="{{pairs.qasr-fath.b.src}}" width="{{pairs.qasr-fath.b.w}}" height="{{pairs.qasr-fath.b.h}}" alt="A line of page 3 with the alif from yāʾ: fatḥ" id="line-b" loading="lazy"></span>
         </div>
         <p class="note">Warsh’s badal and his alif from yāʾ, on two lines of al-Baqarah</p>
       </div>
@@ -201,12 +238,12 @@ function inArabic(kept, device) {
           <button type="button" role="radio" aria-checked="false" data-src="{{pages.indopak16.src}}">16 lines</button>
         </div>
       </div>
-      <div class="sheet"><img src="{{pages.madinah15.src}}" width="{{sheet.w}}" height="{{sheet.h}}" alt="A page of 15 lines, Madinah" id="sheet" loading="lazy" style="aspect-ratio:{{sheet.w}}/{{sheet.h}}"></div>
+      <div class="sheet"><div class="leaf"><img src="{{pages.madinah15.src}}" width="{{sheet.w}}" height="{{sheet.h}}" alt="A page of 15 lines, Madinah" id="sheet" loading="lazy" style="aspect-ratio:{{sheet.w}}/{{sheet.h}}"></div></div>
     </div>
   </section>
   <section class="sec last" aria-label="Open the muṣḥaf">
     <div class="wrap">
-      <p>You can also put two readers side by side. Free, no account, and it works offline.</p>
+      <p>You can also put two readers side by side.</p>
       <a class="cta" href="/read/">Open the muṣḥaf</a>
     </div>
   </section>
