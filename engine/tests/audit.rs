@@ -1,6 +1,7 @@
 //! What `./mushaf audit` holds (`engine/src/audit.rs`): each invariant is handed a sound reading, which passes, and the same
 //! one broken, which it names; and the register: a contradiction it lacks fails the run, so does one it has that is gone,
 //! and a register that is not well formed is an error. Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
+use mushaf_engine::madd_place::Stopped;
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::audit::{self, Asks, Did, Fault, Line, Offer, Proper, Register, Seen, Tie, Written};
 use mushaf_engine::decode::decode;
@@ -123,6 +124,42 @@ fn a_stop_takes_the_line_of_the_hamzah_it_changed_alone() {
     };
     assert!(lost(last, true).is_empty() && lost(first, false).is_empty());
     assert!(matches!(&lost(first, true)[..], [f] if f.check == "lost_line"), "{:?}", lost(first, true));
+}
+
+/// A munfaṣil whose hamzah is in the word is met at a stop: its line goes only where the form changes that hamzah. One at the
+/// word's end goes with the next word.
+#[test]
+fn a_stop_keeps_the_munfasil_inside_the_word() {
+    let w = letters("2:21:1");
+    let h = hamzahs(&w)[0];
+    let mut eased = w.clone();
+    eased[h].tashil = true;
+    let lost = |stopped: &[Seg], at: usize, gone: bool| {
+        seen(stopped, Line { gone, ..line("munfasil", "tawassut", at) }, Some(&w), audit::lost_line).len()
+    };
+    assert_eq!((lost(&w, h - 1, true), lost(&w, h - 1, false)), (1, 0));
+    assert_eq!((lost(&eased, h - 1, true), lost(&w, w.len() - 1, true)), (0, 0));
+}
+
+/// Each maddah of a stopped word has a length: its rule's, its form's name's, the lāzim's, or none that the stop reaches.
+#[test]
+fn a_maddah_at_a_stop_has_a_length() {
+    let left = |text: &str, lines: &[(&str, &str)], form: Option<&str>, parted: bool, length: Option<&str>| {
+        audit::stop_length(text, lines, &Stopped { form, parted, length }, false).is_some()
+    };
+    let (long, munfasil) = (Some("ishba"), [("munfasil", "ishba")]);
+    // يَٰٓأَيُّهَا with its rule and without it
+    let inner = "يَٰٓأَيُّهَا";
+    assert!(!left(inner, &munfasil, None, false, None) && left(inner, &[], None, false, None));
+    // the eased hamzah of أُوْلَٰٓئِكَ: by the form's name, and by one that says nothing of a madd
+    let eased = "أُوْلَٰٓي۬كَ";
+    assert!(!left(eased, &[], Some("tashil_madd"), false, long) && left(eased, &[], Some("tashil"), false, None));
+    // two of them, and a name for one alone
+    let two = "هَٰٓو۬لَآ";
+    assert!(!left(two, &[], Some("tashil_madd+ibdal_madd"), false, long) && left(two, &[], Some("ibdal_madd"), false, long));
+    // the end of a munfaṣil when joined, and a maddah there that nothing explains
+    let end = "تَاتِينَآ";
+    assert!(!left(end, &[], Some("ibdal"), true, None) && left(end, &[], Some("ibdal"), false, None));
 }
 
 /// The sakt before the hamzah that opens the stopped word is the word before's line: it goes where the stop changes that

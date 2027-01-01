@@ -403,6 +403,14 @@ mod stops {
         // (the listed imālah of the stop is the word's own: one line)
         assert_eq!(its[1].bars, [At(X, 0), At(y, 0)]);
         assert_eq!(its[1].rules.len(), 1);
+        // a munfaṣil the stop meets is listed, and another is not
+        let two = || [word(X, "ب", vec![rule("munfasil", "ishba"), rule("munfasil", "w")])];
+        let left = |met: &[usize]| {
+            let mut its = two();
+            writing_only(&mut its, X, &Unread { met: met.iter().copied().collect(), ..Unread::default() });
+            its[0].rules.iter().map(|r| r.wajh.to_string()).collect::<Vec<_>>()
+        };
+        assert_eq!((left(&[0]), left(&[])), (vec!["ishba".to_owned()], vec![]));
     }
 
     #[test]

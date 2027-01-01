@@ -7,8 +7,7 @@ use crate::catalogue::catalogue;
 use crate::canonical::sha256;
 use crate::data::{Res, write};
 use crate::labels::Labels;
-use crate::madd_data::{self, MaddData};
-use crate::madd_place;
+use crate::madd_data::MaddData;
 use crate::pack::{self, At, Facts, Pack, SCHEMA, bundle_name};
 use crate::page::{Render, View, words_of};
 use crate::prove::{self, Proof};
@@ -64,7 +63,6 @@ pub struct Build<'a> {
 /// What was made of one rāwī.
 struct Made {
     bundles: Vec<(String, Bundle)>,
-    madd: Vec<(String, madd_data::Entry)>,
     validity: Option<Validity>,
     packs: Vec<Pack>,
     catalogue: checks::Catalogue,
@@ -96,7 +94,12 @@ pub fn run(layouts: &[Build], ruwat: &[Rawi], stop_pages: usize) -> Res<Vec<Foun
     }
     let stops = stops(layouts, ruwat, &catalogues, &deep)?;
     let of = layouts.iter().zip(proofs).zip(stops);
-    of.map(|((b, proof), stops)| Ok(Found { proof, stops, madd: b.madd.problems(ruwat, &b.madd.packed()?)? })).collect()
+    of.map(|((b, proof), stops)| {
+        // (the words of the pages and of their stops, from the files of both)
+        b.madd.build(ruwat)?;
+        Ok(Found { proof, stops, madd: b.madd.problems(ruwat, &b.madd.packed()?)? })
+    })
+    .collect()
 }
 
 /// The pages of every layout by bundle, in runs of about the same words: each a layout's place and the bundle's pages. The
@@ -176,7 +179,7 @@ impl Build<'_> {
     pub fn new<'a>(x: &'a Render, root: &Path, out: &Path) -> Res<Build<'a>> {
         let (names, places) = (Labels::load(root)?, api::places(root)?);
         let (packs, views, stops) = (out.join("pack"), out.join("page").join(x.l.name), out.join("stop"));
-        let madd = MaddData::new(root, &packs, &out.join("madd_data"), x.l.name)?;
+        let madd = MaddData::new(root, &packs, Some(&stops), &out.join("madd_data"), x.l.name)?;
         Ok(Build { x, names, places, packs, views, stops, madd })
     }
 
@@ -187,7 +190,6 @@ impl Build<'_> {
         let bundles = made.iter().flat_map(|m| m.bundles.iter().cloned());
         let index = index(&self.packs.join(self.x.l.name), SCHEMA, bundles)?;
         self.validity(ruwat, &made)?;
-        self.madd.index(made.iter().flat_map(|m| m.madd.iter().cloned()).collect())?;
         // (from the packs, so that another build draws other readings)
         let seed = sha256(&index);
         let pages: Vec<&Pack> = made.iter().flat_map(|m| &m.packs).collect();
@@ -237,7 +239,7 @@ impl Build<'_> {
         });
         let packs: Vec<(Pack, Facts)> = packs.collect::<Res<_>>()?;
         let bundles = packs.par_chunk_by(|a, b| bundle_name(a.0.page) == bundle_name(b.0.page)).map(|b| self.bundle(r, b));
-        let (bundles, madd) = bundles.collect::<Res<Vec<_>>>()?.into_iter().map(|(k, b, m)| ((k.clone(), b), (k, m))).unzip();
+        let bundles = bundles.collect::<Res<Vec<_>>>()?;
         let c = catalogue(self.x, r, &packs, &self.names, &self.places)?;
         let packs: Vec<Pack> = packs.into_iter().map(|p| p.0).collect();
         let (vectors, validity) = rayon::join(
@@ -247,11 +249,11 @@ impl Build<'_> {
         let file = |dir: &str| self.packs.join(dir).join(format!("{}.json", r.name()));
         write(&file("options"), &(json(&c)? + "\n"))?;
         write(&file("vectors"), &(json(&vectors?)? + "\n"))?;
-        Ok(Made { bundles, madd, validity: validity?, packs, catalogue: c.into() })
+        Ok(Made { bundles, validity: validity?, packs, catalogue: c.into() })
     }
 
-    /// A bundle of the packs, and the madd data made from its pages.
-    fn bundle(&self, r: Rawi, pages: &[(Pack, Facts)]) -> Res<(String, Bundle, madd_data::Entry)> {
+    /// A bundle of the packs.
+    fn bundle(&self, r: Rawi, pages: &[(Pack, Facts)]) -> Res<(String, Bundle)> {
         #[derive(Serialize)]
         struct Head<'a> {
             schema: u32,
@@ -272,9 +274,8 @@ impl Build<'_> {
         write(&self.packs.join(self.x.l.name).join(r.name()).join(format!("{name}.json")), &text)?;
         let files = [&text, &format!("{{{}}}\n", facts.join(","))].map(|t| sha256(t)[..16].to_owned());
         let key = format!("{}/{name}", r.name());
-        let madd = self.madd.bundle(&key, &pages.iter().map(|p| (p.0.page, madd_place::Page::of(&p.0))).collect(), SCHEMA)?;
         let pages = pages.iter().map(|p| p.0.page).collect();
-        Ok((key, Bundle { pages, widen: 0, bytes: text.len() as u64, files: files.into() }, madd))
+        Ok((key, Bundle { pages, widen: 0, bytes: text.len() as u64, files: files.into() }))
     }
 
     /// `vectors/validity.json`: the ruwāt some row names. Like the index, it keeps the others of a build before it.

@@ -54,7 +54,7 @@ pub enum AtStop {
     /// Nothing: the rule is there as writing only. The muṣḥaf writes the form of waṣl at a stop (the madd sign of the
     /// munfaṣil, the ṣilah of a hāʾ), but the reader who stops reads neither, both resting on the word after it. The
     /// stopped word lists none of them, with no bar or colour of theirs; its letters and signs stay as written (decided for
-    /// the card, 2026-12-17).
+    /// the card, 2026-12-17). Not a munfaṣil whose hamzah is in the word itself (`Unread::met`).
     Writing,
     /// The key of its family, which the catalogue of options has: the imālah of a listed word's alif at the stop is that
     /// word's listed imālah. The two are one line where they say the same.

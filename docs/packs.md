@@ -388,7 +388,8 @@ end: where the page goes on after the sūrah, its last word is read joined to th
 inside an āyah is a word reference (`Ref::words` in `span.rs`). The words are put into the page as the pack reads it
 (`page.rs`; `packed` in `pack.rs`), and the items that differ from the pack page are kept. On the stopped word the rules
 the engine keeps there only as writing (`AtStop::Writing` in `keys.rs`: the munfaṣil, the ṣilah of a hāʾ) are taken out with their
-bars and marks (`writing_only`; docs/render.md, "Stop here"), and so is every rule that speaks of a hamzah the stop form
+bars and marks (`writing_only`; docs/render.md, "Stop here"), but for a munfaṣil whose hamzah is in the word and is left by the
+form (`Unread::met`), and so is every rule that speaks of a hamzah the stop form
 changes, as it is read in waṣl (`hamzah_rules`): the form's hamzahs in waṣl and at the stop are compared by their letters
 and by whether each is eased (`changed_hamzahs`: one eased in both is kept), and a rule goes where its site
 (`Site` in `keys.rs`) is a changed one: the hamzah itself, the one after the letter, the word's opening one, or the ones a rule
@@ -442,10 +443,17 @@ The engine writes them as `build/madd_data/{layout}/{rawi}/{bundle}.json` (schem
 ```
 
 `places` is slot, then the word's text, then the word's madd rows (and rows with `i` null: a length no rule of the word names); the text is a key because a choice of the reader's
-changes the word's text (every item of the page's `var` is placed too). A row is the index `i` of the rule among the word's
+changes the word's text (every item of the page's `var` is placed too), and so does a stop. A row is the index `i` of the rule among the word's
 rules, its kind `cat` and reading `wajh`, and `cp`, the [start, end) code points of the letter the sign sits on in that
 text (`null` where the rule has no letter: nothing is drawn). An item with no text has no row.
 
+- The texts a stop writes otherwise than the page (`Rule::stop_side`): of every form, start and pair of near stops in the
+  stop data of the page, for the stopped word and the words it redraws. A stopped word's rows are its rules' and, with `i`
+  null, the other maddahs': the length the form's name gives (with an ibdāl the madd is ṭūl, wafi 114-115; before an eased
+  hamzah it is the length read joined, wafi 114, budur 44-45), the lāzim's, and qaṣr at the end of a word that is a munfaṣil
+  only when joined. A text the page has too keeps the page's rows. Where two forms write one text with two lengths
+  (`ibdal_madd` and `ibdal_tawassut`), that letter has no row. No row of a `madd_arid`, nor of
+  a square (`tarqiq_ra`, `taghliz_lam`): a word a stop writes otherwise has none.
 - `base`: as the stop data's (`base_hash` in `engine/src/stops/format.rs`). The publish compares it with the pack page of the
   same build, and also fails on a pack page with no madd page or the reverse (`maddBaseProblems` in
   `web/scripts/built.ts`).
@@ -459,13 +467,14 @@ text (`null` where the rule has no letter: nothing is drawn). An item with no te
   (decisions.md, "Squares for the lām and the rāʾ"). A reader that does not know them passes them over.
 
 All twenty ruwāt are built and published.
-`./mushaf build` writes it (`engine/src/madd_data.rs`): each bundle from the pages of the pack bundle it has just made, into
+`./mushaf build` writes it (`engine/src/madd_data.rs`): each bundle from the files of the pack bundle and the stop bundle it has just made, into
 the layout's `madd_data/` (`build/madd_data/`, `build/indopak13/madd_data/` and so on). A build of some ruwāt keeps the others' bundles and
 index entries, as the stop data's does, where their packs are still there. The same run holds the files as written to the
 packs beside them and prints `madd: 12080 pages placed again, 0 problems`; a problem fails the build. It checks the index
 (schema, layout, the ruwāt listed, an entry for every pack bundle, no file besides), each file (bytes, sha256, pages, rāwī, name,
 schemas, `alifs`), a page for every page of the pack bundle and none besides, each `base`, that no rule is without a letter
-for its sign and no maddah without a length, and every page placed again from the pack and compared whole.
+for its sign and no maddah without a length, a stop's with them, and every page placed again from the pack and the stops and
+compared whole. Stop data that is missing, or made against another view, is an error.
 `./mushaf madd check [RAWI …] [--layout NAME]` does the same for a build already on disk, of all twenty by default.
 
 ## The other page layouts

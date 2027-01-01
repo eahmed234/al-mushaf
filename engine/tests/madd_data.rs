@@ -4,6 +4,7 @@
 use mushaf_engine::layout::LAYOUTS;
 use mushaf_engine::madd_data::MaddData;
 use mushaf_engine::rawi::Rawi;
+use mushaf_engine::stops::view_hash;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -19,10 +20,13 @@ fn dir(out: &Path, layout: &str) -> PathBuf {
 }
 fn data(out: &Path, layout: &str) -> MaddData {
     let d = dir(out, layout);
-    MaddData::new(Path::new(".."), &d.join("pack"), &d.join("madd_data"), layout).unwrap()
+    MaddData::new(Path::new(".."), &d.join("pack"), Some(&d.join("stop")), &d.join("madd_data"), layout).unwrap()
 }
-/// A pack of one page for each rāwī: a letter with fatḥah, an alif with a maddah and a hamzah, and its rule.
-fn packs(out: &Path, layout: &str, ruwat: &[Rawi]) {
+/// A letter with fatḥah and an alif with a maddah: the word of the packs with its hamzah read as the alif.
+const IBDAL: &str = "\u{628}\u{64e}\u{627}\u{653}";
+/// A pack of one page for each rāwī: a letter with fatḥah, an alif with a maddah and a hamzah, and its rule. Its stop data: these
+/// forms of the stop on the word, each a name and the text, with no rules.
+fn packs(out: &Path, layout: &str, ruwat: &[Rawi], forms: &[(&str, &str)]) {
     let packs = dir(out, layout).join("pack").join(layout);
     let mut bundles = serde_json::Map::new();
     for r in ruwat {
@@ -31,7 +35,20 @@ fn packs(out: &Path, layout: &str, ruwat: &[Rawi]) {
         let page = json!({"view": {"lines": [{"items": [word]}]}, "var": {}, "keys": []});
         let f = packs.join(r.name()).join("p001-008.json");
         std::fs::create_dir_all(f.parent().unwrap()).unwrap();
-        std::fs::write(f, json!({"layout": layout, "pages": {"1": page}}).to_string()).unwrap();
+        std::fs::write(f, json!({"layout": layout, "pages": {"1": &page}}).to_string()).unwrap();
+        // (an item is listed once)
+        let drawn = |f: &(&str, &str)| json!([f.0, [], {"1:1:1": forms.iter().position(|g| g.1 == f.1)}]);
+        let stop = json!({"f": forms.iter().map(drawn).collect::<Vec<_>>()});
+        let stops = if forms.is_empty() { json!({}) } else { json!({"1:1:1": stop}) };
+        let items: Vec<_> = forms.iter().map(|f| json!({"text": f.1, "rules": null})).collect();
+        let stop = json!({
+            "schema": 1, "rawi": r.name(), "layout": layout, "bundle": "p001-008", "pack": 5, "labels": {}, "rule_names": {},
+            "ends": {}, "ways": [], "way_labels": {"ends": {}, "lengths": {}}, "why": {}, "items": items, "keys": [],
+            "pages": {"1": {"base": view_hash(&page["view"]).unwrap(), "stops": stops}},
+        });
+        let f = dir(out, layout).join("stop").join(layout).join(r.name()).join("p001-008.json");
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, stop.to_string()).unwrap();
         bundles.insert(format!("{}/p001-008", r.name()), json!({}));
     }
     std::fs::write(packs.join("index.json"), json!({"schema": 5, "bundles": bundles}).to_string()).unwrap();
@@ -46,7 +63,7 @@ fn check(out: &Path, more: &[&str]) -> (i32, String) {
 fn every_layout_and_every_rawi_is_asked_of() {
     let (out, all) = (folder("all"), Rawi::all().collect::<Vec<_>>());
     for l in LAYOUTS {
-        packs(&out, l, &all);
+        packs(&out, l, &all, &[]);
         data(&out, l).build(&all).unwrap();
     }
     let line = |l: &str, n: usize| format!("{l}: madd: {n} pages placed again, 0 problems\n");
@@ -72,7 +89,7 @@ fn every_layout_and_every_rawi_is_asked_of() {
 fn a_build_of_some_ruwat_keeps_the_others() {
     let (out, l) = (folder("some"), LAYOUTS[0]);
     let [warsh, hafs] = ["warsh", "hafs"].map(|r| Rawi::parse(r).unwrap());
-    packs(&out, l, &[warsh, hafs]);
+    packs(&out, l, &[warsh, hafs], &[]);
     let d = data(&out, l);
     d.build(&[warsh, hafs]).unwrap();
     d.build(&[warsh]).unwrap();
@@ -82,8 +99,34 @@ fn a_build_of_some_ruwat_keeps_the_others() {
     let (code, said) = check(&out, &["--layout", l]);
     assert!(code == 2 && said.contains("no pack bundles of qalun"), "{said}");
     // a rāwī the packs no longer have is taken out
-    packs(&out, l, &[warsh]);
+    packs(&out, l, &[warsh], &[]);
     d.build(&[warsh]).unwrap();
     assert_eq!(d.problems(&[warsh], &[warsh]).unwrap(), (vec![], 1));
     assert!(!out.join("madd_data").join(l).join("hafs/p001-008.json").exists());
+}
+
+/// The texts a stop writes have rows of their own: a length the form's name says, unless another form writes the same text with
+/// another length. One nothing gives a length is a fault, and so is stop data that is missing or of another page.
+#[test]
+fn a_stop_has_its_own_rows() {
+    let (out, l) = (folder("stops"), LAYOUTS[0]);
+    let khallad = Rawi::parse("khallad").unwrap();
+    let rows = |forms: &[(&str, &str)]| {
+        packs(&out, l, &[khallad], forms);
+        let d = data(&out, l);
+        d.build(&[khallad]).unwrap();
+        let f = std::fs::read_to_string(out.join("madd_data").join(l).join("khallad/p001-008.json")).unwrap();
+        let f: serde_json::Value = serde_json::from_str(&f).unwrap();
+        (f["pages"]["1"]["places"]["1:1:1"][IBDAL].clone(), d.problems(&[khallad], &[khallad]).unwrap().0)
+    };
+    let row = json!([{"i": null, "cat": "muttasil", "wajh": "ishba", "cp": [2, 4]}]);
+    assert_eq!(rows(&[("ibdal_madd", IBDAL)]), (row, vec![]));
+    assert_eq!(rows(&[("ibdal_madd", IBDAL), ("ibdal_tawassut", IBDAL)]), (json!([]), vec![]));
+    assert!(matches!(&rows(&[("ibdal", IBDAL)]).1[..], [f] if f.contains("stopped on (ibdal): a maddah with no length")));
+    let f = out.join("stop").join(l).join("khallad/p001-008.json");
+    let right = std::fs::read_to_string(&f).unwrap();
+    std::fs::write(&f, right.replace("\"base\":\"", "\"base\":\"0")).unwrap();
+    assert!(data(&out, l).build(&[khallad]).is_err_and(|e| e.contains("another view")));
+    std::fs::remove_file(&f).unwrap();
+    assert!(data(&out, l).build(&[khallad]).is_err());
 }

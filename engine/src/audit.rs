@@ -27,7 +27,8 @@ use crate::choices::{Asked, Choices, Resolved, Stop};
 use crate::data::{Res, yaml};
 use crate::decode::decode;
 use crate::engine::Engine;
-use crate::keys::{self, AtStop, Family};
+use crate::keys::{self, Family};
+use crate::madd_place::{self, Item, Stopped, unread_maddahs};
 use crate::pack::product;
 use crate::rawi::{Rawi, Ruwat};
 use crate::record::{Capture, Under, Watch, capture_seen, own_stop};
@@ -55,7 +56,7 @@ mod proper;
 pub use proper::{PROPER, Proper};
 
 /// What is held, by name.
-pub const CHECKS: [(&str, &str); 12] = [
+pub const CHECKS: [(&str, &str); 13] = [
     ("dead_choice", "a value offered changes what is read, and no two values of a key are one reading"),
     ("twice_offered", "no two keys offer one reading"),
     ("unseen_written", "a value the text is said not to show changes no word's text"),
@@ -65,6 +66,7 @@ pub const CHECKS: [(&str, &str); 12] = [
     ("round_trip", "a word's text is its letters, and a mark is on a letter it has"),
     ("neighbours_only", "a word is read the same with only the words beside it"),
     ("farsh_tie", "what a relation says of farsh words is what may be read of them, and leaves every way offered"),
+    ("stop_length", "a maddah of a word stopped on has a length, by a line it lists or by its form's name"),
     ("bare_letter", "a sākin letter that is read has a mark, but where the writing leaves one bare"),
     (MARK_ORDER, "of two marks on a letter, one order is written"),
     (SIGNS_KNOWN, "a letter has signs that a reading held to an outside text writes, or that are proper to its own"),
@@ -442,8 +444,20 @@ fn hamzahs(s: &Seen, l: &Line) -> Vec<Id> {
         Some(keys::Site::Opening) => s.of_word(l.word, l.letter.0 + 1).into_iter().collect(),
         Some(keys::Site::Next) => s.first.get(l.word + 1).map(|id| Id(*id)).into_iter().collect(),
         Some(keys::Site::At) if l.about.is_empty() => vec![l.letter],
+        // (none of the word's where the hamzah opens the next one)
+        None if l.key == Key::Munfasil => s.of_word(l.word, l.letter.0 + 1).into_iter().collect(),
         _ => l.about.clone(),
     }
+}
+
+/// A maddah of a stopped word's text that no line it lists gives a length, nor its form's name, nor its letters (a lāzim, or the
+/// end of a word that is a munfaṣil only when it is joined): the page would show the ordinary maddah for a length nobody read.
+/// By the rows the page has of it (`madd_place::Rule::stop_places`). `lines`: those it lists.
+pub fn stop_length(text: &str, lines: &[(&str, &str)], of: &Stopped, listed: bool) -> Option<String> {
+    let it = Item::drawn(String::new(), text, lines.iter().copied());
+    let rows = madd_place::RULE.stop_places(&it, of, listed);
+    let left = unread_maddahs(text, &rows).len();
+    (left > 0).then(|| format!("{left} maddah of its text with no length"))
 }
 
 /// A letter a rule decided and left has the rule's line: a stop takes no line of a hamzah it leaves as it was, and in waṣl a
@@ -455,7 +469,7 @@ pub fn lost_line(s: &Seen, out: &mut Vec<Fault>) {
             let (a, b) = (place(before, *id).map(|j| before[j]), place(after, *id).map(|j| after[j]));
             a.is_some_and(|a| a.hamzah.is_some() && b.is_some_and(|b| a.untagged() == b.untagged()))
         };
-        for l in s.lines.iter().filter(|l| l.gone && l.key.stated().at_stop != AtStop::Writing) {
+        for l in s.lines.iter().filter(|l| l.gone) {
             let whole = if l.key == Key::HamzataynListed {
                 opening(before) == opening(after)
             } else {
@@ -1019,7 +1033,7 @@ impl<'e> Row<'e> {
                 letter: a.letter,
                 about: vec![],
                 own: vec![],
-                gone: (last && (gone.own.contains(&at) || a.key.stated().at_stop == AtStop::Writing))
+                gone: (last && gone.takes(at, words[a.i].rules[at].cat))
                     || (before && gone.before.contains(&at)),
             };
             if matches!(a.key, Key::HamzMufradListed | Key::NaqlListed | Key::HadhfDamm) {
@@ -1116,6 +1130,9 @@ impl<'e> Row<'e> {
             stop: words.iter().position(|w| w.stop),
             before,
         };
+        if let (Some(i), Some(before)) = (seen.stop, &seen.before) {
+            self.length(&seen, i, before, &words[i], r.waqf.as_ref().map(|w| &*w.0))?;
+        }
         line_says_drawn(&seen, &mut self.out);
         lost_line(&seen, &mut self.out);
         choice_said(&asks(c, words, r, &|a| new[a.i]), &Chosen::new(), &name, &mut self.out);
@@ -1140,6 +1157,27 @@ impl<'e> Row<'e> {
             under: name.clone(),
             what,
         }));
+        Ok(())
+    }
+
+    /// [`stop_length`] of the word stopped on, the `i`th, `before` its form.
+    fn length(&mut self, s: &Seen, i: usize, before: &[Seg], w: &Word, form: Option<&str>) -> Res<()> {
+        let Some(text) = &w.text else { return Ok(()) };
+        let own: Vec<&Line> = s.lines.iter().filter(|l| l.i == i).collect();
+        let listed: Vec<(&str, &str)> =
+            own.iter().zip(&w.rules).filter(|(l, _)| !l.gone).map(|(_, r)| (r.cat, r.chosen)).collect();
+        let inner = |l: &&&Line| hamzahs(s, l).iter().any(|id| place(before, *id).is_some_and(|j| before[j].hamzah.is_some()));
+        let joined = |k: Key| own.iter().find(|l| l.key == k).map(|l| l.value);
+        let length = match joined(Key::Muttasil).or(own.iter().filter(inner).find(|l| l.key == Key::Munfasil).map(|l| l.value)) {
+            Some(v) => v,
+            None => self.e.st.first(self.rawi, Key::Muttasil)?,
+        };
+        let parted = own.iter().any(|l| l.key == Key::Munfasil && !inner(&l));
+        let of = Stopped { form, parted, length: Some(length.name()) };
+        if let Some(what) = stop_length(text, &listed, &of, before.iter().any(|x| x.has(tag::BADAL_LISTED))) {
+            let (check, under) = ("stop_length", s.under.clone());
+            self.out.push(Fault { check, slot: w.slot, key: Key::Waqf.name().into(), under, what });
+        }
         Ok(())
     }
 

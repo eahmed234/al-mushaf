@@ -130,6 +130,13 @@ delta! {
     notes: Vec<Note<At>>,
 }
 
+impl Delta {
+    /// The word's text and its rules as it has them; none for one it leaves as the page has it.
+    pub fn read(&self) -> (Option<Option<&str>>, Option<&[Own]>) {
+        (self.text.as_ref().map(|t| t.as_deref()), self.rules.as_ref().map(|r| if let Change::To(r) = r { &r[..] } else { &[] }))
+    }
+}
+
 impl<'de> Deserialize<'de> for Delta {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Delta, D::Error> {
         struct Fields;

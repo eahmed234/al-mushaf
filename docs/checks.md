@@ -264,13 +264,17 @@ a register that is not well formed, is said and counts as wrong; the record keep
 The engine writes a word's text, lists its rule lines with a value each, and offers choices. Where two of these
 contradict each other one is wrong, and no book is needed to see it. The audit (`engine/src/audit.rs`) reads what the
 record reads, for every rāwī and sūrah; of the stops on single words, those on a word that has a hamzah or a stop of its
-own, in each of its forms. It holds twelve invariants (`CHECKS`):
+own, in each of its forms. It holds thirteen invariants (`CHECKS`):
 
 - `dead_choice`: a value offered changes what is read, and no two values of a key are one reading;
 - `twice_offered`: no two keys offer one reading;
 - `unseen_written`: a value the text is said not to show (`text_visible` false: a length of the badal, a sakt) writes every
   word as the default does, each such value read alone whether the relations allow it or not; its sign is the page's to draw;
-- `lost_line`: a letter a rule decided, and left as it was, has the rule's line;
+- `lost_line`: a letter a rule decided, and left as it was, has the rule's line; at a stop, so has a madd before a hamzah of the
+  word that the form leaves, the munfaṣil of يَٰٓأَيُّهَا with the rest (wafi 73; budur 24);
+- `stop_length`: each maddah of a word stopped on has a length, by a line it lists, by its form's name, or as a lāzim, or is at
+  the end of a word that is a munfaṣil only when joined. It reads the rows the page is given (`Rule::stop_places`), one form at a
+  time: that two forms give one text two lengths it does not say;
 - `line_says_drawn`: the value a line gives is the state of its letter in the word;
 - `choice_exact`: the choices offered are the lines' values, and a line of two values is offered;
 - `round_trip`: a word's text is its letters, and a mark is on a letter it has;

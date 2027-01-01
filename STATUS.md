@@ -70,7 +70,9 @@ the farsh: `.venv/bin/python tools/editor.py`.
 - **Against the prints, left:** the page boundary at 533, 583, 593 (al-Kisāʾī's print begins or ends them an āyah or two
   away; the line data is kept). Two hamzahs with kasrah across words: Warsh's print adds a small yāʾ to the ibdāl. The boxed
   notes of a stop are not read one by one ([docs/checks.md](docs/checks.md)).
-- **Madd signs on a stopped word** need the engine: no madd places are published for a stop form's text (Khalaf and Khallād 109 words written otherwise at the stop, Warsh 43, Ḥafṣ 1: 27:36:8), and a stop form drops a munfaṣil whose hamzah is inside the word, so its ṭūl shows as the ordinary maddah (Warsh 236 words, Khalaf and Khallād 193: 2:21:1).
+- **Madd signs on a stopped word:** an ibdāl, or the rasm's letter, with madd shows the ordinary maddah, its text being the
+  tawassuṭ's too and its name saying the length (decisions.md, 2026-12-25): Hishām 889 words, Khalaf and Khallād 882 each, on the
+  default form. The squares under a rāʾ or a lām are not drawn on a word a stop writes otherwise.
 - **Data:** 13 case statements leave a rāwī to `default:`, 184 places, held by a register that only shrinks (`CASE_OPEN`
   in `tests/test_data.py`): the four of the hamzah stopped on, and nine that give every rāwī or all but al-Sūsī the default
   (`ghunna_lam_ra`, `sakt_mawsul`, the seven `kabir_*`), which may be meant so; 34 `tied:` rows have no

@@ -59,6 +59,9 @@
 //!   value `silah` names no length, and a ṣilah or a yāʾ ending its word before a hamzah where the reading carries no munfaṣil
 //!   rule (27:28:4, 17:62:8). Where he may read it with qaṣr too (Qālūn), the text then has no maddah there, and no row is made.
 //!
+//! A word stopped on ([`Rule::stop_places`]) has the rows of the rules its form keeps, and for the other maddahs of its text:
+//! the length the form's name says, the lāzim's, and, at the end of a word that is a munfaṣil only when it is joined, qaṣr.
+//!
 //! [`unread_maddahs`] names a maddah of a text that none of these reads: the check that a sign never stands for a length nobody
 //! gave.
 //!
@@ -71,8 +74,9 @@
 //!   have no row. Both are held to the engine's own letters by tests/test_madd_place.py.
 use crate::data::{Res, yaml};
 use crate::keys::Sign;
-use crate::pack::{At, Pack};
-use crate::page::{self, View};
+use crate::page;
+use crate::slot::Slot;
+use crate::stops::{Delta, Drawn, Form, Near, PageStops};
 use crate::text::{self, Cl, DAGGER, DAMMA, FATHA, HAMZA_ABOVE, HAMZA_BELOW, IMALA, KASRA, MADDAH, SHADDA, SMALL_WAW, SMALL_YA, SUKUN,
     TASHIL, TATWEEL, WASL, ZERO, is_pause, is_vowel};
 use foldhash::HashMap;
@@ -316,10 +320,10 @@ impl Rule {
         let (mut alif, mut other) = (None, None);
         for (k, c) in cls.iter().enumerate() {
             let p = k.checked_sub(1).map(|p| &cls[p]);
-            let naql = c.has(DAGGER) && [ALIF, WASL, LAM].contains(&c.b()) && !hamzah(c) && !c.has(SHADDA) && p.is_none_or(|p| p.b() == WASL);
+            let naql = c.has(DAGGER) && [ALIF, WASL, LAM].contains(&c.b()) && !hamzah(c) && !c.has(SHADDA) && p.is_none_or(|p| p.b() == WASL || unread(p));
             let own = carries_alif(c) || (hamzah(c) && c.has(DAGGER)) || (self.after_madd(c) && c.has(HIGH_YA)) || naql;
             let article = |p: &Cl| {
-                c.b() == ALIF && p.b() == LAM && p.has(FATHA) && k >= 2 && [WASL, LAM].contains(&cls[k - 2].b())
+                c.b() == ALIF && p.b() == LAM && p.has(FATHA) && k >= 2 && ([WASL, LAM].contains(&cls[k - 2].b()) || unread(&cls[k - 2]))
                     && !p.any(&[SUKUN, ZERO, SHADDA])
             };
             let after = p.is_some_and(|p| {
@@ -459,12 +463,12 @@ pub fn alifs(cat: &str, wajh: Option<&str>) -> Option<u8> {
 
 // --- over the pages of a pack ----------------------------------------------------------------------------------------
 
-/// A pack's page, what is read of it here (docs/packs.md): of the page as it is made ([`Page::of`]), or of its file.
+/// A pack's page, what is read of it here (docs/packs.md).
 #[derive(Deserialize)]
 #[serde(try_from = "Written")]
 pub struct Page<'a> {
     /// The default view.
-    pub view: Viewed<'a>,
+    pub view: Value,
     /// Its words.
     words: Vec<Item<'a>>,
     /// The words under other choices.
@@ -472,23 +476,6 @@ pub struct Page<'a> {
     keys: Vec<PageKey<'a>>,
     /// The text of the word after the page's last, where the page ends inside an āyah.
     after: Option<Cow<'a, str>>,
-}
-/// A page's default view, as it is made or as a file has it.
-pub enum Viewed<'a> {
-    Made(&'a View<At>),
-    Written(Value),
-}
-impl<'a> Page<'a> {
-    pub fn of(p: &'a Pack) -> Page<'a> {
-        let word = |i: &'a page::Item<At>| if let page::Item::Word(w) = i { Some(Item::of(w)) } else { None };
-        Page {
-            view: Viewed::Made(&p.view),
-            words: p.view.words().map(Item::of).collect(),
-            others: p.var.values().flat_map(|v| v.1.values()).filter_map(word).collect(),
-            keys: p.keys.iter().map(|k| PageKey(k.0.as_str().into(), k.1.as_slice().into(), IgnoredAny)).collect(),
-            after: p.after.as_deref().map(Cow::from),
-        }
-    }
 }
 #[derive(Default, Deserialize)]
 #[serde(default)]
@@ -505,13 +492,13 @@ impl TryFrom<Written> for Page<'_> {
         let items = lines.filter_map(|l| l["items"].as_array()).flatten().filter(|i| i["t"] == "word");
         let words = items.map(Item::deserialize).collect::<Result<_, _>>()?;
         let others = p.var.into_values().flat_map(|v| v.1.into_values()).filter(|i| i.t == "word").collect();
-        Ok(Page { view: Viewed::Written(p.view), words, others, keys: p.keys, after: p.after.map(Cow::from) })
+        Ok(Page { view: p.view, words, others, keys: p.keys, after: p.after.map(Cow::from) })
     }
 }
 #[derive(Deserialize)]
 struct PageKey<'a>(Cow<'a, str>, Cow<'a, [String]>, #[serde(default)] IgnoredAny);
 /// What is read here of an item: a file or a question may have no more of it than this.
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 pub struct Item<'a> {
     t: Cow<'a, str>,
     #[serde(default)]
@@ -531,16 +518,51 @@ struct Own<'a> {
     off_page: bool,
 }
 impl<'a> Item<'a> {
-    fn of(w: &'a page::WordItem<At>) -> Item<'a> {
-        let own = |r: &'a page::Own| Own { cat: (&*r.cat).into(), wajh: (&*r.wajh).into(), off_page: r.off_page };
+    /// A word with this text and these rules, each a category and its reading.
+    pub fn drawn(slot: String, text: &'a str, rules: impl Iterator<Item = (&'a str, &'a str)>) -> Item<'a> {
+        let own = |(cat, wajh): (&'a str, &'a str)| Own { cat: cat.into(), wajh: wajh.into(), off_page: false };
+        Item { t: "word".into(), slot, text: Some(text.into()), hafs: None, rules: rules.map(own).collect() }
+    }
+    /// It as a stop draws it.
+    fn on(&self, d: &Delta) -> Item<'a> {
+        let (text, rules) = d.read();
+        let own = |r: &page::Own| Own { cat: r.cat.to_string().into(), wajh: r.wajh.to_string().into(), off_page: r.off_page };
         Item {
-            t: "word".into(),
-            slot: w.slot.to_string(),
-            text: w.text.as_deref().map(Cow::from),
-            hafs: w.hafs.as_deref().map(Cow::from),
-            rules: w.rules.iter().map(own).collect(),
+            text: text.map_or_else(|| self.text.clone(), |t| t.map(|t| t.to_owned().into())),
+            rules: rules.map_or_else(|| self.rules.clone(), |r| r.iter().map(own).collect()),
+            ..self.clone()
         }
     }
+    /// The reading of its first rule of these kinds, the first that has one.
+    fn wajh_of(&self, kinds: &[&str]) -> Option<&str> {
+        kinds.iter().find_map(|k| self.rules.iter().find(|r| r.cat == *k && !r.off_page)).map(|r| &*r.wajh)
+    }
+}
+
+/// What is known of a word stopped on beside the item its form draws.
+#[derive(Clone, Copy, Default)]
+pub struct Stopped<'a> {
+    /// The form's name.
+    pub form: Option<&'a str>,
+    /// Joined, the word ends in a munfaṣil, whose hamzah the stop does not reach: its maddah is the joined writing alone.
+    pub parted: bool,
+    /// The length of the word's madd before its own hamzah as it is read joined, or else of the rāwī's muttaṣil: that of an
+    /// eased one with madd (wafi 114).
+    pub length: Option<&'a str>,
+}
+/// The text of a word after one that is stopped on: no hamzah and no sākin, so that nothing rests on it.
+const NOTHING_AFTER: &str = "\u{628}\u{64e}";
+
+/// The lengths a stop form's name gives the madd letters it writes with a maddah, in the order of the word: with an ibdāl the
+/// madd is the full one of two alifs, or the tawassuṭ (wafi 114-115); before an eased hamzah it is the joined one (wafi 114;
+/// budur 44-45: Ḥamzah three alifs, Hishām two). A name with qaṣr writes no maddah.
+fn named<'a>(of: &Stopped<'a>) -> Vec<Option<&'a str>> {
+    let part = |p: &'a str| match p {
+        _ if p.ends_with("_tawassut") => Some(Some("tawassut")),
+        _ if p.ends_with("_madd") => Some(if p.starts_with("tashil") { of.length } else { Some("ishba") }),
+        _ => None,
+    };
+    of.form.iter().flat_map(|f| f.split('+')).filter_map(part).collect()
 }
 
 /// A madd of a word: its rule's index among the word's own (none: a length no rule names), its kind and reading, and its
@@ -595,13 +617,17 @@ impl Rule {
     /// Every madd rule of a word. A rule of a word off the page that the item carries (`off_page`, `packed` in pack.rs) is not
     /// the word's: it has no letter here, and the reader does not count it (web/src/madd.ts).
     pub fn word_places(&self, it: &Item, nxt: Option<&str>, listed: &BTreeSet<String>) -> Vec<Row> {
+        self.rule_places(it, nxt, listed.contains(&it.slot))
+    }
+    /// The same; `listed`: it is one of the badal's listed words.
+    fn rule_places(&self, it: &Item, nxt: Option<&str>, listed: bool) -> Vec<Row> {
         let Some(w) = it.text.as_deref().or(it.hafs.as_deref()).filter(|w| !w.is_empty()) else { return vec![] };
         let rules: Vec<&Own> = it.rules.iter().filter(|r| !r.off_page).collect();
         if rules.is_empty() {
             return vec![];
         }
         let isqat = rules.iter().any(|r| r.cat == "muttasil_isqat" && r.wajh != "as_munfasil");
-        let of = Of { nxt, listed: listed.contains(&it.slot), isqat };
+        let of = Of { nxt, listed, isqat };
         let (cls, at): (Vec<Cl>, Vec<Range>) = split(w).into_iter().unzip();
         let mut out = vec![];
         for cat in KINDS.map(Key::name) {
@@ -618,6 +644,141 @@ impl Rule {
             }
         }
         out
+    }
+
+    /// The rows of a word's lengths that no rule names ([`Rule::text_places`]), put to `rows`, the word's own. Its letters.
+    fn unnamed(&self, w: &str, nxt: Option<&str>, munfasil: Option<&str>, rows: &mut Vec<Row>) -> Vec<Cl> {
+        let (cls, at): (Vec<Cl>, Vec<Range>) = split(w).into_iter().unzip();
+        let graded = rows.iter().filter(|r| graded(&r.cat)).filter_map(|r| r.cp);
+        let taken: Vec<usize> = graded.filter_map(|cp| at.iter().position(|a| *a == cp)).collect();
+        let [lazim, own] = self.text_places(&cls, nxt, &taken);
+        for (cat, wajh, ks) in [(LAZIM, Some("ishba"), lazim), (MUNFASIL, munfasil, own)] {
+            let Some(wajh) = wajh else { continue };
+            for k in ks {
+                let r = Row { i: None, cat: cat.into(), wajh: Some(wajh.into()), cp: Some(at[k]) };
+                if !rows.contains(&r) {
+                    rows.push(r);
+                }
+            }
+        }
+        cls
+    }
+
+    /// The rows of a word stopped on: its rules', and for a maddah no rule names the length the form's name gives it, or the
+    /// lāzim's; the maddah of a munfaṣil the stop does not reach is read short. A maddah left over has no length
+    /// ([`unread_maddahs`]).
+    pub fn stop_places(&self, it: &Item, of: &Stopped, listed: bool) -> Vec<Row> {
+        let Some(w) = it.text.as_deref() else { return vec![] };
+        let mut rows = self.rule_places(it, Some(NOTHING_AFTER), listed);
+        let row = |cat: &str, wajh: &str, cp: Range| Row { i: None, cat: cat.into(), wajh: Some(wajh.into()), cp: Some(cp) };
+        let silent = |c: &Cl| unread(c) || (c.b() == ALIF && c.has(SUKUN));
+        if let Some(k) = letters(w).iter().rposition(|c| !silent(c)).filter(|_| of.parted) {
+            let end = ranges(w)[k];
+            if unread_maddahs(w, &rows).contains(&end) {
+                rows.push(row(MUNFASIL, "qasr", end));
+            }
+        }
+        let names = named(of);
+        let of_form = |rows: &mut Vec<Row>| {
+            let left = unread_maddahs(w, rows);
+            if left.len() == names.len() {
+                rows.extend(left.into_iter().zip(&names).filter_map(|(cp, n)| n.map(|n| row("muttasil", n, cp))));
+            }
+        };
+        of_form(&mut rows);
+        self.unnamed(w, Some(NOTHING_AFTER), None, &mut rows);
+        of_form(&mut rows);
+        // (a hamzah read at the stop alone, which no rule of the joined word has: Qālūn's 33:50:33 and 33:53:7, budur 257)
+        if let (true, Some(length)) = (names.is_empty(), of.length) {
+            let cls = letters(w);
+            let own = |cp: &Range| ranges(w).iter().position(|a| a == cp).and_then(|k| cls.get(k + 1)).is_some_and(|c| self.after_madd(c));
+            rows.extend(unread_maddahs(w, &rows).into_iter().filter(own).map(|cp| row("muttasil", length, cp)));
+        }
+        rows
+    }
+
+    /// The places of the texts the stops of a page write that the page itself does not have, put to `side`, the page's; and the
+    /// words a stop writes with a maddah of no length: the word, the form, the text.
+    ///
+    /// A text has one set of rows, whichever form wrote it. Where two forms write one text with two lengths (an ibdāl with madd
+    /// and with tawassuṭ: docs/decisions.md, its name alone says the length), a letter's length that is no rule's has no row,
+    /// and the sign is the text's own.
+    pub fn stop_side(
+        &self,
+        side: &mut Places,
+        p: &Page,
+        stops: &PageStops,
+        munfasil: Option<&str>,
+        listed: &BTreeSet<String>,
+    ) -> Vec<(String, String, String)> {
+        let base: HashMap<&str, (usize, &Item)> = p.words.iter().enumerate().map(|(k, w)| (&*w.slot, (k, w))).collect();
+        let muttasil = p.words.iter().find_map(|w| w.wajh_of(&["muttasil"]));
+        let mut read: IndexMap<(String, String), Vec<Vec<Row>>> = IndexMap::new();
+        let mut left = vec![];
+        let mut add = |x: Option<&str>, form: Option<&str>, drawn: &Drawn<Delta>| {
+            for (s, d) in drawn {
+                let slot = s.to_string();
+                let Some((k, own)) = base.get(&*slot).copied() else { continue };
+                let it = own.on(d);
+                let Some(w) = it.text.as_deref().filter(|w| !side.get(&slot).is_some_and(|t| t.contains_key(*w))) else { continue };
+                let beside = |n: &Item| n.text.as_deref().or(n.hafs.as_deref()).map(str::to_owned);
+                let next = match p.words.get(k + 1) {
+                    Some(n) => Slot::parse(&n.slot).and_then(|s| drawn.get(&s)).map_or_else(|| beside(n), |d| beside(&n.on(d))),
+                    None => p.after.as_deref().map(str::to_owned),
+                };
+                let rows = if x == Some(&*slot) {
+                    let joined = own.text.as_deref().unwrap_or_default();
+                    let end = end_munfasil(&letters(joined)).map(|k| ranges(joined)[k]);
+                    let was = self.word_places(own, next.as_deref(), listed);
+                    let parted = end.is_some() && was.iter().any(|r| r.cat == MUNFASIL && r.cp == end);
+                    let of = Stopped { form, parted, length: own.wajh_of(&["muttasil", MUNFASIL]).or(muttasil) };
+                    self.stop_places(&it, &of, listed.contains(&slot))
+                } else {
+                    let mut rows = self.word_places(&it, next.as_deref(), listed);
+                    self.unnamed(w, next.as_deref(), munfasil, &mut rows);
+                    rows
+                };
+                if !unread_maddahs(w, &rows).is_empty() {
+                    left.push((slot.clone(), form.unwrap_or_default().to_owned(), w.to_owned()));
+                }
+                let all = read.entry((slot, w.to_owned())).or_default();
+                if !all.contains(&rows) {
+                    all.push(rows);
+                }
+            }
+        };
+        for (x, stop) in stops.stops.iter().chain(stops.before.iter().map(|b| (&b.0, &b.1))) {
+            let x = x.to_string();
+            for Form(form, _, drawn) in &stop.forms {
+                drawn.iter().for_each(|d| add(Some(&x), form.as_deref(), d));
+            }
+            let default = stop.forms.get(stop.default).and_then(|f| f.0.as_deref());
+            stop.by.iter().flat_map(|b| &b.1).for_each(|v| add(Some(&x), default, &v.2));
+            stop.starts.iter().for_each(|f| add(None, None, &f.2));
+        }
+        for Near(_, x, drawn) in &stops.near {
+            let default = stops.stops.get(x).and_then(|s| s.forms.get(s.default)).and_then(|f| f.0.as_deref());
+            add(Some(&x.to_string()), default, drawn);
+        }
+        for ((slot, w), readings) in read {
+            let length = |rows: &[Row], cp: Range| {
+                let at = rows.iter().filter(|r| r.cp == Some(cp)).filter_map(|r| alifs(&r.cat, r.wajh.as_deref()));
+                at.max()
+            };
+            let mut rows: Vec<Row> = vec![];
+            // (the ʿāriḍ is never drawn: docs/decisions.md, "Marks, not bars"; the squares go by the page's own words alone)
+            let left_out = [Key::MaddArid, Key::TarqiqRa, Key::TaghlizLam].map(Key::name);
+            for r in readings.iter().flatten().filter(|r| !left_out.contains(&&*r.cat)) {
+                let one = |cp: Range| readings.iter().all(|x| length(x, cp) == length(&readings[0], cp));
+                if !rows.contains(r) && (r.i.is_some() || r.cp.is_some_and(one)) {
+                    rows.push(r.clone());
+                }
+            }
+            if !rows.is_empty() || letters(&w).iter().any(maddah) {
+                side.entry(slot).or_default().insert(w, rows);
+            }
+        }
+        left
     }
 
     /// A page's places. An item whose reading has no text is left out (the reader draws no madd on it). `munfasil`: the rāwī's one
@@ -638,19 +799,7 @@ impl Rule {
                     rows.push(r);
                 }
             }
-            let (cls, at): (Vec<Cl>, Vec<Range>) = split(w).into_iter().unzip();
-            let graded = rows.iter().filter(|r| graded(&r.cat)).filter_map(|r| r.cp);
-            let taken: Vec<usize> = graded.filter_map(|cp| at.iter().position(|a| *a == cp)).collect();
-            let [lazim, own] = self.text_places(&cls, nxt, &taken);
-            for (cat, wajh, ks) in [(LAZIM, Some("ishba"), lazim), (MUNFASIL, munfasil, own)] {
-                let Some(wajh) = wajh else { continue };
-                for k in ks {
-                    let r = Row { i: None, cat: cat.into(), wajh: Some(wajh.into()), cp: Some(at[k]) };
-                    if !rows.contains(&r) {
-                        rows.push(r);
-                    }
-                }
-            }
+            let cls = self.unnamed(w, nxt, munfasil, &mut rows);
             // (a word with a maddah is always listed: `unread` of madd_data.rs looks there)
             if !rows.is_empty() || cls.iter().any(maddah) {
                 side.entry(it.slot.clone()).or_default().insert(w.to_owned(), rows);

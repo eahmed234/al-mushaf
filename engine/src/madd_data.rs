@@ -2,7 +2,7 @@
 //! (docs/packs.md, "Madd data"). Beside the packs, not in them: its own files and index, as the stop data's are.
 //!
 //! It decides no reading. The places are [`madd_place`]'s, read from the pages of the pack bundles: a page's words, and every
-//! variant of a word under another choice. `madd_data/{layout}/` holds:
+//! variant of a word under another choice; and the words as the page's stops draw them, from the stop data. `madd_data/{layout}/` holds:
 //!
 //! - `{rawi}/{bundle}.json`: [`File`], per page the places and the `base` they were made against, the hash of the pack page's
 //!   view: a reader draws no sign where its pack page's view has another;
@@ -10,10 +10,10 @@
 use crate::canonical::sha256;
 use crate::data::{Res, write};
 use crate::keys::Sign;
-use crate::madd_place::{self as place, ALIFS, BETWEEN, Item, Of, Page, Places, RULE, Row, Rule, Viewed, badal_listed,
+use crate::madd_place::{self as place, ALIFS, BETWEEN, Item, Of, Page, Places, RULE, Row, Rule, badal_listed,
     munfasil_of, unread_maddahs};
 use crate::rawi::Rawi;
-use crate::stops::{base_hash, view_hash};
+use crate::stops::{self, view_hash};
 use indexmap::IndexMap;
 use rayon::prelude::*;
 use serde::de::{DeserializeOwned, IgnoredAny};
@@ -82,10 +82,7 @@ fn read<T: DeserializeOwned>(f: &Path) -> Res<T> {
 }
 /// The hash of a pack page's default view.
 fn base(p: &Page) -> Res<String> {
-    match &p.view {
-        Viewed::Made(v) => base_hash(v),
-        Viewed::Written(v) => view_hash(v),
-    }
+    view_hash(&p.view)
 }
 /// The lengths of a reading's files, by its id.
 fn lengths(rawi: &str) -> IndexMap<String, u8> {
@@ -97,14 +94,25 @@ fn lengths(rawi: &str) -> IndexMap<String, u8> {
 pub struct MaddData {
     layout: String,
     packs: PathBuf,
+    /// The folder of the stop data; none: the places are the pages' alone.
+    stops: Option<PathBuf>,
     out: PathBuf,
     listed: BTreeSet<String>,
 }
+/// A page with its places, and the words a stop writes with a maddah of no length (the word, the form, the text).
+struct Placed<'p> {
+    n: u32,
+    page: &'p Page<'p>,
+    places: Places,
+    left: Vec<(String, String, String)>,
+}
 
 impl MaddData {
-    /// `packs` and `out`: the folders of the packs (`pack/`) and of the madd data (`madd_data/`).
-    pub fn new(root: &Path, packs: &Path, out: &Path, layout: &str) -> Res<MaddData> {
-        Ok(MaddData { layout: layout.into(), packs: packs.join(layout), out: out.join(layout), listed: badal_listed(root)? })
+    /// `packs`, `stops` and `out`: the folders of the packs (`pack/`), of the stop data (`stop/`) and of the madd data
+    /// (`madd_data/`).
+    pub fn new(root: &Path, packs: &Path, stops: Option<&Path>, out: &Path, layout: &str) -> Res<MaddData> {
+        let stops = stops.map(|s| s.join(layout));
+        Ok(MaddData { layout: layout.into(), packs: packs.join(layout), stops, out: out.join(layout), listed: badal_listed(root)? })
     }
     fn pack_index(&self) -> Res<PackIndex> {
         read(&self.packs.join("index.json"))
@@ -128,19 +136,32 @@ impl MaddData {
         Ok(out)
     }
 
-    /// The pages of a pack bundle in order, each with its places.
-    fn places<'p>(&self, pack: &'p IndexMap<u32, Page<'p>>) -> Vec<(u32, &'p Page<'p>, Places)> {
+    /// The pages of a pack bundle in order, each with its places and its stops'.
+    fn places<'p>(&self, key: &str, pack: &'p IndexMap<u32, Page<'p>>) -> Res<Vec<Placed<'p>>> {
         let mut pages: Vec<(u32, &Page)> = pack.iter().map(|(n, p)| (*n, p)).collect();
         pages.sort_by_key(|p| p.0);
         let munfasil = munfasil_of(pack.values());
-        pages.into_iter().map(|(n, p)| (n, p, RULE.page_side(p, munfasil, &self.listed))).collect()
+        let stops: Option<stops::Bundle> = self.stops.as_ref().map(|d| read(&d.join(format!("{key}.json")))).transpose()?;
+        let one = |(n, page): (u32, &'p Page<'p>)| {
+            let mut places = RULE.page_side(page, munfasil, &self.listed);
+            let mut left = vec![];
+            if let Some(b) = &stops {
+                let of = b.page(n)?.ok_or_else(|| format!("{key} page {n}: no stop data"))?;
+                if of.base != base(page)? {
+                    return Err(format!("{key} page {n}: the stop data is made against another view than the pack page's"));
+                }
+                left = RULE.stop_side(&mut places, page, &of, munfasil, &self.listed);
+            }
+            Ok(Placed { n, page, places, left })
+        };
+        pages.into_iter().map(one).collect()
     }
 
     /// A bundle made from the pages of the pack's, of pack schema `schema`, and written: its entry in the index.
-    pub fn bundle(&self, key: &str, pack: &IndexMap<u32, Page>, schema: u32) -> Res<Entry> {
+    fn bundle(&self, key: &str, pack: &IndexMap<u32, Page>, schema: u32) -> Res<Entry> {
         let (rawi, bundle) = key.split_once('/').ok_or_else(|| format!("{key}: no bundle"))?;
-        let page = |(n, p, places): (u32, &Page, _)| Ok((n, PagePlaces { base: base(p)?, places }));
-        let pages: IndexMap<u32, PagePlaces<Places>> = self.places(pack).into_iter().map(page).collect::<Res<_>>()?;
+        let page = |p: Placed| Ok((p.n, PagePlaces { base: base(p.page)?, places: p.places }));
+        let pages: IndexMap<u32, PagePlaces<Places>> = self.places(key, pack)?.into_iter().map(page).collect::<Res<_>>()?;
         let numbers = pages.keys().copied().collect();
         let alifs = lengths(rawi);
         let (rawi, bundle, layout) = (rawi.to_owned(), bundle.to_owned(), self.layout.clone());
@@ -222,7 +243,7 @@ impl MaddData {
     /// besides; no file it does not list. Each file of `ruwat`: its bytes, sha256 and pages as its entry says; its rāwī, name,
     /// schemas and lengths; a page for every page of the pack bundle and none besides; each page's `base` the hash of the pack
     /// page's view; no rule without a letter for its sign ([`letterless`]); no maddah without a length ([`unread`]); and every
-    /// page's places those the pack page gives, placed again.
+    /// page's places those the pack page and its stops give, placed again.
     pub fn problems(&self, ruwat: &[Rawi], all: &[Rawi]) -> Res<(Vec<String>, usize)> {
         let f = self.out.join("index.json");
         if !f.exists() {
@@ -305,7 +326,7 @@ impl MaddData {
             say(format!(": the index lists pages {:?}, the file has {ours:?}", e.pages));
         }
         let mut again = 0;
-        for (p, page, places) in self.places(&pack.pages) {
+        for Placed { n: p, page, places, left } in self.places(key, &pack.pages)? {
             let Some(got) = b.pages.get(&p) else { continue };
             let base = base(page)?;
             if got.base != base {
@@ -315,8 +336,13 @@ impl MaddData {
                 for (slot, cat, wajh) in letterless(&rows) {
                     say(format!(" page {p}: {slot} {cat} {wajh}: no letter for its sign"));
                 }
-                for (slot, text) in unread(&rows) {
+                // (of a stop's text, `left` says it, by the form)
+                let paged = RULE.page_side(page, None, &self.listed);
+                for (slot, text) in unread(&rows).into_iter().filter(|(s, t)| paged.get(*s).is_some_and(|x| x.contains_key(*t))) {
                     say(format!(" page {p}: {slot} {text}: a maddah with no length"));
+                }
+                for (slot, form, text) in left {
+                    say(format!(" page {p}: {slot} {text}, stopped on ({form}): a maddah with no length"));
                 }
             }
             if got.places != serde_json::to_value(places).map_err(|e| e.to_string())? {
@@ -386,17 +412,19 @@ impl Asked {
         Of { nxt: self.nxt.as_deref(), listed: self.listed, isqat: self.isqat }
     }
 }
-/// A layout's packs and madd data, and the ruwāt asked of.
+/// A layout's packs and madd data, and the ruwāt asked of. With no `stops`, the pages' words alone.
 #[derive(Deserialize)]
 pub struct Folders {
     packs: PathBuf,
+    #[serde(default)]
+    stops: Option<PathBuf>,
     out: PathBuf,
     layout: String,
     ruwat: Vec<Rawi>,
 }
 impl Folders {
     fn data(&self, root: &Path) -> Res<MaddData> {
-        MaddData::new(root, &self.packs, &self.out, &self.layout)
+        MaddData::new(root, &self.packs, self.stops.as_deref(), &self.out, &self.layout)
     }
 }
 

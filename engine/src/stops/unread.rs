@@ -31,9 +31,16 @@ pub fn changed_hamzahs(before: &[Seg], after: &[Seg]) -> HashSet<usize> {
 pub struct Unread {
     pub own: HashSet<usize>,
     pub before: HashSet<usize>,
+    /// Of the stopped word's rules of writing only ([`AtStop::Writing`]), those the stop reads: a munfaṣil whose hamzah is in
+    /// the word itself and is left by the form as it is (يَٰٓأَيُّهَا: wafi 73; budur 24, 65).
+    pub met: HashSet<usize>,
 }
 
 impl Unread {
+    /// The stopped word does not list its `n`th rule, of this category.
+    pub(crate) fn takes(&self, n: usize, cat: &str) -> bool {
+        self.own.contains(&n) || (at_stop(cat) == Some(AtStop::Writing) && !self.met.contains(&n))
+    }
     /// The words of a passage that stops, without these rules.
     pub(crate) fn taken_from(&self, words: &mut [Word]) {
         for (w, gone) in words.iter_mut().rev().zip([&self.own, &self.before]) {
@@ -44,9 +51,12 @@ impl Unread {
     /// The same, the word stopped on with the rules the stop lists alone, each by the key it is listed under: what
     /// [`writing_only`] leaves of an item.
     pub(crate) fn listed(&self, words: &mut [Word]) {
-        self.taken_from(words);
+        if let Some(w) = words.last_mut() {
+            let mut j = 0..;
+            w.rules.retain(|r| j.next().is_some_and(|j| !self.takes(j, r.cat)));
+        }
+        Unread { own: HashSet::default(), before: self.before.clone(), met: HashSet::default() }.taken_from(words);
         let Some(w) = words.last_mut() else { return };
-        w.rules.retain(|r| at_stop(r.cat) != Some(AtStop::Writing));
         for j in (0..w.rules.len()).rev() {
             let Some(AtStop::As(k)) = at_stop(w.rules[j].cat) else { continue };
             let chosen = w.rules[j].chosen;
@@ -80,19 +90,32 @@ fn other_letter(a: &Asked, before: &[Seg], after: &[Seg]) -> bool {
     }
 }
 
-/// The rules that speak of a letter the stop form changed. A hamzah the form keeps keeps its rules.
+/// The stopped word's munfaṣils whose hamzah is in the word, each by its place among the word's rules, with that hamzah.
+fn inner_munfasils(c: &Choices, r: &Resolved, i: usize) -> Vec<(usize, usize)> {
+    let w = &r.ran.p.words[i];
+    let own = c.recorded(r).into_iter().map(|k| &r.ran.asked[k]).filter(|a| a.i == i).enumerate();
+    own.filter(|(_, a)| a.answer.base == Key::Munfasil)
+        .filter_map(|(n, a)| Some((n, w.iter().position(|s| s.id.0 == a.letter.0)? + 1)))
+        .filter(|(_, h)| w.get(*h).is_some_and(|s| s.hamzah.is_some()))
+        .collect()
+}
+
+/// The rules that speak of a letter the stop form changed, and the munfaṣils it meets. A hamzah the form keeps keeps its rules.
 pub(crate) fn hamzah_rules(c: &Choices, r: &Resolved) -> Res<Unread> {
+    let i = c.span.len() - 1;
+    let inner = inner_munfasils(c, r, i);
+    let mut out = Unread { met: inner.iter().map(|x| x.0).collect(), ..Unread::default() };
     // (no form: the word is written as in waṣl)
     if r.waqf.is_none() {
-        return Ok(Unread::default());
+        return Ok(out);
     }
-    let i = c.span.len() - 1;
     let (before, after) = (&r.ran.p.words[i], c.stopped(r)?);
-    let mut out = Unread::default();
     if before.len() == after.len() && before.iter().zip(after.iter()).all(|(a, b)| a.untagged() == b.untagged()) {
         return Ok(out);
     }
     let changed = changed_hamzahs(before, &after);
+    // (the form's name says the length before a hamzah it changed)
+    out.met = inner.into_iter().filter(|(_, h)| !changed.contains(h)).map(|x| x.0).collect();
     let opening = changed.contains(&0);
     let further = || changed.iter().any(|h| *h > 0);
     let speaks = |a: &Asked| {
@@ -137,7 +160,7 @@ pub(crate) fn hamzah_rules(c: &Choices, r: &Resolved) -> Res<Unread> {
 pub fn writing_only(items: &mut [WordItem<At>], x: Slot, gone: &Unread) {
     let Some(i) = items.iter().position(|i| i.slot == x) else { return };
     let family = |cat: &str| if let Some(AtStop::As(k)) = at_stop(cat) { Some(k.name()) } else { None };
-    without_rules(items, x, i, |n, cat| gone.own.contains(&n) || at_stop(cat) == Some(AtStop::Writing), family);
+    without_rules(items, x, i, |n, cat| gone.takes(n, cat), family);
     if let Some(i) = i.checked_sub(1).filter(|_| !gone.before.is_empty()) {
         without_rules(items, items[i].slot, i, |n, _| gone.before.contains(&n), |_| None);
     }

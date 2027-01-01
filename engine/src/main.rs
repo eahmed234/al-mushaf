@@ -208,7 +208,7 @@ fn madd(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
     let mut right = true;
     for l in &layouts {
         let dir = folder(&out, l);
-        let data = MaddData::new(&place.root, &dir.join("pack"), &dir.join("madd_data"), l)?;
+        let data = MaddData::new(&place.root, &dir.join("pack"), Some(&dir.join("stop")), &dir.join("madd_data"), l)?;
         // (some ruwāt named: the index may list whichever the packs have)
         let (ruwat, all) = if named.is_empty() { (Rawi::all().collect(), Rawi::all().collect()) } else { (named.clone(), data.packed()?) };
         print!("{l}: ");

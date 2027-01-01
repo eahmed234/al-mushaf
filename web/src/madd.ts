@@ -12,9 +12,10 @@
  *
  * `maddView` rewrites a resolved view's words (the maddah taken off or put on, the code-point ranges moved) and marks
  * each form-B maddah (`maddB`); `layoutPage` with `maddSign` draws those as the ṭūl sign (src/madd_shapes.ts) in the
- * maddah's place. The data has the page's words, not the stops': a word stopped on that is written as the page writes it
- * takes its letters from those rows (`rowFinder`); one written otherwise is left as its text has it, but for a munfaṣil's
- * maddah, which a stop takes off the word's end (`parted`).
+ * maddah's place. The data has the page's words and the texts its stops write otherwise: a word stopped on that is written as
+ * the page writes it takes its letters from the page's rows (`rowFinder`), one written otherwise from rows of its own. A
+ * munfaṣil's maddah at the word's end is taken off at a stop (`parted`). A text that two forms write with two lengths (an
+ * ibdāl with madd and with tawassuṭ) has no row for that letter, and is left as it is.
  *
  * The same data places two rules of a letter's sound (`SOUND_SIGNS`): a lām read with taghlīẓ (`thick`) and a rāʾ read with
  * tarqīq (`thin`), which `layoutPage` with `squares` draws a full and an empty square under.
@@ -109,8 +110,8 @@ const HAMZAH_BEFORE = /[\u0621-\u0626\u0654\u0655\u065c\u06ec][\p{M}\u0640]*$/u;
 /** `on: false`: a word stopped on keeps the maddah its text has for a munfaṣil (the broken input of web/test/madd.test.ts). */
 export const PARTED = { on: true };
 /** The letters of a word stopped on that the page reads as a munfaṣil and the stop does not, each with what it is read as
- *  there: the rows name them, the stopped word has no such rule, and no hamzah follows in the word (that of يَٰٓأَيُّهَا is met
- *  at a stop too: its maddah is left). A letter after a hamzah whose badal the rows do not place (`badal`: its length) is
+ *  there: the rows name them, and no hamzah follows in the word (that of يَٰٓأَيُّهَا is met at a stop too, and the stopped word
+ *  keeps its rule). A letter after a hamzah whose badal the rows do not place (`badal`: its length) is
  *  that badal (رَءَآ: budur 156); any other is read short. `texts`: the slot's rows by the word's text; a word written
  *  otherwise at the stop has the letter where its text ends as a row's does from that letter on. */
 function parted(text: string, texts: Readonly<Record<string, readonly MaddRow[]>>, badal: string | undefined): { row: MaddRow; cat: string; wajh: string }[] {
@@ -138,7 +139,10 @@ export function maddView(view: PageView, side: MaddSide, stopped: ReadonlySet<st
       let w = it0 as unknown as W;
       const rules = bySlot.get(w.slot) ?? [];
       const rows = side.places[w.slot]?.[w.text!] ?? [];
-      const rowOf = rowFinder(rows, rules);
+      // at a stop the hamzah after the word is not reached: the rows of a munfaṣil at its end are no rule's of the stopped word
+      const apart = (badal?: string) => (PARTED.on && stopped.has(w.slot) ? parted(w.text!, side.places[w.slot] ?? {}, badal) : []);
+      const ends = new Set(apart().map((x) => x.row.cp![0]));
+      const rowOf = rowFinder(rows.filter((x) => x.cat !== "munfasil" || !x.cp || !ends.has(x.cp[0])), rules);
       // the squares' letters, on the text as it came (`edit` moves them with it)
       rules.forEach((r, i) => {
         const s = Object.hasOwn(SOUND_SIGNS, r.cat) ? SOUND_SIGNS[r.cat] : null;
@@ -153,11 +157,10 @@ export function maddView(view: PageView, side: MaddSide, stopped: ReadonlySet<st
         if (!row) { placed.push({ slot: w.slot, cat: r.cat, wajh: r.wajh, form: "no side row" }); return; }
         todo.push({ row, cat: r.cat, wajh: r.wajh });
       });
-      for (const row of rows) if (row.i === null) todo.push({ row, cat: row.cat, wajh: row.wajh });
-      // at a stop the munfaṣil's hamzah is not reached
-      if (PARTED.on && stopped.has(w.slot) && !rules.some((r) => r.cat === "munfasil")) {
-        todo.push(...parted(w.text!, side.places[w.slot] ?? {}, rules.find((r, i) => r.cat === "badal" && !rowOf(i))?.wajh));
-      }
+      // (a length no rule names, where no rule of the word as it is read here has the letter)
+      const has = (cp?: readonly number[] | null) => todo.some((t) => t.row.cp && cp && t.row.cp[0] === cp[0] && GRADED.has(t.cat));
+      for (const row of rows) if (row.i === null && !has(row.cp)) todo.push({ row, cat: row.cat, wajh: row.wajh });
+      todo.push(...apart(rules.find((r, i) => r.cat === "badal" && !rowOf(i))?.wajh).filter((x) => !has(x.row.cp)));
       todo.sort((a, b) => (b.row.cp?.[0] ?? -1) - (a.row.cp?.[0] ?? -1));
       // two rules of one word that give different lengths to overlapping letters (a qaṣr badal and a ṭūl muttasil on one
       // alif: 4:54:11, 53:31:10 ...): one sign can stand there, so the longer length is drawn and the shorter rule is left

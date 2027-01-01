@@ -114,18 +114,32 @@ test("the ṣilah of the plural mīm and the ibdāl before a sākin are ṭūl, 
   assert.deepEqual(await at(3, "2:6:6", { hamzatayn: "ibdal" }, old), []);
 });
 
-test("a word stopped on: its muttaṣil keeps the sign, its munfaṣil to the next word has none", { skip: !(ok && loadStops("warsh", 3)) && "no madd or stop data" }, () => {
-  /** The stopped word's maddahs and ṭūl signs, on the stop's default form. */
-  const at = (page: number, slot: string, stopped = true) => {
-    const pack = loadPack("warsh", page), b = loadStops("warsh", page)!, row = b.pages[String(page)].stops[slot];
-    const v = maddView(stoppedView(pack, {}, b, row, row.d ?? 0), maddSide("warsh", page), new Set(stopped ? [slot] : [])).view;
+test("a word stopped on: its muttaṣil keeps the sign, its munfaṣil to the next word has none", { skip: !(ok && loadStops("warsh", 3) && loadStops("khallad", 3)) && "no madd or stop data" }, () => {
+  /** The stopped word's maddahs and ṭūl signs, on the stop's default form or the one named. */
+  const at = (page: number, slot: string, stopped = true, rawi = "warsh", form?: string, of = (s: MaddSide) => s) => {
+    const pack = loadPack(rawi, page), b = loadStops(rawi, page)!, row = b.pages[String(page)].stops[slot];
+    const f = form === undefined ? row?.d ?? 0 : row.f.findIndex((x) => x[0] === form);
+    const v = maddView(row ? stoppedView(pack, {}, b, row, f) : resolve(pack, {}), of(maddSide(rawi, page)), new Set(stopped ? [slot] : [])).view;
     const w = words(v).find((x) => (x as { slot: string }).slot === slot) as { text: string; maddB?: unknown[] };
     return [w.text.split(MADDAH).length - 1, w.maddB?.length ?? 0];
   };
   assert.deepEqual(at(3, "2:13:12"), [1, 1]);   // ٱلسُّفَهَآءُ: a rule fewer before it at the stop, so numbered anew
   assert.deepEqual(at(2, "2:4:3"), [0, 0]);     // بِمَآ: the next word's hamzah is not reached
   assert.deepEqual(at(197, "9:64:12"), [0, 0]); // ٱسۡتَهۡزِءُوٓاْ: a badal at the stop, qaṣr, on the letter the rows name for the munfaṣil
-  assert.deepEqual(at(4, "2:21:1"), [1, 0]);    // يَٰٓأَيُّهَا: the hamzah is in the word, and the data has no row for it at a stop
+  // the hamzah in the word is met at a stop too (wafi 73; budur 24), with one at its end beside it or not
+  assert.deepEqual(at(4, "2:21:1"), [1, 1]);      // يَٰٓأَيُّهَا
+  assert.deepEqual(at(237, "12:17:2"), [1, 1]);   // يَٰٓأَبَانَآ
+  const khallad = (page: number, slot: string, form: string, of?: (s: MaddSide) => MaddSide) => at(page, slot, true, "khallad", form, of);
+  assert.deepEqual(khallad(4, "2:21:1", "tahqiq"), [1, 1]);
+  // written otherwise: the length is the form's name's (wafi 114)
+  assert.deepEqual(khallad(4, "2:21:1", "tashil_madd"), [1, 1]);
+  assert.deepEqual(khallad(4, "2:21:1", "tashil_qasr"), [0, 0]);
+  assert.deepEqual(khallad(2, "2:5:1", "tashil_madd"), [1, 1]);
+  // one text of two lengths: as it is written
+  assert.deepEqual([khallad(3, "2:6:4", "ibdal_madd"), khallad(3, "2:6:4", "ibdal_tawassut"), khallad(3, "2:6:4", "ibdal_qasr")], [[1, 0], [1, 0], [0, 0]]);
+  // broken input: the page's words alone, without the rows of the stops' texts
+  const joined = (s: MaddSide): MaddSide => ({ ...s, places: { ...s.places, "2:5:1": Object.fromEntries(Object.entries(s.places["2:5:1"]).filter(([, rs]) => rs.some((r) => r.i !== null))) } });
+  assert.deepEqual(khallad(2, "2:5:1", "tashil_madd", joined), [1, 0]);
   // broken inputs: rows found by their number alone; the parted munfaṣil left as the text has it; the word not said to be stopped on
   BY_KIND.on = false;
   try { assert.deepEqual(at(3, "2:13:12"), [1, 0]); } finally { BY_KIND.on = true; }
