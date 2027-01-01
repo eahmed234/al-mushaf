@@ -74,6 +74,8 @@ In `web/src/tokens.css`. The colours of the rules on the page are not among them
 - Nothing lies over the page.
 - A tap opens any word's card. The outer edges turn the page.
 - One margin with four tabs: reader, choices, go to, settings. The settings are the key, then four groups: Page, Marks, Stops, On this device.
+- On the site, "On this device" has a row that installs it, after Language, only where the browser can: a press asks the browser,
+  or on iPhone and iPad shows the steps. The app has none of it.
 - A word's card sets the verse that rules it at 21 px, larger than anything but the word itself. "Key" is in every card and at the foot
   of the choices, and opens what the marks mean.
 - Comparing, the list of differences has each reader's seal and name over his column, and a row for each pair with its āyah.
@@ -96,11 +98,15 @@ What the muṣḥaf does, in plain words, each part shown by the app's own pages
    A pair that is not read is hatched, as in the app, and a way chosen frames the words it changed.
 4. **Keep the page you memorised from.** 15, 13 or 16 lines, to switch, each as its print has it: the Madinah print's 15 in the
    Madinah script, the Indo-Pak prints' 15, 13 and 16 in the IndoPak one.
-5. A last line and the way in; the store links, once there are any.
+5. A last line and the way in, the install button beside it, and under them "Apps for iPhone and Android are coming soon."
+   The store links take that line's place once there are any.
 
 The way in stands once in the opening, under its heading, with what it costs said beneath it, and once at the foot; the opening's bar
-holds the other language and About. The other language's name, a short word, is 44 px to press. Every part begins at the same distance
-from the one before it, its text and its figure level at their tops.
+holds the other language and About. Beside the way in, in both places, is a second button, "Install", which puts the site on the
+device: outlined, so that the way in stays the one filled control, and shown only where the browser can do it (on iPhone and iPad it
+shows one line of steps under the row). It changes the opening's height nowhere while the steps are not shown. The other language's
+name, a short word, is 44 px to press. Every part begins at the same distance from the one before it, its text and its figure level
+at their tops.
 These pages take the page colour chosen in the app (night, black and white, or as the device): at night the pictures are turned so that
 their ink is light, and the opening keeps its deep madder.
 
