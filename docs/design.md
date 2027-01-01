@@ -5,14 +5,7 @@ The look of the website and the apps, and the reasons for it (accepted by the ma
 ## The idea
 
 The app is a muṣḥaf in which the reading can be chosen. So the page is the product, the readers' own letters are the
-brand, and every control sits in the margin.
-
-1. **The text is never decoration.** No tilt, fade, pattern or overlay. A page is shown whole or cut between lines.
-2. **The page is never covered.** All controls share one margin: under the page on a phone, beside it on a computer.
-3. **Ink acts, madder names.** A black thing can be pressed. A red thing says whose reading it is.
-4. **What cannot be read stays in its place.** It is hatched and dim, with the reason beside it. Nothing turns red.
-5. **Nothing by colour alone.** Filled, outlined, hatched, underlined: each survives a black-and-white screen.
-6. **The verse before the explanation.** A ruling shows its line of the Shāṭibiyyah or the Durrah first.
+brand, and every control sits in the margin. The rules that follow from it are in [DESIGN.md](../DESIGN.md).
 
 ## Name and mark
 
@@ -28,72 +21,34 @@ the outline, and the eye is held at the nib's angle (`web/scripts/mark_pen.py`; 
 no reader: it parts one ruling from the next (al-Shāṭibiyyah 46; al-Wāfī p. 23).
 
 **The readers' letters** are the poems' own: al-Shāṭibiyyah 45 (al-Wāfī p. 23) for the seven and their ruwāt; al-Durrah 8
-(al-Īḍāḥ pp. 7, 40) for the three. The seven are square, the three round. Filled is the reader you are on; outlined is
-the second one.
+(al-Īḍāḥ pp. 7, 40) for the three.
 
 ## Tokens
 
-In `web/src/tokens.css`. The colours of the rules on the page are not among them: those are `web/src/style.ts`'s.
-
-| Token | Day | Night | Black and white | Use |
-|---|---|---|---|---|
-| ink | #141211 | #e9e6df | #000 | text, everything pressed |
-| mute | #5b5854 | #aaa59d | #333 | second lines |
-| dim | #73706c | #857f78 | #6b6b6b | a way that cannot be read, on hatching |
-| line | #dcdad6 | #35322e | #8a8a8a | rules between rows |
-| page | #fff | #171614 | #fff | the page and the margin |
-| table | #edecea | #0e0d0c | #fff | behind the page |
-| madder | #7d1128 | #a82e47 | #000 | the reader you are on, the brand |
-| blush | #f4e6e8 | #3a1a22 | #e2e2e2 | the word in hand, words that differ |
-| on | #fff | #171614 | #fff | text on ink |
-| on-madder | #fff | #fff | #fff | text on madder |
-| opening | #7d1128 | #7d1128 | #000 | the front page's opening: a ground, so it stays deep at night |
-
-- **Type**: Commissioner (flared for titles, plain for the app), Noto Sans Arabic (Regular and Bold) for the interface's Arabic, Marhey
-  for the readers' Arabic names and the letters, Amiri for the poems, the sūrahs' names and the page's head and number, the muṣḥaf's
-  own face for the muṣḥaf. All are bundled in the app, so ʿ ʾ ḥ ṭ and the interface's Arabic look the same on every device; their
-  licences (SIL OFL) go in `web/licenses/`.
-- **Sizes**: 15 px in the app, 12.5 px at the least; titles 23 on a phone, 44 to 88 on the site. In the Arabic interface nothing is
-  under 14.5 px, at a line height of 1.6: Arabic at the Latin's size reads smaller. The Arabic of the interface is set in Noto Sans
-  Arabic, fetched only by a page that has Arabic to set in it. The one Arabic of an English page's interface on the site, the other
-  language's name in the bar, is left to the device's face, so that none is fetched for it. Marhey is for the letters and for a
-  reader's Arabic name beside his Latin one.
-- **Corners** 12; a button inside a framed group takes the corner less the group's inset (9 inside 3, 8 inside 4); a page of paper
-  takes 4. Press targets 44 or more, lines of 1 and 1.5 px. No shadows.
-- **A press** is answered by the app (a button gives a little, the word in hand is framed): the web view's own flash over what
-  is touched is off.
-- **Motion**: one moment. After a press, the words it changed are framed for 1.2 s and let go: on the front page, and in the app after
-  a choice. Where the device asks for less motion they show and leave without a fade. In the app the black-and-white page is still
-  in the same way, asked or not: it is for screens without colour, which redraw slowly, and one need not report either. Less
-  motion keeps the colour fades of controls; black and white has none.
-- **A madd length** is drawn as one, two or three alifs.
+The colours, type, corners, components and motion are in [DESIGN.md](../DESIGN.md).
 
 ## The app
 
-- One line at the foot: the reader's letter, the choices of this page, go to.
-- Nothing lies over the page.
-- A tap opens any word's card. The outer edges turn the page.
+- A tap opens any word's card. Swipes and the keys turn the page.
 - One margin with four tabs: reader, choices, go to, settings. The settings are the key, then four groups: Page, Marks, Stops, On this device.
 - On the site, "On this device" has a row that installs it, after Language, only where the browser can: a press asks the browser,
   or on iPhone and iPad shows the steps. The app has none of it.
-- A word's card sets the verse that rules it at 21 px, larger than anything but the word itself. "Key" is in every card and at the foot
-  of the choices, and opens what the marks mean.
+- "Key" is in every card and at the foot of the choices, and opens what the marks mean.
 - Comparing, the list of differences has each reader's seal and name over his column, and a row for each pair with its āyah.
 - While the muṣḥaf opens, a bar under the mark fills as its parts come in.
-- On a screen that says it has no colour, "As the device" is the black-and-white page.
-- The fonts are bundled.
 
-The margin on a computer is a column of 400 px and is always open. How it works is in [render.md](render.md).
+How the margin works is in [render.md](render.md).
 
 ## The landing page
 
-What the muṣḥaf does, in plain words, each part shown by the app's own pages. The one place of colour is the opening.
+What the muṣḥaf does, in plain words, each part shown by the app's own pages.
 
 1. **Read the Qurʾān in any of the twenty riwāyāt.** Twenty letters set al-Fātiḥah again, and the words that now read otherwise are
    framed for a moment. The reader pressed is the one the muṣḥaf's first step proposes. Under 900 px the page stays at the top of the
-   screen while the letters are pressed (in a window at least 600 px high), so that what a press changes is in sight.
+   screen while the letters are pressed (in a window at least 600 px high), the reading's name in a line under it, so that what a
+   press changes, and whose reading it now is, are in sight.
 2. **Tap a word to see why it is read that way.** Three marked words of 2:8 and 2:9 in Warsh's reading, to press, each with its card:
-   al-Shāṭibiyyah 226, 214 and 445.
+   al-Shāṭibiyyah 226, 214 and 445. Each word that can be pressed has a dashed frame, the one in hand its full one.
 3. **See which wujūh go together.** What is valid with the wajh chosen, and what is not: Warsh's badal and imālah on page 3, to try.
    A pair that is not read is hatched, as in the app, and a way chosen frames the words it changed.
 4. **Keep the page you memorised from.** 15, 13 or 16 lines, to switch, each as its print has it: the Madinah print's 15 in the
@@ -108,7 +63,7 @@ shows one line of steps under the row). It changes the opening's height nowhere 
 name, a short word, is 44 px to press. Every part begins at the same distance from the one before it, its text and its figure level
 at their tops.
 These pages take the page colour chosen in the app (night, black and white, or as the device): at night the pictures are turned so that
-their ink is light, and the opening keeps its deep madder.
+their ink is light; in black and white each is drawn as the app draws that page, a line under every letter that has a colour by day.
 
 From 1,240 px of width the page opens up: a column of up to 1,360 px, larger titles, more room around each part, and `/about/` with each
 heading beside its text. The opening is fitted to the window's height as well: al-Fātiḥah gives way, so that the letters that change it are in

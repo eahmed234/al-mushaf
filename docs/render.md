@@ -500,7 +500,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `reader/sheet.ts`, `rawis.ts`, `goto.ts`, `card.ts`, `panel.ts`, `sets.ts`, `settings.ts`, `offline.ts` | the margin and its tabs; the rāwī picker; Go to and the bookmarks; the word card, the āyah's actions and stops; the Choices tab; saved sets; Settings; "On this device" and the credits |
 | `reader/tour.ts`, `legend.ts`, `notes.ts`, `shawahid.ts`, `words.ts` | the introduction; the key; what is said of the choices over the page; the verse of a ruling; a word and a wajh drawn and named |
 | `reader/scroll.ts`, `freetext.ts`, `zoom.ts`, `pinch.ts`, `keys.ts` | scrolling; free text's lines; page sizes and the `?dev` canvas; two fingers; the keyboard, the screen reader's words and the gestures |
-| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the ways to the front page and to `/about/`, which the app has not, takes up the install button (`install.ts`), and registers the service worker once the first page is drawn) and the start-up guard: `web.ts` loads `reader.ts` inside `guarded`; a failure fills `#error` with what the reader can do and Try again (`startupSaid`, `startupErrorHtml`), never a blank page. The cause, with the file's name, goes to the console, and into the box only with `?dev` |
+| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the ways to the front page and to `/about/`, which the app has not, takes up the install button (`install.ts`), reloads a tab a deploy has left without its code (`mend.ts`), and registers the service worker once the first page is drawn) and the start-up guard: `web.ts` loads `reader.ts` inside `guarded`; a failure fills `#error` with what the reader can do and Try again (`startupSaid`, `startupErrorHtml`), never a blank page. The cause, with the file's name, goes to the console, and into the box only with `?dev` |
 | `app.ts` | the app's entry: opens the store of the readings over the build's own copy as the seed (`useSource`), starts the background sync and its status line, then loads `reader.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
 | `store.ts` | the app's store: `ReadingsStore` (the sync of [packs.md](packs.md#syncing) over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests); `syncLine`, `syncAsks` |
 | `readings.ts` | the published readings: their types, `Readings` (a page's pack, madd places and stops put together from the files) and the steps the publish shares ([packs.md](packs.md#a-page-from-the-files)) |
@@ -511,6 +511,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `notices.ts` | what the reader is told where a layout, a script or its signs could not be had |
 | `version.ts` | `versionLine`: the data schema, commit and day of the index's `build`, shown at the end of the view settings |
 | `pack.ts` | the resolver, as `Pack::resolve`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, `canonicalJSON`, `bundleOf`, `wajhIndex` |
+| `compare.ts`, `digits.ts` | the words two readers read differently on a page, and the rules that tell them apart; a number field shown in the interface's digits |
 | `options.ts` | hash encode/decode, `pageKeys`, `wholeChoice`, `globalConflicts` / `globalFixes`, `citeLine` (a book's pages together) |
 | `settle.ts` | the set choice against the taḥrīr (§4) |
 | `shape.ts` | `Shaper` over harfbuzzjs: `shapeWord` (cluster level MONOTONE_CHARACTERS, feature ranges), glyph paths and ink bounds; it keeps up to `keep` 25,000 shaped words and lets them all go past that; the `MADINA` font config (same map and sha256 as the engine's `FONT_MAP`); the sign glyphs of our own (`SIGN_GLYPH`); `easedYa`, `KASHIDA_ALIF` |
@@ -570,6 +571,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `letters.ts` | the letter and outline of each imam and rāwī (al-Shāṭibiyyah 45, al-Durrah 8) and the seal drawn from them |
 | `books.ts` | the name, in both languages, of each book a page is cited from, by the data's slug; and the bibliography of the twenty (`WORKS`), at `/about/` and in the credits |
 | `backstack.ts`, `screen.ts`, `sheetdrag.ts`, `wake.ts` | Back closes the margin or the card; which screen is a phone, and the width a page opens at; the margin dragged down; the screen kept on |
+| `mend.ts` | a lazy import that failed (`vite:preloadError`, wired by `web.ts`; never the app) reloads the page once: not offline, not where the site does not answer, not again until a start in which nothing failed. No DOM |
 | `sw.ts`, `sw.register.ts`, `prefetch.ts` | the site offline (the service worker, [deploy.md](deploy.md)): its shell is the site's public pages with what they need to start, and the licence texts; the words of the pages beside the one read, fetched when idle |
 
 ### `web/scripts/`
@@ -588,6 +590,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `site_files.ts` | `404.html`, `sitemap.xml`, `robots.txt`, the `_headers` lines (assets, the unlisted page, the security headers with the hashes of the pages' own scripts, `noindex` on the pages.dev hosts), what `/read/` preloads, the fields of a layout's data a bundle carries (`APP_FIELDS`), the build stamp, the layouts |
 | `assets_from_site.mjs` | takes the data for the app build from a built site: a folder (`--dir`, the iOS run) or the live one (`npm run build:app:site`) |
 | `test.ts` | `npm test`: the corpus checks, then the test files; `--part k/n` |
+| `sw_proof.ts`, `sw_proof_chrome.ts` | `npm run sw-proof`: the built `sw.js` of `web/dist` in a headless Chrome, offline and across a second build (`--self-test`: broken builds caught), and the client of the DevTools protocol it drives Chrome with ([deploy.md](deploy.md)); run by CI, not by `npm test` |
 | `node.ts` | Node helpers: font, views and shapes from `sources/` and `build/`, the published readings from `web/public/` |
 | `render.ts` | `npm run render`: a view to SVG or PNG with no browser |
 | `indopak_text.ts` | DigitalKhatt's IndoPak text word by word against Ḥafṣ's slots, for the test; run by itself it writes `build/indopak_letters.md`, the words whose letters that text writes in another way |
@@ -643,7 +646,9 @@ every item on each push. Every check has a broken input it must catch.
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts`, `margin.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen and the width a page opens at; the margin's states, taps and cut |
 | `tour.test.ts` | the first opening: its steps, and that its word, its two choices, its count and what step 3 says of each press are what the built data gives; that it reads the reader pressed on the front page under the key the front page keeps it |
 | `flash.test.ts`, `opening.test.ts` | the words a choice changed and how long they are marked; the opening's bar only goes forward, a part counting once |
+| `compare.test.ts`, `digits.test.ts` | what Compare lists, on stored views and (in the pass over the pages) on every page beside Ḥafṣ; the number fields' digits |
 | `install.test.ts` | installing from the page: the way each browser has, none once installed; what a press, the browser's event and the install do to the buttons, against a stand-in browser; every button and line of steps of `landing.html` and `index.html` `hidden` as written, and the front page's line on the apps to come, in both languages; that the app's entry reaches nothing of `install.ts`, and the front page registers the worker only after an install |
+| `mend.test.ts` | a tab left without its code by a deploy: one reload, not a second until a start with nothing failed, none offline, unanswered or without storage; that `web.ts` wires it before the reader's code is asked for, and the app's entry reaches nothing of `mend.ts` |
 | `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the reader's ways to the front page; the landing page's pictures and link preview, that the books and names are on `/about/` alone and no count of rulings on either, that the bibliography is whole, that no page links to a working file of the repository or names the readings beside the twenty, and the script of each layout's page; that the Arabic pages are Arabic throughout, and which language `/` opens in; that on a wide and short window the opening's page stays in view beside the letters, that from 1,240 px the Arabic heading is set smaller, and that the other language's name is 44 px to press |
 | `reader_shell.test.ts` | a link's choices beside the reader's own, the view's boxes, the rāwī read where one cannot be loaded, the singular of "differs", and that the reader is wired to these |
 | `site_pages.test.ts` | `/read/`'s head and preloads, the sitemap, the content policy's hashes, the `noindex` hosts, what stands before the first page, the screen's insets, forced colours, the fields a bundle carries, the privacy page and the address in the credits, the manifest |
@@ -824,6 +829,12 @@ ring for U+065C), each centred on the ink of the dot it replaces and answered by
 `glyphCommands`, so `glyphPath` and `inkBounds`, the painters, the word card, the checks and `inkMeets` all use them;
 `fontGlyph` maps one back to the font's dot. Proportions (`SIGN_SHAPE`): the diamond `R` 108 units centre to corner,
 the empty one's `hole` 52; the ring the dot's radius, its hole 0.56 of it, so taqlīl and imālah are placed alike.
+
+Against the prints (seen 2027-01-01, `tools/print_sheet.py`): the prints of Yaʿqūb and al-Kisāʾī draw ishmām as a
+dot, so where ours has the empty diamond theirs has a dot on the same letter (2:11:2 in both; eleven of the
+twelve ṣāds before a dāl in al-Kisāʾī's, 99:6:2 not seen clearly), and where ours has the imālah dot under a ḥāʾ
+(al-Dūrī of al-Kisāʾī: 3:17:6, 7:112:3, 10:79:5) al-Kisāʾī's print has it under the ḥāʾ too, in its margin (pp. 52, 164,
+218). The sign is the one place they differ, and it is kept.
 
 - The glyphs are swapped as shaped, before any placement (`SIGN_FORMS`, `signForms`), so `HAMZAH_PLACE`, `ALIF_DOT`,
   `YA_DOT`, `DOT_BELOW`, `DAGGER_IMALA`, `IMALA_CLEAR` and `signFaults` measure the outline drawn.
@@ -1168,7 +1179,7 @@ it shares are to `https://wujuh.app`), or `VITE_SITE_ORIGIN` at build time, or `
 
 ### The reader's shell
 
-`index.html`, `reader.ts`, `reader/`. The look is [design.md](design.md)'s. Its colours and faces are the custom properties and
+`index.html`, `reader.ts`, `reader/`. The look is [DESIGN.md](../DESIGN.md)'s. Its colours and faces are the custom properties and
 `@font-face` rules of `src/tokens.css`, the only place a colour of the screen is written; the screen's style, `src/app.css`,
 asks for them (`tokens.test.ts`). `index.html` links both in its head, where they hold back the first paint; written in the
 page are only the script that sets the theme and the rules for a browser with no scripts. What is pressed or chosen is `--ink` with `--on` on it, `--madder` is the reader you are on, `--blush`
@@ -1286,9 +1297,9 @@ a page asks for it only where it has Arabic to set. The marks' colours on the pa
     stands between − and + only at neither fit. Keys: + or = larger, − smaller, 0 Fit page (not in a field or the
     margin; Ctrl/⌘ with them stays the browser's own zoom, and Ctrl+wheel is not taken). Kept per device (`zoom`),
     never in the hash.
-  - **Default** (nothing chosen; `screen.ts` `defaultWidth`): beside the column, and on an upright phone, the fitted
-    page. Elsewhere under the page, where it would be narrower than 560 px: the area's width, at most 680 px; a
-    scrolled text likewise on any screen.
+  - **Default** (nothing chosen; `screen.ts` `defaultWidth`): beside the column, and on an upright screen, the fitted
+    page, whole between its head and the foot line (`fittedWidth`). On a screen wider than tall under the page, where it
+    would be narrower than 560 px: the area's width, at most 680 px; a scrolled text likewise on any screen.
   - A page larger than the reading area scrolls inside it, both ways (the margin stays put); a size change keeps the point
     at the centre of the view, else starts at the top and the right edge, where the lines begin (two pages: the left
     one). A pinch on a printed page is not taken: the browser's own stays (`touch-action`). In free text it is (below).
@@ -1336,7 +1347,8 @@ a page asks for it only where it has Arabic to set. The marks' colours on the pa
     word's line in view (`cut`, `room`); a page taller than the reading area (a low screen, Fit width, a zoom) is first
     scrolled, at once, so that the line lies in it (`bring`). The lift is written by the turner together with its own
     sideways move (`turner.ts` `lift`), so a drag or a turn keeps it. After a choice whose changed words are all out of
-    that view, the cut moves to the first of them (`seek`). The tab row ends in a Close button; Go to's Page tab has
+    that view, as it comes or after a choice, the page is scrolled to the first word changed and the cut moved to it
+    (`seek`); when the margin closes the page goes back to where it was (`unbring`). The tab row ends in a Close button; Go to's Page tab has
     Next and Previous. Under a pane of the whole height the page, the foot line and the page buttons are inert.
 - **Closing the margin or the card** (under the page): Close (✕ on the card), Escape, a tap on the page off the words,
   or a drag down by the tabs or the card's head (it follows the finger and closes past a quarter of its height or on a
@@ -1362,6 +1374,10 @@ a page asks for it only where it has Arabic to set. The marks' colours on the pa
   and white has none, by one rule over every element.
 - **A field above a list that scrolls**: its label is positioned (`.f`). An Android phone's web view (Chrome 159) drew the
   focus ring of a field in a block that is not with the row squashed to a few px (`margin.test.ts`).
+- **The foot line's place** is never cut short: where there is no room it takes a second line. Under 360 px the foot
+  line's parts stand closer and the arrow by the name is left out.
+- **Number fields** (the page's, Go to's page and āyah): in the Arabic interface they show Arabic digits and take either
+  kind typed (`digits.ts`; a text field with a numeric keyboard, ↑ and ↓ stepping it).
 - **Go to** (`#goto`): four tabs (← → between them). Sūrah: a search (the number; sūrah and āyah together, `2:255`, `kahf 10`, in either
   digits, `splitQuery`; the Latin name by its common spellings, `foldName`: without
   diacritics, ʿ ʾ marks, spaces, hyphens or the article, a doubled vowel as one, ee and oo as i and u, aw and ay as au and ai;
@@ -1369,7 +1385,10 @@ a page asks for it only where it has Arabic to set. The marks' colours on the pa
   and first page, the current one marked "you are here"; an optional Āyah field: with it, the page that āyah starts on
   in the rāwī's own numbering (`ayat/`, fetched when Go to opens). For an āyah the sūrah has not in that count, the list
   says how many it has in place of the row (`noSuchAyah`), or offers Ḥafṣ's āyah alone where his count has it, and there is
-  no jump. A line under
+  no jump. A page number
+  typed alone, or after the word for page in either language, is offered as a row (`pageAsked`): first where the word
+  was typed, else after the sūrahs; out of the muṣḥaf's range with nothing else to list, the range is said. A sūrah gone
+  to has its first word framed as a changed word is, for it may begin far down its page. A line under
   the fields names whose count the numbers follow. Enter in either field takes the first of the list. The āyah gone to is boxed until
   the page is touched or turned. Two Arabic words, or one of three letters or more, are looked for in the text too (`search.ts`, its
   file fetched then): the āyāt are listed under the sūrahs. Where the rāwī's count gives an āyah another number than Ḥafṣ's, the list
@@ -1390,29 +1409,36 @@ a page asks for it only where it has Arabic to set. The marks' colours on the pa
   draws the two side by side, the rāwī read on the left, each captioned; the column's head shows both seals and "Read
   one only", and the Choices tab becomes Differences: the count, then under a head that stays in place, each reader's seal and name over his column,
   a row for each pair of words with its āyah (a press opens the card; the list is one Tab stop, moved through by the arrows), "Next page
-  where they differ", then the choices. Under the page the foot line gives way to the count ("32 differ" below 420 px),
+  where they differ", then the choices. Under the page the foot line gives way to the count ("32 differ" below 420 px; a
+  press on it opens the Differences tab),
   the next page that differs, ≡ (the margin, on Go to, as at rest) and Done; on a phone, which shows one reading at a
   time (`screen.ts` `PHONE`), a two-part switch over them (`#cmp-a`, `#cmp-b`) flips it in place, and a wider screen
   under 960 px has the two side by side and no switch. While the second is being chosen, Cancel at the pane's head,
   Escape and the Reader tab pressed again each go back to choosing who is read. Choosing as the rāwī read the one
-  compared swaps the two. Each word the two read differently by the choices set
-  (`changedSlots`) has a box on both pages; its card shows the other's word and the rules it has there, and the Key
-  lists the pairs. The other marks keep their meaning (difference from Ḥafṣ); the Key says so.
+  compared swaps the two. Each word the two read differently by the choices set has a box on both pages; its card
+  shows the other's word and the rules it has there, and the Key lists the pairs. The other marks keep their meaning
+  (difference from Ḥafṣ); the Key says so.
+  - **What differs** (`compare.ts` `compareReadings`, which the count, the boxes, the list and "Next page where they
+    differ" all use): the word is written differently, or a rule of it gives the two different values (`wajh`, by the
+    rule's `cat`). A rule line only one reader's view has is no difference where its value is nothing done (`none`,
+    `sukun`, `tahqiq`, `fath`, `izhar`), or where the rule is listed only beside Ḥafṣ (`keys.yaml` `only_where:
+    differs`) and this one does not differ from him; where it does (`tarqiq_ra`, `taghliz_lam`) the other has the other
+    of the two values. Any other line one reader alone has is listed, with "—" for the side that has none. This is not
+    `changedSlots`, which says what a choice changed in one reader's page, every line included. In the list, two words
+    written the same have under them the rule's name and each reader's value, in the card's labels.
 - **Turning the page**: a finger or pen dragged sideways moves the page with it, 1:1, and the neighbouring page comes in
   beside it (a muṣḥaf opens right to left: a drag to the right brings the next page from the left). Past 30% of the
   width, or on a flick (0.35 px/ms), the turn completes, else the page springs back, in 180-260 ms; at the first and
   last page the drag gives way less and less (`turn.ts`). A mouse does not drag, and a page wider than the area pans
-  instead. On a phone a tap in the left 15% of the reading area is the next page, in the right 15% the previous; these,
-  Next, Previous and ← → slide the same way once (a second press finishes the first at once); with a mouse on a wide screen
+  instead. A tap turns no page. Next, Previous, ← → and Page Down / Page Up slide the same way once (a second press finishes the first at once); with a mouse on a wide screen
   the new page fades in. A jump (Go to, a link, a rāwī) plays a short rise, which moves the page only (no opacity), so a
   throttled animation never leaves it invisible. With `prefers-reduced-motion`, and in black and white, the page just
   changes. After a page is drawn, the next and the previous are read and laid out when idle (three kept, `prepared.ts`); a neighbour not ready
   shows "Opening page N…". Nothing drawn ahead is announced or written to the link or storage. ← and → turn the page
   wherever the focus is, except where what has it takes them (a text field, the slider, a select, the tabs, a radio
   group, the reader table, the juzʾ grid: `margin.ts` `arrowsTurn`) and under a pane of the whole height.
-- **Taps on the page** (`margin.ts` `tap`): a word opens its card, except that in a phone's outer 15% a word with no
-  mark (no letter in a colour other than the ink, no bar) turns the page; a press of 500 ms on any word opens its card.
-  Off the words a tap closes the margin or the card where one is open; with nothing open a phone's edges turn the page.
+- **Taps on the page** (`margin.ts` `tap`): a tap or a press of 500 ms on a word opens its card, wherever the word
+  is. Off the words a tap closes the margin or the card where one is open, and otherwise does nothing.
 - **Resume**: the last rāwī and page are kept in `localStorage` (`al-mushaf:reader:v1`) and opened when the URL has no
   `r=` / `p=` (the hash wins). Kept with them: the layout and the word the place is carried by, the page colour and size,
   `had` (the last three rāwīs whose pages were shown) and `boxes` (Marks, Highlight and Rukūʿ marks as the reader set
@@ -1434,7 +1460,9 @@ a page asks for it only where it has Arabic to set. The marks' colours on the pa
   pages whatever the reader set, and his choices for Warsh are put aside; all of it is put back at its end, which opens
   the rāwī chosen in step 1 on al-Fātiḥah (asked for again: on the page he was on). Each new step moves the focus to its
   heading; Escape and Back go a step back; no key or swipe turns the page. In the column the last screen speaks of keys
-  and tabs. `mobile/scripts` and the iOS probe skip it on a fresh install.
+  and tabs. A step longer than the screen keeps its scroll bar drawn (the twenty on a small phone), where the browser
+  draws a page's own bar; iOS draws its own, only while scrolled. A step that changes a word out of sight scrolls it
+  into view, as a choice in the margin does. `mobile/scripts` and the iOS probe skip it on a fresh install.
 - **The app's notes** (`#footnotes`: `#linknote`, `#editionnote`): over the foot line, or at the foot of
   the column (their own place there: the pane over them is the shorter), never over the page or a pane; hidden while
   the margin is open under the page. `#linknote`: a link naming a rāwī the
@@ -1517,7 +1545,7 @@ a page asks for it only where it has Arabic to set. The marks' colours on the pa
 
 | Control | Effect | Hash |
 | --- | --- | --- |
-| Reader tab, Go to, the page field, Next / Previous | which page (arrow keys, swipes and edge taps too); jumps are history entries | `r=`, `p=` |
+| Reader tab, Go to, the page field, Next / Previous | which page (arrow keys, Page Up / Page Down and swipes too); jumps are history entries | `r=`, `p=` |
 | Choices tab | the reading choice | `c=key.wajh,…`, what the reader set and nothing else; a farsh wajh is written as its index |
 | Key | the page's marks: a colour and its label per coloured letter, word bar or farsh word; where the page has madd signs, the three lengths drawn from the same outlines as the page's, each named by the catalogue's length name, and the two squares where the page has one | |
 | Page colour (Settings) | Paper, Night, Black and white or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
@@ -1547,7 +1575,7 @@ a page asks for it only where it has Arabic to set. The marks' colours on the pa
 | Painter (SVG / Canvas; only with `?dev`) | `toSVG` or `toCanvas` | not stored |
 | Copy link (Settings) | copies the URL with the hash; in the apps, the site's address | |
 | Share āyah (word card) | the āyah's words as read, in standard Unicode (`standard.ts`; the eased yāʾ's seat goes out as a yāʾ with U+06EC, which plain text cannot draw as the page does), its place and a link, to the device's share sheet, else copied | the link: `r=`, `at=` and `ay=1`, which boxes the āyah; none of the sender's choices |
-| a word (a tap or click; at a phone's edges a long press on an unmarked one) | the word card (below) | not stored |
+| a word (a tap or click, or a press held) | the word card (below) | not stored |
 | Stop here (word card) | below | not stored |
 
 Example: `#r=warsh&p=19&c=badal.tul,madd_arid.ishba,farsh:10:50:2.1&hl=1`. A field the reader does not know is passed
@@ -1575,8 +1603,7 @@ name and Ḥafṣ's āyah where they differ); rukūʿ numbers; the rules, those 
 and the verse that gives each (the pages where none does; each madd rule with its length), Change under one that has a
 choice; then the stop. At its foot, always in sight: Stop here, bookmark, share and report. The rules are the word's own and those its marks stand for (`cardRules`): a rule that joins two
 words is kept on one of them, and the other's card names it "with the next word" or "with the word before". The text is
-the reading's, not the drawn page's (no sign added, no maddah taken off). A word that had a madd bar stays a marked word,
-so at a phone's edge it opens its card.
+the reading's, not the drawn page's (no sign added, no maddah taken off).
 
 The card's foot bookmarks the āyah, shares it, or reports a mistake. A report is the place, the word, the choices and the build
 (`reportBody`), handed over three ways: shared by the device's own sheet (`send.ts`; for whoever has no GitHub account), put in the form
@@ -1620,7 +1647,7 @@ Read on are one button in one place at the card's foot.
 | Basmalah between sūrahs | the line is drawn for everyone, whatever the way chosen (`bayn_suratayn` in Options, on a page with a sūrah's end or start; the default is no connection). Waṣl redraws the last word and the first; the basmalah joined, the last word of al-Sūsī's two (13:43, 14:52); the other ways nothing |
 | Margin | ḥizb and juzʾ names are not drawn in the margin; only the rukūʿ marks and, with the Indo-Pak divisions, a quarter's word. That print writes the juzʾ's own name and number at a juzʾ's beginning too, which is not drawn. The quarters are not shown for Warsh, Qālūn, al-Dūrī ʿan Abī ʿAmr and al-Sūsī, whose prints divide the ḥizb in eighths. The juzʾ each page begins in is in the running head (from KFGQPC's Ḥafṣ data, the same for every rāwī; on p121 and p502 a juzʾ starts mid-page and the head names the earlier one) |
 | Free text and scrolling | tried in a headless browser at phone and desktop sizes, and on one Android phone (Android 14, 2026-12-26) with touches sent through its devtools: the pinch both ways, a long scroll with no blank between pages, a screen on and back, the place kept over a reload, each printed layout scrolled; not by hand, nor on an iPhone. With the processor slowed four times, a printed page coming in while scrolling holds the page's own work up for 0.2 to 0.5 s (the scrolling itself goes on), and on a desktop scrolled at three screens a second the next page came up to 1 s late, the place blank until then; laying pages out on a worker would take that away |
-| Reader shell | swipes, taps and the margin's keys were tried with synthetic events in a desktop browser and by hand on one Android phone, not with a screen reader. Beside the column at 1024 px two compared pages are about 265 px wide each. The āyah indexes ship in the app build but are not synced. Comparing under the page, the margin's tabs are reached after Done |
+| Reader shell | swipes, taps and the margin's keys were tried with synthetic events in a desktop browser and by hand on one Android phone, not with a screen reader. A tap turns no page, so on a touch screen the swipe is the only turn that needs no margin open. Beside the column at 1024 px two compared pages are about 265 px wide each. The āyah indexes ship in the app build but are not synced. Comparing under the page, the margin's tabs are reached after Done |
 | Sūrah header | a double rule, a cartouche for the name and a star at each side, in ink (decisions.md, 2026-12-23 and 2026-12-27); its look is left for the design pass |
 | Twelve ruwāt without a KFGQPC print | their city's numbering (`numbering.yaml`); Ḥafṣ's ḥizb and sajdah places (`own: false`) |
 | Line breaks | DigitalKhatt's lines on all 604 pages; they differ from KFGQPC's line data on some pages and are kept for now (decisions.md) |

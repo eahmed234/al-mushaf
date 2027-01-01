@@ -1114,7 +1114,7 @@ Places:
   the record; an entry whose reading moves fails the check until it is read again.
 - **One design for the site and the apps** (accepted by the maintainer, 2026-12-27): ink on white with one red, the readers
   shown by the letters the two poems give them, and every control in one margin that never covers the page. It is
-  written down in [design.md](design.md). The apps show the web app's screens as they are.
+  written down in [DESIGN.md](../DESIGN.md) and [design.md](design.md). The apps show the web app's screens as they are.
 - **The name is Wujūh**, وجوه, and the mark a wāw (the maintainer, 2026-12-27). It is what is shown; the repository
   and the storage keys keep `al-mushaf`, so no installed app is lost. The site is at wujuh.app (bought by the maintainer,
   2026-12-28); the apps still take their readings from al-mushaf.pages.dev, since a bought name can lapse and be bought by another
@@ -1149,3 +1149,5 @@ Places:
   last word stays unjoined. So a joining rule across the page break shows. With it (the maintainer, the same day): the
   packs carry a stop reading only for a sūrah's last word; the stop of any word the reader taps is in the stop data
   ([packs.md](packs.md), "Stop data").
+- **A tap never turns the page** (the maintainer, 2027-01-01): a tap on a word opens its card wherever it is; the edge
+  tap made the first and last word of most lines unopenable by a tap. Swipes, keys and the margin's controls turn.
