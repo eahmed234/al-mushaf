@@ -137,6 +137,13 @@ jobs:
           npm run assets
           npm run typecheck
           npm run bundle
+      # the built sw.js in the runner's Chrome: pages offline, and a second build put in the first's place; then broken builds,
+      # each of which must be caught. No Chrome fails the job too (exit 3): nothing would have been checked
+      - name: Prove the service worker
+        working-directory: web
+        run: |
+          npm run sw-proof
+          npm run sw-proof -- --self-test
       # the build and the published files the site above is made of, for the `web` jobs (in one file: there are tens of thousands)
       - run: tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -44,7 +44,7 @@ Beside the pages the site has, from the same build:
 | Job | Does | Needs |
 | --- | --- | --- |
 | `tests` | the engine's tests (`cargo test --release`), `./mushaf check`, the whole record and the audit (`./mushaf record check --audit`), the Python tests (`tools/test.py -j 4 --strict`), `checks.ledger` (every ruling read off the books against the engine) and `checks.api` (KFGQPC's eight riwāyāt against it) | |
-| `site` | builds from the commit: `./mushaf build` (the packs, options, vectors, page views, stop data and madd data of all twenty for every page layout, with their proof and checks; any error fails the job), `render.shapes`, the verses of the rulings (`render.shawahid_data`), the entries of `/decisions/` (`render.reconciled_data`), then in `web/` the assets (the readings cut into `data/v6/`, every page put together from them again and held to the build, and the landing page's pictures drawn last), `typecheck` and `npm run bundle` (the site from those assets). It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days), the two proofs as `proof` (90 days), and `build/` with the published assets as `built` (1 day), for `web` | |
+| `site` | builds from the commit: `./mushaf build` (the packs, options, vectors, page views, stop data and madd data of all twenty for every page layout, with their proof and checks; any error fails the job), `render.shapes`, the verses of the rulings (`render.shawahid_data`), the entries of `/decisions/` (`render.reconciled_data`), then in `web/` the assets (the readings cut into `data/v6/`, every page put together from them again and held to the build, and the landing page's pictures drawn last), `typecheck` and `npm run bundle` (the site from those assets), and `npm run sw-proof` on the site built (the worker in a headless Chrome, below). It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days), the two proofs as `proof` (90 days), and `build/` with the published assets as `built` (1 day), for `web` | |
 | `web` | `npm test` on what `site` built, in six parts at the same time, each on a machine of its own (`npm test -- --part 1/6`; [`web/test/parts.ts`](../web/test/parts.ts) divides them, and its test holds that together they are all of the checks), then the app shells' tests (`npm test` in `mobile/`) | `site` |
 | `deploy` | gives the readings their version ([packs.md](packs.md#the-version)): the live one's where the built index is the same but for its `build` stamp (commit and day, new at every build), else the next. Then publishes the artifact `site` with the `wrangler pages deploy` of [`tools/deploy/`](../tools/deploy/package.json)'s lockfile, and checks that the live `data/vN/index.json` is the one it published. The Cloudflare secrets are given to that one step, and the job cannot write to the repository. The index names every file of the readings, of every page layout, with the stops, signs, options, verses and search, so a change to any of them is tagged; a change to the web code alone is not | `tests`, `site`, `web` |
 | `tag` | tags the commit `data-vMAJOR.MINOR.PATCH` where `deploy` gave a new number. The only job that may write to the repository; it has no secret | `deploy` |
@@ -120,6 +120,8 @@ a reader who has it:
   when the app was at `/` answers `/` with that app until the new one takes over.
 - "Keep everything offline" (the Settings tab) asks it for every file of the readings; from then on a new build's files
   replace them by themselves, as for any page it holds (`carryOver`).
+- A tab that no worker holds (a first visit, a browser with none) and that after a deploy asks for code of its own build
+  that it has not loaded reloads itself, once, and comes back at its place (`web/src/mend.ts`); not with no connection.
 - `_headers` sends `sw.js` with `Cache-Control: no-cache` (`web/scripts/assets.mjs`), so a change to it is seen on the
   next visit.
 
@@ -130,6 +132,10 @@ unregisters itself; the pages register none. Leave it on `true` long enough for 
 
 To try the worker: `?sw=1` lets a driven browser register it. The app's built-in browser pane does not run service
 workers, so use a real browser.
+
+`npm run sw-proof` (in `web/`, on a built `web/dist`) drives the built `sw.js` in a headless Chrome (`CHROME` names
+one; exit 3 with none): it serves the site itself, cuts the network, and puts a second build, every bundle renamed, in
+the first's place (`web/scripts/sw_proof.ts`). `-- --self-test` gives it broken builds, and passes where each is caught.
 
 ## One-time set-up (the maintainer's)
 
@@ -224,7 +230,9 @@ wujuh.app is a zone of the same Cloudflare account and a custom domain of the Pa
 | The text did not move unseen | `./mushaf record check --audit` in the `tests` job (a condition of `deploy`) |
 | The published readings are the build's | `npm run assets` in `site`: every page of every rāwī put together from them is the built one, and the folder is what its index says ([packs.md](packs.md#checking)) |
 | The live site is the build | after the publish, the live `data/vN/index.json` equals the built one |
+| The built `sw.js` works in a browser | `npm run sw-proof` in `site`, with its `--self-test`: offline, the pages and a page read before open again; a new build's worker waits while a page is open, which still gets its own bundles, and takes over once none is |
+| A tab open across a deploy mends itself | `web/test/mend.test.ts` in `web`: one reload for a lazy load that failed, not a second, none with no connection, none in the app (the decision and its wiring; no browser) |
 
-Not checked: that the site's web code (not the readings) is what a reader's cached page runs (a deploy breaks open tabs
-until they reload), that the built `sw.js` works in a browser (its decisions are tested, `web/test/sw.test.ts`), and the tests that need the books (`tests/ci_skips.txt`), which `tools/ship.py` runs on
-the laptop.
+Not checked: the reload of such a tab in a browser, the worker in any browser but Chrome, a file of the readings still on
+its way when `sw.register.ts` tells a new worker what the page has loaded (it is kept only once asked for again), and the
+tests that need the books (`tests/ci_skips.txt`), which `tools/ship.py` runs on the laptop.

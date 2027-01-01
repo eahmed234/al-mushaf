@@ -18,7 +18,8 @@
     "prebuild:app": "node scripts/assets.mjs",
     "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile ../build/cache/tsc/web.tsbuildinfo",
     "test": "node scripts/test.ts",
-    "render": "node scripts/render.ts"
+    "render": "node scripts/render.ts",
+    "sw-proof": "node scripts/sw_proof.ts"
   },
   "dependencies": {
     "harfbuzzjs": "1.6.4"
