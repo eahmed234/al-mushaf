@@ -66,7 +66,8 @@ the farsh: `.venv/bin/python tools/editor.py`.
   (the iqlāb under a final jīm or ḥāʾ, in both scripts; the small alif over the diamond at 60:4:14) were judged from examples, not every word.
 - **A stop by naql does not redraw the word before** (not a contradiction the audit can see): where Khalaf or Khallād stop on a
   word that opens with a hamzah and the form moves its vowel, the stopped word is drawn without the hamzah and the word before
-  as in waṣl (2:104:11 before 2:104:12). Drawing it is a change of text, for the maintainer.
+  as in waṣl (2:104:11 before 2:104:12). Ruled on 2027-01-01: the word before is written with the vowel, as the text of Warsh writes his naql
+  (decisions.md). To build: the form writes that word (Khalaf's carries it already, only to drop its sakt; Khallād's does not).
 - **Against the prints, left:** the page boundary at 533, 583, 593 (al-Kisāʾī's print begins or ends them an āyah or two
   away; the line data is kept). Two hamzahs with kasrah across words: Warsh's print adds a small yāʾ to the ibdāl. The boxed
   notes of a stop are not read one by one ([docs/checks.md](docs/checks.md)).
@@ -91,6 +92,9 @@ on 2027-01-01): the rāʾ of 11:81:9, 15:65:1, 44:23:1, 20:77:6 and 26:52:5 stop
 to be held beside it); which of Ḥamzah's two ways at the stop on huzuwan and kufuwan is first (`waqf_madhhab_order`, budur 34, 349;
 wafi 204-205 names the other first). To rule: each stays as al-Budūr has it, or follows al-Wāfī's page.
 
+**Two places before a stop by naql** (decisions.md, "The word before a stop by naql is written with the vowel"): 69:19:9 and
+29:1:1, where the text of Warsh does not simply write the vowel. Their pages are to be read first.
+
 **Not readings:** which pause signs count as stops ("The page with its stops drawn"); how a book's words are found in a file, and the page
 ledgers as a net ("Public repo", "the page ledgers as a net").
 
@@ -110,8 +114,7 @@ of it was seen.
 
 1. The open items above.
 2. **Engine:** `who` and `explain`; an export of a rāwī's whole reading.
-3. **Rendering and apps:** the render against the printed muṣḥafs; imālah that holds only at a stop is not shown (wafi
-   156); the five checks on a real device; the iPhone app: each run on GitHub's Mac tries it in the simulator and keeps an unsigned build for a real iPhone
+3. **Rendering and apps:** the render against the printed muṣḥafs; the five checks on a real device; the iPhone app: each run on GitHub's Mac tries it in the simulator and keeps an unsigned build for a real iPhone
    ([mobile/README.md](mobile/README.md), "On an iPhone"); not on a phone yet, and how it is signed is the maintainer's to choose; the signing key (the maintainer's, [mobile/README.md](mobile/README.md), "A release build"). For the landing page: links to the stores (a line says the apps are coming, until there are any), a guide. The name: a first search of the trademark registers is done ([docs/design.md](docs/design.md), "Name and mark"); those of the Gulf are not searched.
 4. **The kubrā**, in this app as readings beside the twenty (decisions.md, Scope): Ḥafṣ by al-Ṭayyibah is there as an experiment, off and
    not announced. Next for him: the takbīr, the madd of taʿẓīm, 77:20, the stops of 27:36 and 76:4, a sign for the lengths of 3 and

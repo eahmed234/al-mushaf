@@ -250,6 +250,11 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
 - **The alif between two hamzahs at 43:19, 46:20, 68:14** (2026-12-16): Abū Jaʿfar has it at all three, with tas-hīl
   (idah 88, 91; budur 289, 295; his print p490, p504, p564); Hishām at 46:20 with tas-hīl then with taḥqīq (wafi 85;
   budur 295; his print p504), at 68:14 with tas-hīl (wafi 86; his print p564).
+- **The word before a stop by naql is written with the vowel** (the maintainer, 2027-01-01). Where Khalaf or Khallād stop by
+  the naql on a word that opens with a hamzah, the word before is written as the text of Warsh writes his naql: the vowel on
+  a sākin consonant or a līn letter, a tanwīn left as it is (about 1,128 of some 2,209 such stops each). The books give the
+  reading, not the writing (wafi 104-106; budur 21, 67; muradi 72); Ḥamzah's print leaves the word before as it is and keeps
+  the hamzah, in red (pp. 16, 615). Two places wait for their pages: 69:19:9 and 29:1:1.
 - **A hamzah before a read alif is medial at the stop** (the maintainer, 2026-12-16; budur 150, 188, 232; wafi
   114, 116; for رَءَا the Ḥamzah and Ibn ʿĀmir prints p137): in رَءَا، تَرَٰٓءَا، تَبَوَّءَا، وَنَـَٔا the alif after the hamzah
   is read, so the hamzah is not final: Hishām keeps its taḥqīq, Ḥamzah's two ruwāt ease it (26:61: with madd and qaṣr,
