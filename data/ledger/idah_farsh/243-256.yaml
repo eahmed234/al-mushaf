@@ -24,8 +24,7 @@ rulings:
   - "ibn_wardan 6:16:2 → يُصۡرَفۡ"
 - page: 243
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -38,12 +37,17 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ishaq", "idris"]
     reading: "nun in the four (footnote 4)"
     khulf: false
-  not_asked:
-  - "ruways 6:22 «يَحۡشُرُهُمۡ» «يَقُولُ»"
-  - "ibn_wardan 6:22 «نَحۡشُرُهُمُۥ» «نَقُولُ»"
-  - "ishaq 6:22 «نَحۡشُرُهُمۡ» «نَقُولُ»"
-  - "rawh 34:40 «يَحۡشُرُهُمۡ» «يَقُولُ»"
-  - "ishaq 34:40 «نَحۡشُرُهُمۡ» «نَقُولُ»"
+  engine_checked:
+  - "ruways 6:22:2 → يَحۡشُرُهُمۡ"
+  - "ruways 6:22:5 → يَقُولُ"
+  - "ibn_wardan 6:22:2 → نَحۡشُرُهُمُۥ"
+  - "ibn_wardan 6:22:5 → نَقُولُ"
+  - "ishaq 6:22:2 → نَحۡشُرُهُمۡ"
+  - "ishaq 6:22:5 → نَقُولُ"
+  - "rawh 34:40:2 → يَحۡشُرُهُمۡ"
+  - "rawh 34:40:5 → يَقُولُ"
+  - "ishaq 34:40:2 → نَحۡشُرُهُمۡ"
+  - "ishaq 34:40:5 → نَقُولُ"
 - page: 243
   n: 3
   state: "holds"
@@ -59,8 +63,10 @@ rulings:
   engine_checked:
   - "ruways 10:45:2 → نَحۡشُرُهُمۡ"
   - "ibn_wardan 10:45:2 → نَحۡشُرُهُمُۥ"
-  not_asked:
-  - "all twenty 10:28:2 «نَحۡشُرُهُمۡ»/«نَحۡشُرُهُمُۥ», 10:28:5 «نَقُولُ»"
+  - "qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris 10:28:2 → نَحۡشُرُهُمۡ"
+  - "bazzi, qunbul, ibn_wardan, ibn_jammaz 10:28:2 → نَحۡشُرُهُمُۥ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 10:28:5 → نَقُولُ"
+  - "susi 10:28:5 → نَقُول"
 - page: 244
   n: 1
   state: "holds"
@@ -134,8 +140,7 @@ rulings:
   ruling: "Khalaf: raf of nukadhdhibu and nakunu, feminine of takun, nasb of fitnatahum; AJ as Nafi in all (footnote 1)."
 - page: 245
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -151,11 +156,17 @@ rulings:
   - ruwat: ["ishaq", "idris"]
     reading: "ta of address in al-Qasas only; ya elsewhere (footnote 3)"
     khulf: false
-  not_asked:
-  - "ruways 6:32/7:169/12:109/36:68 «تَعۡقِلُونَ»"
-  - "ishaq 6:32/7:169/12:109/36:68 «يَعۡقِلُونَ»"
-  - "ishaq 28:60 «تَعۡقِلُونَ»"
-  - "ibn_wardan 36:68 «تَعۡقِلُونَ»"
+  engine_checked:
+  - "ruways 6:32:13 → تَعۡقِلُونَ"
+  - "ruways 7:169:40 → تَعۡقِلُونَ"
+  - "ruways 12:109:29 → تَعۡقِلُونَ"
+  - "ruways 36:68:7 → تَعۡقِلُونَ"
+  - "ishaq 6:32:13 → يَعۡقِلُونَ"
+  - "ishaq 7:169:40 → يَعۡقِلُونَ"
+  - "ishaq 12:109:29 → يَعۡقِلُونَ"
+  - "ishaq 36:68:7 → يَعۡقِلُونَ"
+  - "ishaq 28:60:15 → تَعۡقِلُونَ"
+  - "ibn_wardan 36:68:7 → تَعۡقِلُونَ"
 - page: 246
   n: 1
   state: "holds"
@@ -176,9 +187,8 @@ rulings:
   - "ruways 7:96:7 → لَفَتَّحۡنَا"
   - "rawh 6:44:6 → فَتَحۡنَا"
   - "rawh 7:96:7 → لَفَتَحۡنَا"
-  not_asked:
-  - "ibn_wardan «فَتَّحۡنَا»"
-  - "ishaq «فَتَحۡنَا»"
+  - "ibn_wardan 6:44:6 → فَتَّحۡنَا"
+  - "ishaq 6:44:6 → فَتَحۡنَا"
 - page: 246
   n: 2
   state: "holds"
@@ -265,8 +275,7 @@ rulings:
   - "ishaq 6:71:19 → ٱسۡتَهۡوَتۡهُ"
   - "ruways 6:61:13 → تَوَفَّتۡهُ"
   - "ruways 6:71:19 → ٱسۡتَهۡوَتۡهُ"
-  not_asked:
-  - "ibn_wardan «تَوَفَّتۡهُ»"
+  - "ibn_wardan 6:61:13 → تَوَفَّتۡهُ"
 - page: 247
   n: 3
   state: "holds"
@@ -292,7 +301,7 @@ rulings:
 - page: 247
   n: 4
   state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 1 places"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 3 places"
   data: "differs"
   engine: "agrees"
   sura: 6
@@ -305,9 +314,9 @@ rulings:
     khulf: false
   engine_checked:
   - "ibn_wardan 10:103:9 → نُنَجِّ"
+  - "ibn_wardan 15:59:5 → لَمُنَجُّوهُمُۥ"
+  - "ibn_wardan 29:32:10 → لَنُنَجِّيَنَّهُۥ"
   not_asked:
-  - "ibn_wardan 15:59 «لَمُنَجُّوهُمُۥ»"
-  - "ibn_wardan 29:32 «لَنُنَجِّيَنَّهُۥ»"
   - "ibn_wardan 61:10 «تُنجِيكُمُۥ»"
 - page: 248
   n: 1
@@ -416,8 +425,7 @@ rulings:
   - "ishaq 6:74:5 → ءَازَرَ"
 - page: 249
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -433,10 +441,13 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz"]
     reading: "without tanwin, in idafah, in both places (p250 footnote 1)"
     khulf: false
-  not_asked:
-  - "ruways 6:83 «دَرَجَٰتٖ», 12:76 «دَرَجَٰتِ»"
-  - "ishaq 6:83 and 12:76 «دَرَجَٰتٖ»"
-  - "ibn_wardan 6:83 and 12:76 «دَرَجَٰتِ»"
+  engine_checked:
+  - "ruways 6:83:8 → دَرَجَٰتٖ"
+  - "ruways 12:76:26 → دَرَجَٰتِ"
+  - "ishaq 6:83:8 → دَرَجَٰتٖ"
+  - "ishaq 12:76:26 → دَرَجَٰتٖ"
+  - "ibn_wardan 6:83:8 → دَرَجَٰتِ"
+  - "ibn_wardan 12:76:26 → دَرَجَٰتِ"
 - page: 250
   n: 1
   state: "holds"
@@ -456,9 +467,9 @@ rulings:
   - "ruways 6:91:26 → تَجۡعَلُونَهُۥ"
   - "ruways 6:91:28 → تُبۡدُونَهَا"
   - "ruways 6:91:29 → وَتُخۡفُونَ"
-  not_asked:
-  - "ishaq «تَجۡعَلُونَهُۥ» «وَتُخۡفُونَ»"
-  - "ibn_wardan «تُبۡدُونَهَا»"
+  - "ishaq 6:91:26 → تَجۡعَلُونَهُۥ"
+  - "ishaq 6:91:29 → وَتُخۡفُونَ"
+  - "ibn_wardan 6:91:28 → تُبۡدُونَهَا"
 - page: 250
   n: 2
   state: "holds"
@@ -619,8 +630,7 @@ rulings:
   ruling: "Khalaf reads fassala active and hurrima passive, on his asl; footnote 1 restates all three."
 - page: 252
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -639,11 +649,14 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
     reading: "al-Araf 7:137 singular, agreed (footnote 2)"
     khulf: false
-  not_asked:
-  - "ruways 6:115 and 40:6 «كَلِمَتُ»"
-  - "ishaq 10:96 «كَلِمَتُ»"
-  - "ibn_wardan 6:115, 10:33, 40:6 «كَلِمَٰتُ»"
-  - "all twenty 7:137 «كَلِمَتُ»"
+  engine_checked:
+  - "ruways 6:115:2 → كَلِمَتُ"
+  - "ruways 40:6:3 → كَلِمَتُ"
+  - "ishaq 10:96:5 → كَلِمَتُ"
+  - "ibn_wardan 6:115:2 → كَلِمَٰتُ"
+  - "ibn_wardan 10:33:3 → كَلِمَٰتُ"
+  - "ibn_wardan 40:6:3 → كَلِمَٰتُ"
+  - "all twenty 7:137:13 → كَلِمَتُ"
 - page: 253
   n: 1
   state: "not_testable"
@@ -754,13 +767,11 @@ rulings:
   - "ishaq 6:153:1 → وَإِنَّ"
 - page: 254
   n: 3
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine agrees); no place of it can be asked here"
-  data: "differs"
+  state: "holds"
+  data: "agrees"
   engine: "agrees"
   sura: 6
   word: "فرقوا"
-  ruling: "The data's reading text drops \"tashdid\" (the OCR splits it onto another line); wording only: the groups and the engine are right, the engine has the shaddah."
   places: ["6:159:3", "30:32:3"]
   readings:
   - ruwat: ["ishaq", "idris"]
@@ -769,10 +780,13 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"]
     reading: "likewise, by agreement (footnote 3)"
     khulf: false
-  not_asked:
-  - "ishaq 6:159 and 30:32 «فَرَّقُواْ»"
-  - "ruways «فَرَّقُواْ»"
-  - "ibn_wardan «فَرَّقُواْ»"
+  engine_checked:
+  - "ishaq 6:159:3 → فَرَّقُواْ"
+  - "ishaq 30:32:3 → فَرَّقُواْ"
+  - "ruways 6:159:3 → فَرَّقُواْ"
+  - "ruways 30:32:3 → فَرَّقُواْ"
+  - "ibn_wardan 6:159:3 → فَرَّقُواْ"
+  - "ibn_wardan 30:32:3 → فَرَّقُواْ"
 - page: 255
   n: 1
   state: "holds"

@@ -237,13 +237,12 @@ rulings:
   - "ishaq «ءَاتٜىٰكُمۡۗ» (imalah sign is usul)"
 - page: 371
   n: 5
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 3 places"
-  data: "differs"
+  state: "holds"
+  data: "agrees"
   engine: "agrees"
   sura: 58
   word: "يظاهرون"
-  ruling: "Wording only: the ruways/rawh option's reading text is the OCR form with a sukun on the zha and no shaddahs; the print has shaddah on the zha and the ha, which is what the engine writes. Footnote 1 adds that the three keep their usul outside these two places (not ledgered further: no places named)."
+  ruling: "Footnote 1 adds that the three keep their usul outside these two places (not ledgered further: no places named)."
   places: ["58:2:2", "58:3:2"]
   readings:
   - ruwat: ["ibn_wardan", "ibn_jammaz"]
@@ -259,8 +258,9 @@ rulings:
   - "ibn_wardan 58:2:2 → يَظَّٰهَرُونَ"
   - "ishaq 58:2:2 → يَظَّٰهَرُونَ"
   - "ruways 58:2:2 → يَظَّهَّرُونَ"
-  not_asked:
-  - "58:3:2 same groups (place)"
+  - "ibn_wardan 58:3:2 → يَظَّٰهَرُونَ"
+  - "ishaq 58:3:2 → يَظَّٰهَرُونَ"
+  - "ruways 58:3:2 → يَظَّهَّرُونَ"
 - page: 372
   n: 1
   state: "differs"
@@ -381,8 +381,7 @@ rulings:
   - "rawh 58:9:7 → تَتَنَٰجَوۡاْ"
 - page: 373
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 58
@@ -392,9 +391,10 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
     reading: "no difference among them: as written (footnote 2)"
     khulf: false
-  not_asked:
-  - "place 58:9:5: «تَنَٰجَيۡتُمۡ» all (silah of the mim aside)"
-  - "place 58:9:12: «وَتَنَٰجَوۡاْ» all twenty"
+  engine_checked:
+  - "qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris 58:9:5 → تَنَٰجَيۡتُمۡ"
+  - "bazzi, qunbul, ibn_wardan, ibn_jammaz 58:9:5 → تَنَٰجَيۡتُمُۥ"
+  - "all twenty 58:9:12 → وَتَنَٰجَوۡاْ"
 - page: 373
   n: 4
   state: "holds"

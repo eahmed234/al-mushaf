@@ -130,8 +130,7 @@ rulings:
   - "72:14:1 shuba «وَإِنَّا», duri_kisai «وَأَنَّا»"
 - page: 373
   n: 8
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 72
@@ -141,8 +140,8 @@ rulings:
   - ruwat: "all"
     reading: "fath of the hamzah"
     khulf: false
-  not_asked:
-  - "all twenty «وَأَنَّ»"
+  engine_checked:
+  - "all twenty 72:18:1 → وَأَنَّ"
 - page: 373
   n: 9
   state: "holds"
@@ -217,8 +216,7 @@ rulings:
     khulf: false
   engine_checked:
   - "hafs 72:19:10 → لِبَدٗا"
-  not_asked:
-  - "hisham «لُبَدٗا» first, «لِبَدٗا» offered as second wajh"
+  - "hisham 72:19:10 farsh → لُبَدٗا | لِبَدٗا"
 - page: 374
   n: 4
   state: "holds"
@@ -425,8 +423,7 @@ rulings:
   - "bazzi 75:21:1 → وَيَذَرُونَ"
   - "hafs 75:20:3 → تُحِبُّونَ"
   - "hafs 75:21:1 → وَتَذَرُونَ"
-  not_asked:
-  - "khallad «تُّحِبُّونَ» (idgham of the lam of بل: usul)"
+  - "khallad 75:20:3 → تُّحِبُّونَ"
 - page: 375
   n: 3
   state: "holds"
@@ -710,8 +707,7 @@ rulings:
   - "hafs 78:35:6 → كِذَّٰبٗا"
 - page: 377
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 78
@@ -721,8 +717,8 @@ rulings:
   - ruwat: "all"
     reading: "shaddah on the dhal; no khilaf"
     khulf: false
-  not_asked:
-  - "all twenty «كِذَّابٗا» (place 78:28:3: 0 farsh places)"
+  engine_checked:
+  - "all twenty 78:28:3 → كِذَّابٗا"
 - page: 377
   n: 4
   state: "holds"
@@ -1174,8 +1170,7 @@ rulings:
   - "khalaf_an_hamzah 88:22:3 → بِمُصَيۡطِرٍ"
   - "hisham 88:22:3 → بِمُصَۜيۡطِرٍ"
   - "hafs 88:22:3 → بِمُصَيۡطِرٍ"
-  not_asked:
-  - "khallad: «بِمُصَيۡطِرٍ +ishmam@2» first, pure sad second"
+  - "khallad 88:22:3 farsh → بِمُصَيۡطِرٍ +ishmam@2 | بِمُصَيۡطِرٍ"
   partly_asked:
   - "khalaf_an_hamzah «بِمُصَيۡطِرٍ» (farsh_feature, ishmam), no other wajh"
   - "hisham «بِمُصَۜيۡطِرٍ» (small sin over the sad)"
@@ -1379,8 +1374,7 @@ rulings:
     khulf: false
   engine_checked:
   - "hafs 96:7:2 → رَّءَاهُ"
-  not_asked:
-  - "qunbul «رَّأَهُ» first, «رَّءَاهُ» offered"
+  - "qunbul 96:7:2 farsh → رَّأَهُ | رَّءَاهُ"
 - page: 381
   n: 1
   state: "holds"
@@ -1401,8 +1395,7 @@ rulings:
   - "hafs 97:5:4 → مَطۡلَعِ"
 - page: 381
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 98
@@ -1415,9 +1408,11 @@ rulings:
   - ruwat: "rest"
     reading: "ya mushaddadah maftuhah after the ra"
     khulf: false
-  not_asked:
-  - "qalun «ٱلۡبَرِيٓـَٔةِ»"
-  - "hafs «ٱلۡبَرِيَّةِ»"
+  engine_checked:
+  - "qalun 98:6:16 → ٱلۡبَرِيٓـَٔةِ"
+  - "qalun 98:7:9 → ٱلۡبَرِيٓـَٔةِ"
+  - "hafs 98:6:16 → ٱلۡبَرِيَّةِ"
+  - "hafs 98:7:9 → ٱلۡبَرِيَّةِ"
 - page: 381
   n: 3
   state: "holds"
@@ -1438,8 +1433,7 @@ rulings:
   - "hafs 102:6:1 → لَتَرَوُنَّ"
 - page: 381
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 102
@@ -1449,8 +1443,8 @@ rulings:
   - ruwat: "all"
     reading: "fath of the ta; no khilaf"
     khulf: false
-  not_asked:
-  - "all twenty «لَتَرَوُنَّهَا» (place 102:7:2: 0 farsh places)"
+  engine_checked:
+  - "all twenty 102:7:2 → لَتَرَوُنَّهَا"
 - page: 381
   n: 5
   state: "holds"
@@ -1509,8 +1503,7 @@ rulings:
   - "hisham «لِإِيْلَٰفِ» (U+0652 silent sign on the ya)"
 - page: 381
   n: 8
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 106
@@ -1520,8 +1513,9 @@ rulings:
   - ruwat: "all"
     reading: "with the ya (it is not written in the rasm)"
     khulf: false
-  not_asked:
-  - "the fourteen «إِۦلَٰفِهِمۡ» (bazzi, qunbul «إِۦلَٰفِهِمُۥ»: silah of mim, usul)"
+  engine_checked:
+  - "qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 106:2:1 → إِۦلَٰفِهِمۡ"
+  - "bazzi, qunbul 106:2:1 → إِۦلَٰفِهِمُۥ"
 - page: 381
   n: 9
   state: "holds"
@@ -1558,8 +1552,7 @@ rulings:
   - "hafs 111:1:4 → لَهَبٖ"
 - page: 381
   n: 11
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 111
@@ -1569,8 +1562,8 @@ rulings:
   - ruwat: "all"
     reading: "fath of the ha; no khilaf"
     khulf: false
-  not_asked:
-  - "all twenty «لَهَبٖ» (place 111:3:4: 0 farsh places)"
+  engine_checked:
+  - "all twenty 111:3:4 → لَهَبٖ"
 - page: 381
   n: 12
   state: "holds"

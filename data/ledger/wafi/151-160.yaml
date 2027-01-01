@@ -11,8 +11,8 @@ rulings:
   - "khalaf_an_hamzah 28:33:7 → فَأَخَافُ"
   - "khallad 16:50:1 → يَخَافُونَ"
   - "khallad 3:175:8 → وَخَافُونِ"
-  not_asked:
-  - "khalaf_an_hamzah 7:89:23 → يَّشَآءَ (muttasil only, no imala record)"
+  - "khalaf_an_hamzah 7:89:23 → يَّشَآءَ"
+  - "khalaf_an_hamzah 7:89:23 rule imala_jaa_shaa → none said"
   partly_asked:
   - "khalaf_an_hamzah 28:33:7 → فَأَخَافُ (no record)"
   - "khallad 16:50:1 → يَخَافُونَ (no record)"
@@ -213,8 +213,8 @@ rulings:
   - "duri_abuamr 2:19:19 → بِٱلۡكٰٜفِرِينَ"
   - "susi 2:19:19 → بِٱلۡكٰٜفِرِينَ"
   - "duri_abuamr 3:100:14 → كٰٜفِرِينَ"
-  not_asked:
-  - "duri_kisai 2:19:19 → (imala_kafirin, imala); abul_harith 2:19:19 → (imala_kafirin, fath)"
+  - "duri_kisai 2:19:19 rule imala_kafirin → imala"
+  - "abul_harith 2:19:19 rule imala_kafirin → fath"
   partly_asked:
   - "duri_abuamr 2:19:19 → بِٱلۡكٰٜفِرِينَ (imala_kafirin, imala)"
   - "susi 2:19:19 → بِٱلۡكٰٜفِرِينَ (imala_kafirin, imala)"
@@ -502,8 +502,8 @@ rulings:
   engine_checked:
   - "khalaf_an_hamzah 4:9:8 → ضِعٰٜفًا"
   - "khallad 4:9:8 → ضِعَٰفًا"
-  not_asked:
-  - "khallad 4:9:8 --choice imala_listed@4:9:8=imala → ضِعٰٜفًا (imala_listed, imala)"
+  - "khallad 4:9:8 with imala_listed@4:9:8=imala → ضِعٰٜفًا"
+  - "khallad 4:9:8 rule imala_listed with imala_listed@4:9:8=imala → imala"
   partly_asked:
   - "khalaf_an_hamzah 4:9:8 → ضِعٰٜفًا (imala_listed, imala)"
   - "khallad 4:9:8 → ضِعَٰفًا (imala_listed, fath); choices imala_listed@4:9:8 [fath, imala]"
@@ -656,16 +656,18 @@ rulings:
   - "duri_abuamr, susi, abul_harith, duri_kisai, warsh, khalaf_an_hamzah, khallad 83:18:4 ends → sukun+ishba | sukun+tawassut | sukun+qasr | rawm+qasr"
 - page: 155
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "A tilted alif before a sākin in the next word (mūsā l-hudā, ʿīsā bna maryam, al-qurā llatī, dhikrā l-dār) is dropped in waṣl: no fatḥ, taqlīl or imālah is possible in it then."
   places: ["2:87:10", "13:22:18"]
-  not_asked:
-  - "duri_kisai 2:87:10 → عِيسَى (imala_wasl_sakin, fath)"
-  - "khallad 2:87:10 → عِيسَى (imala_wasl_sakin, fath)"
-  - "duri_abuamr 13:22:18 → عُقۡبَى (imala_wasl_sakin, fath)"
+  engine_checked:
+  - "duri_kisai 2:87:10 → عِيسَى"
+  - "duri_kisai 2:87:10 rule imala_wasl_sakin → fath"
+  - "khallad 2:87:10 → عِيسَى"
+  - "khallad 2:87:10 rule imala_wasl_sakin → fath"
+  - "duri_abuamr 13:22:18 → عُقۡبَى"
+  - "duri_abuamr 13:22:18 rule imala_wasl_sakin → fath"
 - page: 155
   n: 6
   state: "not_testable"
@@ -684,9 +686,12 @@ rulings:
   places: ["2:55:8", "9:105:3", "20:23:4"]
   engine_checked:
   - "susi 20:23:4 → ٱلۡكُبۡرٜى"
-  not_asked:
-  - "susi 2:55:8 → نَرَى (imala_wasl_sakin_ra, fath); choices [fath, imala]; with imala → نَرٜى"
-  - "susi 9:105:3 → فَسَيَرَى (imala_wasl_sakin_ra, fath); with imala → فَسَيَرٜى"
+  - "susi 2:55:8 → نَرَى"
+  - "susi 2:55:8 offers imala_wasl_sakin_ra → fath | imala"
+  - "susi 2:55:8 with imala_wasl_sakin_ra=imala → نَرٜى"
+  - "susi 9:105:3 → فَسَيَرَى"
+  - "susi 9:105:3 rule imala_wasl_sakin_ra → fath"
+  - "susi 9:105:3 with imala_wasl_sakin_ra=imala → فَسَيَرٜى"
   partly_asked:
   - "susi 20:23:4 → ٱلۡكُبۡرٜى (imala_ya_ra, imala): āyah-final, read as a stop; the waṣl into 20:24 cannot be asked"
 - page: 156
@@ -730,15 +735,17 @@ rulings:
   - "susi 9:105 refuses → imala_wasl_sakin_ra=fath, taghliz_lam@9:105:4=tarqiq"
 - page: 156
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Al-Sūsī in tarā l-muʾminīn and wa-tarā l-malāʾikah in waṣl: fatḥ and imālah of the rāʾ, the lām thin in either."
   places: ["57:12:2", "39:75:1"]
-  not_asked:
-  - "susi 57:12:2 → تَرَى (imala_wasl_sakin_ra, fath); with imala → تَرٜى"
-  - "susi 39:75:1 → وَتَرَى (imala_wasl_sakin_ra, fath); choices [fath, imala]"
+  engine_checked:
+  - "susi 57:12:2 → تَرَى"
+  - "susi 57:12:2 rule imala_wasl_sakin_ra → fath"
+  - "susi 57:12:2 with imala_wasl_sakin_ra=imala → تَرٜى"
+  - "susi 39:75:1 → وَتَرَى"
+  - "susi 39:75:1 offers imala_wasl_sakin_ra → fath | imala"
 - page: 156
   n: 6
   state: "not_testable"
@@ -795,8 +802,8 @@ rulings:
   - "duri_kisai 90:12:4 at a stop → ٱلۡعَقَبٜةُ"
   - "abul_harith 90:12:4 at a stop → ٱلۡعَقَبٜةُ"
   - "duri_kisai 2:7:9 → غِشَٰوَةٞۖ"
-  not_asked:
-  - "hafs 90:12 --stop → ٱلۡعَقَبَةُ (no record); khallad 90:12 --stop → no record"
+  - "hafs 90:12:4 at a stop → ٱلۡعَقَبَةُ"
+  - "hafs, khallad 90:12:4 rule imala_ha_tanith stopped → none said"
   partly_asked:
   - "duri_kisai 90:12 --stop → 90:12:4 ٱلۡعَقَبٜةُ (imala_ha_tanith, imala)"
   - "abul_harith 90:12 --stop → 90:12:4 ٱلۡعَقَبٜةُ (imala_ha_tanith, imala)"
@@ -846,13 +853,13 @@ rulings:
 - page: 158
   n: 4
   state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine differs); no place of it can be asked here"
+  reason: "judged wrong at the ledger (data differs, engine differs); the engine's text is unchanged at its 1 places"
   data: "differs"
   engine: "differs"
   stop: true
   ruling: "The poem's words say al-Kisāʾī tilts the hāʾ and the letter before it at a stop; this is one of two views of the ahl al-adāʾ."
-  not_asked:
-  - "duri_kisai 90:12 --stop → 90:12:4 ٱلۡعَقَبٜةُ (the dot on the bāʾ only)"
+  engine_checked:
+  - "duri_kisai 90:12:4 at a stop → ٱلۡعَقَبٜةُ"
 - page: 158
   n: 5
   state: "holds"
@@ -942,18 +949,19 @@ rulings:
   - "duri_kisai 74:51 --stop → 74:51:3 قَسۡوَرَةِۭ (imala_ha_tanith_all, fath) (sākin between)"
 - page: 159
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   stop: true
   ruling: "Some of the ahl al-adāʾ tilt for al-Kisāʾī every letter before hāʾ al-taʾnīth except the alif."
   places: ["69:1:1", "80:33:3", "80:16:2", "74:51:3"]
-  not_asked:
-  - "abul_harith 69:1 --stop --choice imala_ha_tanith_all=imala → ٱلۡحَآقّٜةُ (imala_ha_tanith_all, imala)"
-  - "duri_kisai 80:33 --stop --choice imala_ha_tanith_all=imala → ٱلصَّآخّٜةُ (imala_ha_tanith_all, imala)"
-  - "abul_harith 80:16 --stop --choice imala_ha_tanith_all=imala → بَرَرٜةٖ"
-  - "abul_harith 74:51 --stop --choice imala_ha_tanith_all=imala → قَسۡوَرٜةِۭ"
+  engine_checked:
+  - "abul_harith 69:1:1 at a stop with imala_ha_tanith_all=imala → ٱلۡحَآقّٜةُ"
+  - "abul_harith 69:1:1 rule imala_ha_tanith_all stopped with imala_ha_tanith_all=imala → imala"
+  - "duri_kisai 80:33:3 at a stop with imala_ha_tanith_all=imala → ٱلصَّآخّٜةُ"
+  - "duri_kisai 80:33:3 rule imala_ha_tanith_all stopped with imala_ha_tanith_all=imala → imala"
+  - "abul_harith 80:16:2 at a stop with imala_ha_tanith_all=imala → بَرَرٜةٖ"
+  - "abul_harith 74:51:3 at a stop with imala_ha_tanith_all=imala → قَسۡوَرٜةِۭ"
 - page: 160
   n: 1
   state: "holds"
@@ -980,14 +988,13 @@ rulings:
   - "duri_kisai --stop: 74:38:5 رَهِينٜةٌ, 90:12:4 ٱلۡعَقَبٜةُ, 75:20:4 ٱلۡعَاجِلٜةَ, 69:13:6 وَٰحِدٜةٞ, 75:1:4 ٱلۡقِيَٰمٜةِ (imala_ha_tanith, imala)"
 - page: 160
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   stop: true
   ruling: "Al-Kisāʾī has two madhhabs here: (1) the fifteen tilted unconditionally, akhar tilted after a sākin yāʾ or a kasrah and not otherwise, the ten never; (2) every letter but the alif tilted. The first is preferred."
-  not_asked:
-  - "duri_kisai 69:1 --stop → fath by default, imala only by choice"
+  engine_checked:
+  - "duri_kisai 69:1:1 offers imala_ha_tanith_all stopped → fath | imala"
 - page: 160
   n: 3
   state: "not_testable"

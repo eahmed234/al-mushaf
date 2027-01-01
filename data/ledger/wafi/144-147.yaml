@@ -46,9 +46,9 @@ rulings:
   engine_checked:
   - "khalaf_an_hamzah 2:28:6 → فَأَحۡيَٰكُمۡ"
   - "duri_kisai 2:243:17 → أَحۡيٰٜهُمۡ"
-  not_asked:
-  - "abul_harith 2:28:6, 16:65:6 imala"
-  - "all 5:32:25 (aḥyā l-nās) → fath, imala_wasl_sakin (sākin after it in waṣl)"
+  - "abul_harith 2:28:6 rule imala_listed → imala"
+  - "abul_harith 16:65:6 rule imala_listed → imala"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 5:32:25 rule imala_wasl_sakin → fath"
   partly_asked:
   - "khalaf_an_hamzah 2:28:6 → فَأَحۡيَٰكُمۡ (imala_listed, fath); 41:39:15, 45:5:11 fath"
   - "duri_kisai 2:243:17 → أَحۡيٰٜهُمۡ (imala_listed, imala); 22:66:3, 41:39:15, 45:5:11 imala"
@@ -61,8 +61,9 @@ rulings:
   places: ["12:43:20", "12:100:12"]
   engine_checked:
   - "duri_kisai 12:43:20 → رُءۡيٰٜيَ"
-  not_asked:
-  - "abul_harith 12:100:12 imala; khalaf_an_hamzah 12:43:20, 12:100:12 → fath"
+  - "abul_harith 12:100:12 rule imala_listed → imala"
+  - "khalaf_an_hamzah 12:43:20 rule imala_listed → fath"
+  - "khalaf_an_hamzah 12:100:12 rule imala_listed → fath"
   partly_asked:
   - "duri_kisai 12:43:20 → رُءۡيٰٜيَ (imala_listed, imala); 12:100:12 same"
 - page: 145
@@ -74,21 +75,24 @@ rulings:
   places: ["12:43:23", "37:105:3", "48:27:5"]
   engine_checked:
   - "duri_kisai 12:43:23 → لِلرُّءۡيٜا"
-  not_asked:
-  - "khalaf_an_hamzah 12:43:23, 37:105:3, 48:27:5 → fath"
+  - "khalaf_an_hamzah 12:43:23 rule imala_alif_tanith → fath"
+  - "khalaf_an_hamzah 37:105:3 rule imala_alif_tanith → fath"
+  - "khalaf_an_hamzah 48:27:5 rule imala_alif_tanith → fath"
   partly_asked:
   - "duri_kisai 12:43:23 → لِلرُّءۡيٜا (imala_alif_tanith, imala); 37:105:3, 48:27:5 imala"
 - page: 145
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
-  engine: "not_checked"
+  engine: "agrees"
   stop: true
   ruling: "Al-Kisāʾī alone imāles al-ruʾyā of al-Isrāʾ (wa-mā jaʿalnā l-ruʾyā) when stopping on it."
   places: ["17:60:10"]
-  not_asked:
-  - "duri_kisai 17:60:10 (waṣl) → ٱلرُّءۡيَا (imala_wasl_sakin, fath): no imāla before the sākin, as expected"
+  engine_checked:
+  - "duri_kisai 17:60:10 → ٱلرُّءۡيَا"
+  - "duri_kisai 17:60:10 rule imala_wasl_sakin → fath"
+  - "duri_kisai, abul_harith 17:60:10 rule imala_alif_tanith stopped → imala"
+  - "khalaf_an_hamzah, khallad 17:60:10 rule imala_alif_tanith stopped → fath"
 - page: 145
   n: 3
   state: "holds"
@@ -98,8 +102,13 @@ rulings:
   places: ["2:207:7", "2:265:6", "4:114:21", "60:1:32", "66:1:10"]
   engine_checked:
   - "duri_kisai 60:1:32 → مَرۡضٜاتِي"
-  not_asked:
-  - "abul_harith 2:207:7, 4:114:21 imala; khalaf_an_hamzah all five → fath"
+  - "abul_harith 2:207:7 rule imala_listed → imala"
+  - "abul_harith 4:114:21 rule imala_listed → imala"
+  - "khalaf_an_hamzah 2:207:7 rule imala_listed → fath"
+  - "khalaf_an_hamzah 2:265:6 rule imala_listed → fath"
+  - "khalaf_an_hamzah 4:114:21 rule imala_listed → fath"
+  - "khalaf_an_hamzah 60:1:32 rule imala_listed → fath"
+  - "khalaf_an_hamzah 66:1:10 rule imala_listed → fath"
   partly_asked:
   - "duri_kisai 60:1:32 → مَرۡضٜاتِي (imala_listed, imala); 66:1:10 imala"
 - page: 145
@@ -111,8 +120,10 @@ rulings:
   places: ["2:58:18", "20:73:6", "26:51:7", "29:12:9", "29:12:14"]
   engine_checked:
   - "duri_kisai 2:58:18 → خَطَٰيٰٜكُمۡ"
-  not_asked:
-  - "abul_harith 20:73:6, 26:51:7 imala; khalaf_an_hamzah 2:58:18, 29:12:14 → fath"
+  - "abul_harith 20:73:6 rule imala_listed → imala"
+  - "abul_harith 26:51:7 rule imala_listed → imala"
+  - "khalaf_an_hamzah 2:58:18 rule imala_listed → fath"
+  - "khalaf_an_hamzah 29:12:14 rule imala_listed → fath"
   partly_asked:
   - "duri_kisai 2:58:18 → خَطَٰيٰٜكُمۡ (imala_listed, imala); 29:12:14 imala"
 - page: 145
@@ -180,8 +191,9 @@ rulings:
   places: ["18:63:11", "14:36:12", "19:31:6"]
   engine_checked:
   - "duri_kisai 18:63:11 → أَنسٜىٰنِيهِ"
-  not_asked:
-  - "khalaf_an_hamzah 18:63:11, 14:36:12, 19:31:6 → fath"
+  - "khalaf_an_hamzah 18:63:11 rule imala_listed → fath"
+  - "khalaf_an_hamzah 14:36:12 rule imala_listed → fath"
+  - "khalaf_an_hamzah 19:31:6 rule imala_listed → fath"
   partly_asked:
   - "duri_kisai 18:63:11 → أَنسٜىٰنِيهِ (imala_listed, imala); 14:36:12, 19:31:6 imala"
 - page: 145
@@ -193,8 +205,8 @@ rulings:
   places: ["19:30:5", "27:36:8"]
   engine_checked:
   - "duri_kisai 19:30:5 → ءَاتٜىٰنِيَ"
-  not_asked:
-  - "khalaf_an_hamzah 19:30:5, 27:36:8 → fath"
+  - "khalaf_an_hamzah 19:30:5 rule imala_ya → fath"
+  - "khalaf_an_hamzah 27:36:8 rule imala_ya → fath"
   partly_asked:
   - "duri_kisai 19:30:5 → ءَاتٜىٰنِيَ (imala_ya, imala); 27:36:8 imala"
 - page: 145
@@ -222,8 +234,8 @@ rulings:
   engine_checked:
   - "khalaf_an_hamzah 91:1:2 → وَضُحٜىٰهَا"
   - "khalaf_an_hamzah 93:1:1 → وَٱلضُّحٜىٰ"
-  not_asked:
-  - "abul_harith 91:1:2, 93:1:1 imala"
+  - "abul_harith 91:1:2 rule imala_ras_ay_ha → imala"
+  - "abul_harith 93:1:1 rule imala_ras_ay → imala"
   partly_asked:
   - "khalaf_an_hamzah 91:1:2 → وَضُحٜىٰهَا (imala_ras_ay_ha, imala); 93:1:1 وَٱلضُّحٜىٰ (imala_ras_ay, imala)"
 - page: 145
@@ -235,8 +247,9 @@ rulings:
   places: ["2:275:3", "2:275:20", "2:275:25", "2:276:3", "2:278:10", "3:130:6", "4:161:2"]
   engine_checked:
   - "khalaf_an_hamzah 2:275:3 → ٱلرِّبٜوٰاْ"
-  not_asked:
-  - "duri_kisai 2:278:10, 4:161:2 imala; abul_harith 2:275:3 imala"
+  - "duri_kisai 2:278:10 rule imala_listed → imala"
+  - "duri_kisai 4:161:2 rule imala_listed → imala"
+  - "abul_harith 2:275:3 rule imala_listed → imala"
   partly_asked:
   - "khalaf_an_hamzah 2:275:3 → ٱلرِّبٜوٰاْ (imala_listed, imala); 2:278:10, 4:161:2 imala"
 - page: 145
@@ -263,8 +276,13 @@ rulings:
   places: ["12:5:5", "12:23:19", "6:162:5", "24:35:7", "2:38:11", "20:123:14"]
   engine_checked:
   - "duri_kisai 12:5:5 → رُءۡيٜاكَ"
-  not_asked:
-  - "abul_harith 12:5:5, 6:162:5, 24:35:7, 2:38:11 → fath; khalaf_an_hamzah 12:23:19, 24:35:7, 2:38:11 → fath"
+  - "abul_harith 12:5:5 rule imala_listed → fath"
+  - "abul_harith 6:162:5 rule imala_listed → fath"
+  - "abul_harith 24:35:7 rule imala_listed → fath"
+  - "abul_harith 2:38:11 rule imala_listed → fath"
+  - "khalaf_an_hamzah 12:23:19 rule imala_listed → fath"
+  - "khalaf_an_hamzah 24:35:7 rule imala_listed → fath"
+  - "khalaf_an_hamzah 2:38:11 rule imala_listed → fath"
   partly_asked:
   - "duri_kisai 12:5:5 → رُءۡيٜاكَ (imala_listed, imala); 12:23:19, 6:162:5, 24:35:7, 20:123:14 imala"
 - page: 145
@@ -276,8 +294,8 @@ rulings:
   places: ["6:128:25", "47:19:14", "12:21:8"]
   engine_checked:
   - "khalaf_an_hamzah 6:128:25 → مَثۡوٜىٰكُمۡ"
-  not_asked:
-  - "abul_harith 12:21:8 imala; duri_kisai 47:19:14 imala"
+  - "abul_harith 12:21:8 rule imala_ya → imala"
+  - "duri_kisai 47:19:14 rule imala_ya → imala"
   partly_asked:
   - "khalaf_an_hamzah 6:128:25 → مَثۡوٜىٰكُمۡ (imala_ya, imala); 12:21:8, 47:19:14 imala"
 - page: 146
@@ -317,8 +335,9 @@ rulings:
   engine_checked:
   - "shuba 8:17:12 → رَمٜىٰ"
   - "shuba 17:72:9 → أَعۡمٜىٰ"
-  not_asked:
-  - "khallad 17:72:9 imala; duri_abuamr 17:72:9 fath; hafs 8:17:12 fath"
+  - "khallad 17:72:9 rule imala_ya → imala"
+  - "duri_abuamr 17:72:9 rule imala_ya → fath"
+  - "hafs 8:17:12 rule imala_ya → fath"
   partly_asked:
   - "shuba 8:17:12 → رَمٜىٰ (imala_ya, imala); 17:72:9 أَعۡمٜىٰ imala"
 - page: 146
@@ -342,8 +361,7 @@ rulings:
   places: ["26:61:2"]
   engine_checked:
   - "khalaf_an_hamzah 26:61:2 → تَرٰٜٓءَا"
-  not_asked:
-  - "duri_kisai, shuba 26:61:2 → fath"
+  - "duri_kisai, shuba 26:61:2 rule imala_listed → fath"
   partly_asked:
   - "khalaf_an_hamzah 26:61:2 → تَرٰٜٓءَا (imala_listed, imala); khallad same"
 - page: 147
@@ -375,8 +393,7 @@ rulings:
   places: ["17:72:5"]
   engine_checked:
   - "duri_abuamr 17:72:5 → أَعۡمٜىٰ"
-  not_asked:
-  - "duri_abuamr, susi 17:72:9 → fath"
+  - "duri_abuamr, susi 17:72:9 rule imala_ya → fath"
   partly_asked:
   - "duri_abuamr 17:72:5 → أَعۡمٜىٰ (imala_ya, imala); susi, shuba, khalaf_an_hamzah, duri_kisai imala; hisham, hafs fath"
 - page: 147
@@ -468,8 +485,7 @@ rulings:
   places: ["33:53:16"]
   engine_checked:
   - "hisham 33:53:16 → إِنٜىٰهُ"
-  not_asked:
-  - "ibn_dhakwan, shuba 33:53:16 → fath"
+  - "ibn_dhakwan, shuba 33:53:16 rule imala_ya → fath"
   partly_asked:
   - "hisham 33:53:16 → إِنٜىٰهُ (imala_ya, imala); khallad, duri_kisai imala"
 - page: 147

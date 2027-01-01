@@ -18,8 +18,7 @@ rulings:
   engine_checked:
   - "hafs 2:9:6 → يَخۡدَعُونَ"
   - "qalun 2:9:6 → يُخَٰدِعُونَ"
-  not_asked:
-  - "all twenty at 2:9:1 «يُخَٰدِعُونَ» (the first word, no khilaf per the page)"
+  - "all twenty 2:9:1 → يُخَٰدِعُونَ"
 - page: 200
   n: 1
   state: "holds"
@@ -38,9 +37,8 @@ rulings:
   engine_checked:
   - "shuba 2:10:12 → يَكۡذِبُونَ"
   - "qalun 2:10:12 → يُكَذِّبُونَ"
-  not_asked:
-  - "all twenty at 9:77:15 «يَكۡذِبُونَ»"
-  - "all twenty at 84:22:4 «يُكَذِّبُونَ»"
+  - "all twenty 9:77:15 → يَكۡذِبُونَ"
+  - "all twenty 84:22:4 → يُكَذِّبُونَ"
 - page: 201
   n: 1
   state: "holds"
@@ -59,8 +57,8 @@ rulings:
   engine_checked:
   - "hisham 2:11:2 → قِيلَ"
   - "hisham 11:44:7 → وَغِيضَ"
-  not_asked:
-  - "abul_harith/duri_kisai in the hisham option at 39:69:7 and 89:23:1 (helper)"
+  - "abul_harith, duri_kisai 39:69:7 rule farsh_feature → ishmam"
+  - "abul_harith, duri_kisai 89:23:1 rule farsh_feature → ishmam"
   partly_asked:
   - "hisham 2:11:2 قِيلَ [farsh_feature ishmam]"
   - "hisham 11:44:7 وَغِيضَ [farsh_feature ishmam]"
@@ -144,8 +142,7 @@ rulings:
   - "hafs 28:61:13 → هُوَ"
 - page: 202
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 2
@@ -155,8 +152,8 @@ rulings:
   - ruwat: ["qalun", "warsh", "bazzi", "qunbul", "duri_abuamr", "susi", "hisham", "ibn_dhakwan", "shuba", "hafs", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
     reading: "ḍamm of the hāʾ for all seven"
     khulf: false
-  not_asked:
-  - "all fourteen «هُوَ»"
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:282:48 → هُوَ"
 - page: 202
   n: 3
   state: "holds"
@@ -213,8 +210,7 @@ rulings:
   engine_checked:
   - "duri_abuamr 2:48:10 → تُقۡبَلُ"
   - "hafs 2:48:10 → يُقۡبَلُ"
-  not_asked:
-  - "all twenty «يُقۡبَلُ» at 2:123:10 (the second, no khilaf per the page)"
+  - "all twenty 2:123:10 → يُقۡبَلُ"
 - page: 202
   n: 6
   state: "holds"
@@ -238,8 +234,7 @@ rulings:
   - "duri_abuamr 20:80:7 «وَوَعَدۡنَٰكُمۡ», hafs «وَوَٰعَدۡنَٰكُمۡ»"
 - page: 202
   n: 7
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 2
@@ -252,10 +247,17 @@ rulings:
   - ruwat: ["duri_abuamr"]
     reading: "ikhtilās of the kasrah of the hamzah (second wajh, after the sukūn); susi has sukūn only"
     khulf: true
-  not_asked:
-  - "duri_abuamr «بَارِئۡكُمۡ», offered «بَارِئِكُمۡ +ikhtilas@3»"
-  - "susi «بَارِئۡكُمۡ», no second wajh offered"
-  - "hafs «بَارِئِكُمۡ»"
+  engine_checked:
+  - "duri_abuamr 2:54:13 → بَارِئۡكُمۡ"
+  - "duri_abuamr 2:54:20 → بَارِئۡكُمۡ"
+  - "duri_abuamr 2:54:13 farsh → بَارِئۡكُمۡ | بَارِئِكُمۡ +ikhtilas@3"
+  - "duri_abuamr 2:54:20 farsh → بَارِئۡكُمۡ | بَارِئِكُمۡ +ikhtilas@3"
+  - "susi 2:54:13 → بَارِئۡكُمۡ"
+  - "susi 2:54:20 → بَارِئۡكُمۡ"
+  - "susi 2:54:13 farsh → one wajh"
+  - "susi 2:54:20 farsh → one wajh"
+  - "hafs 2:54:13 → بَارِئِكُمۡ"
+  - "hafs 2:54:20 → بَارِئِكُمۡ"
 - page: 203
   n: 1
   state: "holds"
@@ -345,14 +347,13 @@ rulings:
   - "warsh 2:61:52 «ٱلنَّبِيٓـِٕۧنَ», hafs «ٱلنَّبِيِّـۧنَ»"
 - page: 204
   n: 2
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine differs); the engine's text is unchanged at its 2 places"
-  data: "differs"
-  engine: "differs"
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
   stop: true
   sura: 33
   word: "للنبي إن أراد، بيوت النبي إلا"
-  ruling: "The page gives Qālūn ibdāl in waṣl only and hamz at a stop (it says the poem's wording would give tark al-hamz in both states, but the muḥaqqiqūn take waṣl only). Data 033#29 / 033#34 give qalun two options (ibdāl, hamz) with no stop condition, so the engine offers hamz as a second wajh in waṣl, which the page does not give. The stop on these mid-āyah words cannot be asked (not checked)."
+  ruling: "The page gives Qālūn ibdāl in waṣl only and hamz at a stop (it says the poem's wording would give tark al-hamz in both states, but the muḥaqqiqūn take waṣl only)."
   places: ["33:50:33", "33:53:7"]
   readings:
   - ruwat: ["qalun"]
@@ -367,15 +368,14 @@ rulings:
   engine_checked:
   - "qalun 33:50:33 → لِلنَّبِيِّ"
   - "qalun 33:53:7 → ٱلنَّبِيِّ"
-  not_asked:
-  - "warsh «لِلنَّبِيٓءِ»"
-  partly_asked:
-  - "qalun 33:50:33 waṣl «لِلنَّبِيِّ»; wujūh offered for qalun: «لِلنَّبِيٓءِ» (033#29 بالهمز) as a second waṣl wajh"
-  - "qalun 33:53:7 «ٱلنَّبِيِّ», hamz offered as second wajh"
+  - "warsh 33:50:33 → لِلنَّبِيٓءِ"
+  - "qalun 33:50:33 at a stop → لِلنَّبِيٓءِ"
+  - "qalun 33:53:7 at a stop → ٱلنَّبِيٓءِ"
+  - "qalun 33:50:33 farsh → one wajh"
+  - "qalun 33:53:7 farsh → one wajh"
 - page: 204
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 2
@@ -388,9 +388,11 @@ rulings:
   - ruwat: ["qalun", "warsh"]
     reading: "no hamz: al-ṣābīna"
     khulf: false
-  not_asked:
-  - "qalun «وَٱلصَّٰبِينَ»"
-  - "hafs «وَٱلصَّٰبِـِٔينَ»"
+  engine_checked:
+  - "qalun 2:62:7 → وَٱلصَّٰبِينَ"
+  - "qalun 22:17:6 → وَٱلصَّٰبِينَ"
+  - "hafs 2:62:7 → وَٱلصَّٰبِـِٔينَ"
+  - "hafs 22:17:6 → وَٱلصَّٰبِـِٔينَ"
 - page: 204
   n: 4
   state: "holds"
@@ -588,9 +590,8 @@ rulings:
     khulf: false
   engine_checked:
   - "warsh 66:4:9 → تَظَّٰهَرَا"
-  not_asked:
-  - "hafs «تَظَٰهَرُونَ»"
-  - "qalun «تَظَّٰهَرُونَ»"
+  - "hafs 2:85:11 → تَظَٰهَرُونَ"
+  - "qalun 2:85:11 → تَظَّٰهَرُونَ"
 - page: 206
   n: 1
   state: "holds"
@@ -644,9 +645,14 @@ rulings:
     khulf: false
   engine_checked:
   - "bazzi 16:102:4 → ٱلۡقُدۡسِ"
-  not_asked:
-  - "qunbul «ٱلۡقُدۡسِۗ»"
-  - "hafs «ٱلۡقُدُسِۗ»"
+  - "qunbul 2:87:16 → ٱلۡقُدۡسِۗ"
+  - "qunbul 2:253:21 → ٱلۡقُدۡسِۗ"
+  - "qunbul 5:110:15 → ٱلۡقُدۡسِۗ"
+  - "qunbul 16:102:4 → ٱلۡقُدۡسِۗ"
+  - "hafs 2:87:16 → ٱلۡقُدُسِۗ"
+  - "hafs 2:253:21 → ٱلۡقُدُسِۗ"
+  - "hafs 5:110:15 → ٱلۡقُدُسِۗ"
+  - "hafs 16:102:4 → ٱلۡقُدُسِۗ"
 - page: 206
   n: 4
   state: "holds"
@@ -672,7 +678,7 @@ rulings:
 - page: 206
   n: 5
   state: "differs"
-  reason: "the engine's text moved at 1 of 3 places since the row agreed with the page, first shuba 15:21:8"
+  reason: "the engine's text moved at 1 of 17 places since the row agreed with the page, first shuba 15:21:8"
   data: "agrees"
   engine: "agrees"
   sura: 15
@@ -686,8 +692,8 @@ rulings:
   - "hafs 15:8:2 → نُنَزِّلُ"
   - "qalun 15:8:2 → تَنَزَّلُ"
   - "shuba 15:21:8 → تُنَزَّلُ"
-  not_asked:
-  - "15:21:8 all «نُنَزِّلُهُۥ»"
+  - "qalun, bazzi, qunbul, duri_abuamr, susi 15:21:8 → نُنَزِّلُهُۥ"
+  - "warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 15:21:8 → نُنَزِّلُهُۥٓ"
   partly_asked:
   - "15:8:2: hafs «نُنَزِّلُ», qalun «تَنَزَّلُ», shuba «تُنَزَّلُ» (other readings of wafi 303, all with tashdīd)"
 - page: 207
@@ -772,11 +778,10 @@ rulings:
     khulf: false
   engine_checked:
   - "shuba 66:4:15 → وَجَبۡرَئِلُ"
-  not_asked:
-  - "khallad «لِّجَبۡرَءِيلَ»"
-  - "shuba «لِّجَبۡرَئِلَ»"
-  - "bazzi «لِّجَبۡرِيلَ»"
-  - "hafs «لِّجِبۡرِيلَ»"
+  - "khallad 2:97:5 → لِّجَبۡرَءِيلَ"
+  - "shuba 2:97:5 → لِّجَبۡرَئِلَ"
+  - "bazzi 2:97:5 → لِّجَبۡرِيلَ"
+  - "hafs 2:97:5 → لِّجِبۡرِيلَ"
 - page: 207
   n: 5
   state: "holds"
@@ -899,8 +904,7 @@ rulings:
   - "hisham 2:117:11 → فَيَكُونَ"
   - "hisham 19:35:16 → فَيَكُونَ"
   - "hisham 40:68:12 → فَيَكُونَ"
-  not_asked:
-  - "all twenty 3:59:15 «فَيَكُونُ»"
+  - "all twenty 3:59:15 → فَيَكُونُ"
 - page: 209
   n: 1
   state: "holds"
@@ -1022,8 +1026,7 @@ rulings:
   - "duri_abuamr 2:128:10 → وَأَرِنَا"
   - "duri_abuamr 2:260:5 → أَرِنِي"
   - "hafs 7:143:9 → أَرِنِيٓ"
-  not_asked:
-  - "susi «وَأَرۡنَا»"
+  - "susi 2:128:10 → وَأَرۡنَا"
   partly_asked:
   - "duri_abuamr 2:128:10 وَأَرِنَا [farsh_feature ikhtilas]"
   - "duri_abuamr 2:260:5 أَرِنِي [farsh_feature ikhtilas]"
@@ -1049,8 +1052,8 @@ rulings:
   engine_checked:
   - "shuba 41:29:5 → أَرۡنَا"
   - "hafs 41:29:5 → أَرِنَا"
-  not_asked:
-  - "duri_abuamr أَرِنَا [farsh_feature ikhtilas]"
+  - "duri_abuamr 41:29:5 → أَرِنَا"
+  - "duri_abuamr 41:29:5 rule farsh_feature → ikhtilas"
 - page: 211
   n: 4
   state: "holds"

@@ -451,9 +451,10 @@ rulings:
   engine_checked:
   - "ruways 45:4:7 → ءَايَٰتٖ"
   - "ruways 45:5:18 → ءَايَٰتٖ"
-  not_asked:
-  - "ishaq «ءَايَٰتٞ»"
-  - "ibn_wardan «ءَايَٰتٞ»"
+  - "ishaq 45:4:7 → ءَايَٰتٞ"
+  - "ishaq 45:5:18 → ءَايَٰتٞ"
+  - "ibn_wardan 45:4:7 → ءَايَٰتٞ"
+  - "ibn_wardan 45:5:18 → ءَايَٰتٞ"
 - page: 360
   n: 4
   state: "holds"
@@ -522,8 +523,7 @@ rulings:
   - "ishaq 45:28:5 → كُلُّ"
 - page: 361
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 45
@@ -533,8 +533,8 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
     reading: "all ten read nasb of the lam"
     khulf: false
-  not_asked:
-  - "all twenty «كُلَّ»"
+  engine_checked:
+  - "all twenty 45:28:2 → كُلَّ"
 - page: 361
   n: 4
   state: "holds"
@@ -556,8 +556,7 @@ rulings:
   - "ibn_wardan 45:32:7 → وَٱلسَّاعَةُ"
 - page: 361
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 45
@@ -567,8 +566,8 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
     reading: "no difference among the readers: raf of the ta"
     khulf: false
-  not_asked:
-  - "all twenty «ٱلسَّاعَةُ»"
+  engine_checked:
+  - "all twenty 45:32:15 → ٱلسَّاعَةُ"
 - page: 362
   n: 1
   state: "not_testable"
@@ -617,8 +616,8 @@ rulings:
   - "ruways 46:15:7 → كُرۡهٗا"
   - "ruways 46:15:9 → كُرۡهٗاۖ"
   - "ibn_wardan 46:15:9 → كَرۡهٗاۖ"
-  not_asked:
-  - "ishaq «كُرۡهٗا»"
+  - "ishaq 46:15:7 → كُرۡهٗا"
+  - "ishaq 46:15:9 → كُرۡهٗا"
 - page: 363
   n: 3
   state: "holds"
@@ -705,8 +704,7 @@ rulings:
   - "ibn_wardan 47:31:7 → وَنَبۡلُوَاْ"
 - page: 365
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 48
@@ -719,10 +717,13 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ishaq", "idris"]
     reading: "likewise (footnote 1)"
     khulf: false
-  not_asked:
-  - "ruways «لِّتُؤۡمِنُواْ» «وَتُسَبِّحُوهُ»"
-  - "ishaq «لِّتُؤۡمِنُواْ» «وَتُعَزِّرُوهُ»"
-  - "ibn_wardan «لِّتُومِنُواْ» «وَتُوَقِّرُوهُۚ»"
+  engine_checked:
+  - "ruways 48:9:1 → لِّتُؤۡمِنُواْ"
+  - "ruways 48:9:6 → وَتُسَبِّحُوهُ"
+  - "ishaq 48:9:1 → لِّتُؤۡمِنُواْ"
+  - "ishaq 48:9:4 → وَتُعَزِّرُوهُ"
+  - "ibn_wardan 48:9:1 → لِّتُومِنُواْ"
+  - "ibn_wardan 48:9:5 → وَتُوَقِّرُوهُۚ"
 - page: 365
   n: 2
   state: "holds"

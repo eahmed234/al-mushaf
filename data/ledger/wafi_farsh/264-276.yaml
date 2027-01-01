@@ -107,9 +107,10 @@ rulings:
     khulf: false
   engine_checked:
   - "hafs 10:33:3 → كَلِمَتُ"
-  not_asked:
-  - "10:96:5 same split"
-  - "40:6:3 same split"
+  - "qalun, warsh, hisham, ibn_dhakwan 10:96:5 → كَلِمَٰتُ"
+  - "bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 10:96:5 → كَلِمَتُ"
+  - "qalun, warsh, hisham, ibn_dhakwan 40:6:3 → كَلِمَٰتُ"
+  - "bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 40:6:3 → كَلِمَتُ"
   partly_asked:
   - "10:33:3 hafs «كَلِمَتُ», qalun «كَلِمَٰتُ»"
 - page: 264
@@ -282,8 +283,7 @@ rulings:
   - "hafs 6:125:18 → يَصَّعَّدُ"
 - page: 265
   n: 7
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 35
@@ -293,8 +293,8 @@ rulings:
   - ruwat: "all"
     reading: "sukūn of the ṣād, takhfīf of the ʿayn, no alif (agreed)"
     khulf: false
-  not_asked:
-  - "35:10:9 all twenty «يَصۡعَدُ» (0 farsh places, base text)"
+  engine_checked:
+  - "all twenty 35:10:9 → يَصۡعَدُ"
 - page: 266
   n: 1
   state: "holds"
@@ -318,8 +318,7 @@ rulings:
   - "34:40:5 hafs «يَقُولُ», qalun «نَقُولُ»"
 - page: 266
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -329,9 +328,9 @@ rulings:
   - ruwat: "all"
     reading: "nūn (agreed)"
     khulf: false
-  not_asked:
-  - "6:22:2 the fourteen «نَحۡشُرُهُمۡ» (Ibn Kathir with ṣilah)"
-  - "10:28:2 the fourteen «نَحۡشُرُهُمۡ» (0 farsh places, base text)"
+  engine_checked:
+  - "qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 6:22:2 → نَحۡشُرُهُمۡ"
+  - "qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 10:28:2 → نَحۡشُرُهُمۡ"
 - page: 266
   n: 3
   state: "holds"
@@ -352,8 +351,7 @@ rulings:
   - "hafs 6:132:9 → يَعۡمَلُونَ"
 - page: 266
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -366,10 +364,13 @@ rulings:
   - ruwat: "rest"
     reading: "tāʾ (feminine)"
     khulf: false
-  not_asked:
-  - "khallad «يَكُونُ»"
-  - "khalaf_an_hamzah «يَّكُونُ» (shaddah from his idghām of the nūn of مَن: uṣūl)"
-  - "hafs «تَكُونُ»"
+  engine_checked:
+  - "khallad 6:135:11 → يَكُونُ"
+  - "khallad 28:37:11 → يَكُونُ"
+  - "khalaf_an_hamzah 6:135:11 → يَّكُونُ"
+  - "khalaf_an_hamzah 28:37:11 → يَّكُونُ"
+  - "hafs 6:135:11 → تَكُونُ"
+  - "hafs 28:37:11 → تَكُونُ"
 - page: 266
   n: 5
   state: "holds"
@@ -546,8 +547,8 @@ rulings:
   - "hafs 6:152:35 → تَذَكَّرُونَ"
   - "hafs 27:62:16 → تَذَكَّرُونَ"
   - "hafs 69:42:6 → تَذَكَّرُونَ"
-  not_asked:
-  - "56:62:6 same split"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba 56:62:6 → تَذَّكَّرُونَ"
+  - "hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 56:62:6 → تَذَكَّرُونَ"
   partly_asked:
   - "6:152:35 hafs «تَذَكَّرُونَ», qalun «تَذَّكَّرُونَ»"
   - "27:62:16 hafs «تَذَكَّرُونَ», hisham «يَذَّكَّرُونَ» (yāʾ from wafi 336)"
@@ -591,8 +592,10 @@ rulings:
     khulf: false
   engine_checked:
   - "khallad 6:158:5 → يَأۡتِيَهُمُ"
-  not_asked:
-  - "16:33:5 same split"
+  - "qalun, bazzi, qunbul, duri_abuamr, hisham, ibn_dhakwan, shuba, hafs 16:33:5 → تَأۡتِيَهُمُ"
+  - "warsh, susi 16:33:5 → تَاتِيَهُمُ"
+  - "khalaf_an_hamzah 16:33:5 → يَّأۡتِيَهُمُ"
+  - "khallad, abul_harith, duri_kisai 16:33:5 → يَأۡتِيَهُمُ"
   partly_asked:
   - "6:158:5 khallad «يَأۡتِيَهُمُ», hafs «تَأۡتِيَهُمُ»"
 - page: 269
@@ -612,8 +615,8 @@ rulings:
     khulf: false
   engine_checked:
   - "khallad 6:159:3 → فَٰرَقُواْ"
-  not_asked:
-  - "30:32:3 same split"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs 30:32:3 → فَرَّقُواْ"
+  - "khalaf_an_hamzah, khallad, abul_harith, duri_kisai 30:32:3 → فَٰرَقُواْ"
   partly_asked:
   - "6:159:3 khallad «فَٰرَقُواْ», hafs «فَرَّقُواْ»"
 - page: 269
@@ -695,8 +698,8 @@ rulings:
     khulf: false
   engine_checked:
   - "ibn_dhakwan 7:25:7 → تَخۡرُجُونَ"
-  not_asked:
-  - "43:11:12 same split"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, shuba, hafs 43:11:12 → تُخۡرَجُونَ"
+  - "ibn_dhakwan, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 43:11:12 → تَخۡرُجُونَ"
   partly_asked:
   - "7:25:7 ibn_dhakwan «تَخۡرُجُونَ», hisham «تُخۡرَجُونَ»"
 - page: 270
@@ -728,8 +731,7 @@ rulings:
   - "ibn_dhakwan «تَخۡرُجُونَ», no other choice offered"
 - page: 270
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 30
@@ -739,8 +741,8 @@ rulings:
   - ruwat: "all"
     reading: "fatḥ of the tāʾ, ḍamm of the rāʾ (agreed)"
     khulf: false
-  not_asked:
-  - "30:25:16 all twenty «تَخۡرُجُونَ» (0 farsh places, base text)"
+  engine_checked:
+  - "all twenty 30:25:16 → تَخۡرُجُونَ"
 - page: 270
   n: 4
   state: "holds"
@@ -818,8 +820,7 @@ rulings:
   - "hafs 7:38:40 → تَعۡلَمُونَ"
 - page: 271
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 7
@@ -829,8 +830,8 @@ rulings:
   - ruwat: "all"
     reading: "tāʾ of address (agreed)"
     khulf: false
-  not_asked:
-  - "7:33:29 all twenty «تَعۡلَمُونَ» (0 farsh places, base text)"
+  engine_checked:
+  - "all twenty 7:33:29 → تَعۡلَمُونَ"
 - page: 271
   n: 5
   state: "holds"
@@ -895,8 +896,7 @@ rulings:
   - "7:44:20 duri_kisai «نَعِمۡۚ», hafs «نَعَمۡۚ»"
 - page: 271
   n: 8
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 7
@@ -909,9 +909,9 @@ rulings:
   - ruwat: ["bazzi", "hisham", "ibn_dhakwan", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
     reading: "tashdīd and fatḥ of the nūn, naṣb of laʿnata"
     khulf: false
-  not_asked:
-  - "qunbul «أَن لَّعۡنَةُ»"
-  - "bazzi «أَنَّ لَعۡنَةَ»"
+  engine_checked:
+  - "qunbul 7:44:24 → أَن لَّعۡنَةُ"
+  - "bazzi 7:44:24 → أَنَّ لَعۡنَةَ"
 - page: 272
   n: 1
   state: "holds"
@@ -949,14 +949,13 @@ rulings:
     khulf: false
   engine_checked:
   - "shuba 7:54:15 → يُغَشِّي"
-  not_asked:
-  - "13:3:16 same split"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs 13:3:16 → يُغۡشِي"
+  - "shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 13:3:16 → يُغَشِّي"
   partly_asked:
   - "7:54:15 shuba «يُغَشِّي», hafs «يُغۡشِي»"
 - page: 272
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 7
@@ -972,9 +971,19 @@ rulings:
   - ruwat: "rest"
     reading: "naṣb of the four here and in al-Naḥl (musakhkharāt with kasrah)"
     khulf: false
-  not_asked:
-  - "7:54 hisham «وَٱلشَّمۡسُ» «وَٱلۡقَمَرُ» «وَٱلنُّجُومُ» «مُسَخَّرَٰتُۢ»; hafs «وَٱلشَّمۡسَ» … «مُسَخَّرَٰتِۭ»"
-  - "16:12 hafs «وَٱلشَّمۡسَ» «وَٱلۡقَمَرَۖ» «وَٱلنُّجُومُ» «مُسَخَّرَٰتُۢ»; qalun «وَٱلنُّجُومَ» «مُسَخَّرَٰتِۭ»"
+  engine_checked:
+  - "hisham 7:54:20 → وَٱلشَّمۡسُ"
+  - "hisham 7:54:21 → وَٱلۡقَمَرُ"
+  - "hisham 7:54:22 → وَٱلنُّجُومُ"
+  - "hisham 7:54:23 → مُسَخَّرَٰتُۢ"
+  - "hafs 7:54:20 → وَٱلشَّمۡسَ"
+  - "hafs 7:54:23 → مُسَخَّرَٰتِۭ"
+  - "hafs 16:12:5 → وَٱلشَّمۡسَ"
+  - "hafs 16:12:6 → وَٱلۡقَمَرَۖ"
+  - "hafs 16:12:7 → وَٱلنُّجُومُ"
+  - "hafs 16:12:8 → مُسَخَّرَٰتُۢ"
+  - "qalun 16:12:7 → وَٱلنُّجُومَ"
+  - "qalun 16:12:8 → مُسَخَّرَٰتِۭ"
 - page: 272
   n: 4
   state: "holds"
@@ -1001,8 +1010,10 @@ rulings:
   - "hafs 7:57:5 → بُشۡرَۢا"
   - "khallad 27:63:10 → نَشۡرَۢا"
   - "qalun 25:48:5 → نُشُرَۢا"
-  not_asked:
-  - "25:48:5 same four"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi 25:48:5 → نُشُرَۢا"
+  - "hisham, ibn_dhakwan 25:48:5 → نُشۡرَۢا"
+  - "shuba, hafs 25:48:5 → بُشۡرَۢا"
+  - "khalaf_an_hamzah, khallad, abul_harith, duri_kisai 25:48:5 → نَشۡرَۢا"
 - page: 273
   n: 1
   state: "holds"
@@ -1042,8 +1053,9 @@ rulings:
   engine_checked:
   - "susi 7:62:1 → أُبۡلِغُكُمۡ"
   - "susi 46:23:6 → وَأُبۡلِغُكُم"
-  not_asked:
-  - "7:68:1 same"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 7:68:1 → أُبَلِّغُكُمۡ"
+  - "bazzi, qunbul 7:68:1 → أُبَلِّغُكُمُۥ"
+  - "duri_abuamr, susi 7:68:1 → أُبۡلِغُكُمۡ"
   partly_asked:
   - "7:62:1 susi «أُبۡلِغُكُمۡ», hafs «أُبَلِّغُكُمۡ»"
 - page: 273
@@ -1177,8 +1189,9 @@ rulings:
   - "khallad 7:112:3 → سَحَّـٰرٍ"
   - "duri_kisai 7:112:3 → سَحّٜـٰرٍ"
   - "hafs 10:79:5 → سَٰحِرٍ"
-  not_asked:
-  - "10:79:5 same"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs 10:79:5 → سَٰحِرٍ"
+  - "khalaf_an_hamzah, khallad, abul_harith 10:79:5 → سَحَّـٰرٍ"
+  - "duri_kisai 10:79:5 → سَحّٜـٰرٍ"
   partly_asked:
   - "7:112:3 khallad «سَحَّـٰرٍ», duri_kisai «سَحّٜـٰرٍ» (imālah sign: uṣūl), hafs «سَٰحِرٍ»"
 - page: 274
@@ -1266,8 +1279,8 @@ rulings:
     khulf: false
   engine_checked:
   - "shuba 7:137:29 → يَعۡرُشُونَ"
-  not_asked:
-  - "16:68:13 same split"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 16:68:13 → يَعۡرِشُونَ"
+  - "hisham, ibn_dhakwan, shuba 16:68:13 → يَعۡرُشُونَ"
   partly_asked:
   - "7:137:29 shuba «يَعۡرُشُونَ», hafs «يَعۡرِشُونَ»"
 - page: 274
@@ -1390,8 +1403,7 @@ rulings:
   - "hafs 18:66:11 → رُشۡدٗا"
 - page: 275
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 18
@@ -1401,9 +1413,9 @@ rulings:
   - ruwat: "all"
     reading: "fatḥ of the rāʾ and of the shīn (agreed)"
     khulf: false
-  not_asked:
-  - "18:10:16 all twenty «رَشَدٗا»"
-  - "18:24:17 all twenty «رَشَدٗا» (0 farsh places, base text)"
+  engine_checked:
+  - "all twenty 18:10:16 → رَشَدٗا"
+  - "all twenty 18:24:17 → رَشَدٗا"
 - page: 275
   n: 5
   state: "holds"
@@ -1601,8 +1613,9 @@ rulings:
     khulf: false
   engine_checked:
   - "hafs 7:172:9 → ذُرِّيَّتَهُمۡ"
-  not_asked:
-  - "52:21:8 same split"
+  - "qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan 52:21:8 → ذُرِّيَّٰتِهِمۡ"
+  - "bazzi, qunbul 52:21:8 → ذُرِّيَّتَهُمُۥ"
+  - "shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 52:21:8 → ذُرِّيَّتَهُمۡ"
   partly_asked:
   - "7:172:9 hafs «ذُرِّيَّتَهُمۡ», qalun «ذُرِّيَّٰتِهِمۡ»"
 - page: 276

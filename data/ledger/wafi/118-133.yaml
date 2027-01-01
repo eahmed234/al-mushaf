@@ -140,8 +140,8 @@ rulings:
   engine_checked:
   - "khalaf_an_hamzah 69:37:4 labels → tashil | ibdal_ya | hadhf"
   - "khalaf_an_hamzah 69:37:4 at a stop → ٱلۡخَٰطِـ۬ونَ"
-  not_asked:
-  - "khalaf_an_hamzah 2:14:16, 36:56:7 --stop → choice waqf: [tashil, ibdal_ya, hadhf]"
+  - "khalaf_an_hamzah 2:14:16 labels → tashil | ibdal_ya | hadhf"
+  - "khalaf_an_hamzah 36:56:7 labels → tashil | ibdal_ya | hadhf"
   partly_asked:
   - "khalaf_an_hamzah 69:37:4 --stop → ٱلۡخَٰطِـ۬ونَ (tas-hil) by default; choice waqf: [tashil, ibdal_ya, hadhf]"
 - page: 120
@@ -403,54 +403,74 @@ rulings:
   places: ["20:40:1", "33:10:8", "46:29:1", "38:22:1", "24:12:2", "33:10:1"]
 - page: 130
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Nafi', Ibn Kathir and 'Asim show the dhal of idh at all six letters."
   places: ["20:40:1", "33:10:8", "46:29:1", "24:12:2", "38:22:1", "33:10:1"]
-  not_asked:
-  - "qalun and warsh at 20:40:1, 33:10:8, 46:29:1, 24:12:2, 38:22:1, 33:10:1 → izhar at each"
+  engine_checked:
+  - "qalun, warsh 20:40:1 rule idgham_idh_ta → izhar"
+  - "qalun, warsh 33:10:8 rule idgham_idh_zay_sad_sin → izhar"
+  - "qalun, warsh 46:29:1 rule idgham_idh_zay_sad_sin → izhar"
+  - "qalun, warsh 24:12:2 rule idgham_idh_zay_sad_sin → izhar"
+  - "qalun, warsh 38:22:1 rule idgham_idh_dal → izhar"
+  - "qalun, warsh 33:10:1 rule idgham_idh_jim → izhar"
 - page: 130
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Al-Kisa'i and Khallad show it at the jim only and merge it at the other five."
   places: ["33:10:1", "20:40:1", "33:10:8", "46:29:1", "24:12:2", "38:22:1"]
-  not_asked:
-  - "khallad, duri_kisai 33:10:1 → izhar; 20:40:1, 33:10:8, 46:29:1, 24:12:2, 38:22:1 → idgham"
+  engine_checked:
+  - "khallad, duri_kisai 33:10:1 rule idgham_idh_jim → izhar"
+  - "khallad, duri_kisai 20:40:1 rule idgham_idh_ta → idgham"
+  - "khallad, duri_kisai 33:10:8 rule idgham_idh_zay_sad_sin → idgham"
+  - "khallad, duri_kisai 46:29:1 rule idgham_idh_zay_sad_sin → idgham"
+  - "khallad, duri_kisai 24:12:2 rule idgham_idh_zay_sad_sin → idgham"
+  - "khallad, duri_kisai 38:22:1 rule idgham_idh_dal → idgham"
 - page: 130
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Khalaf merges it in the ta' and the dal, and shows it at the other four."
   places: ["20:40:1", "38:22:1", "33:10:8", "46:29:1", "24:12:2", "33:10:1"]
-  not_asked:
-  - "khalaf_an_hamzah 20:40:1, 38:22:1 → idgham; 33:10:8, 46:29:1, 24:12:2, 33:10:1 → izhar"
+  engine_checked:
+  - "khalaf_an_hamzah 20:40:1 rule idgham_idh_ta → idgham"
+  - "khalaf_an_hamzah 38:22:1 rule idgham_idh_dal → idgham"
+  - "khalaf_an_hamzah 33:10:8 rule idgham_idh_zay_sad_sin → izhar"
+  - "khalaf_an_hamzah 46:29:1 rule idgham_idh_zay_sad_sin → izhar"
+  - "khalaf_an_hamzah 24:12:2 rule idgham_idh_zay_sad_sin → izhar"
+  - "khalaf_an_hamzah 33:10:1 rule idgham_idh_jim → izhar"
 - page: 130
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Ibn Dhakwan merges it in the dal only and shows it at the rest."
   places: ["38:22:1", "20:40:1", "33:10:8", "46:29:1", "24:12:2", "33:10:1"]
-  not_asked:
-  - "ibn_dhakwan 38:22:1 → idgham; 20:40:1, 33:10:8, 46:29:1, 24:12:2, 33:10:1 → izhar"
+  engine_checked:
+  - "ibn_dhakwan 38:22:1 rule idgham_idh_dal → idgham"
+  - "ibn_dhakwan 20:40:1 rule idgham_idh_ta → izhar"
+  - "ibn_dhakwan 33:10:8 rule idgham_idh_zay_sad_sin → izhar"
+  - "ibn_dhakwan 46:29:1 rule idgham_idh_zay_sad_sin → izhar"
+  - "ibn_dhakwan 24:12:2 rule idgham_idh_zay_sad_sin → izhar"
+  - "ibn_dhakwan 33:10:1 rule idgham_idh_jim → izhar"
 - page: 130
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "The rest, Abu 'Amr and Hisham, merge it in all six."
   places: ["20:40:1", "33:10:8", "46:29:1", "24:12:2", "38:22:1", "33:10:1"]
-  not_asked:
-  - "hisham, susi at the six places → idgham at each"
+  engine_checked:
+  - "hisham, susi 20:40:1 rule idgham_idh_ta → idgham"
+  - "hisham, susi 33:10:8 rule idgham_idh_zay_sad_sin → idgham"
+  - "hisham, susi 46:29:1 rule idgham_idh_zay_sad_sin → idgham"
+  - "hisham, susi 24:12:2 rule idgham_idh_zay_sad_sin → idgham"
+  - "hisham, susi 38:22:1 rule idgham_idh_dal → idgham"
+  - "hisham, susi 33:10:1 rule idgham_idh_jim → idgham"
 - page: 130
   n: 6
   state: "not_testable"
@@ -461,34 +481,54 @@ rulings:
   ruling: "Summary of dhal idh (repeats n 1-5)."
 - page: 131
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Qalun, Ibn Kathir and 'Asim show the dal of qad at all eight letters."
   places: ["58:1:1", "7:179:1", "30:58:1", "2:231:18", "67:5:1", "10:108:4", "17:89:1", "12:30:11"]
-  not_asked:
-  - "qalun at the eight places and 38:24:2 → izhar at each"
+  engine_checked:
+  - "qalun 58:1:1 rule idgham_qad_sin_jim_sad_shin → izhar"
+  - "qalun 7:179:1 rule idgham_qad_dhal_zay → izhar"
+  - "qalun 30:58:1 rule idgham_qad_dad_za → izhar"
+  - "qalun 2:231:18 rule idgham_qad_dad_za → izhar"
+  - "qalun 67:5:1 rule idgham_qad_dhal_zay → izhar"
+  - "qalun 10:108:4 rule idgham_qad_sin_jim_sad_shin → izhar"
+  - "qalun 17:89:1 rule idgham_qad_sin_jim_sad_shin → izhar"
+  - "qalun 12:30:11 rule idgham_qad_sin_jim_sad_shin → izhar"
+  - "qalun 38:24:2 rule idgham_qad_dad_za → izhar"
 - page: 131
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Warsh merges it in the dad and the za' only and shows it at the other six."
   places: ["30:58:1", "2:231:18", "58:1:1", "7:179:1", "67:5:1", "10:108:4", "17:89:1", "12:30:11"]
-  not_asked:
-  - "warsh 30:58:1, 2:231:18, 38:24:2 → idgham; 58:1:1, 12:30:11, 7:179:1, 67:5:1, 17:89:1, 10:108:4 → izhar"
+  engine_checked:
+  - "warsh 30:58:1 rule idgham_qad_dad_za → idgham"
+  - "warsh 2:231:18 rule idgham_qad_dad_za → idgham"
+  - "warsh 38:24:2 rule idgham_qad_dad_za → idgham"
+  - "warsh 58:1:1 rule idgham_qad_sin_jim_sad_shin → izhar"
+  - "warsh 12:30:11 rule idgham_qad_sin_jim_sad_shin → izhar"
+  - "warsh 7:179:1 rule idgham_qad_dhal_zay → izhar"
+  - "warsh 67:5:1 rule idgham_qad_dhal_zay → izhar"
+  - "warsh 17:89:1 rule idgham_qad_sin_jim_sad_shin → izhar"
+  - "warsh 10:108:4 rule idgham_qad_sin_jim_sad_shin → izhar"
 - page: 131
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Ibn Dhakwan merges it in the dad, the dhal, the zay and the za', and shows it at the other four."
   places: ["30:58:1", "7:179:1", "67:5:1", "2:231:18", "58:1:1", "10:108:4", "17:89:1", "12:30:11"]
-  not_asked:
-  - "ibn_dhakwan 30:58:1, 2:231:18, 7:179:1, 38:24:2 → idgham; 58:1:1, 12:30:11, 17:89:1, 10:108:4 → izhar"
+  engine_checked:
+  - "ibn_dhakwan 30:58:1 rule idgham_qad_dad_za → idgham"
+  - "ibn_dhakwan 2:231:18 rule idgham_qad_dad_za → idgham"
+  - "ibn_dhakwan 7:179:1 rule idgham_qad_dhal_zay → idgham"
+  - "ibn_dhakwan 38:24:2 rule idgham_qad_dad_za → idgham"
+  - "ibn_dhakwan 58:1:1 rule idgham_qad_sin_jim_sad_shin → izhar"
+  - "ibn_dhakwan 12:30:11 rule idgham_qad_sin_jim_sad_shin → izhar"
+  - "ibn_dhakwan 17:89:1 rule idgham_qad_sin_jim_sad_shin → izhar"
+  - "ibn_dhakwan 10:108:4 rule idgham_qad_sin_jim_sad_shin → izhar"
 - page: 131
   n: 4
   state: "holds"
@@ -513,14 +553,21 @@ rulings:
   - "hisham 38:24:2 → لَقَدۡ izhar; 30:58:1, 2:231:18, 7:179:1, 67:5:1, 58:1:1, 12:30:11, 17:89:1, 10:108:4 → idgham"
 - page: 131
   n: 6
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Those not named, Abu 'Amr, Hamzah and al-Kisa'i, merge it in all eight."
   places: ["58:1:1", "7:179:1", "30:58:1", "2:231:18", "67:5:1", "10:108:4", "17:89:1", "12:30:11"]
-  not_asked:
-  - "susi, khalaf_an_hamzah, khallad, duri_kisai at the eight places and 38:24:2 → idgham at each"
+  engine_checked:
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 58:1:1 rule idgham_qad_sin_jim_sad_shin → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 7:179:1 rule idgham_qad_dhal_zay → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 30:58:1 rule idgham_qad_dad_za → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 2:231:18 rule idgham_qad_dad_za → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 67:5:1 rule idgham_qad_dhal_zay → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 10:108:4 rule idgham_qad_sin_jim_sad_shin → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 17:89:1 rule idgham_qad_sin_jim_sad_shin → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 12:30:11 rule idgham_qad_sin_jim_sad_shin → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 38:24:2 rule idgham_qad_dad_za → idgham"
 - page: 131
   n: 7
   state: "not_testable"
@@ -531,34 +578,48 @@ rulings:
   ruling: "Summary of dal qad (repeats n 1-6)."
 - page: 132
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Ibn Kathir, 'Asim and Qalun show the ta' al-ta'nith at all six letters."
   places: ["2:261:10", "26:141:1", "4:90:11", "17:97:25", "21:11:5", "4:56:9"]
-  not_asked:
-  - "qalun at the six places, 22:40:18, 22:36:16 → izhar at each"
+  engine_checked:
+  - "qalun 2:261:10 rule idgham_taa_jim_zay_sin → izhar"
+  - "qalun 26:141:1 rule idgham_taa_tha → izhar"
+  - "qalun 4:90:11 rule idgham_taa_sad → izhar"
+  - "qalun 17:97:25 rule idgham_taa_jim_zay_sin → izhar"
+  - "qalun 21:11:5 rule idgham_taa_za → izhar"
+  - "qalun 4:56:9 rule idgham_taa_jim_zay_sin → izhar"
+  - "qalun 22:40:18 rule idgham_taa_sad → izhar"
+  - "qalun 22:36:16 rule idgham_taa_jim_zay_sin → izhar"
 - page: 132
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Warsh merges it in the za' only and shows it at the other five."
   places: ["21:11:5", "2:261:10", "26:141:1", "4:90:11", "17:97:25", "4:56:9"]
-  not_asked:
-  - "warsh 21:11:5 → idgham; 2:261:10, 26:141:1, 4:90:11, 17:97:25, 4:56:9 → izhar"
+  engine_checked:
+  - "warsh 21:11:5 rule idgham_taa_za → idgham"
+  - "warsh 2:261:10 rule idgham_taa_jim_zay_sin → izhar"
+  - "warsh 26:141:1 rule idgham_taa_tha → izhar"
+  - "warsh 4:90:11 rule idgham_taa_sad → izhar"
+  - "warsh 17:97:25 rule idgham_taa_jim_zay_sin → izhar"
+  - "warsh 4:56:9 rule idgham_taa_jim_zay_sin → izhar"
 - page: 132
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Ibn 'Amir (both his ruwat) shows it at the sin, jim and zay and merges it in the tha', za' and sad."
   places: ["2:261:10", "4:56:9", "17:97:25", "26:141:1", "21:11:5", "4:90:11"]
-  not_asked:
-  - "hisham, ibn_dhakwan 2:261:10, 17:97:25, 4:56:9 → izhar; 26:141:1, 4:90:11, 21:11:5 → idgham"
+  engine_checked:
+  - "hisham, ibn_dhakwan 2:261:10 rule idgham_taa_jim_zay_sin → izhar"
+  - "hisham, ibn_dhakwan 17:97:25 rule idgham_taa_jim_zay_sin → izhar"
+  - "hisham, ibn_dhakwan 4:56:9 rule idgham_taa_jim_zay_sin → izhar"
+  - "hisham, ibn_dhakwan 26:141:1 rule idgham_taa_tha → idgham"
+  - "hisham, ibn_dhakwan 4:90:11 rule idgham_taa_sad → idgham"
+  - "hisham, ibn_dhakwan 21:11:5 rule idgham_taa_za → idgham"
 - page: 132
   n: 4
   state: "holds"
@@ -568,8 +629,7 @@ rulings:
   places: ["22:40:18", "4:90:11"]
   engine_checked:
   - "hisham 22:40:18 → لَّهُدِّمَتۡ"
-  not_asked:
-  - "ibn_dhakwan 22:40:18 → idgham"
+  - "ibn_dhakwan 22:40:18 rule idgham_taa_sad → idgham"
   partly_asked:
   - "hisham 22:40:18 → لَّهُدِّمَتۡ izhar; 4:90:11 → idgham"
 - page: 132
@@ -585,14 +645,20 @@ rulings:
   - "ibn_dhakwan 22:36:16 → وَجَبَتۡ izhar, no choice (idgham_taa_jim_zay_sin: [izhar])"
 - page: 132
   n: 6
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "The rest, Abu 'Amr, Hamzah and al-Kisa'i, merge it in all six."
   places: ["2:261:10", "26:141:1", "4:90:11", "17:97:25", "21:11:5", "4:56:9"]
-  not_asked:
-  - "susi, khalaf_an_hamzah, khallad, duri_kisai at the six places, 22:40:18, 22:36:16 → idgham at each"
+  engine_checked:
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 2:261:10 rule idgham_taa_jim_zay_sin → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 26:141:1 rule idgham_taa_tha → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 4:90:11 rule idgham_taa_sad → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 17:97:25 rule idgham_taa_jim_zay_sin → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 21:11:5 rule idgham_taa_za → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 4:56:9 rule idgham_taa_jim_zay_sin → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 22:40:18 rule idgham_taa_sad → idgham"
+  - "susi, khalaf_an_hamzah, khallad, duri_kisai 22:36:16 rule idgham_taa_jim_zay_sin → idgham"
 - page: 132
   n: 7
   state: "not_testable"
@@ -603,24 +669,42 @@ rulings:
   ruling: "Summary of ta' al-ta'nith (repeats n 1-6)."
 - page: 133
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Al-Kisa'i merges the lam of bal and hal in all eight letters (ta', tha', za', zay, sin, nun, ta', dad), as they occur: bal before all but the tha', hal before the nun, ta' and tha' only."
   places: ["46:28:10", "4:155:14", "48:12:1", "13:33:25", "12:18:7", "21:18:1", "21:40:1", "18:103:2", "67:3:15", "69:8:1", "83:36:1"]
-  not_asked:
-  - "duri_kisai at the eleven places → idgham at each"
+  engine_checked:
+  - "duri_kisai 46:28:10 rule idgham_hal_bal_nun_dad → idgham"
+  - "duri_kisai 4:155:14 rule idgham_hal_bal_za_zay_tah → idgham"
+  - "duri_kisai 48:12:1 rule idgham_hal_bal_za_zay_tah → idgham"
+  - "duri_kisai 13:33:25 rule idgham_hal_bal_za_zay_tah → idgham"
+  - "duri_kisai 12:18:7 rule idgham_hal_bal_tha_sin → idgham"
+  - "duri_kisai 21:18:1 rule idgham_hal_bal_nun_dad → idgham"
+  - "duri_kisai 21:40:1 rule idgham_hal_bal_ta → idgham"
+  - "duri_kisai 18:103:2 rule idgham_hal_bal_nun_dad → idgham"
+  - "duri_kisai 67:3:15 rule idgham_hal_bal_ta → idgham"
+  - "duri_kisai 69:8:1 rule idgham_hal_bal_ta → idgham"
+  - "duri_kisai 83:36:1 rule idgham_hal_bal_tha_sin → idgham"
 - page: 133
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Hamzah merges it in the tha', sin and ta', and shows it at the other five."
   places: ["83:36:1", "12:18:7", "21:40:1", "67:3:15", "46:28:10", "4:155:14", "48:12:1", "13:33:25", "21:18:1", "18:103:2"]
-  not_asked:
-  - "khalaf_an_hamzah, khallad 83:36:1, 12:18:7, 21:40:1, 67:3:15, 69:8:1 → idgham; 46:28:10, 4:155:14, 48:12:1, 13:33:25, 21:18:1, 18:103:2 → izhar"
+  engine_checked:
+  - "khalaf_an_hamzah, khallad 83:36:1 rule idgham_hal_bal_tha_sin → idgham"
+  - "khalaf_an_hamzah, khallad 12:18:7 rule idgham_hal_bal_tha_sin → idgham"
+  - "khalaf_an_hamzah, khallad 21:40:1 rule idgham_hal_bal_ta → idgham"
+  - "khalaf_an_hamzah, khallad 67:3:15 rule idgham_hal_bal_ta → idgham"
+  - "khalaf_an_hamzah, khallad 69:8:1 rule idgham_hal_bal_ta → idgham"
+  - "khalaf_an_hamzah, khallad 46:28:10 rule idgham_hal_bal_nun_dad → izhar"
+  - "khalaf_an_hamzah, khallad 4:155:14 rule idgham_hal_bal_za_zay_tah → izhar"
+  - "khalaf_an_hamzah, khallad 48:12:1 rule idgham_hal_bal_za_zay_tah → izhar"
+  - "khalaf_an_hamzah, khallad 13:33:25 rule idgham_hal_bal_za_zay_tah → izhar"
+  - "khalaf_an_hamzah, khallad 21:18:1 rule idgham_hal_bal_nun_dad → izhar"
+  - "khalaf_an_hamzah, khallad 18:103:2 rule idgham_hal_bal_nun_dad → izhar"
 - page: 133
   n: 3
   state: "holds"
@@ -630,20 +714,24 @@ rulings:
   places: ["4:155:14"]
   engine_checked:
   - "khallad 4:155:14 → بَلۡ"
-  not_asked:
-  - "khalaf_an_hamzah 4:155:14 → izhar, no choice"
+  - "khalaf_an_hamzah 4:155:14 offers idgham_hal_bal_za_zay_tah → izhar"
   partly_asked:
   - "khallad 4:155:14 → بَلۡ izhar; choice idgham_hal_bal_za_zay_tah@4:155:14: [izhar, idgham]; with idgham → بَل طَّبَعَ"
 - page: 133
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Abu 'Amr merges only hal tara, in its two places (al-Mulk, al-Haqqah), and shows it elsewhere."
   places: ["67:3:15", "69:8:1", "21:40:1", "83:36:1", "12:18:7"]
-  not_asked:
-  - "susi 67:3:15, 69:8:1 → idgham; 21:40:1, 83:36:1, 12:18:7, 4:155:14, 13:16:25 → izhar"
+  engine_checked:
+  - "susi 67:3:15 rule idgham_hal_bal_ta → idgham"
+  - "susi 69:8:1 rule idgham_hal_bal_ta → idgham"
+  - "susi 21:40:1 rule idgham_hal_bal_ta → izhar"
+  - "susi 83:36:1 rule idgham_hal_bal_tha_sin → izhar"
+  - "susi 12:18:7 rule idgham_hal_bal_tha_sin → izhar"
+  - "susi 4:155:14 rule idgham_hal_bal_za_zay_tah → izhar"
+  - "susi 13:16:25 rule idgham_hal_bal_ta → izhar"
 - page: 133
   n: 5
   state: "holds"
@@ -659,14 +747,24 @@ rulings:
   - "khallad 13:16:25 → هَلۡ يَسۡتَوِي, no idgham record (his ya' reading)"
 - page: 133
   n: 6
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Nafi', Ibn Kathir, Ibn Dhakwan and 'Asim show it at all the letters."
   places: ["46:28:10", "4:155:14", "48:12:1", "13:33:25", "12:18:7", "21:18:1", "21:40:1", "18:103:2", "67:3:15", "69:8:1", "83:36:1"]
-  not_asked:
-  - "qalun, warsh, ibn_dhakwan at the eleven places and 13:16:25 → izhar at each"
+  engine_checked:
+  - "qalun, warsh, ibn_dhakwan 46:28:10 rule idgham_hal_bal_nun_dad → izhar"
+  - "qalun, warsh, ibn_dhakwan 4:155:14 rule idgham_hal_bal_za_zay_tah → izhar"
+  - "qalun, warsh, ibn_dhakwan 48:12:1 rule idgham_hal_bal_za_zay_tah → izhar"
+  - "qalun, warsh, ibn_dhakwan 13:33:25 rule idgham_hal_bal_za_zay_tah → izhar"
+  - "qalun, warsh, ibn_dhakwan 12:18:7 rule idgham_hal_bal_tha_sin → izhar"
+  - "qalun, warsh, ibn_dhakwan 21:18:1 rule idgham_hal_bal_nun_dad → izhar"
+  - "qalun, warsh, ibn_dhakwan 21:40:1 rule idgham_hal_bal_ta → izhar"
+  - "qalun, warsh, ibn_dhakwan 18:103:2 rule idgham_hal_bal_nun_dad → izhar"
+  - "qalun, warsh, ibn_dhakwan 67:3:15 rule idgham_hal_bal_ta → izhar"
+  - "qalun, warsh, ibn_dhakwan 69:8:1 rule idgham_hal_bal_ta → izhar"
+  - "qalun, warsh, ibn_dhakwan 83:36:1 rule idgham_hal_bal_tha_sin → izhar"
+  - "qalun, warsh, ibn_dhakwan 13:16:25 rule idgham_hal_bal_ta → izhar"
 - page: 133
   n: 7
   state: "not_testable"

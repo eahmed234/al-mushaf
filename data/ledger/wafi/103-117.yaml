@@ -153,8 +153,7 @@ rulings:
   places: ["15:30:4"]
   engine_checked:
   - "khalaf_an_hamzah 15:30:4 at a stop → أَجۡمَعُونَ"
-  not_asked:
-  - "khallad 15:30 --stop: same"
+  - "khallad 15:30:4 at a stop → أَجۡمَعُونَ"
   partly_asked:
   - "khalaf_an_hamzah 15:30 --stop: 15:30:4 أَجۡمَعُونَ, no waqf choice offered"
 - page: 105
@@ -210,8 +209,8 @@ rulings:
   ruling: "On Abū l-Fatḥ's way Khallād makes no sakt anywhere (neither the article, shayʾ nor the separate word)."
   engine_checked:
   - "khallad 2:104:11 → عَذَابٌ"
-  not_asked:
-  - "khallad 2:48:8 with choice sakt_al=none → شَيۡـٔٗا (sakt_al, none)"
+  - "khallad 2:48:8 with sakt_al=none → شَيۡـٔٗا"
+  - "khallad 2:48:8 rule sakt_al with sakt_al=none → none"
   partly_asked:
   - "khallad 2:104:11 → عَذَابٌ (sakt_mafsul, none); choice sakt_mafsul [none]"
 - page: 106
@@ -247,27 +246,28 @@ rulings:
   ruling: "Summary for Khallād: no sakt at all on the first way; sakt on the article and shayʾ only on the second; never on the separate word."
 - page: 106
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   stop: true
   ruling: "Khalaf stopping on a separate-word case (min āmana, ʿadhābun alīm): three wujūh, the naql, the sakt, and neither."
   places: ["2:104:12"]
-  not_asked:
-  - "khalaf_an_hamzah 2:104 --stop: sakt_mafsul [sakt, none] × waqf [tahqiq, naql+tahqiq]"
-  - "with sakt_mafsul=sakt, waqf=naql+tahqiq → عَذَابٌ (sakt) اَلِيمٞ: accepted"
+  engine_checked:
+  - "khalaf_an_hamzah 2:104:12 at a stop with sakt_mafsul=sakt, waqf=tahqiq → أَلِيمٞ"
+  - "khalaf_an_hamzah 2:104:12 at a stop with sakt_mafsul=none, waqf=tahqiq → أَلِيمٞ"
+  - "khalaf_an_hamzah 2:104:12 labels → tahqiq | naql+tahqiq"
+  - "khalaf_an_hamzah 2:104:12 at a stop with sakt_mafsul=sakt, waqf=naql+tahqiq → عَذَابٌ اَلِيمٞ"
 - page: 106
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   stop: true
   ruling: "Khalaf stopping on an article word (al-ūlā, al-ākhirah, al-arḍ, al-insān): two wujūh only, the naql and the sakt."
   places: ["93:4:5"]
-  not_asked:
-  - "khalaf_an_hamzah 93:4:5 --stop: sakt_al [sakt]; waqf [tahqiq, naql] (tahqiq here is with the sakt)"
+  engine_checked:
+  - "khalaf_an_hamzah 93:4:5 offers sakt_al stopped → sakt"
+  - "khalaf_an_hamzah 93:4:5 labels → tahqiq | naql"
 - page: 106
   n: 6
   state: "not_testable"
@@ -281,17 +281,18 @@ rulings:
   - "khallad 2:104 --stop: sakt_mafsul [none]; waqf [tahqiq, naql+tahqiq]"
 - page: 106
   n: 7
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   stop: true
   ruling: "Khallād stopping on an article word: by derivation three (naql, sakt, neither), but the muḥaqqiqūn forbid the third, leaving the naql and the sakt; read with the sakt on the article: naql or sakt; read without it: the naql only."
   places: ["93:4:5"]
+  engine_checked:
+  - "khallad 93:4:5 offers sakt_al stopped → none | sakt"
+  - "khallad 93:4:5 labels → tahqiq | naql"
+  - "khallad 93:4:5 at a stop with sakt_al=none → ٱلُاولٜىٰ"
   not_asked:
-  - "khallad 93:4:5 --stop: sakt_al [none, sakt]; waqf [tahqiq, naql]"
   - "khallad 93:4 sakt_al=none, waqf=tahqiq → refused (taḥrīr: not an allowed combination)"
-  - "khallad 93:4 sakt_al=none (default stop form) → ٱلُاولٜىٰ (naql)"
 - page: 107
   n: 1
   state: "not_testable"
@@ -730,35 +731,28 @@ rulings:
   - "khalaf_an_hamzah, hisham 9:37:2 stopped on → ٱلنَّسِيّ (idgham) | ٱلنَّسِيُّ (idgham_rawm) | ٱلنَّسِيّ (idgham_ishmam)"
 - page: 117
   n: 2
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 1 places"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   stop: true
   ruling: "Ḥamzah stopping on riʾyā (19:74): after turning the sākin hamzah into yāʾ, two wujūh, the yāʾ shown (izhār) or merged into the yāʾ after it (idghām)."
   places: ["19:74:9"]
   engine_checked:
   - "khalaf_an_hamzah 19:74:9 at a stop → وَّرِۦيٗا"
-  not_asked:
-  - "khalaf_an_hamzah 19:74 with waqf=idgham → refused: has ['ibdal']; waqf=idgham/ي/q → refused"
-  - "khallad 19:74:9 --stop → وَرِۦيٗا (izhār only)"
-  partly_asked:
-  - "khalaf_an_hamzah 19:74:9 --stop → وَّرِۦيٗا (izhār); no waqf choice offered"
+  - "khalaf_an_hamzah 19:74:9 stopped on → وَّرِۦيٗا (ibdal) | وَّرِيّٗا (idgham)"
+  - "khallad 19:74:9 at a stop → وَرِۦيٗا"
+  - "khallad 19:74:9 stopped on → وَرِۦيٗا (ibdal) | وَرِيّٗا (idgham)"
 - page: 117
   n: 3
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 1 places"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   stop: true
   ruling: "The same two wujūh (the wāw from the hamzah shown, or merged into the wāw after it) at a stop on wa-tuʾwī (33:51) and tuʾwīhi (70:13)."
   places: ["33:51:5", "70:13:3"]
   engine_checked:
   - "khalaf_an_hamzah 70:13:3 at a stop → تُـࣳوِيهِ"
-  not_asked:
-  - "khalaf_an_hamzah 70:13 with waqf=idgham → refused: has ['ibdal']"
-  partly_asked:
-  - "khalaf_an_hamzah 70:13:3 --stop → تُـࣳوِيهِ (izhār); choices: no waqf key"
+  - "khalaf_an_hamzah 70:13:3 stopped on → تُـࣳوِيهِ (ibdal) | تُوِّيهِ (idgham)"
 - page: 117
   n: 4
   state: "not_testable"

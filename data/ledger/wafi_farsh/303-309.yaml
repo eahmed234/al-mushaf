@@ -140,8 +140,7 @@ rulings:
   - "hafs 15:8:3 → ٱلۡمَلَٰٓئِكَةَ"
   - "qalun 15:8:2 → تَنَزَّلُ"
   - "qalun 15:8:3 → ٱلۡمَلَٰٓئِكَةُ"
-  not_asked:
-  - "bazzi «تَّنَزَّلُ» (his tashdīd of the tāʾ: uṣūl, p225)"
+  - "bazzi 15:8:2 → تَّنَزَّلُ"
 - page: 304
   n: 1
   state: "not_testable"
@@ -316,8 +315,7 @@ rulings:
   - "qalun 16:20:2 → تَدۡعُونَ"
 - page: 305
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 16
@@ -333,8 +331,8 @@ rulings:
   - ruwat: "rest"
     reading: "the hamzah kept"
     khulf: false
-  not_asked:
-  - "all twenty «شُرَكَآءِيَ»"
+  engine_checked:
+  - "all twenty 16:27:7 → شُرَكَآءِيَ"
 - page: 305
   n: 5
   state: "holds"
@@ -371,9 +369,10 @@ rulings:
   engine_checked:
   - "khallad 16:28:2 → يَتَوَفّٜىٰهُمُ"
   - "khalaf_an_hamzah 16:32:2 → يَتَوَفّٜىٰهُمُ"
-  not_asked:
-  - "hafs «تَتَوَفَّىٰهُمُ»"
-  - "duri_kisai «تَتَوَفّٜىٰهُمُ» (imālah: uṣūl)"
+  - "hafs 16:28:2 → تَتَوَفَّىٰهُمُ"
+  - "hafs 16:32:2 → تَتَوَفَّىٰهُمُ"
+  - "duri_kisai 16:28:2 → تَتَوَفّٜىٰهُمُ"
+  - "duri_kisai 16:32:2 → تَتَوَفّٜىٰهُمُ"
 - page: 305
   n: 7
   state: "holds"
@@ -586,8 +585,8 @@ rulings:
   engine_checked:
   - "qunbul 16:127:12 → ضِيۡقٖ"
   - "bazzi 27:70:7 → ضِيۡقٖ"
-  not_asked:
-  - "hafs «ضَيۡقٖ»"
+  - "hafs 16:127:12 → ضَيۡقٖ"
+  - "hafs 27:70:7 → ضَيۡقٖ"
 - page: 307
   n: 1
   state: "holds"
@@ -669,8 +668,7 @@ rulings:
   - "hafs 17:23:10 → يَبۡلُغَنَّ"
 - page: 307
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 17
@@ -686,11 +684,22 @@ rulings:
   - ruwat: "rest"
     reading: "kasr of the fāʾ, no tanwīn"
     khulf: false
-  not_asked:
-  - "bazzi «أُفَّ»"
-  - "warsh «أُفّٖ»"
-  - "shuba «أُفِّ»"
-  - "21:67:1 and 46:17:4 the same groups (helper)"
+  engine_checked:
+  - "bazzi 17:23:19 → أُفَّ"
+  - "bazzi 21:67:1 → أُفَّ"
+  - "bazzi 46:17:4 → أُفَّ"
+  - "warsh 17:23:19 → أُفّٖ"
+  - "warsh 21:67:1 → أُفّٖ"
+  - "warsh 46:17:4 → أُفّٖ"
+  - "shuba 17:23:19 → أُفِّ"
+  - "shuba 21:67:1 → أُفِّ"
+  - "shuba 46:17:4 → أُفِّ"
+  - "qalun, warsh, hafs 21:67:1 → أُفّٖ"
+  - "bazzi, qunbul, hisham, ibn_dhakwan 21:67:1 → أُفَّ"
+  - "duri_abuamr, susi, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 21:67:1 → أُفِّ"
+  - "qalun, warsh, hafs 46:17:4 → أُفّٖ"
+  - "bazzi, qunbul, hisham, ibn_dhakwan 46:17:4 → أُفَّ"
+  - "duri_abuamr, susi, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 46:17:4 → أُفِّ"
 - page: 307
   n: 6
   state: "holds"
@@ -743,8 +752,7 @@ rulings:
   - "hafs 17:33:17 → يُسۡرِف"
 - page: 308
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 17
@@ -757,10 +765,13 @@ rulings:
   - ruwat: "rest"
     reading: "ḍamm of the qāf"
     khulf: false
-  not_asked:
-  - "hafs «بِٱلۡقِسۡطَاسِ»"
-  - "shuba «بِٱلۡقُسۡطَاسِ»"
-  - "26:182:2 the same groups (helper)"
+  engine_checked:
+  - "hafs 17:35:6 → بِٱلۡقِسۡطَاسِ"
+  - "hafs 26:182:2 → بِٱلۡقِسۡطَاسِ"
+  - "shuba 17:35:6 → بِٱلۡقُسۡطَاسِ"
+  - "shuba 26:182:2 → بِٱلۡقُسۡطَاسِ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba 26:182:2 → بِٱلۡقُسۡطَاسِ"
+  - "hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 26:182:2 → بِٱلۡقِسۡطَاسِ"
 - page: 308
   n: 4
   state: "holds"
@@ -796,9 +807,10 @@ rulings:
     khulf: false
   engine_checked:
   - "duri_kisai 17:41:6 → لِيَذۡكُرُواْ"
-  not_asked:
-  - "hafs «لِيَذَّكَّرُواْ»"
-  - "25:50:4 the same groups (helper)"
+  - "hafs 17:41:6 → لِيَذَّكَّرُواْ"
+  - "hafs 25:50:4 → لِيَذَّكَّرُواْ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs 25:50:4 → لِيَذَّكَّرُواْ"
+  - "khalaf_an_hamzah, khallad, abul_harith, duri_kisai 25:50:4 → لِيَذۡكُرُواْ"
 - page: 308
   n: 6
   state: "holds"
@@ -978,6 +990,7 @@ rulings:
   engine_checked:
   - "ibn_dhakwan 17:83:6 → وَنَآءَ"
   - "ibn_dhakwan 41:51:6 → وَنَآءَ"
-  not_asked:
-  - "hisham «وَنَـَٔا»"
-  - "duri_kisai «وَنٜـٜٔا» (imālah: uṣūl)"
+  - "hisham 17:83:6 → وَنَـَٔا"
+  - "hisham 41:51:6 → وَنَـَٔا"
+  - "duri_kisai 17:83:6 → وَنٜـٜٔا"
+  - "duri_kisai 41:51:6 → وَنٜـٜٔا"

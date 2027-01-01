@@ -2,8 +2,7 @@
 rulings:
 - page: 362
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 47
@@ -13,8 +12,8 @@ rulings:
   - ruwat: "all"
     reading: "madd of the hamzah (alif after it); for al-Bazzi the qasr the poem gives him is not of al-Shatibi's tariq, so only madd"
     khulf: false
-  not_asked:
-  - "all twenty «ءَانِفًاۚ»"
+  engine_checked:
+  - "all twenty 47:16:16 → ءَانِفًاۚ"
 - page: 362
   n: 2
   state: "holds"
@@ -442,8 +441,7 @@ rulings:
   - "khalaf_an_hamzah 52:37:7 → ٱلۡمُصَيۡطِرُونَ"
   - "khallad 52:37:7 → ٱلۡمُصَيۡطِرُونَ"
   - "qalun 52:37:7 → ٱلۡمُصَيۡطِرُونَ"
-  not_asked:
-  - "hafs wujūh «ٱلۡمُصَۜيۡطِرُونَ» | «ٱلۡمُصَيۡطِرُونَ»"
+  - "hafs 52:37:7 farsh → ٱلۡمُصَۣيۡطِرُونَ | ٱلۡمُصَۜيۡطِرُونَ"
   partly_asked:
   - "hisham «ٱلۡمُصَۜيۡطِرُونَ» (small sīn over the ṣād)"
   - "khalaf_an_hamzah «ٱلۡمُصَيۡطِرُونَ» record (farsh_feature, ishmam)"
@@ -626,8 +624,7 @@ rulings:
   engine_checked:
   - "khallad 55:24:3 → ٱلۡمُنشِـَٔاتُ"
   - "hafs 55:24:3 → ٱلۡمُنشَـَٔاتُ"
-  not_asked:
-  - "shuba wujūh «ٱلۡمُنشِـَٔاتُ» | «ٱلۡمُنشَـَٔاتُ»"
+  - "shuba 55:24:3 farsh → ٱلۡمُنشِـَٔاتُ | ٱلۡمُنشَـَٔاتُ"
 - page: 365
   n: 4
   state: "holds"
@@ -715,8 +712,9 @@ rulings:
   - "duri_kisai 55:74:2 → يَطۡمِثۡهُنَّ"
   - "abul_harith 55:56:5 → يَطۡمِثۡهُنَّ"
   - "abul_harith 55:74:2 → يَطۡمُثۡهُنَّ"
+  - "hafs 55:56:5 → يَطۡمِثۡهُنَّ"
+  - "hafs 55:74:2 → يَطۡمِثۡهُنَّ"
   not_asked:
-  - "hafs «يَطۡمِثۡهُنَّ» both"
   - "both wujūh offered at either slot, and the like pairs refused: tests/test_rulings.py"
 - page: 366
   n: 1
@@ -746,8 +744,7 @@ rulings:
   - "hafs 55:78:4 → ذِي"
 - page: 366
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 55
@@ -757,8 +754,8 @@ rulings:
   - ruwat: "all"
     reading: "with wāw (ذو), agreed; written with wāw in all the muṣḥafs"
     khulf: false
-  not_asked:
-  - "all twenty «ذُو» (place 55:27:4: 0 farsh places, base text)"
+  engine_checked:
+  - "all twenty 55:27:4 → ذُو"
 - page: 367
   n: 1
   state: "holds"
@@ -1040,8 +1037,7 @@ rulings:
   - "hafs 58:8:13 → وَيَتَنَٰجَوۡنَ"
 - page: 368
   n: 6
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 58
@@ -1051,8 +1047,9 @@ rulings:
   - ruwat: "all"
     reading: "as the jamāʿah read ويتناجون (agreed)"
     khulf: false
-  not_asked:
-  - "all twenty «تَنَٰجَيۡتُمۡ» (place 58:9:5: 0 farsh places, base text)"
+  engine_checked:
+  - "qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris 58:9:5 → تَنَٰجَيۡتُمۡ"
+  - "bazzi, qunbul, ibn_wardan, ibn_jammaz 58:9:5 → تَنَٰجَيۡتُمُۥ"
 - page: 368
   n: 7
   state: "differs"
@@ -1528,8 +1525,7 @@ rulings:
   engine_checked:
   - "duri_kisai 67:29:8 → فَسَيَعۡلَمُونَ"
   - "hafs 67:29:8 → فَسَتَعۡلَمُونَ"
-  not_asked:
-  - "all twenty 67:17:10 «فَسَتَعۡلَمُونَ» (0 farsh places, base text)"
+  - "all twenty 67:17:10 → فَسَتَعۡلَمُونَ"
 - page: 371
   n: 7
   state: "holds"
@@ -1545,8 +1541,8 @@ rulings:
   engine_checked:
   - "qalun 67:28:4 → أَهۡلَكَنِيَ"
   - "qalun 67:28:7 → مَّعِيَ"
-  not_asked:
-  - "hafs the same records, opened"
+  - "hafs 67:28:4 rule ya_idafa_lam → opened"
+  - "hafs 67:28:7 rule ya_idafa_fath → opened"
   partly_asked:
   - "qalun «أَهۡلَكَنِيَ» (ya_idafa_lam, opened); «مَّعِيَ» (ya_idafa_fath, opened)"
 - page: 372
@@ -1626,8 +1622,12 @@ rulings:
   - "hafs 69:29:3 → سُلۡطَٰنِيَهۡ"
   - "hafs 101:10:4 → هِيَهۡ"
   - "qalun 69:28:4 → مَالِيَه"
-  not_asked:
-  - "khalaf_an_hamzah waṣl «مَالِيَه۠ۜ» «سُلۡطَٰنِيَه۠» «هِيَه۠» (oblong zero U+06E0: read at a stop only); at a stop the same mark"
+  - "khalaf_an_hamzah 69:28:4 → مَالِيَه۠"
+  - "khalaf_an_hamzah 69:29:3 → سُلۡطَٰنِيَه۠"
+  - "khalaf_an_hamzah 101:10:4 → هِيَه۠"
+  - "khalaf_an_hamzah 69:28:4 at a stop → مَالِيَهۡۜ"
+  - "khalaf_an_hamzah 69:29:3 at a stop → سُلۡطَٰنِيَه۠"
+  - "khalaf_an_hamzah 101:10:4 at a stop → هِيَه۠"
   partly_asked:
   - "qalun waṣl 69:28:4 «مَالِيَه» (no sukūn: the hāʾ merged into هلك, an uṣūl idghām the page does not speak of)"
 - page: 372
@@ -1656,9 +1656,9 @@ rulings:
   - "hisham 69:42:6 → يَذَّكَّرُونَ"
   - "hafs 69:41:7 → تُؤۡمِنُونَ"
   - "hafs 69:42:6 → تَذَكَّرُونَ"
-  not_asked:
-  - "ibn_dhakwan wujūh «يُؤۡمِنُونَ» | «تُؤۡمِنُونَ»; «يَذَّكَّرُونَ» | «تَذَّكَّرُونَ»"
-  - "shuba «تَذَّكَّرُونَ»"
+  - "ibn_dhakwan 69:41:7 farsh → يُؤۡمِنُونَ | تُؤۡمِنُونَ"
+  - "ibn_dhakwan 69:42:6 farsh → يَذَّكَّرُونَ | تَذَّكَّرُونَ"
+  - "shuba 69:42:6 → تَذَّكَّرُونَ"
 - page: 372
   n: 6
   state: "holds"

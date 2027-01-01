@@ -87,8 +87,7 @@ rulings:
   - "ruways 36:19:5 → ذُكِّرۡتُمۚ"
 - page: 344
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 36
@@ -101,14 +100,18 @@ rulings:
   - ruwat: ["ruways", "rawh", "ishaq", "idris"]
     reading: "naṣb in both, on their aṣl (footnote 2)"
     khulf: false
-  not_asked:
-  - "ibn_wardan 36:29 «صَيۡحَةٞ» «وَٰحِدَةٞ»"
-  - "ibn_wardan 36:53 «صَيۡحَةٞ» «وَٰحِدَةٞ»"
-  - "ruways «صَيۡحَةٗ» «وَٰحِدَةٗ»"
+  engine_checked:
+  - "ibn_wardan 36:29:4 → صَيۡحَةٞ"
+  - "ibn_wardan 36:29:5 → وَٰحِدَةٞ"
+  - "ibn_wardan 36:53:4 → صَيۡحَةٞ"
+  - "ibn_wardan 36:53:5 → وَٰحِدَةٞ"
+  - "ruways 36:29:4 → صَيۡحَةٗ"
+  - "ruways 36:53:4 → صَيۡحَةٗ"
+  - "ruways 36:29:5 → وَٰحِدَةٗ"
+  - "ruways 36:53:5 → وَٰحِدَةٗ"
 - page: 344
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 36
@@ -118,9 +121,13 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
     reading: "all ten read naṣb of both words (36:49 in the text; 38:15 and 54:31 in footnote 3)"
     khulf: false
-  not_asked:
-  - "all twenty «صَيۡحَةٗ» at 36:49:4, 38:15:5, 54:31:4"
-  - "«وَٰحِدَةٗ» (khalaf_an_hamzah idghām only) at 36:49:5, 38:15:6, 54:31:5"
+  engine_checked:
+  - "all twenty 36:49:4 → صَيۡحَةٗ"
+  - "all twenty 38:15:5 → صَيۡحَةٗ"
+  - "all twenty 54:31:4 → صَيۡحَةٗ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 36:49:5 → وَٰحِدَةٗ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 38:15:6 → وَٰحِدَةٗ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 54:31:5 → وَٰحِدَةٗ"
 - page: 344
   n: 4
   state: "holds"
@@ -146,8 +153,7 @@ rulings:
   - "rawh 36:39:1 → وَٱلۡقَمَرُ"
 - page: 344
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 36
@@ -157,8 +163,8 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
     reading: "naṣb, agreed by all"
     khulf: false
-  not_asked:
-  - "all twenty «ٱلۡقَمَرَ»"
+  engine_checked:
+  - "all twenty 36:40:7 → ٱلۡقَمَرَ"
 - page: 345
   n: 1
   state: "holds"
@@ -202,8 +208,7 @@ rulings:
   - "ishaq 36:49:8 → يَخِصِّمُونَ"
 - page: 345
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 36
@@ -216,10 +221,13 @@ rulings:
   - ruwat: ["ruways", "rawh", "ishaq", "idris"]
     reading: "with the alif in all places, on their aṣl (footnote 3)"
     khulf: false
-  not_asked:
-  - "ibn_wardan «فَكِهُونَ» 36:55, «فَكِهِينَ» 44:27, 52:18, 83:31"
-  - "ruways «فَٰكِهِينَ» 83:31"
-  - "ishaq «فَٰكِهُونَ» 36:55"
+  engine_checked:
+  - "ibn_wardan 36:55:7 → فَكِهُونَ"
+  - "ibn_wardan 44:27:4 → فَكِهِينَ"
+  - "ibn_wardan 52:18:1 → فَكِهِينَ"
+  - "ibn_wardan 83:31:6 → فَكِهِينَ"
+  - "ruways 83:31:6 → فَٰكِهِينَ"
+  - "ishaq 36:55:7 → فَٰكِهُونَ"
 - page: 346
   n: 1
   state: "holds"
@@ -267,8 +275,7 @@ rulings:
   - "ibn_wardan 36:68:3 → نَنۡكُسۡهُ"
 - page: 346
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 36
@@ -284,10 +291,13 @@ rulings:
   - ruwat: ["ishaq", "idris"]
     reading: "yāʾ of the absent, from al-wifāq (footnote 3)"
     khulf: false
-  not_asked:
-  - "ruways «لِّتُنذِرَ» 36:70, 46:12"
-  - "ibn_wardan «لِّتُنذِرَ» 36:70, 46:12"
-  - "ishaq «لِّيُنذِرَ» 36:70, 46:12"
+  engine_checked:
+  - "ruways 36:70:1 → لِّتُنذِرَ"
+  - "ruways 46:12:12 → لِّتُنذِرَ"
+  - "ibn_wardan 36:70:1 → لِّتُنذِرَ"
+  - "ibn_wardan 46:12:12 → لِّتُنذِرَ"
+  - "ishaq 36:70:1 → لِّيُنذِرَ"
+  - "ishaq 46:12:12 → لِّيُنذِرَ"
 - page: 346
   n: 4
   state: "holds"
@@ -357,8 +367,7 @@ rulings:
   - "ibn_wardan 37:6:5 → بِزِينَةِ"
 - page: 348
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 37
@@ -371,10 +380,13 @@ rulings:
   - ruwat: ["ruways", "rawh", "ishaq", "idris"]
     reading: "fatḥ of the wāw in both, from al-wifāq (footnote 2)"
     khulf: false
-  not_asked:
-  - "ibn_wardan «أَوۡءَابَآؤُنَا» 37:17, 56:48"
-  - "ruways «أَوَءَابَآؤُنَا»"
-  - "ishaq «أَوَءَابَآؤُنَا»"
+  engine_checked:
+  - "ibn_wardan 37:17:1 → أَوۡءَابَآؤُنَا"
+  - "ibn_wardan 56:48:1 → أَوۡءَابَآؤُنَا"
+  - "ruways 37:17:1 → أَوَءَابَآؤُنَا"
+  - "ruways 56:48:1 → أَوَءَابَآؤُنَا"
+  - "ishaq 37:17:1 → أَوَءَابَآؤُنَا"
+  - "ishaq 56:48:1 → أَوَءَابَآؤُنَا"
 - page: 348
   n: 3
   state: "holds"
@@ -392,8 +404,7 @@ rulings:
     khulf: false
   engine_checked:
   - "ruways 37:25:4 → تَنَاصَرُونَ"
-  not_asked:
-  - "ibn_wardan «لَآ تَّنَاصَرُونَ» (maddah on the alif of لا, Hafs has «لَا»)"
+  - "ibn_wardan 37:25:3 → لَآ تَّنَاصَرُونَ"
 - page: 348
   n: 4
   state: "not_testable"
@@ -473,8 +484,9 @@ rulings:
   - "ibn_wardan 37:126:1 → ٱللَّهُ"
   - "ibn_wardan 37:126:2 → رَبُّكُمُۥ"
   - "ibn_wardan 37:126:3 → وَرَبُّ"
-  not_asked:
-  - "ishaq the same"
+  - "ishaq 37:126:1 → ٱللَّهَ"
+  - "ishaq 37:126:2 → رَبَّكُمۡ"
+  - "ishaq 37:126:3 → وَرَبَّ"
 - page: 349
   n: 3
   state: "holds"
@@ -708,8 +720,7 @@ rulings:
   - "ibn_jammaz 39:56:4 → يَٰحَسۡرَتَٰيَ"
   - "ruways 39:56:4 → يَٰحَسۡرَتَىٰ"
   - "ishaq 39:56:4 → يَٰحَسۡرَتٜىٰ"
-  not_asked:
-  - "ibn_wardan wujūh «يَٰحَسۡرَتَٰيَ» | «يَٰحَسۡرَتَٰٓيۡ»"
+  - "ibn_wardan 39:56:4 farsh → يَٰحَسۡرَتَٰيَ | يَٰحَسۡرَتَٰٓيۡ"
   partly_asked:
   - "ishaq «يَٰحَسۡرَتٜىٰ» (imālah sign is uṣūl)"
 - page: 353

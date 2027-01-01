@@ -64,8 +64,7 @@ rulings:
   - "ibn_wardan 13:42:15 → ٱلۡكَٰفِرُ"
 - page: 285
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 13
@@ -81,12 +80,12 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz"]
     reading: "fatha of the sad (footnote 4)"
     khulf: false
-  not_asked:
-  - "ruways 13:33 «وَصُدُّواْ»"
-  - "ishaq 13:33 «وَصُدُّواْ»"
-  - "ibn_wardan 13:33 «وَصَدُّواْ»"
-  - "rawh 40:37 «وَصُدَّ»"
-  - "ibn_jammaz 40:37 «وَصَدَّ»"
+  engine_checked:
+  - "ruways 13:33:30 → وَصُدُّواْ"
+  - "ishaq 13:33:30 → وَصُدُّواْ"
+  - "ibn_wardan 13:33:30 → وَصَدُّواْ"
+  - "rawh 40:37:15 → وَصُدَّ"
+  - "ibn_jammaz 40:37:15 → وَصَدَّ"
 - page: 286
   n: 1
   state: "not_testable"
@@ -172,8 +171,7 @@ rulings:
   - "ibn_wardan 31:6:7 → لِيُضِلَّ"
 - page: 288
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 14
@@ -189,12 +187,12 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ishaq", "idris"]
     reading: "damma of the ya (footnotes 3 and 4)"
     khulf: false
-  not_asked:
-  - "rawh 14:30 «لِّيُضِلُّواْ»"
-  - "ruways 14:30 «لِّيَضِلُّواْ»"
-  - "ruways 22:9 «لِيَضِلَّ»"
-  - "ruways 39:8 «لِّيَضِلَّ»"
-  - "ibn_wardan 39:8 «لِّيُضِلَّ»"
+  engine_checked:
+  - "rawh 14:30:4 → لِّيُضِلُّواْ"
+  - "ruways 14:30:4 → لِّيَضِلُّواْ"
+  - "ruways 22:9:3 → لِيَضِلَّ"
+  - "ruways 39:8:24 → لِّيَضِلَّ"
+  - "ibn_wardan 39:8:24 → لِّيُضِلَّ"
 - page: 289
   n: 1
   state: "holds"
@@ -233,8 +231,7 @@ rulings:
   - "ibn_wardan 15:41:4 → عَلَيَّ"
 - page: 289
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 15
@@ -250,15 +247,14 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz"]
     reading: "fatha of the nun (footnote 3)"
     khulf: false
-  not_asked:
-  - "ishaq 15:56 «يَقۡنِطُ»"
-  - "ruways 30:36 «يَقۡنِطُونَ»"
-  - "ibn_wardan 39:53 «تَقۡنَطُواْ»"
-  - "idris 39:53 «تَقۡنِطُواْ»"
+  engine_checked:
+  - "ishaq 15:56:3 → يَقۡنِطُ"
+  - "ruways 30:36:15 → يَقۡنِطُونَ"
+  - "ibn_wardan 39:53:8 → تَقۡنَطُواْ"
+  - "idris 39:53:8 → تَقۡنِطُواْ"
 - page: 289
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 42
@@ -268,8 +264,8 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
     reading: "no difference in it (footnote 3): fatha of the nun as written"
     khulf: false
-  not_asked:
-  - "place 42:28:8 «قَنَطُواْ» all twenty"
+  engine_checked:
+  - "all twenty 42:28:8 → قَنَطُواْ"
 - page: 290
   n: 1
   state: "holds"
@@ -388,8 +384,7 @@ rulings:
   - "ishaq 16:62:17 → مُّفۡرَطُونَ"
 - page: 291
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 16
@@ -405,12 +400,12 @@ rulings:
   - ruwat: ["ishaq", "idris"]
     reading: "nun with damma (footnote 2)"
     khulf: false
-  not_asked:
-  - "ruways 16:66 «نَّسۡقِيكُم»"
-  - "ibn_wardan 16:66 «تَسۡقِيكُمُۥ»"
-  - "ishaq 16:66 «نُّسۡقِيكُم»"
-  - "rawh 23:21 «نَّسۡقِيكُم»"
-  - "ibn_jammaz 23:21 «تَسۡقِيكُمُۥ»"
+  engine_checked:
+  - "ruways 16:66:6 → نَّسۡقِيكُم"
+  - "ibn_wardan 16:66:6 → تَسۡقِيكُمُۥ"
+  - "ishaq 16:66:6 → نُّسۡقِيكُم"
+  - "rawh 23:21:6 → نَّسۡقِيكُم"
+  - "ibn_jammaz 23:21:6 → تَسۡقِيكُمُۥ"
 - page: 292
   n: 1
   state: "holds"
@@ -510,14 +505,16 @@ rulings:
   - "ishaq 16:96:8 → وَلَيَجۡزِيَنَّ"
 - page: 293
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "The poet left 16:96 unqualified by its fame; footnote 1: all ten read 16:97 (walanajziyannahum) with nun."
   places: ["16:97:13"]
-  not_asked:
-  - "place 16:97:13: nun for all twenty («وَلَنَجۡزِيَنَّهُمۡ», with silah forms for AJ, bazzi, qunbul, warsh)"
+  engine_checked:
+  - "qalun, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris 16:97:13 → وَلَنَجۡزِيَنَّهُمۡ"
+  - "warsh 16:97:13 → وَلَنَجۡزِيَنَّهُمُۥٓ"
+  - "bazzi, qunbul, ibn_wardan, ibn_jammaz 16:97:13 → وَلَنَجۡزِيَنَّهُمُۥ"
+  - "khalaf_an_hamzah 16:97:13 → وَّلَنَجۡزِيَنَّهُمۡ"
 - page: 293
   n: 2
   state: "holds"
@@ -568,8 +565,7 @@ rulings:
   ruling: "Continuation of 17:13:7 (Yaqub's fatha of the ya and damma of the ra)."
 - page: 294
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 17
@@ -579,8 +575,8 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
     reading: "all ten read kitaban with nasb"
     khulf: false
-  not_asked:
-  - "place 17:13:11 «كِتَٰبٗا» all twenty"
+  engine_checked:
+  - "all twenty 17:13:11 → كِتَٰبٗا"
 - page: 294
   n: 3
   state: "holds"
@@ -623,8 +619,7 @@ rulings:
   - "ishaq «يَلۡقٜىٰهُ» (imalah mark is usul)"
 - page: 295
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 17
@@ -640,11 +635,11 @@ rulings:
   - ruwat: ["ishaq", "idris"]
     reading: "kasra without tanwin (footnote 1)"
     khulf: false
-  not_asked:
-  - "ruways 17:23 «أُفَّ»"
-  - "ibn_wardan 21:67 «أُفّٖ»"
-  - "ishaq 46:17 «أُفِّ»"
-  - "rawh 46:17 «أُفَّ»"
+  engine_checked:
+  - "ruways 17:23:19 → أُفَّ"
+  - "ibn_wardan 21:67:1 → أُفّٖ"
+  - "ishaq 46:17:4 → أُفِّ"
+  - "rawh 46:17:4 → أُفَّ"
 - page: 295
   n: 2
   state: "holds"
@@ -709,8 +704,7 @@ rulings:
   - "ishaq 17:69:13 → فَيُغۡرِقَكُم"
   - "ruways 17:69:13 → فَتُغۡرِقَكُم"
   - "ibn_jammaz 17:69:13 → فَتُغۡرِقَكُمُۥ"
-  not_asked:
-  - "ibn_wardan offered «فَتُغۡرِقَكُم» | «فَتُغَرِّقَكُم» (light first)"
+  - "ibn_wardan 17:69:13 farsh → فَتُغۡرِقَكُم | فَتُغَرِّقَكُم"
 - page: 296
   n: 1
   state: "not_testable"
@@ -721,13 +715,11 @@ rulings:
   ruling: "Continuation of 17:69:13 (Ibn Wardan's doubled form follows his shaykh in the ta)."
 - page: 296
   n: 2
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); no place of it can be asked here"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   sura: 17
   word: "الريح"
-  ruling: "Marks: at 34:12:2 and 38:36:3 AJ's plural is written with no fatha on the ya before the dagger alif («ٱلرِّيٰحَ»), where 17:69:12, 21:81:2 and Hafs at 2:164:35 have «ٱلرِّيَٰحِ / ٱلرِّيَٰحَ». The reading (plural) is right; the vowel sign is missing."
   places: ["17:69:12", "38:36:3", "21:81:2", "34:12:2"]
   readings:
   - ruwat: ["ibn_wardan", "ibn_jammaz"]
@@ -736,17 +728,17 @@ rulings:
   - ruwat: ["ruways", "rawh", "ishaq", "idris"]
     reading: "singular in these places (footnote 2)"
     khulf: false
-  not_asked:
-  - "ibn_wardan 17:69 «ٱلرِّيَٰحِ»"
-  - "ibn_wardan 21:81 «ٱلرِّيَٰحَ»"
-  - "ibn_wardan 34:12 «ٱلرِّيٰحَ»"
-  - "ibn_jammaz 38:36 «ٱلرِّيٰحَ»"
-  - "ruways 34:12 «ٱلرِّيحَ»"
-  - "ishaq 38:36 «ٱلرِّيحَ»"
+  engine_checked:
+  - "ibn_wardan 17:69:12 → ٱلرِّيَٰحِ"
+  - "ibn_wardan 21:81:2 → ٱلرِّيَٰحَ"
+  - "ibn_wardan 34:12:2 → ٱلرِّيَٰحَ"
+  - "ibn_jammaz 38:36:3 → ٱلرِّيَٰحَ"
+  - "ruways 34:12:2 → ٱلرِّيحَ"
+  - "ishaq 38:36:3 → ٱلرِّيحَ"
 - page: 296
   n: 3
   state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); no place of it can be asked here"
+  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 9 places"
   data: "agrees"
   engine: "differs"
   sura: 17
@@ -763,20 +755,19 @@ rulings:
   - ruwat: ["ishaq", "idris"]
     reading: "plural only at Furqan 48; singular in all the rest (footnote 2)"
     khulf: false
-  not_asked:
-  - "ibn_wardan 14:18 «ٱلرِّيَٰحُ»"
-  - "ibn_wardan 42:33 «ٱلرِّيَـٰحَ»"
-  - "ruways 14:18 «ٱلرِّيحُ»"
-  - "ruways 7:57 «ٱلرِّيَٰحَ»"
-  - "ishaq 7:57 «ٱلرِّيحَ»"
-  - "ishaq 2:164 «ٱلرِّيۡحِ»"
-  - "ishaq 45:5 «ٱلرِّيۡحِ»"
-  - "ishaq 15:22 «ٱلرِّيحَ»"
-  - "ishaq 25:48 «ٱلرِّيَٰحَ»"
+  engine_checked:
+  - "ibn_wardan 14:18:9 → ٱلرِّيَٰحُ"
+  - "ibn_wardan 42:33:4 → ٱلرِّيَٰحَ"
+  - "ruways 14:18:9 → ٱلرِّيحُ"
+  - "ruways 7:57:4 → ٱلرِّيَٰحَ"
+  - "ishaq 7:57:4 → ٱلرِّيحَ"
+  - "ishaq 2:164:35 → ٱلرِّيۡحِ"
+  - "ishaq 45:5:17 → ٱلرِّيۡحِ"
+  - "ishaq 15:22:2 → ٱلرِّيحَ"
+  - "ishaq 25:48:4 → ٱلرِّيَٰحَ"
 - page: 296
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 17
@@ -789,11 +780,11 @@ rulings:
   - ruwat: ["ruways", "rawh", "ishaq", "idris"]
     reading: "the hamzah before the madd (footnote 3)"
     khulf: false
-  not_asked:
-  - "ibn_wardan 17:83 «وَنَآءَ»"
-  - "ibn_jammaz 41:51 «وَنَآءَ»"
-  - "ruways 17:83 «وَنَـَٔا»"
-  - "ishaq 41:51 «وَنٜـٜٔا» (imalah marks are usul)"
+  engine_checked:
+  - "ibn_wardan 17:83:6 → وَنَآءَ"
+  - "ibn_jammaz 41:51:6 → وَنَآءَ"
+  - "ruways 17:83:6 → وَنَـَٔا"
+  - "ishaq 41:51:6 → وَنٜـٜٔا"
 - page: 296
   n: 5
   state: "holds"
@@ -848,8 +839,7 @@ rulings:
   - "ibn_wardan 17:90:6 → تُفَجِّرَ"
 - page: 297
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 17
@@ -859,8 +849,8 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
     reading: "all ten read it with the doubled jim"
     khulf: false
-  not_asked:
-  - "place 17:91:8 «فَتُفَجِّرَ» all twenty"
+  engine_checked:
+  - "all twenty 17:91:8 → فَتُفَجِّرَ"
 - page: 298
   n: 1
   state: "not_testable"

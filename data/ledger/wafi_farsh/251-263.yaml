@@ -77,8 +77,7 @@ rulings:
   - "duri_abuamr 2:253:2 → ٱلرُّسُلُ"
 - page: 251
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 14
@@ -91,9 +90,11 @@ rulings:
   - ruwat: "rest"
     reading: "ḍamm of the bāʾ"
     khulf: false
-  not_asked:
-  - "susi «سُبۡلَنَاۚ»"
-  - "hafs «سُبُلَنَاۚ»"
+  engine_checked:
+  - "susi 14:12:9 → سُبۡلَنَاۚ"
+  - "susi 29:69:5 → سُبۡلَنَاۚ"
+  - "hafs 14:12:9 → سُبُلَنَاۚ"
+  - "hafs 29:69:5 → سُبُلَنَاۚ"
 - page: 251
   n: 6
   state: "holds"
@@ -174,8 +175,7 @@ rulings:
   - "qalun 77:6:3 → نُذُرًا"
 - page: 251
   n: 10
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 77
@@ -185,8 +185,8 @@ rulings:
   - ruwat: "all"
     reading: "sukūn of the dhāl; no khilāf among the seven"
     khulf: false
-  not_asked:
-  - "all fourteen «عُذۡرًا» (place 077#0 holds only rawh, from another book)"
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 77:6:1 → عُذۡرًا"
 - page: 251
   n: 11
   state: "holds"
@@ -277,8 +277,7 @@ rulings:
   - "hafs 5:45:15 → وَٱلۡجُرُوحَ"
 - page: 252
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 5
@@ -288,8 +287,8 @@ rulings:
   - ruwat: "all"
     reading: "naṣb; no khilāf"
     khulf: false
-  not_asked:
-  - "all twenty «ٱلنَّفۡسَ»"
+  engine_checked:
+  - "all twenty 5:45:5 → ٱلنَّفۡسَ"
 - page: 252
   n: 6
   state: "holds"
@@ -511,8 +510,7 @@ rulings:
   - "hafs 5:95:29 → طَعَامُ"
   - "qalun 5:95:28 → كَفَّٰرَةُ"
   - "qalun 5:95:29 → طَعَامِ"
-  not_asked:
-  - "susi «طَعَام» (idghām kabīr into مساكين: uṣūl)"
+  - "susi 5:95:29 → طَعَام"
 - page: 254
   n: 1
   state: "holds"
@@ -623,8 +621,9 @@ rulings:
   - "bazzi 54:12:3 → عِيُونٗا"
   - "shuba 40:67:20 → شِيُوخٗاۚ"
   - "hafs 15:45:5 → وَعُيُونٍ"
-  not_asked:
-  - "khalaf_an_hamzah «وَّعِيُونٍ» (idghām of tanwīn without ghunnah: uṣūl)"
+  - "khalaf_an_hamzah 15:45:5 → وَّعِيُونٍ"
+  - "khalaf_an_hamzah 26:134:2 → وَّعِيُونٍ"
+  - "khalaf_an_hamzah 51:15:5 → وَّعِيُونٍ"
 - page: 254
   n: 7
   state: "holds"
@@ -816,8 +815,7 @@ rulings:
   - "hisham 6:27:14 → وَنَكُونَ"
   - "qalun 6:27:11 → نُكَذِّبُ"
   - "qalun 6:27:14 → وَنَكُونُ"
-  not_asked:
-  - "susi «نُكَذِّب» (idghām kabīr into بآيات: uṣūl)"
+  - "susi 6:27:11 → نُكَذِّب"
 - page: 256
   n: 1
   state: "not_testable"
@@ -951,8 +949,7 @@ rulings:
   - "warsh 96:13:1 wujūh «أَرَٰ۬يۡتَ» | «أَرَٰٓيۡتَ» (tashīl first)"
 - page: 257
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -962,8 +959,8 @@ rulings:
   - ruwat: "all"
     reading: "the hamzah kept and pronounced; no khilāf"
     khulf: false
-  not_asked:
-  - "all twenty «رَأَيۡتَ» 6:68:2"
+  engine_checked:
+  - "all twenty 6:68:2 → رَأَيۡتَ"
 - page: 257
   n: 3
   state: "holds"
@@ -985,8 +982,7 @@ rulings:
   - "hafs 6:44:6 → فَتَحۡنَا"
 - page: 257
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 23
@@ -996,12 +992,11 @@ rulings:
   - ruwat: "all"
     reading: "light tāʾ; agreed"
     khulf: false
-  not_asked:
-  - "all twenty «فَتَحۡنَا» 23:77:3"
+  engine_checked:
+  - "all twenty 23:77:3 → فَتَحۡنَا"
 - page: 258
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -1014,9 +1009,11 @@ rulings:
   - ruwat: "rest"
     reading: "fatḥ of the ghayn and the dāl, alif after it"
     khulf: false
-  not_asked:
-  - "hisham «بِٱلۡغُدۡوَةِ»"
-  - "hafs «بِٱلۡغَدَوٰةِ»"
+  engine_checked:
+  - "hisham 6:52:6 → بِٱلۡغُدۡوَةِ"
+  - "hisham 18:28:7 → بِٱلۡغُدۡوَةِ"
+  - "hafs 6:52:6 → بِٱلۡغَدَوٰةِ"
+  - "hafs 18:28:7 → بِٱلۡغَدَوٰةِ"
 - page: 258
   n: 2
   state: "holds"
@@ -1156,8 +1153,7 @@ rulings:
   engine_checked:
   - "shuba 6:63:10 → وَخِفۡيَةٗ"
   - "shuba 7:55:4 → وَخِفۡيَةًۚ"
-  not_asked:
-  - "hafs «وَخُفۡيَةٗ»"
+  - "hafs 6:63:10 → وَخُفۡيَةٗ"
 - page: 259
   n: 3
   state: "holds"
@@ -1202,8 +1198,7 @@ rulings:
   - "bazzi 6:64:3 → يُنۡجِيكُمُۥ"
 - page: 259
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -1213,8 +1208,10 @@ rulings:
   - ruwat: "all"
     reading: "shaddah on the jīm; the seven agree"
     khulf: false
-  not_asked:
-  - "all fourteen «يُنَجِّيكُم» (khalaf_an_hamzah «يُّنَجِّيكُم», idghām: uṣūl)"
+  engine_checked:
+  - "qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai 6:63:3 → يُنَجِّيكُم"
+  - "bazzi, qunbul 6:63:3 → يُنَجِّيكُمُۥ"
+  - "khalaf_an_hamzah 6:63:3 → يُّنَجِّيكُم"
 - page: 259
   n: 6
   state: "holds"
@@ -1256,8 +1253,7 @@ rulings:
   - "duri_abuamr 6:76:5 → رَءٜا"
   - "warsh 6:76:5 → رٜءٜا"
   - "hafs 6:76:5 → رَءَا"
-  not_asked:
-  - "susi 6:76:5 imala_hamza (choices: imala_hamza only)"
+  - "susi 6:76:5 offers imala_raa → imala_hamza"
   partly_asked:
   - "ibn_dhakwan 6:76:5 «رٜءٜا» imala_both"
   - "duri_abuamr 6:76:5 «رَءٜا» imala_hamza"
@@ -1292,8 +1288,7 @@ rulings:
   - "khallad 27:40:16 → رٜءٜاهُ"
   - "susi 21:36:2 → رَءٜاكَ"
   - "warsh 21:36:2 → رٜءٜاكَ"
-  not_asked:
-  - "ibn_dhakwan 27:40:16 choices [imala_both, fath]"
+  - "ibn_dhakwan 27:40:16 offers imala_raa_pronoun → imala_both | fath"
   partly_asked:
   - "ibn_dhakwan 21:36:2 «رٜءٜاكَ» choices [imala_both, fath]"
   - "khallad 27:40:16 «رٜءٜاهُ» imala_both"
@@ -1326,8 +1321,7 @@ rulings:
   - "shuba 18:53:1 → وَرٜءَا"
   - "susi 6:77:2 → رَءَا"
   - "abul_harith 33:22:2 → رَءَا"
-  not_asked:
-  - "ibn_dhakwan 6:77:2 fath"
+  - "ibn_dhakwan 6:77:2 rule imala_raa_sakin → fath"
   partly_asked:
   - "khalaf_an_hamzah 6:77:2 «رٜءَا» imala_rah"
   - "shuba 18:53:1 «وَرٜءَا» imala_rah, no other choice offered"
@@ -1363,8 +1357,7 @@ rulings:
     khulf: false
 - page: 261
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -1374,8 +1367,8 @@ rulings:
   - ruwat: "all"
     reading: "fatḥ of the rāʾ and the hamzah, in waṣl and at a stop; no imālah for anyone"
     khulf: false
-  not_asked:
-  - "all twenty «رَأَيۡتَ» 6:68:2"
+  engine_checked:
+  - "all twenty 6:68:2 → رَأَيۡتَ"
 - page: 261
   n: 4
   state: "holds"
@@ -1400,12 +1393,10 @@ rulings:
   engine_checked:
   - "qalun 6:80:4 → أَتُحَٰٓجُّونِي"
   - "hafs 6:80:4 → أَتُحَٰٓجُّوٓنِّي"
-  not_asked:
-  - "hisham wujūh «أَتُحَٰٓجُّونِي» | «أَتُحَٰٓجُّوٓنِّي» (takhfīf first)"
+  - "hisham 6:80:4 farsh → أَتُحَٰٓجُّونِي | أَتُحَٰٓجُّوٓنِّي"
 - page: 262
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -1418,13 +1409,14 @@ rulings:
   - ruwat: "rest"
     reading: "no tanwīn"
     khulf: false
-  not_asked:
-  - "hafs «دَرَجَٰتٖ»"
-  - "qalun «دَرَجَٰتِ»"
+  engine_checked:
+  - "hafs 6:83:8 → دَرَجَٰتٖ"
+  - "hafs 12:76:26 → دَرَجَٰتٖ"
+  - "qalun 6:83:8 → دَرَجَٰتِ"
+  - "qalun 12:76:26 → دَرَجَٰتِ"
 - page: 262
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 6
@@ -1437,9 +1429,11 @@ rulings:
   - ruwat: "rest"
     reading: "sākin light lām, fatḥ of the yāʾ"
     khulf: false
-  not_asked:
-  - "khallad «وَٱلَّيۡسَعَ»"
-  - "hafs «وَٱلۡيَسَعَ»"
+  engine_checked:
+  - "khallad 6:86:2 → وَٱلَّيۡسَعَ"
+  - "khallad 38:48:3 → وَٱلَّيۡسَعَ"
+  - "hafs 6:86:2 → وَٱلۡيَسَعَ"
+  - "hafs 38:48:3 → وَٱلۡيَسَعَ"
 - page: 262
   n: 3
   state: "holds"
@@ -1663,5 +1657,4 @@ rulings:
   engine_checked:
   - "bazzi 6:109:17 → إِنَّهَا"
   - "hafs 6:109:17 → أَنَّهَآ"
-  not_asked:
-  - "shuba wujūh «إِنَّهَآ» | «أَنَّهَآ» (kasr first)"
+  - "shuba 6:109:17 farsh → إِنَّهَآ | أَنَّهَآ"

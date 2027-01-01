@@ -651,31 +651,41 @@ rulings:
   - "warsh 2:27:14 → يُوصَلَ [] (no record); all nine inside an āyah, the stop cannot be asked"
 - page: 172
   n: 3
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine differs); the engine's text is unchanged at its 3 places"
-  data: "differs"
-  engine: "differs"
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
   ruling: "Warsh: a lām after ṣād followed by an alif from yāʾ, not at a rāʾs āyah (muṣallā at a stop, yaṣlāhā in al-Isrāʾ, yuṣallā saʿīran, yaṣlā l-nār, taṣlā nāran, lā yaṣlāhā in al-Layl, sa-yaṣlā): two wujūh, taghlīẓ with fatḥ, and tarqīq with taqlīl (the two never mixed, by agreement); the first preferred."
   places: ["2:125:11", "17:18:16", "84:12:1", "87:12:2", "88:4:1", "92:15:2", "111:3:1"]
   engine_checked:
   - "warsh 84:12:1 → وَيُصَلَّىٰ"
   - "warsh 17:18:16 → يَصۡلَىٰهَا"
   - "warsh 92:15:2 → يَصۡلَىٰهَآ"
-  not_asked:
-  - "warsh 87:12:2 → يَصۡلَى (imala_wasl_sakin fath) in waṣl"
-  partly_asked:
-  - "warsh 84:12:1 → وَيُصَلَّىٰ (imala_ya, fath); choices imala_ya [fath, taqlil]; no taghliz_lam"
-  - "warsh 17:18:16 → يَصۡلَىٰهَا (imala_ya, fath); choices [fath, taqlil]"
-  - "warsh 92:15:2 → يَصۡلَىٰهَآ (imala_ya, fath); choices [fath, taqlil]"
+  - "warsh 87:12:2 → يَصۡلَى"
+  - "warsh 87:12:2 rule imala_wasl_sakin → fath"
+  - "warsh 84:12:1 offers imala_ya → fath | taqlil"
+  - "warsh 84:12:1 rule taghliz_lam → taghliz"
+  - "warsh 84:12:1 rule taghliz_lam with imala_ya=taqlil → none said"
+  - "warsh 17:18:16 offers imala_ya → fath | taqlil"
+  - "warsh 17:18:16 rule taghliz_lam → taghliz"
+  - "warsh 17:18:16 rule taghliz_lam with imala_ya=taqlil → none said"
+  - "warsh 92:15:2 offers imala_ya → fath | taqlil"
+  - "warsh 92:15:2 rule taghliz_lam → taghliz"
+  - "warsh 92:15:2 rule taghliz_lam with imala_ya=taqlil → none said"
+  - "warsh 87:12:2 offers imala_ya stopped → fath | taqlil"
 - page: 172
   n: 4
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine not_checked); no place of it can be asked here"
-  data: "differs"
-  engine: "not_checked"
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
   ruling: "Warsh: where that alif is a rāʾs āyah he has taqlīl only, so the lām has tarqīq only: ṣallā in al-Qiyāmah, fa-ṣallā in al-Aʿlā, idhā ṣallā in al-ʿAlaq."
   places: ["75:31:4", "87:15:4", "96:10:3"]
-  not_asked:
-  - "warsh 75:31:4 → صَلّٜىٰ (imala_ras_ay, taqlil only)"
-  - "warsh 87:15:4 → فَصَلّٜىٰ (imala_ras_ay, taqlil only)"
-  - "warsh 96:10:3 → صَلّٜىٰٓ (imala_ras_ay, taqlil only)"
+  engine_checked:
+  - "warsh 75:31:4 → صَلّٜىٰ"
+  - "warsh 75:31:4 offers imala_ras_ay → taqlil"
+  - "warsh 75:31:4 rule taghliz_lam → none said"
+  - "warsh 87:15:4 → فَصَلّٜىٰ"
+  - "warsh 87:15:4 offers imala_ras_ay → taqlil"
+  - "warsh 87:15:4 rule taghliz_lam → none said"
+  - "warsh 96:10:3 → صَلّٜىٰٓ"
+  - "warsh 96:10:3 offers imala_ras_ay → taqlil"
+  - "warsh 96:10:3 rule taghliz_lam → none said"

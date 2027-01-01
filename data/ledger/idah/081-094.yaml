@@ -9,9 +9,9 @@ rulings:
   engine_checked:
   - "ibn_wardan 2:13:12 → ٱلسُّفَهَآءُۗ"
   - "ruways 26:4:6 → ٱلسَّمَآءِ"
-  not_asked:
-  - "rawh 2:13:12 → (muttasil, tawassut)"
-  - "ishaq 2:13:12 → (muttasil, tawassut); khalaf_an_hamzah there ishba"
+  - "rawh 2:13:12 rule muttasil → tawassut"
+  - "ishaq 2:13:12 rule muttasil → tawassut"
+  - "khalaf_an_hamzah 2:13:12 rule muttasil → ishba"
   partly_asked:
   - "ibn_wardan 2:13:12 → ٱلسُّفَهَآءُۗ (muttasil, tawassut)"
   - "ruways 26:4:6 → ٱلسَّمَآءِ (muttasil, tawassut)"
@@ -55,8 +55,7 @@ rulings:
   engine_checked:
   - "ishaq 2:4:3 → بِمَآ"
   - "ishaq 26:4:6 → ٱلسَّمَآءِ"
-  not_asked:
-  - "idris 2:4:3 → same as ishaq"
+  - "idris 2:4:3 → بِمَآ"
   partly_asked:
   - "ishaq 2:4:3 → بِمَآ (munfasil, tawassut); khalaf_an_hamzah ishba"
   - "ishaq 26:4:6 → ٱلسَّمَآءِ (muttasil, tawassut)"
@@ -109,9 +108,8 @@ rulings:
   ruling: "Footnote 3: the three agree on qaṣr of the līn before a hamzah."
   engine_checked:
   - "ruways 5:31:10 → سَوۡءَةَ"
-  not_asked:
-  - "rawh 5:31:10 → (lin_hamz, qasr)"
-  - "ishaq 5:31:10 → (lin_hamz, qasr)"
+  - "rawh 5:31:10 rule lin_hamz → qasr"
+  - "ishaq 5:31:10 rule lin_hamz → qasr"
   partly_asked:
   - "ruways 5:31:10 → سَوۡءَةَ (lin_hamz, qasr)"
 - page: 85
@@ -144,9 +142,8 @@ rulings:
   ruling: "Footnote 1: the three agree, as their uṣūl, in the madd ʿāriḍ for the sukūn (at a stop)."
   engine_checked:
   - "ibn_wardan 2:4:12 → يُوقِنُونَ"
-  not_asked:
-  - "ruways 3:2:x → choices madd_arid [qasr, tawassut, ishba]"
-  - "qalun 2:4:10 → choices madd_arid [qasr, tawassut, ishba] (the aṣl)"
+  - "ruways 3:2:7 offers madd_arid stopped → ishba | tawassut | qasr"
+  - "qalun 2:4:12 offers madd_arid stopped → ishba | tawassut | qasr"
   partly_asked:
   - "ibn_wardan 2:4:12 → يُوقِنُونَ (madd_arid, qasr); choices [qasr, tawassut, ishba]"
 - page: 86
@@ -298,8 +295,7 @@ rulings:
   places: ["43:58:2"]
   engine_checked:
   - "ibn_wardan 43:58:2 → ءَاٰ۬لِهَتُنَا"
-  not_asked:
-  - "ibn_jammaz 43:58:2 → same"
+  - "ibn_jammaz 43:58:2 → ءَاٰ۬لِهَتُنَا"
   partly_asked:
   - "ibn_wardan 43:58:2 → ءَاٰ۬لِهَتُنَا (no record)"
 - page: 89
@@ -400,8 +396,7 @@ rulings:
   places: ["46:20:7"]
   engine_checked:
   - "ishaq 46:20:7 → أَذۡهَبۡتُمۡ"
-  not_asked:
-  - "khalaf_an_hamzah 46:20:7 → the same"
+  - "khalaf_an_hamzah 46:20:7 → أَذۡهَبۡتُمۡ"
   partly_asked:
   - "ishaq 46:20:7 → أَذۡهَبۡتُمۡ (hamzatayn_listed, single_hamza)"
 - page: 91
@@ -546,7 +541,24 @@ rulings:
   - "ishaq, khalaf_an_hamzah 29:28:5 → أَءِنَّكُمۡ"
   - "ishaq, khalaf_an_hamzah 29:29:1 → أَئِنَّكُمۡ"
   - "ishaq, khalaf_an_hamzah 79:11:1 → أَءِذَا"
-  not_asked:
-  - "idris equals ishaq at all of them"
+  - "idris 13:5:5 rule hamzatayn_maksurah → tahqiq"
+  - "idris 13:5:8 rule hamzatayn_maksurah → tahqiq"
+  - "idris 17:49:2 rule hamzatayn_maksurah → tahqiq"
+  - "idris 17:49:6 rule hamzatayn_maksurah → tahqiq"
+  - "idris 27:67:4 rule hamzatayn_maksurah → tahqiq"
+  - "idris 27:67:8 rule hamzatayn_maksurah → tahqiq"
+  - "idris 29:28:5 rule hamzatayn_maksurah → tahqiq"
+  - "idris 29:29:1 rule hamzatayn_maksurah → tahqiq"
+  - "idris 37:16:1 rule hamzatayn_maksurah → tahqiq"
+  - "idris 37:16:6 rule hamzatayn_maksurah → tahqiq"
+  - "idris 37:53:1 rule hamzatayn_maksurah → tahqiq"
+  - "idris 37:53:6 rule hamzatayn_maksurah → tahqiq"
+  - "idris 56:47:3 rule hamzatayn_maksurah → tahqiq"
+  - "idris 56:47:8 rule hamzatayn_maksurah → tahqiq"
+  - "idris 79:10:2 rule hamzatayn_maksurah → tahqiq"
+  - "idris 79:11:1 rule hamzatayn_maksurah → tahqiq"
+  - "idris 29:28:5 → أَءِنَّكُمۡ"
+  - "idris 29:29:1 → أَئِنَّكُمۡ"
+  - "idris 79:11:1 → أَءِذَا"
   partly_asked:
   - "ishaq equals khalaf_an_hamzah at all 16 slots (e.g. 29:28:5 → أَءِنَّكُمۡ, 29:29:1 → أَئِنَّكُمۡ, 79:11:1 → أَءِذَا, all tahqiq)"

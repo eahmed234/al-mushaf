@@ -71,8 +71,8 @@ rulings:
   engine_checked:
   - "ruways 12:29:10 → ٱلۡخَاطِـِٔينَ"
   - "ishaq 12:29:10 → ٱلۡخَاطِـِٔينَ"
-  not_asked:
-  - "ibn_wardan --stop 12:29 and 15:95 → hadhf at the stop"
+  - "ibn_wardan 12:29:10 rule hadhf_damm stopped → hadhf"
+  - "ibn_wardan 15:95:3 rule hadhf_damm stopped → hadhf"
   partly_asked:
   - "ruways 12:29:10 → ٱلۡخَاطِـِٔينَ (hadhf_damm, tahqiq)"
   - "ishaq 12:29:10 → ٱلۡخَاطِـِٔينَ (hadhf_damm, tahqiq)"

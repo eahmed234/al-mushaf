@@ -133,8 +133,7 @@ rulings:
   - "ibn_wardan 11:77:5 → سِيٓءَ"
   - "ibn_wardan 67:27:4 → سِيٓـَٔتۡ"
   - "rawh 11:77:5 → سِيٓءَ"
-  not_asked:
-  - "rawh 67:27:4 no record"
+  - "rawh 67:27:4 rule farsh_feature → none said"
   partly_asked:
   - "ruways 11:77:5 «سِيٓءَ» (ishmam)"
   - "ruways 67:27:4 «سِيٓـَٔتۡ» (ishmam)"

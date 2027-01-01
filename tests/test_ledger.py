@@ -45,7 +45,7 @@ def row(**kw):
 
 # the entries of data/ledger that no question is made of, and those asked in part. Ceilings, pinned from the committed data: an
 # entry leaves when its question is written in a form of checks/ledger.py; neither number is raised without a reason in the commit.
-INERT_MAX = {"not_asked": 1178, "partly_asked": 2281}
+INERT_MAX = {"not_asked": 83, "partly_asked": 2260}
 
 
 def ceiling_problems(rows) -> list[str]:
@@ -394,6 +394,7 @@ class Kinds(unittest.TestCase):
         "between": ("warsh", "2 to 3", "", "none | sakt"),
         "basmalah": ("hafs", "9:1:1", "", "basmala"),
         "offers": ("warsh", "8:43:8", "imala_ya_ra", "taqlil"),
+        "farsh": ("hisham", "6:80:4", "", "one wajh"),
         "ra": ("hafs", "77:32:3", "", "tarqiq ; tarqiq"),
         "lam": ("hafs", "3:18:2", "", "tarqiq"),
         "labels": ("bazzi", "61:2:4", "", "no_ha_sakt | ha_sakt"),
@@ -444,6 +445,11 @@ class Kinds(unittest.TestCase):
                 # one good entry does not cover a wrong one beside it
                 both = [self.entry(who, place, kind, arg, a) for a in (right, wrong)]
                 self.assertEqual(self.state(*both), "differs")
+
+    @needs.sources
+    def test_a_key_that_ends_in_a_digit_is_asked(self):
+        for answer, state in (("tashil_ya", "holds"), ("ibdal_waw", "differs")):
+            self.assertEqual(self.state(self.entry("qalun", "12:58:1", "offers", "hamzatayn_kal_d1", answer)), state)
 
     @needs.sources
     def test_the_order_and_the_rest_of_a_list(self):

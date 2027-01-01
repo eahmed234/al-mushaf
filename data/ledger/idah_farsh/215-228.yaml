@@ -101,8 +101,7 @@ rulings:
   - "ishaq 2:282:112 → يُضَآرَّ"
 - page: 216
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 2
@@ -118,10 +117,13 @@ rulings:
   - ruwat: ["ruways", "rawh"]
     reading: "sukun of the dal (footnote 1)"
     khulf: false
-  not_asked:
-  - "ibn_wardan «قَدَرُهُۥ»"
-  - "ishaq «قَدَرُهُۥ»"
-  - "ruways «قَدۡرُهُۥ»"
+  engine_checked:
+  - "ibn_wardan 2:236:17 → قَدَرُهُۥ"
+  - "ibn_wardan 2:236:20 → قَدَرُهُۥ"
+  - "ishaq 2:236:17 → قَدَرُهُۥ"
+  - "ishaq 2:236:20 → قَدَرُهُۥ"
+  - "ruways 2:236:17 → قَدۡرُهُۥ"
+  - "ruways 2:236:20 → قَدۡرُهُۥ"
 - page: 216
   n: 2
   state: "holds"
@@ -221,8 +223,7 @@ rulings:
   - "rawh 7:69:22 → بَصۡطَةٗۖ"
 - page: 217
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 2
@@ -232,8 +233,8 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
     reading: "with sin; the ten agree"
     khulf: false
-  not_asked:
-  - "all twenty «بَسۡطَةٗ»"
+  engine_checked:
+  - "all twenty 2:247:32 → بَسۡطَةٗ"
 - page: 218
   n: 1
   state: "holds"
@@ -252,8 +253,7 @@ rulings:
   engine_checked:
   - "ibn_wardan 2:246:24 → عَسَيۡتُمُۥ"
   - "ruways 2:246:24 → عَسَيۡتُمۡ"
-  not_asked:
-  - "ishaq 47:22:2 (fath, per helper group)"
+  - "ishaq 47:22:2 → عَسَيۡتُمۡ"
 - page: 218
   n: 2
   state: "holds"

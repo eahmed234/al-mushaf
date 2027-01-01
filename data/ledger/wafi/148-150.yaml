@@ -24,8 +24,8 @@ rulings:
   engine_checked:
   - "warsh 20:23:4 → ٱلۡكُبۡرٜى"
   - "warsh 79:43:4 → ذِكۡرٜىٰهَآ"
-  not_asked:
-  - "warsh 2:113:4 → ٱلنَّصَٰرٜىٰ (imala_ya_ra, taqlil), only taqlil offered"
+  - "warsh 2:113:4 → ٱلنَّصَٰرٜىٰ"
+  - "warsh 2:113:4 offers imala_ya_ra → taqlil"
   partly_asked:
   - "warsh 20:23:4 → ٱلۡكُبۡرٜى (imala_ya_ra, taqlil)"
   - "warsh 79:43:4 → ذِكۡرٜىٰهَآ (imala_ya_ra, taqlil)"
@@ -66,8 +66,8 @@ rulings:
   - "warsh 2:276:3 → ٱلرِّبَوٰاْ"
   - "warsh 17:23:15 → كِلَاهُمَا"
   - "warsh 24:35:7 → كَمِشۡكَوٰةٖ"
-  not_asked:
-  - "warsh 2:207:7 → مَرۡضَاتِ (imala_listed, fath) only fath offered"
+  - "warsh 2:207:7 → مَرۡضَاتِ"
+  - "warsh 2:207:7 offers imala_listed → fath"
   partly_asked:
   - "warsh 66:1:10 → مَرۡضَاتَ (imala_listed, fath)"
   - "warsh 2:276:3 → ٱلرِّبَوٰاْ (imala_listed, fath)"
@@ -122,14 +122,14 @@ rulings:
   - "warsh 91:2:3 → تَلَىٰهَا (imala_ras_ay_ha) [fath, taqlil]; 79:46:9 ضُحَىٰهَا the same"
 - page: 149
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Warsh: excepted from n 1 is a verse end with hā whose alif is after a rāʾ, i.e. dhikrāhā in al-Nāziʿāt: taqlīl only (by \"wa-dhū l-rāʾ Warshun bayna bayn\")."
   places: ["79:43:4"]
-  not_asked:
-  - "warsh 79:43:4 → ذِكۡرٜىٰهَآ (imala_ya_ra, taqlil) only taqlil"
+  engine_checked:
+  - "warsh 79:43:4 → ذِكۡرٜىٰهَآ"
+  - "warsh 79:43:4 offers imala_ya_ra → taqlil"
 - page: 149
   n: 3
   state: "not_testable"
@@ -181,18 +181,17 @@ rulings:
   - "susi 12:5:5 → رُۥيٜاكَ (imala_listed, taqlil)"
 - page: 149
   n: 8
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 3 places"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   ruling: "Abū ʿAmr (both ruwāt): taqlīl in the alifs at the āyah ends of the eleven sūrahs."
   places: ["20:2:5", "93:1:1", "91:1:2", "53:44:4"]
   engine_checked:
   - "duri_abuamr 20:2:5 → لِتَشۡقٜىٰ"
   - "susi 93:1:1 → وَٱلضُّحٜىٰ"
   - "duri_abuamr 91:1:2 → وَضُحٜىٰهَا"
-  not_asked:
-  - "duri_abuamr 20:10:18 → هُدٗى (imala_ya, fath) only fath; susi the same; 75:36:5 سُدًى the same"
+  - "duri_abuamr, susi 20:10:18 at a stop → هُدٜٗى"
+  - "duri_abuamr, susi 75:36:5 at a stop → سُدًٜى"
   partly_asked:
   - "duri_abuamr 20:2:5 → لِتَشۡقٜىٰ (imala_ras_ay, taqlil)"
   - "susi 93:1:1 → وَٱلضُّحٜىٰ (imala_ras_ay, taqlil)"
@@ -265,8 +264,8 @@ rulings:
   engine_checked:
   - "khalaf_an_hamzah 11:72:2 → يَٰوَيۡلَتٜىٰٓ"
   - "khalaf_an_hamzah 2:223:6 → أَنّٜىٰ"
-  not_asked:
-  - "khalaf_an_hamzah 39:56:4, 12:84:4 → (imala_ya, imala)"
+  - "khalaf_an_hamzah 39:56:4 rule imala_ya → imala"
+  - "khalaf_an_hamzah 12:84:4 rule imala_ya → imala"
   partly_asked:
   - "khalaf_an_hamzah 11:72:2 → يَٰوَيۡلَتٜىٰٓ (imala_ya, imala)"
   - "khalaf_an_hamzah 2:223:6 → أَنّٜىٰ (imala_ya, imala); 89:23:7 the same"
@@ -280,8 +279,7 @@ rulings:
   engine_checked:
   - "warsh 11:72:2 → يَٰوَيۡلَتَىٰٓ"
   - "warsh 2:223:6 → أَنَّىٰ"
-  not_asked:
-  - "warsh 12:84:4 → (imala_ya) [fath, taqlil]"
+  - "warsh 12:84:4 offers imala_ya → fath | taqlil"
   partly_asked:
   - "warsh 11:72:2 → يَٰوَيۡلَتَىٰٓ (imala_ya, fath) offered [fath, taqlil]"
   - "warsh 2:223:6 → أَنَّىٰ (imala_ya, fath) [fath, taqlil]; 89:23:7 the same"
@@ -335,18 +333,17 @@ rulings:
   - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 18:33:1 stopped on → كِلۡتَا"
 - page: 150
   n: 7
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 3 places"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   ruling: "Ḥamzah: imālah of the alif of the triliteral past verbs khāba, khāfa, ṭāba (only fa-nkiḥū mā ṭāba lakum), ḍāqat, ḥāqa, zāgha, jāʾa, shāʾa, zāda, however they come (with the subject pronoun or tāʾ al-taʾnīth or bare; zāghat is excepted on wafi 151)."
   places: ["20:61:13", "20:111:6", "14:14:9", "4:128:3", "4:9:9", "4:3:9", "9:25:16", "6:10:6", "53:17:2", "61:5:15", "2:92:2", "12:18:1", "6:149:6", "2:247:31", "9:124:15"]
   engine_checked:
   - "khalaf_an_hamzah 4:3:9 → طٜابَ"
   - "khalaf_an_hamzah 61:5:15 → زٜاغُوٓاْ"
   - "khalaf_an_hamzah 9:124:15 → فَزٜادَتۡهُمۡ"
-  not_asked:
-  - "khalaf_an_hamzah 36:13:7 → جَآءَهَا (imala_wasl_sakin, fath), no imala_jaa_shaa record; khallad the same"
+  - "khalaf_an_hamzah, khallad 36:13:7 → جٜآءَهَا"
+  - "khalaf_an_hamzah, khallad 36:13:7 rule imala_jaa_shaa → imala"
   partly_asked:
   - "khalaf_an_hamzah 4:3:9 → طٜابَ (imala_fiil, imala)"
   - "khalaf_an_hamzah 61:5:15 → زٜاغُوٓاْ (imala_fiil, imala)"
@@ -388,8 +385,8 @@ rulings:
   - "ibn_dhakwan 6:149:6 → شٜآءَ"
   - "ibn_dhakwan 2:10:4 → فَزٜادَهُمُ"
   - "ibn_dhakwan 9:124:15 → فَزَادَتۡهُمۡ"
-  not_asked:
-  - "ibn_dhakwan 36:13:7 → جَآءَهَا (imala_wasl_sakin, fath): see n 7"
+  - "ibn_dhakwan 36:13:7 → جٜآءَهَا"
+  - "ibn_dhakwan 36:13:7 rule imala_jaa_shaa → imala"
   partly_asked:
   - "ibn_dhakwan 6:149:6 → شٜآءَ (imala_jaa_shaa, imala)"
   - "ibn_dhakwan 2:10:4 → فَزٜادَهُمُ (imala_zad, imala)"

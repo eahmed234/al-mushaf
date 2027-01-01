@@ -60,8 +60,7 @@ rulings:
   ruling: "Iskān (stopping on the letter bare of its vowel) is the root of the stop, for every reader; rawm and ishmām are branches of it (explained on 174)."
   engine_checked:
   - "duri_abuamr 1:5:4 → نَسۡتَعِينُ"
-  not_asked:
-  - "qalun 1:5:4 → the same"
+  - "qalun 1:5:4 at a stop → نَسۡتَعِينُ"
   partly_asked:
   - "duri_abuamr 1:5:4 → نَسۡتَعِينُ [('madd_arid', 'qasr')], madd_arid qasr/tawassut/ishba (the stop with iskān)"
 - page: 174

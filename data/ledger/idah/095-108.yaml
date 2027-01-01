@@ -43,8 +43,7 @@ rulings:
   engine_checked:
   - "ibn_wardan 46:32:14 → أَوۡلِيَآءُۚ"
   - "rawh 46:32:14 → أَوۡلِيَآءُۚ أُوْلَٰٓئِكَ"
-  not_asked:
-  - "ruways 46:32:14 → (hamzatayn_kal_kasr, tashil_thaniya)"
+  - "ruways 46:32:14 rule hamzatayn_kal_kasr → tashil_thaniya"
   partly_asked:
   - "ibn_wardan 46:32:14 → أَوۡلِيَآءُۚ + ا۬وْلَٰٓئِكَ (hamzatayn_kal_kasr, tashil_thaniya)"
   - "rawh 46:32:14 → أَوۡلِيَآءُۚ أُوْلَٰٓئِكَ (hamzatayn_kal_kasr, tahqiq)"
@@ -65,8 +64,7 @@ rulings:
   engine_checked:
   - "rawh 7:34:5 → جَآءَ أَجَلُهُمۡ"
   - "rawh 2:31:12 → هَٰؤُلَآءِ"
-  not_asked:
-  - "rawh 46:32:14 → (hamzatayn_kal_kasr, tahqiq)"
+  - "rawh 46:32:14 rule hamzatayn_kal_kasr → tahqiq"
   partly_asked:
   - "rawh 7:34:5 → جَآءَ أَجَلُهُمۡ (hamzatayn_kal_fath, tahqiq)"
   - "rawh 2:31:12 → هَٰؤُلَآءِ (hamzatayn_kal_kasr, tahqiq)"
@@ -80,17 +78,16 @@ rulings:
   ruling: "Ends the sentence of page 96 (Rawḥ's taḥqīq likened to the differing kind) and lists the five kinds of differing vowels with examples; no new reading."
 - page: 98
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Rawḥ reads both hamzahs with taḥqīq in the three agreeing kinds and in the five differing kinds."
   places: ["49:9:17", "23:44:7", "12:43:17", "26:4:6", "2:142:18"]
-  not_asked:
-  - "rawh 49:9:17 → (hamzatayn_kal_d1, tahqiq)"
-  - "rawh 23:44:7 → (hamzatayn_kal_d2, tahqiq)"
-  - "rawh 12:43:17 → (hamzatayn_kal_d3, tahqiq)"
-  - "rawh 2:142:18 → (hamzatayn_kal_d5, tahqiq)"
+  engine_checked:
+  - "rawh 49:9:17 rule hamzatayn_kal_d1 → tahqiq"
+  - "rawh 23:44:7 rule hamzatayn_kal_d2 → tahqiq"
+  - "rawh 12:43:17 rule hamzatayn_kal_d3 → tahqiq"
+  - "rawh 2:142:18 rule hamzatayn_kal_d5 → tahqiq"
 - page: 98
   n: 2
   state: "holds"
@@ -113,8 +110,7 @@ rulings:
   places: ["23:44:7"]
   engine_checked:
   - "ibn_wardan 23:44:7 → جَآءَ ا۬مَّةٗ"
-  not_asked:
-  - "ruways 23:44:7 → (hamzatayn_kal_d2, tashil_waw)"
+  - "ruways 23:44:7 rule hamzatayn_kal_d2 → tashil_waw"
   partly_asked:
   - "ibn_wardan 23:44:7 → جَآءَ ا۬مَّةٗ (hamzatayn_kal_d2, tashil_waw)"
 - page: 98
@@ -165,10 +161,9 @@ rulings:
   places: ["7:34:5", "46:32:14", "23:44:7", "2:142:18"]
   engine_checked:
   - "ishaq 7:34:5 → جٜآءَ أَجَلُهُمۡ"
-  not_asked:
-  - "ishaq 46:32:14 → (hamzatayn_kal_kasr, tahqiq)"
-  - "ishaq 23:44:7 → (hamzatayn_kal_d2, tahqiq)"
-  - "ishaq 2:142:18 → (hamzatayn_kal_d5, tahqiq)"
+  - "ishaq 46:32:14 rule hamzatayn_kal_kasr → tahqiq"
+  - "ishaq 23:44:7 rule hamzatayn_kal_d2 → tahqiq"
+  - "ishaq 2:142:18 rule hamzatayn_kal_d5 → tahqiq"
   partly_asked:
   - "ishaq 7:34:5 → جٜآءَ أَجَلُهُمۡ (hamzatayn_kal_fath, tahqiq)"
 - page: 100

@@ -253,8 +253,7 @@ rulings:
   - "ruways 10:11:10 → أَجَلَهُمۡۖ"
   - "ishaq 10:11:8 → لَقُضِيَ"
   - "ishaq 10:11:10 → أَجَلُهُمۡۖ"
-  not_asked:
-  - "ibn_wardan «أَجَلُهُمُۥۖ» (silah of the mim, usul)"
+  - "ibn_wardan 10:11:10 → أَجَلُهُمُۥۖ"
 - page: 275
   n: 1
   state: "holds"

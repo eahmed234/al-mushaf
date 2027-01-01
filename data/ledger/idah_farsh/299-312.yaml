@@ -459,8 +459,7 @@ rulings:
   - "ishaq 19:6:2 → وَيَرِثُ"
 - page: 305
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 19
@@ -473,9 +472,19 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"]
     reading: "the same (footnote 2)"
     khulf: false
-  not_asked:
-  - "ishaq «عُتِيّٗا» (19:8, 19:69) «وَبُكِيّٗا۩» «صُلِيّٗا» «جُثِيّٗا» (19:68, 19:72)"
-  - "ruways the same"
+  engine_checked:
+  - "ishaq 19:8:14 → عُتِيّٗا"
+  - "ishaq 19:69:10 → عُتِيّٗا"
+  - "ishaq 19:58:29 → وَبُكِيّٗا۩"
+  - "ishaq 19:70:8 → صُلِيّٗا"
+  - "ishaq 19:68:8 → جُثِيّٗا"
+  - "ishaq 19:72:8 → جُثِيّٗا"
+  - "ruways 19:8:14 → عُتِيّٗا"
+  - "ruways 19:69:10 → عُتِيّٗا"
+  - "ruways 19:58:29 → وَبُكِيّٗا۩"
+  - "ruways 19:70:8 → صُلِيّٗا"
+  - "ruways 19:68:8 → جُثِيّٗا"
+  - "ruways 19:72:8 → جُثِيّٗا"
 - page: 305
   n: 3
   state: "holds"
@@ -681,8 +690,11 @@ rulings:
   - "ishaq 19:91:4 → وَلَدٗا"
   - "ishaq 19:92:6 → وَلَدًا"
   - "ishaq 43:81:5 → وَلَدٞ"
-  not_asked:
-  - "ruways the same"
+  - "ruways 19:77:8 → وَوَلَدًا"
+  - "ruways 19:88:4 → وَلَدٗا"
+  - "ruways 19:91:4 → وَلَدٗا"
+  - "ruways 19:92:6 → وَلَدًا"
+  - "ruways 43:81:5 → وَلَدٞ"
 - page: 308
   n: 2
   state: "holds"
@@ -707,8 +719,7 @@ rulings:
   - "ibn_wardan 71:21:11 → وَوَلَدُهُۥ"
 - page: 308
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 19
@@ -721,9 +732,11 @@ rulings:
   - ruwat: ["ruways", "rawh", "ishaq", "idris"]
     reading: "the same (footnote 3)"
     khulf: false
-  not_asked:
-  - "ibn_wardan «تَكَادُ» (both)"
-  - "ruways «تَكَادُ» (both)"
+  engine_checked:
+  - "ibn_wardan 19:90:1 → تَكَادُ"
+  - "ibn_wardan 42:5:1 → تَكَادُ"
+  - "ruways 19:90:1 → تَكَادُ"
+  - "ruways 42:5:1 → تَكَادُ"
 - page: 309
   n: 1
   state: "holds"
@@ -764,8 +777,8 @@ rulings:
   engine_checked:
   - "ishaq 20:13:1 → وَأَنَا"
   - "ishaq 20:13:2 → ٱخۡتَرۡتُكَ"
-  not_asked:
-  - "ruways the same"
+  - "ruways 20:13:1 → وَأَنَا"
+  - "ruways 20:13:2 → ٱخۡتَرۡتُكَ"
 - page: 309
   n: 3
   state: "holds"

@@ -10,8 +10,8 @@ rulings:
   places: ["12:90:16"]
   engine_checked:
   - "ruways 12:90:16 → يَتَّقِ"
-  not_asked:
-  - "ruways 2:40 --stop → فَٱرۡهَبُونِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 2:40:13 at a stop → فَٱرۡهَبُونِۦ"
+  - "ruways 2:40:13 rule ya_zaida_listed stopped → kept_both"
   partly_asked:
   - "ruways 12:90:16 → يَتَّقِ (ya_zaida_listed, dropped)"
 - page: 171
@@ -73,8 +73,8 @@ rulings:
   ruling: "General: Abū Jaʿfar keeps the yāʾāt he keeps in waṣl only."
   engine_checked:
   - "ibn_wardan 18:39:14 → تَرَنِۦ"
-  not_asked:
-  - "ibn_wardan 14:40 --stop → دُعَآءِ (ya_zaida_listed, kept_wasl): no yāʾ at the stop"
+  - "ibn_wardan 14:40:9 at a stop → دُعَآءِ"
+  - "ibn_wardan 14:40:9 rule ya_zaida_listed stopped → kept_wasl"
   partly_asked:
   - "ibn_wardan 18:39:14 → تَرَنِۦ (ya_zaida_listed, kept_wasl): yāʾ in waṣl"
 - page: 173
@@ -86,8 +86,8 @@ rulings:
   ruling: "General: Yaʿqūb keeps the yāʾāt he keeps in both states."
   engine_checked:
   - "ruways 18:39:14 → تَرَنِۦ"
-  not_asked:
-  - "ruways 2:40 --stop → فَٱرۡهَبُونِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 2:40:13 at a stop → فَٱرۡهَبُونِۦ"
+  - "ruways 2:40:13 rule ya_zaida_listed stopped → kept_both"
   partly_asked:
   - "ruways 18:39:14 → تَرَنِۦ (ya_zaida_listed, kept_both)"
 - page: 173
@@ -201,15 +201,15 @@ rulings:
   - "rawh 12:12:4 → يَرۡتَعۡ (no record)"
 - page: 175
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   stop: true
   ruling: "Exception 4: fa-bashshir ʿibādi (al-Zumar 17): Yaʿqūb drops the yāʾ in waṣl (two sākins meet) and keeps it at a stop, the word being the head of an āyah."
   places: ["39:17:12"]
-  not_asked:
-  - "rawh 39:17 --stop → عِبَادِۦ (ya_zaida_listed, kept_waqf)"
+  engine_checked:
+  - "rawh 39:17:12 at a stop → عِبَادِۦ"
+  - "rawh 39:17:12 rule ya_zaida_listed stopped → kept_waqf"
 - page: 175
   n: 5
   state: "not_testable"
@@ -232,8 +232,8 @@ rulings:
   - "ruways 7:195:26 → تُنظِرُونِۦ"
   - "ruways 13:36:25 → مَـَٔابِۦ"
   - "ruways 15:69:4 → تُخۡزُونِۦ"
-  not_asked:
-  - "ruways 2:41 --stop → فَٱتَّقُونِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 2:41:18 at a stop → فَٱتَّقُونِۦ"
+  - "ruways 2:41:18 rule ya_zaida_listed stopped → kept_both"
   partly_asked:
   - "ruways 7:195:26 → تُنظِرُونِۦ (ya_zaida_listed, kept_both)"
   - "ruways 13:36:25 → مَـَٔابِۦ (ya_zaida_listed, kept_both)"

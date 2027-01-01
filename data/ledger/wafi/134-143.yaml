@@ -46,8 +46,8 @@ rulings:
   places: ["4:155:14"]
   engine_checked:
   - "khallad 4:155:14 → بَلۡ طَبَعَ"
-  not_asked:
-  - "khallad 4:155:14 --choice idgham_hal_bal_za_zay_tah@4:155:14=idgham → بَل طَّبَعَ (idgham)"
+  - "khallad 4:155:14 with idgham_hal_bal_za_zay_tah@4:155:14=idgham → بَل طَّبَعَ"
+  - "khallad 4:155:14 rule idgham_hal_bal_za_zay_tah with idgham_hal_bal_za_zay_tah@4:155:14=idgham → idgham"
   partly_asked:
   - "khallad 4:155:14 → بَلۡ طَبَعَ (idgham_hal_bal_za_zay_tah, izhar); choices list idgham_hal_bal_za_zay_tah@4:155:14 [izhar, idgham]"
 - page: 134
@@ -179,16 +179,25 @@ rulings:
 - page: 135
   n: 2
   state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine agrees); no place of it can be asked here"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 16 places"
   data: "differs"
   engine: "agrees"
   ruling: "Māliyah halaka (al-Ḥāqqah 28-29), joined: every reader has two wujūh, idghām of the first hāʾ (of the sakt) into the second, and iẓhār; idghām is named first, no preference stated."
   places: ["69:28:4"]
-  not_asked:
-  - "qalun 69:28 stop=False → مَالِيَه (idgham_saghir, idgham); choices idgham_saghir@69:28:4 [idgham, izhar]; with izhar → مَالِيَهۡۜ"
-  - "warsh 69:28 stop=False → مَالِيَهۡۜ (izhar); choices [izhar, idgham]"
-  - "hafs 69:28 stop=False → مَالِيَهۡۜ (idgham_saghir, izhar); choices [izhar, idgham]"
-  - "khalaf_an_hamzah, khallad 69:28 stop=False → مَالِيَه۠ۜ (hāʾ marked dropped in waṣl), no record, no idghām choice"
+  engine_checked:
+  - "qalun 69:28:4 → مَالِيَه"
+  - "qalun 69:28:4 rule idgham_saghir → idgham"
+  - "qalun 69:28:4 offers idgham_saghir → idgham | izhar"
+  - "qalun 69:28:4 with idgham_saghir@69:28:4=izhar → مَالِيَهۡۜ"
+  - "warsh 69:28:4 → مَالِيَهۡۜ"
+  - "warsh 69:28:4 rule idgham_saghir → izhar"
+  - "warsh 69:28:4 offers idgham_saghir → izhar | idgham"
+  - "hafs 69:28:4 → مَالِيَهۡۜ"
+  - "hafs 69:28:4 rule idgham_saghir → izhar"
+  - "hafs 69:28:4 offers idgham_saghir → izhar | idgham"
+  - "khalaf_an_hamzah, khallad 69:28:4 → مَالِيَه۠"
+  - "khalaf_an_hamzah, khallad 69:28:4 rule idgham_saghir → none said"
+  - "khalaf_an_hamzah, khallad 69:28:4 offers idgham_saghir → not offered"
 - page: 135
   n: 3
   state: "holds"
@@ -321,9 +330,8 @@ rulings:
   places: ["36:1:1"]
   engine_checked:
   - "warsh 36:1:1 → يسٓ"
-  not_asked:
-  - "shuba 36:1:1 → (idgham_saghir_word, idgham)"
-  - "khalaf_an_hamzah 36:1:1 → (idgham_saghir_word, izhar)"
+  - "shuba 36:1:1 rule idgham_saghir_word → idgham"
+  - "khalaf_an_hamzah 36:1:1 rule idgham_saghir_word → izhar"
   partly_asked:
   - "warsh 36:1:1 → يسٓ (idgham_saghir_word, idgham); one choice only"
 - page: 136
@@ -335,22 +343,20 @@ rulings:
   places: ["68:1:1"]
   engine_checked:
   - "warsh 68:1:1 → نٓۚ"
-  not_asked:
-  - "shuba 68:1:1 → (idgham)"
+  - "shuba 68:1:1 rule idgham_saghir_word → idgham"
   partly_asked:
   - "warsh 68:1:1 → نٓۚ (idgham_saghir_word, izhar); choices idgham_saghir_word@68:1:1 [izhar, idgham]"
 - page: 137
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Nāfiʿ, Ibn Kathīr and ʿĀṣim show the dāl at the dhāl in Kāf-Hā-Yā-ʿAyn-Ṣād dhikru (Maryam 1-2); the rest merge."
   places: ["19:1:1"]
-  not_asked:
-  - "shuba 19:1:1 → (idgham_saghir_word, izhar)"
-  - "hisham 19:1:1 → (idgham_saghir_word, idgham)"
-  - "duri_abuamr 19:1:1 → (idgham_saghir_word, idgham)"
+  engine_checked:
+  - "shuba 19:1:1 rule idgham_saghir_word → izhar"
+  - "hisham 19:1:1 rule idgham_saghir_word → idgham"
+  - "duri_abuamr 19:1:1 rule idgham_saghir_word → idgham"
 - page: 137
   n: 2
   state: "holds"
@@ -423,7 +429,7 @@ rulings:
 - page: 137
   n: 7
   state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 2 places"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 8 places"
   data: "differs"
   engine: "agrees"
   ruling: "Irkab maʿanā (Hūd 42): al-Bazzī, Qālūn and Khallād have a khulf, iẓhār and idghām (that order); Ibn ʿĀmir, Khalaf and Warsh show it, one wajh; the rest (Qunbul, Abū ʿAmr, ʿĀṣim, al-Kisāʾī) merge, one wajh."
@@ -431,9 +437,9 @@ rulings:
   engine_checked:
   - "qalun 11:42:14 → ٱرۡكَب مَّعَنَا"
   - "bazzi 11:42:14 → ٱرۡكَبۡ مَعَنَا"
-  not_asked:
-  - "khallad 11:42:14 → (izhar); choices [izhar, idgham]"
-  - "warsh, khalaf_an_hamzah, ibn_dhakwan 11:42:14 → izhar; qunbul, hafs → idgham"
+  - "khallad 11:42:14 offers idgham_saghir → izhar | idgham"
+  - "warsh, khalaf_an_hamzah, ibn_dhakwan 11:42:14 rule idgham_saghir → izhar"
+  - "qunbul, hafs 11:42:14 rule idgham_saghir → idgham"
   partly_asked:
   - "qalun 11:42:14 → ٱرۡكَب مَّعَنَا (idgham_saghir, idgham); choices [idgham, izhar]"
   - "bazzi 11:42:14 → ٱرۡكَبۡ مَعَنَا (izhar); choices [izhar, idgham]"
@@ -488,8 +494,7 @@ rulings:
   places: ["2:284:21"]
   engine_checked:
   - "qalun 2:284:21 → وَيُعَذِّب مَّن"
-  not_asked:
-  - "duri_abuamr 2:284:21 → (idgham); khalaf_an_hamzah → (idgham); duri_kisai → (idgham)"
+  - "duri_abuamr, khalaf_an_hamzah, duri_kisai 2:284:21 rule idgham_saghir → idgham"
   partly_asked:
   - "qalun 2:284:21 → وَيُعَذِّب مَّن (idgham_saghir, idgham)"
 - page: 137
@@ -526,8 +531,7 @@ rulings:
   - "khallad 2:19:8 → وَبَرۡقٞ يَجۡعَلُونَ"
   - "khallad 2:7:9 → غِشَٰوَةٞۖ وَلَهُمۡ"
   - "khalaf_an_hamzah 24:40:32 → مِن نُّورٍ"
-  not_asked:
-  - "warsh 2:19:8 → (ghunna)"
+  - "warsh 2:19:8 rule idgham_ghunna → ghunna"
   partly_asked:
   - "khallad 2:19:8 → وَبَرۡقٞ يَجۡعَلُونَ (idgham_ghunna, ghunna); 2:7:9 غِشَٰوَةٞۖ وَلَهُمۡ (ghunna)"
   - "khalaf_an_hamzah 24:40:32 → مِن نُّورٍ (no record: nūn merges with ghunnah for him too)"

@@ -23,8 +23,7 @@ rulings:
   - "susi «تُفَجِّر» (final fatḥah gone by idghām kabīr into لنا: uṣūl)"
 - page: 310
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 17
@@ -34,8 +33,8 @@ rulings:
   - ruwat: "all"
     reading: "tashdīd (ḍamm of the tāʾ, fatḥ of the fāʾ, kasr and shaddah of the jīm); no khilāf"
     khulf: false
-  not_asked:
-  - "all twenty «فَتُفَجِّرَ» (place 17:91:8: 0 farsh places, base text)"
+  engine_checked:
+  - "all twenty 17:91:8 → فَتُفَجِّرَ"
 - page: 310
   n: 3
   state: "holds"
@@ -72,8 +71,8 @@ rulings:
   engine_checked:
   - "hafs 34:9:20 → كِسَفٗا"
   - "hafs 26:187:3 → كِسَفٗا"
-  not_asked:
-  - "qalun «كِسۡفٗا» (both)"
+  - "qalun 34:9:20 → كِسۡفٗا"
+  - "qalun 26:187:3 → كِسۡفٗا"
 - page: 310
   n: 5
   state: "holds"
@@ -155,8 +154,7 @@ rulings:
   - "hafs «رَبِّيٓ» sukun"
 - page: 310
   n: 9
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 18
@@ -169,11 +167,15 @@ rulings:
   - ruwat: "rest"
     reading: "no sakt in waṣl"
     khulf: false
-  not_asked:
-  - "hafs «عِوَجَاۜ» / qalun «عِوَجٗا»"
-  - "hafs «مَّرۡقَدِنَاۜۗ» / qalun «مَّرۡقَدِنَاۗ»"
-  - "hafs «مَنۡۜ» / qalun «مَن»"
-  - "hafs «بَلۡۜ» / qalun «بَلۡ»"
+  engine_checked:
+  - "hafs 18:1:11 → عِوَجَاۜ"
+  - "qalun 18:1:11 → عِوَجٗا"
+  - "hafs 36:52:6 → مَّرۡقَدِنَاۜۗ"
+  - "qalun 36:52:6 → مَّرۡقَدِنَاۗ"
+  - "hafs 75:27:2 → مَنۡۜ"
+  - "qalun 75:27:2 → مَن"
+  - "hafs 83:14:2 → بَلۡۜ"
+  - "qalun 83:14:2 → بَل"
 - page: 311
   n: 1
   state: "holds"
@@ -192,8 +194,9 @@ rulings:
   engine_checked:
   - "bazzi 18:2:6 → لَّدُنۡهُۥ"
   - "hafs 18:2:6 → لَّدُنۡهُ"
-  not_asked:
-  - "shuba «لَّدۡنِهِۦ» records silah_ha_mutaharrik=silah, farsh_feature=ishmam"
+  - "shuba 18:2:6 → لَّدۡنِهِۦ"
+  - "shuba 18:2:6 rule silah_ha_mutaharrik → silah"
+  - "shuba 18:2:6 rule farsh_feature → ishmam"
 - page: 311
   n: 2
   state: "holds"
@@ -603,8 +606,8 @@ rulings:
   engine_checked:
   - "qalun 18:76:12 → لَّدُنِي"
   - "hafs 18:76:12 → لَّدُنِّي"
-  not_asked:
-  - "shuba «لَّدۡنِي» record farsh_feature=ishmam"
+  - "shuba 18:76:12 → لَّدۡنِي"
+  - "shuba 18:76:12 rule farsh_feature → ishmam"
 - page: 314
   n: 1
   state: "not_testable"
@@ -753,8 +756,7 @@ rulings:
   - "shuba 18:94:19 → سُدّٗا"
 - page: 314
   n: 9
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 36
@@ -767,9 +769,11 @@ rulings:
   - ruwat: "rest"
     reading: "ḍamm of the sīn"
     khulf: false
-  not_asked:
-  - "hafs «سَدّٗا» (both)"
-  - "shuba «سُدّٗا» (both)"
+  engine_checked:
+  - "hafs 36:9:5 → سَدّٗا"
+  - "hafs 36:9:8 → سَدّٗا"
+  - "shuba 36:9:5 → سُدّٗا"
+  - "shuba 36:9:8 → سُدّٗا"
 - page: 315
   n: 1
   state: "holds"
@@ -909,8 +913,8 @@ rulings:
     khulf: false
   engine_checked:
   - "hafs 18:96:1 → ءَاتُونِي"
-  not_asked:
-  - "shuba «ٱءۡتُونِي» (18:96:1, record ibdal_sakin=tahqiq)"
+  - "shuba 18:96:1 → ٱءۡتُونِي"
+  - "shuba 18:96:1 rule ibdal_sakin → tahqiq"
 - page: 315
   n: 8
   state: "holds"
@@ -977,8 +981,7 @@ rulings:
   - "hafs 18:97:2 → ٱسۡطَٰعُوٓاْ"
 - page: 316
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 18
@@ -988,8 +991,8 @@ rulings:
   - ruwat: "all"
     reading: "ṭāʾ without shaddah, by agreement"
     khulf: false
-  not_asked:
-  - "all twenty «ٱسۡتَطَٰعُواْ» (0 farsh places)"
+  engine_checked:
+  - "all twenty 18:97:6 → ٱسۡتَطَٰعُواْ"
 - page: 316
   n: 5
   state: "holds"
@@ -1085,8 +1088,7 @@ rulings:
   - "hafs 19:58:29 → وَبُكِيّٗا۩"
 - page: 317
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 19
@@ -1099,9 +1101,17 @@ rulings:
   - ruwat: "rest"
     reading: "ḍamm of the first letter"
     khulf: false
-  not_asked:
-  - "hafs «عِتِيّٗا» «صِلِيّٗا» «جِثِيّٗا»"
-  - "qalun «عُتِيّٗا» «صُلِيّٗا» «جُثِيّٗا»"
+  engine_checked:
+  - "hafs 19:8:14 → عِتِيّٗا"
+  - "hafs 19:69:10 → عِتِيّٗا"
+  - "hafs 19:70:8 → صِلِيّٗا"
+  - "hafs 19:68:8 → جِثِيّٗا"
+  - "hafs 19:72:8 → جِثِيّٗا"
+  - "qalun 19:8:14 → عُتِيّٗا"
+  - "qalun 19:69:10 → عُتِيّٗا"
+  - "qalun 19:70:8 → صُلِيّٗا"
+  - "qalun 19:68:8 → جُثِيّٗا"
+  - "qalun 19:72:8 → جُثِيّٗا"
 - page: 317
   n: 2
   state: "holds"
@@ -1308,8 +1318,8 @@ rulings:
   engine_checked:
   - "qalun 19:74:9 → وَرِيّٗا"
   - "hafs 19:74:9 → وَرِءۡيٗا"
-  not_asked:
-  - "at a stop khalaf_an_hamzah «وَّرِۦيٗا», khallad «وَرِۦيٗا» (Hamzah's stop on the hamzah, uṣūl, not stated here)"
+  - "khalaf_an_hamzah 19:74:9 at a stop → وَّرِۦيٗا"
+  - "khallad 19:74:9 at a stop → وَرِۦيٗا"
 - page: 318
   n: 4
   state: "holds"
@@ -1330,8 +1340,11 @@ rulings:
   - "khallad 19:88:4 → وُلۡدٗا"
   - "khallad 19:92:6 → وُلۡدًا"
   - "khallad 43:81:5 → وُلۡدٞ"
-  not_asked:
-  - "hafs «وَوَلَدًا» «وَلَدٗا» «وَلَدًا» «وَلَدٞ»"
+  - "hafs 19:77:8 → وَوَلَدًا"
+  - "hafs 19:88:4 → وَلَدٗا"
+  - "hafs 19:91:4 → وَلَدٗا"
+  - "hafs 19:92:6 → وَلَدًا"
+  - "hafs 43:81:5 → وَلَدٞ"
 - page: 318
   n: 5
   state: "holds"
@@ -1352,8 +1365,7 @@ rulings:
   - "hafs 71:21:11 → وَوَلَدُهُۥٓ"
 - page: 318
   n: 6
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 19
@@ -1366,9 +1378,11 @@ rulings:
   - ruwat: "rest"
     reading: "tāʾ of the feminine"
     khulf: false
-  not_asked:
-  - "qalun «يَكَادُ» (both)"
-  - "hafs «تَكَادُ» (both)"
+  engine_checked:
+  - "qalun 19:90:1 → يَكَادُ"
+  - "qalun 42:5:1 → يَكَادُ"
+  - "hafs 19:90:1 → تَكَادُ"
+  - "hafs 42:5:1 → تَكَادُ"
 - page: 318
   n: 7
   state: "holds"
@@ -1425,16 +1439,18 @@ rulings:
   engine_checked:
   - "bazzi 19:5:5 → وَرَآءِيَ"
   - "khalaf_an_hamzah 19:30:5 → ءَاتَىٰنِي"
+  - "qalun 19:10:4 rule ya_idafa_fath → opened"
+  - "qalun 19:18:2 rule ya_idafa_fath → opened"
+  - "qalun 19:45:2 rule ya_idafa_fath → opened"
+  - "qalun 19:47:6 rule ya_idafa_kasr → opened"
   not_asked:
   - "every slot has a ya_idafa record"
-  - "qalun opens 19:10,18,45,47"
   partly_asked:
   - "bazzi opens 19:5:5 «وَرَآءِيَ», others shown sukūn there"
   - "khalaf_an_hamzah sukūn at 19:30:5 «ءَاتَىٰنِي», the others shown open there"
 - page: 319
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 20
@@ -1447,9 +1463,11 @@ rulings:
   - ruwat: "rest"
     reading: "kasr of the hāʾ"
     khulf: false
-  not_asked:
-  - "khallad «لِأَهۡلِهُ» (both)"
-  - "hafs «لِأَهۡلِهِ» (both)"
+  engine_checked:
+  - "khallad 20:10:5 → لِأَهۡلِهُ"
+  - "khallad 28:29:13 → لِأَهۡلِهُ"
+  - "hafs 20:10:5 → لِأَهۡلِهِ"
+  - "hafs 28:29:13 → لِأَهۡلِهِ"
 - page: 319
   n: 2
   state: "holds"
@@ -1491,8 +1509,7 @@ rulings:
   - "hafs 79:16:6 → طُوًى"
   - "qalun 20:12:9 → طُوَىٰ"
   - "qalun 79:16:6 → طُوَى"
-  not_asked:
-  - "warsh «طُوٜىٰ» (taqlīl, uṣūl)"
+  - "warsh 20:12:9 → طُوٜىٰ"
 - page: 319
   n: 4
   state: "holds"
@@ -1551,8 +1568,7 @@ rulings:
   - "hafs 20:32:1 → وَأَشۡرِكۡهُ"
 - page: 319
   n: 7
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 20
@@ -1565,9 +1581,11 @@ rulings:
   - ruwat: "rest"
     reading: "madd: an alif after the hāʾ with fatḥ, the mīm with kasr (مهادا)"
     khulf: false
-  not_asked:
-  - "hafs «مَهۡدٗا» (both)"
-  - "qalun «مِهَٰدٗا» (both)"
+  engine_checked:
+  - "hafs 20:53:5 → مَهۡدٗا"
+  - "hafs 43:10:5 → مَهۡدٗا"
+  - "qalun 20:53:5 → مِهَٰدٗا"
+  - "qalun 43:10:5 → مِهَٰدٗا"
 - page: 320
   n: 1
   state: "not_testable"
@@ -1609,9 +1627,9 @@ rulings:
     khulf: false
   engine_checked:
   - "shuba 20:58:14 → سُوٜٗى"
-  not_asked:
-  - "waṣl: no imālah for anyone at either place"
-  - "stop 75:36:5: imālah for shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 20:58:14 rule imala_ya → none said"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 75:36:5 rule imala_ya → none said"
+  - "shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 75:36:5 rule imala_ras_ay stopped → imala"
   partly_asked:
   - "stop 20:58:14: shuba «سُوٜٗى», khalaf_an_hamzah, khallad «سُوٜٗى», abul_harith, duri_kisai «سِوٜٗى»; warsh «سِوٗى» with choice fath | taqlil"
 - page: 320
@@ -1775,8 +1793,7 @@ rulings:
   - "hafs 20:80:4 → أَنجَيۡنَٰكُم"
   - "hafs 20:80:7 → وَوَٰعَدۡنَٰكُمۡ"
   - "hafs 20:81:5 → رَزَقۡنَٰكُمۡ"
-  not_asked:
-  - "susi «وَوَعَدۡنَٰكُمۡ» (no alif after the wāw: the data cites wafi 202, not read)"
+  - "susi 20:80:7 → وَوَعَدۡنَٰكُمۡ"
 - page: 321
   n: 2
   state: "holds"
@@ -1817,8 +1834,7 @@ rulings:
   - "hafs 20:81:13 → يَحۡلِلۡ"
 - page: 321
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 20
@@ -1828,8 +1844,9 @@ rulings:
   - ruwat: "all"
     reading: "kasr of the ḥāʾ, by agreement"
     khulf: false
-  not_asked:
-  - "all twenty «يَحِلَّ» (khalaf_an_hamzah «يَّحِلَّ», idghām of the nūn before it, uṣūl)"
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 20:86:20 → يَحِلَّ"
+  - "khalaf_an_hamzah 20:86:20 → يَّحِلَّ"
 - page: 321
   n: 5
   state: "holds"

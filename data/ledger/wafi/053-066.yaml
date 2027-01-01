@@ -195,16 +195,19 @@ rulings:
   - "susi 31:23:4 → يَحۡزُنكَ (idgham_kabir, izhar) كُفۡرُهُۥ"
 - page: 55
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Al-Sūsī, in the three words where the like letters meet because a letter was dropped (wa-man yabtaghi ghayra l-islāmi, wa-in yaku kādhiban, yakhlu lakum): two wujūh, idghām and iẓhār; there are no others in the Qurʾān."
   places: ["3:85:2", "40:28:21", "12:9:6"]
-  not_asked:
-  - "susi 3:85 choices idgham_kabir@3:85:2 [idgham, izhar]; default يَبۡتَغ غَّيۡرَ, izhar يَبۡتَغِ غَيۡرَ"
-  - "susi 40:28 choices idgham_kabir@40:28:21 [idgham, izhar]; izhar يَكُ كَٰذِبٗا"
-  - "susi 12:9 choices idgham_kabir@12:9:6 [idgham, izhar]; izhar يَخۡلُ لَكُمۡ"
+  engine_checked:
+  - "susi 3:85:2 → يَبۡتَغ غَّيۡرَ"
+  - "susi 3:85:2 offers idgham_kabir → idgham | izhar"
+  - "susi 3:85:2 with idgham_kabir@3:85:2=izhar → يَبۡتَغِ غَيۡرَ"
+  - "susi 40:28:21 offers idgham_kabir → idgham | izhar"
+  - "susi 40:28:21 with idgham_kabir@40:28:21=izhar → يَكُ كَٰذِبٗا"
+  - "susi 12:9:6 offers idgham_kabir → idgham | izhar"
+  - "susi 12:9:6 with idgham_kabir@12:9:6=izhar → يَخۡلُ لَكُمۡ"
 - page: 56
   n: 1
   state: "holds"
@@ -367,8 +370,9 @@ rulings:
   places: ["66:5:4"]
   engine_checked:
   - "duri_abuamr 66:5:4 → طَلَّقَكُنَّ"
-  not_asked:
-  - "susi 66:5 choices idgham_kabir_word@66:5:4 [idgham, izhar]; default طَلَّقكُّنَّ, izhar طَلَّقَكُنَّ"
+  - "susi 66:5:4 → طَلَّقكُّنَّ"
+  - "susi 66:5:4 offers idgham_kabir_word → idgham | izhar"
+  - "susi 66:5:4 with idgham_kabir_word@66:5:4=izhar → طَلَّقَكُنَّ"
   partly_asked:
   - "duri_abuamr 66:5:4 → طَلَّقَكُنَّ (idgham_kabir_word, izhar)"
 - page: 60
@@ -518,9 +522,10 @@ rulings:
   places: ["70:3:4", "48:29:33"]
   engine_checked:
   - "susi 48:29:33 → أَخۡرَج"
-  not_asked:
-  - "susi 70:3 stop=False → ٱلۡمَعَارِج (idgham_kabir, idgham) (joined to 70:4:1 taʿruju)"
-  - "susi 70:3 at the āyah's end → ٱلۡمَعَارِجِ (no record), as a stop"
+  - "susi 70:3:4 → ٱلۡمَعَارِج"
+  - "susi 70:3:4 rule idgham_kabir → idgham"
+  - "susi 70:3:4 at a stop → ٱلۡمَعَارِجِ"
+  - "susi 70:3:4 rule idgham_kabir stopped → none said"
   partly_asked:
   - "susi 48:29:33 → أَخۡرَج (idgham_kabir, idgham) شَّطۡـَٔهُۥ"
 - page: 61
@@ -558,14 +563,15 @@ rulings:
   - "susi 81:7:2 → ٱلنُّفُوس (idgham_kabir, idgham) زُّوِّجَتۡ"
 - page: 62
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Sīn into shīn in al-raʾsu shaybā (Maryam) with a khulf: idghām and iẓhār."
   places: ["19:4:8"]
-  not_asked:
-  - "susi 19:4 choices idgham_kabir@19:4:8 [idgham, izhar]; default ٱلرَّاس شَّيۡبٗا, izhar ٱلرَّاسُ شَيۡبٗا"
+  engine_checked:
+  - "susi 19:4:8 → ٱلرَّاس شَّيۡبٗا"
+  - "susi 19:4:8 offers idgham_kabir → idgham | izhar"
+  - "susi 19:4:8 with idgham_kabir@19:4:8=izhar → ٱلرَّاسُ شَيۡبٗا"
 - page: 62
   n: 4
   state: "holds"
@@ -643,17 +649,21 @@ rulings:
   - "susi 11:114:2 → ٱلصَّلَوٰة (idgham_kabir, idgham) طَّرَفَيِ"
 - page: 63
   n: 2
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine differs); no place of it can be asked here"
-  data: "differs"
-  engine: "differs"
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
   ruling: "A khulf (idghām and iẓhār) is reported in: alladhīna ḥummilū t-tawrāta thumma (al-Jumuʿah), wa-ātū z-zakāta thumma tawallaytum (al-Baqarah), wa-āti dhā l-qurbā (al-Isrāʾ), fa-āti dhā l-qurbā (al-Rūm), wa-l-taʾti ṭāʾifatun (al-Nisāʾ), la-qad jiʾti shayʾan fariyyā (Maryam)."
   places: ["62:5:4", "2:83:22", "17:26:1", "30:38:1", "4:102:18", "19:27:8"]
-  not_asked:
-  - "susi 2:83 choices: idgham_kabir [idgham] only; 2:83:22 → ٱلزَّكَوٰة (idgham_kabir, idgham) ثُّمَّ"
-  - "susi 62:5 choices: idgham_kabir [idgham] only; 62:5:4 → ٱلتَّوۡرٜىٰة (idgham_kabir, idgham) ثُّمَّ"
-  - "susi 17:26 choices idgham_kabir@17:26:1 [idgham, izhar]; 30:38 idgham_kabir@30:38:1 [idgham, izhar]; 4:102 idgham_kabir@4:102:18 [idgham, izhar]"
-  - "susi 19:27 choices idgham_kabir@19:27:8 [idgham, izhar]; izhar → جِّيتِ شَيۡـٔٗا"
+  engine_checked:
+  - "susi 2:83:22 → ٱلزَّكَوٰة ثُّمَّ"
+  - "susi 2:83:22 offers idgham_kabir → idgham | izhar"
+  - "susi 62:5:4 → ٱلتَّوۡرٜىٰة ثُّمَّ"
+  - "susi 62:5:4 offers idgham_kabir → idgham | izhar"
+  - "susi 17:26:1 offers idgham_kabir → idgham | izhar"
+  - "susi 30:38:1 offers idgham_kabir → idgham | izhar"
+  - "susi 4:102:18 offers idgham_kabir → idgham | izhar"
+  - "susi 19:27:8 offers idgham_kabir → idgham | izhar"
+  - "susi 19:27:8 with idgham_kabir@19:27:8=izhar → جِّيتِ شَيۡـٔٗا"
 - page: 63
   n: 3
   state: "holds"
@@ -757,8 +767,9 @@ rulings:
   - "susi 89:15:9 → فَيَقُول"
   - "susi 41:41:4 → بِٱلذِّكۡر"
   - "susi 27:40:22 → فَضۡل"
-  not_asked:
-  - "susi 2:285 stop=False → ٱلۡمَصِير (idgham_kabir, idgham), joined to 2:286:1; at the āyah's end no idghām"
+  - "susi 2:285:27 → ٱلۡمَصِير"
+  - "susi 2:285:27 rule idgham_kabir → idgham"
+  - "susi 2:285:27 rule idgham_kabir stopped → none said"
   partly_asked:
   - "susi 14:32:16 → وَسَخَّر (idgham_kabir, idgham) لَّكُمُ"
   - "susi 89:15:9 → فَيَقُول (idgham_kabir, idgham) رَّبِّيَ"
@@ -900,9 +911,12 @@ rulings:
   engine_checked:
   - "susi 83:18:4 → ٱلۡأَبۡرٜار"
   - "duri_abuamr 83:18:4 → ٱلۡأَبۡرٜارِ"
-  not_asked:
-  - "susi 3:193 stop=False → ٱلۡأَبۡرٜار (idgham_kabir, idgham) (imala_ra, imala), joined to 3:194:1"
-  - "susi 3:191 stop=False → ٱلنّٜار (idgham_kabir, idgham) (imala_ra, imala), joined to 3:192:1"
+  - "susi 3:193:20 → ٱلۡأَبۡرٜار"
+  - "susi 3:193:20 rule idgham_kabir → idgham"
+  - "susi 3:193:20 rule imala_ra → imala"
+  - "susi 3:191:21 → ٱلنّٜار"
+  - "susi 3:191:21 rule idgham_kabir → idgham"
+  - "susi 3:191:21 rule imala_ra → imala"
   partly_asked:
   - "susi 83:18:4 → ٱلۡأَبۡرٜار (idgham_kabir, idgham) (imala_ra, imala) لَّفِي"
   - "duri_abuamr 83:18:4 → ٱلۡأَبۡرٜارِ (izhar) (imala): the other group"

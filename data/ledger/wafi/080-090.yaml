@@ -14,19 +14,16 @@ rulings:
   - "warsh 2:20:25 (āyah end) → قَدِيرٞ (madd_arid, qasr); choices [qasr, tawassut, ishba]"
 - page: 80
   n: 2
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 1 places"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   ruling: "The same three wujūh (qaṣr, tawassuṭ, madd) for a madd letter before a sukūn that arises from idghām, as in al-Sūsī's idghām kabīr: qāl lahum, al-raḥīm malik, yaqūl rabbanā."
   places: ["2:247:1", "1:3:2", "2:201:3"]
   engine_checked:
   - "susi 2:201:3 → يَقُول"
-  not_asked:
-  - "susi 2:247 → وَقَال (idgham_kabir, idgham) لَّهُمۡ: no madd_arid record, no madd_arid choice in the āyah"
-  - "susi 1:3-4 (read as one span, waṣl) → ٱلرَّحِيم (idgham_kabir, idgham) مَّلِكِ: no madd_arid record or choice"
-  partly_asked:
-  - "susi 2:201:3 → يَقُول (idgham_kabir, idgham) رَّبَّنَا: no madd_arid choice"
+  - "susi 2:247:1 offers kabir_madd → ishba | tawassut | qasr"
+  - "susi 2:201:3 offers kabir_madd_damm → ishba | tawassut | qasr | …"
+  - "susi 1:3:2 offers kabir_madd → ishba | tawassut | qasr"
 - page: 80
   n: 3
   state: "holds"
@@ -44,25 +41,32 @@ rulings:
   - "hafs 19:1:1 → كٓهيعٓصٓ (signs on kāf, ʿayn, ṣād)"
 - page: 80
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Alif-lām-mīm Allāh (opening of Āl ʿImrān): when the mīm is joined to Allāh it takes a fatḥah, and two wujūh are allowed for all readers: full madd (for the origin) and qaṣr (for the arising ḥarakah). Madd is named first."
   places: ["3:1:1"]
-  not_asked:
-  - "qalun 3:1-2 (one span) → الٓمٓ (madd_lazim_haraka, ishba); choices madd_lazim_haraka [ishba, qasr]"
+  engine_checked:
+  - "qalun 3:1:1 → الٓمٓ"
+  - "qalun 3:1:1 in 3:1-3:2 rule madd_lazim_haraka → ishba"
+  - "qalun 3:1:1 offers madd_lazim_haraka → ishba | qasr"
 - page: 81
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "The same two wujūh (madd, qaṣr) in alif-lām-mīm aḥasiba al-nās (opening of al-ʿAnkabūt) for Warsh, who moves the hamz's fatḥah onto the mīm."
   places: ["29:1:1"]
-  not_asked:
-  - "warsh 29:1-2 (one span) → الٓمٓ (madd_lazim_haraka, ishba) اَحَسِبَ (naql_word, naql); choices madd_lazim_haraka [ishba, qasr]"
-  - "qalun 29:1-2 → الٓمٓ (madd_lazim_haraka, ishba) only [ishba]; أَحَسِبَ (naql_word, none)"
+  engine_checked:
+  - "warsh 29:1:1 → الٓمٓ"
+  - "warsh 29:1:1 in 29:1-29:2 rule madd_lazim_haraka → ishba"
+  - "warsh 29:2:1 in 29:1-29:2 rule naql_word → naql"
+  - "warsh 29:1:1 offers madd_lazim_haraka → ishba | qasr"
+  - "qalun 29:1:1 → الٓمٓ"
+  - "qalun 29:1:1 in 29:1-29:2 rule madd_lazim_haraka → ishba"
+  - "qalun 29:1:1 offers madd_lazim_haraka → ishba"
+  - "qalun 29:2:1 → أَحَسِبَ"
+  - "qalun 29:2:1 in 29:1-29:2 rule naql_word → none"
 - page: 81
   n: 2
   state: "holds"
@@ -147,14 +151,16 @@ rulings:
   - "warsh 12:87:8 → تَاْيۡـَٔسُواْ (no lin_hamz record; no lin_hamz choice in the āyah, 12:87:14 likewise)"
 - page: 82
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Līn in one word and the hamz in the next (ibnay ādama, law āmana) is not this rule: Warsh moves the hamz's ḥarakah onto the līn letter and drops the hamz (naql)."
   places: ["5:27:5"]
-  not_asked:
-  - "warsh 5:27 → ٱبۡنَيَ (no lin_hamz record) اٰدَمَ (naql_word, naql)"
+  engine_checked:
+  - "warsh 5:27:4 → ٱبۡنَيَ"
+  - "warsh 5:27:4 rule lin_hamz → none said"
+  - "warsh 5:27:5 → اٰدَمَ"
+  - "warsh 5:27:5 rule naql_word → naql"
 - page: 82
   n: 3
   state: "holds"
@@ -187,19 +193,23 @@ rulings:
   ruling: "Summary: Warsh with a final hamz, madd and tawassuṭ in waṣl and waqf; the others at a stop ṭūl, tawassuṭ and qaṣr, nothing in waṣl; a līn without a final hamz, the three wujūh at a stop for Warsh and the others, nothing in waṣl."
 - page: 83
   n: 3
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 1 places"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   ruling: "The wāw of sawʾāt and its forms (sawʾātuhumā, sawʾātikum): some exempt it for Warsh (qaṣr), others give it madd and tawassuṭ, so three wujūh; the muḥaqqiqūn give it no ṭūl, so qaṣr or tawassuṭ. With qaṣr of the wāw the badal after it has qaṣr, tawassuṭ and madd; with tawassuṭ, the badal has tawassuṭ only: four wujūh in all, the practice."
   places: ["7:20:10", "7:22:8", "7:26:8", "7:27:15", "20:121:5"]
   engine_checked:
   - "warsh 7:20:10 → سَوۡءَٰتِهِمَا"
-  not_asked:
-  - "warsh 7:20:10 badal=tul, lin_hamz@7:20:10=tawassut → accepted, سَوۡءَٰتِهِمَا (lin_hamz, tawassut)"
-  - "warsh 7:22:8, 20:121:5 → (lin_hamz, qasr) [qasr, tawassut]; no badal record on the word"
-  partly_asked:
-  - "warsh 7:20:10 → سَوۡءَٰتِهِمَا (lin_hamz, qasr); choices lin_hamz@7:20:10 [qasr, tawassut]; no badal key in the āyah"
+  - "warsh 7:20 refuses → badal=qasr, lin_hamz@7:20:10=tawassut"
+  - "warsh 7:20 refuses → badal=tul, lin_hamz@7:20:10=tawassut"
+  - "warsh 7:20 allows → badal=tawassut, lin_hamz@7:20:10=tawassut, imala_ya=taqlil"
+  - "warsh 7:20 allows → badal=tul, lin_hamz@7:20:10=qasr"
+  - "warsh 7:22:8 rule lin_hamz → qasr"
+  - "warsh 20:121:5 rule lin_hamz → qasr"
+  - "warsh 7:22:8 offers lin_hamz → qasr | tawassut"
+  - "warsh 20:121:5 offers lin_hamz → qasr | tawassut"
+  - "warsh 7:22:8 offers badal → qasr | tawassut | tul"
+  - "warsh 20:121:5 offers badal → qasr | tawassut | tul"
 - page: 83
   n: 4
   state: "holds"
@@ -230,8 +240,9 @@ rulings:
   engine_checked:
   - "bazzi 2:6:6 → ءَا۬نذَرۡتَهُمُۥ"
   - "qalun 3:15:2 → أَٰو۬نَبِّئُكُم"
-  not_asked:
-  - "warsh 13:5:8 → (hamzatayn_maksurah, tashil) only; warsh 3:15:2 → اَو۬نَبِّئُكُم (hamzatayn_madmumah, tashil) only"
+  - "warsh 13:5:5 offers hamzatayn_maksurah → tashil"
+  - "warsh 3:15:2 → اَو۬نَبِّئُكُم"
+  - "warsh 3:15:2 offers hamzatayn_madmumah → tashil"
   partly_asked:
   - "bazzi 2:6:6 → ءَا۬نذَرۡتَهُمُۥ (hamzatayn, tashil)"
   - "qalun 3:15:2 → أَٰو۬نَبِّئُكُم (hamzatayn_madmumah, tashil_idkhal)"
@@ -255,22 +266,23 @@ rulings:
   places: ["2:6:6", "11:72:3", "67:16:1"]
   engine_checked:
   - "warsh 2:6:6 → ءَا۬نذَرۡتَهُمُۥٓ"
-  not_asked:
-  - "warsh 9:12:11 → أَي۬مَّةَ (hamzatayn_maksurah, tashil) only"
+  - "warsh 9:12:11 → أَي۬مَّةَ"
+  - "warsh 9:12:11 offers hamzatayn_maksurah → tashil"
   partly_asked:
   - "warsh 2:6:6 → ءَا۬نذَرۡتَهُمُۥٓ (hamzatayn, tashil); choices [tashil, ibdal]"
 - page: 84
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "On Warsh's ibdāl: before a sākin (andhartahum, ashfaqtum) the alif has full madd (six), a madd lāzim; before a mutaḥarrik (a-alidu in Hūd, a-amintum in al-Mulk) it has the natural madd of two ḥarakāt, not the badal (page 85)."
   places: ["2:6:6", "11:72:3", "67:16:1"]
-  not_asked:
-  - "warsh 2:6:6 hamzatayn=ibdal → ءَآنذَرۡتَهُمُۥٓ (madd sign)"
-  - "warsh 11:72:3 hamzatayn=ibdal → ءَالِدُ (no sign, no badal record)"
-  - "warsh 67:16:1 hamzatayn=ibdal → ءَامِنتُم (no sign, no badal record)"
+  engine_checked:
+  - "warsh 2:6:6 with hamzatayn=ibdal → ءَآنذَرۡتَهُمُۥٓ"
+  - "warsh 11:72:3 with hamzatayn=ibdal → ءَالِدُ"
+  - "warsh 11:72:3 rule badal with hamzatayn=ibdal → none said"
+  - "warsh 67:16:1 with hamzatayn=ibdal → ءَامِنتُم"
+  - "warsh 67:16:1 rule badal with hamzatayn=ibdal → none said"
 - page: 85
   n: 1
   state: "differs"
@@ -341,8 +353,7 @@ rulings:
   engine_checked:
   - "hafs 41:44:9 → ءَا۬عۡجَمِيّٞ"
   - "qalun 41:44:9 → ءَٰا۬عۡجَمِيّٞ"
-  not_asked:
-  - "ibn_dhakwan 41:44:9 → (hamzatayn_listed, tashil); bazzi → (tashil)"
+  - "ibn_dhakwan, bazzi 41:44:9 rule hamzatayn_listed → tashil"
   partly_asked:
   - "hafs 41:44:9 → ءَا۬عۡجَمِيّٞ (hamzatayn_listed, tashil)"
   - "qalun 41:44:9 → ءَٰا۬عۡجَمِيّٞ (tashil_idkhal); warsh choices [tashil, ibdal]"
@@ -418,14 +429,14 @@ rulings:
   - "ibn_dhakwan 68:14:1 → ءَا۬ن (hamzatayn_listed, tashil)"
 - page: 86
   n: 3
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "An kāna: Hishām, taḥqīq of the first and tashīl of the second, with idkhāl."
   places: ["68:14:1"]
-  not_asked:
-  - "hisham 68:14:1 → ءَٰا۬ن (hamzatayn_listed, tashil_idkhal); only value"
+  engine_checked:
+  - "hisham 68:14:1 → ءَٰا۬ن"
+  - "hisham 68:14:1 offers hamzatayn_listed → tashil_idkhal"
 - page: 86
   n: 4
   state: "holds"
@@ -490,8 +501,7 @@ rulings:
   places: ["7:123:3", "20:71:2", "26:49:2"]
   engine_checked:
   - "shuba 7:123:3 → ءَأَٰمَنتُم"
-  not_asked:
-  - "khalaf_an_hamzah 7:123:3, duri_kisai 7:123:3 → (tahqiq)"
+  - "khalaf_an_hamzah, duri_kisai 7:123:3 rule hamzatayn_listed → tahqiq"
   partly_asked:
   - "shuba 7:123:3 → ءَأَٰمَنتُم (hamzatayn_listed, tahqiq)"
 - page: 86
@@ -559,18 +569,21 @@ rulings:
   - "qunbul 67:16:1 started on → ءَا۬مِنتُمُۥ"
 - page: 87
   n: 2
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 1 places"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   ruling: "Warsh in āmantum (all three places) has only tashīl of the second hamzah, with qaṣr, tawassuṭ and madd (of the badal); no ibdāl, which would lose the question."
   places: ["7:123:3", "20:71:2", "26:49:2"]
   engine_checked:
   - "warsh 7:123:3 → ءَاٰ۬مَنتُم"
-  not_asked:
-  - "warsh 7:123:3 badal=tul madd_arid=ishba → ءَاٰ۬مَنتُم (hamzatayn_listed, tashil): no badal record"
-  - "warsh 26:49:2 badal=tul madd_arid=ishba → ءَاٰ۬مَنتُمۡ: no badal record; warsh 20:71:2 likewise"
-  - "compare warsh 2:285:1 badal=tul → ءَامَنَ (badal, tul)"
+  - "warsh 7:123:3 with badal=tul, madd_arid=ishba → ءَاٰ۬مَنتُم"
+  - "warsh 7:123:3 rule hamzatayn_listed with badal=tul → tashil"
+  - "warsh 7:123:3 offers badal → qasr | tawassut | tul"
+  - "warsh 26:49:2 with badal=tul, madd_arid=ishba → ءَاٰ۬مَنتُمۡ"
+  - "warsh 26:49:2 offers badal → qasr | tawassut | tul"
+  - "warsh 20:71:2 offers badal → qasr | tawassut | tul"
+  - "warsh 2:285:1 with badal=tul → ءَامَنَ"
+  - "warsh 2:285:1 rule badal with badal=tul → tul"
   partly_asked:
   - "warsh 7:123:3 → ءَاٰ۬مَنتُم (hamzatayn_listed, tashil); choices hamzatayn_listed@7:123:3 [tashil]"
 - page: 87
@@ -582,53 +595,58 @@ rulings:
   places: ["6:143:10", "6:144:8", "10:51:7", "10:91:1", "10:59:14", "27:59:9"]
   engine_checked:
   - "hisham 6:143:10 → ءَآلذَّكَرَيۡنِ"
-  not_asked:
-  - "warsh 6:143:10 → آلذَّكَرَيۡنِ (hamzatayn_wasl, wasl_ibdal_alif)"
-  - "warsh 27:59:9 → ءَآللَّهُ (wasl_ibdal_alif); warsh 10:59:14 → آللَّهُ (wasl_ibdal_alif)"
+  - "warsh 6:143:10 → آلذَّكَرَيۡنِ"
+  - "warsh 6:143:10 rule hamzatayn_wasl → wasl_ibdal_alif"
+  - "warsh 27:59:9 → ءَآللَّهُ"
+  - "warsh 27:59:9 rule hamzatayn_wasl → wasl_ibdal_alif"
+  - "warsh 10:59:14 rule hamzatayn_wasl → wasl_ibdal_alif"
+  - "warsh 10:59:14 → آللَّهُ"
   partly_asked:
   - "hisham 6:143:10 → ءَآلذَّكَرَيۡنِ; choices [wasl_ibdal_alif, wasl_tashil]"
 - page: 87
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Āl-āna (Yūnus, twice) in Nāfiʿ's reading with naql of the hamzah onto the lām: on the ibdāl, full madd (for the origin) and qaṣr (for the arising ḥarakah)."
   places: ["10:51:7", "10:91:1"]
-  not_asked:
-  - "qalun 10:51:7 → ءَآلَٰنَ (wasl_ibdal_alif, naql); choices [wasl_ibdal_alif, wasl_ibdal_qasr, wasl_tashil]"
-  - "warsh 10:51:7 wasl_ibdal_qasr → ءَالَٰنَ ; warsh 10:91:1 choices the same three"
+  engine_checked:
+  - "qalun 10:51:7 → ءَآلَٰنَ"
+  - "qalun 10:51:7 rule hamzatayn_wasl → wasl_ibdal_alif"
+  - "qalun 10:51:7 rule naql → naql"
+  - "qalun 10:51:7 offers hamzatayn_wasl → wasl_ibdal_alif | wasl_ibdal_qasr | wasl_tashil"
+  - "warsh 10:51:7 with hamzatayn_wasl@10:51:7=wasl_ibdal_qasr → ءَالَٰنَ"
+  - "warsh 10:91:1 offers hamzatayn_wasl → wasl_ibdal_alif | wasl_ibdal_qasr | wasl_tashil"
 - page: 87
   n: 5
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "A seventh place, al-siḥr (Yūnus), which Abū ʿAmr reads with a question hamzah added: the same two wujūh (ibdāl with full madd, tashīl)."
   places: ["10:81:8"]
-  not_asked:
-  - "duri_abuamr 10:81:8 → ءَآلسِّحۡرُۖ (hamzatayn_wasl, wasl_ibdal_alif); choices [wasl_ibdal_alif, wasl_tashil]"
+  engine_checked:
+  - "duri_abuamr 10:81:8 → ءَآلسِّحۡرُۖ"
+  - "duri_abuamr 10:81:8 rule hamzatayn_wasl → wasl_ibdal_alif"
+  - "duri_abuamr 10:81:8 offers hamzatayn_wasl → wasl_ibdal_alif | wasl_tashil"
 - page: 88
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Whoever takes tashīl of that hamzat al-waṣl, for any of the seven, reads it with qaṣr (no madd), as if it were a full hamzah."
   places: ["6:143:10", "27:59:9"]
-  not_asked:
-  - "qalun 6:143:10 wasl_tashil → ءَا۬لذَّكَرَيۡنِ (no madd sign)"
-  - "qalun 27:59:9 wasl_tashil → ءَا۬للَّهُ"
+  engine_checked:
+  - "qalun 6:143:10 with hamzatayn_wasl=wasl_tashil → ءَا۬لذَّكَرَيۡنِ"
+  - "qalun 27:59:9 with hamzatayn_wasl=wasl_tashil → ءَا۬للَّهُ"
 - page: 88
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "No idkhāl (alif of separation) between the two hamzahs in these words, even for a reader whose way is idkhāl."
   places: ["6:143:10", "10:59:14", "27:59:9"]
-  not_asked:
-  - "qalun 6:143:10 wasl_tashil → ءَا۬لذَّكَرَيۡنِ (no alif between)"
+  engine_checked:
+  - "qalun 6:143:10 with hamzatayn_wasl=wasl_tashil → ءَا۬لذَّكَرَيۡنِ"
 - page: 88
   n: 3
   state: "holds"
@@ -665,29 +683,29 @@ rulings:
   - "qalun 19:66:3 → أَٰـ۬ذَا (tashil_idkhal)"
 - page: 89
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Before a maksūrah, Hishām has a khulf: idkhāl and no idkhāl (with taḥqīq)."
   places: ["13:5:5", "13:5:8"]
-  not_asked:
-  - "hisham 13:5 → choices hamzatayn_maksurah [tahqiq_idkhal, tahqiq] (13:5:5 is a single hamzah for him by the farsh)"
+  engine_checked:
+  - "hisham 6:19:19 offers hamzatayn_maksurah → tahqiq_idkhal | tahqiq"
 - page: 89
   n: 3
-  state: "differs"
-  reason: "judged wrong at the ledger (data differs, engine differs); the engine's text is unchanged at its 1 places"
-  data: "differs"
-  engine: "differs"
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
   ruling: "Hishām has idkhāl without khulf in seven places: a-idhā mā mittu (Maryam); a-innakum la-taʾtūna and a-inna lanā la-ajran (al-Aʿrāf); a-inna lanā la-ajran (al-Shuʿarāʾ); a-innaka la-mina l-muṣaddiqīn and a-ifkan ālihatan (al-Ṣāffāt); a-innakum la-takfurūna (Fuṣṣilat)."
   places: ["19:66:3", "7:81:1", "7:113:5", "26:41:6", "37:52:2", "37:86:1", "41:9:2"]
   engine_checked:
   - "hisham 19:66:3 → أَٰءِذَا"
-  not_asked:
-  - "hisham 7:81:1, 7:113:5, 26:41:6, 37:86:1 → (tahqiq_idkhal); choices [tahqiq_idkhal, tahqiq]"
-  - "hisham 37:52:2 → choices hamzatayn_maksurah@37:52:2 [tahqiq_idkhal]; 41:9:2 → [tashil_idkhal, tahqiq_idkhal]"
-  partly_asked:
-  - "hisham 19:66:3 → أَٰءِذَا (hamzatayn_maksurah, tahqiq_idkhal); choices [tahqiq_idkhal, tahqiq]"
+  - "hisham 19:66:3 offers hamzatayn_maksurah → tahqiq_idkhal"
+  - "hisham 7:81:1 offers hamzatayn_maksurah → tahqiq_idkhal"
+  - "hisham 7:113:5 offers hamzatayn_maksurah → tahqiq_idkhal"
+  - "hisham 26:41:6 offers hamzatayn_maksurah → tahqiq_idkhal"
+  - "hisham 37:86:1 offers hamzatayn_maksurah → tahqiq_idkhal"
+  - "hisham 37:52:2 offers hamzatayn_maksurah → tahqiq_idkhal"
+  - "hisham 41:9:2 offers hamzatayn_maksurah → tashil_idkhal | tahqiq_idkhal"
 - page: 89
   n: 4
   state: "holds"
@@ -734,14 +752,13 @@ rulings:
   - "khalaf_an_hamzah 9:12:11 → أَئِمَّةَ (tahqiq)"
 - page: 89
   n: 8
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Aʾimmah with the second hamzah changed to a pure yāʾ (the grammarians' way): reported from samā too but not by this book's ṭarīq, so not read."
   places: ["9:12:11"]
-  not_asked:
-  - "qalun 9:12:11 → choices hamzatayn_maksurah@9:12:11 [tashil] only"
+  engine_checked:
+  - "qalun 9:12:11 offers hamzatayn_maksurah → tashil"
 - page: 90
   n: 1
   state: "holds"
@@ -751,21 +768,22 @@ rulings:
   places: ["3:15:2", "38:8:1", "54:25:1"]
   engine_checked:
   - "duri_abuamr 3:15:2 → أَٰو۬نَبِّئُكُم"
-  not_asked:
-  - "qalun 38:8:1 → أَٰـ۬نزِلَ (tashil_idkhal) only; qalun 54:25:1 the same"
-  - "hisham 3:15:2 → (tahqiq_idkhal); choices [tahqiq_idkhal, tahqiq]"
+  - "qalun 38:8:1 → أَٰـ۬نزِلَ"
+  - "qalun 38:8:1 offers hamzatayn_madmumah → tashil_idkhal"
+  - "qalun 54:25:1 offers hamzatayn_madmumah → tashil_idkhal"
+  - "hisham 3:15:2 offers hamzatayn_madmumah → tahqiq_idkhal | tahqiq"
   partly_asked:
   - "duri_abuamr 3:15:2 → أَٰو۬نَبِّئُكُم (tashil_idkhal); choices [tashil_idkhal, tashil]"
 - page: 90
   n: 2
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   ruling: "Before the maḍmūmah the rest read without idkhāl."
   places: ["3:15:2"]
-  not_asked:
-  - "warsh 3:15:2 → اَو۬نَبِّئُكُم (hamzatayn_madmumah, tashil) only"
+  engine_checked:
+  - "warsh 3:15:2 → اَو۬نَبِّئُكُم"
+  - "warsh 3:15:2 offers hamzatayn_madmumah → tashil"
 - page: 90
   n: 3
   state: "holds"
@@ -775,8 +793,7 @@ rulings:
   places: ["3:15:2", "38:8:1", "54:25:1"]
   engine_checked:
   - "hisham 38:8:1 → أَٰءُنزِلَ"
-  not_asked:
-  - "hisham 3:15:2 → choices [tahqiq_idkhal, tahqiq]"
+  - "hisham 3:15:2 offers hamzatayn_madmumah → tahqiq_idkhal | tahqiq"
   partly_asked:
   - "hisham 38:8:1 → أَٰءُنزِلَ; choices [tahqiq_idkhal, tahqiq, tashil_idkhal]; 54:25:1 the same"
 - page: 90

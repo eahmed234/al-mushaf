@@ -305,25 +305,22 @@ rulings:
   - "khallad 1:7:1 → صِرَٰطَ"
   - "khallad 6:153:3 → صِرَٰطِي"
   - "khallad 37:118:2 → ٱلصِّرَٰطَ"
-  not_asked:
-  - "khallad 1:6:2 choice farsh:1:6:2=…+ishmam@2 → ٱلصِّرَٰطَ (farsh_feature, ishmam)"
+  - "khallad 1:6:2 → ٱلصِّرَٰطَ"
+  - "khallad 1:6:2 rule farsh_feature → ishmam"
   partly_asked:
   - "khallad 1:7:1 → صِرَٰطَ (no record)"
   - "khallad 6:153:3 → صِرَٰطِي (no record) ; 37:118:2 → ٱلصِّرَٰطَ (no record)"
 - page: 51
   n: 1
-  state: "differs"
-  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 1 places"
+  state: "holds"
   data: "agrees"
-  engine: "differs"
+  engine: "agrees"
   ruling: "Editor's footnote: at ihdinā l-ṣirāṭ Khallād has both ishmām and pure ṣād; the poem's naming ishmām alone falls short."
   places: ["1:6:2"]
   engine_checked:
   - "khallad 1:6:2 → ٱلصِّرَٰطَ"
-  not_asked:
-  - "khallad 1:6:2 with the second choice → (farsh_feature, ishmam)"
-  partly_asked:
-  - "khallad 1:6:2 → ٱلصِّرَٰطَ (no record); choices farsh:1:6:2 ['ٱلصِّرَٰطَ', 'ٱلصِّرَٰطَ +ishmam@2']"
+  - "khallad 1:6:2 rule farsh_feature → ishmam"
+  - "khallad 1:6:2 farsh → ٱلصِّرَٰطَ +ishmam@2 | ٱلصِّرَٰطَ"
 - page: 51
   n: 2
   state: "holds"
@@ -411,8 +408,9 @@ rulings:
   - "hafs 11:28:16 → أَنُلۡزِمُكُمُوهَا"
   - "hafs 23:110:1 → فَٱتَّخَذۡتُمُوهُمۡ"
   - "hafs 5:23:13 → دَخَلۡتُمُوهُ"
-  not_asked:
-  - "qalun 11:28:16, 23:110:1, 5:23:13 the same wāw"
+  - "qalun 11:28:16 → أَنُلۡزِمُكُمُوهَا"
+  - "qalun 5:23:13 → دَخَلۡتُمُوهُ"
+  - "qalun 23:110:1 → فَٱتَّخَذتُّمُوهُمۡ"
 - page: 51
   n: 8
   state: "holds"
@@ -422,9 +420,12 @@ rulings:
   places: ["1:7:4", "2:6:5"]
   engine_checked:
   - "qalun 1:7:4 → عَلَيۡهِمۡ"
-  not_asked:
-  - "qalun 1:7:4 choice silah_mim=silah → عَلَيۡهِمُۥ (silah_mim, silah)"
-  - "qalun 2:6:5 choice silah_mim=silah → عَلَيۡهِمُۥ (silah_mim_hamza, silah), ءَٰا۬نذَرۡتَهُمُۥ (silah_mim_hamza, silah)"
+  - "qalun 1:7:4 with silah_mim=silah → عَلَيۡهِمُۥ"
+  - "qalun 1:7:4 rule silah_mim with silah_mim=silah → silah"
+  - "qalun 2:6:5 with silah_mim=silah → عَلَيۡهِمُۥ"
+  - "qalun 2:6:6 with silah_mim=silah → ءَٰا۬نذَرۡتَهُمُۥ"
+  - "qalun 2:6:5 rule silah_mim_hamza with silah_mim=silah → silah"
+  - "qalun 2:6:6 rule silah_mim_hamza with silah_mim=silah → silah"
   partly_asked:
   - "qalun 1:7:4 → عَلَيۡهِمۡ (silah_mim, sukun); choice silah_mim ['sukun', 'silah']"
 - page: 52
@@ -481,8 +482,8 @@ rulings:
   engine_checked:
   - "susi 3:139:5 → وَأَنتُمُ"
   - "susi 3:110:20 → مِّنۡهُمُ"
-  not_asked:
-  - "khalaf_an_hamzah, duri_kisai, hafs 3:139:5 and 3:110:20 the same"
+  - "khalaf_an_hamzah, duri_kisai, hafs 3:139:5 → وَأَنتُمُ"
+  - "khalaf_an_hamzah, duri_kisai, hafs 3:110:20 → مِّنۡهُمُ"
   partly_asked:
   - "susi 3:139:5 → وَأَنتُمُ ; 3:110:20 → مِّنۡهُمُ (no record)"
 - page: 52

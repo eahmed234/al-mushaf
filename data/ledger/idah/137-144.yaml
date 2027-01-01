@@ -217,8 +217,8 @@ rulings:
   engine_checked:
   - "ishaq 12:43:23 → لِلرُّءۡيٜا"
   - "ishaq 37:105:3 → ٱلرُّءۡيٜآ"
-  not_asked:
-  - "ishaq 17:60:10 → ٱلرُّءۡيَا (imala_wasl_sakin, fath: the alif falls before the sākin in waṣl)"
+  - "ishaq 17:60:10 → ٱلرُّءۡيَا"
+  - "ishaq 17:60:10 rule imala_wasl_sakin → fath"
   partly_asked:
   - "ishaq 12:43:23 → لِلرُّءۡيٜا (imala_alif_tanith, imala)"
   - "ishaq 37:105:3 → ٱلرُّءۡيٜآ (imala_alif_tanith, imala)"

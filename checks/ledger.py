@@ -54,6 +54,8 @@ engine's order, the first its default; ` | …` at the end where the list names 
     warsh 2 to 3 between → none | sakt | wasl                    Mushaf.between
     hafs 9:1:1 basmalah → no_basmala                             Mushaf.basmalah
     warsh 8:43:8 offers imala_ya_ra → taqlil | fath              Mushaf.choices, of a key this word's own record has
+    hisham 6:80:4 farsh → TEXT | TEXT                            the wujūh of the farsh word, each as the choice names it
+                                                                 (`TEXT +ishmam@2`); `one wajh`: no choice there
     hafs 77:32:3 ra → tafkhim ; tarqiq                           Mushaf.letters, `;` each letter, `|` its wujūh; also `lam`
     hafs 77:32:3 ra stopped → tafkhim ; tafkhim | tarqiq         … stopped on the word (`ra rawm`: with rawm)
     khallad 2:91:30 labels → a | b                               the labels of the forms at a stop on the word, as offered
@@ -104,7 +106,8 @@ ALL_TWENTY = RAWI.split("|")
 _AR = "[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufeff]"
 _RUN = f"{_AR}+(?:[ ]{_AR}+)*"
 _WHO = rf"(?P<who>all twenty|(?:{RAWI})(?:\s*,\s*(?:{RAWI}))*)"
-_PICK = r"[a-z_]+(?:[@:]\d+:\d+:\d+)?=[^\s,=]+"
+_KEY = r"[a-z][a-z_]*\d?"                  # a choice's or a rule's name (`hamzatayn_kal_d1`)
+_PICK = rf"{_KEY}(?:[@:]\d+:\d+:\d+)?=[^\s,=]+"
 
 
 def _list(item: str, sep: str = r"\|") -> str:
@@ -187,6 +190,7 @@ def _tidy(text: str) -> str:
 _SLOT, _SPAN = r"\d+:\d+:\d+", r"\d+:\d+(?:-\d+)?(?::\d+)?"
 _END = r"(?:sukun|ishmam|rawm)(?:\+(?:qasr|tawassut|ishba|tul))?"
 _NAME = r"[a-z][a-z_+]*"
+_WAJH = rf"{_RUN}(?: \+[a-z]+@\d+)?"     # a wajh of the farsh as the choice names it: its text, and a feature with its letter
 
 
 # kind → (its place, what may follow its name, its answer)
@@ -194,14 +198,15 @@ KINDS = {
     "ends": (_SLOT, "", rf"(?:no ways|{_list(_END)}(?:\s*\|\s*…)?(?:\s*\(more: {_list(_END)}\))?)"),
     "between": (r"\d+ to \d+", "", _list(_NAME)),
     "basmalah": (_SLOT, "", r"(?:basmala|no_basmala)(?:\s*\|\s*(?:basmala|no_basmala))?"),
-    "offers": (_SLOT, r"\s+[a-z_]+(?: stopped)?", rf"(?:not offered|{_list(_NAME)}(?:\s*\|\s*…)?)"),
+    "offers": (_SLOT, rf"\s+{_KEY}(?: stopped)?", rf"(?:not offered|{_list(_NAME)}(?:\s*\|\s*…)?)"),
+    "farsh": (_SLOT, "", rf"(?:one wajh|{_WAJH}(?:\s*\|\s*{_WAJH})+)"),
     "ra": (_SLOT, r"(?: stopped| rawm)?", "none|" + _list(_list("(?:tafkhim|tarqiq)"), ";")),
     "lam": (_SLOT, r"(?: stopped| rawm)?", "none|" + _list(_list("(?:taghliz|tarqiq)"), ";")),
     "labels": (_SLOT, "", _list(_NAME)),
     "resumes": (_SLOT, r"(?:\s+[a-z_]+)?", rf"(?:the next word|{_SLOT}(?:\s+{_RUN})?)"),
     "refuses": (_SPAN, "", _list(_PICK, ",")),
     "allows": (_SPAN, "", _list(_PICK, ",")),
-    "rule": (rf"{_SLOT}(?: in {_SPAN})?", rf"\s+[a-z_]+(?: stopped| started [a-z_]+)?(?: with {_list(_PICK, ',')})?",
+    "rule": (rf"{_SLOT}(?: in {_SPAN})?", rf"\s+{_KEY}(?: stopped| started [a-z_]+)?(?: with {_list(_PICK, ',')})?",
              rf"(?:none said|{_NAME})"),
 }
 _KIND_SAID = re.compile(rf"\d\s+({'|'.join(KINDS)})\b[^→]*→")
@@ -264,6 +269,10 @@ def _offers(m, rawi, slot, arg):
     return " | ".join(got) if got else "not offered"
 
 
+def _farsh(m, rawi, slot, arg):
+    return " | ".join(m.choices(rawi, slot.rsplit(":", 1)[0], stop=False).get(f"farsh:{slot}") or ["one wajh"])
+
+
 def _sounds(letter: str):
     def ask(m, rawi, slot, arg):
         if arg:
@@ -313,7 +322,7 @@ def _basmalah(m, rawi, slot, arg):
     return " | ".join(m.basmalah(rawi, slot))
 
 
-_ASK = {"ends": _ends, "between": _between, "basmalah": _basmalah, "offers": _offers, "labels": _labels,
+_ASK = {"ends": _ends, "between": _between, "basmalah": _basmalah, "offers": _offers, "farsh": _farsh, "labels": _labels,
         "resumes": _resumes, "rule": _rule, "ra": _sounds("ر"), "lam": _sounds("ل")}
 
 

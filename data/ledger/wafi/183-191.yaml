@@ -318,8 +318,8 @@ rulings:
   - "hafs 9:83:12 → مَعِيَ"
   - "hafs 67:28:7 → مَّعِيَ"
   - "shuba 9:83:12 → مَعِيٓ"
-  not_asked:
-  - "hisham 9:83:12 → opened; ibn_dhakwan 67:28:7 → opened"
+  - "hisham 9:83:12 rule ya_idafa_fath → opened"
+  - "ibn_dhakwan 67:28:7 rule ya_idafa_fath → opened"
   partly_asked:
   - "hafs 9:83:12 → مَعِيَ (opened); hafs 67:28:7 → مَّعِيَ (opened)"
   - "shuba 9:83:12 → مَعِيٓ (sukun); duri_kisai 9:83:12 → sukun"
@@ -605,8 +605,8 @@ rulings:
   engine_checked:
   - "khalaf_an_hamzah 7:188:20 → مَسَّنِيَ"
   - "khalaf_an_hamzah 15:54:5 → مَّسَّنِيَ"
-  not_asked:
-  - "qalun 7:188:20, 15:54:5 → opened, no record"
+  - "qalun 7:188:20 → مَسَّنِيَ"
+  - "qalun 15:54:5 → مَّسَّنِيَ"
   partly_asked:
   - "khalaf_an_hamzah 7:188:20 → مَسَّنِيَ (no record); khalaf_an_hamzah 15:54:5 → مَّسَّنِيَ (no record)"
 - page: 190
@@ -703,8 +703,8 @@ rulings:
   places: ["6:162:5"]
   engine_checked:
   - "warsh 6:162:5 → وَمَحۡيَايَ"
-  not_asked:
-  - "warsh 6:162:5 --choice ya_idafa_other@6:162:5=sukun → وَمَحۡيَآي (sukun)"
+  - "warsh 6:162:5 with ya_idafa_other@6:162:5=sukun → وَمَحۡيَآيۡ"
+  - "warsh 6:162:5 rule ya_idafa_other with ya_idafa_other@6:162:5=sukun → sukun"
   partly_asked:
   - "warsh 6:162:5 → وَمَحۡيَايَ (ya_idafa_other, opened)"
 - page: 191
@@ -727,8 +727,7 @@ rulings:
   places: ["6:162:5"]
   engine_checked:
   - "qalun 6:162:5 → وَمَحۡيَآيۡ"
-  not_asked:
-  - "warsh with the sukun choice → وَمَحۡيَآيۡ"
+  - "warsh 6:162:5 with ya_idafa_other@6:162:5=sukun → وَمَحۡيَآيۡ"
   partly_asked:
   - "qalun 6:162:5 → وَمَحۡيَآيۡ (the alif carries the madd sign; no madd_lazim record listed on the word)"
 - page: 191

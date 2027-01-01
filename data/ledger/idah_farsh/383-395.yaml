@@ -15,8 +15,7 @@ rulings:
     khulf: false
   engine_checked:
   - "rawh 76:15:8 at a stop → قَوَارِيرَا۠"
-  not_asked:
-  - "rawh 76:16:1: a stop inside the ayah, not asked"
+  - "rawh 76:16:1 stopped on → قَوَارِيرَاْ"
   partly_asked:
   - "rawh 76:15:8 --stop «قَوَارِيرَا۠» (alif read at a stop)"
 - page: 383
@@ -550,8 +549,7 @@ rulings:
   engine_checked:
   - "ruways 88:25:3 → إِيَابَهُمۡ"
   - "ishaq 88:25:3 → إِيَابَهُمۡ"
-  not_asked:
-  - "ibn_wardan «إِيَّابَهُمُۥ» (silah of the mim in wasl is usul; at the stop «إِيَّابَهُمۡ»)"
+  - "ibn_wardan 88:25:3 → إِيَّابَهُمُۥ"
 - page: 392
   n: 1
   state: "holds"
@@ -617,8 +615,7 @@ rulings:
   - "ishaq 89:26:2 → يُوثِقُ"
 - page: 392
   n: 4
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 90
@@ -631,10 +628,13 @@ rulings:
   - ruwat: ["ibn_wardan", "ibn_jammaz", "ishaq", "idris"]
     reading: "the same, all agree (footnote 4)"
     khulf: false
-  not_asked:
-  - "ruways «فَكُّ رَقَبَةٍ» «إِطۡعَٰمٞ»"
-  - "ibn_wardan «فَكُّ رَقَبَةٍ» «إِطۡعَٰمٞ»"
-  - "ishaq «فَكُّ رَقَبَةٍ» «إِطۡعَٰمٞ»"
+  engine_checked:
+  - "ruways 90:13:1 → فَكُّ رَقَبَةٍ"
+  - "ruways 90:14:2 → إِطۡعَٰمٞ"
+  - "ibn_wardan 90:13:1 → فَكُّ رَقَبَةٍ"
+  - "ibn_wardan 90:14:2 → إِطۡعَٰمٞ"
+  - "ishaq 90:13:1 → فَكُّ رَقَبَةٍ"
+  - "ishaq 90:14:2 → إِطۡعَٰمٞ"
 - page: 392
   n: 5
   state: "holds"
@@ -656,8 +656,7 @@ rulings:
   - "ishaq 90:6:4 → لُّبَدًا"
 - page: 393
   n: 1
-  state: "not_testable"
-  reason: "the recorded readings cannot be paired with places"
+  state: "holds"
   data: "agrees"
   engine: "agrees"
   sura: 98
@@ -670,10 +669,13 @@ rulings:
   - ruwat: ["ruways", "rawh", "ishaq", "idris"]
     reading: "the same, all agree (footnote 1)"
     khulf: false
-  not_asked:
-  - "ibn_wardan «ٱلۡبَرِيَّةِ» (both)"
-  - "ruways «ٱلۡبَرِيَّةِ»"
-  - "ishaq «ٱلۡبَرِيَّةِ»"
+  engine_checked:
+  - "ibn_wardan 98:6:16 → ٱلۡبَرِيَّةِ"
+  - "ibn_wardan 98:7:9 → ٱلۡبَرِيَّةِ"
+  - "ruways 98:6:16 → ٱلۡبَرِيَّةِ"
+  - "ruways 98:7:9 → ٱلۡبَرِيَّةِ"
+  - "ishaq 98:6:16 → ٱلۡبَرِيَّةِ"
+  - "ishaq 98:7:9 → ٱلۡبَرِيَّةِ"
 - page: 393
   n: 2
   state: "holds"
