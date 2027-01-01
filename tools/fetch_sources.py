@@ -1,7 +1,8 @@
 """Fetch the non-book sources listed in tools/sources.tsv into sources/ (gitignored).
 
 Each file is checked against its sha256; a mismatch stops the run. With --from DIR, a file that
-already exists under DIR with the right checksum is copied instead of downloaded.
+already exists under DIR with the right checksum is copied instead of downloaded. A download that
+fails stops the run with the file's name; what was fetched before is kept, so run it again.
 
     python3 -I tools/fetch_sources.py [--from DIR]
 """
@@ -37,7 +38,13 @@ def main():
                 shutil.copyfile(local, out)
                 how = "copied"
             else:
-                subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(out), row["url"]], check=True)
+                try:
+                    subprocess.run(["curl", "-sSfL", "--retry", "6", "-o", str(out), row["url"]], check=True)
+                except subprocess.CalledProcessError as e:
+                    out.unlink(missing_ok=True)
+                    sys.exit(f"could not download {row['path']} (curl exit {e.returncode}): {row['url']}\n"
+                             "The files already fetched are kept. A host that limits how often it is asked answers 429: "
+                             "run this again in a few minutes.")
                 how = "downloaded"
             ok = sha(out) == row["sha256"]
             bad += not ok

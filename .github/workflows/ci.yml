@@ -42,6 +42,9 @@ jobs:
         with:
           path: sources
           key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
+          # (an older set is taken where the list or the tools changed: the fetch checks every file's sha256 and asks the
+          # hosts only for what is missing or wrong, so an edit to a tool does not download all of it again)
+          restore-keys: sources-
       # the Rust of rust-toolchain.toml
       - run: rustup toolchain install
       - run: python -I tools/fetch_sources.py
@@ -90,6 +93,9 @@ jobs:
         with:
           path: sources
           key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
+          # (an older set is taken where the list or the tools changed: the fetch checks every file's sha256 and asks the
+          # hosts only for what is missing or wrong, so an edit to a tool does not download all of it again)
+          restore-keys: sources-
       # the Rust of rust-toolchain.toml
       - run: rustup toolchain install
       - run: python -I tools/fetch_sources.py
@@ -183,6 +189,9 @@ jobs:
         with:
           path: sources
           key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
+          # (an older set is taken where the list or the tools changed: the fetch checks every file's sha256 and asks the
+          # hosts only for what is missing or wrong, so an edit to a tool does not download all of it again)
+          restore-keys: sources-
       - run: python3 -I tools/fetch_sources.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

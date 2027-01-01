@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -53,10 +54,11 @@ class Sources(unittest.TestCase):
             self.assertEqual(mismatched(rows, base), [row["path"], rows[1]["path"]])
             self.assertEqual(mismatched([{**rows[0], "sha256": "0" * 64}], SOURCES), [rows[0]["path"]])
 
-    def fetch(self, row, dest_bytes, curl_bytes=None, src=None):
+    def fetch(self, row, dest_bytes, curl_bytes=None, src=None, curl_exit=0):
         """fetch_sources.main over a tools/sources.tsv of this one row, with sources/ and the fetch's root under a scratch
         directory: `dest_bytes` is the file already there (None: none), `curl_bytes` what a download writes, `src` the
-        directory `--from` names. Returns (exit status, what it printed, the file afterwards)."""
+        directory `--from` names, `curl_exit` curl's exit status where the download fails. Returns (exit status or the line it
+        stopped with, what it printed, the file afterwards)."""
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / "tools").mkdir()
@@ -71,6 +73,8 @@ class Sources(unittest.TestCase):
                 out.write_bytes(dest_bytes)
 
             def curl(cmd, check):
+                if curl_exit:
+                    raise subprocess.CalledProcessError(curl_exit, cmd)
                 Path(cmd[cmd.index("-o") + 1]).write_bytes(curl_bytes)
             argv = ["fetch_sources.py"] + (["--from", str(src)] if src else [])
             buf, code = io.StringIO(), 0
@@ -101,6 +105,15 @@ class Sources(unittest.TestCase):
         # a tampered file there and a download that is tampered too: BAD, exit 1
         code, out, got = self.fetch(row, bad, curl_bytes=bad)
         self.assertEqual((code, out), (1, f"BAD downloaded {row['path']}\n"))
+
+    def test_a_download_that_fails_names_the_file_and_leaves_none(self):
+        """A download curl could not make (a host that limits requests answers 429, curl's exit 22): the fetch stops with the
+        file's name and its address, not a traceback, and leaves no file behind. Broken input: curl's exit status 22."""
+        row = self.smallest()
+        code, out, got = self.fetch(row, None, curl_exit=22)
+        self.assertEqual((out, got), ("", None))
+        for part in (row["path"], row["url"], "curl exit 22"):
+            self.assertIn(part, code)
 
 
 @needs.sources
