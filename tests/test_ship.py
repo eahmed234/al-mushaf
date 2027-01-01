@@ -169,9 +169,11 @@ class Build(unittest.TestCase):
 class Run(unittest.TestCase):
     """Where `main` ends, with the report and the ledger of a run given (no command is run)."""
 
-    def go(self, *argv, moved=(), problems=(), ledger=(0, "checks.ledger: OK\n")):
+    def go(self, *argv, moved=(), problems=(), ledger=(0, "checks.ledger: OK\n"), changed=()):
         """(exit status, what it printed, whether moved readings were to be taken: None where the rest was not run).
-        `self.site`, `self.pages`: whether the site was to be built, and every page of it drawn."""
+        `self.site`, `self.pages`: whether the site was to be built, and every page of it drawn. `changed`: the files of
+        what the site is made of that the change touches (`unbuilt`)."""
+        changed = None if changed is None else list(changed)
         d = logs(self)
         (d / "report.log").write_text("THE REPORT\n", encoding="utf-8")
         ran = []
@@ -186,6 +188,7 @@ class Run(unittest.TestCase):
             return {"rest": ((), lambda: None)}
         out = io.StringIO()
         with mock.patch.object(S, "first_steps", first), mock.patch.object(S, "other_steps", other), \
+                mock.patch.object(S, "unbuilt", lambda: changed), \
                 mock.patch.object(S.os, "sched_setaffinity", create=True), contextlib.redirect_stdout(out):
             code = S.main(list(argv))
         take, self.site, self.pages = ran[0] if ran else (None, None, None)
@@ -194,6 +197,20 @@ class Run(unittest.TestCase):
     def test_nothing_moved(self):
         code, out, take = self.go()
         self.assertEqual((code, take, self.site), (0, False, False), out)
+
+    def test_without_the_site_a_change_it_reads_is_named(self):
+        code, out, _ = self.go(changed=["data/statements/stop_ends.yaml"])
+        self.assertEqual(code, 0, out)
+        self.assertIn("Not run (no --site)", out)
+        self.assertIn("data/statements/stop_ends.yaml", out)
+        self.assertNotIn("Not run", self.go()[1])                   # nothing the site reads changed
+        self.assertNotIn("Not run", self.go("--site", changed=["web/src/paint.ts"])[1])   # they ran
+        self.assertIn("Not run (no --site)", self.go(changed=None)[1])   # git cannot say: it is said anyway
+
+    def test_the_notice_names_three_files_and_counts_the_rest(self):
+        note = S.site_notice([f"data/statements/{n}.yaml" for n in "abcde"])
+        self.assertIn("a.yaml, data/statements/b.yaml, data/statements/c.yaml and 2 more", note)
+        self.assertEqual(S.site_notice([]), "")
 
     def test_the_site_when_it_is_asked_for(self):
         code, out, take = self.go("--site")

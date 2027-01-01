@@ -414,6 +414,11 @@ passed, the record retaken (with `--accept`); the engine's tests, KFGQPC over ev
 `--pages`: [the web tests](#the-web-tests); the `web` line says which); the test modules that read the build (`BUILD_TESTS` in
 `tools/ship.py`) then run after it, the others at once. Each step's whole output is `build/ship/NAME.log`.
 
+**Without `--site`** the packs are not built, so what reads them is not run: their proofs, the verses held to the pages the
+packs cite (`checks.shawahid_pages`), the web checks. A change to the data reaches them too (a statement's cite is in the
+packs), so a run that touched `data/`, `engine/`, `render/` or `web/` ends by naming those files and the checks it left out:
+run it with `--site`, or look at the CI run after the push.
+
 **A ruling the ledger lost.** Where the edit moved readings that are not accepted yet, the lost rulings are listed with
 them. With `--accept`, or where no reading moved, they stop the run: read the ruling's page; where the ruling still stands
 and only the recorded word changed, correct the row's `engine_checked` in `data/ledger`, else the edit is wrong.

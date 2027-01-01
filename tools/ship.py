@@ -21,6 +21,10 @@ Web's pass over every page is the slow one where its cache is cold (web/test/cor
 so web's tests run with WEB_PAGES=cached. A unit of pages with few that the cache does not answer has those drawn; one
 with many is left to CI, its tests skipped, and the `web` line names it. `--pages` (with --site) draws them all.
 
+A run without --site that touched what the packs or the site are made of (SITE_PATHS: a cite of a statement is in the
+packs, and the verses are held to the pages the packs cite) ends by saying which checks it left out, so that the CI run
+is looked at after the push.
+
 Each step's whole output is build/ship/NAME.log. At most CORES cores in all. It commits and deploys nothing: CI checks
 and builds again on the push, and publishes from main.
 """
@@ -49,6 +53,8 @@ LAYOUTS = ("madinah15", "indopak13", "indopak16", "indopak15")   # the page layo
 FOUND = {"proof": ", 0 wrong", "stops": ", 0 faults", "madd": ", 0 problems"}
 # the Python test modules that read what `./mushaf build` makes (build/pack, build/stop, build/page)
 BUILD_TESTS = ("test_madd_data",)
+# what the packs and the site are made of: the checks of a change here are whole with --site alone, and on CI
+SITE_PATHS = ("data", "engine", "render", "web")
 
 
 class Failed(Exception):
@@ -124,6 +130,28 @@ class Steps:
         if todo and not self.failed:
             self.failed = f"never ran: {', '.join(todo)}"
         return not self.failed
+
+
+def unbuilt() -> list[str] | None:
+    """The files of SITE_PATHS that are not as origin's main has them (as last fetched): committed, not committed or new.
+    None where git cannot say."""
+    def names(*cmd: str) -> list[str] | None:
+        p = subprocess.run(["git", *cmd, "--", *SITE_PATHS], cwd=ROOT, capture_output=True, text=True)
+        return p.stdout.splitlines() if p.returncode == 0 else None
+    changed, new = names("diff", "--name-only", "origin/main"), names("ls-files", "--others", "--exclude-standard")
+    return None if changed is None or new is None else sorted({*changed, *new})
+
+
+def site_notice(files: list[str] | None) -> str:
+    """What a run without --site says at its end of the checks it left out: nothing where no file they read changed
+    (`files`, of `unbuilt`)."""
+    if files is not None and not files:
+        return ""
+    left = "Not run (no --site): the packs and their proofs, the verses against the pages the packs cite, the web checks."
+    if files is None:
+        return f"{left} Look at the CI run after the push."
+    named = ", ".join(files[:3]) + (f" and {len(files) - 3} more" if len(files) > 3 else "")
+    return f"{left}\nThis change touches what they read ({named}): run with --site, or look at the CI run after the push."
 
 
 def last(text: str, pattern: str) -> str:
@@ -304,6 +332,8 @@ def main(argv=None) -> int:
         return failed(S.failed)
     print(f"\nAll done in {time.time() - S.t0:.0f} s. Commit and push; CI checks it again, "
           "builds the site and publishes from main (docs/deploy.md)")
+    if not a.site and (note := site_notice(unbuilt())):
+        print(note)
     return 0
 
 
