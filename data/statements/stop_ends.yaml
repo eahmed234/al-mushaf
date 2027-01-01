@@ -27,7 +27,7 @@ cites:
   arid: *not
   idhin: *not
   ayyuh: [wafi 182, budur 223, budur 290, budur 311]
-  iqtadih: [budur 106]
+  iqtadih: [wafi 262, idah 153, budur 106]
   ha: [wafi 178, wafi 179]
   madd_arid:
     default: [wafi 79, wafi 80, budur 15]

@@ -225,7 +225,8 @@ The ledger tests what KFGQPC cannot: every ruling of a chapter, not only the wor
 ### The model's recorded output (`./mushaf record`)
 
 The record proves that the model's reading of every sūrah for every rāwī is what it was when the record was taken. For
-each (rāwī, sūrah) the capture (`engine/src/record.rs`) is the sūrah read through with its marks and choices, every other
+each (rāwī, sūrah) the capture (`engine/src/record.rs`) is the sūrah read through with its marks and choices (each choice with
+the pages it cites, so a changed citation shows as a row that moved though no word did), every other
 reading a single switch gives (and the pairs of switches that meet on a word, and those a refused switch needs), and each
 āyah stopped on with every stop form. `tests/recorded/model.json` holds three hashes per row (2,280 rows): `default`,
 `options` and `stops`, so a failure says which moved. It holds no text.

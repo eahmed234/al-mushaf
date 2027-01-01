@@ -104,8 +104,8 @@ rows:
   what: the command after yā, one written word with it; a start is on the command, its hamzah with a ḍammah
   place: ['27:25:2']
   who:
-  - {readers: kisai, forms: [command], cite: [wafi 334, budur 235]}
-  - {readers: abu_jafar ruways, forms: [command], cite: [budur 235]}
+  - {readers: kisai, forms: [command], cite: [wafi 334, budur 234-235]}
+  - {readers: abu_jafar ruways, forms: [command], cite: [budur 234-235]}
 
 resume:
 - id: ayyan_ma

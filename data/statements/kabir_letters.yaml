@@ -128,7 +128,7 @@ mithlayn:
   cite: [wafi 54, wafi 55]
   taa_marbutah:
     rule: like_letters
-    cite: [budur 130, budur 169, budur 200, budur 228, budur 237, budur 246, budur 259, budur 278, budur 309, budur 337]
+    cite: [wafi 62, budur 130, budur 169, budur 200, budur 228, budur 237, budur 246, budur 259, budur 278, budur 309, budur 337]
   hamzah:
     rule: excluded
 silah:

@@ -1588,8 +1588,8 @@
     abul_harith: [wafi 145, wafi 148]
     duri_kisai: [wafi 145, wafi 148]
     warsh: [wafi 145, wafi 148]
-    ishaq: [budur 11, budur 62]
-    idris: [budur 11, budur 62]
+    ishaq: [idah 143, wafi 145, budur 11, budur 62]
+    idris: [idah 143, wafi 145, budur 11, budur 62]
   where:
     place: ['3:28:21']
 - id: '{key}@{place}'
@@ -1627,8 +1627,8 @@
     warsh: [wafi 144, wafi 148, wafi 149, budur 309]
     duri_abuamr: [wafi 144, wafi 148, wafi 149, budur 309]
     susi: [wafi 144, wafi 148, wafi 149, budur 309]
-    ishaq: [budur 11, budur 309]
-    idris: [budur 11, budur 309]
+    ishaq: [idah 143, wafi 144, budur 11, budur 309]
+    idris: [idah 143, wafi 144, budur 11, budur 309]
   where:
     place: ['53:44:4']
 - id: '{key}@{place}'
@@ -1683,8 +1683,8 @@
     abul_harith: [wafi 147, budur 232]
     duri_kisai: [wafi 147, budur 232]
     warsh: [wafi 148, budur 232]
-    ishaq: [budur 11, budur 232]
-    idris: [budur 11, budur 232]
+    ishaq: [idah 143, wafi 147, budur 11, budur 232]
+    idris: [idah 143, wafi 147, budur 11, budur 232]
   where:
     place: ['26:61:2']
 - id: '{key}@{place}'
@@ -1761,8 +1761,8 @@
     khallad: [wafi 148]
     abul_harith: [wafi 148]
     duri_kisai: [wafi 148]
-    ishaq: [budur 11, budur 186]
-    idris: [budur 11, budur 186]
+    ishaq: [idah 143, wafi 148, budur 11, budur 186]
+    idris: [idah 143, wafi 148, budur 11, budur 186]
   where:
     place: ['17:23:15']
 - id: '{key}@{place}'
@@ -2073,8 +2073,8 @@
     abul_harith: [wafi 157]
     duri_kisai: [wafi 157]
     warsh: [wafi 157]
-    ishaq: [budur 11, budur 219]
-    idris: [budur 11, budur 219]
+    ishaq: [idah 143, wafi 157, budur 11, budur 219]
+    idris: [idah 143, wafi 157, budur 11, budur 219]
   where:
     place: ['23:44:4']
 - id: '{key}@{place}'
@@ -2411,14 +2411,14 @@
   values:
     duri_abuamr: [taqlil, fath]
     susi: [taqlil, fath]
-  cite: [budur 203]
+  cite: [budur 203, budur 337]
   cites:
     duri_abuamr:
       taqlil: [wafi 149]
-      fath: [wafi 149, budur 203, data/counts.yaml]
+      fath: [wafi 149, budur 203, budur 337, data/counts.yaml]
     susi:
       taqlil: [wafi 149]
-      fath: [wafi 149, budur 203, data/counts.yaml]
+      fath: [wafi 149, budur 203, budur 337, data/counts.yaml]
 - id: '{key}@{place}'
   rule: imala_ra
   kind: listed
