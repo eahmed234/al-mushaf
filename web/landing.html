@@ -90,10 +90,15 @@ function inArabic(kept, device) {
     </nav>
     <div class="hg">
       <div>
-        <h1 class="disp">Read the Qurʾān in any of the twenty riwāyāt</h1>
-        <p class="ld">Pick a reader and every page changes to that reading, laid out like a printed muṣḥaf.</p>
+        <div class="said">
+          <h1 class="disp">Read the Qurʾān in any of the twenty riwāyāt</h1>
+          <p class="ld">Pick a reader and every page changes to that reading, laid out like a printed muṣḥaf.</p>
+        </div>
         <a class="cta" href="/read/">Open the muṣḥaf</a>
         <p class="free">Free, no account, and it works offline.</p>
+        <!-- (shown beside the way in, over the line above: landing.css) -->
+        <button type="button" class="cta quiet" data-install hidden aria-controls="install-open">Install</button>
+        <p class="steps" id="install-open" data-install-steps hidden>Press Share, then Add to Home Screen.</p>
       </div>
       <!-- (under 900 px the page stays in sight while the letters are pressed) -->
       <div class="stick">
@@ -244,7 +249,12 @@ function inArabic(kept, device) {
   <section class="sec last" aria-label="Open the muṣḥaf">
     <div class="wrap">
       <p>You can also put two readers side by side.</p>
-      <a class="cta" href="/read/">Open the muṣḥaf</a>
+      <div class="go">
+        <a class="cta" href="/read/">Open the muṣḥaf</a>
+        <button type="button" class="cta quiet" data-install hidden aria-controls="install-end">Install</button>
+      </div>
+      <p class="steps" id="install-end" data-install-steps hidden>Press Share, then Add to Home Screen.</p>
+      <p class="soon">Apps for iPhone and Android are coming soon.</p>
     </div>
   </section>
 </main>

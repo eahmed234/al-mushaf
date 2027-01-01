@@ -250,6 +250,10 @@ export const AR: Readonly<Record<string, string>> = {
 
   // --- on this device, the credits
   "On this device": "في هذا الجهاز",
+  "Install Wujūh": "تثبيت وجوه",
+  "It opens like an app and works offline.": "يفتح كالتطبيق ويعمل بلا اتصال.",
+  "Install": "تثبيت",
+  "Press Share, then Add to Home Screen.": "اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».",
   "Offline": "بلا اتصال",
   "Pages you have opened are kept already. All of them, for every reader in every page layout, are about 7 MB to download and take 58 MB on the device": "الصفحات التي فتحتها محفوظة أصلًا. والصفحات كلها، لكل القراء وفي كل أشكال الصفحة، تنزيلها نحو ٧ م.ب، وتشغل ٥٨ م.ب من الجهاز",
   "Keep everything offline": "احفظ الكل للقراءة بلا اتصال",

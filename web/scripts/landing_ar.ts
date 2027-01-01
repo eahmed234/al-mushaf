@@ -6,6 +6,8 @@ export const LANDING_AR: Readonly<Record<string, string>> = {
   // all pages
   "Site": "الموقع",
   "Open the muṣḥaf": "افتح المصحف",
+  "Install": "تثبيت",
+  "Press Share, then Add to Home Screen.": "اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».",
   "Skip to the content": "انتقل إلى المحتوى",
   "About": "عن وجوه",
   "Front page": "الصفحة الرئيسة",
@@ -62,6 +64,7 @@ export const LANDING_AR: Readonly<Record<string, string>> = {
   "A page of 15 lines, Madinah": "صفحة من ١٥ سطرًا، المدينة",
   "You can also put two readers side by side.": "ويمكنك أن تقارن بين روايتين جنبًا إلى جنب.",
   "Free, no account, and it works offline.": "وهو مجاني، بلا حساب، ويعمل بلا اتصال.",
+  "Apps for iPhone and Android are coming soon.": "تطبيقا آيفون وأندرويد قريبًا.",
 
   // about
   "About {{name}}": "عن وجوه",

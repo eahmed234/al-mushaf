@@ -36,6 +36,13 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 /* (on the opening the way in is light in every page colour, with the opening's own colour for its words) */
 .hero .cta{background:var(--on-madder);color:var(--opening)}
 .hero .cta:hover,.hero .cta:focus-visible{background:color-mix(in srgb,var(--on-madder) 86%,var(--opening))}
+/* the button that installs the site where the browser can (install.ts), beside the way in: outlined, so that the way in
+   stays the one filled control */
+.cta[hidden]{display:none}
+.cta.quiet{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px currentColor}
+.cta.quiet:hover,.cta.quiet:focus-visible{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.hero .cta.quiet{background:none;color:var(--on-madder)}
+.hero .cta.quiet:hover,.hero .cta.quiet:focus-visible{background:color-mix(in srgb,var(--on-madder) 16%,transparent)}
 
 /* in Arabic: no spacing between joined letters, and room for the marks over and under them */
 :root[lang=ar] :is(.disp,.nm,nav .nm){letter-spacing:0}
@@ -48,6 +55,11 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 .hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:64px;align-items:center;padding-top:16px}
 .ld{font-size:20px;max-width:28em;margin-top:24px;text-wrap:pretty}
 .hg .cta{margin-top:32px}
+/* the opening's words, then the way in and the install button in a row, their steps, and what the muṣḥaf costs, which the
+   markup has next to the way in */
+.hg>div:first-child{display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:12px}
+.said,.steps,.free{flex:0 0 100%}
+.free{order:1}
 .paper{background:var(--page);border-radius:4px;padding:28px 32px 24px}
 .paper img,.ln img,.app-p img{width:100%}
 /* a picture and what lies on it: the words a press has changed are framed under its ink, as the app frames the word in
@@ -56,7 +68,7 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 .pic img{position:relative}
 .marks{position:absolute;inset:0;pointer-events:none}
 .marks i{position:absolute;background:var(--blush);box-shadow:inset 0 0 0 1px var(--madder);border-radius:4px}
-.free{margin-top:12px;font-size:14px;line-height:20px}
+.free,.hg .steps{margin-top:12px;font-size:14px;line-height:20px}
 .cap{min-height:104px;padding:32px 0 20px}
 .cap b{display:block;font-size:18px;font-weight:600;line-height:24px}
 .cap span{line-height:20px}
@@ -134,6 +146,9 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 .last .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
 .last{padding:96px 0}
 .last p{font-size:20px;max-width:26em;text-wrap:pretty}
+/* the last part's two buttons, and close under them what is said of them */
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.last .steps,.last .soon{margin-top:-12px;font-size:14px;line-height:20px}
 .foot .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 32px;padding-block:20px}
 .foot{border-top:1px solid var(--line)}
 .foot .nm{gap:8px}
@@ -194,6 +209,7 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
   .sheet{padding:16px}
   .last{padding:64px 0}
   .last .wrap{align-items:stretch}
+  .last .go>a{flex:1 1 auto}
   .about main{padding-block:32px 64px}
 }
 @media (max-width:560px){
@@ -210,6 +226,9 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
   nav .nm{font-size:20px}
   nav .nm svg{width:28px;height:28px}
   .cta.small{padding:4px 12px;font-size:14px}
+  /* (the way in and the install button stay on one line at 320 px) */
+  .cta.quiet{padding-inline:14px}
+  .go,.hg>div:first-child{column-gap:8px}
   .keys{gap:24px 16px}
   .mx{grid-template-columns:48px repeat(3,minmax(0,1fr));gap:4px;font-size:14px}
   .js .pick{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}

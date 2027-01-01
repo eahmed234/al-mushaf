@@ -1,8 +1,9 @@
 /** The site's entry (index.html): the reader itself is reader.ts; this keeps a failure of its start-up from leaving a
  *  blank page (src/startup.ts), and once the first page is drawn registers the service worker (src/sw.ts). The app's
- *  entry is app.ts, which does the same start-up around its own and has no worker. */
+ *  entry is app.ts, which does the same start-up around its own and has no worker, and nothing to install (install.ts). */
 import { guarded } from "./startup.ts";
 import { registerWorker } from "./sw.register.ts";
+import { wireInstall } from "./install.ts";
 import { opened } from "./opening.ts";
 import { LANG_STORE, readLang, SITE_PAGES } from "./lang.ts";
 
@@ -21,6 +22,7 @@ for (const [id, to] of [["goto-home", home], ["about-link", about]]) {
 }
 mark.href = home;
 mark.title = "Front page";   // (before reader.ts, which puts the markup in Arabic)
+wireInstall(window);   // (Settings, "On this device"; before the reader's code comes, so that the browser's event is not missed)
 opened();   // (the bar, empty, while the reader's code comes)
 await guarded(() => import("./reader.ts"));   // reader.ts ends with its first draw
 if (__SW__ && document.body.dataset.startup !== "failed") registerWorker();

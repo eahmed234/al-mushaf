@@ -3,9 +3,14 @@
  * reading and says who else shares the page; a cell of the badal and imālah grid sets the two lines of page 3; a marked word
  * of the word figure shows its card; the lines to a page set the page beside them. Every picture is drawn beforehand
  * (scripts/landing.ts) and named in the markup; it is fetched when it is wanted. The words that a press has changed are
- * marked for a moment, from their boxes and readings, which the page holds (#words).
+ * marked for a moment, from their boxes and readings, which the page holds (#words). Its install buttons are install.ts's.
  */
 import "./site_lang.ts";
+import { wireInstall } from "./install.ts";
+import { registerWorker } from "./sw.register.ts";
+
+/** vite.config.ts: true in the web build, unless the worker is switched off. */
+declare const __SW__: boolean;
 
 /** Where the reader pressed here is kept, for the muṣḥaf to propose him at its first opening. Not a sign that the visitor
  *  has been here before: `/` still shows the front page. */
@@ -119,4 +124,8 @@ export function start(d: Document, store: () => Pick<Storage, "setItem">) {
   radios(layouts, rtl, (b) => swap(sheet, b.dataset.src!, said(layouts, "data-says", b.textContent!)));
 }
 
-if (typeof document !== "undefined") start(document, () => localStorage);
+if (typeof document !== "undefined") {
+  start(document, () => localStorage);
+  // (this page has the worker only once the site is installed from it: so that it opens with no connection from its first start)
+  wireInstall(window, () => { if (__SW__) registerWorker(); });
+}
