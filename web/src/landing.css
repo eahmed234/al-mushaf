@@ -129,7 +129,7 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 .mx .v{display:flex;align-items:center}
 .mx button,.mx .no{min-height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center}
 .mx button{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.mx button:hover,.pick button:hover{background:var(--table)}
+.mx button:not(.no):hover,.pick button:hover{background:var(--table)}
 .mx button[aria-checked=true],.pick button[aria-checked=true]{background:var(--ink);color:var(--on)}
 /* a way that cannot be read, hatched and dim as the app has it; its words on the page's own ground, so that they are read
    by night too */
@@ -137,6 +137,15 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 .mx .no>span{background:var(--page);border-radius:4px;padding:0 8px}
 /* (black and white: a hatching turns to grain on an e-ink screen; a dashed edge inside says the same) */
 :root[data-theme=mono] .mx .no{background:none;outline:1.5px dashed var(--ink);outline-offset:-4px}
+.mx button.no{box-shadow:none}
+.mx button.no:hover{box-shadow:inset 0 0 0 1.5px var(--dim)}
+/* the one whose reason is shown: framed in ink */
+.mx button.no[data-open]{box-shadow:inset 0 0 0 2px var(--ink)}
+/* why it is not read: nothing till it is pressed */
+.why{font-size:15px;line-height:22px}
+.why:not(:empty){margin-top:12px;padding:8px 12px;border:1.5px solid var(--ink);border-radius:12px}
+.why b{display:block}
+.why span{display:block;color:var(--mute)}
 .ln{display:flex;flex-direction:column;gap:12px;margin-top:24px;padding:12px 0;border-block:1px solid var(--line)}
 
 /* the page layouts */
@@ -148,11 +157,17 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 .sheet img{width:100%;object-fit:contain}
 /* the pictures are black ink: at night it is turned light on the night page, its colours keeping their hues (black and white
    has pictures of its own, drawn as the app draws that page: landing.ts) */
-:root[data-theme=night] :is(.paper,.ln,.app-p,.sheet,.wd) img{filter:invert(.9) hue-rotate(180deg)}
+:root[data-theme=night] :is(.paper,.ln,.app-p,.sheet,.wd,.cmp) img{filter:invert(.9) hue-rotate(180deg)}
 
 .last .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
 .last{padding:96px 0}
 .last p{font-size:20px;max-width:26em;text-wrap:pretty}
+/* two readers' line, each under his name */
+.cmp{display:flex;flex-direction:column;gap:16px;width:100%;max-width:640px}
+.cmp div{display:flex;flex-direction:column;gap:4px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.cmp span{font-weight:600}
+.cmp img{width:100%;height:auto}
+.cmp figcaption{font-size:14px;line-height:20px;color:var(--mute)}
 /* the last part's two buttons, and close under them what is said of them */
 .go{display:flex;flex-wrap:wrap;gap:12px}
 .last .steps,.last .soon{margin-top:-12px;font-size:14px;line-height:20px}
@@ -348,7 +363,7 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 @media (min-width:1240px){:root[lang=ar] .kg,:root[lang=ar] .key{gap:4px}:root[lang=ar] .kg>span{padding-bottom:4px}}
 /* nothing Arabic is under 14.5 px, at a line height that keeps its marks clear (docs/design.md, Tokens): what is 14 px or
    less in the Latin, and the lines set closer than that */
-:root[lang=ar] :is(.hero,.sec) :is(.free,.steps,.soon,.note,.key,.kg>span,.card>figure>figcaption){font-size:14.5px}
+:root[lang=ar] :is(.hero,.sec) :is(.free,.steps,.soon,.note,.key,.kg>span,.card>figure>figcaption,.cmp>figcaption){font-size:14.5px}
 :root[lang=ar] :is(.hero,.sec) :is(.free,.steps,.soon,.note,.key,.kg>span,figcaption,.who b,.cap span){line-height:1.6}
 @media (max-width:360px){:root[lang=ar] :is(.cta.small,.mx,.pick button){font-size:14.5px}}
 /* an address is not broken at its hyphen */

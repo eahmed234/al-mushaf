@@ -9,6 +9,8 @@
  * - two lines of Warsh's page 3 (the badal's and the alif from yāʾ's) for each pair of badal and imālah that the page
  *   offers. The pairs go through src/settle.ts and src/pack.ts: one the data refuses fails this script, and so does a pair
  *   the page calls "not read" that the data takes;
+ * - why each pair the page calls "not read" is not, as the app's panel says it of a dimmed way (`reasons`);
+ * - one line of page 3 as Warsh and as Ḥafṣ read it, the words they read differently shaded as the app's Compare shades them;
  * - each word marked in the three lines of page 3 round 2:9 that Warsh and Ḥafṣ read otherwise, alone and pressed in those
  *   lines, with the verse that rules it (as the app finds it, src/shawahid.ts);
  * - a page of each layout as its print has it: the 15 lines in the Madinah script, the 13 and the 16 in the IndoPak one, each
@@ -43,7 +45,11 @@ import { publishedFile, publishedIndex } from "./node.ts";
 import { OG_SIZE, ogPicture } from "./og.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { monoStyle } from "../src/mono.ts";
-import { settle } from "../src/settle.ts";
+import { offer, settle } from "../src/settle.ts";
+import { compareReadings } from "../src/compare.ts";
+import { saidCites, t, term, useLang } from "../src/i18n.ts";
+import { citeLine } from "../src/options.ts";
+import type { Lang } from "../src/lang.ts";
 import { farshShahid, shahidOf, type Shahid, type Shawahid } from "../src/shawahid.ts";
 import type { Shaper } from "../src/shape.ts";
 import type { Style } from "../src/style.ts";
@@ -72,6 +78,8 @@ export interface Picture { src: string; w: number; h: number }
 /** A word pressed in the three lines of the word figure: how Warsh reads it (`text`), Warsh's and Ḥafṣ's picture of it, the
  *  lines with it in hand, its box in them, its verse by the rāwī's count, and the verse that rules it. */
 export interface Card { slot: string; ayah: number; text: string; warsh: Picture; hafs: Picture; tap: Picture; box: [x: number, y: number, w: number, h: number]; shahid: Shahid }
+/** Why a pair is not read: the way dimmed, the app's sentence naming the one it is not read with, and the books' pages. */
+export interface Reason { who: string; why: string; cites: string }
 export interface Manifest {
   /** Per rāwī, in the picker's order: his al-Fātiḥah, his name, and who else has the same page. */
   fatihah: Record<string, Picture & { full: string; same: string }>;
@@ -79,6 +87,10 @@ export interface Manifest {
   pairs: Record<string, { a: Picture; b: Picture }>;
   /** The pairs the data refuses. */
   refused: string[];
+  /** Of each pair of `NOT_READ`, by `pairId`. */
+  why: Record<Lang, Record<string, Reason>>;
+  /** The line of page 3 as the two read it. */
+  compare: { warsh: Picture; hafs: Picture };
   pages: Record<string, Picture>;
   /** The words of each picture of al-Fātiḥah and of the two lines, by its `src`. */
   words: Record<string, WordShare[]>;
@@ -207,6 +219,24 @@ export function pairFaults(cat: SlimCatalogue, shown: readonly (readonly [string
     ...[...read, ...refused].filter((p) => !said.includes(p)).map((p) => `the page says nothing of ${p}`)];
 }
 
+/** The reason the app gives where the imālah's way is chosen and the badal's, dimmed, is pressed (src/reader/panel.ts
+ *  `whyOf`; a way is named as src/reader/notes.ts `setName` names it, which cannot be loaded with no DOM). Fails on a pair
+ *  the data gives no reason or no page for. */
+export function reasons(cat: SlimCatalogue, lang: Lang, notRead: readonly (readonly [string, string])[] = NOT_READ): Record<string, Reason> {
+  useLang(lang);
+  try {
+    const named = (key: string, wajh: string) => {
+      const k = cat.keys.find((x) => x.key === key)!, l = k.labels![wajh];
+      return `${(lang === "ar" ? l.ar : "") || l.en!.split(/,| \(/u)[0]} (${term(k.label!)})`;
+    };
+    return Object.fromEntries(notRead.map(([badal, imala]) => {
+      const o = offer(cat, { imala_ya: imala }, "badal", badal);
+      if (o.open || !o.blockers?.includes("imala_ya") || !o.cites.length) throw new Error(`no reason for ${pairId([badal, imala])}`);
+      return [pairId([badal, imala]), { who: named("badal", badal), why: t("Not read with {0}.", named("imala_ya", imala)), cites: saidCites(citeLine(o.cites)) }];
+    }));
+  } finally { useLang("en"); }
+}
+
 /** Every picture of the landing page, and which is which. */
 export async function pictures(): Promise<Drawn> {
   const files = new Map<string, string | Buffer>(), write = writer(files);
@@ -323,11 +353,30 @@ export async function pictures(): Promise<Drawn> {
   const farsh = cards.find((c) => c.slot === slot);
   if (!farsh) throw new Error(`Warsh and Ḥafṣ read ${slot} alike, or no verse rules it`);
 
+  // the line of that word as each of the two reads it, what they read differently shaded (src/reader.ts `buildSection`)
+  const his = await page("hafs", 3, "madinah15"), differs = compareReadings(third.view, his.view);
+  const lineAt = (dl: DrawList): DrawList => {
+    const l = dl.lines.find((x) => x.n === at.line)!;
+    return { ...dl, glyphs: dl.glyphs.slice(...l.glyphs), decorations: dl.decorations.filter((d) => d.kind === "bar" && d.y >= l.y && d.y < l.y + LINE_PITCH * dl.scale / 2) };
+  };
+  const shaded = (dl: DrawList) => dl.words.filter((w) => w.line === at.line && differs.has(w.slot))
+    .map((w) => ({ x: w.x0 - 3, y: w.y0 + 4, w: w.x1 - w.x0 + 6, h: w.y1 - w.y0 - 8 }));
+  const both = [{ id: "warsh" as const, day: third.dl, mono: (await page("warsh", 3, "madinah15", {}, MONO)).dl },
+    { id: "hafs" as const, day: his.dl, mono: (await page("hafs", 3, "madinah15", {}, MONO)).dl }];
+  // one top and bottom for the two, round their ink and their shading
+  const cutAt = framed(union(both.flatMap((b) => [inkBox(lineAt(b.day)), ...shaded(b.day).map((q): Box => [q.x, q.y, q.x + q.w, q.y + q.h])])), 3, whole.width);
+  const compare = {} as Manifest["compare"];
+  for (const b of both) {
+    const under = (dl: DrawList, fill: string) => shaded(dl).map((q) => `<rect x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" rx="6" fill="${fill}"/>`).join("");
+    const day = write(`compare-${b.id}`, lineAt(b.day), cutAt, under(b.day, PAGE_MARKS.day.changed));
+    compare[b.id] = pair(day, `compare-${b.id}`, lineAt(b.mono), cutAt, under(b.mono, PAGE_MARKS.mono.changed));
+  }
+
   const png = ogPicture(readFileSync(TEMPLATE, "utf8")), file = named("og", png, "png");
   files.set(file, png);
   const og = { src: `/landing/${file}`, ...OG_SIZE };
 
-  return { files, manifest: { fatihah, pairs, refused: pairsOf(cat).refused, pages, words, word: { warsh: farsh.warsh, hafs: farsh.hafs }, tap: farsh.tap, cards, og, bw } };
+  return { files, manifest: { fatihah, pairs, refused: pairsOf(cat).refused, why: { en: reasons(cat, "en"), ar: reasons(cat, "ar") }, compare, pages, words, word: { warsh: farsh.warsh, hafs: farsh.hafs }, tap: farsh.tap, cards, og, bw } };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

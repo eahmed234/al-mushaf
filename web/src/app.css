@@ -1,8 +1,8 @@
 /* The app's style (index.html), linked in the head after tokens.css: a linked sheet holds back the first paint, as an
    inline one does. What is left inline in index.html is the theme's script and the noscript rules. */
-/* The colours and faces are src/tokens.css's: what is pressed or chosen is --ink with --on on it, --madder is the reader
-   you are on and nothing else, --blush the word in hand, hairlines --line, no shadows. The colours of the marks on the
-   page are src/style.ts's. */
+/* The colours and faces are src/tokens.css's: what is pressed or chosen is --ink with --on on it, --madder marks the reader
+   you are on, the edge of the word in hand and the opening mark, --blush the word in hand, hairlines --line, no shadows.
+   The colours of the marks on the page are src/style.ts's. */
 :root { --ease: cubic-bezier(.2, 0, 0, 1); font-family: var(--ui); accent-color: var(--ink); scrollbar-color: var(--line) transparent;
   /* the interface's sizes under 15 px, and their leadings */
   --f125: 12.5px; --f13: 13px; --f135: 13.5px; --f14: 14px;

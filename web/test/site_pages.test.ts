@@ -22,7 +22,7 @@ const config = (mode: string) => (viteConfig as unknown as (e: object) => { plug
 const plugin = (mode: string, name: string) => config(mode).plugins.find((p) => p.name === name);
 /** The pictures' list, as scripts/landing.ts writes it, with no picture drawn. */
 const picture = { src: "/landing/x.0123456789abcdef.svg", w: 10, h: 10, same: "" };
-const manifest = { og: { src: "/landing/og.0123456789abcdef.png", w: 1200, h: 630 }, fatihah: {}, word: { warsh: picture, hafs: picture }, pages: { p: picture } };
+const manifest = { og: { src: "/landing/og.0123456789abcdef.png", w: 1200, h: 630 }, fatihah: {}, word: { warsh: picture, hafs: picture }, pages: { p: picture }, why: { en: {}, ar: {} } };
 
 /** What is wrong with the tags of /read/. */
 function tagFaults(page: string): string[] {

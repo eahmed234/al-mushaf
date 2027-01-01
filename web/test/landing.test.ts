@@ -15,7 +15,7 @@ import { catalogueOf, packOf, site } from "../scripts/drawn.ts";
 import { NOT_READ, pairFaults, pairId, pairsOf, pictures, SHOWN, type Manifest } from "../scripts/landing.ts";
 import { arabicPage, fillLanding, landingBooks, themeScript, values, verse } from "../scripts/landing_html.ts";
 import { scriptHashes, securityHeaders } from "../scripts/site_files.ts";
-import { readColour, THEME_COLOR, themeOf } from "../src/theme.ts";
+import { PAGE_MARKS, readColour, THEME_COLOR, themeOf } from "../src/theme.ts";
 import { WORKS } from "../src/books.ts";
 import { creditsHtml } from "../src/credits.ts";
 import { LANDING_AR } from "../scripts/landing_ar.ts";
@@ -155,6 +155,38 @@ test("the two pairs the page calls not read are refused by the data, and the fou
   const free = { ...cat, relations: { ...cat.relations!, rows: [] }, constraints: { ...cat.constraints, enforced: [] } };
   assert.equal(pairFaults(free).length, 2);
   assert.equal(gridFaults(broken(`data-refused="${pairId(NOT_READ[0])}"`, `data-pair="${pairId(NOT_READ[0])}"`), pairsOf(cat).refused).length, 2);
+});
+
+/** What is wrong with the cells that are not read: each a button that says it is unavailable and holds its reason. */
+function refusedFaults(page: string, lang: "en" | "ar" = "en"): string[] {
+  return NOT_READ.map(pairId).flatMap((p) => {
+    const cell = page.match(new RegExp(`<(\\w+) [^>]*data-refused="${p}"[^>]*>`));
+    if (cell?.[1] !== "button") return [`${p} is not a button`];
+    const attr = (a: string) => cell[0].match(new RegExp(` ${a}="([^"]*)"`))?.[1], r = manifest.why[lang][p];
+    return [...(attr("aria-disabled") === "true" ? [] : [`${p} does not say it is unavailable`]),
+      ...(attr("data-who") && attr("data-why") === r.why && attr("data-cites") ? [] : [`${p} has no reason`])];
+  });
+}
+
+test("a cell that is not read is a button holding the app's reason and its pages, in both languages", () => {
+  assert.deepEqual(refusedFaults(html), []);
+  assert.deepEqual(refusedFaults(ar, "ar"), []);
+  assert.deepEqual(manifest.why.en["tawassut-fath"], { who: "tawassuṭ (madd al-badal)", why: "Not read with fatḥ (imālah and taqlīl).", cites: "al-Ḍabbāʿ, Sharḥ Itḥāf al-Bariyyah 246 · al-Budūr al-Zāhirah 30, 232" });
+  assert.deepEqual(refusedFaults(broken(/(data-refused="qasr-taqlil"[^>]*) data-why="[^"]*"/, "$1")), ["qasr-taqlil has no reason"]);
+  assert.deepEqual(refusedFaults(broken(/<button (?=[^>]*data-refused="qasr-taqlil")/, "<span ")), ["qasr-taqlil is not a button"]);
+});
+
+/** What is wrong with the two readers' line: a picture with nothing shaded, in its own page colour. */
+function compareFaults(have: ReadonlyMap<string, string | Buffer>): string[] {
+  return (["warsh", "hafs"] as const).flatMap((r) => {
+    const day = manifest.compare[r].src, svg = (src: string) => String(have.get(src.slice("/landing/".length)) ?? "");
+    return [[day, PAGE_MARKS.day.changed], [manifest.bw[day], PAGE_MARKS.mono.changed]].filter(([src, fill]) => !svg(src).includes(`rx="6" fill="${fill}"`)).map(([, fill]) => `${r}: nothing shaded ${fill}`);
+  });
+}
+
+test("the two readers' line shades what they read differently, by day and in black and white", () => {
+  assert.deepEqual(compareFaults(files), []);
+  assert.equal(compareFaults(new Map([...files].map(([n, s]) => [n, String(s).replaceAll('rx="6"', "")]))).length, 4);
 });
 
 /** A page's words as read: no head, drawing or tag, and no cite of a poem (its verse numbers are not figures). */
@@ -456,6 +488,25 @@ test("the reader pressed is kept for the muṣḥaf to propose, and does not mak
   assert.equal(sentOn(first.replace("al-mushaf:reader:v1", PICKED)), "/read/", "broken input: taken for the stored place");
 });
 
+/** What is wrong with what a press on a cell that is not read does, as `begin` takes the page up. */
+function reasonFaults(begin: typeof start): string[] {
+  const chosen = element({ "aria-checked": "true" }), no = element({ "aria-checked": "false", "aria-disabled": "true", "data-who": "W", "data-why": "Y", "data-cites": "C" });
+  Object.assign(no, { removeAttribute: () => {} });
+  let shown = "";
+  const box = { id: "why", ownerDocument: { createElement: () => ({ textContent: "" }) }, replaceChildren: (...c: (string | { textContent: string })[]) => { shown = c.map((x) => (typeof x === "string" ? x : x.textContent)).join("|"); } };
+  const elements: Record<string, object> = { readers: element({}, [element({ "aria-checked": "true" })]), pairs: element({}, [chosen, no]), layouts: element(), taps: element(), cards: element(), why: box };
+  const doc = { documentElement: { classList: { add: () => {} }, dir: "ltr" }, getElementById: (id: string) => (elements[id] ??= element({ src: "/x/a.svg" })) };
+  begin(doc as unknown as Document, () => ({ setItem: () => {} }));
+  const said = () => shown, first = (no.on.click?.(), said()), again = (no.on.click?.(), said());
+  return [...(first === "W|Y|C" ? [] : [`pressed: ${first || "nothing"}`]), ...(again === "" ? [] : [`pressed again: ${again}`]),
+    ...(no.getAttribute("aria-checked") === "false" ? [] : ["it was chosen"])];
+}
+
+test("a cell that is not read says why when pressed, is put away when pressed again, and is never chosen", () => {
+  assert.deepEqual(reasonFaults(start), []);
+  assert.deepEqual(reasonFaults(() => {}), ["pressed: nothing"], "broken input: a page that takes nothing up");
+});
+
 /** What is wrong with the words' boxes: a picture of the page with none, a box that leaves its picture, two readers of one
  *  picture with a word changed between them. */
 function boxFaults(words: Record<string, WordShare[]>, m: Manifest = manifest): string[] {
@@ -660,7 +711,8 @@ function monoFaults(page: string, bw: Readonly<Record<string, string>>): string[
     const mono = bw[day];
     if (!mono || !svgOf(mono)) return [`${day}: none in black and white`];
     return [...(hued(svgOf(mono)) ? [`${day}: a colour in black and white`] : []),
-      ...(hued(svgOf(day)) && lines(svgOf(mono)) <= lines(svgOf(day)) ? [`${day}: a coloured letter and no line`] : [])];
+      // (the shading behind a word, by day a colour of its own, is no letter)
+      ...(hued(svgOf(day).replace(/<rect [^>]*rx="6"[^>]*>/g, "")) && lines(svgOf(mono)) <= lines(svgOf(day)) ? [`${day}: a coloured letter and no line`] : [])];
   });
 }
 

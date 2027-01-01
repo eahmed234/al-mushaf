@@ -220,13 +220,14 @@ function inArabic(kept, device) {
           <span></span><span class="h"><svg width="5" height="20" viewBox="0 0 4 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/></svg>qaṣr</span><span class="h"><svg width="13.75" height="20" viewBox="0 0 11 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/><path fill="currentColor" d="M7 1.5L11 0L10.4 16H7.6Z"/></svg>tawassuṭ</span><span class="h"><svg width="22.5" height="20" viewBox="0 0 18 16" aria-hidden="true"><path fill="currentColor" d="M0 1.5L4 0L3.4 16H0.6Z"/><path fill="currentColor" d="M7 1.5L11 0L10.4 16H7.6Z"/><path fill="currentColor" d="M14 1.5L18 0L17.4 16H14.6Z"/></svg>ṭūl</span>
           <span class="v">fatḥ</span>
           <button type="button" role="radio" aria-checked="true" aria-label="qaṣr with fatḥ" data-pair="qasr-fath" data-badal="qaṣr" data-imala="fatḥ" data-a="{{pairs.qasr-fath.a.src}}" data-b="{{pairs.qasr-fath.b.src}}">Chosen</button>
-          <span class="no" data-refused="tawassut-fath"><span>Not read<span class="sr">: tawassuṭ with fatḥ</span></span></span>
+          <button type="button" role="radio" aria-checked="false" aria-disabled="true" class="no" data-refused="tawassut-fath" data-who="{{why.tawassut-fath.who}}" data-why="{{why.tawassut-fath.why}}" data-cites="{{why.tawassut-fath.cites}}"><span>Not read<span class="sr">: tawassuṭ with fatḥ</span></span></button>
           <button type="button" role="radio" aria-checked="false" aria-label="ṭūl with fatḥ" data-pair="tul-fath" data-badal="ṭūl" data-imala="fatḥ" data-a="{{pairs.tul-fath.a.src}}" data-b="{{pairs.tul-fath.b.src}}">Choose</button>
           <span class="v">taqlīl</span>
-          <span class="no" data-refused="qasr-taqlil"><span>Not read<span class="sr">: qaṣr with taqlīl</span></span></span>
+          <button type="button" role="radio" aria-checked="false" aria-disabled="true" class="no" data-refused="qasr-taqlil" data-who="{{why.qasr-taqlil.who}}" data-why="{{why.qasr-taqlil.why}}" data-cites="{{why.qasr-taqlil.cites}}"><span>Not read<span class="sr">: qaṣr with taqlīl</span></span></button>
           <button type="button" role="radio" aria-checked="false" aria-label="tawassuṭ with taqlīl" data-pair="tawassut-taqlil" data-badal="tawassuṭ" data-imala="taqlīl" data-a="{{pairs.tawassut-taqlil.a.src}}" data-b="{{pairs.tawassut-taqlil.b.src}}">Choose</button>
           <button type="button" role="radio" aria-checked="false" aria-label="ṭūl with taqlīl" data-pair="tul-taqlil" data-badal="ṭūl" data-imala="taqlīl" data-a="{{pairs.tul-taqlil.a.src}}" data-b="{{pairs.tul-taqlil.b.src}}">Choose</button>
         </div>
+        <p class="why" id="why" role="status"></p>
         <div class="ln">
           <span class="pic"><span class="marks" aria-hidden="true"></span><img src="{{pairs.qasr-fath.a.src}}" width="{{pairs.qasr-fath.a.w}}" height="{{pairs.qasr-fath.a.h}}" alt="A line of page 3 with the badal: qaṣr" id="line-a" loading="lazy"></span>
           <span class="pic"><span class="marks" aria-hidden="true"></span><img src="{{pairs.qasr-fath.b.src}}" width="{{pairs.qasr-fath.b.w}}" height="{{pairs.qasr-fath.b.h}}" alt="A line of page 3 with the alif from yāʾ: fatḥ" id="line-b" loading="lazy"></span>
@@ -253,6 +254,11 @@ function inArabic(kept, device) {
   <section class="sec last" aria-label="Open the muṣḥaf">
     <div class="wrap">
       <p>You can also put two readers side by side.</p>
+      <figure class="cmp">
+        <div><span>Warsh</span><img src="{{compare.warsh.src}}" width="{{compare.warsh.w}}" height="{{compare.warsh.h}}" alt="A line of page 3 as Warsh reads it" loading="lazy"></div>
+        <div><span>Ḥafṣ</span><img src="{{compare.hafs.src}}" width="{{compare.hafs.w}}" height="{{compare.hafs.h}}" alt="The same line as Ḥafṣ reads it" loading="lazy"></div>
+        <figcaption>The words the two read differently are shaded.</figcaption>
+      </figure>
       <div class="go">
         <a class="cta" href="/read/">Open the muṣḥaf</a>
         <button type="button" class="cta quiet" data-install hidden aria-controls="install-end">Install</button>

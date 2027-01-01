@@ -50,10 +50,11 @@ What the muṣḥaf does, in plain words, each part shown by the app's own pages
 2. **Tap a word to see why it is read that way.** Three marked words of 2:8 and 2:9 in Warsh's reading, to press, each with its card:
    al-Shāṭibiyyah 226, 214 and 445. Each word that can be pressed has a dashed frame, the one in hand its full one.
 3. **See which wujūh go together.** What is valid with the wajh chosen, and what is not: Warsh's badal and imālah on page 3, to try.
-   A pair that is not read is hatched, as in the app, and a way chosen frames the words it changed.
+   A pair that is not read is hatched, as in the app, and says why when pressed, in the app's words and with its pages; a way
+   chosen frames the words it changed.
 4. **Keep the page you memorised from.** 15, 13 or 16 lines, to switch, each as its print has it: the Madinah print's 15 in the
    Madinah script, the Indo-Pak prints' 15, 13 and 16 in the IndoPak one.
-5. A last line and the way in, the install button beside it, and under them "Apps for iPhone and Android are coming soon."
+5. A last line, with one line of page 3 as Warsh and as Ḥafṣ read it, the words they read unlike shaded, and the way in, the install button beside it, and under them "Apps for iPhone and Android are coming soon."
    The store links take that line's place once there are any.
 
 The way in stands once in the opening, under its heading, with what it costs said beneath it, and once at the foot; the opening's bar

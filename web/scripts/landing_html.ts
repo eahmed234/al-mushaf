@@ -159,6 +159,7 @@ export function values(manifest: Manifest, lang: Lang = "en") {
     name_ar: NAME_AR,
     mark: { d: MARK, box: `${x0 - 1} ${y0 - 1} ${x1 - x0 + 2} ${y1 - y0 + 2}` },
     cards: cardValues(manifest, lang),
+    why: manifest.why[lang],
     // the pages of the layouts are shown in one frame, the tallest one's
     sheet: Object.values(manifest.pages).reduce((a, p) => (p.h / p.w > a.h / a.w ? p : a)),
   };

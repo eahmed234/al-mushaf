@@ -1,7 +1,7 @@
 /**
  * The landing page's choices (web/landing.html, which reads whole without this): a reader's letter sets al-Fātiḥah in that
  * reading and says who else shares the page; a cell of the badal and imālah grid sets the two lines of page 3; a marked word
- * of the word figure shows its card; the lines to a page set the page beside them. Every picture is drawn beforehand
+ * of the word figure shows its card; a cell that is not read says why when pressed, as the app's dimmed ways do; the lines to a page set the page beside them. Every picture is drawn beforehand
  * (scripts/landing.ts) and named in the markup; it is fetched when it is wanted. The words that a press has changed are
  * marked for a moment, from their boxes and readings, which the page holds (#words). In the black-and-white page colour each
  * picture is the one drawn for it (#bw), the words still known by the day picture's name. Its install buttons are install.ts's.
@@ -35,13 +35,15 @@ export function step(key: string, i: number, n: number, rtl = false): number | n
   return d ? (i + d + n) % n : null;
 }
 
-/** A radiogroup of buttons: one stop of Tab, the arrows moving the choice. */
-function radios(group: HTMLElement, rtl: boolean, chosen: (b: HTMLButtonElement) => void) {
+/** A radiogroup of buttons: one stop of Tab, the arrows moving the choice. One that is `aria-disabled` is never chosen: the
+ *  arrows only come to it, and a press on it is `refused`'s. */
+function radios(group: HTMLElement, rtl: boolean, chosen: (b: HTMLButtonElement) => void, refused?: (b: HTMLButtonElement) => void) {
   const all = [...group.querySelectorAll<HTMLButtonElement>("[role=radio]")];
   const mark = (on: HTMLButtonElement) => {
     for (const b of all) { b.setAttribute("aria-checked", String(b === on)); b.tabIndex = b === on ? 0 : -1; }
   };
-  const choose = (b: HTMLButtonElement) => { mark(b); chosen(b); };
+  const off = (b: HTMLButtonElement) => b.getAttribute("aria-disabled") === "true";
+  const choose = (b: HTMLButtonElement) => { if (off(b)) refused?.(b); else { mark(b); chosen(b); } };
   mark(all.find((b) => b.getAttribute("aria-checked") === "true") ?? all[0]);
   for (const [i, b] of all.entries()) {
     b.addEventListener("click", () => choose(b));
@@ -49,10 +51,32 @@ function radios(group: HTMLElement, rtl: boolean, chosen: (b: HTMLButtonElement)
       const to = e.altKey || e.ctrlKey || e.metaKey ? null : step(e.key, i, all.length, rtl);
       if (to === null) return;
       e.preventDefault();
-      choose(all[to]);
+      if (!off(all[to])) choose(all[to]);
       all[to].focus();
     });
   }
+}
+
+/** Shows in `box` (a live region) why the way of `cell` is not read; pressed again, or with null, puts it away. */
+function reasonBox(box: HTMLElement) {
+  let open: HTMLElement | null = null;
+  return (cell: HTMLElement | null) => {
+    const next = cell === open ? null : cell;
+    if (!next && !open) return;
+    open?.removeAttribute("data-open");
+    open?.removeAttribute("aria-describedby");
+    open = next;
+    if (!next) { box.replaceChildren(); return; }
+    next.setAttribute("data-open", "");
+    next.setAttribute("aria-describedby", box.id);
+    box.replaceChildren(...(["b:who", "#:why", "span:cites"] as const).map((part) => {
+      const [tag, key] = part.split(":"), text = next.dataset[key]!;
+      if (tag === "#") return text;
+      const e = box.ownerDocument.createElement(tag);
+      e.textContent = text;
+      return e;
+    }));
+  };
 }
 
 /** How long a changed word stays marked (landing.css fades it out over the same). */
@@ -132,11 +156,14 @@ export function start(d: Document, store: () => Pick<Storage, "setItem">) {
     try { store().setItem(PICKED, b.dataset.rawi!); } catch { /* private mode */ }
   });
   const a = byId<HTMLImageElement>("line-a"), b = byId<HTMLImageElement>("line-b");
+  const whyNot = reasonBox(byId("why"));
+  pairs.addEventListener("keydown", (e) => { if (e.key === "Escape") whyNot(null); });
   radios(pairs, rtl, (cell) => {
-    for (const c of pairs.querySelectorAll<HTMLElement>("[role=radio]")) c.textContent = pairs.getAttribute(c === cell ? "data-on" : "data-off");
+    whyNot(null);
+    for (const c of pairs.querySelectorAll<HTMLElement>("[role=radio]:not([aria-disabled])")) c.textContent = pairs.getAttribute(c === cell ? "data-on" : "data-off");
     swap(a, cell.dataset.a!, said(pairs, "data-says-a", cell.dataset.badal!), shown, words);
     swap(b, cell.dataset.b!, said(pairs, "data-says-b", cell.dataset.imala!), shown, words);
-  });
+  }, whyNot);
   // the marked words of the three lines, which run from the right in either language
   const tapped = byId<HTMLImageElement>("tapped"), cards = [...byId("cards").children] as HTMLElement[];
   radios(byId("taps"), true, (w) => {
