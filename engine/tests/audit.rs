@@ -141,6 +141,24 @@ fn a_stop_keeps_the_munfasil_inside_the_word() {
     assert_eq!((lost(&eased, h - 1, true), lost(&w, w.len() - 1, true)), (0, 0));
 }
 
+/// هُدٗى is stopped on with an alif, and has the line of it; without one, or with one the stop does not list, it is named. Not on a
+/// passage read on, nor of a word of no imālah, nor of a yāʾ that is read as one.
+#[test]
+fn an_alif_read_at_a_stop_has_its_line() {
+    use mushaf_engine::seg::tag;
+    let named = |s: &str, l: Line, stop: bool, f: fn(&mut Vec<Seg>)| {
+        let mut w = letters(s);
+        f(&mut w);
+        let of = |s: &Seen, out: &mut Vec<Fault>| out.extend(audit::stop_imala(s).map(|what| Fault { check: "stop_imala", slot: slot("2:2:6"), key: "".into(), under: "".into(), what }));
+        seen(&w, l, stop.then_some(&w[..]), of).len()
+    };
+    let own = || line("imala_ya", "imala", 1);
+    assert_eq!((named("2:2:6", own(), true, |_| {}), named("2:2:6", line("dabt", "izhar", 1), true, |_| {})), (0, 1));
+    assert_eq!((named("2:2:6", Line { gone: true, ..own() }, true, |_| {}), named("2:2:6", line("dabt", "izhar", 1), false, |_| {})), (1, 0));
+    let none = |w: &mut Vec<Seg>| w[1].tags = w[1].tags | tag::NEVER_MUMAL;
+    assert_eq!(named("2:2:6", line("dabt", "izhar", 1), true, none), 0);
+}
+
 /// Each maddah of a stopped word has a length: its rule's, its form's name's, the lāzim's, or none that the stop reaches.
 #[test]
 fn a_maddah_at_a_stop_has_a_length() {

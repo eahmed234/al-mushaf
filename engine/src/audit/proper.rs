@@ -169,4 +169,12 @@ pub const PROPER: &[Proper] = &[
         stop: true,
         why: "the hāʾ al-sakt of the lament at a stop, the alif before it with its full madd (idah 151)",
     },
+    Proper {
+        signs: &["letter U+064B U+0651 U+065C"],
+        who: "hamzah kisai khalaf_ashir",
+        at: &["6:2:10", "39:5:19", "39:42:20", "71:4:8"],
+        more: false,
+        stop: true,
+        why: "the imālah of مسمى at a stop, where its alif is read (wafi 155-157), on the letter of the tanwīn the writing keeps",
+    },
 ];

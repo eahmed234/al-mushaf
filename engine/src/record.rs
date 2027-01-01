@@ -292,6 +292,11 @@ pub fn own_stop(span: &Span) -> Res<bool> {
     Ok(!span.rasm.is_empty() || span.word(span.len() - 1)?.iter().any(|s| s.hamzah.is_some()))
 }
 
+/// The stops the audit looks at: [`own_stop`], and a word that ends in an alif written as a yāʾ, which a stop alone may read.
+pub fn audited_stop(span: &Span) -> Res<bool> {
+    Ok(own_stop(span)? || span.word(span.len() - 1)?.last().is_some_and(|s| s.rasm == Some('ى')))
+}
+
 /// Whether two readings of a word are one but for the pages: a key's ways have those of its first word in the passage read.
 fn drawn_as(a: &Word, b: &Word) -> bool {
     let but_pages = |a: &Rule, b: &Rule| {
@@ -319,7 +324,7 @@ fn word_stops<'e>(
     let mut out = vec![];
     for (i, w) in marked.iter().enumerate() {
         let x = w.slot;
-        if seen_alone && !own_stop(&e.span(r, Ref::words(x, x), Some(true), &none)?)? {
+        if seen_alone && !audited_stop(&e.span(r, Ref::words(x, x), Some(true), &none)?)? {
             continue;
         }
         let c = e.choices(r, Ref::words(marked[i.saturating_sub(2)].slot, x), Some(true), &none, marks)?;

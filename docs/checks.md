@@ -264,7 +264,7 @@ a register that is not well formed, is said and counts as wrong; the record keep
 The engine writes a word's text, lists its rule lines with a value each, and offers choices. Where two of these
 contradict each other one is wrong, and no book is needed to see it. The audit (`engine/src/audit.rs`) reads what the
 record reads, for every rāwī and sūrah; of the stops on single words, those on a word that has a hamzah or a stop of its
-own, in each of its forms. It holds thirteen invariants (`CHECKS`):
+own, in each of its forms, or that ends in an alif written as a yāʾ. It holds fourteen invariants (`CHECKS`):
 
 - `dead_choice`: a value offered changes what is read, and no two values of a key are one reading;
 - `twice_offered`: no two keys offer one reading;
@@ -281,7 +281,10 @@ own, in each of its forms. It holds thirteen invariants (`CHECKS`):
 - `neighbours_only`: a word is read the same with only the words beside it;
 - `farsh_tie`: of farsh words a row of `data/relations` ties to one another (55:56:5 and 55:74:2), the defaults stand together, each
   way offered stands with some way of the others, and what the row does not allow is refused, in one passage and over the whole
-  reading. A row that is written and not enforced is found by it; a row nobody wrote is not.
+  reading. A row that is written and not enforced is found by it; a row nobody wrote is not;
+- `stop_imala`: the alif a word is stopped on, written as a yāʾ, has a line of imālah or fatḥ, but in the five words of no imālah
+  (wafi 142-143). Where waṣl drops it, at a tanwīn or before a sākin, the stop alone reads it, by the rāwī's own rule (wafi
+  155-157). An alif written as an alif (طَغَا, كِلۡتَا) it does not look at.
 
 Three hold how a word is written, which for the twelve readings KFGQPC does not print is held to no outside text:
 

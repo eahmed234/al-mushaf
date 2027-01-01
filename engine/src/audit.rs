@@ -31,7 +31,7 @@ use crate::keys::{self, Family};
 use crate::madd_place::{self, Item, Stopped, unread_maddahs};
 use crate::pack::product;
 use crate::rawi::{Rawi, Ruwat};
-use crate::record::{Capture, Under, Watch, capture_seen, own_stop};
+use crate::record::{Capture, Under, Watch, audited_stop, capture_seen};
 use crate::relations::{FarshRead, Offered, Scope, Selection, farsh_key};
 use crate::rules::hamz::article_lam;
 use crate::rules::{Ctx, Passage, RULES, Site, waqf};
@@ -56,7 +56,7 @@ mod proper;
 pub use proper::{PROPER, Proper};
 
 /// What is held, by name.
-pub const CHECKS: [(&str, &str); 13] = [
+pub const CHECKS: [(&str, &str); 14] = [
     ("dead_choice", "a value offered changes what is read, and no two values of a key are one reading"),
     ("twice_offered", "no two keys offer one reading"),
     ("unseen_written", "a value the text is said not to show changes no word's text"),
@@ -67,6 +67,7 @@ pub const CHECKS: [(&str, &str); 13] = [
     ("neighbours_only", "a word is read the same with only the words beside it"),
     ("farsh_tie", "what a relation says of farsh words is what may be read of them, and leaves every way offered"),
     ("stop_length", "a maddah of a word stopped on has a length, by a line it lists or by its form's name"),
+    ("stop_imala", "the alif written as a yāʾ that a word is stopped on has a line of imālah, but of the five words with none"),
     ("bare_letter", "a sākin letter that is read has a mark, but where the writing leaves one bare"),
     (MARK_ORDER, "of two marks on a letter, one order is written"),
     (SIGNS_KNOWN, "a letter has signs that a reading held to an outside text writes, or that are proper to its own"),
@@ -458,6 +459,20 @@ pub fn stop_length(text: &str, lines: &[(&str, &str)], of: &Stopped, listed: boo
     let rows = madd_place::RULE.stop_places(&it, of, listed);
     let left = unread_maddahs(text, &rows).len();
     (left > 0).then(|| format!("{left} maddah of its text with no length"))
+}
+
+/// The alif a word is stopped on, written as a yāʾ, has a line of imālah or fatḥ: it is a kind each rāwī has a ruling for, but in
+/// the five words of no imālah (wafi 142-143). Most of all where waṣl drops the alif, at a tanwīn or before a sākin: it is read at the
+/// stop alone, by the rāwī's rule for it (wafi 155-157).
+pub fn stop_imala(s: &Seen) -> Option<String> {
+    let i = s.stop?;
+    let w = &s.words[i];
+    let alif = w.len().checked_sub(1).filter(|j| is(&w[*j], 'ى') && w[*j].hamzah.is_none() && w[*j].vowel.is_none())?;
+    let ruled = s.lines.iter().any(|l| l.i == i && !l.gone && l.key.stated().family == Family::Imala);
+    let of_none = w.iter().any(|x| x.has(tag::NEVER_MUMAL));
+    // (not the yāʾ of تُرِى, 37:102:15, which Ḥamzah, al-Kisāʾī and Khalaf read: wafi 351, budur 270)
+    let read = sound::before(w, alif).is_some_and(|x| x.vowel == Some(Vowel::A) || x.imala);
+    (read && !ruled && !of_none).then(|| "it is stopped on with an alif written as a yāʾ, and has no line of imālah".into())
 }
 
 /// A letter a rule decided and left has the rule's line: a stop takes no line of a hamzah it leaves as it was, and in waṣl a
@@ -1133,6 +1148,9 @@ impl<'e> Row<'e> {
         if let (Some(i), Some(before)) = (seen.stop, &seen.before) {
             self.length(&seen, i, before, &words[i], r.waqf.as_ref().map(|w| &*w.0))?;
         }
+        if let (Some(i), Some(what)) = (seen.stop, stop_imala(&seen)) {
+            self.out.push(Fault { check: "stop_imala", slot: words[i].slot, key: String::new(), under: name.clone(), what });
+        }
         line_says_drawn(&seen, &mut self.out);
         lost_line(&seen, &mut self.out);
         choice_said(&asks(c, words, r, &|a| new[a.i]), &Chosen::new(), &name, &mut self.out);
@@ -1377,7 +1395,7 @@ impl<'e> Watch<'e> for Looking<'e> {
         }
     }
     fn looks_at(&mut self, c: &Choices<'e>) -> Res<bool> {
-        let is = own_stop(&c.span)?;
+        let is = audited_stop(&c.span)?;
         if is {
             self.row.names(c)?;
         }
