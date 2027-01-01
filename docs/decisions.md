@@ -69,7 +69,20 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   yāʾ at 22:54 and 50:41 (idah 156, over wafi 301 and 363) and 2:269 (idah 155, budur 55), in
   `data/statements/ya_zaida.yaml`.
 - **al-Budūr is a targeted third reading** (decided 2026-12-02), not extracted in full: it is read where the farsh is
-  in question. No reading changes on al-Budūr alone (one does: al-Sūsī at 77:20:2, "Single words").
+  in question. **What it decides** (the maintainer, 2027-01-01, when every row that cites it alone was read against the
+  two books): where al-Wāfī or al-Īḍāḥ states a place, that page governs and is cited first, and al-Budūr changes
+  nothing against it; where neither states it, al-Budūr's page is the row's ground. Until then the rule read "no
+  reading changes on al-Budūr alone", which these rows did not keep.
+  Neither book states: the stop into al-Tawbah from a later sūrah (`bayn_tawbah_back`, budur 15); Warsh's ways together
+  at 26:61:2, with the ʿāriḍ, at 10:51:7, 10:91:1 and 2:233:36 (nine rows of `relations/implications.yaml`, budur 21-22,
+  50, 146-147, 232; wafi 78 sends the reader to al-Budūr for the word of 10:51:7 and 10:91:1); the muttaṣil that ends in
+  a hamzah, stopped on (`stop_ends.yaml` `muttasil`, budur 19); Abū ʿAmr's fatḥ at 79:37:3 (budur 203, 337);
+  `hamzah_hishm_two_tashil` (budur 65, which names Ḥamzah alone); Shuʿbah at 18:76:12 (budur 195); al-Sūsī at 77:20:2
+  ("Single words"). The governing book states a part only, and is cited with it: `madd_lazim_haraka` for Abū Jaʿfar
+  (idah 188), `tie:qalun_dai_daani` (wafi 196), the starts `ajl` and `isjudu` (idah 239, 326), the start `ism` for the
+  three and Isḥāq and Idrīs at 17:83:6, 41:51:6 and 18:33:1 (idah 43: an unnamed reader agrees with his aṣl).
+  Two rows follow al-Budūr beside a page of al-Wāfī that is to be read with it, and are not ruled (STATUS.md, "Needs a
+  ruling"): the rāʾ stopped on at five places, and the order of Ḥamzah's two ways at huzuwan and kufuwan.
 - **KFGQPC's eight prints are a test**, compared word by word and vowel-aware (`checks.api`, `checks/kfgqpc.py`). A
   difference that is no error of ours is listed in `data/kfgqpc_explained.yaml` with its reason: a convention or a slip of the
   print, a place where it reads otherwise than the page, a limit of the check. No word is left unexplained.

@@ -85,17 +85,10 @@ No reading of the twenty (the last five were ruled on 2026-12-28: decisions.md, 
 are"). By eye, left for the design pass: the page's setting of 2026-12-22 (text width, pitch, spaces); the look of the sūrah header; the
 madd bars, several of them close blues.
 
-**Rows that rest on al-Budūr alone**, against "No reading changes on al-Budūr alone" (decisions.md, "Sources"); the pages were read on
-2027-01-01. Neither al-Wāfī nor al-Īḍāḥ states: the stop into al-Tawbah from a later sūrah (`bayn_tawbah_back`, budur 15); the rāʾ of
-11:81:9, 15:65:1, 44:23:1, 20:77:6 and 26:52:5 stopped on (`tarqiq_ra.yaml`, budur 157, 206, 231; wafi 168 to be held beside it);
-Warsh's ways together at 26:61:2, with the ʿāriḍ, at 10:51:7, 10:91:1 and 2:233:36 (nine rows of `relations/implications.yaml`, budur
-21-22, 50, 146-147, 232; wafi 78 sends the reader to al-Budūr for the word of 10:51:7 and 10:91:1); the muttaṣil that ends in a hamzah,
-stopped on (`stop_ends.yaml` `muttasil`, budur 19); which of Ḥamzah's two ways at the stop on huzuwan and kufuwan is first
-(`waqf_madhhab_order`, budur 34, 349; wafi 204-205 names the other first); Abū ʿAmr's fatḥ at 79:37:3 (budur 203, 337);
-`hamzah_hishm_two_tashil` (budur 65, which names Ḥamzah alone); Shuʿbah at 18:76:12 (budur 195). The governing book states a part
-only: `madd_lazim_haraka` for Abū Jaʿfar (idah 188), `tie:qalun_dai_daani` (wafi 196), the starts `ajl` and `isjudu` (idah 239, 326),
-the start `ism` for the three and Isḥāq and Idrīs at 17:83:6, 41:51:6 and 18:33:1 (idah 43: an unnamed reader agrees with his aṣl).
-To rule: the rule is reworded to say what al-Budūr decides, or these rows change.
+**Two rows that follow al-Budūr beside a page of al-Wāfī** (the others that cite it alone: decisions.md, "Sources"; the pages were read
+on 2027-01-01): the rāʾ of 11:81:9, 15:65:1, 44:23:1, 20:77:6 and 26:52:5 stopped on (`tarqiq_ra.yaml`, budur 157, 206, 231; wafi 168
+to be held beside it); which of Ḥamzah's two ways at the stop on huzuwan and kufuwan is first (`waqf_madhhab_order`, budur 34, 349;
+wafi 204-205 names the other first). To rule: each stays as al-Budūr has it, or follows al-Wāfī's page.
 
 **Not readings:** which pause signs count as stops ("The page with its stops drawn"); how a book's words are found in a file, and the page
 ledgers as a net ("Public repo", "the page ledgers as a net").
@@ -106,14 +99,11 @@ has two āyah ends or none. Juzʾ 2 half, 2:202 or 2:203 (scan p. 42); juzʾ 7 t
 
 ## Unruled in Ḥafṣ by al-Ṭayyibah
 
-Not asked of the maintainer, who rules nothing on the kubrā (decisions.md, Scope): for a teacher of it. Each is read for now as said in
-the head of `data/relations/sources.yaml`, with its pages, and the app says that no teacher has checked it.
-
-- The qaṣr of al-Kāmil by al-Ḥammāmī and al-Fīl, the sakt of al-Tidhkār, the takbīr of al-Miṣbāḥ by Zarʿān: al-Rawḍ is followed, and has
-  none of the three (rawd 190, 205, 455), against ahsan, ithaf and other pages of its own.
-- The qaṣr of three ways of Zarʿān; the idghām of 11:42 by ʿAmr's; the sīn or ṣād of 2:245 and 7:69 in two ways of Zarʿān; 12:11 in the
-  Taysīr; 68:1 with 36:1.
-- How the ghunnah before lām and rāʾ is written: no shaddah on the letter, as before wāw and yāʾ. No print of it was seen.
+Not asked of the maintainer, who rules nothing on the kubrā (decisions.md, Scope): for a teacher of it. Each is read for now as the
+head of `data/relations/sources.yaml` says, with its pages, and the app says that no teacher has checked it: where al-Rawḍ is followed
+against the modern books and its own other pages (the qaṣr of al-Kāmil, the sakt of al-Tidhkār, the takbīr of al-Miṣbāḥ, the places of
+single ways). Not there: how the ghunnah before lām and rāʾ is written, with no shaddah on the letter, as before wāw and yāʾ; no print
+of it was seen.
 
 ## Next steps
 

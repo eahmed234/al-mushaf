@@ -83,6 +83,11 @@ for Qunbul. Each v3.0 is a font and a Word file, with no page or line numbers. W
 
 The 13-line scan is not fetched: it is put by hand in `sources/indopak13/`.
 
+Nor are the twelve printed muṣḥafs of the ten readers, which are put by hand in `books/` under the names
+[`tools/print_books.json`](../tools/print_books.json) lists. Each file says what it is in its own details (`pdfinfo`): its
+riwāyah in the title, and the series, السلسلة الفراتية لمصاحف القراءات القرآنية, in its sixth edition (the names end in
+`-ED-6`); the same details say that the work is a waqf, for anyone to pass on. Where a copy is to be had is not written here.
+
 Nor are the two sources of the 16-line pages, whose addresses and commits are the `source` of `data/layout/indopak16.json`. The
 line data is QUL's (Quranic Universal Library, Tarteel), under CC BY 4.0: credit it wherever the 16 lines are credited, and say
 they were changed. The repository with Darussalam's images names no licence. Nothing of the build needs either; to compare a page

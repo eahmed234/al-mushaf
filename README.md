@@ -10,8 +10,10 @@ The Android app is coming to Google Play. The repository is named al-mushaf; the
 
 ![Warsh's reading of page 3, with one word tapped and its ruling beside the page](.github/reader.png)
 
-It is made by Eisa and Yusuf, and its code was written by Claude. The readings are taken from printed books, each ruling with its
-page number, and the eight riwāyāt that the King Fahd Complex prints are compared with its texts word by word.
+It is made by Eisa and Yusuf. Claude wrote its code, and read most of the rulings from the books' pages into its data; what is read
+where the books differ is the maintainers' decision ([docs/decisions.md](docs/decisions.md)). The readings are taken from printed
+books, each ruling with its page number, and the eight riwāyāt that the King Fahd Complex prints are compared with its texts word by
+word.
 
 ## A mistake in a reading
 
