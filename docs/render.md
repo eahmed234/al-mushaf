@@ -557,7 +557,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `scroller.ts` | continuous scrolling: which pages are made, where each stands, and what is being read; no DOM |
 | `share.ts` | an āyah as text with a link (`/read/#…`; the old `/#…` still opens), and the form for a mistake; `useLinkSite` gives the apps the site's address |
 | `standard.ts` | the words in standard Unicode for text that leaves the app (`standardText`): the code points the page's font uses for other marks (`engine/src/layout.rs` `FONT_MAP`) put back where Unicode has them; the line over a sajdah's words, which has no character, left out |
-| `landing.ts`, `site_lang.ts` | the landing page's three choices (`landing.html` reads whole without it); the language pressed on it or on `/about/`, kept for the app |
+| `landing.ts`, `site_lang.ts` | the landing page's choices, the words a press changes, which it frames for a moment, and the reader pressed, kept under `al-mushaf:picked:v1` for the first opening to propose (`landing.html` reads whole without it); the language pressed on it or on `/about/`, kept for the app |
 | `lang.ts` | the two languages, which one a visitor gets, and the address of the site's two pages in each |
 | `tour.ts`, `tour_view.ts` | the first opening ([§7](#the-readers-shell)): its states and what its third step says of a press, with no DOM; the HTML of each step |
 | `i18n.ts`, `ar.ts`, `ar_terms.ts` | the interface in English or Arabic: `t` and its sentences (`ar.ts`, by their English), `named` for what the data names in both languages, `term` for what it names in English alone (`ar_terms.ts`), `translate` for the markup |
@@ -575,9 +575,9 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | File | Does |
 | --- | --- |
 | `assets.mjs` | publishes `web/public/` (§7): `data/v6/` and `data/v6-ways/` from `build/`, `site.json` and the āyah indexes, and last draws `landing/` there |
-| `landing.ts`, `og.ts`, `og_name.ts` | the landing page's pictures and the link-preview picture (`landing.ts`), its painter (`og.ts`) and the name's outlines for it (`og_name.ts`) |
+| `landing.ts`, `og.ts`, `og_name.ts` | the landing page's pictures, each picture's words with their boxes and what they read (set into the page, for the frames), the three pressable words' cards, and the link-preview picture (`landing.ts`), its painter (`og.ts`) and the name's outlines for it (`og_name.ts`) |
 | `drawn.ts` | the page as the reader draws it, from Node (`drawn`: the published readings of `web/public/`, dressed and set as the reader does); the landing page's pictures and the words of `/decisions/` are drawn through it. Not in `node.ts`, which the checks of the packs import |
-| `landing_html.ts`, `landing_ar.ts` | fills the open places of `landing.html`, `about.html`, `privacy.html` and the link-preview part of `index.html` at build, and makes the first three in Arabic (`arabicPage`); its sentences, by their English, and what the privacy page says of analytics and cookies (`ANALYTICS`) |
+| `landing_html.ts`, `landing_ar.ts` | fills the open places of `landing.html`, `about.html`, `privacy.html` and the link-preview part of `index.html` at build, and makes the first three in Arabic (`arabicPage`); the script that sets their page colour before the first paint is taken from `index.html`'s own (`themeScript`), so the three follow the colour chosen in the app; its sentences, by their English, and what the privacy page says of analytics and cookies (`ANALYTICS`) |
 | `shelve_all.ts`, `shelve.ts` | `data/v6/`'s words, stops and pages from the build: the parts, then each layout's page files, every page put together again as a reader gets it and held to the built one ([packs.md](packs.md#checking)) |
 | `shelve_cache.ts` | the publish's pass kept between runs (`build/cache/web/assets/`): a job whose inputs, runtime modules and node version are as they were is not done again; off with `WEB_NO_CACHE` or on CI |
 | `pool.ts` | jobs on worker threads (`WEB_JOBS`, at most 7) |
@@ -1174,7 +1174,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   build adds preloads of the Madinah font and the shaper's WebAssembly (`preloads`).
 - **The screen's edges:** the page and the column keep clear of the safe-area insets at every width. Under forced colours
   the page keeps its ink and the paper under it, and what is chosen is outlined or underlined in the system's colours.
-- **Page colour** (Settings): Paper (a white page), Night, Black and white or As the device (paper or night), kept per
+- **Page colour** (Settings): Paper (a white page), Night, Black and white or As the device (black and white on a screen that says it has no colour, else paper or night), kept per
   device (`al-mushaf:reader:v1` `colour`), never in the link. A new reader is as the device; one who had the
   app before keeps the white page until he chooses (`readColour`). `data-theme="night"` on `<html>` swaps the colours of
   `tokens.css` and `theme-color`; a script in the head sets it before the first paint; the page is drawn with
@@ -1273,8 +1273,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   fit the width and the height left; two pages in Compare on a wide screen share the width), then sized by the zoom: Fit
   page; Fit width (as wide as the reading area, at most 900 CSS px a page: a longer line is hard to follow); or a step
   of − / +, about 12% apart (`ZOOM_STEPS`), from the fitted size to 1,400 px.
-  - The control is in the Settings tab: −, the state ("Fit page", "Fit width" or a percentage of the fitted page) and +,
-    with Fit page / Fit width / Default under them. Keys: + or = larger, − smaller, 0 Fit page (not in a field or the
+  - The control is in the Settings tab, on one row: Fit page / Fit width, then − and +; a percentage of the fitted page
+    stands between − and + only at neither fit. Keys: + or = larger, − smaller, 0 Fit page (not in a field or the
     margin; Ctrl/⌘ with them stays the browser's own zoom, and Ctrl+wheel is not taken). Kept per device (`zoom`),
     never in the hash.
   - **Default** (nothing chosen; `screen.ts` `defaultWidth`): beside the column, and on an upright phone, the fitted
@@ -1368,7 +1368,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 - **Compare**: "Compare with another reader" under the reader table, then the second rāwī (focus starts on the current
   one, else the other rāwī of the same qāriʾ; Ḥafṣ first as a shortcut; the rāwī read is not offered). A wide screen
   draws the two side by side, the rāwī read on the left, each captioned; the column's head shows both seals and "Read
-  one only", and the Choices tab becomes Differences: the count, each pair of words (a press opens the card), "Next page
+  one only", and the Choices tab becomes Differences: the count, then under a head that stays in place, each reader's seal and name over his column,
+  a row for each pair of words with its āyah (a press opens the card; the list is one Tab stop, moved through by the arrows), "Next page
   where they differ", then the choices. Under the page the foot line gives way to the count ("32 differ" below 420 px),
   the next page that differs, ≡ (the margin, on Go to, as at rest) and Done; on a phone, which shows one reading at a
   time (`screen.ts` `PHONE`), a two-part switch over them (`#cmp-a`, `#cmp-b`) flips it in place, and a wider screen
@@ -1404,11 +1405,11 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   the muṣḥaf.
 - **The tab's title** is the sūrah, the page, the rāwī and the name.
 - **The first opening** (`tour.ts`, `tour_view.ts`, `#tour`): where nothing is stored and the link names no page and no
-  rāwī, four steps in the margin over the app's own page, each done by doing it, with Skip on every one, then a last
-  screen; a link with a page never shows it, and the Settings tab's "Show the introduction again" does. Step 1 is the
-  Reader tab's table, Ḥafṣ chosen; steps 2 to 4 are Warsh on the page of 2:6 with the default choices: a tap on the
-  ringed word gives the card's words and its ruling of the two hamzahs; two rows of the panel set taqlīl and the badal,
-  and the step says what the data moved (`says`); the two readers' switch shows the page as Ḥafṣ reads it and back, with
+  rāwī, four steps in the margin over the app's own page, each done by doing it, then a last
+  screen; Skip, on every step, goes straight to the reader's page; a link with a page never shows it, and the Settings tab's "Show the introduction again" does. Step 1 is the
+  Reader tab's table, with the reader pressed on the front page chosen (`al-mushaf:picked:v1`, removed at the end), else Ḥafṣ; steps 2 to 4 are Warsh on the page of 2:6 with the default choices: a tap on the
+  ringed word gives the card's words and its ruling of the two hamzahs; two rows of the panel set taqlīl and the badal, the word the
+  choice changes ringed in its turn, and the step says what the data moved (`says`); the two readers' switch shows the page as Ḥafṣ reads it and back, with
   the count of the words that differ. While it shows, nothing is stored and the link is left alone, the page is turned by
   pages whatever the reader set, and his choices for Warsh are put aside; all of it is put back at its end, which opens
   the rāwī chosen in step 1 on al-Fātiḥah (asked for again: on the page he was on). Each new step moves the focus to its
@@ -1531,8 +1532,17 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 Example: `#r=warsh&p=19&c=badal.tul,madd_arid.ishba,farsh:10:50:2.1&hl=1`. A field the reader does not know is passed
 over: `madd=0` in links from before 2026-12-24 turned the madd signs off, which are now always drawn.
 
-The Settings tab begins with what is changed most, Page colour and Language; then the page (its lines, browsing, size, script, pause
-signs and juzʾ divisions), what is marked on it, the stops, and what few change, the sajdahs and the rukūʿ marks (`margin.test.ts`).
+The Settings tab is the Key, folded, then four groups under headings: Page (its lines, browsing, size, script, pause signs, juzʾ
+divisions, page colour, copy link), Marks (the marks, the highlight of what the choices change), Stops (the setting, its sign, the sajdahs,
+the rukūʿ marks) and On this device (language, bookmarks and saved sets, credits, the introduction, About, the readings' version)
+(`margin.test.ts`). "Key" in a word's card and at the foot of the choices opens the tab with the Key unfolded.
+
+For 1.2 s after a choice the words it changed are tinted as the highlight tints them, then let go (`flash.ts`), whether or not the
+highlight is on. "/" opens Go to on its search field; the list of sūrahs is one Tab stop. The page field emptied and left goes back
+to the page shown (`typedPage`).
+
+While the first page is on its way, a bar under the mark fills as the five parts come in (the code, the font, the site's files, the
+layout's, the first page; `opening.ts`).
 
 **Madd signs** have no setting. Their places come with the page (`Readings.page`), so a page is drawn once, with its
 signs; a page whose files cannot be had is not drawn (the error box, with Try again). The highlight and the card read the
@@ -1553,7 +1563,8 @@ for a new issue on the project's GitHub page, or copied. Nothing is sent from th
 
 **Stop here**, at the card's foot (the verses over it can be longer than a phone's card), with the number of ways where there are several, redraws
 the word in its stop form and the next word as a fresh start, the word framed by a dashed box. A stop of the setting has no box; its
-card is the same, a way chosen there makes it the reader's own stop, and Read on joins it until the page is turned.
+card is the same, a way chosen there makes it the reader's own stop, and Read on joins it until the page is turned. Stop here and
+Read on are one button in one place at the card's foot.
 
 - Where the rāwī has several forms, a radio group of them, and only the chosen one drawn. They are grouped by ruling
   (`stopgroups.ts`; the maintainer's choice of layout, 2026-12-24): a line for each, with its lengths and endings (madd,

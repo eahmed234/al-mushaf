@@ -47,12 +47,18 @@ In `web/src/tokens.css`. The colours of the rules on the page are not among them
 | blush | #f4e6e8 | #3a1a22 | #e2e2e2 | the word in hand, words that differ |
 | on | #fff | #171614 | #fff | text on ink |
 | on-madder | #fff | #fff | #fff | text on madder |
+| opening | #7d1128 | #7d1128 | #000 | the front page's opening: a ground, so it stays deep at night |
 
 - **Type**: Commissioner (flared for titles, plain for the app), Marhey for the readers' Arabic names and the letters, Amiri for the
   poems, the sūrahs' names and the page's head and number, the muṣḥaf's own face for the muṣḥaf. All are bundled in the app, so ʿ ʾ ḥ ṭ look the same everywhere; their
   licences (SIL OFL) go in `web/licenses/`.
-- **Sizes**: 15 px in the app, 12.5 px at the least; titles 23 on a phone, 44 to 88 on the site.
-- **Corners** 12, press targets 44 or more, lines of 1 and 1.5 px. No shadows.
+- **Sizes**: 15 px in the app, 12.5 px at the least; titles 23 on a phone, 44 to 88 on the site. In the Arabic interface nothing is
+  under 14.5 px, at a line height of 1.6: Arabic at the Latin's size reads smaller. The Arabic of the interface is set in the device's
+  own face; Marhey is for the letters and for a reader's Arabic name beside his Latin one.
+- **Corners** 12; a button inside a framed group takes the corner less the group's inset (9 inside 3, 8 inside 4); a page of paper
+  takes 4. Press targets 44 or more, lines of 1 and 1.5 px. No shadows.
+- **Motion**: one moment. After a press, the words it changed are framed for 1.2 s and let go: on the front page, and in the app after
+  a choice. Where the device asks for less motion they show and leave without a fade.
 - **A madd length** is drawn as one, two or three alifs.
 
 ## The app
@@ -60,7 +66,12 @@ In `web/src/tokens.css`. The colours of the rules on the page are not among them
 - One line at the foot: the reader's letter, the choices of this page, go to.
 - Nothing lies over the page.
 - A tap opens any word's card. The outer edges turn the page.
-- One margin with four tabs: reader, choices, go to, settings.
+- One margin with four tabs: reader, choices, go to, settings. The settings are the key, then four groups: Page, Marks, Stops, On this device.
+- A word's card sets the verse that rules it at 21 px, larger than anything but the word itself. "Key" is in every card and at the foot
+  of the choices, and opens what the marks mean.
+- Comparing, the list of differences has each reader's seal and name over his column, and a row for each pair with its āyah.
+- While the muṣḥaf opens, a bar under the mark fills as its parts come in.
+- On a screen that says it has no colour, "As the device" is the black-and-white page.
 - The fonts are bundled.
 
 The margin on a computer is a column of 400 px and is always open. How it works is in [render.md](render.md).
@@ -69,23 +80,32 @@ The margin on a computer is a column of 400 px and is always open. How it works 
 
 What the muṣḥaf does, in plain words, each part shown by the app's own pages. The one place of colour is the opening.
 
-1. **Read the Qurʾān in any of the twenty riwāyāt.** Twenty letters set al-Fātiḥah again.
-2. **Tap a word to see why it is read that way.** Warsh's word of 2:9 pressed, with its card: al-Shāṭibiyyah 445.
+1. **Read the Qurʾān in any of the twenty riwāyāt.** Twenty letters set al-Fātiḥah again, and the words that now read otherwise are
+   framed for a moment. The reader pressed is the one the muṣḥaf's first step proposes. Under 900 px the page stays at the top of the
+   screen while the letters are pressed (in a window at least 600 px high), so that what a press changes is in sight.
+2. **Tap a word to see why it is read that way.** Three marked words of 2:8 and 2:9 in Warsh's reading, to press, each with its card:
+   al-Shāṭibiyyah 226, 214 and 445.
 3. **See which wujūh go together.** What is valid with the wajh chosen, and what is not: Warsh's badal and imālah on page 3, to try.
+   A pair that is not read is hatched, as in the app, and a way chosen frames the words it changed.
 4. **Keep the page you memorised from.** 15, 13 or 16 lines, to switch, each as its print has it: the Madinah print's 15 in the
    Madinah script, the Indo-Pak prints' 15, 13 and 16 in the IndoPak one.
 5. A last line and the way in; the store links, once there are any.
 
+The way in stands once in the opening, under its heading, with what it costs said beneath it, and once at the foot; the opening's bar
+holds the other language and About. Every part begins at the same distance from the one before it, its text and its figure level at their tops.
+These pages take the page colour chosen in the app (night, black and white, or as the device): at night the pictures are turned so that
+their ink is light, and the opening keeps its deep madder.
+
 From 1,240 px of width the page opens up: a column of up to 1,360 px, larger titles, more room around each part, and `/about/` with each
 heading beside its text. The opening is fitted to the window's height as well: al-Fātiḥah gives way, so that the letters that change it are in
-sight with it from 740 px of height. Narrower than that, nothing of it applies.
+sight with it from 700 px of height. Narrower than that, nothing of it applies.
 
 The books, the licences and who made it are on `/about/`, not here, and neither page counts rulings or words that agree (the
 maintainer, 2026-12-27; a test holds both: the only figures on `/about/` are the layouts' pages and the years of the books). A heading says what the reader can do and takes no full stop.
 
 `/about/` is for a reader who wants to know what to trust: the books as a bibliography, grouped by what each is read for (title, author, editor, edition,
 publisher and year from its title page, and a link to the copy that was read: `WORKS` in `web/src/books.ts`), how the readings are
-checked, how to report a mistake, then the credits, each once with its licence. No page of the site links to a working file of the
+checked, how to report a mistake, then the credits, each once with its licence. It opens with a link to each of its parts, in the headings' own words. No page of the site links to a working file of the
 repository (STATUS.md, `docs/`), and none names the readings beside the twenty ([decisions.md](decisions.md), Scope); tests hold both.
 
 It is at `/`, and the app at `/read/`. A reader who has been here before goes from `/` straight to the page last read. The
@@ -113,7 +133,8 @@ it is the document alone, set close, an entry unbroken where it fits.
 3. Press taqlīl, and the badal follows.
 4. Press Ḥafṣ, then Warsh again.
 
-Steps 2 to 4 use Warsh on page 3, where all three can be shown. The reader's own page opens at the end. It can be
+Steps 2 to 4 use Warsh on page 3, where all three can be shown. The word a step speaks of is framed. The first step proposes the
+reader pressed on the front page, else Ḥafṣ. Skip goes straight to the reader's page, which also opens at the end. It can be
 opened again from the Settings tab.
 
 **The guide** on the site is not written yet. It has seven chapters, and each needs its text written from the pages before it is published:
