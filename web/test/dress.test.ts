@@ -86,6 +86,18 @@ test("a page is put together by src/dress.ts: the reader, the scripts and the ch
   ]) assert.notDeepEqual(byHand(new Map([...files, [f, `${line}\n${files.get(f)}`]])), [], line);
 });
 
+/** The files that take the reader's drawing from the landing page's script, which has pictures only: it is scripts/drawn.ts's. */
+const fromLanding = (files: ReadonlyMap<string, string>): string[] => [...files].filter(([, text]) =>
+  [...code(text).matchAll(/^[ \t]*import\s*\{([^}]*)\}\s*from\s*"[^"]*\/landing\.ts"/gm)].some((m) => /(^|[\s,])(drawn|packOf|catalogueOf|site)\b/.test(m[1]))).map(([f]) => f);
+
+test("the page as the reader draws it is had from scripts/drawn.ts, not from the landing page's script", () => {
+  const files = sources();
+  assert.deepEqual(fromLanding(files), []);
+  // broken input: a script that takes it from the landing page's
+  const line = `import { drawn, inkBox } from "./landing.ts";`;
+  assert.deepEqual(fromLanding(new Map([...files, ["scripts/decisions_words.ts", `${line}\n${files.get("scripts/decisions_words.ts")}`]])), ["scripts/decisions_words.ts"]);
+});
+
 test("dress writes a page's first and last word by the words beside it, which the view alone does not say", () => {
   const texts = (v: ReturnType<typeof loadView>) => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).flatMap((i) => (i.t === "word" ? [i.text ?? i.hafs] : []));
   // (the 13-line page 13 ends inside 2:67: its last word is read on)

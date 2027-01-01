@@ -66,7 +66,7 @@ browser: web/src/web.ts (the guard: a start-up failure shows the error box with 
 
 `web/src/dress.ts` is the one way there, with no DOM: the reader (`reader.ts`), the scripts that draw pages (`landing.ts`,
 `madd_collisions.ts`) and the checks of whole pages call it, and `web/test/dress.test.ts` fails a file that puts
-a page together by hand. From Node, `drawn` in `scripts/landing.ts` is the whole of it in one call: a resolved view to the
+a page together by hand. From Node, `drawn` in `scripts/drawn.ts` is the whole of it in one call: a resolved view to the
 reader's draw list. `npm run render` is not that page: it draws a view of `build/page/` as the engine wrote it, with the
 sajdahs counted and nothing else, so it has no stops and no madd signs, and a length is a bar under its word. In order:
 
@@ -576,6 +576,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | --- | --- |
 | `assets.mjs` | publishes `web/public/` (§7): `data/v6/` and `data/v6-ways/` from `build/`, `site.json` and the āyah indexes, and last draws `landing/` there |
 | `landing.ts`, `og.ts`, `og_name.ts` | the landing page's pictures and the link-preview picture (`landing.ts`), its painter (`og.ts`) and the name's outlines for it (`og_name.ts`) |
+| `drawn.ts` | the page as the reader draws it, from Node (`drawn`: the published readings of `web/public/`, dressed and set as the reader does); the landing page's pictures and the words of `/decisions/` are drawn through it. Not in `node.ts`, which the checks of the packs import |
 | `landing_html.ts`, `landing_ar.ts` | fills the open places of `landing.html`, `about.html`, `privacy.html` and the link-preview part of `index.html` at build, and makes the first three in Arabic (`arabicPage`); its sentences, by their English, and what the privacy page says of analytics and cookies (`ANALYTICS`) |
 | `shelve_all.ts`, `shelve.ts` | `data/v6/`'s words, stops and pages from the build: the parts, then each layout's page files, every page put together again as a reader gets it and held to the built one ([packs.md](packs.md#checking)) |
 | `shelve_cache.ts` | the publish's pass kept between runs (`build/cache/web/assets/`): a job whose inputs, runtime modules and node version are as they were is not done again; off with `WEB_NO_CACHE` or on CI |

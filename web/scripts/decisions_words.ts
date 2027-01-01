@@ -14,7 +14,8 @@ import { wholeChoice } from "../src/options.ts";
 import { settle } from "../src/settle.ts";
 import { stoppedView } from "../src/stops.ts";
 import { SLICE_STYLE } from "../src/style.ts";
-import { catalogueOf, drawn, inkBox, packOf, PUB, site, type Box } from "./landing.ts";
+import { catalogueOf, drawn, packOf, PUB, site } from "./drawn.ts";
+import { inkBox, type Box } from "./landing.ts";
 import { publishedReadings } from "./node.ts";
 import type { Way, Word } from "./decisions_html.ts";
 

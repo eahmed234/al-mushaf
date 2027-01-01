@@ -40,7 +40,7 @@ export const RULE: Readonly<Record<string, readonly [ruling: string, how: string
 
 /** The lengths and endings of `RULE`, in the interface's language. */
 const HOW: Readonly<Record<string, () => string>> = {
-  madd: () => t("madd"), tawassuṭ: () => t("tawassuṭ"), qaṣr: () => t("qaṣr"), sukūn: () => t("sukūn"), rawm: () => t("rawm"), ishmām: () => t("ishmām"),
+  madd: () => t("ṭūl"), tawassuṭ: () => t("tawassuṭ"), qaṣr: () => t("qaṣr"), sukūn: () => t("sukūn"), rawm: () => t("rawm"), ishmām: () => t("ishmām"),
   "rawm with qaṣr": () => t("rawm with qaṣr"), "ishmām with madd": () => t("ishmām with madd"),
   "ishmām with tawassuṭ": () => t("ishmām with tawassuṭ"), "ishmām with qaṣr": () => t("ishmām with qaṣr"),
 };

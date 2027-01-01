@@ -10,7 +10,8 @@ import { join } from "node:path";
 import { decodePng, encodePng } from "../scripts/icons.ts";
 import { keysOf, OG_SIZE, ogPixels, polygons } from "../scripts/og.ts";
 import { CUT_FOR } from "../scripts/og_name.ts";
-import { catalogueOf, NOT_READ, packOf, pairFaults, pairId, pairsOf, pictures, SHOWN, site, type Manifest } from "../scripts/landing.ts";
+import { catalogueOf, packOf, site } from "../scripts/drawn.ts";
+import { NOT_READ, pairFaults, pairId, pairsOf, pictures, SHOWN, type Manifest } from "../scripts/landing.ts";
 import { arabicPage, fillLanding, landingBooks, values, verse } from "../scripts/landing_html.ts";
 import { WORKS } from "../src/books.ts";
 import { creditsHtml } from "../src/credits.ts";
@@ -164,18 +165,26 @@ const unlisted = (page: string) => page.replace(BOOKS_LISTED, " ");
 const YEARS = WORKS.flatMap((g) => g.works).flatMap((w) => w.print.en.match(/\d{4}/g) ?? []);
 
 /** What the page about it says in figures: the pages of each layout, as STATUS.md has them, the years of the books, and nothing else
- *  (no count of rulings or of words that agree: the maintainer, 2026-12-27). */
+ *  (no count of rulings or of words that agree: the maintainer, 2026-12-27). Of the 13 lines, whose print numbers its pages from 2,
+ *  the first and last number too, as site.json has them. */
 function figureFaults(whole: string): string[] {
   const page = unlisted(whole), listed = figures((whole.match(BOOKS_LISTED) ?? []).join(" "));
   const read = (re: RegExp) => { const m = status.match(re); assert.ok(m, `STATUS.md: ${re}`); return m[1]; };
   const p15 = read(/Madinah print's (\d+) pages/), p13 = read(/13-line Indo-Pak print's (\d+)/), p16 = read(/16-line one's (\d+)/), p15i = read(/15-line one's (\d+)/);
-  const text = words(page), claims = [`15 lines the Madinah print, ${p15} pages`, `15 lines an Indo-Pak print, ${p15i} pages`, `13 lines an Indo-Pak print, ${p13} pages`, `16 lines an Indo-Pak print, ${p16} pages`];
+  // (a print numbered from 2 has one page fewer than its last number, which the reader counts to: the line says both)
+  const numbered = (id: string) => { const { first, last } = site().layouts.find((l) => l.id === id)!; return { said: `(numbered ${first} to ${last})`, last: String(last) }; };
+  const n13 = numbered("indopak13"), n15 = numbered("indopak15"), n16 = numbered("indopak16");
+  const text = words(page), claims = [`15 lines the Madinah print, ${p15} pages`, `15 lines an Indo-Pak print, ${p15i} pages ${n15.said}`, `13 lines an Indo-Pak print, ${p13} pages ${n13.said}`, `16 lines an Indo-Pak print, ${p16} pages ${n16.said}`];
   return [...listed.filter((n) => !YEARS.includes(n)).map((n) => `${n} is no year of a book`), ...claims.filter((c) => !text.includes(c)).map((c) => `not "${c}"`),
-    ...figures(page).filter((n) => ![p15, p13, p16, p15i].includes(n)).map((n) => `${n} is none of the layouts' pages`)];
+    ...figures(page).filter((n) => ![p15, p13, p16, p15i, n13.last, n15.last, n16.last].includes(n)).map((n) => `${n} is none of the layouts' pages`)];
 }
 
 test("the only figures on the page about it are the layouts' pages, as STATUS.md has them, and the years of the books", () => {
   assert.deepEqual(figureFaults(about), []);
+  assert.equal(figureFaults(broken("numbered 2 to 848", "numbered 1 to 848", about)).length, 1);
+  assert.equal(figureFaults(broken("numbered 2 to 848", "numbered 2 to 849", about)).length, 2);
+  assert.equal(figureFaults(broken("numbered 2 to 611", "numbered 2 to 610", about)).length, 1);
+  assert.equal(figureFaults(broken("numbered 2 to 549", "", about)).length, 1);
   assert.equal(figureFaults(broken("604 pages", "640 pages", about)).length, 2);
   assert.deepEqual(figureFaults(broken("Most come from", "3,320 rulings come from", about)), ["3,320 is none of the layouts' pages"]);
   assert.deepEqual(figureFaults(broken("4th ed.", "3,320 rulings.", about)), ["3,320 is no year of a book"]);
@@ -232,7 +241,7 @@ const arabic = (source: string) => source.match(/\p{Script=Arabic}+/gu) ?? [];
 test("the one book text is al-Shāṭibiyyah 445, read from data/matn/ when the page is built", () => {
   const v = verse("shatibiyyah", 445);
   assert.ok(html.includes(v.a) && html.includes(v.b));
-  for (const f of ["landing.html", "about.html", "src/landing.ts", "src/landing.css", "scripts/landing.ts", "scripts/landing_html.ts", "privacy.html", "src/site_lang.ts", "scripts/og.ts", "scripts/og_name.ts"]) {
+  for (const f of ["landing.html", "about.html", "src/landing.ts", "src/landing.css", "scripts/landing.ts", "scripts/drawn.ts", "scripts/landing_html.ts", "privacy.html", "src/site_lang.ts", "scripts/og.ts", "scripts/og_name.ts"]) {
     assert.deepEqual(arabic(readFileSync(join(REPO, "web", f), "utf8")), [], f);
   }
   assert.deepEqual(arabic(broken("{{verse.a}}", "وجوه", template)), ["وجوه"]);

@@ -26,7 +26,8 @@ import { MARK, MARK_BOX } from "../src/mark.ts";
 import { CONTACT, NAME, NAME_AR, SITE } from "../src/name.ts";
 import { saidFull, saidQari, useLang } from "../src/i18n.ts";
 import { LANG_NAMES, SITE_PAGES, type Lang } from "../src/lang.ts";
-import { site, type Manifest, type Rawi } from "./landing.ts";
+import { site, type Rawi } from "./drawn.ts";
+import type { Manifest } from "./landing.ts";
 import { aloneAr, ANALYTICS, andAr, LANDING_AR } from "./landing_ar.ts";
 
 const MANIFEST = fileURLToPath(new URL("../public/landing/pictures.json", import.meta.url));

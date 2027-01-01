@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { eachAlone, RULE, RULING, stopGroups, type StopSection } from "../src/stopgroups.ts";
+import { useLang } from "../src/i18n.ts";
 import { stopForms, type StopBundle, type StopForm } from "../src/stops.ts";
 import { REPO } from "../scripts/node.ts";
 
@@ -25,8 +26,8 @@ function wrong(forms: readonly StopForm[], sections: readonly StopSection[]): st
       // each rule's own name: its ruling is said by the head or the group, its length and ending there or by the button
       const said = [s.head?.en, g.name.en].filter(Boolean).join(" + "), own = w.form.labels!.en!;
       const tell = (t: string) => TOLD.flatMap((x) => Array(t.split(short(x)).length - 1).fill(short(x))).sort().join();
-      // (naql and idghām name no sukūn)
-      if (tell(`${said} ${w.how}`).replace(/,?sukūn/g, "") !== tell(own).replace(/,?sukūn/g, "")) return `"${said}: ${w.how}" is not "${own}"`;
+      // (naql and idghām name no sukūn; the names' madd (long) is the button's ṭūl)
+      if (tell(`${said} ${w.how.replaceAll("ṭūl", "madd")}`).replace(/,?sukūn/g, "") !== tell(own).replace(/,?sukūn/g, "")) return `"${said}: ${w.how}" is not "${own}"`;
       if (said.split(" + ").length !== own.split(" + ").length) return `"${said}" has other rules than "${own}"`;
     }
   }
@@ -61,10 +62,10 @@ test("35:28 and 2:31 for Khalaf ʿan Ḥamzah: twelve ways of three rulings, fif
     const b = JSON.parse(readFileSync(join(ROOT, "khalaf_an_hamzah", file), "utf8")) as StopBundle;
     return stopGroups(stopForms(b, b.pages[page].stops[slot])).map((s) => [s.head?.en ?? null, ...s.groups.map((g) => g.ways.map((w) => w.how).join(", "))]);
   };
-  assert.deepEqual(at("p433-440.json", "437", "35:28:13"), [[null, "madd, tawassuṭ, qaṣr", "madd, qaṣr", "madd, tawassuṭ, qaṣr, rawm with qaṣr, ishmām with madd, ishmām with tawassuṭ, ishmām with qaṣr"]]);
+  assert.deepEqual(at("p433-440.json", "437", "35:28:13"), [[null, "ṭūl, tawassuṭ, qaṣr", "ṭūl, qaṣr", "ṭūl, tawassuṭ, qaṣr, rawm with qaṣr, ishmām with madd, ishmām with tawassuṭ, ishmām with qaṣr"]]);
   assert.deepEqual(at("p001-008.json", "6", "2:31:12"), [
-    ["the hamzah pronounced as in waṣl", "madd, tawassuṭ, qaṣr", "madd, qaṣr"],
-    ["the hamzah eased", "madd then madd, madd then tawassuṭ, madd then qaṣr, qaṣr then madd, qaṣr then tawassuṭ, qaṣr then qaṣr", "madd then madd, qaṣr then qaṣr, madd then qaṣr, qaṣr then madd"]]);
+    ["the hamzah pronounced as in waṣl", "ṭūl, tawassuṭ, qaṣr", "ṭūl, qaṣr"],
+    ["the hamzah eased", "ṭūl then ṭūl, ṭūl then tawassuṭ, ṭūl then qaṣr, qaṣr then ṭūl, qaṣr then tawassuṭ, qaṣr then qaṣr", "ṭūl then ṭūl, qaṣr then qaṣr, ṭūl then qaṣr, qaṣr then ṭūl"]]);
 });
 
 test("a rule the groups do not know, or names that do not go with the rules, stand alone", () => {
@@ -74,6 +75,16 @@ test("a rule the groups do not know, or names that do not go with the rules, sta
   assert.deepEqual(stopGroups(odd).flatMap((s) => s.groups.map((g) => g.name.en)), ["one name for both", "another"]);
   const none: StopForm = { ...form("x", 0), labels: null };
   assert.deepEqual(eachAlone([none]).flatMap((s) => s.groups.map((g) => g.name.en)), ["x"]);
+});
+
+test("the button of the long length says ṭūl, in English and in Arabic", () => {
+  const forms = [form("ibdal_madd", 0, "ibdāl into a madd letter with madd (long)"), form("ibdal_qasr", 1, "ibdāl into a madd letter with qaṣr")];
+  try {
+    for (const [lang, long] of [["en", "ṭūl"], ["ar", "الطول"]] as const) {
+      useLang(lang);
+      assert.equal(stopGroups(forms)[0].groups[0].ways[0].how, long, lang);
+    }
+  } finally { useLang("en"); }
 });
 
 test("broken input: a way left out, one twice, two alike, one named as another", () => {

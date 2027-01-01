@@ -495,7 +495,7 @@ export const AR: Readonly<Record<string, string>> = {
   "ikhtilās": "الاختلاس",
   "imālah": "الإمالة",
   "taqlīl": "التقليل",
-  "madd": "المد",
+  "ṭūl": "الطول",
   "tawassuṭ": "التوسط",
   "qaṣr": "القصر",
   "sukūn": "سكون",
