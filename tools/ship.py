@@ -48,7 +48,7 @@ LAYOUTS = ("madinah15", "indopak13", "indopak16", "indopak15")   # the page layo
 # what `./mushaf build` says of each layout: the line's name, and its end where nothing is wrong
 FOUND = {"proof": ", 0 wrong", "stops": ", 0 faults", "madd": ", 0 problems"}
 # the Python test modules that read what `./mushaf build` makes (build/pack, build/stop, build/page)
-BUILD_TESTS = ("test_madd_data", "test_print_colour", "test_print_margin")
+BUILD_TESTS = ("test_madd_data",)
 
 
 class Failed(Exception):

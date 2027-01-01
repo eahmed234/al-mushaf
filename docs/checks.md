@@ -468,7 +468,7 @@ A run cut short, or with skips from missing inputs, is reported as such, with wh
 ## 5. The render extras
 
 The engine needs `cargo`; with it, plain `python3` with PyYAML runs the tests and almost every check. Commands that
-shape text or read PDFs need the `render` extras of `pyproject.toml` (uharfbuzz, pymupdf, numpy), installed in the repo's
+shape text or read PDFs need the `render` extras of `pyproject.toml` (uharfbuzz, pymupdf), installed in the repo's
 own virtualenv:
 
 ```bash
@@ -477,7 +477,7 @@ python3 -m venv .venv
 .venv/bin/python -m <module> …        # from the repo root
 ```
 
-They are needed by `render.shapes`, `tools/book.py SLUG --pdf PAGE OUT.png`, the editor's page images and the print tools
+They are needed by `render.shapes`, `tools/book.py SLUG --pdf PAGE OUT.png`, the editor's page images and the print sheets
 of §6. `tests/test_shapes.py` skips without them.
 
 ## 6. The by-eye check for rendering: print sheets
@@ -499,110 +499,3 @@ first with `./mushaf page`. `tools/print_books.json` maps each book to its file,
 lines follow; a rāwī whose differences stand in the margin gets the same print page, labelled so. The series' colour key
 (muṣḥaf p612 in each): black is Ḥafṣ and what agrees with him; red with blue marks a word that differs from Ḥafṣ, the
 blue on the letter that differs.
-
-### The engine's page beside the print
-
-`tools/print_audit.py` writes, for a rāwī and pages, the engine's reading of the print's page in words and the print's
-page in two halves, for reading one against the other:
-
-```bash
-.venv/bin/python -I tools/print_audit.py khalaf_an_hamzah 3 19      # build/print_audit/khalaf_an_hamzah/p003.txt, …
-.venv/bin/python -I tools/print_audit.py hisham --pages 100-110 --jobs 7 --no-images   # the dumps only
-```
-
-`pNNN.txt` has one row per word: the waṣl text, Ḥafṣ's where it differs, farsh, the waṣl rules that differ from Ḥafṣ's,
-and how the word reads if the reader stops on it, also in the middle of an āyah (the tool's docstring gives the form of a
-row). A dump kept before a change, compared with one after, shows stop forms move in the middle of an āyah, where
-`./mushaf record` holds only each āyah's last word.
-
-### The print's colours against the engine (`tools/print_colour.py`)
-
-This check needs no reader. The printed muṣḥafs colour a word wherever the main rāwī differs from Ḥafṣ, and the engine's
-page view carries `hafs` on the same words. For the twelve ruwāt KFGQPC does not print it is an independent test of which
-words differ. It needs the printed muṣḥafs and `build/page/madinah15/`.
-
-```bash
-.venv/bin/python tools/print_colour.py check warsh 3-30                       # build/print_colour/warsh/{summary,mismatches,skipped}.tsv, sheets/
-.venv/bin/python tools/print_colour.py run hisham ruways --pages 293-604 --jobs 7 --out build/print_colour   # several rāwīs
-.venv/bin/python tools/print_colour.py places hisham 42:13:15 53:37:1          # the verdict at named words
-.venv/bin/python tools/print_colour.py report --out build/print_colour         # report.md, findings.tsv and hidden.tsv over a run
-.venv/bin/python tools/print_colour.py green warsh 3-604                       # the green rāʾ and lām
-```
-
-How a page is read:
-
-1. The page renders at 150 dpi; the text frame is cut into 15 equal bands. Sūrah headers and basmalahs are skipped, and
-   the underlines of the margin notes are removed from the ink.
-2. The ink of each band gives *pieces*, and one dynamic programme over the page lays the view's words, āyah markers and
-   ḥizb signs on them in reading order. A print that breaks a line differently still aligns by word order.
-3. Red, blue and green pixels are counted per word box. A word is **coloured** when red + blue reach `MINPX` (60 px: the
-   green hamzah and other green marks leave 40-50 red pixels of edge, real words 80 or more). Green alone is a wajh of
-   the same letters and is not a difference. Two counts serve the labels: blue pixels that are the mark inside a red ring
-   (the print's stop signs, muṣḥaf p610-611), and stray pixels, of a mark centred beside the box or in the top or bottom
-   of the band (`EDGE`: of the coloured pixels of words where print and engine agree, about 1.1% have a centre there).
-4. The verdicts: *match*, *print-only*, *engine-only*, *both plain*, and *not placed* (the alignment gave the word no
-   box: the print was not read there, so it is not agreement).
-
-A run prints, for each rāwī, the pages read, flagged and skipped, the words not placed, then precision (the share of the
-print's coloured words the engine marks) and recall, raw first and then with the explained causes left out. The raw
-figures say how far print and engine agree; the others only how much of the disagreement the labels explain.
-
-**Labels.** A label is a reading aid: every mismatch is in the tsv. A mismatch with no label, or with a label marked
-**kept**, is a finding.
-
-| label | meaning | in "causes left out" |
-|---|---|---|
-| `surah_edge` | the first or last word of a sūrah: the way between two sūrahs | left out |
-| `imala` | Warsh and Qālūn: a yāʾ-class word coloured where the engine's default is fatḥ and no switch reaches the print's taqlīl | left out |
-| `naql_from` | pure red before a hamzah whose vowel went by naql (muṣḥaf p612) | left out |
-| `red_only` | pure red, no naql after it: a word that agrees with Ḥafṣ and has another wajh or stop form | left out |
-| `ring_sign` | all the word's blue is the mark inside a red ring: a stop sign | left out, listed in `hidden.tsv` |
-| `stray_colour` | what colours the word is a neighbour's letter or another line's mark | left out, listed in `hidden.tsv` |
-| `small_mark` | a small coloured mark on a word that stays black, no ring and nothing stray; a real one-sign difference would sit here | **kept** |
-| `small_blue` | under 40 blue px on a word where no rule differs from Ḥafṣ; a real one-sign difference would sit here | left out, listed in `hidden.tsv` |
-| `ayah_end_stop` | the word before an āyah marker, and the engine's stop reading of it differs from its waṣl reading; the print gives the stop form | left out |
-| `ayah_end` | the word before an āyah marker, coloured, with no stop difference in the engine | **kept** |
-| `wajh:cat=value` | one switch (or two) of the āyah makes the engine agree with the print | left out |
-| `marks_only` | engine-only; the letters are Ḥafṣ's and only a madd sign, shaddah or ṣilah sign differs | left out |
-| `vowel_differs` | engine-only; the letters are Ḥafṣ's but a vowel, sukūn, tanwīn or dagger alif differs | **kept** |
-| `sign_differs` | engine-only; another sign differs | **kept** |
-| `not_placed` | engine-only, and the word got no box | **kept** |
-
-**The green letters.** Warsh's print keeps a word black and draws one letter green for the rāʾ with tarqīq and the lām
-with taghlīẓ (and for the badal and the līn before a hamzah). It is the one print that shows these two sounds, which no
-text carries. `green` holds each word's green pixels against the rules `tarqiq_ra` and `taghliz_lam` of its view and
-writes `green.tsv`: `match`, `print_only`, `engine_only`, `shared` (a badal or līn in the same word) and `choice` (two
-wujūh).
-
-**Limits.** The print colours more than "differs from Ḥafṣ" (pure red is a wajh, black with a red mark a stop form), so a
-print-only finding is often the print colouring more than the engine marks. The wajh lookup tries one switch or two. A
-coloured word laid on its neighbour shows as a pair of mismatches, or as a lone false one where the neighbour is plain:
-look at the sheet. A page is flagged `align?` when its alignment cost is high; its mismatches are suspect and are listed
-as flagged. Shuʿbah is compared with `--book asim`; Qunbul and al-Dūrī ʿan Abī ʿAmr have no inline colour. The views are
-the exported ones: a view older than the data shows the old reading.
-
-### The margins
-
-`tools/print_margin.py`: eight of the books, of seven qāriʾs, carry a second rāwī in the outer margin (al-Bazzī: Qunbul; al-Sūsī:
-al-Dūrī; Hishām: Ibn Dhakwān; Khalaf: Khallād; al-Layth, two books: al-Dūrī ʿan al-Kisāʾī; Ibn Wardān: Ibn Jammāz;
-Ruways: Rawḥ). A word with a note carries a thin line under it, and the note stands at the height of the line with the
-word written again, the changed letter blue (muṣḥaf p614-615). The tool reads the underlined words and the notes and
-sets them against the engine's two views:
-
-```bash
-.venv/bin/python tools/print_margin.py check ibn_kathir 3-40 --sheets "engine differs, no note"   # build/print_margin/ibn_kathir/
-.venv/bin/python tools/print_margin.py run abu_amr hamzah --pages 3-604 --jobs 2
-.venv/bin/python tools/print_margin.py report                                                      # build/print_margin/report.md
-```
-
-An unlabelled note is the margin rāwī's. A note in a green frame has a label and can be the main rāwī's second wajh or
-both ruwāt's, so it may stand where the engine's two ruwāt agree. A purple line with arrowheads is what both ruwāt have;
-one with dots is what one alone has. The classes of a row of `findings.tsv`: `agree`; `note, engine same`; `engine
-differs, no note`; `not placed` (never agreement); `underline, no note`; `note, not placed`; `arrow, engine differs`;
-`dots, engine same`; `green lines` (not tested). A cause the book itself gives is counted apart (`KNOWN_CAUSES`:
-Khallād's incomplete idghām is not noted, muṣḥaf p615). The report gives precision and recall over all pages and over
-those not flagged `align?`.
-
-**Limits.** Whether a note's colours and blue letter match the engine's mark (`written`) is a lead, not a verdict. The
-label of a boxed note is not read, so a boxed note is never wrong by itself. A print can break a page elsewhere than
-ours, and such a word is listed as if it had no note.

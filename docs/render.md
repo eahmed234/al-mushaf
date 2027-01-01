@@ -88,7 +88,7 @@ drawing and the reading keeps the view before it.
 | --- | --- | --- |
 | The engine: `./mushaf build`, `./mushaf page` | a Rust toolchain (`cargo`) | `./mushaf` builds `engine/` first where its sources are newer than the program |
 | `render.shapes` | `uharfbuzz` | the `render` extras of `pyproject.toml`, pinned to 0.57.0 (the parity test compares harfbuzzjs with its shapes) |
-| `tools/book.py --pdf`, the print tools | `pymupdf`, `numpy` | the same extras. `npm run render -- --png` uses `rsvg-convert`, else `pymupdf` |
+| `tools/book.py --pdf`, `tools/print_sheet.py` | `pymupdf` | the same extras. `npm run render -- --png` uses `rsvg-convert`, else `pymupdf` |
 | `web/` | npm and Node that runs `.ts` files directly (type stripping) | CI uses Node 26. Versions are pinned in `web/package.json` (harfbuzzjs 1.6.4) |
 
 Below, `PY` stands for `.venv/bin/python` (`python3 -m venv .venv && .venv/bin/pip install -e ".[render]"`), run from

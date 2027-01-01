@@ -21,8 +21,7 @@ dependencies = [
 [project.optional-dependencies]
 render = [
     "uharfbuzz==0.57.0",    # render.shapes; web/test/parity.test.ts compares harfbuzzjs to its file, so keep it pinned
-    "pymupdf>=1.24,<2",     # PDF pages: tools/book.py --pdf, the print tools (2.x pulls in onnxruntime)
-    "numpy>=1.26",          # the print tools
+    "pymupdf>=1.24,<2",     # PDF pages: tools/book.py --pdf, the print sheets (2.x pulls in onnxruntime)
 ]
 
 [tool.setuptools]

@@ -36,7 +36,7 @@ jobs:
           python-version: "3.14"
           cache: pip
       # (the versions of the last green run on 2026-12-28, so a new release changes nothing by itself)
-      - run: pip install -e ".[render]" PyYAML==6.0.5 numpy==2.6.0 pymupdf==1.28.2
+      - run: pip install -e ".[render]" PyYAML==6.0.5 pymupdf==1.28.2
       # KFGQPC's texts and fonts and DigitalKhatt (sha256-checked, see tools/sources.tsv); cached until the list changes
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -85,7 +85,7 @@ jobs:
           python-version: "3.14"
           cache: pip
       # (the versions of the last green run on 2026-12-28, so a new release changes nothing by itself)
-      - run: pip install -e ".[render]" PyYAML==6.0.5 numpy==2.6.0 pymupdf==1.28.2
+      - run: pip install -e ".[render]" PyYAML==6.0.5 pymupdf==1.28.2
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: sources
