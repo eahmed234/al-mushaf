@@ -133,12 +133,13 @@ function serviceWorker(): Plugin {
 
 /** The licences that go with every copy, by the path each is published under (src/credits.ts links to them): the app's own faces'
  *  (src/tokens.css: src/fonts/, which Vite puts in assets/ under hashed names, so the worker's shell holds them;
- *  web/licenses/{name}-OFL.txt as {name}.woff2.LICENSE.txt at the root, as hb-madina.otf's is beside it), the code's that is
+ *  web/licenses/{name}-OFL.txt as {name}.woff2.LICENSE.txt at the root, as hb-madina.otf's is beside it; a face's bold,
+ *  {name}-bold.woff2, has its {name}'s text), the code's that is
  *  not ours (web/licenses/{name}.txt under licenses/), and our own. A font with no licence fails the build. */
 export function licenceFiles(): Map<string, string> {
   const here = (f: string) => fileURLToPath(new URL(f, import.meta.url));
   const out = new Map([["licenses/wujuh.txt", here("../LICENSE")]]);
-  for (const font of readdirSync(here("./src/fonts/")).sort()) out.set(`${font}.LICENSE.txt`, here(`./licenses/${font.replace(/\.woff2$/, "")}-OFL.txt`));
+  for (const font of readdirSync(here("./src/fonts/")).sort()) out.set(`${font}.LICENSE.txt`, here(`./licenses/${font.replace(/(-bold)?\.woff2$/, "")}-OFL.txt`));
   for (const f of readdirSync(here("./licenses/")).sort()) if (!f.endsWith("-OFL.txt")) out.set(`licenses/${f}`, here(`./licenses/${f}`));
   return out;
 }

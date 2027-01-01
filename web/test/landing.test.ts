@@ -338,7 +338,7 @@ test("the page has a title, a description, its address and the picture for a lin
 });
 
 /** What of an Arabic page is not in Arabic, or leads to the English: Latin words but for names that are written so, a direction, a link. */
-const LATIN = /al-mushaf\.pages\.dev|support@wujuh\.app|Cloudflare|Google|Android|JavaScript|GitHub|DigitalKhatt|Amine Anane|Claude|KFGQPC|QUL|HarfBuzz|Commissioner|SIL OFL|MIT|CC BY|English/g;
+const LATIN = /al-mushaf\.pages\.dev|support@wujuh\.app|Cloudflare|Google|Android|JavaScript|GitHub|DigitalKhatt|Amine Anane|Claude|KFGQPC|QUL|HarfBuzz|Commissioner|Noto Sans Arabic|SIL OFL|MIT|CC BY|English/g;
 function arabicFaults(page: string): string[] {
   const read = [words(page), ...[...page.matchAll(/ (?:aria-label|alt|data-same|data-says[-ab]*|data-on|data-off|data-badal|data-imala)="([^"]*)"/g)].map((m) => m[1]),
     ...[...page.matchAll(/<meta (?:name="description"|property="og:(?:title|description|image:alt)") content="([^"]*)"|<title>([^<]*)</g)].map((m) => m[1] ?? m[2])];
@@ -547,6 +547,47 @@ test("the choice of layouts fits a window of 320 px", () => {
   assert.deepEqual(widthFaults(css), []);
   assert.deepEqual(widthFaults(css.replace(".js .pick{display:grid", ".pick{min-width:340px}.js .pick{display:grid")), ["340px"]);
   assert.deepEqual(widthFaults(css.replace(".js .pick{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}", "")), ["two columns as wide as their words"]);
+});
+
+/** The rules of the style's blocks of width and height that hold in a window of `w` by `h`. */
+function appliesAt(css: string, w: number, h: number): string {
+  const holds = (query: string) => [...query.matchAll(/\((min|max)-(width|height):(\d+)px\)/g)].every(([, end, side, n]) => (end === "min" ? 1 : -1) * ((side === "width" ? w : h) - Number(n)) >= 0);
+  return [...css.matchAll(/@media ((?:\((?:min|max)-(?:width|height):\d+px\)|,| and )+)\{((?:[^{}]|\{[^{}]*\})*)\}/g)]
+    .filter((m) => m[1].split(",").some(holds)).map((m) => m[2]).join("\n");
+}
+/** What is wrong with the opening on a window wide enough for two columns: too short to hold it, the page stays beside the
+ *  letters, no taller than the window, the imams in as many columns as there is room for; tall enough, it is as it was. */
+function shortFaults(css: string): string[] {
+  const held = (at: string) => /\.hg\{display:contents\}/.test(at) && /\.stick\{[^}]*position:sticky;[^}]*align-self:start/.test(at);
+  const fits = (at: string) => /\.paper\{width:min\([^}]*100vh/.test(at) && /\.keys\{grid-template-columns:repeat\(auto-fill,/.test(at) && /\.key\{white-space:nowrap\}/.test(at);
+  const short = [[901, 500], [1024, 600], [1024, 700], [1100, 640], [1180, 720], [1239, 859], [1240, 699], [1280, 600], [1366, 650]];
+  const other = [[1024, 499], [1024, 860], [1239, 900], [1240, 700], [1280, 499], [1440, 900], [1920, 1080]];
+  return [...short.filter(([w, h]) => { const at = appliesAt(css, w, h); return !held(at) || !fits(at); }).map(([w, h]) => `${w}x${h}: the page is not held beside the letters`),
+    ...other.filter(([w, h]) => held(appliesAt(css, w, h))).map(([w, h]) => `${w}x${h}: drawn as a short window`)];
+}
+
+test("on a wide and short window the opening's page stays in view beside the letters", () => {
+  const css = readFileSync(join(REPO, "web/src/landing.css"), "utf8");
+  assert.deepEqual(shortFaults(css), []);
+  assert.equal(shortFaults(broken("position:sticky;top:12px;", "", css)).length, 9, "broken input: the page left to scroll away");
+  assert.deepEqual(shortFaults(broken(/\(max-height:859px\)/, "(max-height:759px)", css)), ["1239x859: the page is not held beside the letters"]);
+  assert.ok(shortFaults(broken(/\(min-height:500px\) and \(max-height:859px\)/, "(max-height:859px)", css)).includes("1024x499: drawn as a short window"));
+});
+
+test("from 1,240 px the opening's Arabic heading is set smaller, so that the letters stay in sight under it", () => {
+  const css = readFileSync(join(REPO, "web/src/landing.css"), "utf8");
+  const smaller = (of: string, w: number) => /:root\[lang=ar\] \.hero h1\{font-size:clamp\(54px,min\(4\.2vw,7\.5vh\),72px\)\}/.test(appliesAt(of, w, 700));
+  assert.deepEqual([smaller(css, 1240), smaller(css, 1920), smaller(css, 1239)], [true, true, false]);
+  assert.equal(smaller(broken(":root[lang=ar] .hero h1{", ":root[lang=ar] .hero h9{", css), 1240), false, "broken input: the heading as the Latin's");
+});
+
+/** What leaves the other language's name, a short word, under 44 px to press. */
+const nameFaults = (page: string, css: string) => (/<a class="o" data-lang="/.test(page) && /\nnav \.o\[data-lang\]\{[^}]*min-width:44px/.test(css) ? [] : ["the other language's name may be under 44 px wide"]);
+
+test("the other language's name in the bar is 44 px to press at least", () => {
+  const css = readFileSync(join(REPO, "web/src/landing.css"), "utf8");
+  for (const page of [html, about, privacy]) assert.deepEqual(nameFaults(page, css), []);
+  assert.equal(nameFaults(html, broken("min-width:44px;justify-content:center", "justify-content:center", css)).length, 1);
 });
 
 /** The two halves of what was one sentence: under the opening's button, and in the closing band. */

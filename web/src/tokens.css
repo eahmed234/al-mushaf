@@ -4,6 +4,9 @@
 @font-face { font-family: Commissioner; src: url("./fonts/commissioner.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
 @font-face { font-family: Marhey; src: url("./fonts/marhey.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
 @font-face { font-family: Amiri; src: url("./fonts/amiri.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+/* the interface's Arabic, the same on every device: a page with none of the Arabic block never fetches it */
+@font-face { font-family: "Noto Sans Arabic"; src: url("./fonts/noto-sans-arabic.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0600-06FF; }
+@font-face { font-family: "Noto Sans Arabic"; src: url("./fonts/noto-sans-arabic-bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0600-06FF; }
 
 :root {
   color-scheme: light;
@@ -20,7 +23,8 @@
   --opening: #7d1128;  /* the front page's opening, the one place of colour: a ground, so it stays deep at night */
   --veil: rgba(20, 18, 17, .25);   /* over the page behind a sheet */
 
-  --ui: Commissioner, "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;   /* Latin */
+  --ui-device: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;   /* the device's own faces */
+  --ui: Commissioner, "Noto Sans Arabic", var(--ui-device);   /* the interface: Latin, then its Arabic */
   --ar: Marhey, "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", "Arabic Typesetting", serif;   /* the readers' names in Arabic */
   --poem: Amiri, "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;   /* the poems' verses, the sūrahs' names, the page's head and number */
 }

@@ -11,7 +11,8 @@ import { CONTACT, SITE } from "./name.ts";
 interface Said { en: string; ar: string }
 export interface Credit {
   name: Said;
-  what: Said;
+  /** What it is here for; a line without one is its name and licence. */
+  what?: Said;
   licence?: Said;
   /** The licence's text, a path of the site and of the app. */
   text?: string;
@@ -55,6 +56,8 @@ export const CREDITS: readonly Credit[] = [
     what: { en: "The Latin letters.", ar: "الحروف اللاتينية." } },
   { name: { en: "Marhey", ar: "خط مرحي" }, licence: OFL, text: "/marhey.woff2.LICENSE.txt", of: ["marhey.woff2", "marhey-OFL.txt"],
     what: { en: "The readers’ names in Arabic.", ar: "أسماء القراء بالعربية." } },
+  { name: { en: "Noto Sans Arabic", ar: "Noto Sans Arabic" }, licence: OFL, text: "/noto-sans-arabic.woff2.LICENSE.txt",
+    of: ["noto-sans-arabic.woff2", "noto-sans-arabic-bold.woff2", "noto-sans-arabic-OFL.txt"] },
   { name: { en: "Capacitor", ar: "Capacitor" }, licence: MIT, text: "/licenses/capacitor.txt", url: "https://capacitorjs.com", app: true,
     of: ["@capacitor/android", "@capacitor/core", "@capacitor/filesystem", "@capacitor/ios", "@capacitor/share", "capacitor.txt"],
     what: { en: "The shell of the phone app.", ar: "غلاف تطبيق الهاتف." } },
@@ -84,7 +87,7 @@ const endHtml = (app: boolean): string => {
 /** The list in the interface's language; a licence's text is opened under its line (`data-licence`), which works offline and in the
  *  app, where a text file of its own would leave no way back. */
 export const creditsHtml = (app: boolean): string => `<ul class="credits">${CREDITS.filter((c) => app || !c.app).map((c) =>
-  `<li><b>${esc(named(c.name))}</b><span>${esc(named(c.what))}</span>` + (c.books ? worksHtml() : "") + (c.licence || c.url ? `<div class="cl">` +
+  `<li><b>${esc(named(c.name))}</b>${c.what ? `<span>${esc(named(c.what))}</span>` : ""}` + (c.books ? worksHtml() : "") + (c.licence || c.url ? `<div class="cl">` +
   (c.licence ? (c.text ? button(c.text, named(c.licence)) : `<span>${esc(named(c.licence))}</span>`) : "") +
   (c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${t("Its site")}</a>` : "") + `</div>` : "") +
   // (a list of its own, so that its text opens under its own line)

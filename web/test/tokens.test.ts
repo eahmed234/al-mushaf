@@ -61,6 +61,9 @@ test("in the Arabic interface no text of the interface is under 14.5 px", () => 
   assert.deepEqual(smallArabic(css.replace("--f125: 14.5px;", "--f125: 13px;")), ["--f125"], "broken input: raised too little");
 });
 
+/** The face of a font file, whose licence is its bold's too. */
+const face = (file: string) => file.replace(/(-bold)?\.woff2$/, "");
+
 /** What is wrong with the faces: one in src/fonts/ that tokens.css does not load or that has no OFL 1.1 to go with it, or one
  *  loaded that is not there. */
 function faces(files: string[], css: string, licence: (name: string) => string | null): string[] {
@@ -68,7 +71,7 @@ function faces(files: string[], css: string, licence: (name: string) => string |
   return [
     ...asked.filter((f) => !files.includes(f)).map((f) => `${f}: not in src/fonts/`),
     ...files.filter((f) => !asked.includes(f)).map((f) => `${f}: not in tokens.css`),
-    ...files.filter((f) => !licence(f.replace(/\.woff2$/, ""))?.includes("SIL OPEN FONT LICENSE Version 1.1")).map((f) => `${f}: no licence`),
+    ...files.filter((f) => !licence(face(f))?.includes("SIL OPEN FONT LICENSE Version 1.1")).map((f) => `${f}: no licence`),
   ];
 }
 const fonts = readdirSync(new URL("../src/fonts/", import.meta.url)).sort();
@@ -87,7 +90,7 @@ test("the sūrahs' names and the page's head are in the naskh, not in the reader
 });
 
 test("each face is loaded from src/fonts/, swaps in, and its licence is published beside it", () => {
-  assert.deepEqual(fonts, ["amiri.woff2", "commissioner.woff2", "marhey.woff2"]);
+  assert.deepEqual(fonts, ["amiri.woff2", "commissioner.woff2", "marhey.woff2", "noto-sans-arabic-bold.woff2", "noto-sans-arabic.woff2"]);
   assert.deepEqual(faces(fonts, tokens, licenceOf), []);
   assert.equal(tokens.match(/font-display: swap/g)!.length, fonts.length);
   assert.deepEqual(faces([...fonts, "new.woff2"], tokens, licenceOf), ["new.woff2: not in tokens.css", "new.woff2: no licence"], "broken input");
@@ -95,8 +98,29 @@ test("each face is loaded from src/fonts/, swaps in, and its licence is publishe
   const out: Record<string, string> = {};
   (licences().generateBundle as any).call({ emitFile: (f: { fileName: string; source: Buffer }) => { out[f.fileName] = String(f.source); } });
   assert.deepEqual(Object.keys(out).filter((f) => !f.includes("/")), fonts.map((f) => `${f}.LICENSE.txt`));
-  for (const f of fonts) assert.equal(out[`${f}.LICENSE.txt`], licenceOf(f.replace(/\.woff2$/, "")));
+  for (const f of fonts) assert.equal(out[`${f}.LICENSE.txt`], licenceOf(face(f)));
+  assert.match(out["noto-sans-arabic-bold.woff2.LICENSE.txt"], /^Copyright 2022 The Noto Project Authors \(https:\/\/github\.com\/notofonts\/arabic\)\n/);
   // Vite names them in assets/, which the worker's shell holds whole (src/sw.ts `shellOf`)
-  const built = fonts.map((f) => `assets/${f.replace(".woff2", "-0a1b2c3d.woff2")}`);
+  const built = fonts.map((f) => `assets/${f.replace(".woff2", "-0a1b2c3d.woff2")}`).sort();
   assert.deepEqual(shellOf(["index.html", ...built], null), ["/", "/read/", "/about/", "/ar/", "/ar/about/", "/privacy/", "/ar/privacy/", ...built.map((f) => `/${f}`)]);
+});
+
+/** What is wrong with the interface's Arabic: a face of its own, named next after the Latin's, in two weights, each for the
+ *  Arabic block alone, so that a page without Arabic fetches neither; and the one Arabic word of an English page of the site,
+ *  the other language's name, left to the device so that none is fetched for it. */
+function arabicFaceFaults(tokens: string, landing: string): string[] {
+  const faces = [...tokens.matchAll(/@font-face \{ font-family: "Noto Sans Arabic";([^}]*)\}/g)].map((m) => m[1]);
+  return [
+    ...(faces.map((f) => /font-weight: (\d+);/.exec(f)?.[1]).join() === "400,700" ? [] : ["not its two weights"]),
+    ...faces.filter((f) => !/unicode-range: U\+0600-06FF;/.test(f)).map(() => "fetched for a page with no Arabic"),
+    ...(/--ui: Commissioner, "Noto Sans Arabic", var\(--ui-device\);/.test(tokens) ? [] : ["not next after Commissioner in --ui"]),
+    ...(/\nnav \.o\[data-lang=ar\]\{font-family:Commissioner,var\(--ui-device\)\}/.test(landing) ? [] : ["fetched for the language's name on an English page"]),
+  ];
+}
+test("the interface's Arabic has one face, fetched only where there is Arabic to set", () => {
+  const landing = read("src/landing.css");
+  assert.deepEqual(arabicFaceFaults(tokens, landing), []);
+  assert.deepEqual(arabicFaceFaults(tokens.replace(" unicode-range: U+0600-06FF;", ""), landing), ["fetched for a page with no Arabic"], "broken input");
+  assert.deepEqual(arabicFaceFaults(tokens.replace('Commissioner, "Noto Sans Arabic", var', "Commissioner, var"), landing), ["not next after Commissioner in --ui"], "broken input");
+  assert.deepEqual(arabicFaceFaults(tokens, landing.replace("[data-lang=ar]{font-family", "[data-lang=xx]{font-family")), ["fetched for the language's name on an English page"], "broken input");
 });

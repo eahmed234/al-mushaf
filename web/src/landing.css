@@ -24,6 +24,10 @@ h2{font-size:clamp(28px,3vw,40px)}
 nav{display:flex;align-items:center;gap:32px;min-height:84px;font-weight:500}
 nav .o,.foot a{display:inline-flex;align-items:center;min-height:44px}
 nav .o:hover,.foot a:hover{text-decoration:underline;text-underline-offset:4px}
+/* the other language's name is short: 44 px to press, its words and what stands beside it where they were */
+nav .o[data-lang]{flex:none;min-width:44px;justify-content:center;padding-inline:4px;margin-inline:-4px}
+/* (that name in Arabic is the one Arabic of an English page's interface: in the device's face, so that no Arabic face is fetched for it) */
+nav .o[data-lang=ar]{font-family:Commissioner,var(--ui-device)}
 .nm{display:flex;align-items:center;gap:12px;margin-inline-end:auto;min-height:44px;font-variation-settings:"FLAR" 100;font-weight:600}
 nav .nm{font-size:24px;letter-spacing:-.01em}
 .cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:8px 28px;border-radius:12px;font-size:18px;font-weight:600;background:var(--ink);color:var(--on);text-align:center}
@@ -276,6 +280,33 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
   .hg .cta{margin-top:24px}
   .cap{min-height:0;padding:16px 0 12px}
 }
+/* a window wide enough for two columns and too short to hold the opening (under 860 px of height, from 1,240 px of width
+   under 700): the page stays in view beside the words, and the caption and the letters come into their column, under the way
+   in, in as many columns of imams as it holds with every name on one line (172 px for the two keys of the longest, 112 in
+   Arabic). The pair is taken away, so that what holds the page is the whole opening. */
+@media (min-width:901px) and (max-width:1239px) and (min-height:500px) and (max-height:859px),(min-width:1240px) and (min-height:500px) and (max-height:699px){
+  .hero>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);column-gap:64px;align-content:start}
+  .hero nav{grid-column:1/-1}
+  .hg{display:contents}
+  .hg>div:first-child,.cap,.keys{grid-column:1}
+  .hg>div:first-child{padding-top:16px}
+  .stick{grid-column:2;grid-row:2/span 3;position:sticky;top:12px;align-self:start;margin-top:16px}
+  /* (no taller than the window: 12 px over it and under, and the paper's own padding) */
+  .paper{width:min(100%,(100vh - 76px)*1.22 + 64px);margin:0 auto}
+  .cap{min-height:0;padding:24px 0 16px}
+  .keys{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:24px 12px}
+  :root[lang=ar] .keys{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+  .key{white-space:nowrap}
+}
+@media (min-width:1240px) and (min-height:500px) and (max-height:699px){
+  .hero>.wrap{grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(80px,7vw,112px)}
+  .hg>div:first-child{padding-top:0}
+  .stick{margin-top:0}
+  .paper{width:min(640px,40vw,(100vh - 100px)*1.22 + 96px)}
+}
+/* (the interface's Arabic face is wide: at this size the opening's heading would run to three lines and push the letters
+   under the window's edge) */
+@media (min-width:1240px){:root[lang=ar] .hero h1{font-size:clamp(54px,min(4.2vw,7.5vh),72px)}}
 /* an address is not broken at its hyphen */
 .address{white-space:nowrap}
 /* with no script a reader's letter and a cell of the ways can change nothing: not shown (the lines to a page are shown only

@@ -49,5 +49,23 @@ test("the lists: the phone app's shell is credited in the app alone, in both lan
   assert.deepEqual(CREDITS.filter((c) => c.ours || c.books).map((c) => c.name.en), ["The readings", "The books and the two poems", "The code of Wujūh"]);
   for (const w of WORKS.flatMap((g) => g.works)) assert.ok(creditsHtml(false).includes(`>${w.title.en}</a>`), w.title.en);
   useLang("ar");
-  try { for (const c of CREDITS) assert.ok(creditsHtml(true).includes(c.what.ar) && /[\u0600-\u06ff]/.test(c.what.ar), c.name.en); } finally { useLang("en"); }
+  try { for (const c of CREDITS) assert.ok(!c.what || (creditsHtml(true).includes(c.what.ar) && /[\u0600-\u06ff]/.test(c.what.ar)), c.name.en); } finally { useLang("en"); }
+});
+
+/** What a line of a list with no sentence of what it is for would leave behind: an empty place, or a word of the code's. */
+const hollow = (html: string) => html.match(/<span>\s*<\/span>|<div>\s*<\/div>|undefined|<\/(?:a|b)>\s+<\/div>/g) ?? [];
+
+test("a credit that says no more than its name and licence leaves nothing empty behind, in either language", () => {
+  const bare = CREDITS.filter((c) => !c.what);
+  assert.deepEqual(bare.map((c) => c.name.en), ["Noto Sans Arabic"]);
+  for (const lang of ["en", "ar"] as const) {
+    useLang(lang);
+    try {
+      for (const html of [creditsHtml(false), creditsHtml(true), landingCredits(lang)]) {
+        assert.deepEqual(hollow(html), [], lang);
+        for (const c of bare) assert.ok(html.includes(`<b>${c.name.en}</b>`) && html.includes(c.licence![lang]), c.name.en);
+      }
+    } finally { useLang("en"); }
+  }
+  assert.deepEqual(hollow('<li><b>x</b><span></span></li><li><div><b>x</b> </div> <span>undefined</span></li>'), ["<span></span>", "</b> </div>", "undefined"], "broken input");
 });

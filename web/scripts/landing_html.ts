@@ -176,7 +176,7 @@ export const landingBooks = (lang: Lang = "en"): string => WORKS.map((g) => `<h3
  *  the page's own words, and the books to the bibliography. */
 export const landingCredits = (lang: Lang = "en"): string => `<ul class="credits">${CREDITS.filter((c) => !c.app && !c.ours && !c.books).map((c) => {
   const name = `<b>${escape(c.name[lang])}</b>`, licence = c.licence && escape(c.licence[lang]);
-  return `<li><div>${c.url ? `<a href="${escape(c.url)}">${name}</a>` : name} ${escape(c.what[lang])}</div>${licence ? ` <span>${c.text ? `<a href="${escape(c.text)}">${licence}</a>` : licence}` +
+  return `<li><div>${c.url ? `<a href="${escape(c.url)}">${name}</a>` : name}${c.what ? ` ${escape(c.what[lang])}` : ""}</div>${licence ? ` <span>${c.text ? `<a href="${escape(c.text)}">${licence}</a>` : licence}` +
     `${c.also ? ` · <a href="${escape(c.also.text)}">${escape(c.also.name[lang])}</a>` : ""}</span>` : ""}</li>`;
 }).join("")}</ul>`;
 
