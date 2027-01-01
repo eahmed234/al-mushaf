@@ -20,11 +20,11 @@ import { sections, SectionsFailed } from "./sections.ts";
 import { inkTouches, type InkTouch } from "./ink_checks.ts";
 
 export const textLines = (v: PageView) => v.lines.filter((l): l is Extract<ViewLine, { type: "text" }> => l.type === "text");
-/** The rules the word card lists and the page draws nothing for, not even a bar: engine/src/page.rs `SAID_ONLY` and `NO_BAR`
- *  (engine/tests/page_keys.rs holds the lists equal). */
+/** The rules the word card lists and the page draws nothing for, not even a bar: `bar` in engine/src/keys.rs
+ *  (engine/tests/page_keys.rs holds the two equal). */
 export const NO_BAR = new Set(["kabir_damm", "kabir_kasr", "kabir_madd", "kabir_madd_damm", "kabir_madd_kasr", "kabir_sakin",
   "kabir_sakin_damm", "taghliz_lam", "tarqiq_ra"]);
-/** Ḥamzah's sakt before a hamzah, read with it: drawn as the small sīn (layout.ts `overSigns`). */
+/** Ḥamzah's sakt before a hamzah, read with it: drawn as the small sīn (layout/signs.ts `overSigns`). */
 const isSakt = (r: Pick<PageView["rules"][number], "cat" | "wajh">): boolean => (r.cat === "sakt_al" || r.cat === "sakt_mafsul") && r.wajh === "sakt";
 /** A tanwīn read with ḍammah before a sākin, in a word written with its tanwīn: drawn with the small ḍammah on it (`placeDamma`). */
 const isDamm = (v: PageView) => {
@@ -34,12 +34,12 @@ const isDamm = (v: PageView) => {
 /** `on: false`: the `ink` section reads the lines at the even pitch, where one line's ink can meet the next's, which the reader
  *  never shows (the broken input of web/test/ink.test.ts). */
 export const INK_AS_SET = { on: true };
-/** Font units a sign over a letter keeps from other ink at the least (layout.ts `OVER_SIGN.clear`, less the outline's step). */
+/** Font units a sign over a letter keeps from other ink at the least (layout/over.ts `OVER_SIGN.clear`, less the outline's step). */
 const OVER_CLEAR = 11;
 export const items = (v: PageView): Item[] => textLines(v).flatMap((l) => l.items);
 
 /** Each differing rule of a word whose mark colours no glyph with its rule: `under` names the later differing mark of
- *  the word that covers all its letters (layout.ts gives a letter the last mark's colour: one colour a letter), null
+ *  the word that covers all its letters (layout/page.ts gives a letter the last mark's colour: one colour a letter), null
  *  when none does (a fault). Since stage 4 (the model's views) 10 words have two differing rules on one letter:
  *  al-Dūrī's and al-Sūsī's munfaṣil under the isqāṭ (2:31:12, 17:102:6, 34:40:7, 38:15:3), Warsh's naql under the
  *  hamzatayn (2:140:14, 58:13:1); how to show both is to be decided (docs/render.md, known limits). */

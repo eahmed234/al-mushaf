@@ -19,7 +19,7 @@
  * The same data places two rules of a letter's sound (`SOUND_SIGNS`): a lām read with taghlīẓ (`thick`) and a rāʾ read with
  * tarqīq (`thin`), which `layoutPage` with `squares` draws a full and an empty square under.
  */
-import type { PageView } from "./layout.ts";
+import type { PageView } from "./layout/types.ts";
 
 export const MADDAH = "ٓ";
 export interface MaddRow { i: number | null; cat: string; wajh: string; cp: [number, number] | null }

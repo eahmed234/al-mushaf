@@ -56,7 +56,9 @@ the farsh: `.venv/bin/python tools/editor.py`.
   state is changed, so none is converted.
 - **Open in the engine:** Stops inside an āyah are not in the record or the packs; the unplaced آذانهم، آذاننا، البارى، هداى
   are not read; the rasm branches of رأى and نأى are not taken (muradi 109, 213-220). A ledger entry `allows` / `refuses`
-  over a farsh word is not asked, and says nothing (`checks/ledger.py`).
+  over a farsh word is not asked, and says nothing (`checks/ledger.py`). Seen when each key's properties were put in one place (`engine/src/keys.rs`), kept as they were, no effect found: the two
+  `hamzatayn_kal_fath` / `_kasr` have a hamzah site and `hamzatayn_kal_d1` to `d5` and `muttasil_tashil` have none; `dabt` is not among
+  the keys whose Ḥafṣ value is asked of the statements.
 - **Not drawn by the page pass**, though the reader draws them (`web/src/dress.ts` is the one way to a drawn page since
   2026-12-31): the 16-line print's pause signs on Madinah-script pages, the sajdah counts and the juzʾ quarters; the IndoPak
   script check reads the spelling without the madd signs (with them 272 pages differ, the maddah being written short by design).

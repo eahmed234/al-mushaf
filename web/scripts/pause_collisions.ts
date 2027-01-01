@@ -8,7 +8,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { layoutPage, pauseCollisions, PAUSE_SIGN, type PauseHit } from "../src/layout.ts";
+import { layoutPage, PAUSE_SIGN } from "../src/layout.ts";
+import { pauseCollisions, type PauseHit } from "../test/pause_hits.ts";
 import { fitMadina, madinaGeometry } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, REPO, viewFiles } from "./node.ts";

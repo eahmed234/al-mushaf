@@ -1,5 +1,5 @@
 /** The quarters of the juzʾ as the Indo-Pak print has them (src/juzquarters.ts): the table built from the data file, which part a
- *  page is in, the running head, Go to's list, the words in the margin (src/layout.ts `quarterWords`) and the page without its ḥizb
+ *  page is in, the running head, Go to's list, the words in the margin (src/layout/page.ts `quarterWords`) and the page without its ḥizb
  *  signs; the margin words' outlines (src/margin_words.ts), their size and side. Each with an input it must refuse. */
 import { test } from "node:test";
 import assert from "node:assert/strict";

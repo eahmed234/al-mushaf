@@ -1,13 +1,14 @@
 /** Every sign a stop form sets that its word did not have (stop_signs_reference.json, made by engine/examples/stop_references.rs
  *  from the rules of a stop: every combination, option and order of every word read with a hamzah) is drawn on its
- *  side of its own letter and with no other glyph's ink within 20 units, measured on the outlines (layout.ts
+ *  side of its own letter and with no other glyph's ink within 20 units, measured on the outlines (layout/
  *  `signFaults`): the tas-hīl dot over an alif (ALIF_DOT), a wāw (WAW_DOT), a small alif (SEAT) or a kashida, under a yāʾ
  *  (YA_DOT) or an alif (DOT_BELOW); the small wāw and yāʾ on a kept seat (SMALL_ON_SEAT); the small alif and the round
  *  zero on a kept wāw or yāʾ (SEAT_ZERO). The waṣl words with the dot on an alif are read from the exported views. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DAGGER_IMALA, DOT, IMALA_CLEAR, JOINED_DOT, joinedDots, NO_JOIN, letterIndex, outlinePolys, pieces, signFaults, signsAt, verticalCut, type Piece } from "../src/layout.ts";
+import { DAGGER_IMALA, DOT, IMALA_CLEAR, JOINED_DOT, joinedDots, NO_JOIN, letterIndex, outlinePolys, pieces, signsAt, verticalCut, type Piece } from "../src/layout.ts";
+import { signFaults } from "./faults.ts";
 import { loadIndopak, loadShaper, loadView, viewFiles } from "../scripts/node.ts";
 import { respell } from "../src/indopak.ts";
 import { inIndopak } from "./dressed.ts";

@@ -1,7 +1,7 @@
 /**
  * The marks' text and bars against each other and the text, over every pack page of every rāwī, with the
  * default choice and with a worst-case choice per rāwī (every offered key set to a non-default wajh, greedily, where
- * the whole choice still breaks no constraint: `globalConflicts`). Counts (`markOverlaps`, src/marks_check.ts):
+ * the whole choice still breaks no constraint: `globalConflicts`). Counts (`markOverlaps`, test/marks_check.ts):
  * a bar label over another label, another bar or a glyph of the text; a legend entry over another; bars of
  * neighbouring words that touch; a bar over a glyph of the text.
  *
@@ -17,7 +17,7 @@ import { catalogueLabeller } from "../src/labels.ts";
 import { slimCatalogue, type SlimCatalogue } from "../src/publish.ts";
 import { pageChoice, resolve, Refused, type Bundle, type Pack } from "../src/pack.ts";
 import { globalConflicts, offered, wholeChoice } from "../src/options.ts";
-import { markOverlaps, KINDS, type Overlap } from "../src/marks_check.ts";
+import { markOverlaps, KINDS, type Overlap } from "../test/marks_check.ts";
 import { loadShaper, REPO } from "./node.ts";
 
 const { values: a } = parseArgs({ options: { ruwat: { type: "string" }, list: { type: "boolean" }, out: { type: "string" } } });

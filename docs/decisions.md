@@ -181,7 +181,7 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   sūrah's end (wafi 45, 47); a ṣilah before it stays. `Ctx::sura_end` in the engine. A reader can choose otherwise
   ("Between two sūrahs, as an option").
 - **Storage conventions:** the standalone sign of tas-hīl is stored as tatweel + U+06EC and drawn, as every sign of tas-hīl, as the
-  diamond of "Three signs" (Rendering; `web/src/layout.ts` `DOT`); the entries below that say "dot" mean it. The tanwīn's vowel
+  diamond of "Three signs" (Rendering; `web/src/layout/word.ts` `DOT`); the entries below that say "dot" mean it. The tanwīn's vowel
   before a hamzat waṣl opening with ḍamm (4:49:14) is a feature of the reading (`iltiqa_sakinayn_tanwin`), the text unchanged; its
   sign is under Rendering.
 - **The eased hamzah on a yāʾ seat is drawn as KFGQPC draws it** (2026-12-15): a bare seat with the dot under it
@@ -208,7 +208,7 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   stays: it is the only one. The one rasm change left is the alif after a fatḥ tanwīn (muradi 204-205). A
   tas-hīl on a seat shows the dot only, as in waṣl (`write.rs`), so a rawm form there no longer shows its vowel, and
   the option `akhfash_tashil` on a yāʾ seat is written as the regular tas-hīl. `on_seat` in
-  `engine/src/rules/waqf/derive.rs` (checked by `every_stop_form_keeps_the_rasm`); drawing `web/src/layout.ts`
+  `engine/src/rules/waqf/derive.rs` (checked by `every_stop_form_keeps_the_rasm`); drawing `web/src/layout/seats.ts`
   `HAMZAH_PLACE` (each sign where the font sets the full hamzah, the maintainer 2026-12-16), `DOT_BELOW`.
 - **The same rule in waṣl** (the maintainer, 2026-12-16): where our waṣl text replaces or adds a rasm letter for a
   changed hamzah, the written letter stays and the small wāw or yāʾ goes on it. Among the places are the groups

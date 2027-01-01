@@ -1,4 +1,4 @@
-/** Every imālah sign (U+065C, U+06EA) the app draws has a value the renderer can read (layout.ts `signValues`): a mark
+/** Every imālah sign (U+065C, U+06EA) the app draws has a value the renderer can read (layout/signs.ts `signValues`): a mark
  *  of a rule whose value is an imālah's over it, so the full dot (imālah) and the empty one (taqlīl) say what the rāwī
  *  reads. Read from every pack (build/pack: the engine's words for the twenty ruwāt, each page's default reading and
  *  every option's words), none typed here. The signs whose value the data does not yet give are listed in PENDING;

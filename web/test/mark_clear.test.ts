@@ -1,5 +1,5 @@
 /**
- * A word's marks stand clear (src/layout.ts `MARK_CLEAR`): three words of the classes the unit `forms` had before the step
+ * A word's marks stand clear (src/layout/marks.ts `MARK_CLEAR`): three words of the classes the unit `forms` had before the step
  * (their places are those forms_open.json gave). With the step off each touches again.
  */
 import { test } from "node:test";

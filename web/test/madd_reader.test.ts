@@ -59,7 +59,7 @@ test("the reader's consumers: the highlight of changed words reads the resolved 
   // or the word has its marks in colour (the ṣilah's)
   const marked = new Set(r.madd.view.lines.flatMap((l) => (l.type === "text" ? l.items : [])).flatMap((i) => (i.t === "word" && i.marks?.length ? [i.slot] : [])));
   for (const x of r.madd.placed) if ((x.form === "A" || x.form === "B") && x.cat !== "madd_lazim") assert.ok(tap.has(x.slot) || marked.has(x.slot), x.slot);
-  // and so is every word with a square, which had no bar (NO_BAR in engine/src/page.rs); the page without signs has none
+  // and so is every word with a square, which had no bar (`bar` in engine/src/keys.rs); the page without signs has none
   const sq = squareSlots(await draw("warsh", r.madd));
   assert.ok(sq.size > 0);
   assert.deepEqual([...sq].sort(), r.madd.view.lines.flatMap((l) => (l.type === "text" ? l.items : [])).flatMap((i) => (i.t === "word" && (i.thick || i.thin) ? [i.slot] : [])).sort());

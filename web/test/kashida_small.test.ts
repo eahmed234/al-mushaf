@@ -1,5 +1,5 @@
 /** A kashida of the word's own (U+0640 with no tas-hīl dot on it) is drawn where the font gives its glyph: the stroke joins
- *  the letters on both sides (layout.ts KASHIDA_DRAWN). Abū Jaʿfar's تُـࣳوِيهِ 70:13 and وَتُـࣳوِي 33:51 (the high wāw on the
+ *  the letters on both sides (layout/seats.ts KASHIDA_DRAWN). Abū Jaʿfar's تُـࣳوِيهِ 70:13 and وَتُـࣳوِي 33:51 (the high wāw on the
  *  kashida, his print p569) and the stop forms' ـُࣳ and ـَۧ lost the stroke until 2026-12-17: every tatweel glyph was taken
  *  for a dot letter's and left a gap. (Ḥafṣ's 9:44 did too; since 2026-12-24 its stroke is of the letter before,
  *  `hamzah_join.test.ts`.) The words: every stop form of the references and every word of the exported views. */

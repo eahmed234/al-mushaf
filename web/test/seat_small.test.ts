@@ -1,11 +1,12 @@
-/** The small wāw or yāʾ over a kept seat (layout.ts HAMZAH_PLACE: on the hamzah's place) and the tas-hīl dot below an alif (U+065C), in the
+/** The small wāw or yāʾ over a kept seat (layout/seats.ts HAMZAH_PLACE: on the hamzah's place) and the tas-hīl dot below an alif (U+065C), in the
  *  stop forms that keep the rasm (docs/decisions.md 2026-12-16). The words are every such stop form the engine writes
  *  (seat_small_reference.json, from engine/examples/stop_references.rs) and every word of the exported views with a small letter
  *  on such a seat. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { letterIndex, pieces, SMALL_ON_SEAT, seatSmallFault, seatSmalls, type Piece } from "../src/layout.ts";
+import { letterIndex, pieces, SMALL_ON_SEAT, seatSmalls, type Piece } from "../src/layout.ts";
+import { seatSmallFault } from "./faults.ts";
 import { loadShaper, loadView, viewFiles } from "../scripts/node.ts";
 import { fontGlyph } from "../src/shape.ts";
 

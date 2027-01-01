@@ -5,7 +5,8 @@
  * the height of the letters and gives each gap a little more or less than its share, so that the white looks even.
  * The offsets of a line add up to nothing: its width is unchanged.
  */
-import { outlinePolys, type Pt, type Run } from "./layout.ts";
+import type { Run } from "./layout/lines.ts";
+import { outlinePolys, type Pt } from "./outline.ts";
 import type { Shaper } from "./shape.ts";
 
 type Src = Pick<Shaper, "glyphCommands" | "inkBounds">;

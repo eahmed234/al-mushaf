@@ -3,8 +3,8 @@
  * passing under a letter's box but clear of its ink is not counted. Text widths are estimated (no DOM): `TEXT_W` of
  * the font size per character, an upper bound for the sans-serif labels.
  */
-import { outlinePolys, TEXT_W, type DrawList, type Pt } from "./layout.ts";
-import type { Shaper } from "./shape.ts";
+import { outlinePolys, TEXT_W, type DrawList, type Pt } from "../src/layout.ts";
+import type { Shaper } from "../src/shape.ts";
 
 export { TEXT_W };
 /** Two bars of different words on one level must stand this far apart end to end, px on the 1040 px page (a word

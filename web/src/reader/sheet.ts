@@ -118,7 +118,7 @@ export function lineEnds(of?: ReadonlySet<string>): { ends: number[]; line: numb
   for (const x of scrolling() ? on : at ? [at] : []) {
     const dl = x.r.dl!, w0 = dl.words[0];
     if (!w0) continue;
-    // a line's box under its baseline (src/layout.ts `WordBox`), the same for every line
+    // a line's box under its baseline (src/layout/types.ts `WordBox`), the same for every line
     const under = w0.y1 - dl.lines.find((l) => l.n === w0.line)!.y;
     const from = x.el.getBoundingClientRect().top + x.el.clientTop - top, k = x.el.clientWidth / dl.width;
     const word = x === own ? dl.words.find((w) => w.slot === hand) : undefined;

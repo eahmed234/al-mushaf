@@ -13,7 +13,7 @@
  * The font's encoding quirks (code points the text uses that the font maps elsewhere) live in a `FontConfig`, not
  * in the page data.
  */
-import type { Piece } from "./layout.ts";
+import type { Piece } from "./layout/types.ts";
 import { PAUSE_SHAPES, PAUSE_SIGN_NAMES, type PauseSignName } from "./pause_shapes.ts";
 
 /** Per-font configuration: the font's file name, its expected sha256 (optional) and its code-point remapping. */
@@ -143,16 +143,16 @@ export function kashidaAlifAt(cps: readonly number[]): number[] {
  * Signs the font has no glyph for, drawn as outlines of our own (ruled 2026-12-17, decisions.md): glyph ids past any
  * font's (OpenType ids stop at 65535), answered by `Shaper.glyphCommands` and so by `glyphPath` and `inkBounds`, which
  * every painter and every measure of ink uses. Each replaces one of the font's round dots and is centred where that dot's
- * ink is centred, so a piece keeps the dot's origin when its glyph is swapped (`layout.ts` `pieces`, `SIGN_FORMS`):
+ * ink is centred, so a piece keeps the dot's origin when its glyph is swapped (`layout/word.ts` `pieces`, `SIGN_FORMS`):
  * - `diamond`: the eased hamzah (tas-hīl) where the font draws U+06EC; `diamondLow`: where it draws U+065C (under a yāʾ
  *   seat, `easedYa`, and under an alif). A full square on its corner, `R` units from centre to corner.
- * - `diamondOpen`: ishmām and ikhtilās, over their letter (`layout.ts` `MIXED`): the same with a hole `hole` units from centre
+ * - `diamondOpen`: ishmām and ikhtilās, over their letter (`layout/signs.ts` `MIXED`): the same with a hole `hole` units from centre
  *   to corner.
  * - `ring`: taqlīl (imālah ṣughrā), in place of U+065C: a circle of radius `ring` × the dot's, with a hole `ringHole` ×
  *   that radius. Imālah kubrā keeps the font's full dot.
  * - `square`, `squareFull`: the rāʾ with tarqīq and the lām with taghlīẓ (decisions.md, "Squares for the lām and the rāʾ"):
  *   a square on its side, `side` units, the first with a hole `sideHole` units wide, the second full. They replace no dot:
- *   `layout.ts` sets them under their letter (`SOUND_SIGN`).
+ *   `layout/over.ts` sets them under their letter (`SOUND_SIGN`).
  * - `sajdahThanks`: the sajdah sign of a sajdah of thanks (src/sajdahs.ts), empty where the font's U+06E9 is full (`openSajdah`).
  */
 export const SIGN_GLYPH = { diamond: 0x10001, diamondLow: 0x10002, ring: 0x10003, square: 0x10004, squareFull: 0x10005, diamondOpen: 0x10006, sajdahThanks: 0x10007 } as const;
@@ -294,7 +294,7 @@ export class Shaper implements GlyphSource {
   readonly config: FontConfig;
   readonly upem: number;
   readonly hbVersion: string;
-  /** The words `pieces` (layout.ts) has placed, kept where this is set: for a run over every page, whose words repeat.
+  /** The words `pieces` (layout/word.ts) has placed, kept where this is set: for a run over every page, whose words repeat.
    *  Not for a run that changes a constant of the drawing between pages. */
   placed?: Map<string, { pieces: Piece[]; advance: number }>;
   /** The most words kept, shaped or placed: over it all are let go and shaped again as they are asked for. A line's stretching is

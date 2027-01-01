@@ -1,5 +1,5 @@
 /**
- * Neighbouring words stand clear (src/layout.ts `INK_FLOOR`, asked by the justifier): two places of the kinds ink_open.json
+ * Neighbouring words stand clear (src/layout/lines.ts `INK_FLOOR`, asked by the justifier): two places of the kinds ink_open.json
  * had, and with the floor off each touches again. Needs the page views (`./mushaf build`).
  */
 import { test } from "node:test";

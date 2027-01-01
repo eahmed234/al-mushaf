@@ -1,7 +1,7 @@
 /**
  * A page of the pack made into what is drawn, in the one order: the choice resolved, the stops put in, the madd signs, the
  * sajdahs counted, the pause signs shown, the IndoPak spelling, and the options the layout takes with it (docs/render.md
- * "From a page's pack to the view drawn"). The reader (demo.ts), the scripts that draw pages and the checks of the pages all
+ * "From a page's pack to the view drawn"). The reader (reader.ts), the scripts that draw pages and the checks of the pages all
  * come through here, so that what is checked is what is read (test/dress.test.ts holds them to it). No DOM.
  */
 import type { Script } from "./edition.ts";

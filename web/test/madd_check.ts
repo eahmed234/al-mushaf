@@ -4,9 +4,9 @@
  * pause signs' check is the model (`pauseCollisions`: within `min` font units, 40 = half `PAUSE_SIGN.clear`); outlines,
  * not boxes, since a maddah's box always meets its own letter's.
  */
-import type { DrawGlyph, DrawList } from "./layout.ts";
-import { drawnPolys, outlineDist } from "./outline.ts";
-import type { Shaper } from "./shape.ts";
+import type { DrawGlyph, DrawList } from "../src/layout.ts";
+import { drawnPolys, outlineDist } from "../src/outline.ts";
+import type { Shaper } from "../src/shape.ts";
 
 export interface Clearance {
   /** Signs measured. */

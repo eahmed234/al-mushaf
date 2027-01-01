@@ -206,9 +206,9 @@ test("the bibliography is whole on both pages: each book by its title, a link to
 const beside = (page: string) => page.replace(/<!--[\s\S]*?-->|<section [^>]*\shidden>[\s\S]*?<\/section>/g, " ").match(/[ṬT]ayyib\p{L}*|kubr\p{L}*|الطي[ّ]?بة|الكبرى/giu) ?? [];
 
 test("nothing public names the readings beside the twenty", () => {
-  const app = readFileSync(join(REPO, "web/index.html"), "utf8");
+  const app = readFileSync(join(REPO, "web/index.html"), "utf8"), appCss = readFileSync(join(REPO, "web/src/app.css"), "utf8");
   const forms = readdirSync(join(REPO, ".github/ISSUE_TEMPLATE")).map((f) => `.github/ISSUE_TEMPLATE/${f}`);
-  for (const [name, page] of [["/", html], ["/about/", about], ["/ar/", ar], ["/ar/about/", aboutAr], ["/privacy/", privacy], ["/ar/privacy/", privacyAr], ["the app", app], ["its credits", creditsHtml(true)],
+  for (const [name, page] of [["/", html], ["/about/", about], ["/ar/", ar], ["/ar/about/", aboutAr], ["/privacy/", privacy], ["/ar/privacy/", privacyAr], ["the app", app], ["the app's style", appCss.replace(/\/\*[\s\S]*?\*\//g, "")], ["its credits", creditsHtml(true)],
     ...["CONTRIBUTING.md", ...forms].map((f) => [f, readFileSync(join(REPO, f), "utf8")])]) assert.deepEqual(beside(page), [], name);
   // broken input: the row in Settings left open, and a book of theirs in the bibliography
   assert.ok(beside(broken(/(<section id="experimental"[^>]*) hidden>/, "$1>", app)).length > 0);

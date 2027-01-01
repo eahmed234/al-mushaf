@@ -80,7 +80,9 @@ test("the code's key has every module the worker runs, and no module read for it
   assert.ok(run.length > 3, run.join(" "));
   assert.deepEqual(left(files), []);
   // (shelve.ts takes types from the stops, which import the page's layout: a change to the layout publishes no page again)
-  assert.ok(!files.includes(join(WEB, "src/layout.ts")));
+  const ofLayout = (key: readonly string[]) => key.filter((f) => f === join(WEB, "src/layout.ts") || f.startsWith(join(WEB, "src/layout/")));
+  assert.deepEqual(ofLayout(files), []);
+  assert.equal(ofLayout([...files, join(WEB, "src/layout/types.ts")]).length, 1);   // broken input: a module of it read
   // broken input: a key without one of them
   assert.deepEqual(left(files.filter((f) => !f.endsWith("publish.ts"))), [join(WEB, "src/publish.ts")]);
   writeFileSync(join(top, "package.ts"), 'import { x } from "harfbuzzjs"; x();');

@@ -15,7 +15,7 @@ import { catalogueLabeller } from "../src/labels.ts";
 import { slimCatalogue } from "../src/publish.ts";
 import { pageChoice, resolve } from "../src/pack.ts";
 import { decodeHash, wholeChoice } from "../src/options.ts";
-import { BAR_GAP, markOverlaps } from "../src/marks_check.ts";
+import { BAR_GAP, markOverlaps } from "./marks_check.ts";
 import { loadShaper, REPO } from "../scripts/node.ts";
 import { loadPack } from "./packs.ts";
 

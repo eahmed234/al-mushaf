@@ -94,7 +94,7 @@ function letters(text: string, after?: [number, number][]): Letter[] {
   });
   return out;
 }
-/** A pause sign of the text, or the sajdah's: no sign of the letter it is written after (src/layout.ts `drawnItem` writes it into the
+/** A pause sign of the text, or the sajdah's: no sign of the letter it is written after (src/layout/types.ts `drawnItem` writes it into the
  *  word). `respell` takes it out before the rules read the letter and writes it after all the letter's own, as the page does
  *  (`respellWord`): left among them it parts a maddah from its alif and holds a dagger alif on its yāʾ. */
 const AFTER_WORD = (c: number) => (c >= 0x06d6 && c <= 0x06db) || c === 0x06e9;

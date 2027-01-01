@@ -1,6 +1,6 @@
 /**
  * Line justification for DigitalKhatt's New Madina font (hb-madina.otf): a port of DigitalKhatt's `justifyLine`, as
- * a `FitLine` for layout.ts.
+ * a `FitLine` for the layout (layout/lines.ts).
  *
  * Derived from digitalkhatt-js, apps/site-angular/src/app/components/hbmedina/just.service.ts (and the geometry in
  * hbmedina/page_view.ts, mushaf-viewer/base-mushaf-viewer.component.ts), commit
@@ -29,7 +29,7 @@
  *   shrink (`shr2`) that only DigitalKhatt's own engine runs, stock HarfBuzz ignores it.
  * - ṣilah: `silahPad` (default 60) units more on the gap after a word ending in the small wāw / yāʾ (U+06E5/U+06E6),
  *   a spacing glyph with no side bearing, at every width.
- * - pause signs: `pauseGap` (default on): the pause sign is drawn in the gap after its word (layout.ts `PAUSE_SIGN`),
+ * - pause signs: `pauseGap` (default on): the pause sign is drawn in the gap after its word (layout/lines.ts `PAUSE_SIGN`),
  *   and that gap keeps its floor (`Run.gapMin`) at every width: in a stretch it starts there (as the ṣilah pad does),
  *   in a shrink it is that gap's least width, so it is never the first to shrink. Off (DK_JUSTIFY): the sign is in the
  *   word, as DigitalKhatt's text writes it, and every gap of a line is one width.
@@ -39,7 +39,7 @@
  *   kashidas, and its letters may widen up to `softStretch` first; an overfull line tightens its spaces to `comfort`,
  *   then narrows its letters to `softScale`, and only then goes on to `spaceFloor`; `optical` shares a line's white out
  *   by the ink of its words (src/optical.ts). So a full line and a loose one look alike.
- * - ink: no gap leaves two neighbouring words' ink nearer than `INK_FLOOR.clear` units (layout.ts `inkGap`, asked of the
+ * - ink: no gap leaves two neighbouring words' ink nearer than `INK_FLOOR.clear` units (layout/lines.ts `inkGap`, asked of the
  *   words as fitted). A floor alone: a line in which no gap is nearer is set as without it; else the other gaps give up
  *   what the floor takes, and what they cannot, the letters.
  * - width (geometry, not a `JustifyOptions`): the default text block is DEFAULT_TEXT_WIDTH (17,500 font units), not
@@ -50,8 +50,11 @@
  * don't join to the left. Our words come from KFGQPC's encoding, theirs from DigitalKhatt's: see NORM.
  */
 import type { FeatureRange } from "./shape.ts";
+import type { JustInfoOut } from "./layout/types.ts";
 import { opticalOffsets } from "./optical.ts";
-import { DOT, fitNatural, inkGap, pieces, sliceGeometry, type Fit, type FitContext, type FitLine, type Geometry, type Run } from "./layout.ts";
+import { fitNatural, inkGap, type Fit, type FitContext, type FitLine, type Run } from "./layout/lines.ts";
+import { sliceGeometry, type Geometry } from "./layout/types.ts";
+import { DOT, pieces } from "./layout/word.ts";
 
 // --- geometry ---------------------------------------------------------------------------------
 
@@ -515,31 +518,6 @@ function applyExperimentalJust(li: LineTextInfo, ji: JustInfo): number {
 
 // --- justifyLine ---------------------------------------------------------------------------------
 
-/** What justification did to a line (for reports and the draw list). */
-export interface JustInfoOut {
-  mode: "stretch" | "shrink";
-  /** Plain and āyah space widths, font units (before xScale). */
-  simpleSpacing: number;
-  ayaSpacing: number;
-  /** The space caps in step 1, font units added. */
-  capSimple: number;
-  capAya: number;
-  /** Step 3 gave spaces more than their cap. */
-  overCap: boolean;
-  /** Step 2 ended at this pass (index into PASSES) by overflow; its length when every pass ran. */
-  stoppedAt: number;
-  /** DEVIATION (stretch), present only with skipOverflow: steps skipped because they would overflow, and steps kept
-   *  by kind (a kashida step is one cv02/cv03 level on a letter pair, an alternate step one cv01 level). */
-  skipped?: number;
-  steps?: { kashida: number; alternate: number };
-  xScale: number;
-  /** Per feature tag: the highest value applied on the line. */
-  features: Record<string, number>;
-  /** The line had no space to give the rest to (DigitalKhatt divides by zero there). */
-  noSpace: boolean;
-  /** DEVIATION (shrink): font units taken from the average space before scaling (spaceFloor). */
-  tightened: number;
-}
 
 export interface JustifyOptions {
   /**
@@ -588,7 +566,7 @@ export interface JustifyOptions {
   softStretch?: number;
   /** DEVIATION (even spaces): each gap moved by what the ink of its two words leaves between them (optical.ts). */
   optical?: boolean;
-  /** DEVIATION (ink): no gap narrower than keeps its two words' ink apart (layout.ts `inkGap`). */
+  /** DEVIATION (ink): no gap narrower than keeps its two words' ink apart (layout/lines.ts `inkGap`). */
   inkFloor?: boolean;
 }
 
@@ -673,7 +651,7 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
   const extra = silah.map((x, k) => Math.max(x + (optical?.[k] ?? 0), gapMin[k] - spaceWidth));
   const extraSum = extra.reduce((a, x) => a + x, 0);
   // DEVIATION (measure): DigitalKhatt measures the line shaped as one buffer; we shape and draw word by word, so
-  // the line's width is its words' advances plus one space between each (layout.ts naturalWidth).
+  // the line's width is its words' advances plus one space between each (layout/lines.ts naturalWidth).
   let currentLineWidth = layoutResults.reduce((a, l) => a + l.parWidth, 0) + spaceWidth * Math.max(0, runs.length - 1) + extraSum;
   const nSpaces = li.ayaSpaces + li.simpleSpaces;
   let xScale = 1, simpleSpacing = spaceWidth, ayaSpacing = spaceWidth;

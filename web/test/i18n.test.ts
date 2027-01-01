@@ -92,7 +92,7 @@ function markupKeys(html: string): string[] {
 }
 
 /** Words a stylesheet writes on the page: `translate` cannot reach them. */
-const cssWords = (html: string): string[] => [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)]
+const cssWords = (html: string, sheet = ""): string[] => [["", sheet], ...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)]
   .flatMap((s) => [...s[1].matchAll(/content:\s*"([^"]*)"/g)].map((m) => m[1]).filter((w) => /\p{Script=Latin}{2}/u.test(w)));
 
 const missing = (keys: readonly string[], table: Readonly<Record<string, string>>) => [...new Set(keys)].filter((k) => !Object.hasOwn(table, k));
@@ -143,7 +143,8 @@ test("every t() is of a literal, none is hidden by another `t`, none runs before
 test("every sentence of the sources and of index.html has its Arabic", () => {
   assert.deepEqual(missing(allKeys, PROPOSED), []);
   assert.deepEqual(missing([...allKeys, "A sentence with no Arabic"], PROPOSED), ["A sentence with no Arabic"]);
-  assert.deepEqual(cssWords(INDEX), []);
+  assert.deepEqual(cssWords(INDEX, readFileSync(new URL("../src/app.css", import.meta.url), "utf8")), []);
+  assert.deepEqual(cssWords("", `.a::after { content: " · reading"; }`), [" · reading"]);
   assert.deepEqual(cssWords(`<style>.a::after { content: " · reading"; } .b::before { content: "✓ "; }</style>`), [" · reading"]);
   const html = `<title>al-X</title><noscript><p>no script</p></noscript><div aria-label="Which one"><span class="dev-only">dev <b>too</b></span>
     <button data-no-t>English</button><span lang="ar">س ص</span><input placeholder="1"><svg><path d="M0"/></svg><b>Page <i>4</i> of</b></div>`;

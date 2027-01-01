@@ -4,7 +4,8 @@
  *  Abū Jaʿfar print draws them. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pieces, saktFault, SAKT, type Piece } from "../src/layout.ts";
+import { pieces, SAKT, type Piece } from "../src/layout.ts";
+import { saktFault } from "./faults.ts";
 import { loadShaper } from "../scripts/node.ts";
 
 const shaper = await loadShaper();

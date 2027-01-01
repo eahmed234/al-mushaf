@@ -119,8 +119,8 @@ test("after a choice the cut moves only where none of the changed words is in vi
   assert.equal(seek([4], ends, { top: 0, height: 279 }), 4);
 });
 
-test("index.html asks for the column at the same width, and for a low screen at the same height", () => {
-  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+test("the app's style asks for the column at the same width, and for a low screen at the same height", () => {
+  const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
   assert.ok(css.includes(`@media ${COLUMN} {`), "and in no longer list");
   assert.ok(css.includes(`@media (max-width: 960px) and ${SHORT} {`));
 });
@@ -162,7 +162,7 @@ test("Go to's fields follow the page, but not the one in hand", () => {
 });
 
 test("the compare switch is shown where one page is shown at a time", () => {
-  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
   const only = (html: string) => {
     const phone = html.indexOf(`@media ${PHONE} {`), next = html.indexOf("@media", phone + 1);
     return /#cmp-switch \{ display: none;/.test(html) && phone > 0 && html.slice(phone, next).includes("#cmp-switch { display: flex; }");
@@ -176,7 +176,7 @@ test("on a phone the page's notes are in the pane open over it, never over what 
   for (const tab of ["choices", "settings"] as const) assert.equal(notesIn(tab, true), tab);
   for (const up of ["reader", "goto", "card", null] as const) assert.equal(notesIn(up, true), null);
   assert.equal(notesIn("choices", false), null, "beside the page, or on a wider screen: at the page's head");
-  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
   const waits = (html: string) => html.includes("body[data-margin] .reader > #notices { display: none; }") && !/^ *#notices[^{]*\{ position: fixed/m.test(html);
   assert.ok(waits(css));
   // broken input: the notes left fixed at the top with the margin open
@@ -205,7 +205,7 @@ test("the settings changed most are first: the page colour and the language, the
 
 test("no tab is positioned (a positioned one is a layer of its own over the pane, drawn squashed on one phone)", () => {
   const placed = (html: string) => [...html.matchAll(/^ *(#mtabs button[^{]*)\{([^}]*)\}/gm)].filter((m) => /position:|will-change|::(before|after)/.test(m[1] + m[2])).map((m) => m[1].trim());
-  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
   assert.deepEqual(placed(css), []);
-  assert.deepEqual(placed(css.replace("color: var(--mute); white-space: nowrap; }\n    #mtabs", "color: var(--mute); position: relative; white-space: nowrap; }\n    #mtabs")), ["#mtabs button"], "broken input");
+  assert.deepEqual(placed(css.replace("color: var(--mute); white-space: nowrap; }\n#mtabs", "color: var(--mute); position: relative; white-space: nowrap; }\n#mtabs")), ["#mtabs button"], "broken input");
 });

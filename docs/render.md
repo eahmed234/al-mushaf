@@ -51,8 +51,8 @@ browser: web/src/web.ts (the guard: a start-up failure shows the error box with 
    fetch hb-madina.otf + site.json + data/v6/index.json → shape.ts Shaper.load (harfbuzzjs WASM)
    per page: its page file and text files → readings.ts (the page's pack, as built) → settle.ts settle
              → dress.ts (options.ts wholeChoice → pack.ts resolve → stops → madd → sajdahs → pause signs → IndoPak)
-   → setting.ts layoutSpaced → layout.ts layoutPage  (fitLine: justify.ts fitMadina | fitDigitalKhatt |
-                            layout.ts fitNatural; style.ts colours, labels.ts legend names)
+   → setting.ts layoutSpaced → layout/page.ts layoutPage  (fitLine: justify.ts fitMadina | fitDigitalKhatt |
+                            layout/lines.ts fitNatural; style.ts colours, labels.ts legend names)
    → paint.ts toSVG | toCanvas
 ```
 
@@ -184,7 +184,7 @@ form, §4).
 | `signs` | object | `file`: the KFGQPC print whose ḥizb and sajdah places the page carries; `own: false` when the rāwī has no print and Ḥafṣ's is used |
 | `ruku` | object | `set` (`"indopak13"`), `file`, `marks`: `{spine word id: {in_surah, ayat, in_juz}}` for each rukūʿ ending after a word of the page. `in_juz` is null where the print has none. Not a reading: no choice changes it |
 | `lines` | array | the page's lines, below: 15 (8 on pages 1-2) on the Madinah print, 13 and 16 on the other two but for their ornate and last pages |
-| `rules` | array | `{id, cat, wajh, slot, differs, text_visible, placed[, off_page]}`: every rule of a page word, and rules of off-page words whose letters land on the page. `differs`: Ḥafṣ has no rule with the same (cat, wajh) at the slot. `placed`: it coloured at least one letter. The ways of a letter merged by idghām kabīr (`SAID_ONLY`) are listed and never get a bar |
+| `rules` | array | `{id, cat, wajh, slot, differs, text_visible, placed[, off_page]}`: every rule of a page word, and rules of off-page words whose letters land on the page. `differs`: Ḥafṣ has no rule with the same (cat, wajh) at the slot. `placed`: it coloured at least one letter. The ways of a letter merged by idghām kabīr (`bar` false in `engine/src/keys.rs`) are listed and never get a bar |
 | `notes` | array | what could not be put on the page: `{kind, rule, slot, …}`, kinds `mark_off_page`, `mark_on_word_without_text`, `mark_cluster_out_of_range` (`Rule.at` indexes the waqf form; a mark past it is `mark_cluster_out_of_range`) |
 
 **The font map** is one code point to one (`FONT_MAP` in `engine/src/layout.rs`, `MADINA.map` in `web/src/shape.ts`):
@@ -225,7 +225,7 @@ form, §4).
 ### What a renderer must know
 
 **Drawn text.** Shape `text` (else `hafs`) with the sajdah sign put back at `sajdah` as one run, and shift `marks`,
-`dot` and `diff` by one at and after the insertion (`drawn` in `render/shapes.py`, `drawnItem` in `web/src/layout.ts`).
+`dot` and `diff` by one at and after the insertion (`drawn` in `render/shapes.py`, `drawnItem` in `web/src/layout/types.ts`).
 The pause sign is drawn apart ([Pause signs](#pause-signs)). HarfBuzz's reference (`render/shapes.py`) shapes each word
 with the pause sign and the sajdah sign put back where they stood, the pause sign first at one place. A `marks` range
 over the letter a sign sits on covers the sign once it is put back.
@@ -241,7 +241,7 @@ outer margin beside the line.
 
 **Āyah items.** `slot` is a spine id, so its first two numbers are Ḥafṣ's verse, which need not end there under another
 count (Warsh's verse 1 of al-Baqarah ends after Ḥafṣ's 2:2: `{"n": 1, "slot": "2:2:7"}`). A word card that shows the
-rāwī's verse takes the `n` of the next `ayah` item of the word's sūrah (`verseOf` in `web/src/layout.ts`).
+rāwī's verse takes the `n` of the next `ayah` item of the word's sūrah (`verseOf` in `web/src/layout/types.ts`).
 
 **Numbering.** Ḥafṣ and Shuʿbah use the Kūfī count, Warsh and Qālūn the Madanī akhīr, al-Bazzī and Qunbul the Makkī,
 al-Dūrī and al-Sūsī the Madanī awwal, each with the print's side at its khulf places (`numbering.yaml` `overrides`). Of the
@@ -512,7 +512,14 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `options.ts` | hash encode/decode, `pageKeys`, `wholeChoice`, `globalConflicts` / `globalFixes`, `citeLine` (a book's pages together) |
 | `settle.ts` | the set choice against the taḥrīr (§4) |
 | `shape.ts` | `Shaper` over harfbuzzjs: `shapeWord` (cluster level MONOTONE_CHARACTERS, feature ranges), glyph paths and ink bounds; it keeps up to `keep` 25,000 shaped words and lets them all go past that; the `MADINA` font config (same map and sha256 as the engine's `FONT_MAP`); the sign glyphs of our own (`SIGN_GLYPH`); `easedYa`, `KASHIDA_ALIF` |
-| `layout.ts` | view schema types; `layoutPage` → draw list (glyphs, decorations, word boxes, legend); `fitNatural`, `sliceGeometry`, `drawnItem`, `verseOf`, `hitTest`, headers, rukūʿ marks, and the placement of every sign ([How each sign is placed](#how-each-sign-is-placed)) |
+| `layout.ts`, `layout/` | the layout, from a page view to a draw list; `layout.ts` gives the rest of the app what it imports from `layout/`, the rows below |
+| `layout/types.ts` | view schema and draw list types; the word item as drawn (`drawnItem`, `verseOf`); the page's geometry (`sliceGeometry`) |
+| `layout/word.ts` | `pieces`: the placement of a word and every sign of it ([How each sign is placed](#how-each-sign-is-placed)) |
+| `layout/chars.ts`, `glyphs.ts` | a word's letters and marks by code point (`letterIndex`, `joinColours`); measures on a glyph's outline (`exitEnd`, `inkMeets`, `stemHead`) |
+| `layout/signs.ts`, `seats.ts`, `sakt.ts`, `marks.ts` | the signs drawn for a dot or over a letter (`signForms`, `overSigns`); those on a hamzah's seat and of a stop form; the sakt's sīn; the steps that move a word's marks clear (`clearMarks`) |
+| `layout/lines.ts` | runs and `fitNatural`; the pause signs in the gaps and at a line's end; neighbouring words kept clear (`inkGap`) |
+| `layout/page.ts`, `margin_marks.ts` | `layoutPage` → draw list (glyphs, decorations, word boxes, legend), `hitTest`, headers; the rukūʿ marks and quarters' words of the outer margin |
+| `layout/maddah.ts`, `over.ts` | what is placed on the set page: the ṭūl sign and a sign moved clear of the ink about it; the squares, the signs over a letter, the line under a letter |
 | `indopak.ts` | the IndoPak script: `respell` (a word's marks written the Indo-Pak way, each code point with those it stands for), `indopakView` (a page), `moved` (a rule's ranges in the respelt word) ([The IndoPak script](#the-indopak-script)) |
 | `sajdahs.ts` | whose count of the sajdahs is marked: `withSajdahs` (a page's own signs and lines taken out and the madhhab's put in), `wordWithSajdah` for one word |
 | `pausesigns.ts`, `pause_table.ts`, `pause_print16.ts`, `pause_shapes.ts` | the pause signs shown in place of the text's own (`signsShown`): `withPauseSigns` (a page's own signs taken out and the Indo-Pak table's put in), `signsBefore`, and `withPrintSigns`, `printBefore` for the 16-line print's; the two tables, each loaded only when its pages are shown; the Indo-Pak signs' outlines, written by `scripts/pause_shapes.ts` ([The Indo-Pak pause signs](#the-indo-pak-pause-signs)) |
@@ -525,8 +532,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `night.ts` | `nightStyle`: the marks' colours for a dark page, from the day's (same hue, lighter until 7:1 on the ground); `PAPER`, `contrast` |
 | `theme.ts` | the page colour: the setting, the theme it gives, `theme-color`, the colours of the boxes drawn over the page |
 | `labels.ts`, `labels_said.ts` | `catalogueLabeller`: legend text and bar names (tooltips) from the published catalogue's labels, never an id; `FEATURE_LABELS`. In English, as the checks of every page take it; `labels_said.ts` makes the reader's, in the interface's language, and the words for a farsh form and its feature |
-| `marks_check.ts` | `markOverlaps`: labels, bars, legend entries and glyph ink against each other |
-| `madd.ts`, `madd_shapes.ts`, `madd_check.ts`, `outline.ts` | the madd signs and squares: `maddView` rewrites a resolved view's graded madd places by their length; `madd_shapes.ts` draws the ṭūl sign; `clearance` measures a sign against all other ink by outline ([Madd signs](#madd-signs-and-the-squares)) |
+| `madd.ts`, `madd_shapes.ts`, `outline.ts` | the madd signs and squares: `maddView` rewrites a resolved view's graded madd places by their length; `madd_shapes.ts` draws the ṭūl sign; `outline.ts` the distance between two glyphs' outlines ([Madd signs](#madd-signs-and-the-squares)) |
 | `madd_reader.ts` | the madd step of the reader's path (`dress.ts` calls it): `maddShown` (the view drawn and the options added to `layoutPage`'s, from a page's `MaddSide`), `maddBarSlots` and `squareSlots` (the words that had a madd bar and those with a square, words that have a mark), the key's lines (`KEY_SIGNS`, `KEY_SQUARES`, `lengthNames`: the catalogue's own length names) |
 | `stops.ts` | the stop on a word: the types of a page's stops (`StopRow`, `StopBundle`, `StopPage`), `stopForms` (default first), `stopValues` and `chosenValue` (the word's own option at a stop), `stopItems`, `stopBlockers` (an option of the reader's that changes a redrawn word), `composed`, `stoppedView` |
 | `stopgroups.ts` | the ways to stop on a word in their groups for the card: `stopGroups` (by ruling, `RULE` and `RULING`), `eachAlone` |
@@ -624,7 +630,7 @@ every item on each push. Every check has a broken input it must catch.
 | `dress.test.ts` (+ `dressed.ts`) | a page is put together by `src/dress.ts` and nothing else; a test's built view written as the reader writes it |
 | `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts`, `madd_lengths.test.ts` (+ `madd_built.ts`) | the madd signs on the built data (skipped where not built): forms and shapes, what the publish refuses, the reader's path, and the pages clear |
 | `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the white page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script, text contrast and the page's marks against `tokens.css` |
-| `tokens.test.ts` | `index.html` names no colour of its own and no old variable; each face of `tokens.css` is in `src/fonts/` and has its licence |
+| `tokens.test.ts` | `app.css` and `index.html` name no colour of their own and no old variable; each face of `tokens.css` is in `src/fonts/` and has its licence |
 | `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `stopgroups.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); every stop's ways each in one group, named as the data names it; the screen reader's text layer; the font's licence; the icons |
 | `standard.test.ts`, `keyboard.test.ts` | every entry of `FONT_MAP` decided, and no letter changed in the words of two sūrahs for every rāwī; the tab stops, the arrow keys and the focus wiring of the reader |
 | `free.test.ts`, `scroller.test.ts` | free text: no word lost or doubled in the lines or from screen to screen, on and back the same screens; the scroller on a fake view: no gap between pages, nothing being read moved |
@@ -642,9 +648,13 @@ Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numberi
 
 ### How each sign is placed
 
-The page view says what is marked; `layout.ts` (in `pieces` and `layoutPage`) says where the ink goes. The named
-constants are in `layout.ts` unless said otherwise, in font units (1000 to the em). Where a check below has a broken
-input, it is usually the placement the font or an earlier constant gives.
+The page view says what is marked; the layout (`web/src/layout/`: `pieces` and `layoutPage`) says where the ink goes. The named
+constants are in `layout/` unless said otherwise, in font units (1000 to the em). Where a check below has a broken
+input, it is usually the placement the font or an earlier constant gives. What measures a drawn word or page is the tests'
+and is in no bundle of the app: `web/test/faults.ts` (`saktFault`, `seatFault`, `seatSmallFault`, `wawFault`, `signFaults`),
+`pause_hits.ts` (`pauseCollisions`), `madd_check.ts` (`clearance`: a sign against all other ink by outline) and
+`marks_check.ts` (`markOverlaps`: labels, bars, legend entries and glyph ink against each other); the scripts that count
+over every page import them from there.
 
 #### Colours and letters
 
@@ -673,7 +683,7 @@ tooltip.
   (`legend: false`) and writes `DrawList.legend` as an HTML list under it, where the browser wraps it at any width (on a
   phone the page is drawn at about a third of its size, and text inside it would be unreadable). `npm run render` and
   the canvas painter draw the cells.
-- **Check.** `markOverlaps` (`marks_check.ts`): a label under a word over another label, a bar or a glyph's ink; legend
+- **Check.** `markOverlaps` (`web/test/marks_check.ts`): a label under a word over another label, a bar or a glyph's ink; legend
   entries over each other; bars of different words on one level closer than `BAR_GAP` 6 px; a bar over a glyph's ink, by
   outline.
 
@@ -823,7 +833,7 @@ the empty one's `hole` 52; the ring the dot's radius, its hole 0.56 of it, so ta
 
 #### Signs over a letter
 
-`overSigns`, `saktLetter`, `placeOver`, `placeDamma` (`layout.ts`): what a rule says and the text does not write, as a sign over the
+`overSigns`, `saktLetter`, `placeOver`, `placeDamma` (`layout/signs.ts`, `over.ts`): what a rule says and the text does not write, as a sign over the
 letter. The text, the view and the packs are as they were; the sign is a glyph of the page (`mark: "over"`, with its rule).
 
 - **Which.** The small sīn for `sakt_al`, `sakt_mafsul` and `sakt_mawsul` (a reading beside the twenty's, inside a word) read `sakt`; the empty diamond for the farsh features `ishmam` and
@@ -885,7 +895,7 @@ of an iqlāb under a final jīm or ḥāʾ, and `stackOnDot` (`DOT_STACK`) the s
   join (Ibn Kathīr's p. 6), as the font does under a maddah: shaped with one, whose glyph is left out (`hamzahBesideAt`). Not
   in the IndoPak script, whose text has the hamzah first. `web/test/hamzah_join.test.ts`, `tests/test_shapes.py`.
 - **A hamzah below the line on a tatweel** (U+0640 U+0655: Qālūn's and Warsh's ٱلنَّبِيٓـِٕۧنَ, Qālūn print p. 9; `HAMZAH_UNDER`
-  in `layout.ts`). The font leaves it on the baseline, inside the stroke. It keeps the font's place across and goes under
+  in `layout/seats.ts`). The font leaves it on the baseline, inside the stroke. It keeps the font's place across and goes under
   the stroke, as far from it as a hamzah above stands over it (56 units), its kasrah under it where the font sets it under
   the alif's; the small yāʾ stays above. It goes right, along the stroke, from the tail of a letter after it (ـِٕي). The
   font's tatweel at a word's end after a lām (ٱلَّٰٓـِٕ) stops short of the lām: it is brought to meet it. The IndoPak
@@ -1016,7 +1026,7 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `spaceFloor` | 50 | an overfull line first tightens its spaces until neighbouring words' ink would come closer than this; only the rest is scaled. At DigitalKhatt's width many of Ḥafṣ's lines are wider than the line, and the font's own space shrink (`shr2`) is not run by stock HarfBuzz |
 | `silahPad` | 60 | more on the gap after a word ending in the small wāw or yāʾ, a spacing glyph with no side bearing |
 | `pauseGap` | on | the pause sign's gap keeps its floor at every width |
-| `inkFloor` | on | after the fit, a gap that leaves two neighbouring words' ink nearer than 20 units (`INK_FLOOR`, layout.ts `inkGap`: a mark that overhangs, the round zero of وا over a kāf) is opened to what they need; the other gaps give it up, and what they cannot, the letters (`xScale`). The line's width stays. A line with no such gap is set as without it. Maddahs are not counted: the line places them after |
+| `inkFloor` | on | after the fit, a gap that leaves two neighbouring words' ink nearer than 20 units (`INK_FLOOR`, layout/lines.ts `inkGap`: a mark that overhangs, the round zero of وا over a kāf) is opened to what they need; the other gaps give it up, and what they cannot, the letters (`xScale`). The line's width stays. A line with no such gap is set as without it. Maddahs are not counted: the line places them after |
 | `skipOverflow` | on | a feature step that would overflow is skipped and the passes go on |
 | `spaceCap`, `ayaCap` | 80, 140 | a stretched line's spaces stop here (the second beside an āyah end) before the kashidas |
 | `softStretch` | 1.02 | letters may widen by up to 2% before the kashidas take the rest |
@@ -1150,8 +1160,9 @@ on localhost only.
 ### The reader's shell
 
 `index.html`, `reader.ts`, `reader/`. The look is [design.md](design.md)'s. Its colours and faces are the custom properties and
-`@font-face` rules of `src/tokens.css`, the only place a colour of the screen is written; `index.html`'s style asks for them
-(`tokens.test.ts`). What is pressed or chosen is `--ink` with `--on` on it, `--madder` is the reader you are on, `--blush`
+`@font-face` rules of `src/tokens.css`, the only place a colour of the screen is written; the screen's style, `src/app.css`,
+asks for them (`tokens.test.ts`). `index.html` links both in its head, where they hold back the first paint; written in the
+page are only the script that sets the theme and the rules for a browser with no scripts. What is pressed or chosen is `--ink` with `--on` on it, `--madder` is the reader you are on, `--blush`
 the word in hand and the words that differ. Commissioner, Marhey (the readers' Arabic names) and Amiri (the poems'
 verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, built into `assets/` and so into the worker's shell. The marks' colours on the page are `style.ts`'s.
 

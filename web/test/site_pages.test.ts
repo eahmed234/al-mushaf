@@ -17,7 +17,7 @@ import { CONTACT, SITE } from "../src/name.ts";
 import { readerSource } from "./reader_sources.ts";
 
 const read = (f: string) => readFileSync(join(REPO, "web", f), "utf8");
-const index = read("index.html");
+const index = read("index.html"), appCss = read("src/app.css");
 const config = (mode: string) => (viteConfig as unknown as (e: object) => { plugins: any[] })({ command: "build", mode });
 const plugin = (mode: string, name: string) => config(mode).plugins.find((p) => p.name === name);
 /** The pictures' list, as scripts/landing.ts writes it, with no picture drawn. */
@@ -100,28 +100,28 @@ test("the copy at the project's own address is kept out of search by a header, t
 });
 
 /** What is wrong with what stands on /read/ before the first page. */
-function openingFaults(page: string): string[] {
+function openingFaults(page: string, css = appCss): string[] {
   const main = page.match(/<main id="pages"[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
   return [
     ...(/<div id="opening" data-no-t>/.test(main) ? [] : ["nothing in the page's place"]),
     ...(/class="waw"/.test(main) && />Wujūh</.test(main) && />Opening…</.test(main) && /lang="ar" dir="rtl">/.test(main) ? [] : ["the mark, the name and the line in both languages"]),
     ...(/<noscript>[\s\S]*JavaScript[\s\S]*lang="ar"[\s\S]*<\/noscript>/.test(main) ? [] : ["without a script, in both languages"]),
-    ...(page.includes("body[data-startup=failed] #opening { display: none; }") ? [] : ["it stays under the error"]),
-    ...(/animation: opening [^;]* \.35s both;/.test(page) ? [] : ["it shows at once"]),
+    ...(css.includes("body[data-startup=failed] #opening { display: none; }") ? [] : ["it stays under the error"]),
+    ...(/animation: opening [^;]* \.35s both;/.test(css) ? [] : ["it shows at once"]),
   ];
 }
 
 test("before the first page: the mark, the name and a line, unseen for the first moment", () => {
   assert.deepEqual(openingFaults(index), []);
   assert.deepEqual(openingFaults(index.replace('<div id="opening" data-no-t>', "<div>")), ["nothing in the page's place"]);
-  assert.deepEqual(openingFaults(index.replace(".35s both", "both")), ["it shows at once"]);
+  assert.deepEqual(openingFaults(index, appCss.replace(".35s both", "both")), ["it shows at once"]);
   // the empty foot line waits for the reader's name, which is written before the first page is drawn
-  assert.ok(index.includes("#foot:has(#foot-name:empty) { visibility: hidden; }"));
+  assert.ok(appCss.includes("#foot:has(#foot-name:empty) { visibility: hidden; }"));
 });
 
 /** The rules of a stylesheet that apply at every width, and those inside each query. */
 function byQuery(page: string): { all: string; query: (q: string) => string } {
-  const css = page.slice(page.indexOf("<style>") + 7, page.indexOf("</style>")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = page.replace(/\/\*[\s\S]*?\*\//g, "");
   const inside = new Map<string, string>();
   let all = "", i = 0;
   while (i < css.length) {
@@ -149,9 +149,9 @@ function underBar(page: string): string[] {
 }
 
 test("the page and the column keep clear of the bar at every width, not on a phone alone", () => {
-  assert.deepEqual(underBar(index), []);
-  assert.deepEqual(underBar(index.replace("padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }", "}")), ["the page"]);
-  assert.deepEqual(underBar(index.replace(/#margin \{ width: calc[^}]*\}/, "")), ["the column"]);
+  assert.deepEqual(underBar(appCss), []);
+  assert.deepEqual(underBar(appCss.replace("padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }", "}")), ["the page"]);
+  assert.deepEqual(underBar(appCss.replace(/#margin \{ width: calc[^}]*\}/, "")), ["the column"]);
 });
 
 /** A selector list with its `:is()` written out. */
@@ -175,21 +175,21 @@ function unmarked(css: string): string[] {
   if (at < 0) return ["no rule for forced colours"];
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, ""), forced = css.slice(at).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[^{]*\{/, "");
   const marked = new Set(rules(forced).filter((m) => /(outline|border|text-decoration)/.test(m[2])).flatMap((m) => written(m[1])));
-  return [...new Set(rules(plain.slice(plain.indexOf("<style>") + 1)).filter((m) => /background:\s*var\(--(ink|on-madder)\)/.test(m[2]))
+  return [...new Set(rules(plain).filter((m) => /background:\s*var\(--(ink|on-madder)\)/.test(m[2]))
     .flatMap((m) => written(m[1])).filter((s) => /\[aria-(checked|pressed|selected|current)=true\]/.test(s) && !/aria-disabled/.test(s)))]
     .filter((s) => !marked.has(s) && !marked.has(s.replace(/ \.t$/, "")));
 }
 
 test("under forced colours what is chosen is bordered, and the pages keep their paper", () => {
   const landing = read("src/landing.css");
-  assert.deepEqual(unmarked(index), []);
+  assert.deepEqual(unmarked(appCss), []);
   assert.deepEqual(unmarked(landing), []);
-  assert.deepEqual(unmarked(index.replace(".tabs button[aria-selected=true], :is(.seg,", ":is(.seg,")), [".tabs button[aria-selected=true]"], "broken input");
+  assert.deepEqual(unmarked(appCss.replace(".tabs button[aria-selected=true], :is(.seg,", ":is(.seg,")), [".tabs button[aria-selected=true]"], "broken input");
   assert.deepEqual(unmarked(landing.replace(/@media \(forced-colors:active\)/, "@media print")), ["no rule for forced colours"]);
   // the letters' ink is kept, so their paper is too: on a phone and in free text nothing else draws it
-  const paper = (css: string) => /\n {6}\.surface, body\.flow\.free \.surface \{ forced-color-adjust: none; background: var\(--page\); \}/.test(css);
-  assert.ok(paper(index));
-  assert.ok(!paper(index.replace("forced-color-adjust: none; background: var(--page);", "forced-color-adjust: none;")), "broken input");
+  const paper = (css: string) => /\n {2}\.surface, body\.flow\.free \.surface \{ forced-color-adjust: none; background: var\(--page\); \}/.test(css);
+  assert.ok(paper(appCss));
+  assert.ok(!paper(appCss.replace("forced-color-adjust: none; background: var(--page);", "forced-color-adjust: none;")), "broken input");
   assert.ok(landing.includes(".paper,.ln,.app-p img,.sheet img,.wd img{forced-color-adjust:none"));
 });
 

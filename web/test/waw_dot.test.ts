@@ -1,11 +1,12 @@
-/** The tas-hīl dot on a wāw seat (layout.ts WAW_DOT): centred over the wāw's head, as KFGQPC (al-Bazzī, al-Dūrī) and the
+/** The tas-hīl dot on a wāw seat (layout/seats.ts WAW_DOT): centred over the wāw's head, as KFGQPC (al-Bazzī, al-Dūrī) and the
  *  prints (p51) draw 3:15, clear of every other glyph's ink, alone and as the line's fit shapes the word. The words are
  *  read from the exported views, and the stop forms with the dot on a wāw seat from the engine
  *  (waw_dot_reference.json, made by engine/examples/stop_references.rs). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { inkMeets, letterIndex, lineRuns, naturalWidth, pieces, WAW_DOT, wawDots, wawFault, wawHead, type Piece } from "../src/layout.ts";
+import { inkMeets, letterIndex, lineRuns, naturalWidth, pieces, WAW_DOT, wawDots, wawHead, type Piece } from "../src/layout.ts";
+import { wawFault } from "./faults.ts";
 import { fitMadina, fitWidth, madinaGeometry } from "../src/justify.ts";
 import { loadShaper, loadView, viewFiles } from "../scripts/node.ts";
 

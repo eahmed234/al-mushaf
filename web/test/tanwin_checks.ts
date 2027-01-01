@@ -1,5 +1,5 @@
 /**
- * The small ḍammah of a tanwīn read with ḍammah before a sākin (layout.ts `placeDamma`), checked on the page of each of its
+ * The small ḍammah of a tanwīn read with ḍammah before a sākin (layout/over.ts `placeDamma`), checked on the page of each of its
  * places, for every rāwī, in both scripts (test/corpus_units.ts, unit `tanwin`; test/over_signs.test.ts reads the totals).
  */
 import assert from "node:assert/strict";

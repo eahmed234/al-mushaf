@@ -30,7 +30,7 @@ export interface Style {
     /** The font of the page's own text (line numbers, the legend); nothing is written under a word. */
     labelFont: string;
   };
-  /** The letters that would be coloured are drawn in ink with a line under them, as thick as a bar (`LETTER_LINE` in layout.ts; the page in
+  /** The letters that would be coloured are drawn in ink with a line under them, as thick as a bar (`LETTER_LINE` in layout/over.ts; the page in
    *  black and white, src/mono.ts). */
   letterLine?: boolean;
   lineNumbers: { size: number; colour: string; x: number } | null;

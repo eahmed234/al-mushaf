@@ -5,7 +5,8 @@
  */
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { layoutPage, pauseCollisions, type DrawList, type FitLine, type PageView } from "../src/layout.ts";
+import { layoutPage, type DrawList, type FitLine, type PageView } from "../src/layout.ts";
+import { pauseCollisions } from "./pause_hits.ts";
 import { PAUSE_SIGN_NAMES, type PauseSignName } from "../src/pause_shapes.ts";
 import { table } from "../src/pause_table.ts";
 import type { PauseTable } from "../src/pausesigns.ts";

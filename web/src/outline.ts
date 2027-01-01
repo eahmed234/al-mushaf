@@ -1,6 +1,6 @@
-/** Glyph outlines as polygons, and the distance between two of them: for a sign placed by the ink about it (src/layout.ts) and for the
- *  checks of the drawn page (src/madd_check.ts). */
-import type { DrawGlyph } from "./layout.ts";
+/** Glyph outlines as polygons, and the distance between two of them: for a sign placed by the ink about it (src/layout/) and for the
+ *  checks of the drawn page (test/madd_check.ts). */
+import type { DrawGlyph } from "./layout/types.ts";
 import type { Shaper } from "./shape.ts";
 
 export type Pt = [number, number];

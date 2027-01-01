@@ -1,0 +1,854 @@
+/* The app's style (index.html), linked in the head after tokens.css: a linked sheet holds back the first paint, as an
+   inline one does. What is left inline in index.html is the theme's script and the noscript rules. */
+/* The colours and faces are src/tokens.css's: what is pressed or chosen is --ink with --on on it, --madder is the reader
+   you are on and nothing else, --blush the word in hand, hairlines --line, no shadows. The colours of the marks on the
+   page are src/style.ts's. */
+:root { --ease: cubic-bezier(.2, 0, 0, 1); font-family: var(--ui); accent-color: var(--ink); scrollbar-color: var(--line) transparent; }
+* { box-sizing: border-box; }
+::selection { background: var(--blush); color: var(--ink); }
+html, body { height: 100%; }
+body { margin: 0; background: var(--table); color: var(--ink); font-size: 15px; display: flex; flex-direction: column;
+  height: 100dvh; overflow: hidden; }
+[hidden] { display: none !important; }
+.dev-only { display: none !important; }
+body.dev .dev-only { display: flex !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0; }
+[lang=ar] { font-family: var(--ar); }
+/* right to left (Settings, "Language"): the interface's Arabic in the system's face; the reading area is the muṣḥaf's, not the
+   interface's, so it is laid out as in English and only its sentences turn */
+:root[lang=ar] { font-family: var(--ui); }
+[dir=rtl] main, [dir=rtl] .leaf { direction: ltr; }
+[dir=rtl] .placeholder span { direction: rtl; }
+/* a page button keeps its chevron on the side it turns to */
+[dir=rtl] .turn { direction: ltr; }
+
+/* --- controls --- */
+select, input[type=number], button { font: inherit; color: var(--ink); height: 44px; padding: 0 12px;
+  background: var(--page); border: 1.5px solid var(--ink); border-radius: 12px;
+  transition: border-color .15s var(--ease), background-color .15s var(--ease); }
+select, input[type=number], button, .opt-h .reset, .opt .ex, .seg button, .dots button, .filter input { min-height: 44px; }
+/* (no specificity but the :hover's, so that whatever is chosen keeps its ink) */
+@media (hover: hover) { :where(select, input[type=number], button):where(:not(:disabled)):hover { background: var(--table); } }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* the first Tab stop: to the page's words, past what stands before them; seen only while it has the focus */
+.skip { position: fixed; z-index: 20; top: calc(8px + env(safe-area-inset-top)); inset-inline-start: 8px; padding: 12px 16px;
+  background: var(--page); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 12px; font-weight: 600; }
+.skip:not(:focus) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* the word the keys are on, framed on the drawing (its own element is in the hidden text layer) */
+.surface rect.wfocus { fill: none; stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; }
+input[type=number] { width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; }
+input[type=checkbox] { accent-color: var(--ink); width: 20px; height: 20px; margin: 0; flex: none; }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-weight: 500; }
+button:active:not(:disabled) { transform: scale(.98); }
+button:disabled { color: var(--dim); border-color: var(--line); cursor: default; }
+button svg, .ico { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round;
+  stroke-linejoin: round; flex: none; }
+button.x { width: 44px; height: 44px; padding: 0; border: 0; background: none; flex: none; }
+button.x:hover:not(:disabled) { background: var(--table); }
+button.link { display: inline; height: auto; min-height: 0; padding: 0; border: 0; background: none; color: var(--ink);
+  text-decoration: underline; text-underline-offset: 3px; font-size: inherit; font-weight: 500; }
+
+/* --- the margin (src/margin.ts): every control, under the page or beside it; nothing is laid over the page --- */
+#margin { flex: none; background: var(--page); }
+.ib { width: 44px; height: 44px; padding: 0; border: 0; background: none; flex: none; }
+.ib svg { width: 22px; height: 22px; }
+/* at rest under the page: the foot line, or comparing, the switch between the two */
+#rest { border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#foot { display: flex; align-items: center; gap: 10px; height: 58px; padding-block: 0; padding-inline: 12px 8px; }
+#rawi-open { flex: 1 1 0; min-width: 0; height: 48px; padding: 0; border: 0; background: none; justify-content: flex-start; gap: 10px; text-align: start; }
+#rawi-open > span:last-child { min-width: 0; }
+#foot-name, #foot-place { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#foot-name { font-weight: 600; font-size: 16px; line-height: 19px; }
+#foot-place { font-weight: 400; font-size: 12.5px; line-height: 16px; color: var(--mute); }
+#options-open { flex: none; font-size: 14px; font-weight: 600; white-space: nowrap; }
+#cmpbar { display: none; flex-direction: column; gap: 10px; padding: 10px 12px; }
+body.comparing #foot { display: none; }
+body.comparing #cmpbar { display: flex; }
+/* (the switch is for a phone, which shows one of the two at a time; wider, both are side by side: below) */
+#cmp-switch { display: none; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
+#cmp-switch button { flex: 1 1 0; min-width: 0; height: 52px; border: 0; border-radius: 0; background: none; gap: 9px; font-size: 16px; }
+#cmp-switch button + button { border-inline-start: 1.5px solid var(--ink); }
+#cmp-switch button[aria-pressed=true] { background: var(--ink); color: var(--on); font-weight: 600; }
+#cmp-switch .seal { --seal: 34px; }
+#cmp-switch .nm, .tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-row { display: flex; align-items: center; gap: 6px; }
+#cmp-count { flex: 1 1 0; min-width: 0; }
+#cmp-count .short { display: none; }
+#cmp-next-msg:empty { display: none; }
+
+/* a reader's seal (src/letters.ts): square for al-Shāṭibiyyah's ruwāt, round for al-Durrah's; filled madder: the one read */
+.seal { display: inline-flex; flex: none; width: var(--seal, 38px); height: var(--seal, 38px); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.seal svg { width: 100%; height: 100%; stroke: none; }
+.seal.sq { border-radius: 26%; }
+.seal.rd { border-radius: 50%; }
+.seal.on { background: var(--madder); color: var(--on-madder); box-shadow: none; }
+[aria-pressed=true] > .seal:not(.on) { color: var(--on); box-shadow: inset 0 0 0 1.5px var(--on); }
+/* (black and white: the filled seal and the pressed segment are one black) */
+:root[data-theme=mono] [aria-pressed=true] > .seal.on { box-shadow: 0 0 0 1.5px var(--on); }
+
+/* the column's head: who is read, and the pages */
+#who { display: flex; align-items: center; gap: 14px; padding: 20px 20px 16px; }
+#who-seals { display: flex; gap: 8px; --seal: 60px; }
+.who-n { flex: 1 1 0; min-width: 0; }
+#who-name { display: block; font-size: 21px; line-height: 25px; font-weight: 600; font-variation-settings: "FLAR" 100; }
+#who-ar { display: block; font-size: 16px; line-height: 24px; color: var(--mute); text-align: left; }
+.waw { width: 27px; height: 27px; flex: none; fill: var(--dim); }
+/* the mark is the way to the site's front page (src/web.ts gives it its address; the app has no such page) */
+#home { display: inline-flex; padding: 9px; margin: -9px; border-radius: 10px; }
+#home[href] .waw { fill: var(--ink); }
+#home[href]:hover { background: var(--table); }
+#pagebar { display: flex; align-items: center; gap: 10px; padding: 0 14px 12px; }
+.turns { display: flex; gap: 2px; }
+.turns svg { width: 22px; height: 22px; }
+.pg { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; font-variant-numeric: tabular-nums; }
+#page-sura { font-weight: 600; }
+.pg label, #pageinfo { color: var(--mute); white-space: nowrap; }
+/* the pager's own field: Next and Previous step it, so no spin arrows */
+#page { width: 3.4em; height: 32px; min-height: 32px; padding: 0 2px; border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; -moz-appearance: textfield; appearance: textfield; }
+#page::-webkit-inner-spin-button, #page::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* the four tabs and their panes; the word's card takes their place */
+#drawer { display: none; flex-direction: column; min-height: 0; background: var(--page); }
+#margin[data-show] #drawer { display: flex; }
+#tabrow { display: flex; flex: none; align-items: center; border-bottom: 1px solid var(--line); }
+#tabrow:has(> #mtabs[hidden]) { display: none; }
+/* (a tab is not positioned and its underline is its background, over the row's own line: a positioned one is painted after the
+   pane's scroller, in a small layer of its own, and an Android 14 phone's web view (Chrome 159) drew those layers squashed) */
+#mtabs { display: flex; flex: 1 1 auto; min-width: 0; height: 51px; margin-bottom: -1px; padding: 0 8px; }
+#mclose { margin-inline-end: 2px; }
+#mtabs button { flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 4px; border: 0; border-radius: 0; background: none; gap: 7px;
+  font-size: 14.5px; font-weight: 500; color: var(--mute); white-space: nowrap; }
+#mtabs button[aria-selected=true] { color: var(--ink); font-weight: 650;
+  background: linear-gradient(var(--ink), var(--ink)) 50% 100% / calc(100% - 16px) 3px no-repeat; }
+#mtabs i { font-style: normal; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#mtab-reader .seal { --seal: 26px; }
+.pane { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#stats { color: var(--mute); font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; padding: 0 16px; }
+
+/* --- the reading area: the page as large as fits, both ways --- */
+.app { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.reader { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; overflow: hidden;
+  /* clear of the phone's or tablet's bar and cut corners, at every width (a phone's page takes them as its own padding, below) */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+/* The reading area scrolls (both ways) when the page is larger than it; the bar above stays. The pages are centred
+   by auto margins, which give way to 0 when a page overflows, so its every edge can be scrolled to. */
+main { flex: 1 1 auto; min-height: 0; display: flex; gap: 24px; padding: 14px 20px 10px; overflow: auto;
+  scrollbar-gutter: stable both-edges; overscroll-behavior: contain;
+  align-items: flex-start; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* a page larger than the area: the browser pans it (a sideways swipe turns the page only while nothing scrolls sideways) */
+main:focus { outline: none; }   /* (focused after a jump from Go to, for its keys) */
+main[data-over=y] { touch-action: pan-y pinch-zoom; }
+main[data-over=x] { touch-action: pan-x pan-y pinch-zoom; }
+.page { flex: none; display: flex; flex-direction: column; align-items: center; margin-block: auto; --pw: 400px; }
+.page:first-child { margin-left: auto; } .page:last-child { margin-right: auto; }
+/* the neighbouring page while one slides (turner.ts): a box over the reading area, moved beside it */
+.leaf { position: absolute; display: flex; gap: 24px; align-items: flex-start; overflow: hidden; scrollbar-gutter: stable both-edges;
+  background: var(--table); pointer-events: none; user-select: none; -webkit-user-select: none; }
+.leaf[data-from=left] { box-shadow: 1px 0 0 var(--line); } .leaf[data-from=right] { box-shadow: -1px 0 0 var(--line); }
+.page.turn { animation: rise .28s var(--ease) both; }
+.page.in-left { animation: in-left .2s var(--ease) both; }
+.page.in-right { animation: in-right .2s var(--ease) both; }
+.page h2 { margin: 0 0 2px; font-size: clamp(12px, calc(var(--pw) * .022), 15px); font-weight: 600; color: var(--mute); max-width: 100%; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.page h2 .ref { font-weight: 400; font-variant-numeric: tabular-nums; }
+:is(main, .leaf):not(.two) .page h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.dev :is(main, .leaf) .page h2 { position: static; width: auto; height: auto; clip: auto; }
+/* the running head and the folio take their size from the page's width (--pw, set by fitPages): about the print's
+   proportion, never under 13 px (`--head`; the naskh is small for its size, so it is written larger on the same line);
+   the head's ends line up with the text block (the page's 20/1040 margin) */
+.rhead, .folio { --head: clamp(13px, calc(var(--pw) * .026), 22px); font-size: calc(var(--head) * 1.2); line-height: calc(var(--head) * 1.7); }
+.rhead { width: 100%; padding: 0 calc(var(--pw) * .02 + 2px); display: flex; align-items: center; justify-content: space-between; color: var(--mute); }
+.folio { display: flex; align-items: center;
+  color: var(--mute); font-variant-numeric: tabular-nums; }
+.rhead, .folio, .pmark, #flowhead > [lang=ar] { font-family: var(--poem); }
+.rhead .ribbon { width: 9px; height: 1.1em; align-self: flex-start; fill: var(--ink); }
+.placeholder .rhead { min-height: calc(var(--head) * 1.7); }
+.surface { position: relative; cursor: pointer; background: var(--page); border: 1px solid var(--line); border-radius: 3px; }
+.surface > svg, .surface > canvas { display: block; width: 100%; height: auto; }
+/* free text: the number of each printed page, in the margin beside the line it begins on */
+.pmark { position: absolute; right: 0; transform: translateY(-50%); min-width: 20px; text-align: center; font-size: 12.5px; line-height: 1; color: var(--mute);
+  pointer-events: none; font-variant-numeric: tabular-nums; }
+body.free .surface > svg { height: auto; }
+/* scrolled (src/scroller.ts): the pages one under another, each put at its place in a strip as high as all of them */
+main.flow { display: block; position: relative; padding-block: 0; overflow-anchor: none; touch-action: pan-x pan-y pinch-zoom; }
+.strip { position: relative; }
+.bench { position: absolute; inset: 0 0 auto; height: 0; overflow: hidden; visibility: hidden; padding: inherit; }
+.frow { position: absolute; left: 0; right: 0; min-width: max-content; display: flex; gap: 24px; justify-content: center; }
+.strip > .frow { content-visibility: auto; }
+.frow .page, .strip > .page { margin: 0; } .strip > .placeholder { margin-inline: auto; }
+body.flow:not(.free) .frow { padding-block: 8px; }
+.ghost { position: absolute; inset: 0; display: flex; gap: 24px; padding: 14px 20px 10px; align-items: flex-start; background: var(--table); }
+.frow.two .page h2 { position: static; width: auto; height: auto; clip: auto; }
+/* free text is not zoomed by the browser: two fingers change the letters */
+body.free main { touch-action: none; } body.free main.flow { touch-action: pan-y; }
+body.flow.free .frow .page h2 { position: absolute; width: 1px; height: 1px; clip: rect(0 0 0 0); }
+body.flow.free .page { background: var(--page); box-shadow: -1px 0 0 var(--line), 1px 0 0 var(--line); }
+body.flow.free .surface { background: none; border: 0; border-radius: 0; }
+#flowhead { flex: none; padding: 2px 20px; color: var(--mute); border-bottom: 1px solid var(--line); overflow: hidden; scrollbar-gutter: stable both-edges; }
+#flowhead > div { max-width: var(--pw); margin: 0 auto; display: flex; justify-content: space-between; font-size: clamp(13px, calc(var(--pw) * .026), 17px); line-height: 1.7; }
+#flowhead > [lang=ar] { font-size: clamp(15.5px, calc(var(--pw) * .031), 20px); line-height: 1.42; }
+#flowhead span { flex: 1 1 0; white-space: nowrap; } #flowhead span:nth-child(2) { text-align: center; } #flowhead span:nth-child(3) { text-align: end; }
+#flowhead #flownames { max-width: none; direction: ltr; font-size: 13px; font-weight: 600; } #flownames span { text-align: center !important; }
+#sizetip { position: fixed; left: 50%; transform: translateX(-50%); z-index: 12; padding: 6px 14px; border-radius: 12px; background: var(--ink); color: var(--on);
+  font-size: 14px; pointer-events: none; }
+.placeholder .surface { display: flex; align-items: center; justify-content: center; color: var(--mute); cursor: default; }
+.placeholder .surface span { animation: breathe 1.6s ease-in-out infinite alternate; }
+#notices:empty { display: none; }
+#notices { display: grid; gap: 8px; padding: 12px 20px 0; }
+#error:empty { display: none; }
+#error { margin: 10px 20px 0; padding: 12px 16px; border-radius: 12px; color: var(--ink); background: var(--table);
+  border: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; }
+#error p { margin: 0; flex: 1 1 16em; }
+#error button { font-weight: 600; }
+#error pre { flex: 1 0 100%; margin: 0; white-space: pre-wrap; font-size: 12.5px; color: var(--mute); }
+/* the app's own notes (a link naming a rāwī that is not here, the pages shown): over the foot line,
+   never over the page; beside the page, at the column's foot */
+#footnotes { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; display: flex; flex-direction: column; }
+.appnote { display: flex; align-items: center; gap: 4px 10px; min-height: 59px; padding-block: 4px; padding-inline: max(16px, env(safe-area-inset-left)) 4px;
+  background: var(--page); border-top: 1.5px solid var(--ink); font-size: 13px; line-height: 1.45; }
+.appnote:last-of-type { padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+.appnote span { flex: 1 1 auto; }
+/* a link in a note: the line's height, a 43 px tap target from its padding (the negative margin gives the room back) */
+.appnote button.link { min-height: 0; padding: 12px 0; margin: -12px 0; }
+#pack-note { margin: 10px 20px 0; flex: none; }
+
+/* transform only: the page at rest is fully visible whether or not the animation runs to its end */
+@keyframes rise { from { transform: translateY(6px); } }
+@keyframes in-left { from { transform: translateX(-16px); opacity: .4; } }
+@keyframes in-right { from { transform: translateX(16px); opacity: .4; } }
+@keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .page.turn, .page.in-left, .page.in-right, .placeholder .surface span { animation: none; }
+}
+
+/* --- the panes' headings, and the key and the view settings (the Page pane) --- */
+.sh-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 8px; }
+.sh-h h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
+.sh-h h2, #who-name { font-variation-settings: "FLAR" 100; }   /* titles are flared */
+:is(.sh-h, #key > summary) .sh-sub { display: block; font-size: 12.5px; line-height: 16px; color: var(--mute); }
+.sh-b { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
+.row { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px;
+  font-weight: 500; border-bottom: 1px solid var(--line); padding: 4px 0; }
+.row small { display: block; font-size: 12.5px; line-height: 16px; color: var(--mute); font-weight: 400; }
+.row select { min-height: 44px; }
+#copy { margin-top: 6px; font-weight: 600; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; line-height: 16px; color: var(--mute); }
+.kinds span { display: inline-flex; align-items: center; gap: 6px; }
+/* the three signs a dot stood for (layout/signs.ts SIGN_FORMS), drawn as the page draws them */
+#key-signs { list-style: none; margin: 0; padding: 0; }
+.kinds .sg { width: 14px; height: 14px; flex: none; fill: var(--ink); }
+/* the madd signs (src/madd_reader.ts), drawn from the same outlines as the page's */
+#key-madd ul { list-style: none; margin: 4px 0 0; padding: 0; }
+#key-madd p { margin: 0; }
+.kinds .sg.madd { width: 30px; height: 22px; }
+.kinds .sg.madd .none { fill: none; stroke: var(--mute); stroke-width: 16; stroke-dasharray: 44 36; }
+.row.off, .row.off small { color: var(--mute); }
+#legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+#legend li { min-height: 44px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 4px 0;
+  font-size: 14px; line-height: 18px; }
+#legend .sws { width: 40px; flex: none; display: flex; align-items: center; justify-content: center; }
+.sw { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 6px; background: var(--mute); }
+.sw.bar { width: 22px; height: 0; border-radius: 0; border-top: 3px solid var(--mute); background: none; }
+.sw.letter { width: 9px; }
+.sw.dash { border-top-style: dashed; }
+#legend .lab { font-weight: 600; }
+#legend .how { display: block; font-weight: 400; font-size: 12.5px; line-height: 16px; color: var(--mute); }
+#key-diff, #key-stops { border-top: 1px solid var(--line); padding-top: 8px; }
+#key-diff[hidden], #key-stops[hidden] { display: none; }
+#key-diff h3, #key-stops h3 { margin: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+#key-stops .sg { width: 14px; height: 14px; flex: none; fill: var(--ink); }
+.words { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; direction: rtl; }
+.words button { padding: 2px 10px; gap: 8px; }
+.words button svg.qw { height: 28px; width: auto; stroke: none; fill: currentColor; }
+#key-next { margin-top: 8px; }
+#key-next-msg:empty { display: none; }
+/* folded to one row: the settings are what the tab is opened for */
+#key > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 16px; cursor: pointer; list-style: none; border-bottom: 1px solid var(--line); }
+#key > summary::-webkit-details-marker { display: none; }
+#key > summary h2 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
+#key > summary svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+/* (the row is as wide as its pane, which would cut an outline drawn outside it) */
+:is(#key, details.all) > summary:focus-visible { outline-offset: -3px; }
+#key[open] > summary svg { transform: rotate(180deg); }
+#key[open] { border-bottom: 1px solid var(--line); }
+#key > .sh-b, #settings > .sh-b { padding-top: 12px; }
+#key .empty { color: var(--mute); margin: 4px 0; }
+/* the page size in the settings (a phone; the bar has it on a wider screen) */
+.zgrp { display: inline-flex; align-items: center; gap: 4px; }
+.zgrp button { width: 44px; height: 44px; padding: 0; border-radius: 12px; }
+.zgrp output { min-width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+.zfit, .pick { gap: 6px; padding: 3px; margin: 2px 0 6px; border: 1.5px solid var(--ink); border-radius: 12px; }
+.pick { display: flex; }
+/* four do not fit in one row of the panel, which is 360 px on the widest screen: two by two */
+.pick.four, .pick.five { display: grid; grid-template-columns: 1fr 1fr; }
+.pick.five button:first-child { grid-column: 1 / -1; }
+/* the pages: the two of 15 lines side by side, the free text under them all */
+#layout-pick.five button:first-child { grid-column: auto; }
+#layout-pick.five button:last-child { grid-column: 1 / -1; }
+#layout-pick button { flex-direction: column; gap: 0; line-height: 17px; }
+#layout-pick small { color: inherit; }
+.zfit button, .pick button { flex: 1 1 auto; min-height: 44px; border: 0; border-radius: 9px; background: none; white-space: nowrap; }
+.zfit button { flex-basis: 0; }
+.zfit button[aria-pressed=true], .pick button[aria-pressed=true] { background: var(--ink); color: var(--on); font-weight: 600; }
+.zfit button:hover:not([aria-pressed=true]), .pick button:hover:not([aria-pressed=true]) { background: var(--table); }
+.row.flat { border-bottom: 0; }
+/* a choice of two beside its name (the page's lines, the script); one that could not be had is dimmed */
+.row.pair > span { white-space: nowrap; }
+.row.pair .pick { margin: 0; flex: 0 1 230px; }
+.row.pair .pick button { flex: 1 1 0; }
+.slide { flex-wrap: wrap; gap: 0 12px; padding-top: 6px; } #key > summary > span, .slide [role=status] { unicode-bidi: isolate; } .slide [role=status] { color: var(--mute); font-variant-numeric: tabular-nums; }
+.slide input { flex: 1 0 100%; height: 44px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+#free-reset { width: 100%; margin: 8px 0; }
+body.free .zrow, body.free .zfit { display: none; }
+.zfit button { display: flex; flex-direction: column; gap: 0; line-height: 17px; }
+.zfit small { font-size: 12.5px; font-weight: 400; }
+.zrow { border-bottom: 0; }
+.pick button[aria-disabled=true] { opacity: .5; }
+
+/* --- the Reader pane (the picker) and the Go to pane --- */
+/* (the heading is for a comparison's choosing; else the tab says it) */
+#pane-reader:not([data-mode=compare]) .sh-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#pane-reader:not([data-mode=compare]) .sh-b { padding-top: 8px; }
+#pane-reader:not([hidden]) { display: flex; flex-direction: column; }
+.rawi-foot { margin-top: auto; }
+#pane-reader .sh-b { flex: 1 0 auto; gap: 0; }
+#cmp-open { width: 100%; height: 48px; gap: 9px; font-weight: 600; font-size: 15.5px; }
+.rawi-foot { position: sticky; bottom: 0; padding: 10px 16px 16px; background: var(--page); }
+:is(#rawi-body, .ttable) h3 { display: flex; justify-content: space-between; margin: 10px 0 0; padding-bottom: 6px; font-size: 13px; line-height: 16px;
+  font-weight: 600; border-bottom: 1px solid var(--line); }
+:is(#rawi-body, .ttable) h3:first-child { margin-top: 0; }
+:is(#rawi-body, .ttable) h3 span + span { font-weight: 400; color: var(--mute); }
+/* a row an imam, right to left: his letter and name, then his two ruwāt, each his seal and name */
+.qrow { display: grid; grid-template-columns: 95px minmax(0, 1.1fr) minmax(0, .96fr); align-items: center; border-bottom: 1px solid var(--line); }
+.imam { display: flex; align-items: center; gap: 4px; min-width: 0; padding-left: 6px; font-size: 12.5px; line-height: 15px; color: var(--mute); }
+.imam svg { width: 26px; height: 26px; flex: none; }
+button.rw { height: auto; min-height: 58px; min-width: 0; padding: 2px 0; border: 0; border-radius: 0; background: none; gap: 8px;
+  justify-content: flex-start; text-align: start; font-size: 14px; line-height: 17px; }
+button.rw .nm { min-width: 0; overflow-wrap: break-word; text-align: right; }
+button.rw .nm small { display: block; font-size: 12.5px; font-weight: 400; color: var(--mute); }
+button.rw[aria-current=true] .nm { font-weight: 700; }
+/* (compared: outlined, with a second ring) */
+#pane-reader[data-mode=compare] button.rw[aria-current=true] .seal { box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 2px var(--page), 0 0 0 3.5px var(--ink); }
+button.rw[aria-disabled=true] { color: var(--dim); cursor: default; }
+.shortcut { display: flex; align-items: center; gap: 10px; }
+.shortcut button { flex: 1 1 auto; height: 44px; font-weight: 600; }
+.shortcut button .ar { font-weight: 400; color: var(--mute); }
+.tabs { display: flex; gap: 6px; padding: 3px; border: 1.5px solid var(--ink); border-radius: 12px; flex: none; }
+.tabs button { height: 44px; flex: 1 1 0; border: 0; border-radius: 9px; background: none; font-size: 14px; font-weight: 500; }
+.tabs button[aria-selected=true] { background: var(--ink); color: var(--on); font-weight: 600; }
+.tabs button:hover:not([aria-selected=true]) { background: var(--table); }
+.gp { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.gp[hidden] { display: none; }
+.fields { display: flex; gap: 8px; align-items: flex-end; }
+.f { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; line-height: 16px; color: var(--mute); }
+.f.grow { flex: 1 1 0; min-width: 0; }
+.f.ay { width: 96px; flex: none; }
+#goto input[type=search], #goto input[type=number] { height: 44px; width: 100%; text-align: start; padding: 0 12px; font-size: 16px;
+  border: 1.5px solid var(--ink); border-radius: 12px; background: var(--page); color: var(--ink); }
+#goto input::placeholder { color: var(--mute); }
+#goto input[aria-invalid=true] { border-style: dashed; }
+button.primary { height: 44px; min-width: 72px; background: var(--ink); color: var(--on); font-weight: 600; }
+/* a refusal (and what a button did): said in ink, in a box of its own */
+.msg { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink); background: var(--table); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; }
+.msg:empty { display: none; }
+.hint { margin: 0; font-size: 12.5px; line-height: 16px; color: var(--mute); }
+.slist { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1 1 0; min-height: 0; border-top: 1px solid var(--line);
+  overscroll-behavior: contain; }
+.slist button { width: 100%; height: auto; min-height: 46px; padding: 0 10px; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 0; background: none; justify-content: flex-start; gap: 12px; font-weight: 400; text-align: start; }
+.slist button:hover { background: var(--table); }
+.slist button[aria-current=true] { background: var(--blush); }   /* where you are */
+.slist .no { width: 28px; flex: none; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.slist .sa { font-family: var(--poem); font-size: 21px; line-height: 32px; font-weight: 400; }
+.slist .se { flex: 1 1 0; min-width: 0; font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slist .here { font-size: 12.5px; font-weight: 600; color: var(--ink); margin-inline-start: 6px; }
+.slist .sp { font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slist .empty { padding: 12px 10px; color: var(--mute); }
+/* what a search found in the text, and the bookmarks */
+.slist .lh { padding: 14px 10px 6px; font-size: 12.5px; font-weight: 600; color: var(--mute); border-bottom: 1px solid var(--line); }
+.slist button.hit { display: block; padding: 8px 10px; text-align: start; }
+.slist .ht { display: block; font-family: var(--poem); font-size: 17px; line-height: 1.7; white-space: normal; text-align: right; }
+.slist .ht b { font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+.slist .hr { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--mute); }
+.slist .bm { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.slist .bm > button:first-child { flex: 1 1 auto; min-width: 0; border-bottom: 0; min-height: 54px; }
+.slist .bm > .x { width: 44px; min-height: 44px; flex: none; padding: 0; border: 0; background: none; justify-content: center; }
+.slist .bm .se b { display: block; color: var(--ink); font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.slist .bm .se small { font-size: 12.5px; }
+#gp-marks .msg:empty { display: none; }
+#mark-page { font-weight: 600; }
+#mark-page[aria-pressed=true] { background: var(--ink); color: var(--on); }
+#goto-hizb { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
+#goto-hizb[hidden] { display: none; }
+.qh { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+.qh button { width: 44px; height: 44px; padding: 0; border: 0; background: none; font-size: 22px; justify-content: center; }
+.qh button:disabled { color: var(--dim); }
+.quarters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.quarters button { height: auto; min-height: 50px; padding: 4px; display: grid; justify-items: center; align-content: center; gap: 1px; font-size: 13px; line-height: 16px; }
+.quarters small { font-size: 12.5px; color: var(--mute); }
+.quarters .ar { font-size: 17px; line-height: 24px; }
+.quarters button[aria-current=true] { background: var(--ink); color: var(--on); font-weight: 600; }
+.quarters button[aria-current=true] small { color: inherit; }
+.juz-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.juz-grid button { height: 48px; padding: 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+.juz-grid button[aria-current=true] { background: var(--ink); color: var(--on); font-weight: 600; }
+#goto-range { width: 100%; height: 44px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.range-ends { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--mute); margin-top: -8px; }
+#goto:not([hidden]) { display: flex; flex-direction: column; }
+.turnrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.turnrow button { min-width: 112px; height: 48px; gap: 4px; font-weight: 600; }
+.turnrow span { font-variant-numeric: tabular-nums; }
+#who-one { min-height: 24px; font-size: 13px; font-weight: 600; }
+/* links that stand alone as buttons: 44 px to the finger, their words where they were */
+:is(#marks-msg button.link, #cmp-cancel):not([hidden]) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 10px; margin-inline: -10px; }
+@media (min-width: 960.02px) { :is(#marks-msg button.link, #cmp-cancel):not([hidden]) { margin-block: -13px; } }
+#cmp-done { min-width: 44px; }
+#goto .goto-b { flex: 1 1 auto; min-height: 0; padding-top: 14px; }
+/* under the page the head with the mark is not shown: the same way, at the foot of Go to */
+#goto-home { display: none; }
+#gp-surah, #gp-marks { flex: 1 1 auto; }
+#key-cmp { margin: 0; font-size: 12.5px; line-height: 16px; color: var(--mute); }
+
+/* --- the Choices pane, notices, the word card --- */
+#panel:not([hidden]) { display: flex; flex-direction: column; }
+#panel-body { flex: 1 0 auto; display: flex; flex-direction: column; }
+.ph { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding-block: 4px 0; padding-inline: 16px 12px; }
+.ph .count { color: var(--mute); font-size: 13px; min-width: 0; }
+.ph button[data-reset-all] { font-size: 13px; border: 0; background: none; font-weight: 600; text-decoration: underline;
+  text-underline-offset: 3px; white-space: nowrap; flex: none; padding: 0 4px; }
+.ph button[data-reset-all]:disabled { visibility: hidden; }
+/* other ways of a rāwī (src/beside.ts): the switch, its warning, and the ways a reading stands in */
+.tariq .trial { margin: 10px 0 0; padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: 10px; font-size: 13px; line-height: 1.4; font-weight: 600; }
+.readso { margin: 0; padding: 0 16px; font-size: 13.5px; line-height: 1.45; }
+.readso > summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
+.readso ul { list-style: none; margin: 0 0 8px; padding: 0; }
+.readso li { padding: 6px 0; border-top: 1px solid var(--line); }
+.readso li > span { display: block; }
+.readso .chain { color: var(--mute); margin-top: 4px; }
+.readso .cites { margin-top: 0; }
+.psec { padding: 0 0 8px; }
+.psec > h3 { margin: 0; }
+/* every other choice of the reader's: a row at the pane's foot */
+details.all { margin-top: auto; border-top: 1px solid var(--line); }
+details.all > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 20px;
+  cursor: pointer; font-size: 15px; font-weight: 600; list-style: none; }
+details.all > summary::-webkit-details-marker { display: none; }
+details.all > summary .n { font-size: 13px; font-weight: 400; color: var(--mute); font-variant-numeric: tabular-nums; }
+details.all[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.filter { padding: 0 20px 8px; }
+.filter input { width: 100%; height: 44px; padding: 0 12px; font: inherit; color: var(--ink); background: var(--page);
+  border: 1.5px solid var(--ink); border-radius: 12px; }
+details.grp > summary { cursor: pointer; padding: 0 20px; min-height: 44px; line-height: 44px; font-size: 13px; font-weight: 500;
+  color: var(--ink); border-top: 1px solid var(--line); }
+#opt-groups > .empty { padding: 4px 20px 16px; color: var(--mute); }
+.psec .empty { padding: 4px 20px; color: var(--mute); }
+.sub { padding: 10px 16px 0; font-size: 13px; color: var(--mute); }
+.opt { padding: 10px 16px 6px; transition: background-color .4s var(--ease); }
+.opt.flash { background: var(--table); }
+.opt-h { display: flex; gap: 8px; align-items: flex-start; }
+.opt-h :is(h3, h4) { flex: 1 1 auto; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; column-gap: 8px; align-items: center; }
+.opt-h .kl { font-weight: 600; font-size: 16px; line-height: 20px; }
+.opt-h .word { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
+.sublabel { flex: 1 1 100%; margin-top: 1px; color: var(--mute); font-size: 13px; line-height: 1.35; font-weight: 400; }
+.opt-h .where { color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+.diffs { padding: 10px 16px 0; }
+.diffs p { margin: 0 0 8px; }
+.diffs .pairs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0; border-top: 1px solid var(--line); margin-bottom: 8px; }
+.diffs .pairs button { height: auto; min-height: 56px; padding: 4px 8px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none;
+  display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; }
+.diffs .pairs .qw { height: 38px; width: auto; max-width: 100%; fill: currentColor; stroke: none; }
+.diffs .pairs .o { color: var(--mute); }
+.diffs .nextbar { position: sticky; bottom: 0; margin-inline: -16px; padding: 10px 16px; background: var(--page); }
+.diffs .nextbar button { width: 100%; height: 48px; gap: 8px; font-weight: 600; }
+.diffs .nextbar .note { margin: 0; }
+.diffs .nextbar .note:not(:empty) { margin-top: 6px; }
+.ph-h { margin: 8px 0 0; padding: 12px 16px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.undone { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 20px 6px; font-size: 13px; }
+.undone button { font-weight: 600; flex: none; }
+.sets > h3 { margin: 10px 20px 6px; }
+.sets ul { list-style: none; margin: 0; padding: 0; }
+.sets li { display: flex; align-items: center; padding-block: 0; padding-inline: 20px 6px; border-top: 1px solid var(--line); }
+.sets .set { flex: 1 1 auto; min-width: 0; min-height: 50px; height: auto; border: 0; border-radius: 0; background: none; padding: 6px 0; display: block; text-align: start; white-space: normal; }
+.sets .set .nm { display: block; font-size: 14px; font-weight: 600; }
+.sets .set small { font-size: 12.5px; color: var(--mute); font-weight: 400; }
+.sets .set[aria-pressed=true] { background: var(--ink); color: var(--on); border-radius: 12px; margin-block: 3px; margin-inline-start: -10px; padding-inline: 10px; }
+.sets .set[aria-pressed=true] small { color: inherit; }
+.sets .set[aria-pressed=true] .nm::before { content: "✓ "; }
+.sets li .x { width: 44px; min-height: 44px; padding: 0; border: 0; background: none; justify-content: center; flex: none; }
+.sets .keepset { margin: 6px 20px 4px; font-weight: 600; }
+.nameset { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 6px 20px; }
+.nameset label { flex: 1 1 100%; font-size: 12.5px; color: var(--mute); display: grid; gap: 4px; }
+.nameset input { min-height: 44px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--ink); background: var(--page); border: 1.5px solid var(--ink); border-radius: 12px; }
+.opt-h .qw { height: 26px; width: auto; vertical-align: middle; }
+.opt-h .reset { flex: none; margin-block: -10px -12px; padding: 0 6px; border: 0; background: none; font-size: 13px; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; }
+/* two or three short ways: one segmented control */
+.seg { display: flex; margin-top: 8px; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
+.seg button { flex: 1 1 0; min-width: 0; height: auto; min-height: 48px; padding: 5px 6px; border: 0; border-radius: 0; background: none;
+  flex-direction: column; gap: 3px; font-size: 14px; line-height: 17px; text-align: center; overflow-wrap: anywhere; }
+.seg button + button { border-inline-start: 1.5px solid var(--ink); }
+.seg button:focus-visible { outline-offset: -5px; }
+.seg button svg.alifs { height: 16px; fill: currentColor; stroke: none; flex: none; }
+.seg button svg.qw { width: auto; max-width: 100%; height: 32px; stroke: none; fill: currentColor; }
+.seg button[aria-checked=true] { background: var(--ink); color: var(--on); font-weight: 600; }
+.seg button[aria-checked=true]:focus-visible { outline-color: var(--on); }
+.def { font-size: 12.5px; font-weight: 400; color: var(--mute); }
+button[aria-checked=true] .def { color: inherit; }
+/* longer ones: rows with a dot */
+.dots { display: flex; flex-direction: column; margin-top: 4px; }
+.dots button { height: auto; min-height: 46px; padding: 6px 0; border: 0; border-radius: 0; background: none; justify-content: flex-start;
+  gap: 12px; text-align: start; font-size: 15px; line-height: 19px; font-weight: 400; }
+.dots button + button { border-top: 1px solid var(--line); }
+.dots button[aria-checked=true] { font-weight: 600; }
+.dots .dot { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); flex: none; }
+.dots [aria-checked=true] > .dot { box-shadow: inset 0 0 0 6px var(--ink); }
+.dots button svg.alifs { height: 16px; fill: currentColor; stroke: none; flex: none; }
+.dots button svg.qw { width: auto; max-width: 60%; height: 30px; stroke: none; fill: currentColor; }
+.dots .def { margin-inline-start: auto; }
+/* a way not to be had (with the set options, or on this page): in its place, hatched and dim, pressable for why */
+.seg button[aria-disabled=true], .dots button[aria-disabled=true] { cursor: default; }
+.seg button[aria-disabled=true]:not([aria-checked=true]), .dots button[aria-disabled=true]:not([aria-checked=true]) { color: var(--dim);
+  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px); }
+.dots button[aria-disabled=true] .dot { box-shadow: inset 0 0 0 1.5px var(--dim); }
+button[aria-disabled=true] .def { color: inherit; }
+.seg button[aria-disabled=true][aria-checked=true] { background: var(--dim); }
+:is(.seg, .dots) button[aria-disabled=true]:active:not(:disabled) { transform: none; }
+/* (black and white: a hatching turns to grain on an e-ink screen; a dashed edge inside says the same) */
+:root[data-theme=mono] :is(.seg, .dots) button[aria-disabled=true]:not([aria-checked=true]) { background: none; outline: 1.5px dashed var(--ink); outline-offset: -5px; }
+/* why, under the row, with the way to it */
+.why { margin-top: 6px; color: var(--mute); font-size: 13px; line-height: 1.4; }
+.why .cites { margin: 0; }
+/* 44 px to the touch without opening the line up */
+.why button.link { display: inline-block; font-size: 13px; min-height: 0; padding: 13px 4px; margin: -13px -4px; line-height: 18px; }
+.cites { margin-top: 6px; color: var(--mute); font-size: 12.5px; line-height: 1.4; }
+/* a ruling's verse (src/shawahid.ts): the poem's two halves, one under the other, the second set in from the first; the block no
+   wider than the verse, so that it stays under its ruling */
+.shahid { margin-top: 6px; }
+.shahid > .cites { margin-top: 2px; }
+.bayts { width: fit-content; max-width: 100%; font-family: var(--poem); font-size: 17px; line-height: 1.9; color: var(--ink); }
+.bayts p { margin: 0; }
+.bayts p + p { margin-top: 4px; }
+.bayts p > span:not(.n) { display: block; }
+.bayts p > span:last-child { padding-inline-start: 28px; }
+.bayts .n { float: left; font-size: 12.5px; color: var(--mute); }
+/* a verse's line: 44 px to the finger, most of it below (the choices are right above), the words where they were */
+details.shahid > summary { width: fit-content; margin: 0; cursor: pointer; }
+details.shahid > summary.cites { min-height: 44px; padding-block: 8px 19px; margin-block: -6px -12px; }
+.note { margin-top: 6px; font-size: 12.5px; color: var(--mute); line-height: 1.4; }
+.note .warn, .note.warn { color: var(--ink); }
+.opt .ex { margin-top: 8px; font-size: 13px; }
+
+.notice { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--page);
+  font-size: 13px; line-height: 1.45; }
+.notice.always, #pack-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 4px; padding-inline: 14px 4px; }
+:is(.notice, #card .note) .qw, :is(#card, #tour) li .qw { height: 1.6em; width: auto; vertical-align: middle; }
+
+
+/* the card: the word at its head, what rules it (scrolls), the acts at its foot */
+#card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#card[hidden] { display: none; }
+#card:focus-visible { outline-offset: -4px; }
+/* the head's foot is clear of what scrolls under it: cut off right at the names, a line reads as drawn through them */
+#card .ch { flex: none; display: flex; align-items: flex-start; gap: 10px; padding-block: 8px 6px; padding-inline: 16px 8px; }
+:is(#card, #tour) .cw { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 18px; }
+:is(#card, #tour) .cw > span:not(.slot) { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+:is(#card, #tour) .cw small { font-size: 13px; font-weight: 600; }
+:is(#card, #tour) .cw .mine svg { height: 46px; width: auto; max-width: 100%; }
+:is(#card, #tour) .cw .hafs { color: var(--mute); }
+:is(#card, #tour) .cw .hafs svg { height: 38px; width: auto; max-width: 100%; }
+:is(#card, #tour) .cw .hafs small { font-weight: 400; }
+:is(#card, #tour) .cw .slot { color: var(--mute); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+#card .ch button { flex: none; }
+#card .cbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 10px; }
+#card .where { margin-top: 2px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+#card .stopbtn small { font-weight: 500; font-size: 12.5px; color: var(--mute); }
+#card .other { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; }
+#card .other > span { font-weight: 600; }
+#card .other .qw { height: 34px; width: auto; }
+#card .other small { flex: 1 1 100%; font-size: 12.5px; color: var(--mute); }
+#card .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+#card .acts button, #card .acts .btn { min-height: 44px; padding: 0 12px; font-size: 13px; }
+#card .acts .btn { display: inline-flex; align-items: center; border: 1.5px solid var(--ink); border-radius: 12px; color: var(--ink); font-weight: 600; text-decoration: none; }
+#card .cfoot { flex: none; display: flex; border-top: 1px solid var(--line); padding: 4px 8px; }
+#card .cfoot button { flex: 1 1 0; min-width: 0; height: auto; min-height: 50px; flex-direction: column; gap: 2px; padding: 4px 2px; border: 0; background: none;
+  font-size: 12.5px; line-height: 15px; font-weight: 500; text-align: center; overflow-wrap: anywhere; }
+#card .cfoot button svg { width: 20px; height: 20px; flex: none; }
+#card .cfoot [aria-pressed=true] { font-weight: 700; }
+#card .cfoot [aria-pressed=true] svg { fill: currentColor; }
+#card .act-note { font-size: 13px; margin-top: 8px; scroll-margin-bottom: 72px; }   /* (clear of the foot) */
+#card .act-note:empty { display: none; }
+#card .act-note p { margin: 0; }
+#card .act-note .acts { margin-top: 8px; }
+:is(#card, #tour) ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+:is(#card, #tour) li { font-size: 15px; line-height: 1.4; padding-block: 8px; }
+:is(#card, #tour) li + li { border-top: 1px solid var(--line); }
+:is(#card, #tour) li h3 { margin: 0; font-size: 15px; }
+:is(#card, #tour) li p { margin: 2px 0 0; }
+:is(#card, #tour) li code { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; }
+:is(#card, #tour) .citerow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+:is(#card, #tour) .citerow .cites { min-width: 0; margin: 0; }
+#card .change { flex: none; min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; }
+:is(#card, #tour) .tag { display: inline-block; margin-inline-start: 6px; padding: 0 8px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+  background: var(--table); border: 1px solid var(--line); color: var(--ink); }
+/* the card's stop: "Stop here" beside the word's place, then the stop's forms and "Read on" (src/stops.ts) */
+#card .stopbox { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 6px; justify-items: start; }
+#card .stopbox .note { font-size: 13px; line-height: 1.4; margin: 0; }
+#card .stopbox .ways ul { margin: 2px 0 4px; padding-inline-start: 18px; }
+#card .stopbtn, #card .readon { min-height: 44px; padding: 0 18px; font-weight: 600; }
+#card .readon { background: var(--ink); color: var(--on); }
+#card .stoph { font-weight: 600; font-size: 14px; }
+/* the ways, a line for each ruling with its lengths and endings beside each other (src/stopgroups.ts); the verse under the one chosen */
+#card .forms { width: 100%; }
+#card .way { padding: 8px 0; }
+#card .way + .way, #card .with, #card .under + .way { border-top: 1px solid var(--line); }
+#card .way:first-child { padding-top: 2px; }
+#card .way.alone + .way.alone { border-top: 0; padding-top: 0; }
+#card .ruling, #card .with { font-size: 13px; line-height: 1.4; }
+#card .with { padding-top: 8px; font-weight: 600; }
+#card .under { padding-inline-start: 12px; }
+#card .forms .ar { font-size: 15px; }
+#card .way.on .ruling { font-weight: 600; }
+#card .hows { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+#card .forms button { height: auto; min-height: 44px; padding: 5px 13px; font-size: 13px; font-weight: 500; }
+#card .way > button { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; align-content: center; gap: 2px 8px;
+  width: 100%; text-align: start; }
+#card .hows button { display: inline-flex; align-items: center; gap: 6px; }
+#card .forms button[aria-checked=true] { background: var(--ink); color: var(--on); font-weight: 600; }
+#card .forms .def { font-size: 12.5px; font-weight: 600; color: var(--mute); }
+#card .forms button[aria-checked=true] .def { color: inherit; }
+
+/* --- the first opening (src/tour.ts): a step in the margin, over the app's own page --- */
+#tour { display: none; flex-direction: column; min-height: 0; background: var(--page); }
+body[data-tour] #tour { display: flex; flex: 1 1 0; }
+body[data-tour] :is(#drawer, #mhead, #footnotes, #notices, #pack-note, #sizetip) { display: none !important; }
+/* (the foot line's room is kept, so that the page keeps its size from step to step) */
+body[data-tour] #rest { visibility: hidden; }
+body[data-tour] #cmpbar { display: none; }
+body[data-tour].comparing #foot { display: flex; }
+.st { display: flex; flex: none; align-items: center; gap: 12px; height: 50px; padding-inline: 16px 8px; border-bottom: 1px solid var(--line); }
+.st .sn { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pips { display: flex; flex: 1 1 0; gap: 5px; }
+.pips i { width: 16px; height: 4px; background: var(--line); }
+.pips i.on { background: var(--ink); }
+.st button.link { display: inline-flex; min-height: 44px; min-width: 52px; color: var(--mute); text-decoration: none; }
+#tour .tbody { display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 12px; }
+#tour .tbody > * { flex: none; }
+#tour h2 { margin: 0; font-size: 23px; line-height: 27px; font-weight: 650; font-variation-settings: "FLAR" 100; text-wrap: balance; }
+#tour h2:focus { outline: none; }
+#tour p { margin: 0; font-size: 15.5px; }
+#tour .m, #tour .sub2 { color: var(--mute); font-size: 14.5px; }
+#tour .sub2 { margin-top: -8px; }
+#tour .says { min-height: 46px; margin-top: -6px; }
+#tour .tnote { border-top: 1px solid var(--line); padding-top: 12px; }
+#tour .keyonly:focus { position: static; width: auto; height: auto; clip: auto; margin: 0; overflow: visible; white-space: normal; }
+.tfoot { display: flex; flex: none; flex-direction: column; gap: 10px; padding: 8px 14px 14px; }
+.tbtn { width: 100%; min-height: 50px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--ink); color: var(--on); font-size: 16px; font-weight: 650; }
+/* step 1: the Reader tab's table */
+.ttable .qrow button.rw { min-height: 50px; }
+/* step 2: the card's head and rulings */
+#tour .cw { display: flex; align-items: flex-end; gap: 18px; }
+#tour .cw > span { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+#tour .cw small { font-size: 13px; font-weight: 600; }
+#tour .cw .mine svg { height: 46px; width: auto; max-width: 100%; }
+#tour .cw .hafs { color: var(--mute); }
+#tour .cw .hafs svg { height: 38px; width: auto; max-width: 100%; }
+#tour .cw .hafs small { font-weight: 400; }
+#tour ul:not(.tips) { margin-top: 0; }
+/* step 3: the panel's two rows, with nothing but their names and ways */
+.trows .opt { padding: 0; }
+.trows .opt + .opt { margin-top: 14px; }
+.trows .opt :is(.reset, .note, .why, .shahid, .cites, .ex, .def) { display: none; }
+/* step 4: the two readers */
+.tswitch { display: flex; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
+.tswitch button { flex: 1 1 0; min-width: 0; min-height: 54px; gap: 9px; border: 0; border-radius: 0; background: none; font-size: 16px; }
+.tswitch button + button { border-inline-start: 1.5px solid var(--ink); }
+.tswitch button[aria-checked=true] { background: var(--ink); color: var(--on); font-weight: 600; }
+.tswitch button:focus-visible { outline-offset: -5px; }
+.tswitch .seal { --seal: 34px; }
+.tswitch [aria-checked=true] > .seal:not(.on) { color: var(--on); box-shadow: inset 0 0 0 1.5px var(--on); }
+:root[data-theme=mono] .tswitch [aria-checked=true] > .seal.on { box-shadow: 0 0 0 1.5px var(--on); }
+/* the last screen */
+.tbanner { display: flex; flex: none; align-items: flex-end; height: 178px; padding: 20px; background: var(--madder); color: var(--on-madder); }
+.tbanner svg { width: 64px; height: 68px; fill: currentColor; }
+#tour .tips { list-style: none; margin: 0; padding: 0; }
+.tips li { display: flex; align-items: flex-start; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+.tips svg { width: 26px; height: 26px; flex: none; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tips b { display: block; font-size: 16px; }
+.tips li > span > span { display: block; color: var(--mute); }
+@media (max-height: 640px) { .tbanner { height: 96px; } .tbanner svg { width: 44px; height: 47px; } .tips li { padding: 8px 0; } }
+/* (a phone on its side: less around each step) */
+@media (max-height: 479.98px) {
+  .st { height: 40px; }
+  #tour .tbody { gap: 6px; padding-block: 8px 4px; }
+  #tour h2 { font-size: 19px; line-height: 23px; }
+  #tour .says { min-height: 0; }
+  #tour .sublabel { display: none; }
+  .trows .opt + .opt { margin-top: 6px; }
+  .tfoot { padding-block: 4px 6px; }
+  .tbtn { min-height: 44px; }
+}
+/* under the page: the step lies over it as the drawer does; the first and the last take the whole screen */
+@media (max-width: 960px) {
+  body[data-tour] #tour { position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; max-height: 100%; border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+  body:is([data-tour=reader], [data-tour=done]) #tour { height: 100%; border-top: 0; padding-top: env(safe-area-inset-top); }
+}
+/* the Settings tab: what is kept on the device, and whose work is in it */
+#device .row > button { flex: none; }
+#device progress { width: 100%; height: 6px; accent-color: var(--ink); }
+#device .two { display: flex; flex-wrap: wrap; gap: 8px; }
+#device .two button { flex: 1 1 140px; }
+#credits > summary { min-height: 48px; padding: 0 16px; line-height: 48px; cursor: pointer; font-size: 18px; font-weight: 600; font-variation-settings: "FLAR" 100; }
+.credits { list-style: none; margin: 0; padding: 0 16px 12px; }
+.credits li { padding: 10px 0 4px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
+.credits b { display: block; font-weight: 600; }
+.credits li > span { display: block; color: var(--mute); }
+.credits ul { list-style: none; margin: 0; padding: 0; }
+.credits li li { border: 0; padding: 0; }
+.credits-end { display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; margin: 0; padding: 0 16px 12px; font-size: 13px; }
+.credits-end a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.works { list-style: none; margin: 6px 0 4px; padding: 0; }
+.credits .works li { padding: 6px 0; border: 0; font-size: 13px; }
+.works a { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.credits .cl { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; min-height: 40px; font-size: 13px; }
+.credits .cl > :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.credits pre { max-height: 260px; overflow: auto; margin: 4px 0 12px; padding: 10px; border: 1px solid var(--line); font-size: 11.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* the Settings tab's foot: the first opening again, and on the site the page about it */
+.more { display: flex; flex-wrap: wrap; column-gap: 24px; padding: 4px 16px 16px; }
+.more button.link, .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.more [hidden] { display: none; }
+
+/* --- under the page: the tabs open upward over a page that keeps its size (src/reader/sheet.ts fitMargin shows a part of it) --- */
+@media (max-width: 960px) {
+  #mhead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #who { display: none; }
+  #goto-home:not([hidden]) { display: flex; align-items: center; gap: 12px; flex: none; min-height: 52px; padding: 0 16px; border-top: 1px solid var(--line);
+    color: var(--ink); font-weight: 600; text-decoration: none; }
+  #goto-home .waw { width: 21px; height: 21px; fill: var(--ink); }
+  /* (the page buttons are for a screen reader here; the keyboard's focus shows them in the foot line's place, so that
+     no line of the page is under them) */
+  #mhead:focus-within { width: auto; height: auto; overflow: visible; clip: auto; inset-inline: 0; bottom: 0; z-index: 9; background: var(--page); border-top: 1px solid var(--line);
+    display: flex; flex-direction: column; justify-content: center; min-height: 59px; padding-bottom: env(safe-area-inset-bottom); }
+  #mhead:focus-within #pagebar { padding-block: 6px; }
+  #drawer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; max-height: 60%; border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+  #margin[data-show=reader] #drawer, #margin[data-show=goto] #drawer { max-height: none; height: 100%; border-top: 0; padding-top: env(safe-area-inset-top); }
+  /* (the app's notes lie over the foot line: out of the way of an open tab or a card) */
+  body[data-margin] .appnote { display: none; }
+  #flowhead, #notices { position: relative; z-index: 1; background: var(--page); }
+  button.link { display: inline-flex; align-items: center; min-height: 44px; }
+  .filter input { font-size: 16px; }
+  .why button.link { min-height: 0; min-width: 52px; text-align: start; }
+  .seg button { min-width: 44px; }
+}
+/* (a screen too low to share: a tab takes all of it, src/margin.ts `SHORT`) */
+@media (max-width: 960px) and (max-height: 479.98px) {
+  #margin:is([data-show=choices], [data-show=settings]) #drawer { max-height: none; height: 100%; border-top: 0; padding-top: env(safe-area-inset-top); }
+}
+/* --- beside the page: a column, always open --- */
+@media (min-width: 960.02px) {
+  .app { flex-direction: row; }
+  #margin { width: 400px; display: flex; flex-direction: column; min-height: 0; border-inline-start: 1px solid var(--line); }
+  #foot, #mclose { display: none; }
+  /* the column has the edge of the screen on its own side: clear of the bar, the foot and the cut corners there */
+  #margin { width: calc(400px + env(safe-area-inset-right)); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0; }
+  [dir=rtl] #margin { width: calc(400px + env(safe-area-inset-left)); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .reader { padding-right: 0; }
+  [dir=rtl] .reader { padding-right: env(safe-area-inset-right); padding-left: 0; }
+  #footnotes .appnote:last-of-type { padding-bottom: 4px; }
+  /* (the column's head and Differences tab say what the foot line and the compare bar do under the page) */
+  #rest { display: none; }
+  #drawer { display: flex; flex: 1 1 0; }
+  /* the app's notes have their own place at the column's foot, the pane over them the shorter for it */
+  #footnotes { position: static; flex: none; }
+}
+
+/* --- a phone: the page and the foot line --- */
+@media (max-width: 719.98px), (max-width: 960px) and (max-height: 479.98px) and (pointer: coarse) {
+  .sh-h h2 { font-size: 23px; line-height: 28px; }
+  #cmp-switch { display: flex; }
+  main { padding: max(3px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) 4px max(4px, env(safe-area-inset-left)); }
+  /* the page is the whole screen: no table behind it */
+  body, .leaf, .ghost { background: var(--page); }
+  .surface { background: none; border: 0; border-radius: 0; }
+  /* (the page's own padding keeps it clear, so that a page scrolled by hand goes under the clock and not under a margin) */
+  .reader { padding: 0; }
+  /* scrolled: the text goes under the clock's strip, never behind it */
+  body.flow .reader { padding-top: env(safe-area-inset-top); }
+  main.flow { padding-top: 0; padding-bottom: 0; }
+  .ghost { padding: 4px; }
+  .frow { gap: 6px; }
+  body.flow.free .page { background: none; box-shadow: none; }
+  #flowhead { padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); border-bottom-color: transparent; }
+  #flowhead > div { font-size: 13px; }
+  /* a page larger than the screen scrolls under the clock and the phone's icons: the ground is kept behind them */
+  body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); z-index: 7;
+    background: var(--page); pointer-events: none; }
+  :is(main, .leaf).two { gap: 6px; }
+  .reader > #notices, #pack-note { position: fixed; left: 8px; right: 8px; top: calc(max(4px, env(safe-area-inset-top))); z-index: 9; margin: 0; }
+  .reader > #notices { padding: 0; }
+  /* at rest only what must be said; the rest with the margin open */
+  body:not([data-margin]) #pack-note, body:not([data-margin]) #notices > :not(.always), body:not([data-margin]) #notices:not(:has(.always)) { display: none; }
+  /* the page's notes with the margin open: in its pane (src/reader/sheet.ts `placeNotices`), never over what is left of the page */
+  body[data-margin] .reader > #notices { display: none; }
+  .pane > #notices { position: static; padding: 12px 16px 0; }
+  /* the two have one place: the page's own notice first, the app's when there is none */
+  body:has(#notices:not(:empty)) #pack-note { display: none; }
+  /* (under the clock's strip, as the page is; scrolled, the reader is under it already) */
+  #error { margin: calc(8px + env(safe-area-inset-top)) 8px 8px; }
+  body.flow #error { margin-top: 8px; }
+}
+@media (max-width: 419.98px) {
+  #cmp-count .long { display: none; }
+  #cmp-count .short { display: inline; }
+  /* (the longest names of a rāwī whole beside "Settings") */
+  #mtabs { padding: 0 4px; }
+  #mtabs button { gap: 5px; padding: 0 2px; }
+}
+@media (max-width: 389.98px) { #mtabs button { font-size: 14px; } }
+@media (max-width: 339.98px) { #mtabs { padding: 0 2px; } #mtabs button { padding: 0 1px; } }
+@media (max-width: 379.98px) {
+  #mtabs button { gap: 4px; font-size: 13px; }
+  #mtab-reader .seal { display: none; }
+  #foot { gap: 6px; padding-inline: 8px 4px; }
+  .qrow { grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr); }
+  .imam { flex-direction: column; gap: 0; align-items: flex-start; text-align: start; }
+  button.rw { gap: 5px; font-size: 13px; }
+  button.rw .seal { --seal: 30px; }
+}
+
+/* --- before the first page: the mark, the name, a line. Unseen for the first moment, so that a quick start shows nothing of
+   it; the empty foot line waits with it (without a script, for good) --- */
+#opening { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 30em; padding: 16px;
+  text-align: center; animation: opening .25s var(--ease) .35s both; }
+#opening .waw { width: 56px; height: 56px; fill: var(--madder); }
+#opening p { margin: 0; line-height: 1.6; }
+#opening .nm { font-size: 24px; font-weight: 600; font-variation-settings: "FLAR" 100; }
+#opening .wait { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 16px; color: var(--mute); }
+@keyframes opening { from { opacity: 0; } }
+body[data-startup=failed] #opening { display: none; }
+#foot:has(#foot-name:empty) { visibility: hidden; }
+
+/* --- high contrast (forced colours): the page keeps its ink and the paper under it; what is chosen is bordered in the
+   system's own colours, since its fill, its ring and its bar are taken away --- */
+@media (forced-colors: active) {
+  /* the letters keep their ink, so the paper stays under them, where a phone or free text draws none */
+  .surface, body.flow.free .surface { forced-color-adjust: none; background: var(--page); }
+  #home[href] .waw, #goto-home .waw, #opening .waw, .rhead .ribbon, .kinds .sg, #key-stops .sg { fill: CanvasText; }
+  .sw { forced-color-adjust: none; }
+  :is(#cmp-switch, .zfit, .pick) button[aria-pressed=true], #mark-page[aria-pressed=true], .sets .set[aria-pressed=true],
+  .tabs button[aria-selected=true], :is(.seg, .tswitch, #card .forms) button[aria-checked=true],
+  :is(.juz-grid, .quarters, .slist) button[aria-current=true], #card .cfoot [aria-pressed=true] {
+    outline: 3px solid Highlight; outline-offset: -3px; text-decoration: underline; text-underline-offset: 4px; }
+  #mtabs button[aria-selected=true] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+  .seal { border: 1px solid CanvasText; }
+  .seal.on { border: 3px solid Highlight; }
+  #pane-reader[data-mode=compare] button.rw[aria-current=true] .seal { border: 3px double Highlight; }
+  button.rw[aria-current=true] .nm { text-decoration: underline; text-underline-offset: 4px; }
+  button.rw[aria-disabled=true], button[aria-disabled=true] .def { color: GrayText; }
+  .dots .dot { border: 2px solid CanvasText; }
+  .dots [aria-checked=true] > .dot { border: 7px solid Highlight; }
+  :is(.seg, .dots) button[aria-disabled=true]:not([aria-checked=true]) { color: GrayText; outline: 1.5px dashed GrayText; outline-offset: -5px; }
+  .pips i { border: 1px solid CanvasText; }
+  .pips i.on { background: CanvasText; forced-color-adjust: none; }
+  #sizetip, .msg { border: 1px solid CanvasText; }
+}

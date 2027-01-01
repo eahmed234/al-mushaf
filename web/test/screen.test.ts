@@ -24,8 +24,8 @@ test("a phone upright or on its side, and nothing else, is a phone", () => {
   assert.ok(!matches("(max-width: 719.98px)", [844, 390, "coarse"]));
 });
 
-test("index.html asks the same", () => {
-  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+test("the app's style asks the same", () => {
+  const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
   const asked = [...css.matchAll(/@media ([^{]*\b(?:719\.98|720)px[^{]*)\{/g)].map((m) => m[1].trim());
   assert.ok(asked.length >= 1, String(asked.length));
   for (const q of asked) assert.ok(q === PHONE || q === WIDE, q);

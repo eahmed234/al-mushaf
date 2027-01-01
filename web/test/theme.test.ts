@@ -28,7 +28,8 @@ test("a new reader is as the device; a stored state keeps its colour, and with n
 
 test("the first script of the page sets the theme as theme.ts would", () => {
   const code = /<script>\n([\s\S]*?)<\/script>/.exec(html)![1];
-  assert.ok(html.indexOf("<script>") < html.indexOf("<style>"), "before anything is painted");
+  const styled = [html.indexOf('<link rel="stylesheet"'), html.indexOf("<style>")];
+  assert.ok(styled.every((at) => html.indexOf("<script>") < at), "before anything is painted");
   const first = (stored: string | null, dark: boolean, script: string) => {
     const attrs: Record<string, string> = {}, meta = { content: THEME_COLOR.day };
     const doc = { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v; } }, querySelector: () => ({ setAttribute: (_: string, v: string) => { meta.content = v; } }) };
@@ -65,7 +66,7 @@ const block = (selector: string) => {
 };
 const day = block(":root"), night = { ...day, ...block(":root[data-theme=night]") }, mono = { ...day, ...block(":root[data-theme=mono]") };
 
-/** [text, the grounds it is set on] (index.html's rules). */
+/** [text, the grounds it is set on] (src/app.css's rules). */
 const PAIRS: [string, string[]][] = [
   ["ink", ["page", "table", "blush"]],
   ["mute", ["page", "table", "blush"]],

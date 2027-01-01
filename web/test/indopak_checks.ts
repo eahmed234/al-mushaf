@@ -46,7 +46,7 @@ const OTHER_WORDS = new Set(["ـ\u0654\u0656", "ـ\u0655\u0656", "ء\u0656", "ب
 /** A word that ends in a jīm, ḥāʾ or khāʾ with the iqlāb's low mīm (and its kasrah: kasratan in the IndoPak script). */
 export const BOWL_END = /[\u062c-\u062e][\u064b-\u065f]*\u06ed[\u06d6-\u06dc]*$/u;
 /** What is wrong with the kasrah and low mīm of such a word as its pieces stand, or null: both are under the letter's ink and
- *  within it across, the mīm no higher than the kasrah, and nothing in the word meets anything (src/layout.ts `BOWL_IQLAB`). */
+ *  within it across, the mīm no higher than the kasrah, and nothing in the word meets anything (src/layout/marks.ts `BOWL_IQLAB`). */
 export function bowlFault(shaper: Shaper, text: string, ps: readonly Piece[]): string | null {
   const cps = Array.from(text), mim = ps.find((p) => cps[p.ch] === "\u06ed");
   const kasrah = mim && ps.find((p) => p.letter === mim.letter && (cps[p.ch] === "\u0650" || cps[p.ch] === "\u064d"));

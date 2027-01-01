@@ -1,5 +1,5 @@
 /** al-lāt stopped on with a hāʾ has the empty square of tarqīq under its middle lām (src/madd.ts `lightLamAt`, drawn by
- *  src/layout.ts): for al-Kisāʾī's two, on every layout and in both scripts, clear of all ink, with or without the madd
+ *  src/layout/): for al-Kisāʾī's two, on every layout and in both scripts, clear of all ink, with or without the madd
  *  signs; nowhere else. */
 import { test } from "node:test";
 import assert from "node:assert/strict";

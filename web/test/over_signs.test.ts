@@ -1,4 +1,4 @@
-/** The signs over a letter that the text does not write (layout.ts `overSigns`, `placeOver`; the maintainer, 2026-12-24): the
+/** The signs over a letter that the text does not write (layout/signs.ts `overSigns`, `placeOver`; the maintainer, 2026-12-24): the
  *  small sīn on the letter a sakt is made on, the empty diamond on the letter of an ishmām or an ikhtilās, the small ḍammah on a
  *  tanwīn read with ḍammah before a sākin. The rule each needs is there once and clear of the line's ink on every page:
  *  view_checks.ts `over`, read by the tests of each corpus unit (corpus.ts `signsOver`). Here: the letter it stands on, the forms
@@ -7,7 +7,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layoutPage, letterIndex, LINE_END_PAUSE, overFont, overSigns, PAUSE_SIGN, pauseCollisions, saktLetter, type DrawList, type FitLine, type PageView, type Run } from "../src/layout.ts";
+import { layoutPage, letterIndex, LINE_END_PAUSE, overFont, overSigns, PAUSE_SIGN, saktLetter, type DrawList, type FitLine, type PageView, type Run } from "../src/layout.ts";
+import { pauseCollisions } from "./pause_hits.ts";
 import { bundleOf, resolve } from "../src/pack.ts";
 import { dress } from "../src/dress.ts";
 import { table } from "../src/pause_table.ts";

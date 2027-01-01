@@ -3,7 +3,7 @@
  * (test/corpus_units.ts, unit `forms`; test/forms.test.ts holds what is found to forms_open.json). The words are those of the
  * packs and the stop data of one rāwī's bundle (the Madinah 15-line layout: a word is the same in every layout): each word of
  * each page's default reading, each item of its option tables, and each a stop draws in its place. A word is placed as the page
- * places it (layout.ts `lineRuns`), alone, so what it finds is the word's own, wherever it stands.
+ * places it (layout/lines.ts `lineRuns`), alone, so what it finds is the word's own, wherever it stands.
  *
  * A touch is two pieces of the word whose outlines meet, at least one of them set on a letter without a width of its own (a
  * mark, a dot, a sign). Its class is the pieces' relation and their characters in the word's text, not their glyphs: a class

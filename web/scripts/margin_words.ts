@@ -25,7 +25,7 @@ export const AMIRI_BOLD = {
 
 type Command = { type: string; values: number[] };
 
-/** How long every word is drawn, font units from its outline's first point to its last: about a line of the page (layout.ts
+/** How long every word is drawn, font units from its outline's first point to its last: about a line of the page (layout/margin_marks.ts
  *  `QUARTER`), as the 13-line print draws each of them (pp. 10, 16, 22, 50, 91). */
 export const WORD_LENGTH = 2400;
 /** Where each word is drawn out to that length, as the print draws it, in the joining stroke of the shaped word: the glyph

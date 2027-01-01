@@ -1,6 +1,6 @@
 /**
  * The stop of Khalaf and Khallād on 60:4:14 (p. 549): the small alif and its maddah stand over the standing dot, not over
- * the wāw (src/layout.ts `DOT_STACK`). With the step off they are over the wāw, where the font sets them.
+ * the wāw (src/layout/marks.ts `DOT_STACK`). With the step off they are over the wāw, where the font sets them.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";

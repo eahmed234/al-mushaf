@@ -73,7 +73,7 @@ test("the card of a marked word names what its mark stands for, a rule kept on t
 });
 
 test("the head keeps a gap under its names, where the body scrolled under it is cut off", () => {
-  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
   const gap = (text: string) => Number(/#card \.ch \{[^}]*padding-block: \d+px (\d+)/.exec(text)?.[1]);
   assert.ok(gap(css) >= 4, `${gap(css)} px`);
   assert.equal(gap(css.replace("padding-block: 8px 6px", "padding-block: 8px 0")), 0, "broken input: a line cut off against the names");

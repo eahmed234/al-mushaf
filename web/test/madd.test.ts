@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { layoutPage, tulShape, type DrawGlyph, type DrawList, type PageView } from "../src/layout.ts";
-import { clearance } from "../src/madd_check.ts";
+import { clearance } from "./madd_check.ts";
 import { clearOf, drawnPolys, outlineDist, outlinePoints, type Pt } from "../src/outline.ts";
 import { madinaGeometry } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";

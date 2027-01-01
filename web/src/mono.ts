@@ -21,6 +21,6 @@ export function monoStyle(day: Style): Style {
 
 /** The Key's sample of one of the page's legend entries, as the classes of its `.sw` (index.html): the line this page draws
  *  for it, all of them black. A short line under a letter, a longer one under a word, and dashed the bar of a farsh word
- *  with no letter of its own to colour (layout.ts, `farsh (word)`). */
+ *  with no letter of its own to colour (layout/page.ts, `farsh (word)`). */
 export const monoSample = (e: Pick<LegendEntry, "label" | "how">): string =>
   `bar${e.how === "letter" ? " letter" : e.label === "farsh (word)" ? " dash" : ""}`;

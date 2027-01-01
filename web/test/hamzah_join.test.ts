@@ -9,7 +9,7 @@
  * outline in both layouts. The broken input of each: the font's own order (`HAMZAH_JOIN.on = false`).
  *
  * A hamzah below the line on a kashida (Qālūn's and Warsh's, U+0640 U+0655; Qālūn print p. 9) stands under the stroke, its
- * kasrah under it (layout.ts `HAMZAH_UNDER`; broken input: the font's own place, in the stroke).
+ * kasrah under it (layout/seats.ts `HAMZAH_UNDER`; broken input: the font's own place, in the stroke).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -20,7 +20,7 @@ import { HAMZAH_UNDER, inkMeets, outlinePolys, pieces, verticalCut } from "../sr
 import { SLICE_STYLE } from "../src/style.ts";
 import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { PAGES } from "../scripts/page_layouts.ts";
-import { clearance } from "../src/madd_check.ts";
+import { clearance } from "./madd_check.ts";
 import { resolve } from "../src/pack.ts";
 import { loadPack } from "./packs.ts";
 

@@ -1,11 +1,12 @@
-/** The signs a dot stood for (ruled 2026-12-17, the diamonds 2026-12-24; layout.ts `SIGN_FORMS`, shape.ts `SIGN_GLYPH`): the
+/** The signs a dot stood for (ruled 2026-12-17, the diamonds 2026-12-24; layout/signs.ts `SIGN_FORMS`, shape.ts `SIGN_GLYPH`): the
  *  eased hamzah a full diamond, imālah the font's full dot, taqlīl an empty dot, each sign's form from the rule's value; the
  *  ishmām of 12:11:6, which the text writes with the eased hamzah's code point, an empty diamond.
  *  Words from the exported views, the packs and the engine's stop forms (stop_signs_reference.json), none typed here. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DOT, drawnItem, letterIndex, pieces, SIGN_FORMS, signFaults, taqlilOf, withSignForms, type Item, type PageView, type Piece } from "../src/layout.ts";
+import { DOT, drawnItem, letterIndex, pieces, SIGN_FORMS, taqlilOf, withSignForms, type Item, type PageView, type Piece } from "../src/layout.ts";
+import { signFaults } from "./faults.ts";
 import { fontGlyph, SIGN_GLYPH } from "../src/shape.ts";
 import { resolve } from "../src/pack.ts";
 import { loadShaper, loadView, viewFiles } from "../scripts/node.ts";

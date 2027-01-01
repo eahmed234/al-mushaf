@@ -1,5 +1,5 @@
 /**
- * The kasrah and low mīm of an iqlāb on a last jīm or ḥāʾ stand under the whole letter (src/layout.ts `BOWL_IQLAB`), in both
+ * The kasrah and low mīm of an iqlāb on a last jīm or ḥāʾ stand under the whole letter (src/layout/marks.ts `BOWL_IQLAB`), in both
  * scripts: the words of Ḥafṣ's pages that end so (the other rāwīs' in the IndoPak script are the pass over the pages',
  * test/indopak_checks.ts `bowlFault`). With the step off they are in the bowl, the jīm's dot moved for them.
  */

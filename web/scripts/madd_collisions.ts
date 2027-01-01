@@ -3,7 +3,7 @@
  * build/madd_data, `maddView`, `layoutSpaced` with the ṭūl sign and the squares, the madd bars off, at the reader's text width and the
  * print's pitch, whose tight lines are moved apart), at the page's default reading, on either page layout, in either script and
  * with either set of pause signs. A sign is measured against every other glyph of its page, the line above included, by
- * outline (src/madd_check.ts `clearance`): "within" is under 40 font units, "touching" is 0. Four sets (`Signs`): every
+ * outline (test/madd_check.ts `clearance`): "within" is under 40 font units, "touching" is 0. Four sets (`Signs`): every
  * ṭūl sign ("tul"), every ordinary maddah ("tawassut": the font's own glyph in the font's own place, nearer to its letter than a
  * ṭūl sign is), the sign on a līn letter in either length ("lin": it stands over the letter's sukūn), and the squares under the
  * lām and the rāʾ ("squares"; "missing": a letter that should have one and has none, or a square too many).
@@ -30,7 +30,7 @@ import { type DrawList, type FitLine } from "../src/layout.ts";
 import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
-import { clearance } from "../src/madd_check.ts";
+import { clearance } from "../test/madd_check.ts";
 import { dress, layoutOptions, signsOf, type Dressing } from "../src/dress.ts";
 import { bundleOf } from "../src/pack.ts";
 import { PAUSE_SETS, SCRIPTS, type PauseSet, type Script } from "../src/edition.ts";

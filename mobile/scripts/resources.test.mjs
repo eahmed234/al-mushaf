@@ -77,7 +77,7 @@ const NEEDS = [[/\d(?:d|s|l)vh\b/, 108], [/:has\(/, 105], [/\.findLast(?:Index)?
 const floor = (sources) => Math.max(0, ...NEEDS.filter(([uses]) => uses.test(sources)).map(([, v]) => v));
 
 test("an older web view than the reader needs is shown the error page", () => {
-  const sources = [web("index.html"), web("src/tokens.css"), ...readdirSync(fileURLToPath(new URL("../../web/src", import.meta.url))).filter((f) => f.endsWith(".ts")).map((f) => web(`src/${f}`))].join("\n");
+  const sources = [web("index.html"), web("src/tokens.css"), web("src/app.css"), ...readdirSync(fileURLToPath(new URL("../../web/src", import.meta.url)), { recursive: true }).filter((f) => f.endsWith(".ts")).map((f) => web(`src/${f}`))].join("\n");
   const min = config().android.minWebViewVersion;
   assert.equal(floor("body { height: 100dvh }"), 108);
   assert.ok(floor(sources) > 0 && min >= floor(sources), `android.minWebViewVersion is ${min} and the reader needs ${floor(sources)}`);
