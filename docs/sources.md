@@ -10,7 +10,7 @@ files are in [data.md](data.md), the checks in [checks.md](checks.md).
 | al-Wāfī (al-Qāḍī), on the Shāṭibiyyah | `wafi` | **record** for the uṣūl of the seven and, with al-Īḍāḥ, for the farsh |
 | al-Īḍāḥ (al-Qāḍī), on the Durrah | `idah` | **record** for the uṣūl and farsh of the three |
 | al-Budūr al-Zāhirah (al-Qāḍī) | `budur` | a targeted third reading (since 2026-12-02): looked up where the farsh is in question, not extracted in full. No reading changes on it alone. Its per-rubʿ lists are tied to the spine by `checks/budur_lists.py` |
-| al-Ḍabbāʿ, Sharḥ Itḥāf al-Bariyyah | `dabba` | taḥrīr of the Shāṭibiyyah (`data/tahrir/`) |
+| al-Ḍabbāʿ, Sharḥ Itḥāf al-Bariyyah | `dabba` | taḥrīr of the Shāṭibiyyah (cited in `data/relations/`) |
 | Ghayth al-Nafʿ (al-Ṣafāqusī) | `ghayth-1` | cited for single points; not extracted |
 | al-Ḍabbāʿ, Mukhtaṣar Bulūgh al-Umniyyah, printed after the Ghayth in its volume (ghayth-2 pp. 1-3) | `ghayth-2` | the same work as `dabba`, in another printing; cited for single points |
 | al-Shāṭibiyyah, the Durrah (ed. al-Zuʿbī) | `shatibiyyah`, `durrah` | the text of the two poems (`data/matn/`) and the verse of each ruling (`data/shawahid/`); never a source of a reading |

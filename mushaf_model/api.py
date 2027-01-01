@@ -55,7 +55,6 @@ class Word:
     rules: list[Rule] = field(default_factory=list)
     stop: bool = False
     waqf: str | None = None     # the stop form's label
-    tahrir: list = field(default_factory=list)
     source: str = "hafs"
     wanted: str | None = None
 

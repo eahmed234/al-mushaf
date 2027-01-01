@@ -2,7 +2,7 @@
  *  The data keeps the slug ("wafi 98-103"); what is shown is the name ("al-Wāfī 98–103", src/i18n.ts `saidCites`).
  *  `data/counts.yaml` is no book: the catalogues cite it where a way depends on where an āyah ends.
  *
- *  Arabic: data/tahrir/dabba.yaml names البدور الزاهرة and غيث النفع, data/counts.yaml ʿadd al-āy; the other titles are
+ *  Arabic: al-Ḍabbāʿ names البدور الزاهرة and غيث النفع (dabba 213, 230), data/counts.yaml ʿadd al-āy; the other titles are
  *  those of the books' title pages (dabba 3, muradi 1, ghayth-1 1), shortened. test/books.test.ts holds every slug the published files cite to a name. */
 export const BOOKS: Readonly<Record<string, { en: string; ar: string }>> = {
   wafi: { en: "al-Wāfī", ar: "الوافي" },

@@ -106,7 +106,7 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
 ## Data model
 
 - **Farsh / uṣūl / taḥrīr:** farsh per place (`data/farsh_books`, `data/farsh_text`), uṣūl per category
-  (`data/statements/`), taḥrīr as allowed tuples (`data/relations/`; `data/tahrir/` holds the books' statements), wujūh tied to one place
+  (`data/statements/`), taḥrīr as allowed tuples (`data/relations/`), wujūh tied to one place
   (`data/statements/place_wujuh.yaml`).
 - **Text plus a feature** (decided 2026-12-01): every farsh group has letters; a reading the letters can't show
   carries `feature: {name, at, of, into}` on one letter, `name` from a closed set: `ishmam`, `ikhtilas`, `imala`, `taqlil`. Tas-hīl is

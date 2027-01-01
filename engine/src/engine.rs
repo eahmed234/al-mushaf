@@ -39,8 +39,6 @@ pub struct Engine {
     pub cases: HashMap<String, HashMap<u32, String>>,
     /// The tags of a listed place that also make a site of a rule (`listed_only` of `keys.yaml`).
     pub listed_only: Vec<Tags>,
-    /// What al-Budūr states of a slot in its taḥrīrāt.
-    pub tahrir: HashMap<Slot, Vec<serde_json::Value>>,
     /// Ḥafṣ's own readings of the passages read, for what the ruwāt's are compared with.
     pub(crate) hafs: Mutex<HashMap<(Ref, Option<bool>, Vec<Slot>), Arc<HafsRun>>>,
     /// By rāwī: the slots they read, in order (a slot a farsh place adds for them is in it, a word it drops is not).
@@ -105,13 +103,6 @@ impl Engine {
                 waqf_hamz.insert(r)
             }
         }
-        let mut tahrir: HashMap<Slot, Vec<serde_json::Value>> = HashMap::default();
-        for t in yaml::<Option<Vec<serde_json::Value>>>(&root.join("data/tahrir/budur.yaml"))?.unwrap_or_default() {
-            for s in t["place"].as_array().into_iter().flatten() {
-                let s = s.as_str().and_then(Slot::parse).ok_or_else(|| format!("budur.yaml: {s} is not a slot"))?;
-                tahrir.entry(s).or_default().push(t.clone());
-            }
-        }
         let mut listed_only = vec![];
         for (c, _) in st.keys.values().flat_map(|k| &k.order_at) {
             if let OrderIf::ListedOnly(t) = c
@@ -134,7 +125,6 @@ impl Engine {
             ways: vec![],
             cases: yaml(&dir.join("cases.yaml"))?,
             listed_only,
-            tahrir,
             hafs: Mutex::default(),
             reads: Rawi::all().map(|r| reads(&d, r)).collect(),
             ras_ay,

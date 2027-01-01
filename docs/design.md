@@ -123,7 +123,7 @@ opened again from the Settings tab.
 | 1. Whose reading is it? | the letters | al-Wāfī p. 23, al-Īḍāḥ pp. 7, 40; the readers' lives still to be found |
 | 2. What the signs say | one word in Ḥafṣ and Warsh | the key of the app, the introductions of the prints |
 | 3. Why one place has two ways | one choice | to be read |
-| 4. Which ways go together | badal and imālah | al-Shāṭibiyyah 171–172, 314, and the books' statements in `data/tahrir/` |
+| 4. Which ways go together | badal and imālah | al-Shāṭibiyyah 171–172, 314, and the pages cited in `data/relations/` |
 | 5. Stopping and starting | Stop here | the uṣūl chapters on waqf |
 | 6. Two readers side by side | Compare | none needed |
 | 7. Where it comes from | a verse and its page | `docs/sources.md`, `STATUS.md` |

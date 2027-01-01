@@ -50,7 +50,6 @@ inside the repo:
 | `data/statements/` | yes (edited by hand) | `./mushaf check` checks it | what each rāwī reads at each site: values, keys, tags, word lists, the idghām kabīr letter tables; its place statements give `Mushaf.places` ([data.md](data.md#statements)) |
 | `data/relations/` | yes (edited by hand) | `./mushaf check` checks it | [taḥrīr](glossary.md): which wujūh may go together, and which choices move together ([data.md](data.md#relations)) |
 | `data/counts.yaml`, `data/layout/numbering.yaml` | yes (edited by hand) | `python3 -m checks.counts` checks the first, `python3 -m render.numbering check` the second | `Mushaf.numbering`; the first also gives the verse ends the imālah of the ruʾūs al-āy is read at |
-| `data/tahrir/budur.yaml` | yes | — | taḥrīr statements, returned as information (optional: missing → empty) |
 
 A change to a statement or a relation row reaches the model at once; the validator (`./mushaf check`, or
 `python3 -m mushaf_model.validate`) and the record (`./mushaf record check`) show what it moved.
@@ -167,7 +166,6 @@ One reading of the span: one `Word` per slot of `span(rawi, ref)`, in order.
 | `rules` | `list[Rule]` | the uṣūl rules at this word, plus a `farsh_feature` rule where the farsh text carries one |
 | `stop` | `bool` | this is the word the reading stops on |
 | `waqf` | `str \| None` | the stop form label taken, where the stop word has one |
-| `tahrir` | `list[dict]` | al-Budūr's taḥrīr statements stored at this slot (`data/tahrir/budur.yaml` entries as stored: `place`, `readers`, `khulf`, `reading`, `condition`, `cite`, `quote`, `status`). Information only; not enforced |
 | `source` | `str` | where the word's text before the uṣūl came from: `"hafs"`, `"farsh_text"`, or `"none"` (farsh with no text) |
 | `wanted` | `str \| None` | `data/farsh_text`'s `wanted`: what the stored farsh text still lacks (flagged data) |
 
@@ -198,8 +196,7 @@ Example, `m.read("warsh", "2:4", marks=True)` at `2:4:10` (via `dataclasses.asdi
   {"cat": "sakt_al", …, "chosen": "none", "text_visible": false, "at": []},
   {"cat": "badal", "table": "badal", "case": "madd letter after a hamzah",
    "wujuh": {"qasr": ["wafi 75"], "tawassut": ["wafi 75"], "tul": ["wafi 75"]}, "chosen": "qasr", …}],
- "stop": false, "waqf": null, "tahrir": [{"place": ["2:4:10", "2:4:12"], "cite": "budur 19", …}],
- "source": "hafs", "wanted": null}
+ "stop": false, "waqf": null, "source": "hafs", "wanted": null}
 ```
 
 A farsh feature, `m.read("khalaf_an_hamzah", "1:7")` at `1:7:1`: `text` `صِرَٰطَ`, `source`
@@ -305,7 +302,7 @@ In the model ([usul-model.md](usul-model.md) has the design):
    where the span holds every key it names, a finer case counting as its parent. A refused combination raises a
    `ValueError` ("taḥrīr: {...} is not an allowed combination for <rāwī>"). There is no repair: the caller must change
    the related keys together. For Warsh in 2:1-5, `{"badal": "tul", "madd_arid": "qasr"}` is refused, while `{"badal":
-   "tul"}` (the default `madd_arid` is `ishba`) reads. The statements in `Word.tahrir` are not enforced. The app
+   "tul"}` (the default `madd_arid` is `ishba`) reads. The app
    judges the whole reading, which is stricter ([usul-model.md §5.5](usul-model.md#55-the-relation)).
 6. **The stop.** With a stop, the last word is read in its pausal state; for `khalaf_an_hamzah`, `khallad` and `hisham`
    the hamzah forms are the waqf stratum's (the first form by default, or `choice["waqf"]`). `waqf` with no stop is
@@ -331,8 +328,7 @@ the `count` statement).
 
 - **Farsh covers all 114 sūrahs** (`data/farsh_books/`, `data/farsh_text/`). The sūrahs from 18 on
   are held by the checks and the page ledger, not by a review by hand.
-- **Taḥrīr** covers only what `data/relations/implications.yaml` and `equalities.yaml` encode; `Word.tahrir` is a
-  statement for a reader, not a check.
+- **Taḥrīr** covers only what `data/relations/implications.yaml` and `equalities.yaml` encode.
 
 ## Adding to the API
 

@@ -88,8 +88,6 @@ pub struct Word<'e> {
     pub stop: bool,
     /// The stop form's label.
     pub waqf: Option<String>,
-    /// What al-Budūr says of the word's place in its taḥrīrāt.
-    pub tahrir: &'e [serde_json::Value],
     /// `hafs`, `farsh_text` or `none`.
     pub source: &'static str,
     pub wanted: Option<&'e serde_json::Value>,
@@ -297,7 +295,6 @@ impl<'e> Choices<'e> {
                 rules,
                 stop: sp.stop && i + 1 == n,
                 waqf: None,
-                tahrir: self.e.tahrir.get(&slot).map_or(&[], |v| v),
                 source,
                 wanted: group.and_then(|g| g.wanted.as_ref()),
             };

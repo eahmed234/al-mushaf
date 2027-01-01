@@ -16,7 +16,6 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`farsh_books/SSS.yaml`](#farsh_bookssssyaml) | the farsh per sūrah: places, options, readers | by hand or the farsh editor, citing the page | the engine, `checks/` |
 | [`farsh_text/SSS.yaml`](#farsh_textsssyaml) | the word as each group of ruwāt reads it | the same | the engine, `checks/` |
 | [`ledger/*/*.yaml`](#ledger) | every ruling read off the pages of al-Wāfī and al-Īḍāḥ | by hand; `state` and `reason` by the check | `checks/ledger.py` |
-| [`tahrir/budur.yaml`, `tahrir/dabba.yaml`](#tahrirbuduryaml-and-tahrirdabbayaml) | taḥrīr statements from al-Budūr and al-Ḍabbāʿ (candidates, not enforced) | by hand | the engine attaches `budur.yaml`'s rows to results; nothing reads `dabba.yaml` |
 | [`matn/shatibiyyah.yaml`, `matn/durrah.yaml`](#matn) | the text of the two poems, the one book text here | by hand | `render/shawahid_data.py`, `checks/matn.py` |
 | [`shawahid/farsh.yaml`, `shawahid/usul.yaml`](#shawahid) | the verse that gives each farsh word and each uṣūl rule | by hand | `render/shawahid_data.py` |
 | [`shawahid/pages.yaml`, `shawahid/pages_except.yaml`](#shawahid) | where al-Wāfī and al-Īḍāḥ print and comment each verse; the verses right though no cite fits | `checks.shawahid_pages index`; by hand | `checks/shawahid_pages.py` |
@@ -43,7 +42,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 ### Which files make a reading
 
 - **Inputs of a reading** (`mushaf_model.api.Mushaf.read`): `statements/`, `relations/`, `spine/slots.yaml`,
-  `farsh_books/`, `farsh_text/`. `tahrir/budur.yaml` is attached to results as notes and changes no text.
+  `farsh_books/`, `farsh_text/`.
 - **Renderer inputs**: `layout/`, `counts.yaml`, `labels.yaml` (the catalogue and the stop data), plus everything a
   reading reads.
 - **Shown beside a reading**: `matn/`, `shawahid/`, `reconciled.yaml`. They change no reading: the page cites of the data
@@ -83,7 +82,7 @@ copies (`tools/book.py SLUG PAGE`). The slugs are in `tools/books.tsv`.
 
 **Wajh names.** A statement's values are wajh ids (`qasr`, `tawassut`, …), the first being the rāwī's default (the
 book's preferred one). The values a key takes are its `values` in `statements/keys.yaml`; `labels.yaml` gives their
-Arabic and English labels. `relations/` and `tahrir/dabba.yaml` use the same ids.
+Arabic and English labels. `relations/` uses the same ids.
 
 **Choice keys.** A key is a name in `statements/keys.yaml` (`munfasil`, `imala_ya`, `hamzatayn_madmumah`). A key
 `key@slot` (`lin_hamz@7:20:10`) is that key at one place, where the values there differ from what the rāwī reads
@@ -212,43 +211,6 @@ tests every row against the engine ([checks.md](checks.md#the-page-ledger-checks
 | `engine_checked` | what the engine gave there when the row was judged: the expected values, each entry in a form of `checks/ledger.py` | no |
 | `not_asked`, `partly_asked` | what a row says of the engine in words no question is made of; the words of an entry asked only in part. The check counts and lists them (`--unasked`) and reads neither | no |
 | `stop`, `same_as` | the ruling is about a stop or a start; the rows this one repeats | no |
-
-## `tahrir/budur.yaml` and `tahrir/dabba.yaml`
-
-Taḥrīr statements read from the books, kept as candidates for `relations/`; nothing enforces them. `dabba.yaml` has rows
-from al-Ḍabbāʿ, *Sharḥ Itḥāf al-Bariyyah* (pp. 153-296); `budur.yaml` has rows from al-Budūr's places (pp. 15-75). The
-engine puts al-Budūr's rows on `Word.tahrir` by slot.
-
-A `budur.yaml` row has `place` (slot ids, `[]` for a general statement), `readers`, `khulf`, `reading` (an English
-statement of the wujūh), `condition` (`null` \| `wasl` \| `waqf`), `cite` (`budur <page>`), `quote` (`{page, at, len}`:
-character offsets of the statement in the page text) and `status` (`checked`: from reviewed pages \| `extracted`: one
-reading).
-
-```yaml
-- place: []
-  readers:
-  - qalun
-  - duri_abuamr
-  khulf: []
-  reading: "with madd of the munfaṣil three ḥarakāt, the muttaṣil is fixed at the same"
-  condition: null
-  cite: budur 18
-```
-
-A `dabba.yaml` row:
-
-| Key | Type | Meaning | Req. |
-|---|---|---|---|
-| `kind` | `combination` \| `restriction` \| `place` | tuples across categories / which wujūh the Shāṭibiyyah's ṭarīq reads / the wujūh of one word | yes |
-| `readers` | list of rāwī ids | whom it concerns | yes |
-| `cats` | list of category ids | statement key names, or new ones listed in `new_ids` | yes |
-| `allowed`, `forbidden` | lists of wajh-id tuples | at least one of the two | one |
-| `words`, `sura`, `ayah` | list of str, int, int | the word a `place` or `restriction` row is about | no |
-| `condition` | `null` \| `wasl` \| `waqf` \| `start` \| `junction` | when it holds | no |
-| `source` | `commentary` \| `verse` \| `footnote` | where on the page | yes |
-| `via` | str | the authority a footnote reports | no |
-| `usul_check` | list of str | wujūh the statements give a rāwī that this ṭarīq does not allow | no |
-| `note`, `cite`, `quote`, `status` | | as in `budur.yaml` | `cite`, `quote`, `status` |
 
 ## `counts.yaml`
 
