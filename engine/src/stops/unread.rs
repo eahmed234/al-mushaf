@@ -8,6 +8,7 @@ use crate::page::WordItem;
 use crate::seg::{Seg, Small};
 use crate::slot::Slot;
 use crate::vocab::{Key, Val};
+use crate::words::Word;
 use foldhash::{HashMap, HashSet};
 use indexmap::IndexSet;
 
@@ -32,6 +33,36 @@ pub struct Unread {
     pub before: HashSet<usize>,
 }
 
+impl Unread {
+    /// The words of a passage that stops, without these rules.
+    pub(crate) fn taken_from(&self, words: &mut [Word]) {
+        for (w, gone) in words.iter_mut().rev().zip([&self.own, &self.before]) {
+            let mut j = 0..;
+            w.rules.retain(|_| j.next().is_some_and(|j| !gone.contains(&j)));
+        }
+    }
+    /// The same, the word stopped on with the rules the stop lists alone, each by the key it is listed under: what
+    /// [`writing_only`] leaves of an item.
+    pub(crate) fn listed(&self, words: &mut [Word]) {
+        self.taken_from(words);
+        let Some(w) = words.last_mut() else { return };
+        w.rules.retain(|r| at_stop(r.cat) != Some(AtStop::Writing));
+        for j in (0..w.rules.len()).rev() {
+            let Some(AtStop::As(k)) = at_stop(w.rules[j].cat) else { continue };
+            let chosen = w.rules[j].chosen;
+            if w.rules.iter().enumerate().any(|(q, r)| q != j && r.cat == k.name() && r.chosen == chosen) {
+                w.rules.remove(j);
+            } else {
+                w.rules[j].cat = k.name();
+            }
+        }
+    }
+}
+
+fn at_stop(cat: &str) -> Option<AtStop> {
+    Key::parse(cat).map(|k| k.stated().at_stop)
+}
+
 /// Whether the form writes otherwise a letter that is no hamzah and that the rule speaks of: the alif of the article after
 /// the istifhām, shortened with the naql after it (the form's name says so), or the listed yāʾ at the word's end, which a
 /// form of the word's own writes or drops.
@@ -51,6 +82,10 @@ fn other_letter(a: &Asked, before: &[Seg], after: &[Seg]) -> bool {
 
 /// The rules that speak of a letter the stop form changed. A hamzah the form keeps keeps its rules.
 pub(crate) fn hamzah_rules(c: &Choices, r: &Resolved) -> Res<Unread> {
+    // (no form: the word is written as in waṣl)
+    if r.waqf.is_none() {
+        return Ok(Unread::default());
+    }
     let i = c.span.len() - 1;
     let (before, after) = (&r.ran.p.words[i], c.stopped(r)?);
     let mut out = Unread::default();
@@ -101,7 +136,6 @@ pub(crate) fn hamzah_rules(c: &Choices, r: &Resolved) -> Res<Unread> {
 /// (public for `tests/unit.rs` alone)
 pub fn writing_only(items: &mut [WordItem<At>], x: Slot, gone: &Unread) {
     let Some(i) = items.iter().position(|i| i.slot == x) else { return };
-    let at_stop = |cat: &str| Key::parse(cat).map(|k| k.stated().at_stop);
     let family = |cat: &str| if let Some(AtStop::As(k)) = at_stop(cat) { Some(k.name()) } else { None };
     without_rules(items, x, i, |n, cat| gone.own.contains(&n) || at_stop(cat) == Some(AtStop::Writing), family);
     if let Some(i) = i.checked_sub(1).filter(|_| !gone.before.is_empty()) {

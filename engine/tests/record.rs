@@ -119,6 +119,30 @@ fn a_planted_edit_moves_the_rows_of_its_reader_and_names_the_words() {
     assert!(words.iter().any(|w| w.starts_with("read 108:1:1 ")), "{words:?}");
 }
 
+/// The broken input: the other of two ways first at a stop on the one word of the sūrah that has both (112:4:4, inside its
+/// āyah). Nothing read on moves, and no āyah's end.
+#[test]
+fn a_stop_inside_an_ayah_moves_its_row_and_names_the_word() {
+    let root = Root::with_data("inside");
+    let rows = [row("khallad", 112), row("hafs", 112)];
+    let mut record = root.open();
+    let as_it_is = record.read(load(&root.0).e, &rows, true).unwrap();
+    record.take(&as_it_is).unwrap();
+
+    let file = root.0.join("data/statements/fixed.yaml");
+    let text = std::fs::read_to_string(&file).unwrap();
+    let planted = text.replacen("default: [qiyas_first]", "default: [rasm_first]", 1);
+    assert_ne!(text, planted);
+    std::fs::write(&file, planted).unwrap();
+    let now = root.open().read(load(&root.0).e, &rows, false).unwrap();
+    let of = |r: &str| now.iter().find(|n| n.row == row(r, 112)).unwrap();
+    assert!(of("hafs").as_recorded());
+    assert_eq!(of("khallad").moved.as_deref(), Some(&["stops"][..]));
+    let words = of("khallad").words.as_ref().unwrap();
+    assert!(words.iter().all(|w| w.starts_with("stop 112:4:4 ")), "{words:?}");
+    assert!(words.iter().any(|w| w.starts_with("stop 112:4:4 112:4:4 text: ")), "{words:?}");
+}
+
 #[test]
 fn a_row_the_record_lacks_is_not_as_recorded() {
     let root = Root::with_data("lacks");
@@ -188,5 +212,31 @@ fn the_words_that_moved_are_named_by_the_stop_and_its_label() {
     assert_eq!(
         differences(&capture("a", "c"), &capture("b", "d")),
         ["stop 1 1:1:1 text: a → b", "stop 1 waqf rawm 1:1:1 text: c → d"]
+    );
+}
+
+/// A word is kept of a stop only where the stop redraws it: one that joins or leaves is held against what it is without.
+#[test]
+fn the_words_a_stop_redraws_are_named_by_the_word_stopped_on() {
+    let word = |t: &str, rules: &[&str]| json!({"text": t, "rules": rules});
+    let read = |s: &str, t: &str| json!({"slot": s, "text": t, "rules": ["x"], "stop": false, "waqf": null});
+    let capture = |within: Value| {
+        json!({"marked": [read("1:1:1", "a"), read("1:1:2", "b"), read("1:1:3", "c")], "at_end": [], "plain_sha": "",
+               "choices": {}, "switches": [], "candidates": {}, "stops": [], "within": [within]})
+    };
+    let was = capture(json!({"at": "1:1:2", "words": {"1:1:2": word("b", &["x", "y"])}, "waqf": {"naql": {}, "sakt": {}}}));
+    let now = capture(json!({"at": "1:1:2", "words": {"1:1:2": word("b", &["x", "z"])},
+        "waqf": {"naql": {"1:1:1": word("aa", &["x"])}, "sakt": {"error": "refused"}},
+        "next": {"1:1:3": word("cc", &["x"])}, "starts": {"ibdal": {"1:1:3": word("d", &["x"])}}}));
+    assert_eq!(differences(&was, &was), Vec::<String>::new());
+    assert_eq!(
+        differences(&was, &now),
+        [
+            "stop 1:1:2 1:1:2 rules: [\"y\"] → [\"z\"]",
+            "stop 1:1:2 waqf naql 1:1:1 text: a → aa",
+            "stop 1:1:2 waqf sakt: read → refused",
+            "stop 1:1:2 then 1:1:3 text: c → cc",
+            "stop 1:1:2 then by ibdal: only after",
+        ]
     );
 }

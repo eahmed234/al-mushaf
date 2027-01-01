@@ -186,13 +186,7 @@ pub(super) fn moved(c: &Choices<'static>, form: &Chosen, keys: &[ChoiceKey]) -> 
     let words = c.words(&read, true)?;
     let left = |words: &Words, gone: &Unread| -> Words {
         let mut words = words.clone();
-        let n = words.len();
-        for (back, gone) in [(1, &gone.own), (2, &gone.before)] {
-            if let Some(w) = n.checked_sub(back).map(|i| &mut words[i]) {
-                let mut j = 0..;
-                w.rules.retain(|_| j.next().is_some_and(|j| !gone.contains(&j)));
-            }
-        }
+        gone.taken_from(&mut words);
         words
     };
     let ends = |r: &Resolved| Ok::<_, String>((c.ways(r)?.map(WaysRow::from), lengths(c, r)?));

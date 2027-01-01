@@ -424,7 +424,7 @@ The record, KFGQPC, the validator and the tests prove the model.
 
 - **The record** (`./mushaf record check`, `engine/src/record.rs`, `tests/recorded/model.json`): hashes of the model's own output for every
   (rāwī, sūrah): the default reading with marks and its choices; every other reading a single switch gives (and the
-  pairs that meet on a word, and those a refused switch needs); and each āyah stopped on with every stop form. A change
+  pairs that meet on a word, and those a refused switch needs); each āyah stopped on with every stop form, and each word by itself. A change
   to a rule, a statement or a relation shows which rāwī and sūrah moved and the words; the record is retaken once the
   change is read ([checks.md](checks.md)).
 - **KFGQPC** (`checks.api`, `checks.usul_debt`): the model's text against the eight riwāyāt KFGQPC prints, word by word;

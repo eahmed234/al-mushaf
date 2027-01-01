@@ -227,24 +227,31 @@ The ledger tests what KFGQPC cannot: every ruling of a chapter, not only the wor
 The record proves that the model's reading of every sūrah for every rāwī is what it was when the record was taken. For
 each (rāwī, sūrah) the capture (`engine/src/record.rs`) is the sūrah read through with its marks and choices (each choice with
 the pages it cites, so a changed citation shows as a row that moved though no word did), every other
-reading a single switch gives (and the pairs of switches that meet on a word, and those a refused switch needs), and each
-āyah stopped on with every stop form. `tests/recorded/model.json` holds three hashes per row (2,280 rows): `default`,
+reading a single switch gives (and the pairs of switches that meet on a word, and those a refused switch needs), each
+āyah stopped on with every stop form, and every word of the sūrah stopped on by itself (1,548,586 stops). Of a stop on a word
+it has what the stop data draws ([packs.md](packs.md), "Stop data"): the word in each of its stop forms, with the rules the
+stop leaves it; the word before it, where the stop changes it; and, where a fresh start reads them otherwise, the next word and
+the one after, by each way he starts. Not in a row: the ways the last letter is read (rawm, ishmām), where he starts again when
+that is not at the next word, the start at a sūrah's first word, and a stop with an option at another value than its default.
+`tests/recorded/model.json` holds three hashes per row (2,280 rows): `default`,
 `options` and `stops`, so a failure says which moved. It holds no text.
 
 ```bash
 ./mushaf record check                    # every row read again, against the record
 ./mushaf record check warsh --surah 2    # one rāwī or sūrah (several rāwīs; --surah takes lists and ranges: 2,18-20)
-./mushaf record check --audit            # and `./mushaf audit` (below), of the same reading: a fifth less work than the two
+./mushaf record check --audit            # and `./mushaf audit` (below), of the same reading: a quarter less work than the two
 ./mushaf record take --accept            # record the readings as they are now, after an intended change
 ```
 
 A check of the whole record also fails where a key of `data/statements/keys.yaml` is a rule of no row, so that a change
 of what reads it would go unseen; the few keys no row can hold say so, with the reason, in `engine/src/keys.rs`
-(`recorded`). `engine/tests/record.rs` plants a changed statement, a missing row, a record of another format
+(`recorded`). `engine/tests/record.rs` plants a changed statement, one that moves only a stop inside an āyah, a missing row, a record of another format
 and a `take` without `--accept`.
 
 After an intended change, `check` names every row that differs (exit 1) and, where the capture of the recorded state is
-on disk (`build/recorded/`, written by `take`), the words: slot, field, before → after. Read them (a shown image for
+on disk (`build/recorded/`, written by `take`), the words: slot, field, before → after (of a word's rules, those that moved).
+A line `stop 2` is of the whole āyah 2 stopped on; `stop 2:2:3 waqf naql 2:2:2 rules` of the word 2:2:2 when 2:2:3 is stopped on
+by that form; `then` of the start after the stop (`then by`: by a way to start that is not his first). Read them (a shown image for
 anything judged by eye), then `take --accept`. `take` without `--accept` writes nothing where a reading moved. Commit the
 new `tests/recorded/model.json` with the change that moved it.
 
@@ -256,8 +263,8 @@ a register that is not well formed, is said and counts as wrong; the record keep
 
 The engine writes a word's text, lists its rule lines with a value each, and offers choices. Where two of these
 contradict each other one is wrong, and no book is needed to see it. The audit (`engine/src/audit.rs`) reads what the
-record reads, for every rāwī and sūrah, and also each word inside an āyah that has a hamzah or a stop of its own, stopped
-on in each of its forms. It holds twelve invariants (`CHECKS`):
+record reads, for every rāwī and sūrah; of the stops on single words, those on a word that has a hamzah or a stop of its
+own, in each of its forms. It holds twelve invariants (`CHECKS`):
 
 - `dead_choice`: a value offered changes what is read, and no two values of a key are one reading;
 - `twice_offered`: no two keys offer one reading;
@@ -299,7 +306,7 @@ rule's key, `why`, under what it is read, and the words by rāwī, or their coun
 kind. The run exits 1 on a contradiction that is not listed, and on a listed one that is no longer found. A partial run
 holds only the listed places it read; a count and an `under` are held only where every sūrah of the rāwī was read.
 
-**Not covered.** Of a stop inside an āyah on a word with no hamzah and no stop of its own, nothing is read.
+**Not covered.** Of a stop inside an āyah on a word with no hamzah and no stop of its own, nothing is held (the record has it).
 `line_says_drawn` says nothing where a value names no state of one letter:
 
 - lengths that no sign tells apart (`badal`, `lin_hamz`, `madd_arid`, `madd_lazim*`, the `kabir_*` ways, of which only
@@ -452,7 +459,7 @@ fix (**Problems**); **To look at** lists what a person should read but need not 
 | Book text | long Arabic runs added to changed files: 15 words or more in `data/`, 6 or more elsewhere | to look at |
 | Book quotes | `checks.book_quotes` on the changed files; skipped, with the reason, where `books/` or `sources/` is not | a problem |
 | Readings | the (rāwī, sūrah) rows `./mushaf record check` says moved, those retaken since the base and those whose explained KFGQPC words changed, read at the base and now: text, the texts of the other wujūh, rules, farsh statements; KFGQPC's verdict for the eight it prints | the changes, grouped by word; a word that agreed with KFGQPC, now differs and is not explained is a problem |
-| Stops | the same rows where their stops moved: each āyah's last word at a stop, in each stop form. Where the engine's source changed, the base cannot be read with it: the report gives the words the record names | the changes |
+| Stops | the same rows where their stops moved: each āyah's last word at a stop, in each stop form. A row whose stops moved on other words alone is counted, and the record names them (`stop 2:2:3 …`). Where the engine's source changed, the base cannot be read with it: the report gives the words the record names | the changes |
 
 A key that no row of the record has a rule of is also a problem.
 

@@ -700,7 +700,7 @@ def markdown(rep: dict, limit: int | None = None) -> str:
             L += cap([f"- {g['slot']} [{' '.join(g['ruwat'])}] {g['what']}" for g in st["groups"]])
             if st["silent"]:
                 named = ", ".join(st["silent"][:20]) + (" …" if len(st["silent"]) > 20 else "")
-                L += ["", f"{len(st['silent'])} rows moved at the stops in no word stopped on (`./mushaf record check` "
+                L += ["", f"{len(st['silent'])} rows moved at the stops in no āyah's last word (`./mushaf record check` "
                       f"names what): {named}"]
         fixed = rep["kfgqpc"]["fixed"]
         if fixed:

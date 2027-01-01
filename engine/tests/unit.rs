@@ -1,7 +1,7 @@
 //! Parts of the engine each by itself, on made input: the tests of `src/x.rs` are in the module `x`.
 
 mod canonical {
-    use mushaf_engine::canonical::json;
+    use mushaf_engine::canonical::{json, of_value};
     use serde_json::json;
 
     #[test]
@@ -11,6 +11,39 @@ mod canonical {
         assert_eq!(json(&v).unwrap(), want);
         assert_eq!(json(&json!({"y": 1, "x": 2})), json(&json!({"x": 2, "y": 1})));
         assert_ne!(json(&json!({"y": 1, "x": 2})), json(&json!({"x": 1, "y": 2})));
+    }
+
+    /// A value is written straight as its JSON is, whatever it is made of.
+    #[test]
+    fn a_value_and_its_json_are_written_the_same() {
+        #[derive(serde::Serialize)]
+        struct Unit;
+        #[derive(serde::Serialize)]
+        struct Newtype(Option<f32>);
+        #[derive(serde::Serialize)]
+        enum One {
+            Plain,
+            Of(Vec<u8>),
+            Two(i64, char),
+            Named { z: bool, a: Unit },
+        }
+        #[derive(serde::Serialize)]
+        struct All {
+            z: (Newtype, Newtype),
+            list: Vec<One>,
+            #[serde(flatten)]
+            flat: std::collections::BTreeMap<String, Vec<Vec<u8>>>,
+            by: std::collections::BTreeMap<u32, &'static str>,
+            a: f64,
+        }
+        let all = All {
+            z: (Newtype(Some(0.1)), Newtype(None)),
+            list: vec![One::Plain, One::Of(vec![]), One::Two(-1, 'ي'), One::Named { z: true, a: Unit }],
+            flat: [("m\"".into(), vec![vec![], vec![1, 2]]), ("b".into(), vec![])].into(),
+            by: [(2, "["), (10, "{")].into(),
+            a: 1.0,
+        };
+        assert_eq!(json(&all).unwrap(), of_value(&serde_json::to_value(&all).unwrap()).unwrap());
     }
 
     #[test]

@@ -1,5 +1,5 @@
 //! The readings as they were accepted: `tests/recorded/model.json` has, for each rāwī and sūrah, a hash of the default reading,
-//! one of every other reading and one of the āyah stops. A row whose hash moved is a reading that moved.
+//! one of every other reading and one of the stops, on each āyah and on each word. A row whose hash moved is a reading that moved.
 //!
 //! The hashes say where; to say which words, `take` keeps each row's capture beside the build (`build/recorded`, not
 //! committed: it is text), and a row that moved is compared with that.
@@ -197,18 +197,94 @@ fn only(k: &str, a: bool) -> String {
     format!("{k}: only {}", if a { "before" } else { "after" })
 }
 
+/// Of two lists, as of a word's rules, what each has that the other has not: the whole would hide it.
+fn apart(x: Option<&Value>, y: Option<&Value>) -> (String, String) {
+    if let (Some(Value::Array(a)), Some(Value::Array(b))) = (x, y) {
+        let left = |a: &[Value], b: &[Value]| a.iter().filter(|v| !b.contains(v)).cloned().collect::<Vec<_>>();
+        let (a, b) = (left(a, b), left(b, a));
+        if !a.is_empty() || !b.is_empty() {
+            return (short(Some(&a.into())), short(Some(&b.into())));
+        }
+    }
+    (short(x), short(y))
+}
+
+fn moved_fields(tag: &str, x: &Map<String, Value>, y: &Map<String, Value>, out: &mut Vec<String>) {
+    for f in x.keys().chain(y.keys()).collect::<BTreeSet<_>>() {
+        if x.get(f) != y.get(f) {
+            let (a, b) = apart(x.get(f), y.get(f));
+            out.push(format!("{tag} {f}: {a} → {b}"));
+        }
+    }
+}
+
 fn moved_words(tag: &str, a: &Value, b: &Value, out: &mut Vec<String>) {
     for (s, x, y) in both(&words(a), &words(b)) {
+        match (x, y) {
+            (Some(x), Some(y)) => moved_fields(&format!("{tag} {s}"), x, y, out),
+            _ => out.push(only(&format!("{tag} {s}"), x.is_some())),
+        }
+    }
+}
+
+/// The words of a capture a stop on a word is read against, by slot: the first list that has the slot has the word.
+type Against<'a> = Vec<&'a Words<'a>>;
+
+/// The same of the words that are kept only where they are otherwise than some others are (`was`, `now`): one that is not
+/// there is as it is in those.
+fn moved_from(tag: &str, (a, was): (&Value, Against), (b, now): (&Value, Against), out: &mut Vec<String>) {
+    // (of a word read through, the fields a stop has)
+    let as_in = |all: &Against, s: &String, like: &Map<String, Value>| -> Option<Map<String, Value>> {
+        let w = all.iter().find_map(|ws| ws.get(s))?;
+        Some(w.iter().filter(|(k, v)| like.contains_key(*k) || (*k == "waqf" && !v.is_null())).map(|(k, v)| (k.clone(), v.clone())).collect())
+    };
+    for (s, x, y) in both(&words(a), &words(b)) {
+        let like = x.or(y).expect("a slot of one of the two");
+        let (x, y) = (x.map(|x| (*x).clone()).or_else(|| as_in(&was, s, like)), y.map(|y| (*y).clone()).or_else(|| as_in(&now, s, like)));
+        match (x, y) {
+            (Some(x), Some(y)) => moved_fields(&format!("{tag} {s}"), &x, &y, out),
+            (x, _) => out.push(only(&format!("{tag} {s}"), x.is_some())),
+        }
+    }
+}
+
+/// What moved of the stops on single words.
+fn moved_within(a: &Value, b: &Value, out: &mut Vec<String>) {
+    let of = |v: &Value| -> BTreeMap<String, Value> {
+        let key = |s: &Value| s["at"].as_str().unwrap_or_default().split(':').map(|n| format!("{n:0>4}")).collect::<Vec<_>>().join(":");
+        v["within"].as_array().into_iter().flatten().map(|s| (key(s), s.clone())).collect()
+    };
+    let (read_a, read_b) = (words(&a["marked"]), words(&b["marked"]));
+    for (_, x, y) in both(&of(a), &of(b)) {
+        let at = x.or(y).and_then(|v| v["at"].as_str()).unwrap_or_default();
+        let tag = format!("stop {at}");
         let (Some(x), Some(y)) = (x, y) else {
-            out.push(only(&format!("{tag} {s}"), x.is_some()));
+            out.push(only(&tag, x.is_some()));
             continue;
         };
-        for f in x.keys().chain(y.keys()).collect::<BTreeSet<_>>() {
-            if x.get(f) != y.get(f) {
-                out.push(format!("{tag} {s} {f}: {} → {}", short(x.get(f)), short(y.get(f))));
+        moved_from(&tag, (&x["words"], vec![&read_a]), (&y["words"], vec![&read_b]), out);
+        for (part, base, name) in [("waqf", "words", "waqf"), ("next", "", "then"), ("starts", "next", "then by")] {
+            let (base_a, base_b) = (words(&x[base]), words(&y[base]));
+            let (was, now) = (vec![&base_a, &read_a], vec![&base_b, &read_b]);
+            if part == "next" {
+                moved_from(&format!("{tag} {name}"), (&x[part], was), (&y[part], now), out);
+                continue;
+            }
+            for (l, p, q) in both(&map(&x[part]), &map(&y[part])) {
+                let tag = format!("{tag} {name} {l}");
+                let error = |v: Option<&Value>| v.and_then(|v| v.get("error")).is_some();
+                match (p, q) {
+                    (Some(p), Some(q)) if error(Some(p)) || error(Some(q)) => moved_read(&tag, p, q, |v| v, out),
+                    (Some(p), Some(q)) => moved_from(&tag, (p, was.clone()), (q, now.clone()), out),
+                    _ => out.push(only(&tag, p.is_some())),
+                }
             }
         }
     }
+}
+
+fn map(v: &Value) -> BTreeMap<String, Value> {
+    v.as_object().map(|o| o.iter().map(|(k, v)| (k.clone(), v.clone())).collect()).unwrap_or_default()
 }
 
 fn moved_read(tag: &str, a: &Value, b: &Value, words: impl Fn(&Value) -> &Value, out: &mut Vec<String>) {
@@ -230,7 +306,6 @@ pub fn differences(a: &Value, b: &Value) -> Vec<String> {
     if a["plain_sha"] != b["plain_sha"] && out.is_empty() {
         out.push("read without marks: moved where the read with marks did not".into());
     }
-    let map = |v: &Value| v.as_object().map(|o| o.iter().map(|(k, v)| (k.clone(), v.clone())).collect::<BTreeMap<_, _>>()).unwrap_or_default();
     for (k, x, y) in both(&map(&a["choices"]), &map(&b["choices"])).filter(|(_, x, y)| x != y) {
         out.push(format!("choices {k}: {} → {}", short(x), short(y)));
     }
@@ -264,6 +339,12 @@ pub fn differences(a: &Value, b: &Value) -> Vec<String> {
             }
         }
     }
+    // (the stop on an āyah's last word is among both: what its āyah's stop says of it is said once)
+    let mut within = vec![];
+    moved_within(a, b, &mut within);
+    let plain = |l: &str| l.strip_prefix("stop ").and_then(|l| l.split_once(' ')).map(|l| l.1.to_owned());
+    let said: BTreeSet<String> = out.iter().filter_map(|l| plain(l)).collect();
+    out.extend(within.into_iter().filter(|l| plain(l).is_none_or(|l| !said.contains(&l))));
     out
 }
 

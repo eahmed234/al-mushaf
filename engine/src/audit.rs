@@ -1,8 +1,8 @@
 //! What the engine says of a word against itself: the text it writes, the rule lines it lists with the value of each, and
 //! the choices it offers. Where two of them contradict each other one is wrong, and no book is needed to see it, so it is
 //! looked for everywhere the record reads (`record.rs`): every sūrah through, every switch, every āyah stopped on in every
-//! form; and every word inside an āyah that has a hamzah or a stop of its own, stopped on in each of its forms. (Of a stop
-//! there on any other word nothing is read here.)
+//! form; and every word that has a hamzah or a stop of its own, stopped on by itself in each of its forms. (Of such a stop
+//! on any other word nothing is held here.)
 //!
 //! [`CHECKS`] names what is held. Each is a function of its own over what was read, with no engine in it, so that a test
 //! hands it a broken reading. What is found and known is in `data/audit_open.yaml` ([`Register`]); the run fails on what is
@@ -30,7 +30,7 @@ use crate::engine::Engine;
 use crate::keys::{self, AtStop, Family};
 use crate::pack::product;
 use crate::rawi::{Rawi, Ruwat};
-use crate::record::{Capture, Under, Watch, capture_seen};
+use crate::record::{Capture, Under, Watch, capture_seen, own_stop};
 use crate::relations::{FarshRead, Offered, Scope, Selection, farsh_key};
 use crate::rules::hamz::article_lam;
 use crate::rules::{Ctx, Passage, RULES, Site, waqf};
@@ -1217,32 +1217,6 @@ impl<'e> Row<'e> {
         Ok(())
     }
 
-    /// Every word stopped on whose rules or letters a stop may touch otherwise than waṣl has them: one with a hamzah, and one
-    /// whose rasm the books stop on in a way of its own; in every form it has. (An āyah's last word is stopped on by the
-    /// record too.)
-    fn stops(&mut self, words: &[Slot]) -> Res<()> {
-        for (n, x) in words.iter().enumerate() {
-            let alone = self.e.span(self.rawi, Ref::words(*x, *x), Some(true), &Chosen::new())?;
-            if alone.rasm.is_empty() && !alone.word(0)?.iter().any(|s| s.hamzah.is_some()) {
-                continue;
-            }
-            let from = words[n.saturating_sub(2)];
-            let c = self.e.choices(self.rawi, Ref::words(from, *x), Some(true), &Chosen::new(), false)?;
-            let mut read = |choice: &Chosen, form: Option<&str>| {
-                let Ok(r) = c.resolve(choice, false) else { return Ok(()) };
-                self.look(&c, Under::Stop(form), &r, &c.words(&r, false)?)
-            };
-            read(&Chosen::new(), None)?;
-            if c.forms.len() > 1 {
-                for (l, _) in &c.forms {
-                    read(&Chosen::from([("waqf".into(), l.clone())]), Some(l))?;
-                }
-            }
-            self.names(&c)?;
-        }
-        Ok(())
-    }
-
     /// No two names of a stop's forms are one reading: the same letters, stop mode and length.
     fn names(&mut self, c: &Choices) -> Res<()> {
         let Some(w) = c.ran.p.words.get(c.span.len() - 1).filter(|_| c.forms.len() > 1) else { return Ok(()) };
@@ -1364,28 +1338,36 @@ impl<'e> Watch<'e> for Looking<'e> {
             self.failed.get_or_insert(e);
         }
     }
+    fn looks_at(&mut self, c: &Choices<'e>) -> Res<bool> {
+        let is = own_stop(&c.span)?;
+        if is {
+            self.row.names(c)?;
+        }
+        Ok(is)
+    }
 }
 
 /// What is found in a rāwī's sūrah, and every text its words have.
 pub type Found = (Vec<Fault>, Vec<Written>);
 
 pub fn row(e: &Engine, rawi: Rawi, sura: u32) -> Res<Found> {
-    read(e, rawi, sura)?.1
+    read(e, rawi, sura, true)?.1
 }
 
 /// The sūrah as the record has it, and what is found in it: an error of the audit's own leaves the capture.
 pub fn capture(e: &Engine, rawi: Rawi, sura: u32) -> Res<(Capture<'_>, Res<Found>)> {
-    let ((c, plain), found) = read(e, rawi, sura)?;
+    let ((c, plain), found) = read(e, rawi, sura, false)?;
     Ok((c.whole(&plain), found))
 }
 
 type Read<'e> = (Capture<'e>, Vec<Word<'e>>);
 
-fn read(e: &Engine, rawi: Rawi, sura: u32) -> Res<(Read<'_>, Res<Found>)> {
+/// `alone`: for the audit and no record.
+fn read(e: &Engine, rawi: Rawi, sura: u32, alone: bool) -> Res<(Read<'_>, Res<Found>)> {
     let (default, texts, about, offer) = Default::default();
     let row = Row { e, rawi, out: vec![], default, offer, texts, written: vec![], about };
     let mut l = Looking { row, failed: None };
-    let (c, plain) = capture_seen(e, rawi, sura, &mut l)?;
+    let (c, plain) = capture_seen(e, rawi, sura, alone, &mut l)?;
     let found = match l.failed {
         Some(e) => Err(format!("{} {sura}: {e}", rawi.name())),
         None => rest(l.row, sura, &c, &plain),
@@ -1410,7 +1392,6 @@ fn rest<'e>(mut row: Row<'e>, sura: u32, c: &Capture<'e>, plain: &[Word<'e>]) ->
         }
     }
     row.offered(&o);
-    row.stops(&o.order)?;
     row.ties(sura)?;
     row.context(plain)?;
     Ok((row.out, row.written))
