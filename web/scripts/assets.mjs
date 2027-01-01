@@ -187,6 +187,10 @@ function publishLayout({ id, base, first, last }, { lines, heads }, index) {
   for (let p = 1; p < first; p++) juz[p - 1] = null;
   if (kf) for (const { page, ref } of heads) juz[page - 1] = juzOfAyah.get(ref.split("-")[0].split(":").slice(0, 2).join(":")) ?? null;
   surahs.sort((a, b) => a.n - b.n);
+  // the sūrah of each page's first word, page 1 first, as the juzʾ is indexed (src/nav.ts surahOfPage)
+  const pageSurah = [];
+  for (let p = 1; p < first; p++) pageSurah[p - 1] = null;
+  for (const { page, ref } of heads) pageSurah[page - 1] = +ref.split(":")[0];
   // the juzʾ: every page of the layout has one, they run 1 to 30 without a step back or a gap; else none is published
   if (kf) {
     const bad = juzProblems(juz, first, last);
@@ -232,6 +236,7 @@ function publishLayout({ id, base, first, last }, { lines, heads }, index) {
   writeFileSync(join(out, "site.json"), JSON.stringify({
     schema: 3,
     surahs,
+    pageSurah,
     ...(kf ? { juz } : {}),
     ruwat,
     ayat,

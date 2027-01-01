@@ -25,7 +25,7 @@ import { pageChoice, resolve, Refused, changedSlots, type Pack, type Choice } fr
 import type { Readings } from "./readings.ts";
 import { firstThatLoads, LoadError } from "./load.ts";
 import { versionLine } from "./version.ts";
-import { carriedWord } from "./nav.ts";
+import { carriedWord, surahOfPage } from "./nav.ts";
 import { ayahAt, ayatOf, runsOf } from "./ayat.ts";
 import { lentChoices, knownChoices, shownBoxes } from "./sets.ts";
 import { marksAyah, placeLink } from "./share.ts";
@@ -47,7 +47,7 @@ import { makeTurner } from "./turner.ts";
 import { Recent, drawingKey } from "./prepared.ts";
 import { backStack } from "./backstack.ts";
 import { monoStyle } from "./mono.ts";
-import { readColour, themeOf, THEME_COLOR, dressBars, PAGE_MARKS, type PageColour } from "./theme.ts";
+import { readColour, themeOf, THEME_COLOR, dressBars, PAGE_MARKS, still, type PageColour } from "./theme.ts";
 import { nightStyle } from "./night.ts";
 import { wakeKeeper, browserWake } from "./wake.ts";
 import * as mg from "./margin.ts";
@@ -349,7 +349,7 @@ function storePlace(page: number) {
 function nearest(p: number): number {
   return allPages.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a), allPages[0]);
 }
-const surahAt = (page: number) => [...site.surahs].reverse().find((s) => s.page <= page)?.n ?? 1;
+const surahAt = (page: number) => surahOfPage(site.surahs, site.pageSurah, page);
 /** A page turn from the page itself (a swipe or an edge tap) hides the phone's bars; the bar's own buttons keep them. */
 function go(page: number, fromPage = false, seek: typeof state.sought = null, goal: Goal = { page }) {
   if (+pageIn.value !== page || goal.line !== undefined) { endStop(); state.why = null; }
@@ -413,7 +413,7 @@ addEventListener("keydown", (e) => {
   const on = { ArrowDown: 0.12, ArrowUp: -0.12, PageDown: 0.88, PageUp: -0.88, " ": e.shiftKey ? -0.88 : 0.88 }[e.key];
   if (on === undefined || e.ctrlKey || e.metaKey || e.altKey || !(scrolling() || settings.free)) return;
   e.preventDefault();
-  if (scrolling()) main.scrollBy({ top: on * main.clientHeight, behavior: Math.abs(on) < 0.5 || e.repeat || reduced() ? "auto" : "smooth" });
+  if (scrolling()) main.scrollBy({ top: on * main.clientHeight, behavior: Math.abs(on) < 0.5 || e.repeat || still() ? "auto" : "smooth" });
   else if (Math.abs(on) > 0.5) turnBy(on > 0 ? 1 : -1);
 });
 /** Read another rāwī (the picker, or the hidden select): a history entry. Comparing with him swaps the two. */
@@ -901,7 +901,6 @@ function fillLeaf(d: Turn) {
   void prepare(at).then((s) => { if (s && leafOf === as && !leaf.hidden) put(s); });
 }
 
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const turner = makeTurner({
   main, leaf,
   width: () => main.offsetWidth,
@@ -916,7 +915,7 @@ const turner = makeTurner({
     // not ready: its placeholder stays where the slide left it
     if (state.shownKey === was) placeholder(to.page);
   },
-  reduced,
+  reduced: () => still(),
 });
 
 /** One page on or back, for a key, a button or an edge tap. */
@@ -1210,7 +1209,7 @@ initTour({ atStop, canRead, choices, draw, leftOut, showLinkNote, switchLang, sy
 initFreetext({ area, areaKey, compared, draw, drawIn, dressed, headRoom, keyFor, layOut, noteDrawn, outerMargin, paint, pitchHere, prepareAround, quarterColumn, read, scrolling, shown });
 initZoom({ changeLayout, draw, noteDrawn, paint, prepareAround, saveState, scrolling, setText, shown, syncBack, turner });
 initPinch({ dropGesture, lineAt, scrolling, setText, strip, turner, wordAt });
-initScroll({ areaKey, buildSection, drawFailed, go, juzOf, juzSide, keyFor, layOut, leftOut, partsOf, placeholderHtml, prepareAround, putText, read, reduced, saveState, scrolling, showBeside, shown, shownOf, showPosition, soughtIn, storePlace, surahAt, surahName, timed, wordStops });
+initScroll({ areaKey, buildSection, drawFailed, go, juzOf, juzSide, keyFor, layOut, leftOut, partsOf, placeholderHtml, prepareAround, putText, read, reduced: () => still(), saveState, scrolling, showBeside, shown, shownOf, showPosition, soughtIn, storePlace, surahAt, surahName, timed, wordStops });
 initKeys({ neighbour, paint, scrolling, surfaces, turnBy, turner });
 initSettings({ adopt, canRead, carried, draw, lent, needPrint, noteGone, pending, read, sayCouldNot, scrolling, setRawi, showPosition, showWays, spreads, storePlace, takeRawi, turner, wujuhOf });
 

@@ -17,6 +17,13 @@ export const readColour = (state: unknown): PageColour => {
 export const themeOf = (colour: PageColour, deviceDark: boolean, monochrome = false): Theme =>
   (colour === "mono" || (colour === "auto" && monochrome) ? "mono" : colour === "night" || (colour === "auto" && deviceDark) ? "night" : "day");
 
+/** Whether nothing is to move: the device asks for less motion, or the page is black and white, which is for screens without
+ *  colour. Those redraw slowly, and one need not say so: the phone it was made for reports neither less motion nor a lack of
+ *  colour. The one place the reader's script asks; app.css says it again for its own animations (test/theme.test.ts holds
+ *  the two together). */
+export const still = (lessMotion: boolean = matchMedia("(prefers-reduced-motion: reduce)").matches,
+  theme: string | undefined = globalThis.document?.documentElement.dataset.theme): boolean => lessMotion || theme === "mono";
+
 /** The browser's own bars (`meta theme-color`): the page's colour (tokens.css `--page`). */
 export const THEME_COLOR: Record<Theme, string> = { day: "#FFFFFF", night: "#171614", mono: "#FFFFFF" };
 

@@ -1,6 +1,7 @@
 /** A sheet on a phone dragged away by its grabber or header: it follows the finger, and closes past a quarter of its
  *  height or on a flick (src/turn.ts `sheetCloses`), else returns. A drag inside its scrolled content scrolls, as ever. */
 import { sheetCloses, speed } from "./turn.ts";
+import { still } from "./theme.ts";
 
 export interface SheetDrag {
   /** Is it a sheet now (not a drop-down on a wide screen)? */
@@ -13,7 +14,6 @@ export interface SheetDrag {
 }
 
 const SLOP = 6, MS = 200;
-const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function dragToClose(el: HTMLElement, o: SheetDrag): void {
   let g: { id: number; y: number; dy: number; on: boolean; dir: 1 | -1; samples: [number, number][] } | null = null;

@@ -155,7 +155,7 @@ export function openCard(slot: string) {
     (DEV ? `<span class="slot">${esc(slot)}</span>` : "") + `</div><button class="klink link" data-key-link>${t("Key")}</button><button class="x ib" aria-label="${t("Close the word card")}">${CLOSE_ICON}</button></div>` +
     `<div class="cbody">` + placeNote(r, slot) + stopHead.notes + rukuNote(r.view, slot) +
     (it.text == null ? `<div class="note">${t("No written text for this rāwī here; Ḥafṣ’s is drawn in grey.")}</div>` : "") +
-    (ch ? `<div class="note"><span class="tag">${t("changed by your choices")}</span></div>` : "") +
+    (ch ? `<div class="tag">${t("changed by your choices")}</div>` : "") +
     otherReading(r, slot) +
     (items.length ? `<ul>${items.join("")}</ul>` : r.stops?.on.has(slot) ? "" : `<div class="note">${r.stops?.slots.has(slot) ? t("No rule on this word.") : t("No rule on this word in the joined reading.")}</div>`) +
     stopSection(r, slot, shown) + `<div class="act-note" role="status"></div></div>` + cardFoot(stopHead.button, cardActs(r, slot));

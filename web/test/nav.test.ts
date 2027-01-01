@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildRuwat, parseCountNames, parseReadersRuwat, parseRuwatPy, ruwatProblems } from "../src/ruwat.ts";
-import { hafsAyat, hafsOf, ownOf, type HafsAyat, ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, latinMarks, matchSurahs, carriedWord, foldName, noSuchAyah, placeAsked, surahPlaces } from "../src/nav.ts";
+import { hafsAyat, hafsOf, ownOf, type HafsAyat, ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, latinMarks, matchSurahs, carriedWord, foldName, noSuchAyah, placeAsked, surahPlaces, surahOfPage } from "../src/nav.ts";
 import type { PageView } from "../src/layout.ts";
+import { readerSource } from "./reader_sources.ts";
 import { REPO, VIEWS } from "../scripts/node.ts";
 
 const RUWAT_PY = readFileSync(join(REPO, "mushaf_core/ruwat.py"), "utf8");
@@ -143,6 +144,27 @@ test("āyah index: Ḥafṣ's from the page views is KFGQPC's page for every āy
   assert.deepEqual(kf.filter((a) => ayahPage(hafs, a.sora, a.aya_no) !== a.page), []);
   // al-Baqarah: one āyah fewer in Warsh's count (the views' own numbers, render/numbering.py)
   assert.equal(hafs[1].length - warsh[1].length, 1);
+});
+
+test("the sūrah named beside a page is its first word's, though a later one's header is the page's last line", () => {
+  // as pages 547 to 549 of the Madinah print: 60 starts on 548 (its header), its words on 549
+  const surahs = [{ n: 59, page: 545 }, { n: 60, page: 548 }], begins: (number | null)[] = [];
+  begins[546] = 59; begins[547] = 59; begins[548] = 60;
+  const named = (b: (number | null)[] | undefined) => [547, 548, 549].map((p) => surahOfPage(surahs, b, p));
+  assert.deepEqual(named(begins), [59, 59, 60]);
+  assert.deepEqual(named(undefined), [59, 60, 60], "broken input: the old rule, which data without the field still has");
+  assert.equal(surahOfPage(surahs, [null], 545), 59, "a page the layout has not");
+  assert.match(readerSource(), /surahOfPage\(site\.surahs, site\.pageSurah, page\)/, "the reader asks it");
+});
+
+test("the published site tables give every page its first word's sūrah", { skip: !existsSync(join(REPO, "web/public/site.json")) && "nothing published (npm run assets)" }, () => {
+  const site = JSON.parse(readFileSync(join(REPO, "web/public/site.json"), "utf8")) as { layouts: { first: number; last: number; base: string }[];
+    surahs: { n: number; page: number }[]; pageSurah?: (number | null)[] };
+  const unnamed = (begins: (number | null)[]) => Array.from({ length: 604 }, (_, i) => i + 1).filter((p) => !(begins[p - 1]! >= 1 && begins[p - 1]! <= 114));
+  assert.deepEqual(unnamed(site.pageSurah ?? []), []);
+  assert.deepEqual(unnamed((site.pageSurah ?? []).slice(1)), [604], "broken input: a page left out");
+  // page 548: sūrah 59's lines and, last, sūrah 60's header (./mushaf page hafs 548)
+  assert.deepEqual([surahOfPage(site.surahs, site.pageSurah, 548), surahOfPage(site.surahs, undefined, 548)], [59, 60]);
 });
 
 test("sūrah search: number, Latin name without marks or article, Arabic name without vowels", () => {

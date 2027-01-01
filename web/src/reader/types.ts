@@ -16,6 +16,9 @@ export interface Site {
   surahs: { n: number; name: string | null; en?: string | null; page: number }[];
   /** The juzʾ each page begins in, page 1 first (assets.mjs, from KFGQPC's Ḥafṣ data; absent without it). */
   juz?: number[];
+  /** The sūrah of each page's first word, page 1 first (assets.mjs, from the page's `ref`; absent from data published before it:
+   *  src/nav.ts `surahOfPage`). */
+  pageSurah?: (number | null)[];
   /** The twenty ruwāt in the canonical order (assets.mjs, src/ruwat.ts: mushaf_core/ruwat.py, data/readers.yaml). */
   ruwat: RawiEntry[];
   /** Per rāwī: the āyah index of his numbering (src/nav.ts), the count's id and name; `ruling: false` for Ḥafṣ's count

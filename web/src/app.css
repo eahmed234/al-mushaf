@@ -7,6 +7,9 @@
   /* the interface's sizes under 15 px, and their leadings */
   --f115: 11.5px; --f125: 12.5px; --f13: 13px; --f135: 13.5px; --f14: 14px;
   --lh135: 1.35; --lh14: 1.4; --lh145: 1.45; --lh15: 15px; --lh16: 16px; --lh17: 17px; --lh18: 18px; }
+/* The web view's own flash over what is touched is off: on a screen that redraws slowly it flickers the whole page at every
+   touch of a word. A press is answered by the app: a button gives a little (button:active), the word in hand is framed. */
+:root { -webkit-tap-highlight-color: transparent; }
 * { box-sizing: border-box; }
 ::selection { background: var(--blush); color: var(--ink); }
 html, body { height: 100%; }
@@ -18,8 +21,8 @@ body.dev .dev-only { display: flex !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0);
   white-space: nowrap; border: 0; }
 [lang=ar] { font-family: var(--ar); }
-/* right to left (Settings, "Language"): the interface's Arabic in the system's face; the reading area is the muṣḥaf's, not the
-   interface's, so it is laid out as in English and only its sentences turn */
+/* right to left (Settings, "Language"): the interface's Arabic in the interface's own face (`--ui`); the reading area is the
+   muṣḥaf's, not the interface's, so it is laid out as in English and only its sentences turn */
 :root[lang=ar] { font-family: var(--ui);
   /* Arabic reads much smaller than Latin at one size: nothing of the interface under 14.5 px, nor its lines close set */
   --f115: 14.5px; --f125: 14.5px; --f13: 14.5px; --f135: 14.5px; --f14: 14.5px;
@@ -179,7 +182,13 @@ body.dev :is(main, .leaf) .page h2 { position: static; width: auto; height: auto
 /* the words a choice has just changed (src/flash.ts): marked for a moment, then gone */
 .surface rect.flash { pointer-events: none; animation: flash 1.2s linear both; }
 @keyframes flash { 0%, 66% { opacity: 1; } to { opacity: 0; } }
+/* Still where the device asks for less motion, and in black and white (src/theme.ts `still`). Each rule under that media query
+   is said again for the theme, since CSS cannot join the two (test/theme.test.ts). */
 @media (prefers-reduced-motion: reduce) { .surface rect.flash { animation: none; } }
+:root[data-theme=mono] .surface rect.flash { animation: none; }
+/* Nor does any colour fade in black and white, where a fade is a run of half-drawn greys (less motion keeps those fades).
+   !important: over whatever selector sets a transition, and any added later. */
+:root[data-theme=mono], :root[data-theme=mono] *, :root[data-theme=mono] *::before, :root[data-theme=mono] *::after { transition: none !important; }
 /* free text: the number of each printed page, in the margin beside the line it begins on */
 .pmark { position: absolute; right: 0; transform: translateY(-50%); min-width: 20px; text-align: center; font-size: var(--f125); line-height: 1; color: var(--mute);
   pointer-events: none; font-variant-numeric: tabular-nums; }
@@ -235,6 +244,8 @@ body.flow.free .surface { background: none; border: 0; border-radius: 0; }
 @media (prefers-reduced-motion: reduce) {
   .page.turn, .page.in-left, .page.in-right, .placeholder .surface span { animation: none; }
 }
+:root[data-theme=mono] .page.turn, :root[data-theme=mono] .page.in-left, :root[data-theme=mono] .page.in-right,
+:root[data-theme=mono] .placeholder .surface span { animation: none; }
 
 /* --- the panes' headings, and the key and the view settings (the Page pane) --- */
 .sh-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 8px; }
@@ -365,12 +376,19 @@ button.rw[aria-disabled=true] { color: var(--dim); cursor: default; }
 .gp { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .gp[hidden] { display: none; }
 .fields { display: flex; gap: 8px; align-items: flex-end; }
-.f { display: flex; flex-direction: column; gap: 3px; font-size: var(--f125); line-height: var(--lh16); color: var(--mute); }
+/* (a field's label is positioned: above a pane's scroller, the focus ring of a field in a block that is not was drawn with the row
+   squashed to a few px by an Android phone's web view (Chrome 159); on the field itself, `position` leaves the ring cut) */
+.f { position: relative; display: flex; flex-direction: column; gap: 3px; font-size: var(--f125); line-height: var(--lh16); color: var(--mute); }
 .f.grow { flex: 1 1 0; min-width: 0; }
 .f.ay { width: 96px; flex: none; }
 #goto input[type=search], #goto input[type=number] { height: 44px; width: 100%; text-align: start; padding: 0 12px; font-size: 16px;
   border: 1.5px solid var(--ink); border-radius: 12px; background: var(--page); color: var(--ink); }
 #goto input::placeholder { color: var(--mute); }
+/* a search field's cross is the interface's, not the browser's blue: a mask over the ink, so night and black and white follow; the
+   box is the field's height inside its border, to be pressed */
+input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 32px; height: 41px; margin: 0; cursor: pointer; background: var(--ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat; }
 #goto input[aria-invalid=true] { border-style: dashed; }
 button.primary { height: 44px; min-width: 72px; background: var(--ink); color: var(--on); font-weight: 600; }
 /* a refusal (and what a button did): said in ink, in a box of its own */
@@ -389,6 +407,7 @@ button.primary { height: 44px; min-width: 72px; background: var(--ink); color: v
 .slist .here { font-size: var(--f125); font-weight: 600; color: var(--ink); margin-inline-start: 6px; }
 .slist .sp { font-size: var(--f13); color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .slist .empty { padding: 12px 10px; color: var(--mute); }
+#marks-list > .empty { padding-inline: 0; }   /* (with no rows to line up with: at the column's edge, as the button over it) */
 /* what a search found in the text, and the bookmarks */
 .slist .lh { padding: 14px 10px 6px; font-size: var(--f125); font-weight: 600; color: var(--mute); border-bottom: 1px solid var(--line); }
 .slist button.hit { display: block; padding: 8px 10px; text-align: start; }
@@ -456,21 +475,21 @@ button.primary { height: 44px; min-width: 72px; background: var(--ink); color: v
 /* every other choice of the reader's: a row at the pane's foot */
 details.all { margin-top: auto; border-top: 1px solid var(--line); }
 /* the way to the key, at the foot of the choices */
-.kfoot { margin-top: auto; padding: 0 20px; border-top: 1px solid var(--line); }
+.kfoot { margin-top: auto; padding: 0 16px; border-top: 1px solid var(--line); }
 details.all + .kfoot { margin-top: 0; }
 .kfoot button.link { display: inline-flex; align-items: center; min-height: 44px; color: var(--mute); }
-details.all > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 20px;
+details.all > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 16px;
   cursor: pointer; font-size: 15px; font-weight: 600; list-style: none; }
 details.all > summary::-webkit-details-marker { display: none; }
 details.all > summary .n { font-size: var(--f13); font-weight: 400; color: var(--mute); font-variant-numeric: tabular-nums; }
 details.all[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
-.filter { padding: 0 20px 8px; }
+.filter { padding: 0 16px 8px; }
 .filter input { width: 100%; height: 44px; padding: 0 12px; font: inherit; color: var(--ink); background: var(--page);
   border: 1.5px solid var(--ink); border-radius: 12px; }
-details.grp > summary { cursor: pointer; padding: 0 20px; min-height: 44px; line-height: 44px; font-size: var(--f13); font-weight: 500;
+details.grp > summary { cursor: pointer; padding: 0 16px; min-height: 44px; line-height: 44px; font-size: var(--f13); font-weight: 500;
   color: var(--ink); border-top: 1px solid var(--line); }
-#opt-groups > .empty { padding: 4px 20px 16px; color: var(--mute); }
-.psec .empty { padding: 4px 20px; color: var(--mute); }
+#opt-groups > .empty { padding: 4px 16px 16px; color: var(--mute); }
+.psec .empty { padding: 4px 16px; color: var(--mute); }
 .sub { padding: 10px 16px 0; font-size: var(--f13); color: var(--mute); }
 .opt { padding: 10px 16px 6px; transition: background-color .4s var(--ease); }
 .opt.flash { background: var(--table); }
@@ -499,11 +518,11 @@ details.grp > summary { cursor: pointer; padding: 0 20px; min-height: 44px; line
 .diffs .nextbar .note { margin: 0; }
 .diffs .nextbar .note:not(:empty) { margin-top: 6px; }
 .ph-h { margin: 8px 0 0; padding: 12px 16px 0; border-top: 1px solid var(--line); font-size: 15px; }
-.undone { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 20px 6px; font-size: var(--f13); }
+.undone { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 16px 6px; font-size: var(--f13); }
 .undone button { font-weight: 600; flex: none; }
-.sets > h3 { margin: 10px 20px 6px; }
+.sets > h3 { margin: 10px 16px 6px; }   /* (at the column's edge, as the options over it; the rows under it with it) */
 .sets ul { list-style: none; margin: 0; padding: 0; }
-.sets li { display: flex; align-items: center; padding-block: 0; padding-inline: 20px 6px; border-top: 1px solid var(--line); }
+.sets li { display: flex; align-items: center; padding-block: 0; padding-inline: 16px 6px; border-top: 1px solid var(--line); }
 .sets .set { flex: 1 1 auto; min-width: 0; min-height: 50px; height: auto; border: 0; border-radius: 0; background: none; padding: 6px 0; display: block; text-align: start; white-space: normal; }
 .sets .set .nm { display: block; font-size: var(--f14); font-weight: 600; }
 .sets .set small { font-size: var(--f125); color: var(--mute); font-weight: 400; }
@@ -511,8 +530,8 @@ details.grp > summary { cursor: pointer; padding: 0 20px; min-height: 44px; line
 .sets .set[aria-pressed=true] small { color: inherit; }
 .sets .set[aria-pressed=true] .nm::before { content: "✓ "; }
 .sets li .x { width: 44px; min-height: 44px; padding: 0; border: 0; background: none; justify-content: center; flex: none; }
-.sets .keepset { margin: 6px 20px 4px; font-weight: 600; }
-.nameset { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 6px 20px; }
+.sets .keepset { margin: 6px 16px 4px; font-weight: 600; }
+.nameset { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 6px 16px; }
 .nameset label { flex: 1 1 100%; font-size: var(--f125); color: var(--mute); display: grid; gap: 4px; }
 .nameset input { min-height: 44px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--ink); background: var(--page); border: 1.5px solid var(--ink); border-radius: 12px; }
 .opt-h .qw { height: 26px; width: auto; vertical-align: middle; }
@@ -629,8 +648,8 @@ details.shahid > summary.cites { min-height: 44px; padding-block: 8px 19px; marg
 :is(#card, #tour) .citerow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
 :is(#card, #tour) .citerow .cites { min-width: 0; margin: 0; }
 #card .change { flex: none; min-height: 40px; padding: 0 14px; font-size: var(--f14); font-weight: 600; }
-:is(#card, #tour) .tag { display: inline-block; margin-inline-start: 6px; padding: 0 8px; border-radius: 12px; font-size: var(--f125); font-weight: 600;
-  background: var(--table); border: 1px solid var(--line); color: var(--ink); }
+/* (the word is not as it was, said under its place: a statement, set as that line is and not as a control) */
+#card .tag { margin-top: 2px; font-size: var(--f13); font-weight: 500; color: var(--ink); }
 /* the card's stop: "Stop here" beside the word's place, then the stop's forms and "Read on" (src/stops.ts) */
 #card .stopbox { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 6px; justify-items: start; }
 #card .stopbox .note { font-size: var(--f13); line-height: var(--lh14); margin: 0; }
@@ -873,6 +892,8 @@ body[data-tour].comparing #foot { display: flex; }
   #opening { animation-duration: 0s; }
   #opening .bar i { transition: none; }
 }
+:root[data-theme=mono] #opening { animation-duration: 0s; }
+:root[data-theme=mono] #opening .bar i { transition: none; }
 #opening p { margin: 0; line-height: 1.6; }
 #opening .nm { font-size: 24px; font-weight: 600; font-variation-settings: "FLAR" 100; }
 #opening .wait { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 16px; color: var(--mute); }
@@ -887,6 +908,7 @@ body[data-startup=failed] #opening { display: none; }
   .surface, body.flow.free .surface { forced-color-adjust: none; background: var(--page); }
   #home[href] .waw, #goto-home .waw, #opening .waw, .rhead .ribbon, .kinds .sg, #key-stops .sg { fill: CanvasText; }
   .sw { forced-color-adjust: none; }
+  input[type=search]::-webkit-search-cancel-button { forced-color-adjust: none; background: CanvasText; }
   :is(#cmp-switch, .zfit, .pick) button[aria-pressed=true], #mark-page[aria-pressed=true], .sets .set[aria-pressed=true],
   .tabs button[aria-selected=true], :is(.seg, .tswitch, #card .forms) button[aria-checked=true],
   :is(.juz-grid, .quarters, .slist) button[aria-current=true], #card .cfoot [aria-pressed=true] {

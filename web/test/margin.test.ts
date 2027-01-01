@@ -221,6 +221,28 @@ test("no tab is positioned (a positioned one is a layer of its own over the pane
   assert.deepEqual(placed(css.replace("color: var(--mute); white-space: nowrap; }\n#mtabs", "color: var(--mute); position: relative; white-space: nowrap; }\n#mtabs")), ["#mtabs button"], "broken input");
 });
 
+test("the label of each field in Go to is positioned (a focused field over the list was drawn squashed on one phone)", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const pane = html.slice(html.indexOf('id="goto"'), html.indexOf('id="pane-settings"'));
+  const fields = [...pane.matchAll(/<input id="([\w-]+)" type="(?:text|search|number)"/g)];
+  const unplaced = (css: string) => fields.filter((m) => {
+    const before = pane.slice(0, m.index), label = before.slice(before.lastIndexOf("<label"));
+    const classes = label.includes("</label>") ? [] : (/^<label class="([^"]*)"/.exec(label)?.[1].split(" ") ?? []);
+    return !classes.some((c) => new RegExp(`^\\.${c} \\{[^}]*position: relative`, "m").test(css));
+  }).map((m) => m[1]);
+  assert.deepEqual(fields.map((m) => m[1]), ["goto-q", "goto-ayah", "goto-page"]);
+  const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
+  assert.deepEqual(unplaced(css), []);
+  assert.deepEqual(unplaced(css.replace(".f { position: relative; ", ".f { ")), ["goto-q", "goto-ayah", "goto-page"], "broken input: the rule taken out");
+});
+
+test("the web view draws no highlight of its own over what is touched (it flickered the whole page on one phone)", () => {
+  const set = (css: string) => [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{[^{}]*-webkit-tap-highlight-color:\s*([^;}]+)/g)].map((m) => `${m[1].trim()} ${m[2].trim()}`);
+  const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
+  assert.deepEqual(set(css), [":root transparent"]);
+  assert.deepEqual(set(css.replace(":root { -webkit-tap-highlight-color: transparent; }", "")), [], "broken input: the rule taken out");
+});
+
 test("a page field emptied and left keeps its page", () => {
   assert.equal(typedPage("12"), 12);
   for (const none of ["", "  ", "abc"]) assert.equal(typedPage(none), null, JSON.stringify(none));

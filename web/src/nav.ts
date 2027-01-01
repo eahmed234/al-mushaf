@@ -171,6 +171,13 @@ export function splitQuery(query: string): { surah: string; ayah: number | null 
 
 export interface SurahRow { n: number; name: string | null; en?: string | null; page: number }
 
+/** The sūrah a page is named after beside its text: the one its first word is in (`begins`, the site table's `pageSurah`, page 1
+ *  first), as the drawn page's head has it. Without it (a copy of the data from before) the last sūrah that starts on or before
+ *  the page, which names a page whose last line is a sūrah's header after the sūrah still to come. */
+export function surahOfPage(surahs: readonly Pick<SurahRow, "n" | "page">[], begins: readonly (number | null)[] | undefined, page: number): number {
+  return begins?.[page - 1] ?? [...surahs].reverse().find((s) => s.page <= page)?.n ?? 1;
+}
+
 /** The sūrahs a query matches, best first: a number (the sūrah itself, then those whose number starts with it), else
  *  the Latin or Arabic name containing the query (folded): a name that is the query first, then those that start with
  *  it, then the rest. Empty query: all. An āyah after

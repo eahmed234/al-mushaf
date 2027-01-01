@@ -17,6 +17,7 @@ import { citeLine, placeOf, rowWujuh, ayahOf, offered, readingChoice, type CatKe
 import { offer, open, press } from "../settle.ts";
 import * as mg from "../margin.ts";
 import { panelBody, panel, $, optBtn, rawiSel, live, across } from "./dom.ts";
+import { still } from "../theme.ts";
 import type { Reading } from "./types.ts";
 import { state } from "./state.ts";
 import { holdFlash } from "./flash.ts";
@@ -381,7 +382,7 @@ export function flash(key: string) {
   if (asked) { state.cardBack = null; el.querySelector<HTMLElement>(`[aria-checked="true"], button`)?.focus({ preventScroll: true }); }
   if (word) { state.held = { page: state.current[0].page, slot: word }; fitMargin(); }
   // scroll the pane only (scrollIntoView would move the page too)
-  panel.scrollTo({ top: panel.scrollTop + el.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight / 3, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  panel.scrollTo({ top: panel.scrollTop + el.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight / 3, behavior: still() ? "auto" : "smooth" });
   el.classList.add("flash");
   setTimeout(() => el.classList.remove("flash"), 1600);
 }

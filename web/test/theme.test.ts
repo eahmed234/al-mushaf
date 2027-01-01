@@ -2,8 +2,8 @@
  *  colour (src/tokens.css) is readable on every ground it is set on. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { barsFor, dressBars, PAGE_MARKS, readColour, THEME_COLOR, themeOf } from "../src/theme.ts";
+import { readdirSync, readFileSync } from "node:fs";
+import { barsFor, dressBars, PAGE_MARKS, readColour, still, THEME_COLOR, themeOf } from "../src/theme.ts";
 import { contrast, nightStyle, PAPER } from "../src/night.ts";
 import { monoStyle, PAPER_MONO } from "../src/mono.ts";
 import { SLICE_STYLE } from "../src/style.ts";
@@ -132,4 +132,55 @@ test("the page's words stay readable on the boxes behind them at night", () => {
   const low = (fill: string) => colours.filter((c) => contrast(c, fill) < 4.5);
   assert.deepEqual(low(PAGE_MARKS.night.changed), []);
   assert.ok(low("#6b5a20").length > 0, "broken input: a box too light");
+});
+
+test("nothing moves where the device asks for less motion, nor in black and white", () => {
+  const wrong = (f: (lessMotion: boolean, theme: string) => boolean) => ([[false, "day", false], [false, "night", false], [false, "mono", true], [true, "day", true], [true, "night", true]] as const)
+    .filter(([lessMotion, theme, want]) => f(lessMotion, theme) !== want).map(([lessMotion, theme]) => `${lessMotion} ${theme}`);
+  assert.deepEqual(wrong(still), []);
+  assert.deepEqual(wrong((lessMotion) => lessMotion), ["false mono"], "broken input: the device alone heeded");
+  // as the reader calls it: the device's setting and the page's attribute
+  const g = globalThis as { document?: unknown; matchMedia?: unknown }, had = { document: g.document, matchMedia: g.matchMedia };
+  try {
+    g.matchMedia = () => ({ matches: false });
+    assert.deepEqual([{ theme: "mono" }, {}].map((dataset) => { g.document = { documentElement: { dataset } }; return still(); }), [true, false]);
+  } finally { Object.assign(g, had); }
+});
+
+test("the reader's script asks about motion in one place", () => {
+  const src = new URL("../src/", import.meta.url);
+  const files = ["", "reader/"].flatMap((d) => readdirSync(new URL(d, src)).filter((f) => f.endsWith(".ts")).map((f) => d + f));
+  const askers = (more: Record<string, string> = {}) => files.filter((f) => /prefers-reduced-motion/.test(more[f] ?? readFileSync(new URL(f, src), "utf8")));
+  assert.deepEqual(askers(), ["theme.ts"]);
+  assert.deepEqual(askers({ "sheetdrag.ts": 'matchMedia("(prefers-reduced-motion: reduce)").matches' }), ["sheetdrag.ts", "theme.ts"], "broken input: asked past black and white");
+});
+
+/** What app.css stills under the device's setting and does not still the same way in black and white. */
+function moving(css: string): string[] {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, ""), media = /@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g;
+  const rules = (text: string) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap((m) => m[1].split(/,(?![^(]*\))/).map((s) => `${s.trim()} { ${m[2].trim()} }`));
+  const asked = [...plain.matchAll(media)].filter((m) => m[0].startsWith("@media (prefers-reduced-motion: reduce)"));
+  // (a query written another way would be passed over)
+  assert.equal(asked.length, plain.split("prefers-reduced-motion").length - 1);
+  assert.ok(asked.length > 0);
+  const always = new Set(rules(plain.replace(media, "")));
+  return asked.flatMap((m) => rules(m[1])).filter((r) => !always.has(`:root[data-theme=mono] ${r}`));
+}
+test("every animation and fade app.css stills for less motion is stilled in black and white too", () => {
+  const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
+  assert.deepEqual(moving(css), []);
+  assert.deepEqual(moving(css.replace(":root[data-theme=mono] #opening .bar i { transition: none; }", "")), ["#opening .bar i { transition: none; }"], "broken input: one rule said once");
+  assert.deepEqual(moving(css.replace(".page.turn, .page.in-left,", ".page.turn, .page.new, .page.in-left,")), [".page.new { animation: none; }"], "broken input: a rule added under the query alone");
+});
+
+test("in black and white nothing fades at all, whatever sets a transition", () => {
+  const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
+  const fading = (sheet: string) => {
+    const plain = sheet.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g, "");
+    const off = [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /(^|;)\s*transition:\s*none\s*!important/.test(m[2])).flatMap((m) => m[1].split(",").map((x) => x.trim()));
+    return ["", " *", " *::before", " *::after"].filter((of) => !off.includes(`:root[data-theme=mono]${of}`));
+  };
+  assert.deepEqual(fading(css), []);
+  assert.deepEqual(fading(css.replace(/^:root\[data-theme=mono\], .*transition: none !important; \}$/m, "")), ["", " *", " *::before", " *::after"], "broken input: the rule taken out");
+  assert.deepEqual(fading(css.replace(":root[data-theme=mono] *::before, ", "")), [" *::before"], "broken input: a drawn part left out");
 });
