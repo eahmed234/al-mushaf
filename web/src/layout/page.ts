@@ -12,6 +12,7 @@ import { tulShape, MADD_OVER_SUKUN, SMALL_CENTRED, smallUnder, tulMove, maddahNe
 import { besideRuku, quarterAt, rukuMarks, quarterMarks } from "./margin_marks.ts";
 import { letterSpans, TANWIN_DAMM, placeSquare, placeOver, placeDamma } from "./over.ts";
 import { SAKT } from "./sakt.ts";
+import { sharedLines, type RuleMark } from "./shared.ts";
 import { withSignForms, overFont, overSigns } from "./signs.ts";
 import { type Geometry, type PauseMode, type PageView, type DrawList, type ViewRule, type LegendEntry, type DrawGlyph, type Decoration, type DrawLine, type WordBox, type Item, type Piece, SCHEMA, lineTop, marginSide, type ViewLine } from "./types.ts";
 import { pieces } from "./word.ts";
@@ -73,6 +74,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
   const placed: { li: number; n: number; y: number; it: Item; xl: number; xr: number; pieces: Piece[]; s: number }[] = [];
   const rukuOn = !!opt.ruku && !!view.ruku;
   const quartersOn = !!opt.quarterWords?.size;
+  const ruleMarks: RuleMark[] = [];   // every differing rule's mark as set, for the lines under shared letters (shared.ts)
   if (view.schema !== SCHEMA) warnings.push(`page view schema ${view.schema}, renderer schema ${SCHEMA}`);
   if (shaper.config.sha256 && view.font && view.font.sha256 !== shaper.config.sha256) {
     warnings.push(`font: the view is for ${view.font.file} ${view.font.sha256.slice(0, 12)}…, the shaper has ${shaper.config.sha256.slice(0, 12)}…`);
@@ -155,6 +157,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
             for (const [a, b] of m.cp) for (let k = a; k < b; k++) { colourAt[k] = c; ruleAt[k] = r.id; }
             const l = labelOf(r);
             if (l) legend.set(`${c} ${l.legend} letter`, { colour: c, label: l.legend, how: "letter" });
+            ruleMarks.push({ rule: r.id, cp: m.cp, colour: c, name: l?.legend ?? null, slot: it.slot, run, x, y, s, xs });
           }
         }
       }
@@ -327,6 +330,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
     lines.push(dline);
   });
 
+  sharedLines(shaper, ruleMarks, glyphs, decorations, style);
   const stackInk: DrawGlyph[] = [];
   // the lines a quarter's word stands beside, whose rukūʿ stacks are set for it
   const worded = new Set(quartersOn ? [...opt.quarterWords!.keys()].map((slot) => quarterAt(placed, slot)?.li) : []);

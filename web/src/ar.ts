@@ -280,6 +280,8 @@ export const AR: Readonly<Record<string, string>> = {
   "What is marked on this page": "ما عُلّم في هذه الصفحة",
   "coloured letter": "حرف ملوّن",
   "line under a letter": "خط تحت الحرف",
+  "line under a coloured letter: a second rule": "خط تحت حرف ملوّن: حكم ثانٍ",
+  "two lines under a letter: two rules": "خطّان تحت الحرف: حكمان",
   "bar under the word": "شريط تحت الكلمة",
   "letter": "حرف",
   "word bar": "شريط الكلمة",

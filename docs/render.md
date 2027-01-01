@@ -618,7 +618,7 @@ every item on each push. Every check has a broken input it must catch.
 | `corpus.test.ts`, `parts.test.ts` | that cache and those checks; that the parts are all of the checks, each once |
 | `budget.test.ts` | what a test may cost (`budget.ts`, `slow.txt`; [checks.md](checks.md#what-a-new-test-may-cost)) |
 | `parity.test.ts` | harfbuzzjs against Python HarfBuzz's shapes of every view text, glyph for glyph; the font's sha256 |
-| `layout.test.ts` | layout invariants over every exported view (a differing rule is drawn, or lies under a later rule's colour: `undrawn` names them); the tas-hīl dot against the committed reference `dot_reference.json` |
+| `layout.test.ts` | layout invariants over every exported view (a differing rule of a word colours it or lies under a later one's colour, `undrawn`; every differing rule of the view is then shown by a letter, a sign, a bar or the line under a shared letter, `unshown`); the tas-hīl dot against the committed reference `dot_reference.json` |
 | `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another, the iqlāb's marks under a last jīm or ḥāʾ |
 | `lines.test.ts` | the pages of the three Indo-Pak prints in both scripts, with the same checks: every page of Ḥafṣ and, of the other nineteen, each page in a fifth of them |
 | `pause_signs.test.ts`, `pause_lines.test.ts` (+ `pause_checks.ts`) | the Indo-Pak pause signs: every page of Ḥafṣ and a fifth of the other nineteen's, on the Madinah print's pages in the Madinah script and on the three Indo-Pak prints' in the IndoPak one: the table's signs, each once and in its place, on no letter, the lines full; Ḥafṣ's words written with them as the Indo-Pak text writes them; the outlines against the font; the 16-line print's signs on its pages, at each place of their table and no other |
@@ -672,7 +672,11 @@ over every page import them from there.
 #### Colours and letters
 
 A rule's letters (`marks`, rules with `differs`) take the rule's colour, a farsh word's `diff` letters the farsh colour
-(a rule's colour wins where both fall; where two differing rules mark one letter, the last mark's colour shows). A
+(a rule's colour wins where both fall; where two differing rules mark one letter, the last mark's colour shows). A rule
+that then shows nowhere else on the page, on no letter, sign or bar, has a short line under that letter in its colour;
+in black and white the letter has its line already and takes a second one under it (`layout/shared.ts`; a word's bar
+that the line would meet moves under it, and the Key says what it is on a page that has one). The word card draws its
+word in ink, with no colours, and names every rule. A
 coloured letter also colours its entry stroke: in DigitalKhatt's font the stroke into a letter belongs to the glyph
 before it (each glyph carries its exit at its left end, lengthened there by the kashida features), so `exitEnd` measures
 that glyph's connector on its outline (the thin baseline run from its origin, ending where the cut thickens past 100
@@ -931,15 +935,20 @@ name with no number, and the ʿāriḍ, are left as they are. A letter with two 
 Nothing here decides a reading: the places are the view's own rules and the letter each sits on is
 `engine/src/madd_place.rs`'s.
 
-The data has the page's words, not the stops'. A word stopped on:
+The data has the page's words, and the words as its stops write them where that is otherwise ([packs.md](packs.md#madd-data)).
+A word stopped on:
 
-- written as the page writes it, takes its letters from those rows. Its rules may be fewer than the page's and so numbered
+- written as the page writes it, takes its letters from the page's rows. Its rules may be fewer than the page's and so numbered
   anew; a row is then found by the rule's place among the word's rules of its kind (`rowFinder`), where the counts agree.
-- has no maddah on the letter the rows give to a munfaṣil, once the stop form has no such rule and no hamzah follows in the
+- written otherwise, has rows of its own: of the rules it keeps, and of a length its form's name gives.
+- has no maddah on the letter the rows give to a munfaṣil where no hamzah follows in the
   word: the next word's hamzah is not reached (`parted`; also where the stop writes the word otherwise earlier on and ends
   it as before). Where the stop form reads a badal there instead, the letter has the badal's length (رَءَآ, budur 156).
-- is otherwise left as its text has it: a form written otherwise has no rows, and a munfaṣil whose hamzah is inside the
-  word (يَٰٓأَيُّهَا) has no rule in the stop form, so a ṭūl shows as the ordinary maddah.
+- keeps the munfaṣil whose hamzah is inside the word (يَٰٓأَيُّهَا: wafi 73; budur 24), and its length, where the form leaves
+  that hamzah.
+- is left as its text has it where two forms write one text with two lengths: the ibdāl of a final hamzah, and the letter of
+  the rasm in its place, with madd and with tawassuṭ (سَوَآ). The reader is given the text and not the form, so both show the
+  ordinary maddah and the form's name alone says the length.
 
 - `layoutPage` with `maddSign` draws the second form as the ṭūl sign (`tulShape`; the shape is in `madd_shapes.ts`: the
   font's maddah climbing a little more, with an upright on its level run), raised over a dagger alif and over the mīm's
@@ -1632,10 +1641,11 @@ Read on are one button in one place at the card's foot.
   signs of the stop are on, else on the first press ([packs.md, "Stop data"](packs.md#stop-data)). Where they cannot be
   fetched, the page is shown in the default reading, or an option of the reader's changes a redrawn word, the card says
   so and the page is not touched.
-- The stopped word lists no munfaṣil and no ṣilah of a hāʾ, and draws no bar or colour of theirs: the muṣḥaf writes the
-  waṣl form there, so the engine keeps the writing, but both rest on the next word, which a stop does not read. Where
+- The stopped word lists no munfaṣil at its end and no ṣilah of a hāʾ, and draws no bar or colour of theirs: the muṣḥaf writes
+  the waṣl form there, so the engine keeps the writing, but both rest on the next word, which a stop does not read. A munfaṣil
+  whose hamzah is in the word itself (يَٰٓأَيُّهَا) is read at the stop too (wafi 73; budur 24, 65) and listed. Where
   the stop form changes a hamzah, the word lists no rule that speaks of that hamzah as read in waṣl (its ibdāl or
-  taḥqīq, the muttaṣil or līn before it, whose length the form's own name gives: wafi 114; the madd al-badal after it,
+  taḥqīq, the muttaṣil, munfaṣil or līn before it, whose length the form's own name gives: wafi 114; the madd al-badal after it,
   which no page read settles), and a word with one such form names it with its pages. `writing_only`
   (`engine/src/stops/unread.rs`) takes them off in the data, and `./mushaf build` fails on a rule a stopped word keeps only
   because of the word after it, on the pages it reads again.
@@ -1655,10 +1665,9 @@ Read on are one button in one place at the card's foot.
 | Stops on a page | only a sūrah's last word is read at its stop (§3), so the pack's `waqf` key and stop rows exist only on those pages |
 | Justification | some lines are still narrowed; the font's shrink features do not run; the ṣilah small wāw sits close to the next word ([Justification](#justification)) |
 | Labels | `farsh_feature` (ishmām, ikhtilās, imālah, taqlīl) is no catalogue key (no choice; the catalogue's labels come from `data/labels.yaml`): its labels are `FEATURE_LABELS` in `web/src/labels.ts`, the feature's name transliterated ("farsh · ishmām"). A farsh choice's wajh is its group key (`text +name@at` where the group has a feature): the option shows the word and the feature's name, never the key (`featureLabel` in `reader/words.ts`); a bare text saved before a split reads the first group with it (`wajhIndex` in `pack.ts`, `wajh_index` in `engine/src/pack.rs`, `pick` in `engine/src/span.rs`) |
-| Madd signs | A stopped word and the word after it are drawn from the stop data's items, whose text may differ from the page's and then has no row in the madd data: such a word keeps its own maddahs, with no sign and no bar. The ʿāriḍ is not shown. |
+| Madd signs | A word stopped on with the ibdāl of its final hamzah, or the rasm's letter for it, with madd has the ordinary maddah and not the ṭūl sign: the same text is the tawassuṭ's ("Madd signs and the squares"). The ʿāriḍ is not shown. |
 | Bar colours | several madd bars are close blues (badal, munfaṣil, muttaṣil, ʿāriḍ): with no text under the word, telling them apart rests on the legend and the word card. The colour table is provisional (`SLICE_STYLE`); the prints colour a whole differing word red with the differing letter blue, the render colours only the letters |
 | Taḥrīr | constraints with a `cond` are published as `exception: true`. A catalogue with `relations` holds the condition by keys and places (`not_keys`, `cond_places`), so the page's refusal and the whole-reading check leave the excepted places out; a catalogue without `relations` leaves them unevaluated. `khallad_sakt_al_waqf` binds through the stop's form; the stop on شيء stays outside it |
-| Two differing rules on one letter | the letter takes the last mark's colour, so one colour shows; the word card names both (al-Dūrī's and al-Sūsī's munfaṣil under the isqāṭ of the first hamzah, Warsh's naql under the hamzatayn; `layout.test.ts` names the words). How to show both is open |
 | By-eye check | `tools/print_sheet.py` puts the printed muṣḥafs beside the render ([checks.md §6](checks.md#6-the-by-eye-check-for-rendering-print-sheets)) |
 | Deployment | whether a reader's cached web code is the current build is not checked |
 

@@ -49,6 +49,10 @@ export function renderKey() {
     return `<li><span class="sws" aria-hidden="true">${sw}</span><span class="lab">${esc(lab)}<span class="how">${bar ? t("word bar") : t("letter")}</span></span></li>`;
   }).join("");
   $("key-letter").innerHTML = state.theme === "mono" ? `<span class="sw bar letter"></span>${t("line under a letter")}` : `<span class="sw"></span>${t("coloured letter")}`;
+  // a second rule on a letter, where the page has one (layout/shared.ts)
+  const both = $("key-shared");
+  both.hidden = !shown().some((r) => r.dl!.decorations.some((d) => d.kind === "bar" && d.second));
+  both.innerHTML = state.theme === "mono" ? `<span class="sw bar two"></span>${t("two lines under a letter: two rules")}` : `<span class="sw bar letter"></span>${t("line under a coloured letter: a second rule")}`;
   // the madd signs (src/madd_reader.ts): drawn from the same outlines as the page's
   const on = shown()[0];
   const box = $("key-madd");

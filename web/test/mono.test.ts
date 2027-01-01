@@ -3,7 +3,7 @@
  *  word's bar; the letters themselves stand where they stand on paper. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { layoutPage, type DrawGlyph, type DrawList } from "../src/layout.ts";
+import { layoutPage, SHARED_LINE, type DrawGlyph, type DrawList } from "../src/layout.ts";
 import { monoSample, monoStyle } from "../src/mono.ts";
 import { DEFAULT_TEXT_WIDTH, LINE_PITCH } from "../src/justify.ts";
 import { layoutSpaced, LINE_CLEAR, lineNeeds, readerGeometry } from "../src/setting.ts";
@@ -86,4 +86,19 @@ test("the Key's sample of each entry is the line the black and white page draws 
   assert.ok(seen.has("bar letter") && seen.has("bar"), [...seen].join());
   // broken input: a letter's entry sampled as a word's bar
   assert.ok(faults((e) => (e.how === "word bar" && e.label.startsWith("farsh") ? "bar dash" : "bar")).length > 0);
+});
+
+test("two rules on one letter, one shown nowhere else: a line under it in that rule's colour, in black and white a second under its own", () => {
+  for (const [rawi, page, slot] of [["susi", 6, "2:31:12"], ["warsh", 544, "58:13:1"]] as const) {
+    const paper = lay(rawi, page, SLICE_STYLE), mono = lay(rawi, page), second = (dl: DrawList) => lines(dl).filter((d) => d.second);
+    const [a, b] = [second(paper), second(mono)];
+    assert.deepEqual([a.map((d) => d.slot), b.map((d) => d.slot)], [[slot], [slot]], `${rawi} p${page}`);
+    assert.ok(a[0].colour !== SLICE_STYLE.ink && b[0].colour === MONO.ink, `${a[0].colour} ${b[0].colour}`);
+    // the letter's own line over it, and white between the two
+    const own = lines(mono).filter((d) => !d.second && d.slot === slot && Math.min(d.x2, b[0].x2) > Math.max(d.x1, b[0].x1));
+    assert.ok(own.length > 0 && own.every((d) => b[0].y - d.y >= MONO.bar.step - 1e-6 && MONO.bar.step > MONO.bar.width), `${rawi} p${page}`);
+  }
+  // broken input: no such line
+  SHARED_LINE.on = false;
+  try { assert.equal(lines(lay("susi", 6, SLICE_STYLE)).length, 0); } finally { SHARED_LINE.on = true; }
 });

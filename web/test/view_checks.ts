@@ -41,9 +41,7 @@ export const items = (v: PageView): Item[] => textLines(v).flatMap((l) => l.item
 
 /** Each differing rule of a word whose mark colours no glyph with its rule: `under` names the later differing mark of
  *  the word that covers all its letters (layout/page.ts gives a letter the last mark's colour: one colour a letter), null
- *  when none does (a fault). Since stage 4 (the model's views) 10 words have two differing rules on one letter:
- *  al-Dūrī's and al-Sūsī's munfaṣil under the isqāṭ (2:31:12, 17:102:6, 34:40:7, 38:15:3), Warsh's naql under the
- *  hamzatayn (2:140:14, 58:13:1); how to show both is to be decided (docs/render.md, known limits). */
+ *  when none does (a fault). */
 export function undrawn(v: PageView, dl: ReturnType<typeof realLayout>): { where: string; under: number | null }[] {
   const rules = new Map(v.rules.map((r) => [r.id, r]));
   const out: { where: string; under: number | null }[] = [];
@@ -59,12 +57,21 @@ export function undrawn(v: PageView, dl: ReturnType<typeof realLayout>): { where
   return out;
 }
 
+/** The differing rules that nothing on the drawn page says: no letter or sign of its own, no bar, no line under a letter
+ *  whose colour is another's (layout/shared.ts). A rule that marks no letter and has no bar because the card alone says it
+ *  (`NO_BAR`) or the madd's sign does (`signed`) is not asked. */
+export function unshown(v: PageView, dl: ReturnType<typeof realLayout>, signed?: ReadonlySet<string>): string[] {
+  const drawn = new Set<number | undefined>([...dl.glyphs.map((g) => g.rule), ...dl.decorations.map((d) => (d.kind === "bar" ? d.rule : undefined))]);
+  const marked = new Set(items(v).flatMap((it) => (it.t === "word" ? (it.marks ?? []).map((m) => m.rule) : [])));
+  return v.rules.filter((r) => r.differs && !drawn.has(r.id) && (marked.has(r.id) || !(NO_BAR.has(r.cat) || signed?.has(r.cat))))
+    .map((r) => `${v.rawi} p${v.page} ${r.slot} rule ${r.id} (${r.cat}) is shown by nothing`);
+}
+
 /** What one view adds to the corpus-wide totals. */
 export interface ViewContribution {
   /** `words` section */
   words: number;
   ranges: number;
-  shadowed: string[];
   /** `ayah` section: the view's lines by type */
   kinds: Record<string, number>;
   /** `signs` section */
@@ -102,7 +109,7 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   const { shaper, geom } = ctx;
   const layoutPage = withOptions(ctx);
   const S = sections();
-  const out: ViewContribution = { words: 0, ranges: 0, shadowed: [], kinds: {}, hizb: 0, shifted: 0, sajdah: 0, rules: 0, overWords: 0, over: 0, unsigned: 0, atEnd: 0, ink: [] };
+  const out: ViewContribution = { words: 0, ranges: 0, kinds: {}, hizb: 0, shifted: 0, sajdah: 0, rules: 0, overWords: 0, over: 0, unsigned: 0, atEnd: 0, ink: [] };
 
   // each line's last run as it was fitted, and the line's horizontal scale (a sakt's letter is found in it)
   const ends = new Map<number, { run: Run; xs: number }>();
@@ -138,12 +145,12 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
         }
       }
     }
-    // every differing rule is drawn, or lies under a later differing rule's colour on the same letters
-    for (const u of undrawn(v, dl)) {
-      assert.ok(u.under !== null, `${u.where} not drawn`);
-      out.shadowed.push(`${u.where} under rule ${u.under}`);
-    }
+    // every differing rule of a word colours it, or lies under a later differing rule's colour on the same letters
+    for (const u of undrawn(v, dl)) assert.ok(u.under !== null, `${u.where} not drawn`);
   });
+
+  // every differing rule is said somewhere on the page (`unshown`)
+  if (dl) S.run("shown", () => assert.deepEqual(unshown(v, dl, ctx.options?.noBars), []));
 
   // setting.test.ts "every page of every rāwī: ..."
   if (dl) S.run("clear", () => {
@@ -157,7 +164,8 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   // marks off draws neither"
   if (dl) S.run("bars", () => {
     const barred = v.rules.filter((r) => r.differs && !r.placed && !r.off_page && !NO_BAR.has(r.cat)), want = barred.length;
-    const bars = dl.decorations.filter((d) => d.kind === "bar");
+    // (the words' bars: a line under a letter, black and white's or a shared letter's, is `shown`'s)
+    const bars = dl.decorations.filter((d) => d.kind === "bar" && d.label !== "letter");
     // (a sakt has its sīn instead of the bar, a tanwīn's ḍammah the small ḍammah: `over`; a kind the drawing has a sign for,
     // as the madd's where the page has its madd signs, has none)
     const damm = isDamm(v), signed = ctx.options?.noBars;
@@ -388,7 +396,7 @@ export function checkLabels(ctx: ViewCtx, v: PageView, cat: SlimCatalogue, fitLi
     }
     const un = new Map<string, number>();
     for (const d of dl.decorations) {
-      if (d.kind !== "bar" || d.dash) continue;
+      if (d.kind !== "bar" || d.dash || d.label === "letter") continue;
       out.bars++;
       const r = v.rules.find((x) => x.id === d.rule)!;
       if (label(r)) out.labelled++;

@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { drawnItem, layoutPage, LINE_END_PAUSE, lineRuns, naturalWidth, pieces, sliceGeometry } from "../src/layout.ts";
+import { drawnItem, layoutPage, LINE_END_PAUSE, lineRuns, naturalWidth, pieces, SHARED_LINE, sliceGeometry } from "../src/layout.ts";
 import { toSVG } from "../src/paint.ts";
 import { DEFAULT_TEXT_WIDTH, LINE_PITCH } from "../src/justify.ts";
 import { readerGeometry } from "../src/setting.ts";
@@ -16,7 +16,7 @@ import { noFailures, signsOver, total, usable } from "./corpus.ts";
 import { pageTest } from "./page_test.ts";
 import { inkHeld } from "./registers.ts";
 import { SectionsFailed } from "./sections.ts";
-import { checkView, items, undrawn } from "./view_checks.ts";
+import { checkView, items, undrawn, unshown } from "./view_checks.ts";
 
 const shaper = await loadShaper();
 const geom = sliceGeometry(0.05, shaper.upem);
@@ -24,9 +24,11 @@ const geom = sliceGeometry(0.05, shaper.upem);
 pageTest("every word item yields glyphs; every cp mark range colours a glyph", async (t) => {
   const r = await usable("views");
   noFailures(r, "words");
-  const shadowed = Object.values(r.contrib).flatMap((c) => c.views.shadowed as string[]);
-  t.diagnostic(`${r.items} views, ${total(r, (c) => c.views.words)} word items, ${total(r, (c) => c.views.ranges)} mark ranges; ${shadowed.length} differing rules ` +
-    `under a later one's colour: ${shadowed.join("; ")}`);
+  t.diagnostic(`${r.items} views, ${total(r, (c) => c.views.words)} word items, ${total(r, (c) => c.views.ranges)} mark ranges`);
+});
+
+pageTest("every differing rule of every view is shown: by a letter or sign in its colour, by a bar, or by a line under a letter", async () => {
+  noFailures(await usable("views"), "shown");
 });
 
 pageTest(`every page of every rāwī: each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver("views")} signs`));
@@ -56,6 +58,14 @@ test("undrawn: a rule under a later rule's colour is named; a differing rule lef
   const r = dl.glyphs.find((g) => g.rule !== undefined)!.rule!;
   const broken = { ...dl, glyphs: dl.glyphs.map((g) => (g.rule === r ? { ...g, rule: undefined } : g)) };
   assert.ok(undrawn(v, broken).some((x) => x.under === null && x.where.includes(`rule ${r} `)));
+});
+
+test("shown: a rule under a later rule's colour on its only letter has a line under it; without the line the check fails", () => {
+  const v = loadView("duri_abuamr", 6), ctx = { shaper, geom: readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH), fontSha: v.font.sha256 };
+  const fails = () => { try { checkView(ctx, v); return ""; } catch (e) { assert.ok(e instanceof SectionsFailed); return e.fails.filter((f) => f.startsWith("shown:")).join("\n"); } };
+  assert.equal(fails(), "");
+  SHARED_LINE.on = false;
+  try { assert.match(fails(), /2:31:12 rule \d+ \(munfasil\) is shown by nothing/); } finally { SHARED_LINE.on = true; }
 });
 
 pageTest("rules that differ and aren't placed get a bar; farsh words with no differing letter a dashed bar; marks off draws neither", async () => {

@@ -214,7 +214,9 @@ export type Decoration =
    *  separate "label" decoration, from the catalogue's labels). */
   | { kind: "bar"; x1: number; x2: number; y: number; colour: string; width: number; dash: readonly [number, number] | null; label: string; slot: string; rule?: number;
     /** The catalogue's name for it (the legend's words), for a tooltip; never painted as text on the page. */
-    name?: string }
+    name?: string;
+    /** The line under a letter whose colour is another rule's (shared.ts). */
+    second?: boolean }
   /** `role`: a bar's label, a legend entry's text, or a line number. */
   | { kind: "label"; x: number; y: number; text: string; size: number; colour: string; anchor: "start" | "middle" | "end"; font: string; role?: "bar" | "legend" | "line" }
   /** `under`: painted before the glyphs (a header's ground), else after them. */

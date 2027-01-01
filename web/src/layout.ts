@@ -85,4 +85,5 @@ export type { Run, Fit, FitContext, FitLine } from "./layout/lines.ts";
 export { QUARTER, RUKU_COL, RUKU_BESIDE, quarterColumnFor } from "./layout/margin_marks.ts";
 export { layoutPage, LEGEND, TEXT_W, legendText, legendCells, hitTest } from "./layout/page.ts";
 export type { LayoutOptions } from "./layout/page.ts";
+export { SHARED_LINE } from "./layout/shared.ts";
 export { outlinePolys, type Pt } from "./outline.ts";

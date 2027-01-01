@@ -288,6 +288,7 @@ body.flow.free .surface { background: none; border: 0; border-radius: 0; }
 .sw { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 6px; background: var(--mute); }
 .sw.bar { width: 22px; height: 0; border-radius: 0; border-top: 3px solid var(--mute); background: none; }
 .sw.letter { width: 9px; }
+.sw.two { width: 9px; height: 9px; border-bottom: 3px solid var(--mute); }
 .sw.dash { border-top-style: dashed; }
 #legend .lab { font-weight: 600; }
 #legend .how { display: block; font-weight: 400; font-size: var(--f125); line-height: var(--lh16); color: var(--mute); }
