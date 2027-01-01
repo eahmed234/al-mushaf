@@ -343,16 +343,7 @@ fn before_sakin(w: &[Seg], j: usize) -> bool {
     w.get(j + 1).is_some_and(|n| n.hamzah.is_none() && (n.shadda || sakin(n)))
 }
 
-/// A length the muṣḥaf does not draw, but for one shape: the alif a naql left with the madd glyph of أٓ (two alifs written
-/// as one), whose glyph goes with qaṣr.
-fn act_badal(ctx: &mut Ctx, site: Site, v: Val) -> Option<Touched> {
-    if !matches!(v, Val::Qasr | Val::Tawassut | Val::Tul) {
-        return None;
-    }
-    let s = &mut ctx.word_mut()[site.seg];
-    if v == Val::Qasr && s.has(tag::NAQL_MADD) && s.madd {
-        s.madd = false;
-        return Some(vec![(ctx.i, site.seg)]);
-    }
-    Some(vec![])
+/// A length the text never shows, at any of its places: the page draws its sign (`madd_place.rs`).
+fn act_badal(_: &mut Ctx, _: Site, v: Val) -> Option<Touched> {
+    matches!(v, Val::Qasr | Val::Tawassut | Val::Tul).then(Vec::new)
 }

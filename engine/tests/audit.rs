@@ -196,6 +196,7 @@ fn offer() -> Offer {
         apart: Default::default(),
         lines: vec![Asks { slot: a, key: Some(Key::Hamzatayn), choice: "hamzatayn".into(), ways, chosen: "tahqiq".into() }],
         reads: vec![did("hamzatayn", "tashil", "eased"), did(&format!("farsh:{a}"), "y", "y")],
+        unseen: vec![Did { texts: Default::default(), any: false, ..did("badal", "tul", "") }],
     }
 }
 
@@ -224,6 +225,37 @@ fn a_reading_is_offered_once() {
     let mut o = offer();
     o.reads[1].texts = o.reads[0].texts.clone();
     assert!(matches!(&twice(&o)[..], [f] if f.check == "twice_offered" && f.slot == slot("10:81:8")), "{:?}", twice(&o));
+}
+
+/// A length of the badal that writes a word.
+#[test]
+fn what_the_text_does_not_show_writes_nothing() {
+    let written = |o: &Offer| found(|out| audit::unseen_written(o, out));
+    assert!(written(&offer()).is_empty());
+    let mut o = offer();
+    o.unseen[0].texts.insert(slot("10:81:9"), Some("long".into()));
+    assert!(
+        matches!(&written(&o)[..], [f] if f.check == "unseen_written" && f.key == "badal" && f.slot == slot("10:81:9")),
+        "{:?}",
+        written(&o)
+    );
+}
+
+/// Warsh's 2:8:5 and 2:8:8, a hamzah kept and one a naql moved: each is written the same at every length, with no letter of
+/// the badal's, and its line says the text does not show it.
+#[test]
+fn the_badal_is_written_one_way() {
+    let read = |v: &str| {
+        let c = Chosen::from([("badal".into(), v.into()), ("imala_ya".into(), "taqlil".into())]);
+        let ws = M.read(rawi("warsh"), Ref::parse("2:8").unwrap(), None, &c, true).unwrap();
+        [5, 8].map(|n| {
+            let l = ws[n - 1].rules.iter().find(|l| l.cat == "badal").unwrap();
+            assert_eq!((l.chosen, l.text_visible, l.at.len()), (v, false, 0), "2:8:{n}");
+            ws[n - 1].text.clone()
+        })
+    };
+    assert_eq!(read("qasr"), read("tawassut"));
+    assert_eq!(read("qasr"), read("tul"));
 }
 
 #[test]

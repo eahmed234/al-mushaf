@@ -257,10 +257,12 @@ a register that is not well formed, is said and counts as wrong; the record keep
 The engine writes a word's text, lists its rule lines with a value each, and offers choices. Where two of these
 contradict each other one is wrong, and no book is needed to see it. The audit (`engine/src/audit.rs`) reads what the
 record reads, for every rāwī and sūrah, and also each word inside an āyah that has a hamzah or a stop of its own, stopped
-on in each of its forms. It holds eleven invariants (`CHECKS`):
+on in each of its forms. It holds twelve invariants (`CHECKS`):
 
 - `dead_choice`: a value offered changes what is read, and no two values of a key are one reading;
 - `twice_offered`: no two keys offer one reading;
+- `unseen_written`: a value the text is said not to show (`text_visible` false: a length of the badal, a sakt) writes every
+  word as the default does, each such value read alone whether the relations allow it or not; its sign is the page's to draw;
 - `lost_line`: a letter a rule decided, and left as it was, has the rule's line;
 - `line_says_drawn`: the value a line gives is the state of its letter in the word;
 - `choice_exact`: the choices offered are the lines' values, and a line of two values is offered;

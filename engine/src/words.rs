@@ -166,6 +166,12 @@ fn part(p: &Passage, lo: usize, hi: usize) -> Passage {
     }
 }
 
+/// Whether the text shows a value of a key. (Of the ways of a merged letter one is drawn, the sign of Ḥamzah's full madd before
+/// it; of the līn letter's, the qaṣr, which has no maddah.)
+fn visible(r: &Record, key: Key, v: Val) -> bool {
+    r.drawn || v == Val::IdghamIshba || (key == Key::MaddLazimLin && v == Val::Qasr)
+}
+
 /// The clusters of a text with each one's marks in one order: a farsh text typed in another order than the writer's is the
 /// same letters.
 fn sorted(t: &str) -> Vec<Vec<char>> {
@@ -320,6 +326,34 @@ impl<'e> Choices<'e> {
         Ok(out)
     }
 
+    /// The words whose text a value writes otherwise than the default reading does, of every value the text is said not to show
+    /// (`Rule::text_visible`). Each is read alone, whatever it may be read with: the audit's.
+    pub(crate) fn unseen_written(&self) -> Res<Vec<(ChoiceKey, Val, Vec<(Slot, String)>)>> {
+        let n = self.span.len();
+        let write = |p: &Passage, i: usize| write::write(&p.words[i], &self.e.d.sign(self.span.all[i]));
+        let was = (0..n).map(|i| write(&self.ran.p, i)).collect::<Result<Vec<_>, _>>()?;
+        let mut out = vec![];
+        for (k, ways) in &self.avail {
+            let Some(r) = self.e.st.info(k.key).and_then(|i| i.record.as_ref()) else { continue };
+            let ways: Vec<Val> = ways.iter().filter_map(|w| Val::parse(&w.0)).collect();
+            if ways.first().is_none_or(|v| visible(r, k.key, *v)) {
+                continue;
+            }
+            for v in ways[1..].iter().filter(|v| !visible(r, k.key, **v)) {
+                let p = self.alone(*k, *v)?.p;
+                let mut texts = vec![];
+                for (i, was) in was.iter().enumerate() {
+                    let now = write(&p, i)?;
+                    if now != *was {
+                        texts.push((self.span.all[i], now));
+                    }
+                }
+                out.push((*k, *v, texts));
+            }
+        }
+        Ok(out)
+    }
+
     /// The questions of a reading its words have records of, a word's in the order of its rules.
     pub(crate) fn recorded(&self, r: &Resolved) -> Vec<usize> {
         self.kept(&r.ran, |a| a.i < self.span.len() && !self.no_arid(a, r))
@@ -352,11 +386,7 @@ impl<'e> Choices<'e> {
             let ways = self.avail.get(&k).cloned().unwrap_or_else(|| Arc::new(self.e.ways(self.rawi, &a.answer)));
             (ways, r.selection.get(&k).copied().unwrap_or(a.value))
         };
-        // (of the ways of a merged letter one is drawn, the sign of Ḥamzah's full madd before it; of the līn letter's, the qaṣr,
-        // which has no maddah)
-        let text_visible = record.is_none_or(|r| r.drawn)
-            || chosen == Val::IdghamIshba
-            || (own == Key::MaddLazimLin && chosen == Val::Qasr);
+        let text_visible = record.is_none_or(|r| visible(r, own, chosen));
         Rule { cat: cat.name(), table, case, wujuh, chosen: chosen.name(), text_visible, at, feature: None }
     }
 }

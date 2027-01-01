@@ -43,6 +43,11 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   81). So is a madd letter that ends its word before a doubled or a sākin letter of the next: al-Bazzī's tāʾ (wafi 226), Abū
   Jaʿfar's at 37:25 (idah 348) and his ʿayn at 9:36 (budur 135). In آلآن 10:51 and 10:91 the badal's sign is the lām's (budur 146-147, wafi 77) and not the first alif's, which
   keeps its maddah when the badal is read with qaṣr.
+  **The badal's length is the page's to draw** (accepted by the maintainer, 2027-01-01): a word's text is the same at the badal's three
+  lengths, and the sign over it is drawn as every other length's is, in ink, with no letter coloured for it. The key writes nothing
+  (`record.drawn: false` in `data/statements/keys.yaml`), and `./mushaf audit` holds every such key to it (`unseen_written`). The record
+  moved with it: 866 option texts of 207 of Warsh's words under tawassuṭ and ṭūl, which had the maddah written in, and the badal's
+  `text_visible` on every line; no default reading and no stop.
 - **The order of a khulf is its default** (2026-12-01): the first group of a khulf in `data/farsh_text` that
   has the rāwī is his default, unless a group's `first` names him.
 - **This repo stands alone**: it depends on no other project.

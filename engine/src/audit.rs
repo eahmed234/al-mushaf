@@ -55,9 +55,10 @@ mod proper;
 pub use proper::{PROPER, Proper};
 
 /// What is held, by name.
-pub const CHECKS: [(&str, &str); 11] = [
+pub const CHECKS: [(&str, &str); 12] = [
     ("dead_choice", "a value offered changes what is read, and no two values of a key are one reading"),
     ("twice_offered", "no two keys offer one reading"),
+    ("unseen_written", "a value the text is said not to show changes no word's text"),
     ("lost_line", "a letter a rule decided, and left as it was, has the rule's line"),
     ("line_says_drawn", "the value a line gives is the state of its letter in the word"),
     ("choice_exact", "the choices offered are the lines' values, and a line of two values is offered"),
@@ -503,6 +504,8 @@ pub struct Offer {
     pub apart: BTreeSet<String>,
     pub lines: Vec<Asks>,
     pub reads: Vec<Did>,
+    /// What each value does that the text is said not to show, a length of the badal or a sakt, read alone whether the relations allow it or not.
+    pub unseen: Vec<Did>,
 }
 /// What a value of a choice does, chosen alone.
 #[derive(Clone, Debug, Default)]
@@ -566,6 +569,17 @@ pub fn dead_choice(o: &Offer, out: &mut Vec<Fault>) {
                     }
                 }
             }
+        }
+    }
+}
+
+/// A value the lines say the text cannot show writes every word as the default does: a length with no sign in the text has none
+/// at any of its places, and its sign is the page's to draw.
+pub fn unseen_written(o: &Offer, out: &mut Vec<Fault>) {
+    for d in &o.unseen {
+        for slot in d.texts.keys() {
+            let what = format!("{} writes the word otherwise, and the text is said not to show it", d.value);
+            out.push(o.fault("unseen_written", Some(*slot), &d.choice, what));
         }
     }
 }
@@ -1130,7 +1144,7 @@ impl<'e> Row<'e> {
     }
 
     /// What a passage offers with the lines of its default reading, and no choice read yet.
-    fn offer(c: &Choices<'e>, words: &[Word<'e>], r: &Resolved, under: String) -> Offer {
+    fn offer(c: &Choices<'e>, words: &[Word<'e>], r: &Resolved, under: String) -> Res<Offer> {
         let mut list: BTreeMap<String, Vec<String>> =
             c.list().into_iter().map(|(k, v)| (k, v.into_keys().collect())).collect();
         // (read on into, the first word of the next passage has its choices listed too: they are held there)
@@ -1154,12 +1168,21 @@ impl<'e> Row<'e> {
                 });
             }
         }
-        Offer { under, order: words.iter().map(|w| w.slot).collect(), list, apart, lines, reads: vec![] }
+        let did = |(k, v, texts): (ChoiceKey, Val, Vec<(Slot, String)>)| Did {
+            choice: k.to_string(),
+            value: v.name().into(),
+            any: !texts.is_empty(),
+            texts: texts.into_iter().map(|(s, t)| (s, Some(t))).collect(),
+            feature: String::new(),
+        };
+        let unseen = c.unseen_written()?.into_iter().map(did).collect();
+        Ok(Offer { under, order: words.iter().map(|w| w.slot).collect(), list, apart, lines, reads: vec![], unseen })
     }
 
     fn offered(&mut self, o: &Offer) {
         dead_choice(o, &mut self.out);
         twice_offered(o, &mut self.out);
+        unseen_written(o, &mut self.out);
         choice_exact(o, &mut self.out);
     }
 
@@ -1177,9 +1200,10 @@ impl<'e> Row<'e> {
         asked.dedup();
         let Ok(r) = c.resolve(&part, false) else { return Ok(()) };
         let words = c.words(&r, false)?;
-        let mut o = Row::offer(&c, &words, &r, said(&part));
+        let mut o = Row::offer(&c, &words, &r, said(&part))?;
         o.list.retain(|k, v| asked.contains(k) && v.len() > 1);
         o.lines.retain(|l| l.slot == slot && l.key.is_some());
+        o.unseen.iter_mut().for_each(|d| d.texts.retain(|s, _| *s == slot));
         for (k, ways) in &o.list {
             for v in &ways[1..] {
                 let mut with = part.clone();
@@ -1331,7 +1355,10 @@ struct Looking<'e> {
 impl<'e> Watch<'e> for Looking<'e> {
     fn see(&mut self, c: &Choices<'e>, under: Under, r: &Resolved, words: &[Word<'e>]) {
         if matches!(under, Under::Read) {
-            self.row.offer = Row::offer(c, words, r, String::new());
+            match Row::offer(c, words, r, String::new()) {
+                Ok(o) => self.row.offer = o,
+                Err(e) => drop(self.failed.get_or_insert(e)),
+            }
         }
         if let Err(e) = self.row.look(c, under, r, words) {
             self.failed.get_or_insert(e);

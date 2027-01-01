@@ -696,6 +696,13 @@ impl<'e> Choices<'e> {
         out.into_keys().collect()
     }
 
+    /// The passage with one value of a key and all else as by default; whether the relations allow it is not asked.
+    pub(crate) fn alone(&self, k: ChoiceKey, v: Val) -> Res<Ran> {
+        let mut c = self.start.clone();
+        c.set(k, v);
+        self.e.run(&self.span, &c, None)
+    }
+
     /// What the reader may choose: key → value → pages, the default first.
     pub fn list(&self) -> IndexMap<String, IndexMap<String, Pages>> {
         let hidden = self.hidden();

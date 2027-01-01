@@ -264,7 +264,7 @@ badal:
   order_at:
   - - {listed_only: badal_listed}
     - [2, 15]
-  record: {table: badal, case: 0}
+  record: {table: badal, case: 0, drawn: false}
 hamzatayn_waqf:
   table: hamz_waqf
   case: 3

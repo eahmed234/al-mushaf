@@ -6,7 +6,7 @@
 //!
 //! - `SEAT`: the alif a naql left of a hamzah's seat (ٱلَارۡضِ), not a madd letter.
 //! - `EASED_MADD`: the hamzah of أٓ eased at a stop: the alif after it is still read (`ends.rs`).
-//! - `NAQL_MADD`: the alif a naql left of أٓ, with the madd glyph: the badal rule drops the glyph for qaṣr.
+//! - `NAQL_MADD`: the alif a naql left of أٓ, its madd glyph gone with the hamzah: the badal rule reads it as the madd.
 //! - `FROM_HAMZAH`: a letter made of a hamzah: the badal rule does not read it as the madd after a hamzah.
 //! - `SECOND_CHANGED`: the second of two hamzahs across words made a wāw or yāʾ: the badal rule reads the madd after it.
 //! - `IDKHAL`: the alif put between two hamzahs, not a muttaṣil.
@@ -544,8 +544,8 @@ fn tanwin_before(ctx: &Ctx) -> bool {
     }
 }
 
-/// `naql`: the lām takes the hamzah's vowel and the hamzah goes; its alif seat stays (`SEAT`), or the alif of أٓ with its
-/// madd glyph (`NAQL_MADD`); after a tanwīn the lām, moving now, takes the tanwīn's nūn (a shaddah).
+/// `naql`: the lām takes the hamzah's vowel and the hamzah goes; its alif seat stays (`SEAT`), or the alif of أٓ
+/// without its madd glyph (`NAQL_MADD`), which wrote two alifs as one and no length; after a tanwīn the lām, moving now, takes the tanwīn's nūn (a shaddah).
 fn act_naql(ctx: &mut Ctx, site: Site, v: Val) -> Option<Touched> {
     if kept(v) {
         return Some(vec![]);
@@ -571,7 +571,7 @@ fn act_naql(ctx: &mut Ctx, site: Site, v: Val) -> Option<Touched> {
     }
     lam.shadda = after_tanwin;
     let t = if h.madd { tag::NAQL_MADD } else { tag::SEAT };
-    w[j + 1] = Seg { rasm: Some('ا'), madd: h.madd, tags: h.tags | t, id: h.id, ..Seg::default() };
+    w[j + 1] = Seg { rasm: Some('ا'), tags: h.tags | t, id: h.id, ..Seg::default() };
     Some(vec![(i, j), (i, j + 1)])
 }
 
