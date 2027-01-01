@@ -152,8 +152,8 @@ row's places, an uṣūl verse against the cites of every ruling of its rule tha
 `./mushaf build` comes first). What is right and does not fit is listed with its reason in
 `data/shawahid/pages_except.yaml` (a farsh word whose reading an uṣūl verse gives; a verse said once for every place of
 a word; a rule stated once and cited elsewhere), and a listing no longer needed fails. Where `books/` is here,
-`pages.yaml` is made again and compared; in CI that part is skipped and the line says so. 2,684 farsh and 743 uṣūl verses
-are held, 111 listed. It holds a verse to a page, not to a word: a wrong verse commented on the same page passes, and so
+`pages.yaml` is made again and compared; in CI that part is skipped and the line says so. 2,684 farsh and 745 uṣūl verses
+are held, 109 listed. It holds a verse to a page, not to a word: a wrong verse commented on the same page passes, and so
 does a verse too many from the same block.
 
 `checks.matn` holds the count (1,173 and 241 verses, each two halves) and the metre. The metre catches a lost or doubled

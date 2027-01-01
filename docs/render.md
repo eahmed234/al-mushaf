@@ -65,8 +65,10 @@ browser: web/src/web.ts (the guard: a start-up failure shows the error box with 
 ### From a page's pack to the view drawn
 
 `web/src/dress.ts` is the one way there, with no DOM: the reader (`reader.ts`), the scripts that draw pages (`landing.ts`,
-`madd_collisions.ts`, `render.ts`) and the checks of whole pages call it, and `web/test/dress.test.ts` fails a file that puts
-a page together by hand. In order:
+`madd_collisions.ts`) and the checks of whole pages call it, and `web/test/dress.test.ts` fails a file that puts
+a page together by hand. From Node, `drawn` in `scripts/landing.ts` is the whole of it in one call: a resolved view to the
+reader's draw list. `npm run render` is not that page: it draws a view of `build/page/` as the engine wrote it, with the
+sajdahs counted and nothing else, so it has no stops and no madd signs, and a length is a bar under its word. In order:
 
 | Step | Call | Takes |
 | --- | --- | --- |
@@ -141,7 +143,7 @@ together again to check it and draws the landing page's pictures, so it is a few
 | `npm run build:app:site` | the same, with the data taken from the live site (`scripts/assets_from_site.mjs`; `--dir` takes a built site in a folder), for a machine with no `build/` or `sources/` |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | `node scripts/test.ts` (`WEB_NO_CACHE=1`: every page again; `-- --part 2/6`: one of six parts, which together are all of it); reads `build/page/` (with `shapes.json`), `build/pack/`, `web/public/data/v6/` and `sources/`, so run `./mushaf build`, `render.shapes` and `npm run assets` first |
-| `npm run render` | a page view to SVG (`--png` for PNG) with no browser; the options are in the header of `scripts/render.ts` |
+| `npm run render` | a page view of `build/page/` to SVG (`--png` for PNG) with no browser, as the engine wrote it: not dressed as the reader's page is ([§1](#from-a-pages-pack-to-the-view-drawn)); the options are in the header of `scripts/render.ts` |
 
 Nobody deploys by hand: CI's `deploy` job runs `wrangler pages deploy` on the artifact of its `site` job, on a push to
 `main` with every job green ([deploy.md](deploy.md)). The build's commit is in `/build.json` on the site. Whether a
