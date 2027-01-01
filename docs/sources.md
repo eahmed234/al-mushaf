@@ -22,6 +22,7 @@ files are in [data.md](data.md), the checks in [checks.md](checks.md).
 | al-Bayān (al-Dānī) | `bayan` | second witness for verse counts |
 | Murshid al-Khillān | `murshid` | third check for verse counts |
 | KFGQPC's eight riwāyāt | `sources/kfgqpc/` | **check only**, word by word; its Ḥafṣ text is the source of the spine |
+| The printed muṣḥafs of the ten readers, twelve books: one for each qāriʾ, but two for Nāfiʿ (Qālūn, Warsh) and two for al-Kisāʾī. Each is the Madinah print's page with the letters that differ from Ḥafṣ coloured | `books/*-ED-6.pdf` ([`tools/print_books.json`](../tools/print_books.json)) | evidence for the rasm and for how a word is drawn, cited as a reader's print and its page ("Abū Jaʿfar's print p. 307"); what a render is held beside by eye ([checks.md §6](checks.md#6-the-by-eye-check-for-rendering-print-sheets)). No command fetches them |
 | 13-line Indo-Pak scan | `sources/indopak13/` | record for rukūʿ marks, the 13-line pages and the Indo-Pak pause signs |
 | Darussalam's 16-line Indo-Pak muṣḥaf (page images) | not kept here | record for the 16-line pages |
 | Qudratullah's 15-line Indo-Pak muṣḥaf, by DigitalKhatt's per-line text | `sources/digitalkhatt/` | record for the 15-line Indo-Pak pages; a scan of the print is compared with it |
@@ -41,8 +42,10 @@ faraid 25-27).
 ## Two rules
 
 - **Every fact cites a page**, read from the page. Never write Qurʾānic text or a qirāʾāt fact from memory.
-- **The repository is public: no book text is committed**, only the page. The one exception is the two poems, in
-  `data/matn/`. `python3 -m checks.book_quotes` looks for quotes ([checks.md](checks.md#2-the-checks)).
+- **The repository is public: no book text is committed**, only the page. The exceptions are the two poems, in
+  `data/matn/`, and the few words in which a book names a farsh reading, kept with the page in the farsh files
+  ([decisions.md](decisions.md#process-rules), "No book text in the public repo"). `python3 -m checks.book_quotes` looks
+  for quotes ([checks.md](checks.md#2-the-checks)).
 
 ## Getting the books
 

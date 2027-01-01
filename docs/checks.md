@@ -482,10 +482,10 @@ of §6. `tests/test_shapes.py` skips without them.
 
 ## 6. The by-eye check for rendering: print sheets
 
-The printed muṣḥafs (`books/*-ED-6.pdf`, not in git and not fetched by any command; image-only, one per qāriʾ, two for
-al-Kisāʾī) are the main thing a render is checked against by eye. Each is the Madinah 15-line page with the letters that
-differ from Ḥafṣ coloured, waqf and count signs, notes in the outer margin, and after page 604 a colour key and the
-qāriʾ's uṣūl.
+The printed muṣḥafs (`books/*-ED-6.pdf`, not in git and not fetched by any command; image-only, twelve: one per qāriʾ, but
+two for Nāfiʿ and two for al-Kisāʾī) are the main thing a render is checked against by eye. Each is the Madinah 15-line
+page with the letters that differ from Ḥafṣ coloured, waqf and count signs, notes in the outer margin, and after page 604
+a colour key and the qāriʾ's uṣūl.
 
 ```bash
 .venv/bin/python -I tools/print_sheet.py warsh 3 19      # build/print_sheets/warsh_p003.png, …_p019.png

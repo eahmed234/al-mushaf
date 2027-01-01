@@ -3,7 +3,7 @@
 Each file is checked against its sha256; a mismatch stops the run. With --from DIR, a file that
 already exists under DIR with the right checksum is copied instead of downloaded.
 
-    python3 -I tools/fetch_sources.py [--from ../mushaflab/data/sources/raw]
+    python3 -I tools/fetch_sources.py [--from DIR]
 """
 import argparse
 import csv

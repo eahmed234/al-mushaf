@@ -7,8 +7,9 @@ Read [`STATUS.md`](../STATUS.md) (short: state, open questions, next steps) and 
 
 - **Every fact cites a page**, read from the page (`python3 tools/book.py SLUG PAGE`). Never write
   Qurʾānic text or a qirāʾāt fact from memory.
-- **This repo is public: never commit book text**, only the page. The one exception is the text of the two poems, in
-  `data/matn/` and nowhere else (`docs/decisions.md`, "The two poems").
+- **This repo is public: never commit book text**, only the page. The exceptions are the text of the two poems, in
+  `data/matn/` and nowhere else, and the few words in which a book names a farsh reading, in the farsh files
+  (`docs/decisions.md`, "The two poems", "No book text in the public repo").
 - **A change to the engine or the uṣūl data is shown by the record.** `./mushaf record check` names the rāwī
   and sūrah whose reading moved and the words; a moved reading is accepted by the maintainer before the record is retaken
   (`record take --accept`). The engine is the Rust crate `engine/`; `mushaf_model.api` asks it from Python.

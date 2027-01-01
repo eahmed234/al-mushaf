@@ -6,6 +6,20 @@
 page. You do not need to know the code. Eisa and Yusuf decide on readings, and each decision is kept with its pages in
 [docs/decisions.md](docs/decisions.md).
 
+## Check a riwāyah you know
+
+This needs no code either. Open [the muṣḥaf](https://wujuh.app/read/) in the riwāyah you read, on the page you know, and read it against
+your own copy: the words, the choices a page offers, and the stops (tap a word, then Stop here). Report what differs as above.
+
+Where a reader's eye helps most:
+
+- **The twelve riwāyāt of Ibn ʿĀmir, Ḥamzah, al-Kisāʾī, Abū Jaʿfar, Yaʿqūb and Khalaf.** The other eight are compared word by
+  word with the texts of the King Fahd Complex. For these twelve there is no such text: they rest on the books, and on the
+  printed muṣḥafs held beside a page by eye.
+- **Where the books differ.** Each such place, what is read there and the pages are in
+  [`data/reconciled.yaml`](data/reconciled.yaml), written for a reader who knows the qirāʾāt and not this repository.
+- **What is known and still open**: [STATUS.md](STATUS.md), "Open".
+
 ## Rules for the data
 
 - Every fact cites a book and page, and is read from that page. Nothing is written from memory.
