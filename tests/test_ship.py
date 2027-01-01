@@ -90,6 +90,38 @@ class Ledger(unittest.TestCase):
             self.assertIsNotNone(S.ledger_verdict(1, out, True)[0], out)
 
 
+class Web(unittest.TestCase):
+    """Web's tests leave to CI what their cache does not answer, and the step's line says what."""
+
+    OUT = "web pages: 17 units from cache, 1 with a few pages drawn here (3 items), 2 left to CI: views, madd\nℹ tests 600\nℹ fail 0\n"
+
+    def run_web(self, pages, out):
+        s, got = S.Steps(), []
+        web = S.other_steps(s, "py", False, True, pages)["web"][1]
+        with mock.patch.dict(S.os.environ, {S.PAGES_ENV: "cached"}), \
+                mock.patch.object(s, "sh", lambda name, cmd, cwd=None, ok=(0,), env=None: (got.append(env.get(S.PAGES_ENV)), (0, out))[1]):
+            try:
+                return got, web()
+            except S.Failed:
+                return got, s.failed
+
+    def test_the_switch_and_the_line(self):
+        logs(self)
+        got, line = self.run_web(False, self.OUT)
+        self.assertEqual(got, ["cached"])
+        self.assertIn("2 left to CI: views, madd", line)
+        got, line = self.run_web(True, self.OUT)
+        self.assertEqual(got, [None])   # (the variable of the shell that ran ship is not passed on)
+        self.assertIn("no page left to CI", line)
+        # broken input: a run that does not say what it left
+        logs(self)
+        self.assertIn("no `web pages:` line", self.run_web(False, "ℹ fail 0\n")[1])
+
+    def test_the_variable_is_the_one_webs_tests_read(self):
+        ts = (ROOT / "web/test/corpus.ts").read_text(encoding="utf-8")
+        self.assertIn(f'env.{S.PAGES_ENV} === "cached"', ts)
+
+
 class Build(unittest.TestCase):
     """`./mushaf build`'s lines: every page layout's, and a wrong reading, a stop's fault or a problem of the madd data in any
     stops the run."""
@@ -139,7 +171,7 @@ class Run(unittest.TestCase):
 
     def go(self, *argv, moved=(), problems=(), ledger=(0, "checks.ledger: OK\n")):
         """(exit status, what it printed, whether moved readings were to be taken: None where the rest was not run).
-        `self.site`: whether the site was to be built."""
+        `self.site`, `self.pages`: whether the site was to be built, and every page of it drawn."""
         d = logs(self)
         (d / "report.log").write_text("THE REPORT\n", encoding="utf-8")
         ran = []
@@ -149,14 +181,14 @@ class Run(unittest.TestCase):
             found["ledger"] = ledger
             return {"report": ((), lambda: None)}
 
-        def other(steps, py, take, site):
-            ran.append((take, site))
+        def other(steps, py, take, site, pages):
+            ran.append((take, site, pages))
             return {"rest": ((), lambda: None)}
         out = io.StringIO()
         with mock.patch.object(S, "first_steps", first), mock.patch.object(S, "other_steps", other), \
                 mock.patch.object(S.os, "sched_setaffinity", create=True), contextlib.redirect_stdout(out):
             code = S.main(list(argv))
-        take, self.site = ran[0] if ran else (None, None)
+        take, self.site, self.pages = ran[0] if ran else (None, None, None)
         return code, out.getvalue(), take
 
     def test_nothing_moved(self):
@@ -165,7 +197,11 @@ class Run(unittest.TestCase):
 
     def test_the_site_when_it_is_asked_for(self):
         code, out, take = self.go("--site")
-        self.assertEqual((code, take, self.site), (0, False, True), out)
+        self.assertEqual((code, take, self.site, self.pages), (0, False, True, False), out)
+        code, out, take = self.go("--site", "--pages")
+        self.assertEqual((code, self.site, self.pages), (0, True, True), out)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.go("--pages")   # (broken input: no site to draw the pages of)
 
     def test_a_moved_reading_is_shown_and_the_run_ends(self):
         code, out, take = self.go(moved=["qalun:108"], ledger=(1, Ledger.LOST))

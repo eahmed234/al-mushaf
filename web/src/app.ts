@@ -3,7 +3,7 @@
  *  sync from the site found newer (store.ts, docs/packs.md). Reading never waits on the sync. */
 import { dataPath, type DataIndex } from "./readings.ts";
 import { useSource, useWaysOrigin } from "./source.ts";
-import { DEFAULT_ORIGIN, defaultStorage, dropOld, ReadingsStore, syncAsks, syncLine, type Progress } from "./store.ts";
+import { DEFAULT_ORIGIN, defaultStorage, ReadingsStore, syncAsks, syncLine, type Progress } from "./store.ts";
 import { packNote } from "./packnote.ts";
 import { useLinkSite } from "./share.ts";
 import { fetchJson } from "./load.ts";
@@ -58,7 +58,7 @@ await guarded(async () => {
     };
     const store = new ReadingsStore(defaultStorage(), { index, read }, { origin: site });
     await store.open();   // throws StorageError if the device would not open its storage
-    void dropOld().then(() => sync(store));
+    void sync(store);
     return { index: store.index, json: (file) => store.json(file) };
   });
   useLinkSite(SITE);

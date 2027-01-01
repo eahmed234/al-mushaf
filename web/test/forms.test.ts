@@ -12,10 +12,11 @@ import { pieces, type Piece } from "../src/layout.ts";
 import { outlinePolys } from "../src/outline.ts";
 import { loadShaper } from "../scripts/node.ts";
 import { noFailures, total, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 import { measureWord, touches } from "./form_checks.ts";
 import { FORMS_OPEN, formsFaults, formsFound, formsWritten, readRegister, type FormsFound, type FormsRegister } from "./registers.ts";
 
-test("every word form: its marks and dots touch one another and its letters only as forms_open.json has it", async (t) => {
+pageTest("every word form: its marks and dots touch one another and its letters only as forms_open.json has it", async (t) => {
   const r = await usable("forms");
   noFailures(r);
   const n = total(r, (c) => c.forms);

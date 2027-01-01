@@ -10,6 +10,7 @@ import { globalConflicts, globalFixes, readingChoice, type Catalogue } from "../
 import type { SlimKey } from "../src/publish.ts";
 import { brokenCatalogue, ids, MODEL, partialMismatches, VECTORS_HOW, vectorData } from "./pack_checks.ts";
 import { noFailures, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 
 const key = (k: string, wujuh: string[], extra: Partial<SlimKey> = {}): SlimKey =>
   ({ key: k, kind: "usul", scope: "rawi", wujuh: wujuh.map((w) => ({ wajh: w, cites: [] })), switchable: wujuh.length > 1, pages: 1, visible_on: [], ...extra });
@@ -89,7 +90,7 @@ test("rows on the stop still bind by their pages (`at_stop`) when the catalogue 
 
 const HOW = VECTORS_HOW;
 
-test("the web's global check equals the whole reading on every selection of the vectors", async (t) => {
+pageTest("the web's global check equals the whole reading on every selection of the vectors", async (t) => {
   const d = vectorData();
   if (!d) { t.skip(`no model build with \`relations\` and vectors at ${MODEL()}: ${HOW}`); return; }
   const r = await usable("reading");
@@ -104,7 +105,7 @@ test("the web's global check equals the whole reading on every selection of the 
   console.log(`  ${report.join("; ")}`);
 });
 
-test("the vectors catch: binds alone, unset keys skipped, a row dropped, a tuple removed", async (t) => {
+pageTest("the vectors catch: binds alone, unset keys skipped, a row dropped, a tuple removed", async (t) => {
   const d = vectorData();
   if (!d || !d.vec.warsh) { t.skip(`no model build of Warsh with \`relations\` and vectors at ${MODEL()}: ${HOW}`); return; }
   const r = await usable("reading");

@@ -93,6 +93,17 @@ cd web && npm test          # layout, justification, packs, labels …; a page u
 cd web && npm run typecheck # tsc --noEmit; what it found in an unchanged file is kept (build/cache/tsc/)
 ```
 
+**The page pass** is the first part of `npm test`: the units of `web/test/units/`, listed in `corpus_units.ts`, each a
+family of checks over its pages, with its totals read by the test files it names. Its cache (`build/cache/web/`) keeps a
+page that passed under a hash of what its check read; an edit to code a unit runs makes that unit draw every page again,
+which for all of them takes minutes. `WEB_PAGES=cached` (set by `tools/ship.py --site`, never by CI:
+`tests/test_ci_deploy.py`) keeps that short: a unit with at most a few items the cache does not answer (`FEW` in
+`web/test/corpus.ts`) has them drawn, and one with more is **left to CI**: nothing of it is drawn, its tests are skipped,
+saying so, and the run ends with `web pages: N units from cache, M with a few pages drawn here (I items), K left to CI:`
+and their names. It is the whole unit and not the page, since the totals, floors and registers are a unit's. A unit left
+to CI stays cold until a run without the variable (`npm test`, or `tools/ship.py --site --pages`). A test that reads a unit is
+written with `pageTest` (`web/test/page_test.ts`), which skips it there; written with `test`, it fails there.
+
 The web tests read what is built: run `./mushaf build`, `python3 -m render.shawahid_data build`,
 `python3 -m render.reconciled_data build`, `python3 -m render.shapes` and `npm run assets` first
 ([render.md §2](render.md#2-commands)). CI runs them in its six `web` jobs, a part each (`npm test -- --part 2/6`), on Node 26 ([deploy.md](deploy.md)).
@@ -387,6 +398,7 @@ A difference a check finds is **open** until someone reads it on its page and de
 python3 tools/ship.py            # what moved, then every check of the data and the engine; stops at a reading that moved
 python3 tools/ship.py --accept   # the maintainer accepts the moved readings: the record is retaken, the tests run
 python3 tools/ship.py --site     # the packs and the web app too, for a change to how a page is built or drawn
+python3 tools/ship.py --site --pages   # and every page drawn here: none left to CI
 ```
 
 Steps that do not need each other run side by side, and the first failure stops the rest. First the engine is built, then
@@ -397,7 +409,8 @@ or none moved, before the record is retaken. (The audit does not read the record
 passed, the record retaken (with `--accept`); the engine's tests, KFGQPC over every sūrah
 (`checks.api --all`; where it fails, `python3 -m checks.usul_debt` writes the differences sorted for reading),
 `checks.book_quotes`, and the Python tests. With `--site` also `./mushaf build`, the verses of the rulings,
-`python -m render.shapes`, and web's typecheck, assets and tests; the test modules that read the build (`BUILD_TESTS` in
+`python -m render.shapes`, and web's typecheck, assets and tests (units with many uncached pages left to CI unless
+`--pages`: [the web tests](#the-web-tests); the `web` line says which); the test modules that read the build (`BUILD_TESTS` in
 `tools/ship.py`) then run after it, the others at once. Each step's whole output is `build/ship/NAME.log`.
 
 **A ruling the ledger lost.** Where the edit moved readings that are not accepted yet, the lost rulings are listed with
@@ -448,7 +461,7 @@ lists (with `--site` for `engine/`, `render/` and `web/`), so do not run it agai
 | The explained register | `python3 tools/test.py`; `checks.api --all` | the entry is reviewed |
 | Engine (`engine/`; its Python face `mushaf_model/`; the shared base `mushaf_core/`) | `cargo test --release --manifest-path engine/Cargo.toml`; `python3 tools/test.py`; `./mushaf record check`; `./mushaf audit`; `checks.api --all`; `checks.ledger`; `./mushaf check` | meant to change no reading: the record stays as it is; an intended change: `./mushaf record take --accept` |
 | A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on what it covers |
-| Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | the packs: `./mushaf build` (it proves them; [render.md](render.md)); anything judged by eye: a print sheet (§6) of the pages it touches |
+| Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` (`npm test` draws every page the cache does not have; `ship.py --site` leaves them to CI where they are many) | the packs: `./mushaf build` (it proves them; [render.md](render.md)); anything judged by eye: a print sheet (§6) of the pages it touches |
 
 A run cut short, or with skips from missing inputs, is reported as such, with what did not run.
 

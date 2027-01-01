@@ -224,8 +224,6 @@
       await shot("g_language");
       return {};
     },
-    // f: the start only; the host looks at the folders
-    async f() { return { status: await waitStatus(60_000) }; },
     // e: what the Filesystem calls CapacitorStorage uses do on iOS (the same list as the Android run, and Documents)
     async e() {
       await waitStatus(120_000);

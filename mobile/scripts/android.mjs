@@ -1,6 +1,6 @@
 // From nothing to a result, unattended: build the web bundle, add/sync the Android project, build the debug APK, boot
 // the emulator if none runs, install, launch, check, and write the evidence to mobile/report/android/.
-//   node scripts/android.mjs [--no-web] [--no-gradle] [--keep-emulator] [--only a,b,c,d,e,f] [--port 8802]
+//   node scripts/android.mjs [--no-web] [--no-gradle] [--keep-emulator] [--only a,b,c,d,e] [--port 8802]
 // Exit code 0 only if every check passed. State is read from the web view through its devtools socket
 // (adb forward → localabstract:webview_devtools_remote_<pid>, then the Chrome DevTools protocol; scripts/lib/cdp.mjs).
 // Screenshots are the web view's own (Page.captureScreenshot): adb screencap aborts surfaceflinger on this emulator.
@@ -21,7 +21,7 @@ const out = join(mobile, "report", "android");
 const args = process.argv.slice(2);
 const flag = (k) => args.includes(k);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const only = new Set((opt("--only", "a,b,c,d,e,f")).split(","));
+const only = new Set((opt("--only", "a,b,c,d,e")).split(","));
 const PORT = +opt("--port", 8802);
 const DEBUG_PORT = 9333;
 const PKG = JSON.parse(readFileSync(join(mobile, "capacitor.config.json"), "utf8")).appId;
@@ -412,25 +412,6 @@ async function stopOn(slot) {
   await cdp.waitFor("document.querySelector('#card [data-readon], #card .note.warn')", "the stop, or why not", 30_000);
   return cdp.ev("document.getElementById('card').innerText.replace(/\\s+/g, ' ')");
 }
-/** f: what apps built before schema 6 kept (a store for each kind of file, web/src/store.ts `dropOld`) is removed at the start,
- *  and nothing else is. */
-async function checkF() {
-  await offline(true);
-  freshData();
-  const old = ["packs/v5/state.json", "packs/indopak13/v5/state.json", "stop/v1/state.json", "stop/indopak16/v1/state.json", "madd/v1/state.json", "shawahid/v1/state.json"];
-  const other = "kept-by-the-check/a.json";
-  for (const f of [...old, other]) sh(`run-as ${PKG} sh -c 'mkdir -p files/${dirname(f)} && echo {} > files/${f}'`);
-  const look = () => filesOnDevice("packs", "stop", "madd", "shawahid", dirname(other));
-  const before = look();
-  await launch("f");
-  await cdp.waitFor(`${DRAWN} > 20`, "a page drawn", 60_000);
-  const st = await waitStatus(60_000);   // (the sync starts when the removal is done: web/src/app.ts)
-  const after = look();
-  check("f_old_stores_removed", before.length === old.length + 1 && JSON.stringify(after) === JSON.stringify([other]), { status: st, plantedBeforeTheStart: before, afterIt: after });
-  drainErrors("f");
-  await offline(false);
-}
-
 /** The app's own lines, without the verbose plugin traffic and console echoes (those carry whole files of the readings, base64):
  *  errors and warnings, the Capacitor lifecycle lines, lines cut at 240 characters. */
 function appLog(raw) {
@@ -459,7 +440,6 @@ try {
   if (only.has("c")) await guard("c", checkC);
   if (only.has("d")) await guard("d", checkD);
   if (only.has("e")) await guard("e", checkE);
-  if (only.has("f")) await guard("f", checkF);
   const dataKb = sh(`run-as ${PKG} du -sk .`, { check: false }).split(/\s+/)[0];
   result.sizes.appDataDirBytesAtEnd = dataKb ? +dataKb * 1024 : null;
   result.sizes.sizesNote = "apkBytes is the file; the JSON files compress inside it (apkUncompressedBytes is the same archive unpacked)";

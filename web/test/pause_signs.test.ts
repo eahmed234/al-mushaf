@@ -22,6 +22,7 @@ import { fileText, shapesOf } from "../scripts/pause_shapes.ts";
 import { loadIndopak, loadShaper, loadView, REPO } from "../scripts/node.ts";
 import { checkView } from "./view_checks.ts";
 import { signsOver, total, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 import { inkHeld } from "./registers.ts";
 import { checkPauses } from "./pause_checks.ts";
 import { SectionsFailed } from "./sections.ts";
@@ -92,7 +93,7 @@ test("the signs stand by the rāwī's own count: over his circle, else after the
 });
 
 for (const id of ["pauses"])
-  test(`every page with the Indo-Pak signs (${id}): the table's signs, each once, on no letter, the lines full`, async (t) => {
+  pageTest(`every page with the Indo-Pak signs (${id}): the table's signs, each once, on no letter, the lines full`, async (t) => {
     const r = await usable(id);
     assert.deepEqual(r.failures.slice(0, 3), [], `${r.failures.length} of ${r.items} fail`);
     const n = (k: string) => total(r, (c) => c.pauses[k]);
@@ -102,7 +103,7 @@ for (const id of ["pauses"])
   });
 
 for (const id of ["pauses"])
-  test(`every page with the Indo-Pak signs (${id}): each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver(id)} signs`));
+  pageTest(`every page with the Indo-Pak signs (${id}): each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver(id)} signs`));
 
 test("the page checks see a sign left out, one in another's place, one on a letter, and a line cut short", () => {
   const c = { shaper: madina, geom: madinaGeometry(1040, madina.upem, textWidthOf("madinah15")) }, v = loadView("hafs", 42), good = withPauseSigns(v, table);
@@ -342,4 +343,4 @@ test("the print's mīm is drawn once over its circle, in the app's own glyph, in
 });
 
 for (const id of ["pauses"])
-  test(`every page (${id}): no two inks of different runs touch but where ink_open.json has it`, async (t) => t.diagnostic(`${await inkHeld(id)} places`));
+  pageTest(`every page (${id}): no two inks of different runs touch but where ink_open.json has it`, async (t) => t.diagnostic(`${await inkHeld(id)} places`));

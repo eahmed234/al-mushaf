@@ -1,14 +1,14 @@
 /** The Indo-Pak pause signs on the pages of the three Indo-Pak prints, in the IndoPak script (test/corpus.ts, units
  *  `pauses13_indopak`, `pauses16_indopak`, `pauses15_indopak`; test/pause_checks.ts). What the checks must catch, and the signs
  *  on the Madinah pages: pause_signs.test.ts. */
-import { test } from "node:test";
 import assert from "node:assert/strict";
 import { table } from "../src/pause_table.ts";
 import { signsOver, total, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 import { inkHeld } from "./registers.ts";
 
 for (const id of ["pauses13_indopak", "pauses16_indopak", "pauses15_indopak"])
-  test(`every page with the Indo-Pak signs (${id}): the table's signs, each once, on no letter, the lines full`, async (t) => {
+  pageTest(`every page with the Indo-Pak signs (${id}): the table's signs, each once, on no letter, the lines full`, async (t) => {
     const r = await usable(id);
     assert.deepEqual(r.failures.slice(0, 3), [], `${r.failures.length} of ${r.items} fail`);
     const n = (k: string) => total(r, (c) => c.pauses[k]);
@@ -18,7 +18,7 @@ for (const id of ["pauses13_indopak", "pauses16_indopak", "pauses15_indopak"])
   });
 
 for (const id of ["pauses13_indopak", "pauses16_indopak", "pauses15_indopak"])
-  test(`every page with the Indo-Pak signs (${id}): each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver(id)} signs`));
+  pageTest(`every page with the Indo-Pak signs (${id}): each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver(id)} signs`));
 
 for (const id of ["pauses13_indopak", "pauses16_indopak", "pauses15_indopak"])
-  test(`every page (${id}): no two inks of different runs touch but where ink_open.json has it`, async (t) => t.diagnostic(`${await inkHeld(id)} places`));
+  pageTest(`every page (${id}): no two inks of different runs touch but where ink_open.json has it`, async (t) => t.diagnostic(`${await inkHeld(id)} places`));

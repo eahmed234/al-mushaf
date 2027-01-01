@@ -10,11 +10,12 @@ import { createHash } from "node:crypto";
 import { MADINA } from "../src/shape.ts";
 import { fontBytes, loadShaper, loadShapes } from "../scripts/node.ts";
 import { noFailures, total, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 
 const theirs = loadShapes();
 const shaper = await loadShaper();
 
-test("font is the one HarfBuzz shaped with", async () => {
+pageTest("font is the one HarfBuzz shaped with", async () => {
   const sha = createHash("sha256").update(fontBytes()).digest("hex");
   const want = theirs.font.sha256;
   if (sha !== want) {
@@ -26,7 +27,7 @@ test("font is the one HarfBuzz shaped with", async () => {
   assert.equal(theirs.font.upem, shaper.upem);
 });
 
-test("font map in the config equals shapes.json's", async () => {
+pageTest("font map in the config equals shapes.json's", async () => {
   noFailures(await usable("shapes"), "font_map");
 });
 
@@ -34,20 +35,20 @@ test("HarfBuzz version", (t) => {
   t.diagnostic(`harfbuzzjs HarfBuzz ${shaper.hbVersion}; Python: HarfBuzz ${theirs.harfbuzz} (uharfbuzz ${theirs.uharfbuzz})`);
 });
 
-test("every word shapes as HarfBuzz shaped it", async (t) => {
+pageTest("every word shapes as HarfBuzz shaped it", async (t) => {
   const r = await usable("shapes");
   noFailures(r, "words");
   assert.equal(total(r, (c) => c.words), theirs.words.length, "every word of the file");
   t.diagnostic(`${total(r, (c) => c.words)} words, ${total(r, (c) => c.glyphs)} glyphs compared; 0 mismatches`);
 });
 
-test("HarfBuzz's file holds every text of the views", async (t) => {
+pageTest("HarfBuzz's file holds every text of the views", async (t) => {
   const r = await usable("views");
   noFailures(r, "shaped");
   t.diagnostic(`${total(r, (c) => c.shaped)} runs on ${r.items} views`);
 });
 
-test("every page view names the font HarfBuzz shaped with", async (t) => {
+pageTest("every page view names the font HarfBuzz shaped with", async (t) => {
   const r = await usable("views");
   noFailures(r, "fontblock");
   t.diagnostic(`${r.items} views`);

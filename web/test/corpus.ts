@@ -12,6 +12,10 @@
  *   to what node loads and reads for it. A failure is never cached, and a
  *   unit's cache is rewritten from the items that passed in this run, so a changed item that fails is checked again next time.
  *   A pass is not kept where one of those files was changed during the run.
+ * - A cached-only run (env WEB_PAGES=cached, which tools/ship.py sets): a unit with at most `FEW` items whose pass is not in
+ *   the cache has those checked, as without the variable. A unit with more is left to CI (`left`), its cache untouched, and
+ *   the tests that read it are skipped (page_test.ts). The whole unit and not the item: the totals, floors and registers the
+ *   tests hold are a whole unit's.
  *   WEB_NO_CACHE=1 reads and writes no cache. WEB_JOBS=n sets the workers (default: the cores, at most 7; 0 runs the
  *   items on the main thread).
  */
@@ -40,6 +44,28 @@ export interface UnitResult {
   contrib: Record<string, any>;
   /** the unit could not be run (a folder or file missing: how to build it) */
   error?: string;
+  /** not checked, in a cached-only run: more than `FEW` items' passes are not in the cache. Nothing is known of it here: CI checks it */
+  left?: true;
+}
+
+/** In a cached-only run, the most items of a unit not answered by the cache that are still checked here. Measured on
+ *  2026-12-31: an item checked by itself takes 60 to 460 ms (`madd_lengths` the dearest, most 70 to 220), and `FEW` spread
+ *  items of every unit at once, the worst case, took 24 s on 6 workers (777 items). One number for all units: their costs
+ *  differ some eightfold, but it is the sum that bounds the run. */
+export const FEW = 40;
+/** Whether `env` asks for a cached-only run (scripts/test.ts; no other caller of `runUnits` reads it). */
+export const cachedOnly = (env: Record<string, string | undefined> = process.env): boolean => env.WEB_PAGES === "cached";
+/** What a cached-only run says of the units it was given: how many the cache answered whole, how many had a few pages (items)
+ *  checked here and how many those were, and which were left to CI. */
+export function leftLine(results: Record<string, UnitResult>): string {
+  const ids = Object.keys(results), left = ids.filter((id) => results[id].left), here = ids.filter((id) => !results[id].left && results[id].ran);
+  const items = here.reduce((a, id) => a + results[id].ran, 0);
+  return `web pages: ${ids.length - left.length - here.length} units from cache, ${here.length} with a few pages drawn here (${items} items), ` +
+    `${left.length} left to CI${left.length ? `: ${left.join(", ")}` : ""}`;
+}
+/** Thrown to a test that reads a unit that was left to CI (`usable`): page_test.ts skips it. */
+export class LeftToCI extends Error {
+  constructor(unit: string) { super(`left to CI: too much of the unit ${unit} is not in the cache`); }
 }
 
 // --- the code key -----------------------------------------------------------------------------------------------------------
@@ -153,8 +179,9 @@ export function jobsOf({ chunk, group }: Pick<Unit, "chunk" | "group">, items: s
   return out;
 }
 
-/** Runs the units (ids of UNITS) over the build. A unit whose items cannot be listed comes back with `error`. */
-export async function runUnits(ids: string[], opt: { jobs?: number; log?: (line: string) => void } = {}): Promise<Record<string, UnitResult>> {
+/** Runs the units (ids of UNITS) over the build. A unit whose items cannot be listed comes back with `error`.
+ *  `cachedOnly`: a unit with more than `FEW` items the cache does not answer is not checked, and comes back with `left`. */
+export async function runUnits(ids: string[], opt: { jobs?: number; log?: (line: string) => void; cachedOnly?: boolean } = {}): Promise<Record<string, UnitResult>> {
   const plan: { unit: Unit; files: string[]; code: string; items: string[]; cache: CacheFile["items"]; out: UnitResult }[] = [];
   const out: Record<string, UnitResult> = {};
   for (const id of ids) {
@@ -170,27 +197,38 @@ export async function runUnits(ids: string[], opt: { jobs?: number; log?: (line:
       res.error = e instanceof Error ? e.message : String(e);
     }
   }
-  const jobs: { job: Job; weight: number }[] = [];
-  for (const p of plan) {
-    for (const items of jobsOf(p.unit, p.items)) jobs.push({ weight: p.unit.weight, job: { unit: p.unit.id, items: items.map((id) => ({ id, cached: keysOf(p.cache[id]) })) } });
-  }
-  jobs.sort((a, b) => b.weight - a.weight);   // stable: the heavy single-item units first, the chunks of the corpus after them
-  const results = await execute(jobs.map((j) => j.job), opt.jobs ?? workerCount());
-  fileHashes.clear();   // (a worker loads a unit's modules when it comes to them: what they were at the start is asked again, below)
   const byUnit = new Map<string, Map<string, ItemResult>>();
-  for (const r of results) {
-    if (!byUnit.has(r.unit)) byUnit.set(r.unit, new Map());
-    byUnit.get(r.unit)!.set(r.id, r);
+  /** Each unit's `items` given, in jobs on the workers; what they answer goes into `byUnit`. */
+  const pass = async (work: { p: (typeof plan)[number]; items: string[] }[], cachedOnly?: boolean): Promise<void> => {
+    const jobs = work.flatMap(({ p, items }) => jobsOf(p.unit, items).map((chunk) => ({ weight: p.unit.weight, job: { unit: p.unit.id, cachedOnly, items: chunk.map((id) => ({ id, cached: keysOf(p.cache[id]) })) } satisfies Job })));
+    jobs.sort((a, b) => b.weight - a.weight);   // stable: the heavy single-item units first, the chunks of the corpus after them
+    for (const r of await execute(jobs.map((j) => j.job), opt.jobs ?? workerCount())) {
+      if (!byUnit.has(r.unit)) byUnit.set(r.unit, new Map());
+      byUnit.get(r.unit)!.set(r.id, r);
+    }
+  };
+  // (cached only: a unit with more than FEW items not in the cache at all is left, and none of its items is read)
+  if (opt.cachedOnly) for (const p of plan) if (p.items.filter((id) => !p.cache[id]).length > FEW) p.out.left = true;
+  await pass(plan.filter((p) => !p.out.left).map((p) => ({ p, items: p.items })), opt.cachedOnly);
+  if (opt.cachedOnly) {
+    // of the others, the items the cache did not answer (not in it, or under another key): where they are few, checked now
+    const few = plan.flatMap((p) => {
+      const items = p.out.left ? [] : p.items.filter((id) => Object.values(byUnit.get(p.unit.id)?.get(id)?.parts ?? {}).some((part) => part.left));
+      return items.length && items.length <= FEW ? [{ p, items }] : [];
+    });
+    if (few.length) await pass(few);
   }
+  fileHashes.clear();   // (a worker loads a unit's modules when it comes to them: what they were at the start is asked again, below)
   for (const p of plan) {
     const got: Map<string, ItemResult> = byUnit.get(p.unit.id) ?? new Map();
     const next: CacheFile["items"] = {};
-    let ms = 0;
-    for (const id of p.items) {
+    let ms = 0, cold = p.out.left ?? false;
+    for (const id of p.out.left ? [] : p.items) {
       const r = got.get(id);
       ms += r?.ms ?? 0;
       if (!r) { p.out.failures.push({ id, fails: ["crash: no result"] }); continue; }
       if (r.fail || !r.parts) { p.out.failures.push({ id, fails: r.fail ?? ["crash: no parts"] }); continue; }
+      if (Object.values(r.parts).some((part) => part.left)) { cold = true; continue; }
       const entry: CacheFile["items"][string] = {};
       const c: Record<string, unknown> = {};
       let ranAny = false;
@@ -203,6 +241,13 @@ export async function runUnits(ids: string[], opt: { jobs?: number; log?: (line:
       p.out.contrib[id] = only.length === 1 && only[0] === "" ? c[""] : c;
       next[id] = entry;
     }
+    // (a failure is said, not left: an item that cannot be read is no cold cache)
+    if (cold && !p.out.failures.length) {
+      Object.assign(p.out, { left: true, hits: 0, contrib: {} });
+      opt.log?.(`  ${p.unit.id}: ${p.items.length} items, more than ${FEW} not in the cache: left to CI`);
+      continue;
+    }
+    if (cold) continue;
     if (codeKey(p.unit, p.files) !== p.code) opt.log?.(`  ${p.unit.id}: a file it checks with was changed while it ran, so no pass of it is kept`);
     else if (p.out.ran || Object.keys(next).length !== Object.keys(p.cache).length) writeCache(p.unit.id, p.code, next);
     opt.log?.(`  ${p.unit.id}: ${p.items.length} items, ${p.out.hits} cached, ${p.out.ran} checked, ${p.out.failures.length} failed, ${(ms / 1000).toFixed(0)} s`);
@@ -229,9 +274,10 @@ export function corpus(unit: string): Promise<UnitResult> {
   return p;
 }
 
-/** The unit's result, or its error thrown (a folder the build has not made). */
+/** The unit's result, or its error thrown (a folder the build has not made), or `LeftToCI`. */
 export async function usable(unit: string): Promise<UnitResult> {
   const r = await corpus(unit);
+  if (r.left) throw new LeftToCI(unit);
   if (r.error) throw new Error(r.error);
   return r;
 }

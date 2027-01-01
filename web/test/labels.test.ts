@@ -13,6 +13,7 @@ import type { SlimCatalogue } from "../src/publish.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, publishedCatalogue, publishedIndex, REPO } from "../scripts/node.ts";
 import { noFailures, total, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 import { viewsDir } from "./units/drawing.ts";
 
 const published = publishedIndex();
@@ -38,7 +39,7 @@ test("the key's line: a rule and its way, and only one of them where it says all
   assert.equal(legendOf("ibdāl of the sākin hamzah", "ibdāl of the hamzah with a kasrah"), "ibdāl of the sākin hamzah · ibdāl of the hamzah with a kasrah");
 });
 
-test("bar and legend text is the catalogue's labels; no id is drawn", { skip: !published && "nothing published (npm run assets)" }, async (t) => {
+pageTest("bar and legend text is the catalogue's labels; no id is drawn", { skip: !published && "nothing published (npm run assets)" }, async (t) => {
   const r = await usable("views");
   noFailures(r, "labels");
   const withLabels = Object.entries(r.contrib).filter(([, c]) => c.labels);

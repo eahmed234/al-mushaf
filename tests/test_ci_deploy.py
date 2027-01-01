@@ -10,6 +10,7 @@ from pathlib import Path
 
 from mushaf_core import yamlio
 from mushaf_core.paths import ROOT
+from tools.ship import PAGES_ENV
 
 WORKFLOW = ROOT / ".github/workflows/ci.yml"
 CHECKS = {"tests", "site", "web"}
@@ -73,6 +74,13 @@ def unpinned(flow: dict) -> list[str]:
             and not re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", u)]
 
 
+def leaves_pages(flow: dict) -> list[str]:
+    """Where a workflow would leave pages undrawn: it names ship's switch (an environment, a command, $GITHUB_ENV), or runs
+    ship itself, which sets it. [] for CI, which is where those pages are left to."""
+    said = json.dumps({k: v for k, v in flow.items() if k is not True}, default=str)   # (YAML reads a bare `on` as True)
+    return [f"the workflow has `{word}`: CI would leave pages undrawn" for word in (PAGES_ENV, "tools/ship.py") if word in said]
+
+
 def problems(ci: dict) -> list[str]:
     """What is wrong with the workflow's deploy gate: [] when it is right."""
     jobs, out = ci["jobs"], []
@@ -100,6 +108,7 @@ def problems(ci: dict) -> list[str]:
             or "needs.deploy.outputs.tag" not in str(tag.get("if", "")):
         out.append("the number `deploy` gave is not tagged")
     out += secrets_and_rights(ci)
+    out += leaves_pages(ci)
     if not any("download-artifact" in s for s in steps):
         out.append("deploy does not publish the artifact of `site`")
 
@@ -235,6 +244,22 @@ class DeployGate(unittest.TestCase):
                 broken = copy.deepcopy(self.ci)
                 edit(broken)
                 self.assertTrue(problems(broken), what)
+
+    def test_no_workflow_leaves_pages_undrawn(self):
+        for f in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            self.assertEqual(leaves_pages(yamlio.safe_load(f.read_text(encoding="utf-8"))), [], f.name)
+        for what, edit in {
+            "in the workflow's environment": lambda c: c.update(env={PAGES_ENV: "cached"}),
+            "in a job's environment": lambda c: c["jobs"]["web"].update(env={PAGES_ENV: "cached"}),
+            "in a step's environment": step("web", env={PAGES_ENV: "cached"}),
+            "set for the steps that follow": lambda c: c["jobs"]["web"]["steps"].insert(0, {"run": f'echo "{PAGES_ENV}=cached" >> "$GITHUB_ENV"'}),
+            "ship run in its place": lambda c: c["jobs"]["web"]["steps"].append({"run": "python tools/ship.py --site"}),
+        }.items():
+            with self.subTest(what):
+                broken = copy.deepcopy(self.ci)
+                edit(broken)
+                self.assertEqual(len(problems(broken)), 1, problems(broken))
+                self.assertIn("leave pages undrawn", problems(broken)[0])
 
     def test_every_action_is_pinned_to_a_commit(self):
         for f in sorted((ROOT / ".github/workflows").glob("*.yml")):

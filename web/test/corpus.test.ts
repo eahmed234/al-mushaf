@@ -19,7 +19,7 @@ import type { Pack } from "../src/pack.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { createHash } from "node:crypto";
 import { fontBytes, loadIndopak, loadShaper, loadShapes, loadView, publishedCatalogue, REPO, VIEWS } from "../scripts/node.ts";
-import { codeFiles, codeKey, ENTRIES, importsOf, jobsOf, runUnits } from "./corpus.ts";
+import { cachedOnly, codeFiles, codeKey, ENTRIES, FEW, importsOf, jobsOf, LeftToCI, leftLine, runUnits, usable } from "./corpus.ts";
 import { loadUnit, UNITS } from "./corpus_units.ts";
 import { inIndopak, withTable } from "./dressed.ts";
 import { memoFit, spacedFrom, type ViewCtx } from "./fits.ts";
@@ -29,6 +29,7 @@ import type { Unit } from "./units/unit.ts";
 import { labelsOf } from "./units/views.ts";
 import { checkDump, checkLabels, checkQuarters, checkShaped, checkView, layoutUnmarked } from "./view_checks.ts";
 import { SectionsFailed } from "./sections.ts";
+import { skipWhereLeft } from "./page_test.ts";
 import { checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, cat, modelCatalogue, PACKS, randomChoices, readVectors, refusalOf, refusedOn, selection } from "./pack_checks.ts";
 import { READER_FILES } from "./reader_sources.ts";
 
@@ -221,6 +222,88 @@ test("a unit's jobs have each item once, in order, and the items of one group in
     assert.deepEqual(jobs.flat(), all);
     const groups = jobs.flatMap((j) => [...new Set(j.map(unit.group!))]);
     assert.equal(new Set(groups).size, groups.length, `${unit.id}: a group in two jobs`);   // (so its items stand together too)
+  }
+});
+
+// --- a cached-only run (WEB_PAGES=cached, tools/ship.py) ----------------------------------------------------------
+
+/** `fn` with the unit `shapes` made one of `FEW` + 1 items that draw nothing (`keys`: each item's; `drawn`: those run). */
+async function withFakeUnit(fn: (run: (cached: boolean) => ReturnType<typeof runUnits>, keys: Record<string, string>, drawn: string[], dir: string) => Promise<void>): Promise<void> {
+  await inScratch(async (dir) => {
+    const unit = units.shapes, { items, prepare, init } = unit, drawn: string[] = [];
+    const keys: Record<string, string> = Object.fromEntries(Array.from({ length: FEW + 1 }, (_, i) => [`i${i}`, "1"]));
+    unit.items = () => Object.keys(keys);
+    unit.init = undefined;
+    unit.prepare = (id) => ({ parts: [{ name: "", key: keys[id], run: () => { drawn.push(id); if (keys[id] === "bad") throw new Error("broken item"); return { n: 1 }; } }] });
+    try {
+      await fn((cached) => runUnits(["shapes"], { jobs: 0, cachedOnly: cached }), keys, drawn, dir);
+    } finally {
+      Object.assign(unit, { items, prepare, init });
+    }
+  });
+}
+
+test("cached only: FEW items the cache does not answer are drawn and kept; FEW + 1 leave the unit to CI, named, nothing of it drawn or kept; without the variable all is drawn", async () => {
+  assert.deepEqual([cachedOnly({ WEB_PAGES: "cached" }), cachedOnly({}), cachedOnly({ WEB_PAGES: "" })], [true, false, false]);
+  await withFakeUnit(async (run, keys, drawn, dir) => {
+    const file = join(dir, "cache/shapes.json"), ids = Object.keys(keys), line = (x: string) => `web pages: ${x}`;
+    const drop = (gone: string[]) => { const c = JSON.parse(readFileSync(file, "utf8")); for (const id of gone) delete c.items[id]; writeFileSync(file, JSON.stringify(c)); };
+    // broken input: no cache, FEW + 1 items to draw. Left, and no cache made of it
+    let r = await run(true);
+    assert.deepEqual([r.shapes.left, drawn, existsSync(file)], [true, [], false]);
+    assert.equal(leftLine(r), line("0 units from cache, 0 with a few pages drawn here (0 items), 1 left to CI: shapes"));
+    // without the variable all of it is drawn
+    r = await run(cachedOnly({}));
+    assert.deepEqual([r.shapes.left, r.shapes.ran, drawn.splice(0).length], [undefined, FEW + 1, FEW + 1]);
+    r = await run(true);
+    assert.deepEqual([r.shapes.left, r.shapes.hits, drawn], [undefined, FEW + 1, []]);
+    assert.equal(leftLine(r), line("1 units from cache, 0 with a few pages drawn here (0 items), 0 left to CI"));
+    // FEW not answered, some gone from the cache and some under another key: those are drawn, the totals whole, and kept
+    const few = ids.slice(0, FEW);
+    drop(few.slice(0, 3));
+    for (const id of few.slice(3)) keys[id] = "2";
+    r = await run(true);
+    assert.deepEqual([r.shapes.left, r.shapes.ran, Object.keys(r.shapes.contrib).length, drawn.splice(0).sort()], [undefined, FEW, FEW + 1, [...few].sort()]);
+    assert.equal(leftLine(r), line(`0 units from cache, 1 with a few pages drawn here (${FEW} items), 0 left to CI`));
+    assert.deepEqual([(await run(true)).shapes.hits, drawn], [FEW + 1, []]);
+    // broken inputs: FEW + 1 under another key, and FEW + 1 gone from the cache. Left, no total of it, the cache as it was
+    for (const how of ["changed", "gone"]) {
+      if (how === "changed") for (const id of ids) keys[id] = "3";
+      else { for (const id of ids) keys[id] = "2"; keys[ids[FEW]] = "1"; drop(ids); }
+      const was = readFileSync(file, "utf8");
+      r = await run(true);
+      assert.deepEqual([r.shapes.left, r.shapes.contrib, r.shapes.failures, drawn, readFileSync(file, "utf8") === was], [true, {}, [], [], true], how);
+    }
+    // an item drawn here fails as it does anywhere
+    r = await run(false);
+    drawn.splice(0);
+    keys.i0 = "bad";
+    r = await run(true);
+    assert.deepEqual([r.shapes.left, r.shapes.failures.map((f) => f.id), drawn.splice(0)], [undefined, ["i0"], ["i0"]]);
+    // and one that cannot be read is a failure too, where more than FEW others are cold
+    const { prepare } = units.shapes;
+    units.shapes.prepare = (id) => { if (id === "i1") throw new Error("no file"); return prepare(id); };
+    for (const id of [...ids, "one_more"]) keys[id] = "4";
+    r = await run(true);
+    assert.deepEqual([r.shapes.left, r.shapes.failures.map((f) => f.id), drawn], [undefined, ["i1"], []]);
+  });
+});
+
+test("cached only: a test that reads a unit left to CI is skipped and says so; any other error is its own", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "corpus-left-")), was = process.env.WEB_CORPUS_RESULTS, file = join(dir, "run.json"), said: string[] = [], unit = "made_up";   // (no unit of the build: parts.test.ts)
+  writeFileSync(file, JSON.stringify({ [unit]: { items: 3, hits: 0, ran: 0, failures: [], contrib: {}, left: true } }));
+  process.env.WEB_CORPUS_RESULTS = file;
+  try {
+    // broken input: a unit left to CI whose empty totals would be read as a pass
+    await assert.rejects(usable(unit), LeftToCI);
+    const t = { skip: (m: string) => { said.push(m); } } as never;
+    await skipWhereLeft(async () => { await usable(unit); assert.fail("went on"); })(t);
+    assert.deepEqual(said, [`left to CI: too much of the unit ${unit} is not in the cache`]);
+    await assert.rejects(skipWhereLeft(() => { throw new Error("its own"); })(t), /its own/);
+  } finally {
+    if (was === undefined) delete process.env.WEB_CORPUS_RESULTS;
+    else process.env.WEB_CORPUS_RESULTS = was;
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 

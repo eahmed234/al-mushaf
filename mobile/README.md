@@ -193,9 +193,7 @@ Both run these:
   - d6: a host with no index (404): the app says it is too old, stores nothing and keeps reading.
 
   On Android all of d runs in airplane mode, so the host, over `adb reverse`, is the one site the app can reach;
-- e: the Filesystem plugin's call shapes and error texts;
-- f: the stores of apps built before schema 6 (`packs/`, `stop/`, `madd/`, `shawahid/` under `LIBRARY_NO_CLOUD`), put
-  there before a start, are gone after it, and another folder is left.
+- e: the Filesystem plugin's call shapes and error texts.
 
 The Back button has its own, for a phone: `node scripts/back.mjs`. Back closes the open margin and the app stays, undoes a
 jump, and at last leaves the app in the background. It catches a build without `withBack`; it clears nothing and puts the
@@ -248,7 +246,7 @@ kept the reader's place and settings, and All stops drew and left out its stops 
 there too, in both scripts, with the stops, the rukūʿ marks, Compare, the word card and the black-and-white page. The build of
 2026-12-25 went over it the same way: the stop signs, Go to with its search, Compare, large text, the options and the
 Arabic interface were opened there, and the stops' data came from the app itself. That of
-2026-12-26 too: free text (pinch, long scroll, by pages) and the three layouts scrolled, with touches sent through devtools. a to f
+2026-12-26 too: free text (pinch, long scroll, by pages) and the three layouts scrolled, with touches sent through devtools. a to e
 were not run on it: they turn airplane mode on, uninstall the app and clear its data, which is why `android.mjs` takes
 an emulator only. Not run: an iOS device, an Android release build, signing, store packaging.
 
@@ -269,8 +267,7 @@ Findings to keep in mind:
   as `LIBRARY` and `DATA`); `readdir` returns `{name,type,size,mtime,ctime,uri}` with `type` `directory` or `file`;
   base64 without `encoding` round-trips; `recursive: true` makes parents. A missing file is `OS-PLUG-FILE-0008`, a missing
   parent without `recursive` is `OS-PLUG-FILE-0011`. Capacitor also logs each such rejection as a console error, so a
-  normal first launch shows a `state.json ... does not exist` error line, and each launch one `rmdir` line for every old
-  store that is not there (`dropOld`).
+  normal first launch shows a `state.json ... does not exist` error line.
 - `http://localhost:PORT` (via `adb reverse`) is reachable from the `https://localhost` page with the stock manifest on
   the emulator's Android 17, so its runs need no test-only variant. A phone on Android 14 refuses it
   (`net::ERR_CLEARTEXT_NOT_PERMITTED`): there, answer such a request through the devtools (`Fetch.requestPaused`). The

@@ -11,6 +11,7 @@ import { SAJDAH_COUNTS, withSajdahs } from "../src/sajdahs.ts";
 import { openSajdah, SIGN_GLYPH } from "../src/shape.ts";
 import { loadIndopak, loadShaper } from "../scripts/node.ts";
 import { noFailures, total, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 import { allOf, checkSajdahPage, counts, DRAWN, inOrder, LAYOUTS, printOf, sajdahData, sajdahFaults, sajdahRuwat, signed, viewFile, type SajdahContribution, type SajdahData } from "./sajdah_checks.ts";
 
 const data = sajdahData(), RUWAT = sajdahRuwat(), COUNTS = counts();
@@ -74,7 +75,7 @@ test("where the four are not at one", () => {
   for (const a of Object.keys(data.lines)) if (!["38:24", "41:37", "22:77", "53:62", "84:21", "96:19"].includes(a)) assert.equal(new Set(Object.values(at(a))).size, 1, a);
 });
 
-test("every rāwī, every layout: a count's signs and lines are its own, and the rest of the page is as it was", async (t) => {
+pageTest("every rāwī, every layout: a count's signs and lines are its own, and the rest of the page is as it was", async (t) => {
   const of = await checked();
   let n = 0;
   for (const [id] of LAYOUTS) for (const rawi of RUWAT) {
@@ -102,7 +103,7 @@ test("the check of a page catches a word changed with its sign, and a sign not d
   assert.throws(() => checkSajdahPage({ ...ctx, layout: without }, v, "madinah15", "warsh"), /madinah15 warsh p528 hanafi/);
 });
 
-test("drawn: one sign after each word of the count, in either script, no line where none is counted; the page read aloud has it too", async (t) => {
+pageTest("drawn: one sign after each word of the count, in either script, no line where none is counted; the page read aloud has it too", async (t) => {
   const of = await checked(), r = await usable("sajdahs");
   let aloud = 0;
   for (const [id, dir] of LAYOUTS) for (const rawi of DRAWN) for (const { page } of of(id, rawi)) {

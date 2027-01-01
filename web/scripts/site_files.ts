@@ -42,9 +42,8 @@ export function scriptHashes(html: string): string[] {
   return out;
 }
 
-/** Where an app, at its own origin, reads from the site: the readings (src/store.ts, src/source.ts), and `/pack/`, where an
- *  older app asks and has to be able to read that nothing is there. */
-export const APPS_READ = ["/data/*", "/pack/*"] as const;
+/** Where an app, at its own origin, reads from the site: the readings (src/store.ts, src/source.ts). */
+export const APPS_READ = ["/data/*"] as const;
 
 /** What the site asks of a browser, on every answer. `scripts`: the hashes of the pages' own scripts (`scriptHashes`).
  *  Everything a page loads is the site's own (the readings too: src/source.ts); the shaper is WebAssembly; a page's styles are

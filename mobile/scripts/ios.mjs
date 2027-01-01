@@ -1,9 +1,9 @@
 // From a built web app to a result, unattended, on a Mac with Xcode (the GitHub-hosted runner in .github/workflows/ios.yml):
-// a web build with the test probe added, `cap add ios`, the simulator build, then checks a-g in the iOS simulator;
+// a web build with the test probe added, `cap add ios`, the simulator build, then checks a-e and g in the iOS simulator;
 // evidence goes to mobile/report/ios/. The test build's site is a local host (PORT below): nothing listens there (offline),
 // or it serves the readings the app was built with, or a copy of them with a change (lib/datahost.mjs). So what the live site holds, or a deploy
 // while this runs, changes no result; of the live site only `c_live_site_answers` asks anything, and any build answers it.
-//   node scripts/ios.mjs [--no-web] [--no-build] [--only ab,c,d,e,f,g] [--port 8802] [--keep-sim]
+//   node scripts/ios.mjs [--no-web] [--no-build] [--only ab,c,d,e,g] [--port 8802] [--keep-sim]
 // Needs web/public/ (npm run assets, or node web/scripts/assets_from_site.mjs) and mobile/node_modules (npm ci).
 // Exit code 0 only if every check passed. The page is driven by mobile/ios-test/probe.js (TEST BUILDS ONLY), which talks
 // to this script through files in the app's Documents folder: this script writes phase.json, the probe writes
@@ -28,7 +28,7 @@ const build = join(mobile, "build", "ios");
 const args = process.argv.slice(2);
 const flag = (k) => args.includes(k);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const only = new Set(opt("--only", "ab,c,d,e,f,g").split(","));
+const only = new Set(opt("--only", "ab,c,d,e,g").split(","));
 const PORT = +opt("--port", 8802);
 const LOCAL = `http://localhost:${PORT}`;
 const LIVE = "https://al-mushaf.pages.dev";
@@ -301,26 +301,6 @@ async function checkE() {
     { callsThatFailed: names.filter((k) => !probe[k].ok && !/missing|without recursive/.test(k)), expectedFailures: Object.fromEntries(names.filter((k) => !probe[k].ok).map((k) => [k, `${probe[k].code} ${probe[k].message}`])), readdirEntryShape: shape ?? null, directoryNamesAccepted: names.filter((k) => k.startsWith("writeFile directory=")).map((k) => `${k}: ${probe[k].ok ? probe[k].value.uri : probe[k].message}`), evidence: "report/ios/e_plugin_probe.json" });
 }
 
-/** f: what apps built before schema 6 kept (a store for each kind of file, web/src/store.ts `dropOld`) is removed at the
- *  start, and nothing else is. */
-async function checkF() {
-  // a first start makes the data folder; the old stores are put in it while the app is closed
-  const first = await phase("f", {}, { fresh: true });
-  if (!first.r.ok) throw new Error(first.r.error);
-  xc(["simctl", "terminate", dev.udid, ID], { check: false });
-  const root = noCloud(first.data);
-  const old = ["packs/v5/state.json", "packs/indopak13/v5/state.json", "stop/v1/state.json", "stop/indopak16/v1/state.json", "madd/v1/state.json", "shawahid/v1/state.json"];
-  const other = "kept-by-the-check/a.json";
-  for (const f of [...old, other]) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), "{}"); }
-  const look = () => filesUnder(root, ["packs/", "stop/", "madd/", "shawahid/", `${dirname(other)}/`]);
-  const before = look();
-  const p = await phase("f");
-  noteResult("f", p.r);
-  if (!p.r.ok) throw new Error(p.r.error);
-  const after = look();
-  check("f_old_stores_removed", before.length === old.length + 1 && JSON.stringify(after) === JSON.stringify([other]), { status: p.r.status, plantedBeforeTheStart: before, afterIt: after });
-}
-
 /** The phone in Arabic: a fresh install opens in Arabic by itself. In English (check a's start) it opens in English, or this says
  *  nothing. The simulator's own language is changed, as a person would, and put back. */
 async function checkG(english) {
@@ -360,7 +340,6 @@ try {
   if (only.has("c")) await guard("c", checkC);
   if (only.has("d")) await guard("d", checkD);
   if (only.has("e")) await guard("e", checkE);
-  if (only.has("f")) await guard("f", checkF);
   if (only.has("g")) await guard("g", () => checkG(opened));   // (the last: it starts the simulator again)
   const dd = dataDir();
   if (dd) result.sizes.appDataFolderBytesAtEnd = dirSize(dd);

@@ -9,6 +9,7 @@ import { layoutSpaced, LINE_CLEAR, lineNeeds, lineShifts, MARGIN_PX, PAGE_BOTTOM
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 import { noFailures, total, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 
 const shaper = await loadShaper();
 const space = shaper.shapeWord(" ").advance;
@@ -156,7 +157,7 @@ test("no line touches the next, nor a bar the marks under it: the tight pages, f
   assert.ok(tight >= 9, `${tight} pages tight on the even pitch`);
 });
 
-test("every page of every rāwī: the lines have room at the print's pitch, a tight one taking it from the others", async (t) => {
+pageTest("every page of every rāwī: the lines have room at the print's pitch, a tight one taking it from the others", async (t) => {
   const r = await usable("views");
   noFailures(r, "clear");
   const n = total(r, (c) => c.views.shifted);

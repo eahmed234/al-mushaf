@@ -9,6 +9,7 @@ import { lineNeeds } from "../src/setting.ts";
 import { lengthChoices, measure, type ByKind } from "../scripts/madd_collisions.ts";
 import { loadIndopak } from "../scripts/node.ts";
 import { usable, noFailures } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 import { sweepOf, LENGTH_SWEEPS } from "./units/madd.ts";
 import { BUILT_WHY, builtMadd } from "./madd_built.ts";
 
@@ -32,7 +33,7 @@ async function atEveryLength(name: keyof typeof LENGTH_SWEEPS, clear: { tul: num
   }
 }
 
-test("every length a rāwī can choose for each graded madd kind: no maddah and no ṭūl sign touches other ink", { skip, timeout: 600_000 }, async () => {
+pageTest("every length a rāwī can choose for each graded madd kind: no maddah and no ṭūl sign touches other ink", { skip, timeout: 600_000 }, async () => {
   // (20 is what a sign is moved for, TUL_CLEAR; 19 here: the move is by points along the sign, the measure by its outline)
   await atEveryLength("lengths", { tul: 19, tawassut: 19 });
 });
@@ -54,7 +55,7 @@ test("the check catches a sign held to its own word alone: Warsh's badal with ta
 const no15 = skip || (!builtMadd("hafs", "indopak15") && BUILT_WHY), no16 = skip || (!builtMadd("hafs", "indopak16") && BUILT_WHY);
 const INDOPAK15 = { layout: "indopak15", script: "indopak", pauses: "indopak" } as const;
 
-test("the same lengths of Warsh's in the IndoPak script, and Khallād's ṭūl signs on the 16-line pages", { skip: no15 || no16, timeout: 600_000 }, async () => {
+pageTest("the same lengths of Warsh's in the IndoPak script, and Khallād's ṭūl signs on the 16-line pages", { skip: no15 || no16, timeout: 600_000 }, async () => {
   await atEveryLength("lengths15_indopak", { tul: 19, tawassut: 19 });
   const c = (await swept("khallad16_indopak")).tul!;
   assert.equal(c.pages, 548);

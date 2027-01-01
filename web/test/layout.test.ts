@@ -13,6 +13,7 @@ import { readerGeometry } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 import { noFailures, signsOver, total, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 import { inkHeld } from "./registers.ts";
 import { SectionsFailed } from "./sections.ts";
 import { checkView, items, undrawn } from "./view_checks.ts";
@@ -20,7 +21,7 @@ import { checkView, items, undrawn } from "./view_checks.ts";
 const shaper = await loadShaper();
 const geom = sliceGeometry(0.05, shaper.upem);
 
-test("every word item yields glyphs; every cp mark range colours a glyph", async (t) => {
+pageTest("every word item yields glyphs; every cp mark range colours a glyph", async (t) => {
   const r = await usable("views");
   noFailures(r, "words");
   const shadowed = Object.values(r.contrib).flatMap((c) => c.views.shadowed as string[]);
@@ -28,9 +29,9 @@ test("every word item yields glyphs; every cp mark range colours a glyph", async
     `under a later one's colour: ${shadowed.join("; ")}`);
 });
 
-test(`every page of every rāwī: each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver("views")} signs`));
+pageTest(`every page of every rāwī: each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver("views")} signs`));
 
-test("every page of every rāwī: at a line's end a pause sign follows its word, at its height, clear and inside the text's edge", async (t) => {
+pageTest("every page of every rāwī: at a line's end a pause sign follows its word, at its height, clear and inside the text's edge", async (t) => {
   const r = await usable("views");
   noFailures(r, "line_end");
   const n = total(r, (c) => c.views.atEnd);
@@ -57,7 +58,7 @@ test("undrawn: a rule under a later rule's colour is named; a differing rule lef
   assert.ok(undrawn(v, broken).some((x) => x.under === null && x.where.includes(`rule ${r} `)));
 });
 
-test("rules that differ and aren't placed get a bar; farsh words with no differing letter a dashed bar; marks off draws neither", async () => {
+pageTest("rules that differ and aren't placed get a bar; farsh words with no differing letter a dashed bar; marks off draws neither", async () => {
   const r = await usable("views");
   noFailures(r, "bars", "bars_off");
 });
@@ -105,11 +106,11 @@ test("SVG paints every glyph", () => {
   assert.equal(svg.split("<use ").length - 1, drawn.length + drawn.filter((g) => g.join).length);
 });
 
-test("schema 5, the font block matches the font the shaper has", async () => {
+pageTest("schema 5, the font block matches the font the shaper has", async () => {
   noFailures(await usable("views"), "schema5");
 });
 
-test("āyah ends are drawn from the view's text; every line type is laid out; no pause sign stands before one", async (t) => {
+pageTest("āyah ends are drawn from the view's text; every line type is laid out; no pause sign stands before one", async (t) => {
   const r = await usable("views");
   noFailures(r, "ayah");
   // (the places where a rāwī's āyah ends on a word with a sign of the Kūfī count's: not one of the check's places missing)
@@ -134,11 +135,11 @@ test("centred lines: page 1 and the basmalah are centred on the page; full lines
   assert.ok(d2.glyphs.some((g) => g.slot === null && g.y < d2.lines[6].y && g.y > d2.lines[4].y), "the name is drawn in the band");
 });
 
-test("verseOf: a word's verse in the view's own numbering (the next āyah end of its sūrah, or the last one + 1 over the page)", async () => {
+pageTest("verseOf: a word's verse in the view's own numbering (the next āyah end of its sūrah, or the last one + 1 over the page)", async () => {
   noFailures(await usable("views"), "verseOf");
 });
 
-test("schema 3 signs: a ḥizb run before its word, the sajdah sign drawn back, one sajdah line per run of overline words", async (t) => {
+pageTest("schema 3 signs: a ḥizb run before its word, the sajdah sign drawn back, one sajdah line per run of overline words", async (t) => {
   const r = await usable("views");
   noFailures(r, "signs");
   const hizb = total(r, (c) => c.views.hizb), sajdah = total(r, (c) => c.views.sajdah), rules = total(r, (c) => c.views.rules), overWords = total(r, (c) => c.views.overWords);
@@ -146,7 +147,7 @@ test("schema 3 signs: a ḥizb run before its word, the sajdah sign drawn back, 
   assert.ok(hizb > 0 && sajdah > 0 && rules > 0);
 });
 
-test("the quarters of the juzʾ: each of the ninety words is drawn once in every rāwī's margin, on the line of the word before it", async () => {
+pageTest("the quarters of the juzʾ: each of the ninety words is drawn once in every rāwī's margin, on the line of the word before it", async () => {
   const r = await usable("views");
   noFailures(r, "quarters");
   // (broken input: a page whose word is left out or set elsewhere fails in corpus.test.ts; here, a quarter no page holds)
@@ -154,4 +155,4 @@ test("the quarters of the juzʾ: each of the ninety words is drawn once in every
 });
 
 for (const id of ["views"])
-  test(`every page (${id}): no two inks of different runs touch but where ink_open.json has it`, async (t) => t.diagnostic(`${await inkHeld(id)} places`));
+  pageTest(`every page (${id}): no two inks of different runs touch but where ink_open.json has it`, async (t) => t.diagnostic(`${await inkHeld(id)} places`));

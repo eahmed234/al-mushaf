@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { DATA_SCHEMA, dataPath, indexFiles, type DataIndex } from "../src/readings.ts";
 import { baseOf, LAYOUTS } from "../scripts/site_files.ts";
-import { CapacitorStorage, dropOld, MemoryStorage, ReadingsStore, StorageError, syncAsks, syncLine, type CapFilesystem, type FileStorage, type Progress, type Seed } from "../src/store.ts";
+import { CapacitorStorage, MemoryStorage, ReadingsStore, StorageError, syncAsks, syncLine, type CapFilesystem, type FileStorage, type Progress, type Seed } from "../src/store.ts";
 import { namedIn } from "../src/sw.ts";
 
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -433,7 +433,7 @@ test("the app build: its one index lists only files the build holds, with the ri
   }
 });
 
-// --- the shell's storage, and what older apps kept ------------------------------------------------------------------
+// --- the shell's storage --------------------------------------------------------------------------------------------
 
 /** The Filesystem plugin over a map of paths, as far as `CapacitorStorage` uses it. */
 class FakeFilesystem implements CapFilesystem {
@@ -441,11 +441,6 @@ class FakeFilesystem implements CapFilesystem {
   async writeFile(o: { path: string; data: string }) { this.at.set(o.path, o.data); }
   async readFile(o: { path: string }) { const data = this.at.get(o.path); if (data === undefined) throw new Error("File does not exist."); return { data }; }
   async deleteFile(o: { path: string }) { if (!this.at.delete(o.path)) throw new Error("File does not exist."); }
-  async rmdir(o: { path: string; recursive?: boolean }) {
-    const under = [...this.at.keys()].filter((p) => p.startsWith(`${o.path}/`));
-    if (!under.length || !o.recursive) throw new Error("Folder does not exist.");
-    for (const p of under) this.at.delete(p);
-  }
   async readdir(o: { path: string }) {
     const dir = o.path.endsWith("/") ? o.path : `${o.path}/`, seen = new Map<string, string>();
     for (const p of this.at.keys()) if (p.startsWith(dir)) { const [name, ...rest] = p.slice(dir.length).split("/"); seen.set(name, rest.length ? "directory" : "file"); }
@@ -464,22 +459,6 @@ test("the shell's storage: a sync into its folder, read back at the next launch"
   assert.deepEqual(await again.json(site.name("pages/indopak13/001")), { p: 13 });
   // broken input: another schema's folder has none of it
   assert.equal(serves(await opened(site, new CapacitorStorage(fs, DATA_SCHEMA + 1)), site), "the app's own");
-});
-
-test("what the apps before this schema kept is removed, and nothing of this one's", async () => {
-  const fs = new FakeFilesystem(), site = new Site(CONTENT);
-  await (await opened(site, new CapacitorStorage(fs))).update();
-  const ours = [...fs.at.keys()];
-  for (const p of ["packs/v5/state.json", "packs/indopak13/v5/madinah15/hafs/p1.json", "stop/v1/a.json", "stop/indopak16/v1/a.json", "madd/v1/a.json", "shawahid/v1/a.json"]) fs.at.set(p, "");
-  await dropOld(fs);
-  assert.deepEqual([...fs.at.keys()], ours);
-  await dropOld(fs);   // (with none there it does not reject)
-  // a browser's: the databases by the names they had
-  const gone: string[] = [];
-  await dropOld(null, { deleteDatabase: (name: string) => { gone.push(name); return null as never; } });
-  for (const n of ["al-mushaf-packs", "al-mushaf-packs-indopak13", "al-mushaf-stop-indopak16", "al-mushaf-madd", "al-mushaf-shawahid"]) assert.ok(gone.includes(n), n);
-  assert.ok(!gone.some((n) => n.includes("readings")));
-  await dropOld(null, { deleteDatabase: () => { throw new Error("blocked"); } });
 });
 
 /** A device whose app is closed in the middle of its `at`-th write: that file is cut short, and nothing after it happens. */

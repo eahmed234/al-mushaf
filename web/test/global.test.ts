@@ -10,10 +10,11 @@ import { globalConflicts, globalFixes, offered, wholeChoice, type Catalogue } fr
 import { indices, pageChoice, resolve, Refused } from "../src/pack.ts";
 import { allPacks, cat, refusedByPageRows, refusedOn, ruwatWithConstraints, wholeOnly } from "./pack_checks.ts";
 import { noFailures, total, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 
 const ruwat = ruwatWithConstraints();
 
-test("global check = refused on some page: every pair of each constraint's wujūh, every rāwī with constraints", async () => {
+pageTest("global check = refused on some page: every pair of each constraint's wujūh, every rāwī with constraints", async () => {
   const r = await usable("global");
   noFailures(r, "pairs");
   const pairs = total(r, (c) => c.pairs), refused = total(r, (c) => c.refused), unbound = total(r, (c) => c.unbound);
@@ -22,7 +23,7 @@ test("global check = refused on some page: every pair of each constraint's wujū
   assert.ok(pairs > 30 && refused > 0 && refused < pairs);
 });
 
-test("global check = refused on some page: random choices over every offered rāwī-wide key", async () => {
+pageTest("global check = refused on some page: random choices over every offered rāwī-wide key", async () => {
   const r = await usable("global");
   noFailures(r, "random");
   assert.ok(total(r, (c) => c.random) > 0 && total(r, (c) => c.randomRefused) > 0);

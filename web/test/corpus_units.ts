@@ -57,12 +57,14 @@ export async function loadUnit(id: string): Promise<Unit> {
 
 // --- one job: what a worker (or the main thread, inline) does ---------------------------------------------------------------
 
-/** `cached`: the keys an item's parts passed under (corpus.ts's cache). */
-export interface Job { unit: string; items: { id: string; cached?: Record<string, string> }[] }
+/** `cached`: the keys an item's parts passed under (corpus.ts's cache). `cachedOnly`: a part under another key is not run. */
+export interface Job { unit: string; cachedOnly?: boolean; items: { id: string; cached?: Record<string, string> }[] }
 export interface PartResult {
   key: string;
   /** the part's key is its cached one: the cached contribution stands */
   hit?: true;
+  /** the part's key is not its cached one and the job is `cachedOnly`: it was not run */
+  left?: true;
   c?: unknown;
 }
 export interface ItemResult {
@@ -84,6 +86,7 @@ export async function runJob(job: Job): Promise<ItemResult[]> {
     try {
       for (const part of unit.prepare(id).parts) {
         if (cached?.[part.name] === part.key) { parts[part.name] = { key: part.key, hit: true }; continue; }
+        if (job.cachedOnly) { parts[part.name] = { key: part.key, left: true }; continue; }
         try {
           parts[part.name] = { key: part.key, c: await part.run() };
         } catch (e) {

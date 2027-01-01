@@ -91,7 +91,6 @@ export interface CapFilesystem {
   readFile(o: { path: string; directory: string }): Promise<{ data: string | Blob }>;
   deleteFile(o: { path: string; directory: string }): Promise<unknown>;
   readdir(o: { path: string; directory: string }): Promise<{ files: (string | { name: string; type?: string })[] }>;
-  rmdir(o: { path: string; directory: string; recursive?: boolean }): Promise<unknown>;
 }
 /** The shell's plugin, if this page runs inside the Capacitor shell (the shell provides it; `web/` does not depend on
  *  @capacitor/*). */
@@ -153,16 +152,6 @@ export const defaultStorage = (): FileStorage => {
   const fs = capacitorFilesystem();
   return fs ? new CapacitorStorage(fs) : new IndexedDbStorage(`al-mushaf-readings-v${DATA_SCHEMA}`);
 };
-
-/** What apps built before schema 6 kept, over 100 MB of it: a store for each layout and each kind of file. */
-const OLD_KINDS = ["packs", "stop", "madd", "shawahid"], OLD_LAYOUTS = ["", "-indopak13", "-indopak16"];
-/** Removes it. Never rejects: what could not be removed is tried again at the next launch, and what is not there costs nothing. */
-export async function dropOld(fs: CapFilesystem | null = capacitorFilesystem(), idb: Pick<IDBFactory, "deleteDatabase"> | undefined = globalThis.indexedDB): Promise<void> {
-  for (const kind of OLD_KINDS) {
-    if (fs) await fs.rmdir({ path: kind, directory: DIRECTORY, recursive: true }).catch(() => {});
-    else for (const l of OLD_LAYOUTS) try { idb?.deleteDatabase(`al-mushaf-${kind}${l}`); } catch { /* blocked */ }
-  }
-}
 
 // --- the store ------------------------------------------------------------------------------------------
 

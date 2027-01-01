@@ -11,6 +11,7 @@ import { MAST } from "../src/madd_shapes.ts";
 import { measure, type ByKind, type Fault } from "../scripts/madd_collisions.ts";
 import { loadIndopak, loadShaper } from "../scripts/node.ts";
 import { usable, noFailures } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 import { others, sweepOf, SWEEPS } from "./units/madd.ts";
 import { BUILT_WHY, builtMadd } from "./madd_built.ts";
 
@@ -23,7 +24,7 @@ async function swept(name: keyof typeof SWEEPS): Promise<ByKind> {
   return sweepOf(r.contrib, name);
 }
 
-test("all 604 Warsh pages: no ṭūl sign touches other ink, and each keeps its clearance", { skip, timeout: 600_000 }, async () => {
+pageTest("all 604 Warsh pages: no ṭūl sign touches other ink, and each keeps its clearance", { skip, timeout: 600_000 }, async () => {
   const { tul, tawassut } = await swept("warsh"), c = tul!;
   assert.equal(tawassut!.touching, 0);
   assert.ok(tawassut!.min >= 19, `closest maddah ${tawassut!.min}: ${JSON.stringify(tawassut!.worst.slice(0, 3))}`);
@@ -54,7 +55,7 @@ test("the check catches the faults: a sign on the line above, no lift over a sma
   assert.ok(flat.min < 20, `no lift: closest ${flat.min}`);   // (15.8 at 4:4:14: under the 20 every page is held to)
 });
 
-test("all 604 of Khallād's, whose muttaṣil and munfaṣil are ṭūl: no sign touches other ink", { skip, timeout: 600_000 }, async () => {
+pageTest("all 604 of Khallād's, whose muttaṣil and munfaṣil are ṭūl: no sign touches other ink", { skip, timeout: 600_000 }, async () => {
   const c = (await swept("khallad")).tul!;
   assert.equal(c.pages, 604);
   assert.ok(c.signs > 5000, `${c.signs} signs: the check measured too few`);
@@ -75,12 +76,12 @@ async function bothSigns(sweep: "others" | "others13_indopak" | "others16_indopa
   }
 }
 
-test("the other nineteen ruwāt, every page once: no ṭūl sign and no ordinary maddah touches other ink", { skip, timeout: 600_000 }, async () => {
+pageTest("the other nineteen ruwāt, every page once: no ṭūl sign and no ordinary maddah touches other ink", { skip, timeout: 600_000 }, async () => {
   assert.equal(others().length, 19);
   await bothSigns("others", 604);
 });
 
-test("the same on the 13-line pages, in the IndoPak script with the IndoPak pause signs", { skip: skip || (!builtMadd("hafs", "indopak13") && BUILT_WHY), timeout: 600_000 }, async () => {
+pageTest("the same on the 13-line pages, in the IndoPak script with the IndoPak pause signs", { skip: skip || (!builtMadd("hafs", "indopak13") && BUILT_WHY), timeout: 600_000 }, async () => {
   const { what } = SWEEPS.others13_indopak;
   await bothSigns("others13_indopak", 847);
   // broken input: the sign back where the font has its maddah, against the shaddah beside it (1:7:9)
@@ -89,11 +90,11 @@ test("the same on the 13-line pages, in the IndoPak script with the IndoPak paus
   assert.ok((await measure("hafs", [2], back, what)).min < 20);
 });
 
-test("the same on the 16-line pages", { skip: skip || (!builtMadd("hafs", "indopak16") && BUILT_WHY), timeout: 600_000 }, async () => {
+pageTest("the same on the 16-line pages", { skip: skip || (!builtMadd("hafs", "indopak16") && BUILT_WHY), timeout: 600_000 }, async () => {
   await bothSigns("others16_indopak", 548);
 });
 
-test("the same on the Indo-Pak print's 15-line pages", { skip: skip || (!builtMadd("hafs", "indopak15") && BUILT_WHY), timeout: 600_000 }, async () => {
+pageTest("the same on the Indo-Pak print's 15-line pages", { skip: skip || (!builtMadd("hafs", "indopak15") && BUILT_WHY), timeout: 600_000 }, async () => {
   await bothSigns("others15_indopak", 610);
 });
 
@@ -117,7 +118,7 @@ test("the short maddah that stands for the length in the IndoPak script is moved
   assert.equal((await measure("hafs", [424], back, what)).touching, 1);
 });
 
-test("all 604 Warsh pages: the sign on a līn letter stands clear of its sukūn, in tawassuṭ and in ṭūl", { skip, timeout: 600_000 }, async () => {
+pageTest("all 604 Warsh pages: the sign on a līn letter stands clear of its sukūn, in tawassuṭ and in ṭūl", { skip, timeout: 600_000 }, async () => {
   for (const [name, sweep] of [["tawassuṭ", "warsh"], ["ṭūl", "warsh_lin_tul"]] as const) {
     const c = (await swept(sweep)).lin!;
     assert.equal(c.pages, 604);
@@ -134,7 +135,7 @@ test("the check catches a līn sign set down on its sukūn", { skip, timeout: 60
   assert.equal((await measure("warsh", [4], down, { signs: "lin" })).touching, 1);
 });
 
-test("all 604 Warsh pages: every lām with taghlīẓ and rāʾ with tarqīq has its one square, clear of other ink", { skip, timeout: 600_000 }, async () => {
+pageTest("all 604 Warsh pages: every lām with taghlīẓ and rāʾ with tarqīq has its one square, clear of other ink", { skip, timeout: 600_000 }, async () => {
   const c = (await swept("warsh")).squares!;
   assert.equal(c.pages, 604);
   assert.ok(c.signs > 1800, `${c.signs} squares: the check measured too few`);
@@ -158,7 +159,7 @@ test("the check catches squares set too high, one left out and one too many", { 
   assert.equal((await measure("warsh", [4], more, what)).missing, 1);
 });
 
-test("the IndoPak script, all 604 Warsh pages: no ṭūl sign touches other ink; each letter with a square has its one", { skip, timeout: 600_000 }, async () => {
+pageTest("the IndoPak script, all 604 Warsh pages: no ṭūl sign touches other ink; each letter with a square has its one", { skip, timeout: 600_000 }, async () => {
   const { tul: c, squares: q } = await swept("warsh_indopak") as Required<ByKind>;
   assert.deepEqual([c.pages, q.pages], [604, 604]);
   assert.ok(c.signs > 5000, `${c.signs} signs: the check measured too few`);

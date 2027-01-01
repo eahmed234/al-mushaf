@@ -13,6 +13,7 @@ import { SLICE_STYLE } from "../src/style.ts";
 import { align, compare, hafsWords, linesOf, printWords } from "../scripts/indopak_text.ts";
 import { FONT_INDOPAK, loadShaper, loadView, REPO } from "../scripts/node.ts";
 import { noFailures, signsOver, total, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 import { inkHeld } from "./registers.ts";
 import { checkScript, meeting, piecesOf, scriptCtx, signFault, undrawn } from "./indopak_checks.ts";
 import { SectionsFailed } from "./sections.ts";
@@ -64,19 +65,19 @@ test("the comparison sees a rule that is left out, and a word out of its place",
   assert.throws(() => linesOf("let quranText = [['a'"), /does not end/);
 });
 
-test("every page of every rāwī in the IndoPak script: his own letters, signs that the script has, none on another", async (t) => {
+pageTest("every page of every rāwī in the IndoPak script: his own letters, signs that the script has, none on another", async (t) => {
   const r = await usable("indopak");
   noFailures(r, "rasm", "own_signs", "clusters", "meets", "drawn", "signs_after");
   t.diagnostic(`${r.items} pages, ${total(r, (c) => c.script.words)} words, ${total(r, (c) => c.script.signs)} of them with a sign of another reading`);
 });
 
-test("every page of every rāwī in the IndoPak script is laid out as in the other: colours, bars, signs, lines that do not touch", async (t) => {
+pageTest("every page of every rāwī in the IndoPak script is laid out as in the other: colours, bars, signs, lines that do not touch", async (t) => {
   const r = await usable("indopak");
   noFailures(r, "layout", "words", "clear", "bars", "over", "line_end", "bars_off", "ayah", "signs", "schema5", "verseOf", "fontblock");
   t.diagnostic(`${total(r, (c) => c.views.ranges)} mark ranges, ${total(r, (c) => c.views.shifted)} pages with a line moved`);
 });
 
-test("every page (indopak): each sign over a letter once, over its word, clear of the line's ink", async (t) => t.diagnostic(`${await signsOver("indopak")} signs`));
+pageTest("every page (indopak): each sign over a letter once, over its word, clear of the line's ink", async (t) => t.diagnostic(`${await signsOver("indopak")} signs`));
 
 test("the script's checks see a letter changed, a sign of the engine's, signs that never stand together, a sign on another", () => {
   const engine = loadView("hafs", 3), good = indopakView(engine), slot = "2:6:2";
@@ -260,4 +261,4 @@ test("where the lengths are shown every maddah is the one form, and a word's sig
 });
 
 for (const id of ["indopak"])
-  test(`every page (${id}): no two inks of different runs touch but where ink_open.json has it`, async (t) => t.diagnostic(`${await inkHeld(id)} places`));
+  pageTest(`every page (${id}): no two inks of different runs touch but where ink_open.json has it`, async (t) => t.diagnostic(`${await inkHeld(id)} places`));

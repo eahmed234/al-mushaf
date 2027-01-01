@@ -39,7 +39,7 @@ Read [`STATUS.md`](../STATUS.md) (short: state, open questions, next steps) and 
 ## Before finishing
 
 - **One command: `python3 tools/ship.py`** (record, report, page ledgers, KFGQPC, the engine's and the Python tests); with
-  `--site` the packs, their proof and the web checks too, for a change to `engine/`, `render/` or `web/`. Where a reading
+  `--site` the packs, their proof and the web checks too (many uncached pages are left to CI), for a change to `engine/`, `render/` or `web/`. Where a reading
   moved it stops and shows the words; on the maintainer's word, `python3 tools/ship.py --accept`. Do not run its steps
   again by hand, before or after it.
   GitHub runs most of it again on the push (the tests that need the books run only here), builds

@@ -149,16 +149,17 @@ function originProblems(headers: string): string[] {
     if (!new RegExp(`^${pattern.replace(/\./g, "\\.").replace(/\*/g, ".*")}$`).test(path)) return got;
     return lines.reduce((g, l) => (l.trim() === "! Access-Control-Allow-Origin" ? false : /^\s+Access-Control-Allow-Origin: \*$/.test(l) ? true : g), got);
   }, true);
-  const apps = ["/data/v6/index.json", "/data/v6/text/00.0123456789abcdef.json", "/data/v6-ways/index.json", "/pack/v5/index.json"];
+  const apps = ["/data/v6/index.json", "/data/v6/text/00.0123456789abcdef.json", "/data/v6-ways/index.json"];
   return [...apps.filter((p) => !allowed(p)).map((p) => `an app cannot read ${p}`),
-    ...["/", "/read/", "/ar/about/", "/decisions/", "/site.json"].filter(allowed).map((p) => `any site can read ${p}`)];
+    ...["/", "/read/", "/ar/about/", "/decisions/", "/site.json", "/pack/v5/index.json"].filter(allowed).map((p) => `any site can read ${p}`)];
 }
 
 test("only where the apps fetch may another site read an answer", () => {
   const headers = securityHeaders([]);
   assert.deepEqual(originProblems(headers), []);
   const from = headers.indexOf("/data/*"), apps = headers.slice(from), all = headers.slice(0, from);
-  assert.equal(originProblems(all).length, 4, "without the rules for the apps");
-  assert.equal(originProblems(apps + all).length, 4, "the rules before what takes the header away");
-  assert.equal(originProblems(headers.replace("  ! Access-Control-Allow-Origin\n", "")).length, 5, "nothing taken away");
+  assert.equal(originProblems(all).length, 3, "without the rules for the apps");
+  assert.equal(originProblems(apps + all).length, 3, "the rules before what takes the header away");
+  assert.equal(originProblems(headers.replace("  ! Access-Control-Allow-Origin\n", "")).length, 6, "nothing taken away");
+  assert.deepEqual(originProblems(`${headers}/pack/*\n  Access-Control-Allow-Origin: *\n`), ["any site can read /pack/v5/index.json"], "a path no app asks for");
 });

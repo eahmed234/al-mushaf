@@ -22,6 +22,7 @@ import { besideOf, inIndopak } from "./dressed.ts";
 import { SectionsFailed } from "./sections.ts";
 import { checkView, onSinLetter } from "./view_checks.ts";
 import { noFailures, usable } from "./corpus.ts";
+import { pageTest } from "./page_test.ts";
 import { bare, checkTanwinPage, dammFaults, overGeometry } from "./tanwin_checks.ts";
 
 const shaper = await loadShaper(), FONT = overFont(shaper), SIN = FONT.sin!;
@@ -121,7 +122,7 @@ test("at a stop the sīn stays where the hamzah does and goes with it: none in t
   assert.ok(count.tahqiq > 0 && count.naql > 0 && count.mafsul > 0, JSON.stringify(count));
 });
 
-test("the small ḍammah is on the tanwīn's upper stroke, over the letter or under it, at each of the 134 places in both scripts", async () => {
+pageTest("the small ḍammah is on the tanwīn's upper stroke, over the letter or under it, at each of the 134 places in both scripts", async () => {
   // every rāwī's page of each place is the corpus runner's (test/corpus_units.ts, unit `tanwin`: tanwin_checks.ts)
   const r = await usable("tanwin");
   noFailures(r);

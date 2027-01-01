@@ -3,6 +3,7 @@
     python3 tools/ship.py            # after an edit. Where a reading moved, it is shown and the run asks for --accept
     python3 tools/ship.py --accept   # the moved readings are right (the maintainer's word): retake the record
     python3 tools/ship.py --site     # the packs and the site too: for a change to how a page is built or drawn
+    python3 tools/ship.py --site --pages   # and draw every page here, not only what the pass cache answers
 
 First the engine is built; then, side by side, `report` (tools/check.py --ship: ./mushaf record check --audit, which
 reads every row once for the record and for the audit, what the engine says of a word against itself; the farsh files
@@ -15,6 +16,10 @@ a tracked file (checks.book_quotes), and the Python tests. With --site also the 
 proofs, the verses that give the rulings, the shaping of every page's text, and web's checks: CI makes and checks these
 on every push, and publishes nothing where one fails. The Python test modules that read the packs or the page views
 (BUILD_TESTS) then run after the build, the others at once.
+
+Web's pass over every page is the slow one where its cache is cold (web/test/corpus.ts), and CI draws every page anyway:
+so web's tests run with WEB_PAGES=cached. A unit of pages with few that the cache does not answer has those drawn; one
+with many is left to CI, its tests skipped, and the `web` line names it. `--pages` (with --site) draws them all.
 
 Each step's whole output is build/ship/NAME.log. At most CORES cores in all. It commits and deploys nothing: CI checks
 and builds again on the push, and publishes from main.
@@ -38,6 +43,7 @@ LOGS = ROOT / "build" / "ship"
 REPORT = ROOT / "build" / "check" / "report.json"
 VENV = ROOT / ".venv" / "bin" / "python"
 CORES = 7   # (the machine is somebody's desktop)
+PAGES_ENV = "WEB_PAGES"   # `cached`: web's tests leave to CI a unit of many uncached pages (web/scripts/test.ts); CI never
 LAYOUTS = ("madinah15", "indopak13", "indopak16", "indopak15")   # the page layouts `./mushaf build` builds (engine/src/layout.rs LAYOUTS)
 # what `./mushaf build` says of each layout: the line's name, and its end where nothing is wrong
 FOUND = {"proof": ", 0 wrong", "stops": ", 0 faults", "madd": ", 0 problems"}
@@ -55,7 +61,7 @@ class Steps:
     def __init__(self):
         self.t0, self.lock, self.procs, self.failed = time.time(), threading.Lock(), set(), None
 
-    def sh(self, name: str, cmd: list, cwd: Path | None = None, ok=(0,)) -> tuple[int, str]:
+    def sh(self, name: str, cmd: list, cwd: Path | None = None, ok=(0,), env: dict | None = None) -> tuple[int, str]:
         """Runs one command, its output in NAME.log. An exit status not in `ok` stops the run."""
         LOGS.mkdir(parents=True, exist_ok=True)
         f = LOGS / f"{name}.log"
@@ -64,7 +70,7 @@ class Steps:
                 if self.failed:
                     raise Failed
                 p = subprocess.Popen(["nice", *map(str, cmd)], cwd=cwd or ROOT, stdout=log, stderr=subprocess.STDOUT,
-                                     start_new_session=True)
+                                     start_new_session=True, env=env)
                 self.procs.add(p)
             p.wait()
         with self.lock:
@@ -158,6 +164,24 @@ def build_verdict(code: int, out: str) -> tuple[str | None, str]:
     return None, "\n    ".join(lines)
 
 
+def web_env(env: dict, pages: bool) -> dict:
+    """The environment of web's tests. `pages`: every page is drawn; else a unit with many the pass cache lacks is left to CI."""
+    out = {k: v for k, v in env.items() if k != PAGES_ENV}
+    return out if pages else {**out, PAGES_ENV: "cached"}
+
+
+def web_verdict(out: str, pages: bool) -> tuple[str | None, str]:
+    """(why the run stops or None, the lines to print) of web's tests that passed. The line says which units of pages were
+    left to CI, so that a run that did not draw them is not read as one that checked them."""
+    end = last(out, r"^ℹ fail")
+    if pages:
+        return None, f"{end}; no page left to CI"
+    said = last(out, r"^web pages: ")
+    if not said:
+        return f"web: no `web pages:` line says what was left to CI  ({LOGS / 'web.log'})", ""
+    return None, f"{end}\n    {said}"
+
+
 def first_steps(S: Steps, py, found: dict) -> dict:
     """What says whether a reading moved. `found` is filled with the report and the ledger's (status, output)."""
     def engine():
@@ -178,8 +202,9 @@ def first_steps(S: Steps, py, found: dict) -> dict:
     return {"engine": ((), engine), "report": (("engine",), report), "ledger": (("engine",), ledger)}
 
 
-def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
-    """Everything else. `take`: moved readings were accepted. `site`: the packs and the web app too."""
+def other_steps(S: Steps, py, take: bool, site: bool, pages: bool = False) -> dict:
+    """Everything else. `take`: moved readings were accepted. `site`: the packs and the web app too. `pages`: every page is
+    drawn by web's tests, and none left to CI."""
     mushaf, npm = ROOT / "mushaf", ["npm", "run"]
 
     def one(name: str, cmd: list, line: str = "", cwd: Path | None = None):
@@ -210,6 +235,13 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
         out = S.sh("reconciled", [py, "-m", "render.reconciled_data", "build"])[1]
         return last(out, r"^reconciled:")
 
+    def web():
+        out = S.sh("web", ["npm", "test"], cwd=ROOT / "web", env=web_env(dict(os.environ), pages))[1]
+        why, line = web_verdict(out, pages)
+        if why:
+            S.fail(why)
+        return line
+
     steps = {"engine tests": ((), one("engine-tests", ["cargo", "test", "--release"], cwd=ROOT / "engine")),
              "data": ((), one("data", [mushaf, "check"], r".")),
              "kfgqpc": ((), kfgqpc),
@@ -227,7 +259,7 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
                   "assets": (("build", "shawahid"), one("assets", [*npm, "assets"], cwd=ROOT / "web")),
                   # (web/test/decisions.test.ts makes the page /decisions/ of what `reconciled` wrote; the parity and corpus
                   # tests read what `shapes` wrote)
-                  "web": (("assets", "reconciled", "shapes"), one("web", ["npm", "test"], r"^ℹ fail", cwd=ROOT / "web"))}
+                  "web": (("assets", "reconciled", "shapes"), web)}
     if take:
         # (not before the data is checked: the report, run with --ship, leaves that to `data`)
         steps["take"] = (("data",), one("take", [mushaf, "record", "take", "--accept"], r"^recorded"))
@@ -240,8 +272,12 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--accept", action="store_true", help="the maintainer accepts the moved readings: retake the record")
-    ap.add_argument("--site", action="store_true", help="build and check the packs and the web app too, as CI does")
+    ap.add_argument("--site", action="store_true", help="build and check the packs and the web app too, as CI does; "
+                    "a unit with many pages that web's pass cache does not answer is left to CI")
+    ap.add_argument("--pages", action="store_true", help="with --site: draw every page here, and leave none to CI")
     a = ap.parse_args(argv)
+    if a.pages and not a.site:
+        ap.error("--pages goes with --site")
     if hasattr(os, "sched_setaffinity"):   # (every process the steps start is held to these)
         os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:CORES])
     S, py, found = Steps(), VENV if VENV.exists() else sys.executable, {}
@@ -264,7 +300,7 @@ def main(argv=None) -> int:
     if rep["problems"] or why:
         print(f"\n{shown}")
         return failed(why or f"report: {len(rep['problems'])} problems ({LOGS / 'report.log'})")
-    if not S.run(other_steps(S, py, moved, a.site)):
+    if not S.run(other_steps(S, py, moved, a.site, a.pages)):
         return failed(S.failed)
     print(f"\nAll done in {time.time() - S.t0:.0f} s. Commit and push; CI checks it again, "
           "builds the site and publishes from main (docs/deploy.md)")
