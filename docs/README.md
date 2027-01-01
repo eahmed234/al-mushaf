@@ -8,7 +8,8 @@ Start with the [README](../README.md), then [architecture.md](architecture.md).
 | [api.md](api.md) | call the engine: `Mushaf.read()`, choices, rules, refs, rāwī ids |
 | [data.md](data.md) | read or edit a file under `data/`: the schema of each |
 | [sources.md](sources.md) | know which book governs what, and get the books and KFGQPC's files |
-| [design.md](design.md) | change how the site or the app looks: the rules, the colours and type, the mark |
+| [../DESIGN.md](../DESIGN.md) | change how the site or the app looks: the rules, the colours and type, the components |
+| [design.md](design.md) | know what each surface of the site and the app holds, and the name and mark |
 | [render.md](render.md) | build or change the page render: page view, reading packs, the web client |
 | [packs.md](packs.md) | write a client of the published readings: the files, how to sync, the schema |
 | [../mobile/README.md](../mobile/README.md) | build and run the app's Capacitor shell (Android and iOS) |

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- the launch screen on a phone in dark mode: Night's page and madder (docs/design.md, "Tokens") -->
+    <!-- the launch screen on a phone in dark mode: Night's page and madder (DESIGN.md, "Colors") -->
     <color name="mushaf_splash_ground">#171614</color>
     <color name="mushaf_splash_mark">#A82E47</color>
 </resources>

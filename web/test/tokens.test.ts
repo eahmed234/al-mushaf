@@ -1,6 +1,7 @@
 /** The app's colours and faces (src/tokens.css): the app's style (src/app.css, and what index.html writes itself) names no colour of
  *  its own and none of the old variables, every variable it asks for is one there is, and each face is in the build with its licence. index.html's first script and its
- *  theme-color say their colours before any style is read; test/theme.test.ts holds those to theme.ts. */
+ *  theme-color say their colours before any style is read; test/theme.test.ts holds those to theme.ts. DESIGN.md at the root
+ *  says the tokens again, and is held to them here. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -123,4 +124,36 @@ test("the interface's Arabic has one face, fetched only where there is Arabic to
   assert.deepEqual(arabicFaceFaults(tokens.replace(" unicode-range: U+0600-06FF;", ""), landing), ["fetched for a page with no Arabic"], "broken input");
   assert.deepEqual(arabicFaceFaults(tokens.replace('Commissioner, "Noto Sans Arabic", var', "Commissioner, var"), landing), ["not next after Commissioner in --ui"], "broken input");
   assert.deepEqual(arabicFaceFaults(tokens, landing.replace("[data-lang=ar]{font-family", "[data-lang=xx]{font-family")), ["fetched for the language's name on an English page"], "broken input");
+});
+
+/** What DESIGN.md's frontmatter says that the stylesheets do not: its `colors` are the day values of tokens.css, token for
+ *  token, and each corner and face it names is one the stylesheets write. The frontmatter's lines are `name: "value"`,
+ *  read here without a YAML parser. */
+function designFaults(design: string, tokens: string, sheets: string): string[] {
+  const front = /^---\n([\s\S]*?)\n---\n/.exec(design)?.[1] ?? "";
+  const group = (name: string) => new RegExp(`^${name}:\\n((?: .*\\n?)*)`, "m").exec(front)?.[1] ?? "";
+  const pairs = (block: string) => [...block.matchAll(/^ {2}([\w-]+): "([^"]*)"$/gm)].map((m) => [m[1], m[2]] as const);
+  const day = /:root \{([\s\S]*?)\n\}/.exec(tokens.replace(/\/\*[\s\S]*?\*\//g, ""))?.[1] ?? "";
+  const vars = new Map([...day.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  const full = (v: string): string => v.replace(/var\((--[\w-]+)\)/g, (_, n) => full(vars.get(n) ?? ""));
+  const colour = new Map([...vars].filter(([, v]) => /^(#|rgba?\()/.test(v)).map(([n, v]) => [n.slice(2), v]));
+  const named = new Map(pairs(group("colors")));
+  const corners = new Set([...sheets.matchAll(/border-radius: ?([^;}]+)/g)].map((m) => m[1].trim()));
+  const stacks = new Set(["--ui", "--ar", "--poem"].map((n) => full(vars.get(n) ?? "")));
+  const faces = [...group("typography").matchAll(/^ {4}fontFamily: '([^']*)'$/gm)].map((m) => m[1]);
+  return [
+    ...[...colour].filter(([n, v]) => named.get(n) !== v).map(([n]) => `colors.${n}: not the stylesheet's`),
+    ...[...named.keys()].filter((n) => !colour.has(n)).map((n) => `colors.${n}: no such token`),
+    ...pairs(group("rounded")).filter(([, v]) => !corners.has(v)).map(([n]) => `rounded.${n}: no such corner`),
+    ...(faces.length ? faces.filter((f) => !stacks.has(f)).map((f) => `no such face: ${f.split(",")[0]}`) : ["no faces read"]),
+  ];
+}
+test("DESIGN.md's colours, corners and faces are the stylesheets'", () => {
+  const design = read("../DESIGN.md"), sheets = `${css}\n${read("src/landing.css")}`;
+  assert.deepEqual(designFaults(design, tokens, sheets), []);
+  assert.deepEqual(designFaults(design.replace('  ink: "#141211"', '  ink: "#141212"'), tokens, sheets), ["colors.ink: not the stylesheet's"], "broken input: a changed hex");
+  assert.deepEqual(designFaults(design.replace(/^  blush: .*\n/m, ""), tokens, sheets), ["colors.blush: not the stylesheet's"], "broken input: a token left out");
+  assert.deepEqual(designFaults(design.replace('  ink:', '  gold: "#000000"\n  ink:'), tokens, sheets), ["colors.gold: no such token"], "broken input: a token of its own");
+  assert.deepEqual(designFaults(design.replace('corner: "12px"', 'corner: "13px"'), tokens, sheets), ["rounded.corner: no such corner"], "broken input");
+  assert.deepEqual(designFaults(design.replace("'Marhey, ", "'Lateef, "), tokens, sheets), ["no such face: Lateef"], "broken input");
 });
