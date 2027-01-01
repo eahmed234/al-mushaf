@@ -21,6 +21,7 @@ test("a new reader is as the device; a stored state keeps its colour, and with n
   assert.equal(themeOf("auto", false), "day");
   assert.equal(themeOf("auto", true), "night");
   for (const dark of [false, true]) assert.equal(themeOf("mono", dark), "mono");
+  assert.deepEqual((["auto", "paper", "night", "mono"] as const).map((c) => themeOf(c, false, true)), ["mono", "day", "night", "mono"], "a chosen colour stands on a screen with none");
   const writes = (src: string) => /setItem\(READER, .*, colour \}\)\);/.test(src);
   assert.ok(writes(reader), "the colour is always written, or a new reader's state reads as an old one");
   assert.ok(!writes(reader.replace(", colour }));", ", ...(colour !== \"auto\" ? { colour } : {}) }));")), "broken input: auto left out");
@@ -30,10 +31,11 @@ test("the first script of the page sets the theme as theme.ts would", () => {
   const code = /<script>\n([\s\S]*?)<\/script>/.exec(html)![1];
   const styled = [html.indexOf('<link rel="stylesheet"'), html.indexOf("<style>")];
   assert.ok(styled.every((at) => html.indexOf("<script>") < at), "before anything is painted");
-  const first = (stored: string | null, dark: boolean, script: string) => {
+  const first = (stored: string | null, dark: boolean, script: string, monochrome = false) => {
     const attrs: Record<string, string> = {}, meta = { content: THEME_COLOR.day };
     const doc = { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v; } }, querySelector: () => ({ setAttribute: (_: string, v: string) => { meta.content = v; } }) };
-    new Function("localStorage", "matchMedia", "document", script)({ getItem: () => stored }, () => ({ matches: dark }), doc);
+    const device = (q: string) => ({ matches: q === "(monochrome)" ? monochrome : dark });
+    new Function("localStorage", "matchMedia", "document", script)({ getItem: () => stored }, device, doc);
     return [attrs["data-theme"] ?? "day", meta.content];
   };
   /** As the reader reads `resumed`. */
@@ -45,7 +47,14 @@ test("the first script of the page sets the theme as theme.ts would", () => {
   }));
   assert.deepEqual(differs(code), []);
   assert.deepEqual(differs(code.replace(": \"auto\";", ": \"paper\";")), ["null true", "{bad true", "null true", "5 true", "\"night\" true", "[] true"], "broken input: a white flash for a new reader on a dark phone");
-  assert.deepEqual(differs(code.replace("c === \"auto\" &&", "c !== \"paper\" &&")), ["{} true", "{\"colour\":\"x\"} true"], "broken input: night for a reader from before");
+  assert.deepEqual(differs(code.replace('c === "auto" && matchMedia("(prefers', 'c !== "paper" && matchMedia("(prefers')), ["{} true", "{\"colour\":\"x\"} true"], "broken input: night for a reader from before");
+  // a screen with no colour: black and white for "as the device" alone
+  const grey = (script: string) => stored.flatMap((kept) => [false, true].flatMap((dark) => {
+    const colour = readColour(parsed(kept)), want = themeOf(colour, dark, true), got = first(kept, dark, script, true);
+    return got[0] === want && got[1] === THEME_COLOR[want] && (want === "mono") === (colour === "auto" || colour === "mono") ? [] : [`${kept} ${dark}`];
+  }));
+  assert.deepEqual(grey(code), []);
+  assert.ok(grey(code.replace('matchMedia("(monochrome)").matches', "false")).includes("null false"), "broken input: the screen's lack of colour unheeded");
 });
 
 test("in the app the phone's bars have light icons over the night page, and only where the page is behind them", () => {
@@ -71,7 +80,7 @@ const PAIRS: [string, string[]][] = [
   ["ink", ["page", "table", "blush"]],
   ["mute", ["page", "table", "blush"]],
   ["on", ["ink"]],
-  ["on-madder", ["madder"]],
+  ["on-madder", ["madder", "opening"]],
 ];
 const faint = (v: Record<string, string>) => PAIRS.flatMap(([text, grounds]) =>
   grounds.map((g) => [text, g, contrast(v[text], v[g])] as const).filter(([, , c]) => !(c >= 4.5)).map(([t, g, c]) => `${t} on ${g}: ${c.toFixed(2)}`));
@@ -93,7 +102,7 @@ test("in black and white no variable of the screen has a hue: a grey screen show
 test("every text on its ground is 4.5:1 or more, by day, by night and in black and white", () => {
   for (const v of [day, night, mono]) assert.deepEqual([faint(v), lost(v)], [[], []]);
   assert.ok(faint({ ...night, mute: day.mute }).length > 0, "broken input: a day colour left at night");
-  assert.deepEqual(faint({ ...night, "on-madder": night.on }), ["on-madder on madder: 2.71"], "broken input: the text on ink, on madder at night");
+  assert.deepEqual(faint({ ...night, "on-madder": night.on }), ["on-madder on madder: 2.71", "on-madder on opening: 1.71"], "broken input: the text on ink, on madder and on the opening at night");
   assert.deepEqual(lost({ ...night, dim: night.line }), ["page", "table"]);
   assert.deepEqual(lost({ ...night, dim: "#807b74" }), ["page"], "broken input: 4.31 on the page");
   assert.equal(night.page.toLowerCase(), PAPER.night);

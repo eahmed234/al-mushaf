@@ -122,6 +122,14 @@ const WIRED: [string, RegExp][] = [
   ["a word drawn as a picture is said in Arabic", /role="img" lang="ar" aria-label="\$\{esc\(text\)\}"/],
   ["a note that comes up is said", /if \(now !== was\) noteLive\.textContent = now;/],
   ["a notice that stands is not written again", /if \(html !== noticesShown\) notices\.innerHTML = noticesShown = html;/],
+  ["\"/\" opens Go to on its search", /e\.preventDefault\(\);\n +openSearch\(\);/],
+  ["the list of sūrahs is one Tab stop", /for \(const b of rows\) b\.tabIndex = b === at \? 0 : -1;/],
+  ["the differences are one Tab stop", /tabindex="\$\{slot === at \? 0 : -1\}"/],
+  ["\"Key\" in a card opens it unfolded", /card\.querySelector\("\[data-key-link\]"\)!\.addEventListener\("click", openKey\);/],
+  ["\"Key\" at the foot of the choices opens it", /if \(b\.dataset\.keyLink !== undefined\) openKey\(\);/],
+  ["the key is unfolded when asked for", /key\.open = true;/],
+  ["\"Read on\" takes the place of \"Stop here\" at the card's foot", /return \{ button: `<button class="stopbtn" data-readon>/],
+  ["a choice marks the words it changed", /choices\[rawi\] = next;\n +holdFlash\(\);/],
 ];
 
 test("the reader keeps the focus, the words and the announcements wired", () => {

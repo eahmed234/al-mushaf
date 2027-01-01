@@ -29,18 +29,29 @@ export interface Tour {
 }
 export const startTour = (rawi: string): Tour => ({ at: "reader", rawi, pressed: false, other: false });
 
-export type Move = "next" | "word" | "skip" | "back";
+export type Move = "next" | "word" | "back";
 /** `tour` after a move. A move a step does not have leaves it (the word answers in step 2 only, Next not before a press in
  *  step 3); the last screen is left by its button, not by a move. */
 export function move(tour: Tour, by: Move): Tour {
   const i = STEPS.indexOf(tour.at);
   const to = (at: Step): Tour => ({ ...tour, at, other: false });
-  if (by === "skip") return tour.at === "done" ? tour : to("done");
   if (by === "back") return i === 0 ? tour : to(STEPS[i - 1]);
   if (by === "word") return tour.at === "word" ? to("answer") : tour;
   // (the word of step 2 is what moves on from it)
   if (tour.at === "done" || tour.at === "word" || (tour.at === "choice" && !tour.pressed)) return tour;
   return to(STEPS[i + 1]);
+}
+
+/** Where the front page keeps the reader whose letter was pressed on it (a rāwī's id): the first step proposes him, and
+ *  the key is removed once the introduction is over. Not the reader's own state: it makes no visit a return. */
+export const PICKED = "al-mushaf:picked:v1";
+export const proposed = (picked: string | null, known: (id: string) => boolean): string => (picked && known(picked) ? picked : TOUR_FIRST);
+
+/** The word a step points to on its page, framed there: step 2's word, and in step 3 the word its choice changes. */
+export function ringed(tour: Tour | null, rawi: string, keys: readonly { cat: { key: string }; slots: readonly string[] }[]): string | null {
+  if (rawi !== TOUR_RAWI) return null;
+  if (tour?.at === "word") return TOUR_WORD;
+  return tour?.at === "choice" ? keys.find((k) => k.cat.key === TOUR_KEYS[0])?.slots[0] ?? null : null;
 }
 
 /** Whether this is the first opening: nothing is stored, and the link names no page and no reader. */

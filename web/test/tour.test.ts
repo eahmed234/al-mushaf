@@ -11,9 +11,41 @@ import { cardRules } from "../src/card.ts";
 import { changedSlots, resolve, type Bundle, type Pack } from "../src/pack.ts";
 import type { PageView } from "../src/layout.ts";
 import { settle } from "../src/settle.ts";
-import { choose, firstOpening, move, read, says, startTour, stepNumber, TOUR_FIRST, TOUR_KEYS, TOUR_RAWI, TOUR_RULE, TOUR_WORD, type Move, type Tour, type TourKey } from "../src/tour.ts";
+import { choose, firstOpening, move, read, says, startTour, stepNumber, proposed, ringed, TOUR_FIRST, TOUR_KEYS, TOUR_RAWI, TOUR_RULE, TOUR_WORD, type Move, type Tour, type TourKey } from "../src/tour.ts";
 import { doneStep, saysText, twoStep } from "../src/tour_view.ts";
 import { cat, PACKS } from "./pack_checks.ts";
+import { readerSource } from "./reader_sources.ts";
+
+/** Whether the reader's code takes Skip to where the introduction's last button goes, and not to its last screen. */
+const skips = (src: string) => /to === "finish" \|\| to === "skip"\) void finishTour\(\);/.test(src);
+test("Skip goes straight to the reader's own page, with no second press", () => {
+  assert.ok(skips(readerSource()));
+  assert.ok(!skips(readerSource().replace('to === "finish" || to === "skip"', 'to === "finish"')), "broken input: Skip left on a screen of its own");
+});
+
+test("the first step proposes the reader pressed on the front page, where there is one", () => {
+  const known = (id: string) => id === "idris" || id === "hafs";
+  assert.equal(proposed("idris", known), "idris");
+  for (const none of [null, "", "nobody"]) assert.equal(proposed(none, known), TOUR_FIRST, String(none));
+  // broken: a key taken as it stands would propose a reader there is none of
+  const asIs = (picked: string | null) => picked ?? TOUR_FIRST;
+  assert.notEqual(asIs("nobody"), proposed("nobody", known));
+  assert.ok(!firstOpening(null, "#r=idris", "") && firstOpening(null, "", ""), "the key is not the reader's state: it makes no visit a return");
+  const src = readerSource();
+  assert.match(src, /proposed\(picked\(\), \(id\) => RAWI\.has\(id\)\)/);
+  assert.match(src, /localStorage\.removeItem\(PICKED\)/, "gone once the introduction is over");
+});
+
+test("step 2 frames its word, and step 3 the word its choice changes", () => {
+  const keys = [{ cat: { key: TOUR_KEYS[0] }, slots: ["2:16:5", "2:20:1"] }];
+  const at = (step: Tour["at"]) => ({ ...startTour("hafs"), at: step });
+  assert.equal(ringed(at("word"), TOUR_RAWI, keys), TOUR_WORD);
+  assert.equal(ringed(at("choice"), TOUR_RAWI, keys), "2:16:5");
+  for (const step of ["reader", "answer", "two", "done"] as const) assert.equal(ringed(at(step), TOUR_RAWI, keys), null, step);
+  assert.equal(ringed(at("choice"), TOUR_FIRST, keys), null);
+  assert.equal(ringed(null, TOUR_RAWI, keys), null);
+  assert.equal(ringed(at("choice"), TOUR_RAWI, []), null, "broken input: a page without the choice frames nothing");
+});
 
 /** What a move function breaks of the steps' rules. */
 function walk(by: (tour: Tour, m: Move) => Tour): string[] {
@@ -30,15 +62,13 @@ function walk(by: (tour: Tour, m: Move) => Tour): string[] {
   at(on("choice", { pressed: true }), "next", "two", "after a press it is");
   at(on("two"), "next", "done", "step 4 is followed by the last screen");
   at(on("done"), "next", "done", "the last screen is left by its button");
-  at(on("done"), "skip", "done", "nothing to skip on the last screen");
-  for (const step of ["reader", "word", "answer", "choice", "two"] as const) at(on(step), "skip", "done", `Skip on ${step}`);
   for (const [step, before] of [["word", "reader"], ["answer", "word"], ["choice", "answer"], ["two", "choice"]] as const) at(on(step), "back", before, `back from ${step}`);
   if (by(on("two", { other: true }), "back").other) bad.push("a step is entered on the tour's own reader");
   if (by(on("choice", { rawi: "qalun", pressed: true }), "next").rawi !== "qalun") bad.push("the reader chosen is kept");
   return bad;
 }
 
-test("the steps: in order, the word in step 2, a press in step 3, Skip on each, Back one step", () => {
+test("the steps: in order, the word in step 2, a press in step 3, Back one step", () => {
   assert.deepEqual(walk(move), []);
   assert.deepEqual([1, 2, 2, 3, 4], (["reader", "word", "answer", "choice", "two"] as const).map(stepNumber));
   // broken: a machine that moves on wherever it is asked

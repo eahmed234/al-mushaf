@@ -26,6 +26,9 @@ export const openCard = (m: Margin): Margin => ({ ...m, card: true });
 /** The card shut: what was there before it. */
 export const closeCard = (m: Margin): Margin => ({ ...m, card: false });
 export const close = (m: Margin): Margin => ({ ...m, open: false, card: false });
+/** The page a page field asks for: its number, or none where it was emptied or holds no number, so that a field cleared
+ *  and left changes nothing (its number as it stands is 0, and a jump to that opens the first page). */
+export const typedPage = (value: string): number | null => (value.trim() !== "" && Number.isFinite(+value) ? +value : null);
 /** Escape: the card first, then the open margin. Null: there is nothing to shut. */
 export const escape = (m: Margin, column: boolean): Margin | null => (m.card ? closeCard(m) : !column && m.open ? close(m) : null);
 /** Whether Back has something to shut: the margin over the page's place (a column takes none of it). */
@@ -74,7 +77,7 @@ export function tap({ word, marked, at, phone, turned, open }: Tap): Act {
 
 /** What takes the arrows itself: a text field, the slider, a select, the tabs, a radio group, the lists moved in by
  *  arrows. Anywhere else they turn the page, so a button left with the focus in the margin does not swallow them. */
-export const OWN_ARROWS = "input:not([type=checkbox]), textarea, select, [role=tablist], [role=radiogroup], #rawi-body, #goto-juz";
+export const OWN_ARROWS = "input:not([type=checkbox]), textarea, select, [role=tablist], [role=radiogroup], #rawi-body, #goto-juz, #goto-list, .pairs";
 /** Whether ← and → turn the page with the focus on `at`; never under a pane of the whole height. */
 export const arrowsTurn = (at: { closest(selector: string): unknown } | null, covered: boolean): boolean => !covered && !at?.closest(OWN_ARROWS);
 

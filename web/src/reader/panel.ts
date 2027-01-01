@@ -1,6 +1,9 @@
 /** The Choices tab: every option the rāwī has on the page, pressed, explained and searched. */
 import { compareSlots } from "../edition.ts";
 import { verseOf, type PageView, type Item } from "../layout.ts";
+import { wordPlace, placeLine } from "../card.ts";
+import { seal } from "../letters.ts";
+import { stepTo } from "../roving.ts";
 import { maddLength } from "../labels.ts";
 import { farshSaid } from "../labels_said.ts";
 import { changedSlots, indices, farshText } from "../pack.ts";
@@ -16,10 +19,11 @@ import * as mg from "../margin.ts";
 import { panelBody, panel, $, optBtn, rawiSel, live, across } from "./dom.ts";
 import type { Reading } from "./types.ts";
 import { state } from "./state.ts";
+import { holdFlash } from "./flash.ts";
 import { catalogues, ways, site, NAMES } from "./book.ts";
 import { wordSVG, featureLabel, wajhText, itemSVG } from "./words.ts";
 import { keyOf, rowShahid, openVerses } from "./shawahid.ts";
-import { column, inMargin, lineEnds, fitMargin, SEGMENT_CHARS, setMargin } from "./sheet.ts";
+import { column, inMargin, lineEnds, fitMargin, SEGMENT_CHARS, setMargin, openKey } from "./sheet.ts";
 import { setsHtml, nameSet, saveSet, chosenNow, keepSets } from "./sets.ts";
 import { nextDiffering } from "./legend.ts";
 import { joined, setName, keyName } from "./notes.ts";
@@ -67,6 +71,7 @@ export function setExplicit(rawi: string, next: Record<string, string>, back: ty
   leftOut.delete(rawi);
   if (!state.tour && lent.keep(rawi)) showLinkNote(null);
   choices[rawi] = next;
+  holdFlash();
   return draw();
 }
 /** After a choice: where none of the words it changed is in the part of the page shown, the cut moves to the first of
@@ -260,6 +265,8 @@ function panelFocus(): string | null {
   if (a.dataset.set !== undefined) return `[data-set="${a.dataset.set}"]`;
   if (a.dataset.tariq !== undefined) return `[data-tariq="${q(a.dataset.tariq)}"]`;
   if (a.dataset.undo !== undefined) return "[data-undo]";
+  if (a.dataset.keyLink !== undefined) return "[data-key-link]";
+  if (a.dataset.diff !== undefined) return `[data-diff="${q(a.dataset.diff)}"]`;
   if (a.tagName === "SUMMARY" && a.parentElement!.classList.contains("readso")) return "details.readso > summary";
   const g = a.closest<HTMLElement>("details.grp")?.dataset.g;
   if (a.tagName === "SUMMARY") return g ? `details[data-g="${g}"] > summary` : "details.all > summary";
@@ -298,7 +305,9 @@ export function renderPanel(r: Reading) {
   const setting = !!had && (had.id === "set-name" || had.dataset.setSave !== undefined || had.dataset.setCancel !== undefined);
   const field = document.activeElement, caret = field instanceof HTMLInputElement && panelBody.contains(field) ? field.selectionStart : null;
   const scroll = panel.scrollTop;
-  panelBody.innerHTML = diffsHtml() + tariqOf(r) + head + body + setsHtml(rawi) + (rest ? all : "");
+  // (what the marks on the page mean: met where they are)
+  const key = `<div class="kfoot"><button type="button" class="link" data-key-link>${t("Key")}</button></div>`;
+  panelBody.innerHTML = diffsHtml() + tariqOf(r) + head + body + setsHtml(rawi) + (rest ? all : "") + key;
   panel.scrollTop = scroll;
   if (focus) {
     const el = panelBody.querySelector<HTMLElement>(focus);
@@ -320,22 +329,34 @@ export function renderPanel(r: Reading) {
   optBtn.setAttribute("aria-label", `${t("{0} on this page", optBtn.textContent!)}${nSet ? `${t(", ")}${t("{0} set", nSet)}` : ""}`);
   fitMargin();
 }
-/** Comparing: the words of this page the two read differently, each as the two write it (the other's first, muted), over
- *  the choices; a press opens the word's card on both pages. */
+/** The row of the differences the keys are on, or were last: the list's one Tab stop. */
+let diffAt: string | null = null;
+/** A word's āyah in the rāwī's numbering, as its card's place line begins. */
+const ayahRef = (v: PageView, slot: string): string => {
+  const p = wordPlace(v, slot);
+  return said(placeLine({ ...p, word: null, hafs: p.ayah === null ? p.hafs : `${p.surah}:${p.ayah}` }, undefined));
+};
+/** Comparing: the words of this page the two read differently, under each reader's seal and name, a pair to a row with
+ *  its āyah, over the choices; a press opens the word's card on both pages. */
 function diffsHtml(): string {
   const r = state.current[0];
   if (!state.cmpRawi || !r?.differs || !r.beside) return "";
   const other = r.beside.view;
-  const pairs = [...r.differs].sort(compareSlots).flatMap((slot) => {
+  const rows = [...r.differs].sort(compareSlots).flatMap((slot) => {
     const a = wordOf(r.view, slot), b = wordOf(other, slot);
-    if (!a || !b) return [];
-    const said = t("{0} and {1}", a.text ?? "", b.text ?? "");
-    return [`<button data-diff="${esc(slot)}" aria-label="${esc(said)}"><span class="o">${itemSVG(b)}</span>` +
-      `<span class="m">${itemSVG(a)}</span></button>`];
+    return a && b ? [{ slot, a, b }] : [];
+  });
+  const at = rows.some((x) => x.slot === diffAt) ? diffAt : rows[0]?.slot;
+  const pairs = rows.map(({ slot, a, b }) => {
+    const ref = ayahRef(r.view, slot), both = t("{0} and {1}", a.text ?? "", b.text ?? "");
+    return `<button data-diff="${esc(slot)}" tabindex="${slot === at ? 0 : -1}" aria-label="${esc(`${ref}${t(", ")}${both}`)}"><span class="ref">${esc(ref)}</span>` +
+      `<span class="m">${itemSVG(a)}</span><span class="o">${itemSVG(b)}</span></button>`;
   }).join("");
+  const whose = (id: string, on: boolean) => `<span>${seal(id, on)}<b>${esc(NAMES[id] ?? id)}</b></span>`;
   const n = r.differs.size;
   return `<div class="diffs"><p>${differSaid(n, `<b>${num(n)}</b>`)}</p>` +
-    (pairs ? `<div class="pairs" dir="rtl">${pairs}</div><p class="note">${t("Press a word to see it on both pages with what rules it.")}</p>` : "") +
+    (pairs ? `<div class="dhead" aria-hidden="true"><span></span>${whose(r.rawi, true)}${whose(r.beside.rawi, false)}</div>` +
+      `<div class="pairs">${pairs}</div><p class="note">${t("Press a word to see it on both pages with what rules it.")}</p>` : "") +
     `<div class="nextbar"><button data-next-diff><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>${t("Next page where they differ")}</button>` +
     `<p class="note" id="diff-next-msg" role="status"></p></div></div>` +
     `<h3 class="ph-h">${t("{0}’s choices", esc(NAMES[r.rawi] ?? r.rawi))}</h3>`;
@@ -360,7 +381,7 @@ export function flash(key: string) {
   if (asked) { state.cardBack = null; el.querySelector<HTMLElement>(`[aria-checked="true"], button`)?.focus({ preventScroll: true }); }
   if (word) { state.held = { page: state.current[0].page, slot: word }; fitMargin(); }
   // scroll the pane only (scrollIntoView would move the page too)
-  panel.scrollTo({ top: panel.scrollTop + el.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight / 3, behavior: "smooth" });
+  panel.scrollTo({ top: panel.scrollTop + el.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight / 3, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   el.classList.add("flash");
   setTimeout(() => el.classList.remove("flash"), 1600);
 }
@@ -391,8 +412,9 @@ export function mountPanel() {
     }
     const b = at.closest("button");
     if (!b) { if (!at.closest(".why")) closeWhy(); return; }
-    if (b.dataset.diff !== undefined) {
-      const slot = b.dataset.diff;
+    if (b.dataset.keyLink !== undefined) openKey();
+    else if (b.dataset.diff !== undefined) {
+      const slot = diffAt = b.dataset.diff;
       cardFrom(() => panelBody.querySelector<HTMLElement>(`[data-diff="${CSS.escape(slot)}"]`), { slot, r: state.current[0] });
     }
     else if (b.dataset.nextDiff !== undefined) void nextDiffering();
@@ -463,6 +485,19 @@ export function mountPanel() {
       state.naming = null;
       renderPanel(state.current[0]);
       panelBody.querySelector<HTMLElement>("[data-set-new]")?.focus();
+      return;
+    }
+    const list = at.closest(".pairs");
+    if (list) {   // the differences: one Tab stop, the arrows, Home and End among the rows
+      const rows = [...list.querySelectorAll<HTMLButtonElement>("button")], i = rows.indexOf(at as HTMLButtonElement);
+      const j = stepTo(rows, i, e.key, document.documentElement.dir === "rtl");
+      if (j === null) return;
+      e.preventDefault();
+      e.stopPropagation();   // (never a turn of the page)
+      rows[i].tabIndex = -1;
+      rows[j].tabIndex = 0;
+      diffAt = rows[j].dataset.diff!;
+      rows[j].focus();
       return;
     }
     const group = at.closest("[role=radiogroup]");

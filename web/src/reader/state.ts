@@ -10,6 +10,7 @@ import type { AtStop } from "../stops.ts";
 import type { PageColour, Theme } from "../theme.ts";
 import * as mg from "../margin.ts";
 import type { Tour } from "../tour.ts";
+import type { Flash } from "../flash.ts";
 import type { Zoom, Boxes, Stop, StopNote, Goal, Reading, Anchor } from "./types.ts";
 
 interface State {
@@ -45,6 +46,8 @@ interface State {
   /** The control the card focuses when it is drawn again (after Stop here, a form, Read on). */
   cardFocus: string | null;
   toggleAt: number | null;
+  /** What the pages read before the last choice, while the words it changed are marked (src/flash.ts). */
+  flash: Flash | null;
   zoom: Zoom | null;
   theme: Theme;
   /** Null: the draw stays at the words in view. Taken by the draw that gets there. */
@@ -119,6 +122,7 @@ export const state: State = {
   stopNote: null,
   cardFocus: null,
   toggleAt: null,
+  flash: null,
   zoom: null,
   theme: "day",
   goTo: null,

@@ -51,7 +51,9 @@ import { readColour, themeOf, THEME_COLOR, dressBars, PAGE_MARKS, type PageColou
 import { nightStyle } from "./night.ts";
 import { wakeKeeper, browserWake } from "./wake.ts";
 import * as mg from "./margin.ts";
-import { firstOpening, TOUR_RAWI, TOUR_WORD, startTour } from "./tour.ts";
+import { firstOpening, ringed, TOUR_RAWI, TOUR_WORD, startTour } from "./tour.ts";
+import { flashOf } from "./reader/flash.ts";
+import { opened as openingIn } from "./opening.ts";
 import { wireToolbars } from "./roving.ts";
 import { DEV, $, rawiSel, marks, hlBox, rukuBox, pageIn, fitSel, next, main, prev, painter, copyBtn, linkNote, noteLive, RUKU_MARGIN, pageInfo, card, errorBox, stats, phone, live } from "./reader/dom.ts";
 import type { Boxes, Goal, Reading, Site, Spread, Section } from "./reader/types.ts";
@@ -64,7 +66,7 @@ import { renderNotices, mountNotes, wajhName, initNotes } from "./reader/notes.t
 import { renderPanel, mountPanel, cap, closeWhy, initPanel } from "./reader/panel.ts";
 import { endStop, closeCard, copyText, openCard, cardHolds, fromCard, cardFrom, joinedView, changing, initCard } from "./reader/card.ts";
 import { cancelCompare, showRawi, fillPicker, nameRawiButton, mountRawis, initRawis } from "./reader/rawis.ts";
-import { followGoto, gPage, gRange, mountGoto, fillGoto, setBookmarks, focusAt, initGoto } from "./reader/goto.ts";
+import { followGoto, gPage, gRange, mountGoto, fillGoto, setBookmarks, focusAt, initGoto, openSearch } from "./reader/goto.ts";
 import { tourMove, leaveTour, renderTour, enterTour, showStep, mountTour, initTour } from "./reader/tour.ts";
 import { screenAt, placeFor, readRows, signStops, followArea, signed, initFreetext } from "./reader/freetext.ts";
 import { zoomStep, setZoom, area, sizePages, canvasJobs, viewCentre, fitPages, mountZoom, initZoom } from "./reader/zoom.ts";
@@ -75,6 +77,10 @@ import { sayEdition, setText, showEdition, dim, scriptButtons, pauseButtons, TOU
 import { mountSets, initSets } from "./reader/sets.ts";
 import { mountOffline, onDevice, initOffline } from "./reader/offline.ts";
 import { initWords } from "./reader/words.ts";
+
+/** The page shown, kept beside the field that says it: what the field goes back to when it is emptied and left. */
+let pageShown = 0;
+function showPage(page: number) { pageShown = page; pageIn.value = String(page); }
 
 document.body.classList.toggle("dev", DEV);
 /** The page's style: the node scripts' default (style.ts), the margin line numbers only under ?dev. */
@@ -87,6 +93,7 @@ startLang(document);
 wireToolbars(document);
 
 const t0 = performance.now();
+openingIn("code");
 await openBook();
 /** The signs the pages shown have in place of the text's own (src/pausesigns.ts `signsShown`); null: the text's. */
 const pageSigns = () => signsOf({ layout: layout.id, pauses: state.pauses, print: state.print, free: settings.free });
@@ -148,10 +155,10 @@ for (const [box, name] of [[marks, "marks"], [hlBox, "highlight"], [rukuBox, "ru
 }
 /** The page colour: per device, kept like the size. */
 let colour = readColour(state.resumed);
-const deviceDark = matchMedia("(prefers-color-scheme: dark)");
+const deviceDark = matchMedia("(prefers-color-scheme: dark)"), noColour = matchMedia("(monochrome)");
 /** The screen's colours (index.html's variables under `data-theme`), the browser's bars and the pages' style. */
 function applyTheme() {
-  state.theme = themeOf(colour, deviceDark.matches);
+  state.theme = themeOf(colour, deviceDark.matches, noColour.matches);
   if (state.theme !== "day") document.documentElement.dataset.theme = state.theme;
   else delete document.documentElement.dataset.theme;
   document.querySelector<HTMLMetaElement>("meta[name=theme-color]")!.content = THEME_COLOR[state.theme];
@@ -272,7 +279,7 @@ async function applyHash(hash: string) {
   const s = decodeHash(hash, wujuhOf(shown));
   rawiSel.value = shown;
   state.parked = stillParked(state.parked, shown, isBeside);
-  pageIn.value = String(page);
+  showPage(page);
   state.sought = word && marksAyah(hash) ? seekWord(+pageIn.value, word) : null;
   // (where the text is not the print's pages, the page read last is opened at the line it was left on)
   const left = opening && state.resumed && !word && here(state.resumed.rawi) === shown && state.resumed.layout === layout.id && state.resumed.page === +pageIn.value ? state.resumed : null;
@@ -348,7 +355,7 @@ function go(page: number, fromPage = false, seek: typeof state.sought = null, go
   if (+pageIn.value !== page || goal.line !== undefined) { endStop(); state.why = null; }
   state.sought = seek;
   state.goTo = goal;
-  pageIn.value = String(page);
+  showPage(page);
   if (fromPage) pushNext = false;
   state.selected = null;
   draw();
@@ -382,6 +389,12 @@ addEventListener("keydown", (e) => {
     const to = mg.escape(state.margin, column());
     if (!to) return;
     if (state.margin.card) closeCard(); else shut();
+    return;
+  }
+  // "/" from anywhere but a field: Go to, with the cursor in its search
+  if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !at?.closest?.("input, textarea, select, [contenteditable]")) {
+    e.preventDefault();
+    openSearch();
     return;
   }
   // a field, the tabs, a radio group or a list takes its own arrows, and nothing turns under a pane of the whole height
@@ -448,7 +461,8 @@ async function takeRawi(id: string): Promise<boolean> {
   return true;
 }
 rawiSel.addEventListener("change", () => { const id = rawiSel.value; rawiSel.value = state.current[0]?.rawi ?? id; void setRawi(id); });
-pageIn.addEventListener("change", () => jump(+pageIn.value));
+// (a field emptied and left goes back to the page shown: `mg.typedPage`)
+pageIn.addEventListener("change", () => { const page = mg.typedPage(pageIn.value); if (page === null) pageIn.value = String(pageShown); else jump(page); });
 for (const el of [marks, painter, fitSel, hlBox, rukuBox]) el.addEventListener("change", () => draw());
 // F13: a select or the page field keeps the focus after a change and would swallow the arrow keys
 for (const el of [rawiSel, fitSel, painter, pageIn]) el.addEventListener("change", () => el.blur());
@@ -488,7 +502,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("[data-colour]")) b
   applyTheme();
   draw();
 });
-deviceDark.addEventListener("change", () => { if (colour === "auto") { applyTheme(); draw(); } });
+for (const device of [deviceDark, noColour]) device.addEventListener("change", () => { if (colour === "auto") { applyTheme(); draw(); } });
 const wake = wakeKeeper(browserWake());
 addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") wake.touch(); }, true);
 document.addEventListener("visibilitychange", () => wake.visibility());
@@ -617,8 +631,7 @@ function showPosition(page: number) {
   next.disabled = settings.free && !scrolling() ? !!state.spot && !state.spot.next : page === last;
   const j = juzOf(page);
   showSurah(page, surahAt(page));
-  // (Western digits in Arabic too, as the box beside it has them: a string is not converted)
-  pageInfo.textContent = `${t("of {0}", String(last))}${j ? ` · ${t("Juzʾ {0}", String(j))}` : ""}`;
+  pageInfo.textContent = `${t("of {0}", last)}${j ? ` · ${t("Juzʾ {0}", j)}` : ""}`;
 }
 
 /** The sūrah named beside the page: in the foot line with the page, and over the column's pager. */
@@ -666,7 +679,7 @@ async function draw() {
   enter = "turn";
   const rawi = rawiSel.value;
   const page = nearest(+pageIn.value || layout.first);
-  pageIn.value = String(page);
+  showPage(page);
   showPosition(page);
   saveState(page);
   if (scrolling()) { await drawScroll(seq, page, to); return; }
@@ -676,7 +689,7 @@ async function draw() {
   let key = `${who}|${page}.${line ?? ""}`;
   const turning = free ? !state.shownKey.startsWith(`${who}|`) || (!!to && !to.quiet) : key !== state.shownKey;
   // the page turned away from is kept, so that turning back is at once
-  if (turning) keepDrawn();
+  if (turning) { state.flash = null; keepDrawn(); }
   // a page drawn ahead is shown in this same task: no placeholder, no frame of the old page (one the reader stopped on is never ahead)
   const as = state.stop || state.readOver || line === undefined ? "" : keyFor(page, line);
   const ahead = as ? spreads.get(as) : undefined;
@@ -694,6 +707,7 @@ async function draw() {
     if (seq !== state.drawSeq) return;
     state.goTo = null;
     clearTimeout(wait);
+    openingIn("page");
     const tl = performance.now();
     const rs = spread.rs;
     state.laidPitch = spread.pitch || layOut(rs);
@@ -1069,8 +1083,9 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
   const look = PAGE_MARKS[state.theme];
   // comparing: a box behind each word the two read differently (a frame is for the word in hand, and the one stopped on)
   const differs = r.differs ?? NONE;
-  // the first opening's word: ringed to be tapped, then chosen as a tapped word is
-  const toTap = state.tour?.at === "word" && r.rawi === TOUR_RAWI ? TOUR_WORD : null;
+  // the first opening's word: ringed to be tapped (step 2) and where step 3's choice shows, then chosen as a tapped
+  // word is
+  const toTap = ringed(state.tour, r.rawi, r.keys);
   if (state.tour?.at === "answer" && r.rawi === TOUR_RAWI) chosen = TOUR_WORD;
   const rects = dl.words.filter((w) => hl.has(w.slot) || differs.has(w.slot) || w.slot === chosen || w.slot === stopAt || w.slot === toTap).map((w) => {
     const sel = w.slot === chosen;
@@ -1085,7 +1100,10 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
   if (painter.value === "svg") {
     const extra = rects.map((q) => `<rect x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" rx="6" fill="${q.fill}" stroke="${q.stroke}" stroke-width="2"${q.dash ? ` stroke-dasharray="8 6"` : ""}/>`).join("");
     // (each glyph written out: a page of <use>s takes the browser ten times as long to style, for the same picture)
-    surface.innerHTML = toSVG(dl, r.shaper!, { extra, background: null, defs: false });
+    // the words a choice has just changed: over the boxes, under the letters, fading on its own (src/flash.ts)
+    const flash = flashOf(r), marked = dl.words.filter((w) => flash.slots.has(w.slot)).map((w) =>
+      `<rect class="flash" x="${(w.x0 - 3).toFixed(1)}" y="${(w.y0 + 4).toFixed(1)}" width="${(w.x1 - w.x0 + 6).toFixed(1)}" height="${(w.y1 - w.y0 - 8).toFixed(1)}" rx="6" fill="${look.changed}" style="animation-delay:-${Math.round(flash.since)}ms"/>`).join("");
+    surface.innerHTML = toSVG(dl, r.shaper!, { extra: extra + marked, background: null, defs: false });
   } else {
     // drawn by fitPages, at the size it is shown (a canvas scaled up would blur)
     surface.append(document.createElement("canvas"));
@@ -1145,7 +1163,7 @@ function paintNow(turning: boolean, come: string, ahead?: Section[]) {
   state.shownTwo = rs.length > 1;
   main.classList.toggle("two", state.shownTwo);
   const ayah = state.current[0] ? soughtIn(state.current[0]) : NONE;
-  const built = ahead && !state.selected && !ayah.size && !state.tour ? ahead : rs.map((r) => buildSection(r, state.selected, ayah));
+  const built = ahead && !state.selected && !ayah.size && !state.tour && !state.flash ? ahead : rs.map((r) => buildSection(r, state.selected, ayah));
   drawn = [];
   for (const x of built) {
     x.el.className = turning && come ? `page ${come}` : "page";

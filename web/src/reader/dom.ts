@@ -24,7 +24,9 @@ export const DEV = new URLSearchParams(location.search).has("dev");
 export const phone = () => matchMedia(PHONE).matches;
 const icon = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 export const CLOSE_ICON = icon("M6 6l12 12M18 6L6 18");
-export const STOP_ICON = icon("M6 9l6 6 6-6"), MARK_ICON = icon("M7 4h10v16l-5-4-5 4z"), SHARE_ICON = icon("M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"),
+/** A line of text, running as Arabic does, with a bar at its end (Stop here) and running on without it (Read on). */
+export const READ_ON_ICON = icon("M21 12H3");
+export const STOP_ICON = icon("M21 12H8M4 7v10"), MARK_ICON = icon("M7 4h10v16l-5-4-5 4z"), SHARE_ICON = icon("M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"),
   FLAG_ICON = icon("M6 21V4h11l-2 4 2 4H6");
 
 /** The outer margin for the rukūʿ marks, px on the 1040 px page (about the scan's proportion: its margin column is

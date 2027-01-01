@@ -1,5 +1,6 @@
 /** What is read once at the start and stays for the life of the document (the layout, its sūrahs and ruwāt), and the
  *  files of a reading, loaded as they are asked for and kept. */
+import { opened as openingIn } from "../opening.ts";
 import { MADINA, Shaper, INDOPAK } from "../shape.ts";
 import type { PauseTable, PrintSigns } from "../pausesigns.ts";
 import { readSettings, visitOf, EDITION_STORE, findPage, wordSlots, offeredLayouts, openLayout, linkLayout, linkSlot, type Layout, type Script, type PauseSet } from "../edition.ts";
@@ -168,10 +169,11 @@ export async function openBook() {
   const pausesOf = (p: PauseSet) => (p === "indopak" ? loadPauses().catch((e) => { console.error(e); return null; }) : null);
   const earlyFont = fontOf(early.script), earlyPauses = pausesOf(early.pauses);
   // each load names itself: a failure here reaches the start-up error box (src/startup.ts) with the cause, not a blank page
+  const inNow = <T>(part: string) => (x: T): T => { openingIn(part); return x; };
   [madina, opened] = await Promise.all([
-    loadMadina(),
+    loadMadina().then(inNow("font")),
     // the root's site.json lists the layouts; the one asked (by the link, else the setting), else the default
-    Promise.all([siteJson(""), theSource()]).then(async ([root]) => {
+    Promise.all([siteJson(""), theSource()]).then(inNow("site")).then(async ([root]) => {
       const layouts = offeredLayouts(root), hash = location.hash;
       const got = await openLayout(linkLayout(hash, location.search) ?? settings.layout, layouts, async (l) => {
         const files = await loadLayout(l, l.base === "" ? root : undefined);
@@ -181,6 +183,7 @@ export async function openBook() {
         }
         return files;
       });
+      openingIn("layout");
       return { ...got, layouts, hash };
     }),
   ]);

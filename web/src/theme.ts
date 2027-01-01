@@ -1,4 +1,4 @@
-/** The page colour: paper (the key kept for what is now a white page), night, black and white ("mono"), or as the device says (paper or night), which is a new reader's. Kept per device with the reader's place, never in the link.
+/** The page colour: paper (the key kept for what is now a white page), night, black and white ("mono"), or as the device says (black and white on a screen with no colour, else paper or night), which is a new reader's. Kept per device with the reader's place, never in the link.
  *  index.html's first script says the same before the first paint (test/theme.test.ts holds the two together); the
  *  screen's colours are tokens.css's variables, the page's are night.ts's. */
 
@@ -12,8 +12,10 @@ export const readColour = (state: unknown): PageColour => {
   const c = (state as { colour?: unknown }).colour;
   return c === "night" || c === "mono" || c === "auto" ? c : "paper";
 };
-export const themeOf = (colour: PageColour, deviceDark: boolean): Theme =>
-  (colour === "mono" ? "mono" : colour === "night" || (colour === "auto" && deviceDark) ? "night" : "day");
+/** `monochrome`: the device says its screen has no colour, by which "as the device" is black and white; a colour the
+ *  reader chose himself stands whatever the screen. */
+export const themeOf = (colour: PageColour, deviceDark: boolean, monochrome = false): Theme =>
+  (colour === "mono" || (colour === "auto" && monochrome) ? "mono" : colour === "night" || (colour === "auto" && deviceDark) ? "night" : "day");
 
 /** The browser's own bars (`meta theme-color`): the page's colour (tokens.css `--page`). */
 export const THEME_COLOR: Record<Theme, string> = { day: "#FFFFFF", night: "#171614", mono: "#FFFFFF" };

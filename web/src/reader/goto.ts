@@ -1,4 +1,5 @@
 /** Go to: a sūrah and an āyah, words in Arabic, a juzʾ, a page, and the bookmarks. */
+import { stepTo } from "../roving.ts";
 import type { PageView } from "../layout.ts";
 import { ayahPage, ownOf, splitQuery, matchSurahs, noSuchAyah, hafsOf, type HafsAyat, type AyahIndex } from "../nav.ts";
 import { ayatOf, wordsOfAyah } from "../ayat.ts";
@@ -105,7 +106,16 @@ const countSaid = (s: Site["surahs"][number], total: number) => {
   const who = NAMES[rawiSel.value] ?? rawiSel.value;
   return t("{0} has {1} āyāt in {2}’s count: choose 1 to {3}.", surahSaid(s), total, who, total);
 };
+/** What a row of the list is of: its sūrah, or the word found. */
+const rowOf = (b: HTMLElement | null): string => (b ? b.dataset.surah ?? b.dataset.hit ?? "" : "");
+const listRows = () => [...gList.querySelectorAll<HTMLButtonElement>("button")];
+/** The list of sūrahs and what is found is one Tab stop: on `keep`, else where the page is, else the first. */
+function restList(keep: string) {
+  const rows = listRows(), at = rows.find((b) => keep && rowOf(b) === keep) ?? rows.find((b) => b.hasAttribute("aria-current")) ?? rows[0];
+  for (const b of rows) b.tabIndex = b === at ? 0 : -1;
+}
 function renderSurahList() {
+  const kept = rowOf(listRows().find((b) => b.tabIndex === 0 && b === document.activeElement) ?? null);
   const here = surahAt(+pageIn.value), { ayah } = splitQuery(gq.value);
   const ss = matchSurahs(site.surahs, gq.value), hits = hitsHtml(gq.value);
   const near = (s: Site["surahs"][number]) => (ayah !== null && ss.length <= HAFS_ROWS ? hafsRow(s, ayah) : ""), ix = ayahNow.get(numberingOf(rawiSel.value)?.file ?? "");
@@ -121,6 +131,8 @@ function renderSurahList() {
       `<span class="no">${num(s.n)}</span><span class="sa" lang="ar" dir="rtl">${esc(s.name ?? "")}</span>` +
       `<span class="se">${esc(beside)}${s.n === here && ayah === null ? ` <span class="here">${t("you are here")}</span>` : ""}</span><span class="sp">${t("p. {0}", page)}</span></button></li>${other}`;
   }).join("") + hits || `<li class="empty">${t("No sūrah matches “{0}”.", esc(gq.value.trim()))}</li>`;
+  restList(kept);
+  if (kept) listRows().find((b) => b.tabIndex === 0)?.focus({ preventScroll: true });
 }
 
 /** The text to search (src/search.ts), fetched when words are first typed. */
@@ -249,6 +261,14 @@ export function fillGoto() {
   if (gotoTab === "surah" && !gq.value) gList.querySelector<HTMLElement>("[aria-current=true]")?.scrollIntoView({ block: "nearest" });
 }
 
+/** "/" from the page or the margin: Go to's list of sūrahs, the cursor in its search. */
+export function openSearch() {
+  setTab("surah");
+  openFrom(document.activeElement instanceof HTMLElement ? document.activeElement : gotoBtn, "goto");
+  gq.focus({ preventScroll: true });
+  gq.select();
+}
+
 /** Go to is done with: the margin shut; in a column, which stays, the focus back to the page, for its keys. */
 function leaveGoto() {
   shut();
@@ -334,6 +354,16 @@ export function mountGoto() {
   });
   for (const b of [gotoBtn, $("cmp-menu")]) b.addEventListener("click", () => { openFrom(b, "goto"); $(`tab-${gotoTab}`).focus({ preventScroll: true }); });
   gq.addEventListener("input", () => { gMsg.textContent = ""; renderSurahList(); gList.scrollTop = 0; });
+  gList.addEventListener("keydown", (e) => {
+    const rows = listRows(), i = rows.indexOf(e.target as HTMLButtonElement);
+    const j = i < 0 ? null : stepTo(rows, i, e.key, document.documentElement.dir === "rtl");
+    if (j === null) return;
+    e.preventDefault();
+    e.stopPropagation();   // (never a turn of the page)
+    rows[i].tabIndex = -1;
+    rows[j].tabIndex = 0;
+    rows[j].focus();
+  });
   gAyah.addEventListener("input", () => { gMsg.textContent = ""; gAyah.removeAttribute("aria-invalid"); });
   // Enter in either field: the first sūrah listed
   for (const el of [gq, gAyah]) el.addEventListener("keydown", (e) => {

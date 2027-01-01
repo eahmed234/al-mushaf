@@ -3,6 +3,7 @@
  *  entry is app.ts, which does the same start-up around its own and has no worker. */
 import { guarded } from "./startup.ts";
 import { registerWorker } from "./sw.register.ts";
+import { opened } from "./opening.ts";
 import { LANG_STORE, readLang, SITE_PAGES } from "./lang.ts";
 
 /** vite.config.ts: true in the web build, unless the worker is switched off. */
@@ -20,5 +21,6 @@ for (const [id, to] of [["goto-home", home], ["about-link", about]]) {
 }
 mark.href = home;
 mark.title = "Front page";   // (before reader.ts, which puts the markup in Arabic)
+opened();   // (the bar, empty, while the reader's code comes)
 await guarded(() => import("./reader.ts"));   // reader.ts ends with its first draw
 if (__SW__ && document.body.dataset.startup !== "failed") registerWorker();

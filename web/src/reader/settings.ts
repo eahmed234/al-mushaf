@@ -410,7 +410,7 @@ export function mountSettings() {
     box.blur();
     void (box.checked ? turnOn() : turnOff());
   });
-  for (const b of document.querySelectorAll<HTMLButtonElement>("#settings [data-lang]")) {
+  for (const b of document.querySelectorAll<HTMLButtonElement>("#pane-settings [data-lang]")) {
     b.setAttribute("aria-pressed", String((b.dataset.lang === "ar") === isArabic()));
     b.addEventListener("click", () => void switchLang(b.dataset.lang as Lang));
   }

@@ -26,13 +26,14 @@ import { citeLine, type CatKey } from "../options.ts";
 import type { Settled } from "../settle.ts";
 import { wordPlace, placeLine, cardRules } from "../card.ts";
 import * as mg from "../margin.ts";
-import { card, rukuBox, main, rawiSel, DEV, CLOSE_ICON, across, MARK_ICON, SHARE_ICON, FLAG_ICON, STOP_ICON, live } from "./dom.ts";
+import { card, rukuBox, main, rawiSel, DEV, CLOSE_ICON, across, MARK_ICON, SHARE_ICON, FLAG_ICON, STOP_ICON, READ_ON_ICON, live } from "./dom.ts";
 import type { Section, Reading, StopNote, Stop } from "./types.ts";
 import { state } from "./state.ts";
+import { holdFlash } from "./flash.ts";
 import { numberingOf, ayahIndexOf, catalogues, beside, NAMES, loadPack, loadCat, defaultOf, allPages, site, layout, settings, readingsOf, RAWI } from "./book.ts";
 import { citesOf, keyText, dataName, wajhText, wordSVG, itemSVG } from "./words.ts";
 import { needShawahid, keyOf, farshVerse, ruleVerse, shahidHtml, keyShahid } from "./shawahid.ts";
-import { setMargin } from "./sheet.ts";
+import { setMargin, openKey } from "./sheet.ts";
 import { keyName, wajhName, inList } from "./notes.ts";
 import { flash } from "./panel.ts";
 
@@ -122,6 +123,7 @@ function cardControl(a: HTMLElement): string | null {
     if (v !== undefined) return v ? `[data-${k}="${CSS.escape(v)}"]` : `[data-${k}]`;
   }
   if (a.matches(".ch .x")) return ".ch .x";
+  if (a.dataset.keyLink !== undefined) return "[data-key-link]";
   const v = a.tagName === "SUMMARY" ? a.parentElement!.dataset.v : undefined;
   return v === undefined ? null : `details[data-v="${CSS.escape(v)}"] > summary`;
 }
@@ -150,7 +152,7 @@ export function openCard(slot: string) {
   card.dataset.slot = slot;
   const stopHead = stopControl(r, slot);
   card.innerHTML = `<div class="ch"><div class="cw" id="card-words">${cardWords(r, slot, it)}` +
-    (DEV ? `<span class="slot">${esc(slot)}</span>` : "") + `</div><button class="x ib" aria-label="${t("Close the word card")}">${CLOSE_ICON}</button></div>` +
+    (DEV ? `<span class="slot">${esc(slot)}</span>` : "") + `</div><button class="klink link" data-key-link>${t("Key")}</button><button class="x ib" aria-label="${t("Close the word card")}">${CLOSE_ICON}</button></div>` +
     `<div class="cbody">` + placeNote(r, slot) + stopHead.notes + rukuNote(r.view, slot) +
     (it.text == null ? `<div class="note">${t("No written text for this rāwī here; Ḥafṣ’s is drawn in grey.")}</div>` : "") +
     (ch ? `<div class="note"><span class="tag">${t("changed by your choices")}</span></div>` : "") +
@@ -160,7 +162,8 @@ export function openCard(slot: string) {
   const body = card.querySelector<HTMLElement>(".cbody")!;
   setMargin(mg.openCard(state.margin));
   body.scrollTop = scrolled;
-  card.querySelector("button")!.addEventListener("click", closeCard);
+  card.querySelector(".ch .x")!.addEventListener("click", closeCard);
+  card.querySelector("[data-key-link]")!.addEventListener("click", openKey);
   card.querySelectorAll<HTMLElement>("[data-act]").forEach((b) => b.addEventListener("click", () => void actOn(r, slot, b.dataset.act as Act)));
   card.querySelectorAll<HTMLElement>("[data-opt]").forEach((a) => a.addEventListener("click", () => flash(a.dataset.opt!)));
   card.querySelector<HTMLElement>("[data-stop]")?.addEventListener("click", () => void stopHere(r, slot));
@@ -224,7 +227,7 @@ export function cardItems(r: Reading, slot: string, it: Extract<Item, { t: "word
       name = esc(l.legend);
     }
     const beside = !x.with ? "" : x.with === "next" ? t(", with the next word") : t(", with the word before");
-    return `<li>${head ? `<h3>${head}</h3>` : ""}<p>${name}${beside}${x.differs ? `<span class="tag">${t("differs from Ḥafṣ")}</span>` : ""}</p>` +
+    return `<li>${head ? `<h3>${head}</h3>` : ""}<p>${name}${beside}${x.differs ? ` <span class="from">${t("differs from Ḥafṣ")}</span>` : ""}</p>` +
       `${shahidHtml(verse, cites, shown, change(k))}</li>`;
   }).filter(Boolean);
   // al-lāt stopped on with a hāʾ: what the square under its lām says (src/madd.ts `lightLamAt`)
@@ -361,13 +364,17 @@ async function actOn(r: Reading, slot: string, act: Act) {
 
 // --- a stop on the word (the card's "Stop here"; src/stops.ts, engine/src/stops.rs) -------------------------------------
 
-/** "Stop here", while there is no stop on the word (it stands at the card's foot, in sight whatever the length of the
- *  rulings); and what a press came to, if not a stop, said under the place line. */
+/** The card's foot button for a stop, in one slot: "Stop here", and once the word is stopped on "Read on" (it stands in
+ *  sight whatever the length of the rulings); and what a press came to, if not a stop, said under the place line. */
 function stopControl(r: Reading, slot: string): { button: string; notes: string } {
   const none = { button: "", notes: "" };
-  if (r.stops?.on.has(slot)) return none;
+  const ways = waysOf(r.rows?.[slot]);
+  if (r.stops?.on.has(slot)) {
+    // (the count's line is kept, unseen, so that the row is as high as it was and no button moves)
+    return { button: `<button class="stopbtn" data-readon>${READ_ON_ICON}<span>${t("Read on")}</span>${ways > 1 ? `<small aria-hidden="true">&#160;</small>` : ""}</button>`, notes: "" };
+  }
   const n = state.stopNote && state.stopNote.rawi === r.rawi && state.stopNote.page === r.page && state.stopNote.slot === slot ? state.stopNote : null;
-  const busy = n?.kind === "loading", ways = waysOf(r.rows?.[slot]);
+  const busy = n?.kind === "loading";
   return {
     button: `<button class="stopbtn" data-stop${busy ? " disabled aria-busy=\"true\"" : ""}>${STOP_ICON}<span>${busy ? t("Loading the stop…") : t("Stop here")}</span>` +
       `${!busy && ways > 1 ? `<small>${t("{0} ways", ways)}</small>` : ""}</button>`,
@@ -387,7 +394,7 @@ function endNotDrawn(n: StopNote, r: Reading): string {
 function stopSection(r: Reading, slot: string, shown: Set<string>): string {
   const on = r.stops?.on.get(slot), b = r.stops?.bundle;
   if (!on || !b) return "";
-  const back = `<button class="readon" data-readon>${t("Read on")}</button><div class="note">` +
+  const back = `<div class="note">` +
     (settingStops(r).has(slot) ? t("Read on joins it to the next word until you turn the page. All the stops: Settings, Stops.") : t("Read on joins it to the next word.")) + `</div>`;
   const head = `<div class="stoph" role="status">${t("Stopped here")}</div>`;
   if (!on.row) return `<div class="stopbox on">${head}<div class="note">${t("Written the same at a stop, and the next word starts the same way.")}</div>${back}</div>`;
@@ -531,6 +538,7 @@ function setStopForm(on: Stop, i: number) {
   if (!on.row?.f[i]?.[2]) return;
   state.stop = { ...on, form: i };
   state.cardFocus ??= `[data-form="${i}"]`;
+  holdFlash();
   draw();
 }
 
@@ -538,6 +546,7 @@ function setStopStart(on: Stop, i: number) {
   if (!on.row?.n?.[i]) return;
   state.stop = { ...on, start: i };
   state.cardFocus ??= `[data-start="${i}"]`;
+  holdFlash();
   draw();
 }
 
@@ -548,6 +557,7 @@ function setStopValue(on: Stop, i: number) {
   atStop[on.rawi] = i ? { ...rest, [o[0]]: v[0] } : rest;
   state.stop = { ...on, value: i };
   state.cardFocus ??= `[data-value="${i}"]`;
+  holdFlash();
   draw();
 }
 

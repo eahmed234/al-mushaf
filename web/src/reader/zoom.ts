@@ -138,13 +138,12 @@ export const viewCentre = () => ({
   y: main.scrollHeight > main.clientHeight + 1 ? (main.scrollTop + main.clientHeight / 2) / main.scrollHeight : null,
 });
 
-/** The size as the controls say it: Fit page, Fit width, or a percentage of the fitted page. */
+/** The size between − and +: a percentage of the fitted page; nothing at Fit page and Fit width, which the switch beside
+ *  them says. */
 function zoomLabel(): string {
   const { w0, w } = state.sizes;
   if (settings.free) { const { column, size } = frameNow(); return t("Text {0}%", Math.round(size / pageEm(column) * 100)); }
-  if (state.zoom?.mode === "width") return t("Fit width");
-  if (!w0 || w <= w0) return t("Fit page");
-  return t("{0}%", Math.round((w / w0) * 100));
+  return state.zoom?.mode === "width" || !w0 || w <= w0 ? "" : t("{0}%", Math.round((w / w0) * 100));
 }
 export function showZoom() {
   const { w0, w, max, def } = state.sizes;

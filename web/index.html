@@ -31,7 +31,7 @@
       var s;
       try { s = JSON.parse(localStorage.getItem("al-mushaf:reader:v1")); } catch (e) {}
       var c = s && typeof s === "object" && !Array.isArray(s) ? s.colour : "auto";
-      var t = c === "mono" ? "mono" : c === "night" || (c === "auto" && matchMedia("(prefers-color-scheme: dark)").matches) ? "night" : "";
+      var t = c === "mono" || (c === "auto" && matchMedia("(monochrome)").matches) ? "mono" : c === "night" || (c === "auto" && matchMedia("(prefers-color-scheme: dark)").matches) ? "night" : "";
       if (t) {
         document.documentElement.setAttribute("data-theme", t);
         document.querySelector("meta[name=theme-color]").setAttribute("content", t === "mono" ? "#FFFFFF" : "#171614");
@@ -59,6 +59,7 @@
         <!-- what stands in the page's place until the first page is drawn: what draws it empties the area (src/reader.ts) -->
         <div id="opening" data-no-t>
           <svg class="waw" viewBox="0 0 77 77" aria-hidden="true"><path fill-rule="evenodd" d="M56.69 44.37C46.9 42.64 34.31 29.74 34.31 17.29C34.31 7.86 41.22 0 50.3 0C62.75 0 77 16.1 77 32.73C77 56.33 49.08 77 23.36 77C19.01 77 14.62 76.41 10.26 75.09L0 71.98L2.75 62.89C6.32 63.97 10.2 64.49 14.21 64.49C18.97 64.49 36.22 63.46 51.72 49.5C53.52 47.88 55.19 46.17 56.69 44.37ZM44.5 21.43L54.05 32.03L64.65 22.48L55.11 11.88L44.5 21.43Z"/></svg>
+          <span class="bar" hidden aria-hidden="true"><i></i></span>
           <p class="nm">Wujūh</p>
           <p class="wait"><span>Opening…</span> <span lang="ar" dir="rtl">جارٍ الفتح…</span></p>
           <noscript><p>Wujūh needs JavaScript to draw the pages. Turn it on for this site and reload.</p>
@@ -73,12 +74,12 @@
         <div id="who"><div id="who-seals"></div><div class="who-n"><b id="who-name"></b><span id="who-ar" lang="ar" dir="rtl"></span><button type="button" id="who-one" class="link" hidden>Read one only</button></div><a id="home"><svg class="waw" viewBox="0 0 77 77" role="img" aria-label="Wujūh"><path fill-rule="evenodd" d="M56.69 44.37C46.9 42.64 34.31 29.74 34.31 17.29C34.31 7.86 41.22 0 50.3 0C62.75 0 77 16.1 77 32.73C77 56.33 49.08 77 23.36 77C19.01 77 14.62 76.41 10.26 75.09L0 71.98L2.75 62.89C6.32 63.97 10.2 64.49 14.21 64.49C18.97 64.49 36.22 63.46 51.72 49.5C53.52 47.88 55.19 46.17 56.69 44.37ZM44.5 21.43L54.05 32.03L64.65 22.48L55.11 11.88L44.5 21.43Z"/></svg></a></div>
         <nav id="pagebar" aria-label="Pages">
           <span class="turns" dir="ltr"><button type="button" id="next" class="ib turn" aria-label="Next page" title="Next page (← key)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" id="prev" class="ib turn" aria-label="Previous page" title="Previous page (→ key)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span>
-          <span class="pg"><span id="page-sura"></span><label>page <input id="page" type="number" min="1" max="604" step="1" inputmode="numeric"></label><span id="pageinfo"></span></span>
+          <span class="pg"><span id="page-sura"></span><span class="at"><label>page <input id="page" type="number" min="1" max="604" step="1" inputmode="numeric"></label><span id="pageinfo"></span></span></span>
         </nav>
       </div>
       <div id="rest">
         <footer id="foot">
-          <button type="button" id="rawi-open" aria-controls="drawer" aria-expanded="false"><span id="foot-seal"></span><span><span id="foot-name"></span> <span id="foot-place"></span></span></button>
+          <button type="button" id="rawi-open" aria-controls="drawer" aria-expanded="false"><span id="foot-seal"></span><span><span id="foot-name"></span> <span id="foot-place"></span></span><svg class="open-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
           <button type="button" id="options-open" aria-controls="drawer" aria-expanded="false">Choices</button>
           <button type="button" id="goto-open" class="ib" aria-controls="drawer" aria-expanded="false" aria-label="Go to" title="Go to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
         </footer>
@@ -169,18 +170,16 @@
             </div>
           </details>
           <section id="settings" aria-labelledby="mtab-settings">
-            <div class="sh-b">
-              <div class="row flat"><span>Page colour<small>Black and white: a line under each letter that differs, in place of its colour</small></span></div>
-              <div class="pick four" role="toolbar" aria-label="Page colour"><button type="button" data-colour="paper" aria-pressed="false">Paper</button><button type="button" data-colour="night" aria-pressed="false">Night</button><button type="button" data-colour="mono" aria-pressed="false">Black and white</button><button type="button" data-colour="auto" aria-pressed="true">As the device</button></div>
-              <div class="row flat pair"><span id="lang-h">Language</span>
-                <div class="pick" role="toolbar" aria-labelledby="lang-h"><button type="button" data-lang="en" lang="en" data-no-t aria-pressed="true">English</button><button type="button" data-lang="ar" lang="ar" data-no-t aria-pressed="false">العربية</button></div></div>
-              <div class="row flat pair" id="layout-row"><span id="layout-h">Page</span>
-                <div class="pick" id="layout-pick" role="toolbar" aria-labelledby="layout-h"><button type="button" data-layout="madinah15" aria-pressed="true">15 lines <small>Madinah</small></button><button type="button" data-layout="indopak15" aria-pressed="false">15 lines <small>Indo-Pak</small></button><button type="button" data-layout="indopak13" aria-pressed="false">13 lines</button><button type="button" data-layout="indopak16" aria-pressed="false">16 lines</button><button type="button" data-layout="free" aria-pressed="false">Free</button></div></div>
+            <div class="sh-h"><h2 id="layout-h">Page</h2></div>
+            <div class="sh-b" id="layout-row">
+              <div class="pick" id="layout-pick" role="toolbar" aria-labelledby="layout-h"><button type="button" data-layout="madinah15" aria-pressed="true">15 lines <small>Madinah</small></button><button type="button" data-layout="indopak15" aria-pressed="false">15 lines <small>Indo-Pak</small></button><button type="button" data-layout="indopak13" aria-pressed="false">13 lines</button><button type="button" data-layout="indopak16" aria-pressed="false">16 lines</button><button type="button" data-layout="free" aria-pressed="false">Free</button></div>
               <div class="row flat pair"><span id="flow-h">Browsing</span>
                 <div class="pick" role="toolbar" aria-labelledby="flow-h"><button type="button" data-flow="pages" aria-pressed="true">By pages</button><button type="button" data-flow="scroll" aria-pressed="false">Scrolling</button></div></div>
-              <div class="row zrow"><span>Page size<small id="zoom-sub">Fit page shows the whole page</small></span>
-                <div class="zgrp" role="group" aria-label="Page size"><button type="button" class="zstep" data-step="-1" aria-label="Smaller page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><output class="zl" aria-live="polite">Fit page</output><button type="button" class="zstep" data-step="1" aria-label="Larger page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div></div>
-              <div class="zfit pick" role="toolbar" aria-label="Fit"><button type="button" data-zoom="page" aria-pressed="false">Fit page</button><button type="button" data-zoom="width" aria-pressed="false">Fit width</button><button type="button" data-zoom="default" aria-pressed="false">Default<small id="zoom-default-sub"></small></button></div>
+              <div class="row zrow"><span>Page size<small id="zoom-sub">Fit page shows the whole page</small></span></div>
+              <div class="zline">
+                <div class="zfit pick" role="toolbar" aria-label="Fit"><button type="button" data-zoom="page" aria-pressed="false">Fit page</button><button type="button" data-zoom="width" aria-pressed="false">Fit width</button><button type="button" data-zoom="default" aria-pressed="false">Default<small id="zoom-default-sub"></small></button></div>
+                <div class="zgrp" role="group" aria-label="Page size"><button type="button" class="zstep" data-step="-1" aria-label="Smaller page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><output class="zl" aria-live="polite"></output><button type="button" class="zstep" data-step="1" aria-label="Larger page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div>
+              </div>
               <div id="free-box" hidden>
                 <label class="row slide" for="free-size"><span>Letter size<small>Two fingers on the text change it too</small></span><span role="status" id="free-size-said"></span><input type="range" id="free-size"></label>
                 <label class="row slide" for="free-spacing"><span>Line spacing</span><span role="status" id="free-spacing-said"></span><input type="range" id="free-spacing"></label>
@@ -196,20 +195,26 @@
               <div class="row flat pair" id="divisions-row"><span id="divisions-h">Juzʾ divisions</span>
                 <div class="pick" role="toolbar" aria-labelledby="divisions-h"><button type="button" data-divisions="madinah" aria-pressed="true">Madinah</button><button type="button" data-divisions="indopak" aria-pressed="false">Indo-Pak</button></div></div>
               <p class="note" id="edition-msg" hidden></p>
-              <label class="row"><span>Marks<small>Letter colours and bars where the reading differs from Ḥafṣ</small></span><input type="checkbox" id="marks" checked></label>
+              <div class="row flat"><span>Page colour<small>Black and white: a line under each letter that differs, in place of its colour</small></span></div>
+              <div class="pick four" role="toolbar" aria-label="Page colour"><button type="button" data-colour="paper" aria-pressed="false">Paper</button><button type="button" data-colour="night" aria-pressed="false">Night</button><button type="button" data-colour="mono" aria-pressed="false">Black and white</button><button type="button" data-colour="auto" aria-pressed="true">As the device</button></div>
+              <label class="row dev-only">Lines <select id="fit"><option value="justified">Justified</option><option value="digitalkhatt">Justified (DigitalKhatt exact)</option><option value="natural">Natural</option></select></label>
+              <label class="row dev-only">Painter <select id="painter"><option value="svg">SVG</option><option value="canvas">Canvas</option></select></label>
+              <button type="button" id="copy" title="Copy a link to exactly this page, rāwī and choice">Copy link</button>
+            </div>
+            <div class="sh-h"><h2 id="marks-h">Marks</h2></div>
+            <div class="sh-b">
+              <label class="row"><span><small id="marks-sub">Letter colours and bars where the reading differs from Ḥafṣ</small></span><input type="checkbox" id="marks" aria-labelledby="marks-h" aria-describedby="marks-sub" checked></label>
               <label class="row"><span>Highlight what my choices change<small>Tints the words your options read otherwise</small></span><input type="checkbox" id="highlight"></label>
-              <div class="row flat"><div><span id="stops-h">Stops</span><small id="stops-sub"></small></div></div>
-              <div class="pick" role="toolbar" aria-labelledby="stops-h"><button type="button" data-stops="joined" aria-pressed="true">None</button><button type="button" data-stops="ends" aria-pressed="false">Āyah ends</button><button type="button" data-stops="signs" aria-pressed="false">All stops</button></div>
+            </div>
+            <div class="sh-h"><h2 id="stops-h">Stops</h2></div>
+            <div class="sh-b">
+              <div class="row flat lone"><small id="stops-sub"></small></div>
+              <div class="pick" role="toolbar" aria-labelledby="stops-h" aria-describedby="stops-sub"><button type="button" data-stops="joined" aria-pressed="true">None</button><button type="button" data-stops="ends" aria-pressed="false">Āyah ends</button><button type="button" data-stops="signs" aria-pressed="false">All stops</button></div>
               <label class="row" id="stops-light-row" hidden><span id="stops-light-text"></span><input type="checkbox" id="stops-light" checked></label>
               <label class="row"><span>Sign the words a stop changes<small>A small triangle under a word with more than one way to stop, a form of its own there, or an imālah or taqlīl read only at a stop; tap it to see</small></span><input type="checkbox" id="stop-marks" checked></label>
               <div class="row flat"><div><span id="sajdahs-h">Sajdahs</span><small id="sajdahs-sub"></small></div></div>
               <div class="pick five" role="toolbar" aria-labelledby="sajdahs-h" aria-describedby="sajdahs-sub"><button type="button" data-sajdahs="print" aria-pressed="true">As each muṣḥaf</button><button type="button" data-sajdahs="hanafi" aria-pressed="false">Ḥanafī</button><button type="button" data-sajdahs="maliki" aria-pressed="false">Mālikī</button><button type="button" data-sajdahs="shafii" aria-pressed="false">Shāfiʿī</button><button type="button" data-sajdahs="hanbali" aria-pressed="false">Ḥanbalī</button></div>
               <label class="row"><span>Rukūʿ marks<small>The 13-line Indo-Pak muṣḥaf’s: a small ع where a rukūʿ ends, its numbers in the margin</small></span><input type="checkbox" id="ruku"></label>
-              <label class="row dev-only">Lines <select id="fit"><option value="justified">Justified</option><option value="digitalkhatt">Justified (DigitalKhatt exact)</option><option value="natural">Natural</option></select></label>
-              <label class="row dev-only">Painter <select id="painter"><option value="svg">SVG</option><option value="canvas">Canvas</option></select></label>
-              <button type="button" id="copy" title="Copy a link to exactly this page, rāwī and choice">Copy link</button>
-              <p class="note" id="version"></p>
-              <span id="stats" class="dev-only"></span>
             </div>
           </section>
           <section id="experimental" aria-labelledby="experimental-h" hidden>
@@ -222,6 +227,8 @@
           <section id="device" aria-labelledby="device-h">
             <div class="sh-h"><h2 id="device-h">On this device</h2></div>
             <div class="sh-b">
+              <div class="row flat pair"><span id="lang-h">Language</span>
+                <div class="pick" role="toolbar" aria-labelledby="lang-h"><button type="button" data-lang="en" lang="en" data-no-t aria-pressed="true">English</button><button type="button" data-lang="ar" lang="ar" data-no-t aria-pressed="false">العربية</button></div></div>
               <div id="offline-row" hidden>
                 <div class="row"><span>Offline<small>Pages you have opened are kept already. All of them, for every reader in every page layout, are about 7 MB to download and take 58 MB on the device</small></span></div>
                 <button type="button" id="offline-go">Keep everything offline</button>
@@ -233,9 +240,13 @@
               <input type="file" id="copy-file" accept=".json,application/json" hidden>
               <p class="note" id="copy-said" role="status"></p>
             </div>
+            <details id="credits"><summary>Credits and licences</summary><div id="credits-list"></div></details>
+            <div class="more"><button type="button" class="link" id="tour-again">Show the introduction again</button><a id="about-link" href="/about/" hidden>About Wujūh</a></div>
+            <div class="sh-b">
+              <p class="note" id="version"></p>
+              <span id="stats" class="dev-only"></span>
+            </div>
           </section>
-          <details id="credits"><summary>Credits and licences</summary><div id="credits-list"></div></details>
-          <div class="more"><button type="button" class="link" id="tour-again">Show the introduction again</button><a id="about-link" href="/about/" hidden>About Wujūh</a></div>
         </section>
         <div id="card" role="dialog" aria-label="Word" aria-describedby="card-words" tabindex="-1" hidden></div>
       </div>

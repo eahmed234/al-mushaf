@@ -153,6 +153,16 @@ export function openFrom(from: HTMLElement, tab: mg.Tab) {
   setMargin(mg.openTab(state.margin, tab, column()));
 }
 
+/** "Key", met in a card or at the foot of the choices: the Settings tab with what is marked unfolded, at its top. */
+export function openKey() {
+  // under the page, shutting it gives the focus to the button at the foot that opens it
+  openFrom([$("options-open"), $("cmp-menu")].find((b) => b.offsetParent !== null) ?? $("options-open"), "settings");
+  const key = $<HTMLDetailsElement>("key"), pane = PANES.settings;
+  key.open = true;
+  pane.scrollTop += key.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+  key.querySelector("summary")!.focus({ preventScroll: true });
+}
+
 /** Takes what the section asks for. */
 export function initSheet(deps: SheetDeps) {
   ({ cancelCompare, cardHolds, closeWhy, fillGoto, fillPicker, followArea, fromCard, onDevice, paint, scrolling, surfaces, syncBack, turner } = deps);

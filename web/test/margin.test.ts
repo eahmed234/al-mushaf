@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { arrowsTurn, AT_REST, bring, close, COLUMN, cut, escape, followFields, holdsBack, openCard, openTab, pressTab, room, seek, SHORT, showing, tabAfter, tap, TABS, whole, type Margin, type Tap, notesIn } from "../src/margin.ts";
+import { arrowsTurn, AT_REST, bring, close, COLUMN, cut, escape, followFields, holdsBack, openCard, openTab, pressTab, room, seek, SHORT, showing, tabAfter, tap, TABS, typedPage, whole, type Margin, type Tap, notesIn } from "../src/margin.ts";
 import { PHONE } from "../src/screen.ts";
 
 const up = (tab: Margin["tab"]): Margin => ({ tab, open: true, card: false });
@@ -147,7 +147,7 @@ test("an arrow turns the page unless what has the focus takes it", () => {
   const on = (...is: string[]) => ({ closest: (selector: string) => (selector.split(", ").some((s) => is.includes(s)) ? {} : null) });
   assert.ok(arrowsTurn(null, false));
   assert.ok(arrowsTurn(on("button", "#drawer"), false), "a button left with the focus in the margin");
-  for (const own of ["input:not([type=checkbox])", "select", "[role=tablist]", "[role=radiogroup]", "#rawi-body", "#goto-juz"]) assert.ok(!arrowsTurn(on(own), false), own);
+  for (const own of ["input:not([type=checkbox])", "select", "[role=tablist]", "[role=radiogroup]", "#rawi-body", "#goto-juz", "#goto-list", ".pairs"]) assert.ok(!arrowsTurn(on(own), false), own);
   // broken input: nothing turns under a pane of the whole height, whatever has the focus
   assert.ok(!arrowsTurn(on("button"), true));
 });
@@ -195,12 +195,23 @@ test("the Settings tab opens on the settings: the key over them is folded to its
   assert.ok(!first(page.replace(">Settings</button>", ">Page</button>")));
 });
 
-test("the settings changed most are first: the page colour and the language, then the page", () => {
+/** The settings' headings and controls in the order they come. */
+const settingsOrder = (page: string): string[] => [...page.slice(page.indexOf('id="settings"'), page.indexOf('id="card"'))
+  .matchAll(/data-(layout|flow|zoom|script|pauses|divisions|colour|stops|sajdahs|lang)=|id="(layout-h|marks-h|stops-h|device-h|copy|marks|highlight|stop-marks|ruku|copy-save|copy-open|credits|tour-again|about-link|version)"/g)]
+  .map((m) => m[1] ?? m[2]).filter((k, i, all) => all.indexOf(k) === i);
+
+test("the settings are four groups under their headings: the page, the marks, the stops, this device", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  const order = (page: string) => [...page.slice(page.indexOf('id="settings"'), page.indexOf('id="copy"')).matchAll(/data-(colour|lang|layout|script)=|id="(marks|stops-h|sajdahs-h|ruku)"/g)].map((m) => m[1] ?? m[2]).filter((k, i, all) => all.indexOf(k) === i);
-  const want = ["colour", "lang", "layout", "script", "marks", "stops-h", "sajdahs-h", "ruku"];
-  assert.deepEqual(order(html), want);
-  assert.notDeepEqual(order(html.replace('id="marks"', 'id="m"').replace('data-colour="paper"', 'id="marks" data-colour="paper"')), want, "broken input");
+  const want = ["layout-h", "layout", "flow", "zoom", "script", "pauses", "divisions", "colour", "copy",
+    "marks-h", "marks", "highlight", "stops-h", "stops", "stop-marks", "sajdahs", "ruku",
+    "device-h", "lang", "copy-save", "copy-open", "credits", "tour-again", "about-link", "version"];
+  assert.deepEqual(settingsOrder(html), want);
+  assert.notDeepEqual(settingsOrder(html.replace('id="marks"', 'id="m"').replace('data-colour="paper"', 'id="marks" data-colour="paper"')), want, "broken input: the marks' switch among the page's");
+  // a control that a heading names has no label of its own: it is named by the heading for assistive technology
+  const named = (page: string) => /id="marks" aria-labelledby="marks-h"/.test(page) && /id="layout-pick" role="toolbar" aria-labelledby="layout-h"/.test(page)
+    && /role="toolbar" aria-labelledby="stops-h"/.test(page);
+  assert.ok(named(html));
+  assert.ok(!named(html.replace(' aria-labelledby="marks-h"', "")), "broken input: the switch with no name");
 });
 
 test("no tab is positioned (a positioned one is a layer of its own over the pane, drawn squashed on one phone)", () => {
@@ -208,4 +219,13 @@ test("no tab is positioned (a positioned one is a layer of its own over the pane
   const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
   assert.deepEqual(placed(css), []);
   assert.deepEqual(placed(css.replace("color: var(--mute); white-space: nowrap; }\n#mtabs", "color: var(--mute); position: relative; white-space: nowrap; }\n#mtabs")), ["#mtabs button"], "broken input");
+});
+
+test("a page field emptied and left keeps its page", () => {
+  assert.equal(typedPage("12"), 12);
+  for (const none of ["", "  ", "abc"]) assert.equal(typedPage(none), null, JSON.stringify(none));
+  // broken: the field's number as it stands is 0 for an empty field, and a jump to it opens the first page
+  const asIs = (value: string): number | null => +value;
+  assert.notEqual(asIs(""), typedPage(""));
+  assert.match(readFileSync(new URL("../src/reader.ts", import.meta.url), "utf8"), /if \(page === null\) pageIn\.value = String\(pageShown\); else jump\(page\);/);
 });

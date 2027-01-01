@@ -17,6 +17,7 @@
   --blush: #f4e6e8;    /* the word in hand, words that differ */
   --on: #ffffff;       /* text on ink */
   --on-madder: #ffffff;
+  --opening: #7d1128;  /* the front page's opening, the one place of colour: a ground, so it stays deep at night */
   --veil: rgba(20, 18, 17, .25);   /* over the page behind a sheet */
 
   --ui: Commissioner, "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;   /* Latin */
@@ -26,10 +27,10 @@
 :root[data-theme=night] {
   color-scheme: dark;
   --ink: #e9e6df; --mute: #aaa59d; --dim: #857f78; --line: #35322e; --page: #171614; --table: #0e0d0c; --madder: #a82e47; --blush: #3a1a22;
-  --on: #171614; --on-madder: #ffffff; --veil: rgba(0, 0, 0, .55);
+  --on: #171614; --on-madder: #ffffff; --opening: #7d1128; --veil: rgba(0, 0, 0, .55);
 }
 /* black and white (Settings, Page colour), for a screen with no colour; the page's own style is src/mono.ts */
 :root[data-theme=mono] {
   --ink: #000000; --mute: #333333; --dim: #6b6b6b; --line: #8a8a8a; --page: #ffffff; --table: #ffffff; --madder: #000000; --blush: #e2e2e2;
-  --on: #ffffff; --on-madder: #ffffff; --veil: rgba(0, 0, 0, .25);
+  --on: #ffffff; --on-madder: #ffffff; --opening: #000000; --veil: rgba(0, 0, 0, .25);
 }

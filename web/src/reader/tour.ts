@@ -3,7 +3,7 @@ import type { PageView, Item } from "../layout.ts";
 import type { Lang } from "../i18n.ts";
 import { esc } from "../a11y.ts";
 import { rowWujuh } from "../options.ts";
-import { TOUR_RAWI, startTour, TOUR_FIRST, TOUR_WORD, TOUR_RULE, TOUR_KEYS, move, choose, says, type Says, type TourKey, type Move } from "../tour.ts";
+import { TOUR_RAWI, startTour, TOUR_FIRST, TOUR_WORD, TOUR_RULE, TOUR_KEYS, PICKED, proposed, move, choose, says, type Says, type TourKey, type Move } from "../tour.ts";
 import { readerStep, wordStep, answerStep, choiceStep, saysText, twoStep, doneStep } from "../tour_view.ts";
 import { seal } from "../letters.ts";
 import { rawiSel, pageIn, marks, hlBox, tourEl, reader, $, live, rawiBtn, across, main } from "./dom.ts";
@@ -11,7 +11,8 @@ import type { Reading } from "./types.ts";
 import { state } from "./state.ts";
 import { settings, allPages, pageOfSlot, RAWI, catalogues } from "./book.ts";
 import { needShawahid, keyOf } from "./shawahid.ts";
-import { shut, column, fitMargin, setMargin, tabOf } from "./sheet.ts";
+import { shut, column, fitMargin, setMargin, tabOf, lineEnds } from "./sheet.ts";
+import * as mg from "../margin.ts";
 import { wayShown, optRow, setExplicit } from "./panel.ts";
 import { endStop, closeCard, cardWords, cardItems } from "./card.ts";
 import { showRawi, readerTable, tableKeys } from "./rawis.ts";
@@ -43,6 +44,8 @@ let wordOf: TourDeps["wordOf"];
 
 /** What step 3 says of the last press. */
 let tourSays: Says = { kind: "start" };
+/** What the front page kept of the letter pressed on it; nothing where the storage cannot be had. */
+const picked = (): string | null => { try { return localStorage.getItem(PICKED); } catch { return null; } };
 /** The first opening begins (`replay`: asked for again from the Settings tab): steps 2 to 4 are over the page with the default
  *  choices, turned by pages with its marks, whatever the reader has set; that is kept, to be put back. */
 export function enterTour(replay: boolean) {
@@ -50,7 +53,7 @@ export function enterTour(replay: boolean) {
   if (state.margin.card) closeCard();
   shut();
   state.tourKept = { replay, rawi: rawiSel.value, page: +pageIn.value, choices: choices[TOUR_RAWI], atStop: atStop[TOUR_RAWI], cmp: state.cmpRawi, free: settings.free, flow: settings.flow, zoom: state.zoom, marks: marks.checked, highlight: hlBox.checked };
-  state.tour = startTour(replay ? rawiSel.value : TOUR_FIRST);
+  state.tour = startTour(replay ? rawiSel.value : proposed(picked(), (id) => RAWI.has(id)));
   tourSays = { kind: "start" };
   choices[TOUR_RAWI] = {};
   atStop[TOUR_RAWI] = {};
@@ -76,6 +79,11 @@ export async function showStep(focus: boolean) {
   await draw();
   if (state.tour !== now) return;
   renderTour();
+  // (under the page `fitMargin` has done this; beside it, a page larger than the area is scrolled to the step's word)
+  if (column() && state.held) {
+    const { ends, line } = lineEnds(), by = mg.bring(ends, main.offsetHeight, line);
+    if (by) main.scrollBy({ top: by, behavior: "instant" });
+  }
   if (focus) tourEl.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   syncBack();
 }
@@ -162,6 +170,7 @@ async function finishTour() {
   const chosen = state.tour?.rawi, was = state.tourKept;
   if (!chosen || !was) return;
   leaveTour();
+  try { localStorage.removeItem(PICKED); } catch { /* private mode */ }
   rawiSel.value = was.rawi;
   const then = state.stateHash, page = was.replay ? was.page : allPages[0], ok = await canRead(chosen, page);
   if (state.stateHash !== then) return;   // (a link was followed meanwhile)
@@ -192,8 +201,9 @@ export function mountTour() {
     if (b.dataset.key !== undefined) { void pressTour(b); return; }
     const to = b.dataset.tour;
     if (to === "mine" || to === "other") { state.tour = { ...state.tour, other: to === "other" }; again(`[data-tour="${to}"]`); }
-    else if (to === "finish") void finishTour();
-    else if (to === "next" || to === "skip" || to === "word") tourMove(to);
+    // (Skip goes straight to the reader's own page)
+    else if (to === "finish" || to === "skip") void finishTour();
+    else if (to === "next" || to === "word") tourMove(to);
   });
   tourEl.addEventListener("keydown", (e) => {
     const at = e.target as HTMLElement;

@@ -44,6 +44,23 @@ test("the app's style takes its colours from tokens.css: none of its own, and no
   assert.deepEqual(unknown(bad), ["--green", "--nowhere"], "broken input: a variable nothing gives");
 });
 
+/** The sizes under 15 px the app's style writes that the Arabic interface does not raise to 14.5 or more: one written as a
+ *  number, or one by a name whose value there is smaller. (The stack traces and codes in the monospace face are no
+ *  interface text.) */
+function smallArabic(css: string): string[] {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, ""), ar = /:root\[lang=ar\] \{([^}]*)\}/.exec(plain)?.[1] ?? "";
+  const raised = (name: string) => Number(new RegExp(`${name}: ([\\d.]+)px`).exec(ar)?.[1] ?? 0);
+  return [
+    ...[...plain.matchAll(/font-size: ([\d.]+)px/g)].filter((m) => Number(m[1]) < 14.5).map((m) => m[0]),
+    ...[...new Set([...plain.matchAll(/font-size: var\((--f\d+)\)/g)].map((m) => m[1]))].filter((v) => raised(v) < 14.5),
+  ];
+}
+test("in the Arabic interface no text of the interface is under 14.5 px", () => {
+  assert.deepEqual(smallArabic(css), []);
+  assert.deepEqual(smallArabic(`${css}\n.x { font-size: 12.5px; }`), ["font-size: 12.5px"], "broken input: a size the Arabic cannot raise");
+  assert.deepEqual(smallArabic(css.replace("--f125: 14.5px;", "--f125: 13px;")), ["--f125"], "broken input: raised too little");
+});
+
 /** What is wrong with the faces: one in src/fonts/ that tokens.css does not load or that has no OFL 1.1 to go with it, or one
  *  loaded that is not there. */
 function faces(files: string[], css: string, licence: (name: string) => string | null): string[] {
