@@ -49,7 +49,7 @@ inside the repo:
 | `data/farsh_books/`, `data/farsh_text/` | yes | — | farsh entries and their written text |
 | `data/statements/` | yes (edited by hand) | `./mushaf check` checks it | what each rāwī reads at each site: values, keys, tags, word lists, the idghām kabīr letter tables; its place statements give `Mushaf.places` ([data.md](data.md#statements)) |
 | `data/relations/` | yes (edited by hand) | `./mushaf check` checks it | [taḥrīr](glossary.md): which wujūh may go together, and which choices move together ([data.md](data.md#relations)) |
-| `data/counts.yaml`, `data/layout/numbering.yaml` | yes (edited by hand) | `python3 -m render.numbering check` checks the second | `Mushaf.numbering` only |
+| `data/counts.yaml`, `data/layout/numbering.yaml` | yes (edited by hand) | `python3 -m checks.counts` checks the first, `python3 -m render.numbering check` the second | `Mushaf.numbering`; the first also gives the verse ends the imālah of the ruʾūs al-āy is read at |
 | `data/tahrir/budur.yaml` | yes | — | taḥrīr statements, returned as information (optional: missing → empty) |
 
 A change to a statement or a relation row reaches the model at once; the validator (`./mushaf check`, or
@@ -178,7 +178,7 @@ reading), `khulf` (True: this rāwī has it with a khulf), `entry` (`"<file>:<fi
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `cat` | `str` | a choice key (`data/statements/keys.yaml`), or `"farsh_feature"` (`api.FARSH_FEATURE`, `records.rs`'s `FARSH_FEATURE`) |
+| `cat` | `str` | a choice key (`data/statements/keys.yaml`), or `"farsh_feature"` (`api.FARSH_FEATURE`, `words.rs`'s `FARSH_FEATURE`) |
 | `table` | `str` | the table of the key (`table` in `data/statements/keys.yaml`; `"farsh_text"` for a farsh feature) |
 | `case` | `str` | the case's name: `data/statements/cases.yaml`, by table and the key's `case` (or `record`) number in `keys.yaml` |
 | `wujuh` | `dict` | `{wajh: [cites]}` available to this rāwī here (for a farsh feature: `{group key: [cites]}`) |
@@ -241,6 +241,11 @@ result as `read(rawi, ref, choice, stop)` compared word by word, and raises the 
 ```
 
 The engine keeps the passage, and runs the rules again only where the choice changes a value a rule asks.
+
+### `candidates(rawi, ref, stop=None) -> dict[str, set[str]]`
+
+Every text the rāwī's reading gives each word: the default's, and those of one switch at a time, of a switch the relations
+refuse alone with one of another key, and of two switches whose rules meet on a word. A word with no written text has none.
 
 ### The stop
 

@@ -70,7 +70,7 @@ export function byHand(files: ReadonlyMap<string, string>): string[] {
   return out;
 }
 
-const sources = (): Map<string, string> => new Map(["src", "scripts", "test", "test/units"].flatMap((dir) =>
+const sources = (): Map<string, string> => new Map(["src", "src/reader", "scripts", "test", "test/units"].flatMap((dir) =>
   readdirSync(join(WEB, dir)).filter((f) => f.endsWith(".ts")).map((f): [string, string] => [`${dir}/${f}`, readFileSync(join(WEB, dir, f), "utf8")])));
 
 test("a page is put together by src/dress.ts: the reader, the scripts and the checks of whole pages do not do it by hand", () => {
@@ -80,7 +80,7 @@ test("a page is put together by src/dress.ts: the reader, the scripts and the ch
   // module whole, a test asking for it where it is run
   for (const [f, line] of [
     ["test/units/lines_indopak.ts", `import { indopakView } from "../../src/indopak.ts";`],
-    ["src/demo.ts", `import { withSajdahs, wordWithSajdah } from "./sajdahs.ts";`],
+    ["src/reader.ts", `import { withSajdahs, wordWithSajdah } from "./sajdahs.ts";`],
     ["scripts/landing.ts", `import * as pause from "../src/pausesigns.ts";`],
     ["test/mono.test.ts", `const { maddShown } = await import("../src/madd_reader.ts");`],
   ]) assert.notDeepEqual(byHand(new Map([...files, [f, `${line}\n${files.get(f)}`]])), [], line);

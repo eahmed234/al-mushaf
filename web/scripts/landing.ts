@@ -253,7 +253,7 @@ export async function pictures(): Promise<Drawn> {
     hafs: write("word-hafs", h.dl, framed([hb[0], top, hb[2], bottom], 2)),
   };
 
-  // that word pressed, as the reader draws it (src/demo.ts `buildSection`), with the line over it and the line under it
+  // that word pressed, as the reader draws it (src/reader.ts `buildSection`), with the line over it and the line under it
   const { dl: whole } = await page("warsh", 3, "madinah15"), at = whole.words.find((x) => x.slot === slot);
   if (!at) throw new Error(`Warsh's page 3 has no ${slot}`);
   const near = whole.lines.filter((l) => Math.abs(l.n - at.line) <= 1), [from, to] = [near[0], near[near.length - 1]];

@@ -462,6 +462,11 @@ class FirstLetterGuard(unittest.TestCase):
                     if w.slot == "83:14:3":
                         w.text = w.text.replace(SHADDA, "", 1)
                 return out
+
+            def candidates(self, *a, **k):   # (the texts the comparison is made with are the engine's own, not `read`'s)
+                out = super().candidates(*a, **k)
+                out["83:14:3"] = {t.replace(SHADDA, "", 1) for t in out["83:14:3"]}
+                return out
         r = A.check("warsh", 83, Lost())
         self.assertEqual((r["first_differ"], [x[1] for x in r["rows"] if "first letter" in x[3]]), (1, ["83:14:3"]))
 

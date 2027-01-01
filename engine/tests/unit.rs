@@ -311,10 +311,10 @@ mod statements {
 mod stops {
     use foldhash::HashSet;
     use mushaf_engine::decode::decode;
-    use mushaf_engine::pack::At;
+    use mushaf_engine::pack::{At, bundle_name};
     use mushaf_engine::page::{Mark, Own, WordItem};
     use mushaf_engine::slot::Slot;
-    use mushaf_engine::stops::{Delta, End, Unread, bundle_name, changed_hamzahs, writing_only};
+    use mushaf_engine::stops::{Delta, End, Unread, changed_hamzahs, writing_only};
 
     const X: Slot = Slot::new(2, 2, 2);
 
@@ -406,12 +406,12 @@ mod stops_checks {
     use super::stops::{rule, word};
     use indexmap::{IndexMap, IndexSet};
     use mushaf_engine::labels::Labels;
-    use mushaf_engine::pack::{self, At};
+    use mushaf_engine::pack::{self, At, bundle_name};
     use mushaf_engine::page::{Own, WordItem};
     use mushaf_engine::rawi::Rawi;
     use mushaf_engine::slot::Slot;
     use mushaf_engine::stops::checks::{Against, Base, Catalogue, contradictions, unlabelled, unlabelled_rules};
-    use mushaf_engine::stops::{Bundle, Delta, Drawn, Form, PageRow, SCHEMA, StopRow, WayLabels, bundle_name};
+    use mushaf_engine::stops::{Bundle, Delta, Drawn, Form, PageRow, SCHEMA, StopRow, WayLabels};
     use std::collections::BTreeMap;
     use std::path::Path;
     use std::rc::Rc;

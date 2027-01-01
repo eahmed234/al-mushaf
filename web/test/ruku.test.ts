@@ -139,7 +139,7 @@ test("the option is kept in the URL hash", () => {
 
 // --- the stack's top and bottom numbers are smaller than its ع -----------------------------------------------
 
-/** The demo's page width at a 375 px viewport, CSS px (measured in the demo: the 1,096-unit page drawn 359 px wide). */
+/** The reader's page width at a 375 px viewport, CSS px (measured in it: the 1,096-unit page drawn 359 px wide). */
 const PAGE_AT_375 = 359;
 /** The smallest the top and bottom numbers may be there: a tall digit (٤) this many CSS px high. */
 const LEGIBLE_PX = 6.5;

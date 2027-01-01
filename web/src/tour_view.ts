@@ -1,4 +1,4 @@
-/** What the first opening shows in the margin (src/tour.ts has its states, demo.ts moves it). A button's `data-tour` is
+/** What the first opening shows in the margin (src/tour.ts has its states, src/reader/tour.ts moves it). A button's `data-tour` is
  *  what it does. */
 import { isArabic, LANG_NAMES, num, t } from "./i18n.ts";
 import { MARK, MARK_BOX } from "./mark.ts";

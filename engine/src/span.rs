@@ -5,11 +5,11 @@ use crate::decode::decode;
 use crate::engine::Engine;
 use crate::joins;
 use crate::rawi::Rawi;
-use crate::records::FarshOption;
 use crate::rules::{Join, Passage, rasm};
 use crate::seg::*;
 use crate::slot::Slot;
 use crate::variants::Variant;
+use crate::words::FarshOption;
 
 /// `2`, `2:255`, `2:1-20` or `1:1-2:20`; `2:5:3` or `2:5:3-2:6:1`, a word or a run of them; `2:255@2:255:7`, an āyah from
 /// one of its words on.
@@ -271,10 +271,6 @@ impl<'a> Span<'a> {
         let i = self.stop.then(|| self.len().checked_sub(1)).flatten()?;
         let chooses = self.e.waqf_hamz.has(self.rawi) || !self.rasm.is_empty();
         (chooses && !matches!(self.farsh[i], Farsh::Unwritten)).then(|| self.all[i])
-    }
-    /// The group read at a word whose text no variant could be made of, so that only its edges are known.
-    pub fn nodata(&self, i: usize) -> bool {
-        matches!(self.farsh.get(i), Some(Farsh::Text(g)) if self.e.variant(self.all[i], g).is_none())
     }
 
     pub(crate) fn word(&self, i: usize) -> Res<Vec<Seg>> {

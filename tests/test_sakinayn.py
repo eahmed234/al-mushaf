@@ -52,12 +52,11 @@ FARSH = {"12:56:9", "12:76:28"}   # (farsh: the first letter, a yāʾ or a nūn,
 
 
 def unkept(rawi: str, ref: str) -> list[tuple[str, str]]:
-    """(slot, text) of every text the rāwī reads (default and each switch: checks.api `candidates`) whose rasm is Ḥafṣ's with
+    """(slot, text) of every text the rāwī reads (default and each switch: `Mushaf.candidates`) whose rasm is Ḥafṣ's with
     one letter added or replaced, where Ḥafṣ's word has a hamzah."""
-    from checks.api import candidates
     hafs = {w.slot: w.hafs for w in mushaf().read(rawi, ref, stop=False)}
     out = []
-    for slot, texts in candidates(mushaf(), rawi, ref).items():
+    for slot, texts in mushaf().candidates(rawi, ref, stop=False).items():
         h = hafs.get(slot)
         if h and any(c in h for c in "\u0621\u0623\u0625\u0624\u0626\u0654\u0655") and slot not in FARSH:
             out += [(slot, t) for t in sorted(texts) if one_letter(rasm(h), rasm(t))]

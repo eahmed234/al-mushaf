@@ -3,18 +3,19 @@
 //! A passage is named by a reference (`2:255`, `2:1-5`, `112`, `2:5@2:5:3` from a word on), and a reading of it by a choice:
 //! key → value, every key left out at its default. `stop` is on the passage's last word, not at all, or (none) where the
 //! reference ends an āyah.
-use crate::choices::{Choices, Results, is_part};
+use crate::choices::{Choices, NotRead, Results, is_part};
 use crate::data::{Res, yaml};
 use crate::ends::Ways;
 use crate::engine::Engine;
 use crate::rawi::{Rawi, Ruwat, inherited};
-use crate::records::Word;
+use crate::record;
 use crate::relations::{FarshRead, Offered, Refusal, Scope, Selection};
 use crate::seg::Tags;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
 use crate::statements::{ChoiceKey, NOWHERE, Pages};
 use crate::vocab::{Key, Val};
+use crate::words::Word;
 use crate::write;
 use foldhash::HashMap;
 use indexmap::IndexMap;
@@ -62,7 +63,7 @@ impl Mushaf {
 
     /// One reading, word by word. A key the passage does not have is ignored; a value it does not offer, or a combination
     /// the relations refuse, is an error. `marks`: each rule with the letters it changed.
-    pub fn read(&self, r: Rawi, at: Ref, stop: Option<bool>, choice: &Chosen, marks: bool) -> Res<Vec<Word<'static>>> {
+    pub fn read(&self, r: Rawi, at: Ref, stop: Option<bool>, choice: &Chosen, marks: bool) -> Result<Vec<Word<'static>>, NotRead> {
         let c = self.passage(r, at, stop, choice, marks)?;
         let mut choice = choice.clone();
         c.unhide(&mut choice);
@@ -142,6 +143,13 @@ impl Mushaf {
             Ok(ws.into_iter().filter(|w| default.get(&w.slot) != Some(&w.text)).map(|w| (w.slot, w.text)).collect())
         };
         Ok(choices.iter().map(of).collect())
+    }
+
+    /// Every text a word of the passage may have ([`record::candidates`]).
+    pub fn candidates(&self, r: Rawi, at: Ref, stop: Option<bool>) -> Res<record::Candidates> {
+        let c = self.passage(r, at, stop, &Chosen::new(), false)?;
+        let plain = c.read(&Chosen::new(), false)?;
+        Ok(record::candidates(&plain, &record::switches(&c, &c.list(), &plain, &mut ())))
     }
 
     /// The word stopped on as the default reading has it before its stop form, where there is one to choose.

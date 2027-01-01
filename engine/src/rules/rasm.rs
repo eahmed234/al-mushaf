@@ -123,7 +123,8 @@ pub struct Table {
 }
 
 impl Table {
-    pub fn load(dir: &Path) -> Res<Table> {
+    /// `tags`: the `tags.yaml` beside it.
+    pub fn load(dir: &Path, tags: &IndexMap<String, Vec<Slot>>) -> Res<Table> {
         #[derive(Deserialize)]
         struct File {
             write: IndexMap<String, Write>,
@@ -166,7 +167,6 @@ impl Table {
             cite: Vec<String>,
         }
         let f: File = yaml(&dir.join("waqf_rasm.yaml"))?;
-        let tags: IndexMap<String, Vec<Slot>> = yaml(&dir.join("tags.yaml"))?;
         let mut t = Table::default();
         for (name, w) in &f.write {
             segs(&w.add).map_err(|e| format!("waqf_rasm.yaml: {name}: {e}"))?;

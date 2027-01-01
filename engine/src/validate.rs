@@ -5,7 +5,7 @@
 use crate::data::{self, Res, SpineWord, yaml_files, yaml_loose};
 use crate::decode::decode;
 use crate::engine::Engine;
-use crate::labels::{self, Labels};
+use crate::labels::{JOIN, Labels};
 use crate::rawi::{self, NAMES, QURRA, Rawi};
 use crate::rules::rasm::plain;
 use crate::rules::waqf;
@@ -19,6 +19,7 @@ use indexmap::{IndexMap, IndexSet};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -459,9 +460,20 @@ fn parent(r: &str) -> &str {
     Rawi::parse(r).and_then(Rawi::parent).map_or(r, |p| p.name())
 }
 
+/// `labels.yaml` under a root, read when a table is first held to it.
+struct Names<'a> {
+    root: &'a Path,
+    read: OnceCell<Res<Labels>>,
+}
+impl Names<'_> {
+    fn new(root: &Path) -> Names<'_> {
+        Names { root, read: OnceCell::new() }
+    }
+}
+
 /// The ids of a table of `labels.yaml`.
-fn wujuh(root: &Path, table: &str) -> Res<Vec<String>> {
-    let l = Labels::load(root).map_err(refused)?;
+fn wujuh(names: &Names, table: &str) -> Res<Vec<String>> {
+    let l = names.read.get_or_init(|| Labels::load(names.root).map_err(refused)).as_ref().map_err(Clone::clone)?;
     let t = l.table(table).ok_or_else(|| refused(format!("labels.yaml has no {table}")))?;
     Ok(t.wujuh.iter().map(|w| w.id.clone()).collect())
 }
@@ -481,8 +493,8 @@ fn twice(v: &[Value]) -> bool {
 }
 
 /// `waqf_rasm.yaml`. `tags`: the `tags.yaml` beside it.
-fn rasm(w: &Words, root: &Path, table: &Value, tags: &Value) -> Res<Vec<String>> {
-    let labels = wujuh(root, "waqf_rasm")?;
+fn rasm(w: &Words, names: &Names, table: &Value, tags: &Value) -> Res<Vec<String>> {
+    let labels = wujuh(names, "waqf_rasm")?;
     let write = &table["write"];
     let mut out = vec![];
     for (f, o) in rows(write) {
@@ -604,9 +616,9 @@ fn stop_ends(w: &Words, table: &Value) -> Res<Vec<String>> {
 }
 
 /// `starts.yaml`.
-fn starts(w: &Words, root: &Path, table: &Value) -> Res<Vec<String>> {
-    let (names, stops) = (wujuh(root, "start")?, wujuh(root, "waqf_rasm")?);
-    let keys = yaml_loose(&root.join("data/statements/keys.yaml")).map_err(refused)?;
+fn starts(w: &Words, labels: &Names, table: &Value) -> Res<Vec<String>> {
+    let (names, stops) = (wujuh(labels, "start")?, wujuh(labels, "waqf_rasm")?);
+    let keys = yaml_loose(&labels.root.join("data/statements/keys.yaml")).map_err(refused)?;
     let forms = &table["forms"];
     let mut out = vec![];
     for (f, o) in rows(forms) {
@@ -669,8 +681,8 @@ fn starts(w: &Words, root: &Path, table: &Value) -> Res<Vec<String>> {
 }
 
 /// `bayn_suratayn.yaml`.
-fn bayn_suratayn(root: &Path, table: &Value) -> Res<Vec<String>> {
-    let names = wujuh(root, labels::JOIN)?;
+fn bayn_suratayn(labels: &Names, table: &Value) -> Res<Vec<String>> {
+    let names = wujuh(labels, JOIN)?;
     let has: BTreeSet<&str> = rows(table).map(|r| r.0.as_str()).collect();
     let odd = has.symmetric_difference(&BTreeSet::from(joins::ALL_KEYS)).copied().collect::<Vec<_>>();
     let mut out: Vec<String> = odd.iter().map(|k| format!("bayn_suratayn.yaml: {k}: missing, or no key of joins.rs")).collect();
@@ -736,17 +748,17 @@ fn zaid_letters(table: &Value, forms: &Forms) -> Vec<String> {
 
 /// What is wrong in one of the tables, or why it cannot be checked. `tags`: the `tags.yaml` beside it;
 /// `forms`: other forms than the words'.
-fn table(w: &Words, root: &Path, name: &str, table: &Value, tags: &Value, forms: Option<&Forms>) -> Res<Vec<String>> {
+fn table(w: &Words, names: &Names, name: &str, table: &Value, tags: &Value, forms: Option<&Forms>) -> Res<Vec<String>> {
     let (_, by) = TABLES.iter().find(|t| t.0 == name).ok_or_else(|| format!("no table {name}"))?;
     let missing = if name == "zaid_letters" { table.is_null() } else { !some(table) };
     if missing {
         return Ok(vec![format!("{name}.yaml: missing (read by engine/src/{by})")]);
     }
     match name {
-        "waqf_rasm" => rasm(w, root, table, tags),
+        "waqf_rasm" => rasm(w, names, table, tags),
         "stop_ends" => stop_ends(w, table),
-        "starts" => starts(w, root, table),
-        "bayn_suratayn" => bayn_suratayn(root, table),
+        "starts" => starts(w, names, table),
+        "bayn_suratayn" => bayn_suratayn(names, table),
         _ => match forms {
             Some(f) => Ok(zaid_letters(table, f)),
             None => w.forms().map(|f| zaid_letters(table, &f)),
@@ -816,10 +828,11 @@ fn check(w: &Words, root: &Path, dirs: &Dirs) -> Res<Vec<String>> {
         out.extend(s.conflicts(&ruwat));
         out.extend(s.shadowed(&ruwat));
     }
+    let names = Names::new(root);
     for (name, _) in TABLES {
         let t = files.get(name);
         if t.is_some() || dirs.statements.is_none() {
-            match table(w, root, name, t.unwrap_or(&Value::Null), tags, None) {
+            match table(w, &names, name, t.unwrap_or(&Value::Null), tags, None) {
                 Ok(bad) => out.extend(bad),
                 Err(e) if out.contains(&e) => {} // (as the table before it)
                 Err(e) => out.push(e),
@@ -872,7 +885,7 @@ impl Question {
             Question::Table { name, table: t, statements, forms } => {
                 let dir = statements.unwrap_or_else(|| root.join("data/statements"));
                 let tags = if name == "waqf_rasm" { yaml_loose(&dir.join("tags.yaml"))? } else { Value::Null };
-                w.map_err(refused).and_then(|w| table(w, root, &name, &t, &tags, forms.as_ref())).unwrap_or_else(|e| vec![e])
+                w.map_err(refused).and_then(|w| table(w, &Names::new(root), &name, &t, &tags, forms.as_ref())).unwrap_or_else(|e| vec![e])
             }
             Question::Forms => return serde_json::to_value(w.map_err(Clone::clone)?.forms()?).map_err(|e| e.to_string()),
             Question::Conflicts(r) => r.written().conflicts(&r.ruwat),

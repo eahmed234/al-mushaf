@@ -1,5 +1,5 @@
 /** The margin (index.html `#margin`): the one place of every control. What it shows, what a press, a tap on the page,
- *  Escape and Back do to it, and where the page is cut when it opens; demo.ts draws it.
+ *  Escape and Back do to it, and where the page is cut when it opens; src/reader/sheet.ts draws it.
  *
  *  Beside the page (`COLUMN`) it is a column, always open. Under the page it is a foot line that opens upward into the
  *  tabs, over a page that keeps its size: the page is not laid out again, a part of it is shown. */

@@ -47,7 +47,7 @@ web/public/  hb-madina.otf · site.json · ayat/ · _headers · 404.html
              · data/v6/index.json · text/ · stop/ · pages/{layout}/ · options/{layout}/ · more/
         │   vite dev (port 8795) or vite build → web/dist/ → wrangler pages deploy, run by CI (deploy.md)
         ▼
-browser: web/src/web.ts (the guard: a start-up failure shows the error box with what to do and Try again) → web/src/demo.ts
+browser: web/src/web.ts (the guard: a start-up failure shows the error box with what to do and Try again) → web/src/reader.ts
    fetch hb-madina.otf + site.json + data/v6/index.json → shape.ts Shaper.load (harfbuzzjs WASM)
    per page: its page file and text files → readings.ts (the page's pack, as built) → settle.ts settle
              → dress.ts (options.ts wholeChoice → pack.ts resolve → stops → madd → sajdahs → pause signs → IndoPak)
@@ -64,7 +64,7 @@ browser: web/src/web.ts (the guard: a start-up failure shows the error box with 
 
 ### From a page's pack to the view drawn
 
-`web/src/dress.ts` is the one way there, with no DOM: the reader (`demo.ts`), the scripts that draw pages (`landing.ts`,
+`web/src/dress.ts` is the one way there, with no DOM: the reader (`reader.ts`), the scripts that draw pages (`landing.ts`,
 `madd_collisions.ts`, `render.ts`) and the checks of whole pages call it, and `web/test/dress.test.ts` fails a file that puts
 a page together by hand. In order:
 
@@ -216,7 +216,7 @@ form, §4).
 | | `farsh` | a farsh place of this rāwī where the reading is marked: some letter differs from Ḥafṣ's (`diff`), the word has no text or is `added`, or the rāwī has a khulf there (a `farsh:` choice). An entry of the books whose reading here is Ḥafṣ's text gets no flag |
 | | `diff` | on a `farsh` word: `[start, end)` code-point ranges of `text` that differ from `hafs`, compared letter by letter (`differing` in `engine/src/page.rs`; the whole word where fewer than half the letters match), less the letters a differing rule colours. Drawn in the farsh colour; a `farsh` word with no `diff` gets the dashed bar |
 | | `marks` | `[{rule, cp: [[start, end), …]}]`: code-point ranges into `text` coloured for rule `rule` |
-| | `bars` | ids of this word's rules that differ from Ḥafṣ but placed no letter: drawn as bars under the word. None for `tarqiq_ra` and `taghliz_lam` (`NO_BAR`: a sound alone, on thousands of Warsh's words; the word card lists them, and the reader's squares are placed by the madd data), nor for the rules the card alone says (`SAID_ONLY`: the ways of al-Sūsī's merged letter). Abū Jaʿfar's ikhfāʾ before ghayn and khāʾ (`dabt`, idah 138) marks its nūn or the letter of its tanwīn, in idghām's colour: the Madinah script writes it by the nūn's bare head, and the IndoPak script writes that nūn as any other |
+| | `bars` | ids of this word's rules that differ from Ḥafṣ but placed no letter: drawn as bars under the word. None for `tarqiq_ra` and `taghliz_lam` (`bar` in `engine/src/keys.rs`: a sound alone, on thousands of Warsh's words; the word card lists them, and the reader's squares are placed by the madd data), nor for the rules the card alone says (the ways of al-Sūsī's merged letter). Abū Jaʿfar's ikhfāʾ before ghayn and khāʾ (`dabt`, idah 138) marks its nūn or the letter of its tanwīn, in idghām's colour: the Madinah script writes it by the nūn's bare head, and the IndoPak script writes that nūn as any other |
 | | `dot` | `[start, end)` ranges of the standalone tas-hīl dot letter (tatweel + U+06EC), drawn as the eased hamzah's diamond ([Three signs](#three-signs-for-one-dot)) |
 | `empty` | `slot`, `hafs` | a Ḥafṣ slot this rāwī does not read; draws nothing |
 | `hizb` | `slot`, `text` | the ḥizb sign U+06DE, its own run before spine word `slot`, where the rāwī's print has one |
@@ -481,7 +481,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | --- | --- |
 | `page.rs`, `layout.rs` | the page view (§3), over the committed layout data |
 | `pack.rs`, `catalogue.rs` | the reading packs and the options catalogues (§4) |
-| `stops.rs` | the stop on any word for the word card ([packs.md, "Stop data"](packs.md#stop-data)) |
+| `stops.rs`, `stops/` | the stop on any word for the word card ([packs.md, "Stop data"](packs.md#stop-data)) |
 | `build.rs`, `prove.rs`, `validity.rs` | `./mushaf build`: writes all of it, proves the packs, writes the test vectors |
 
 `engine/examples/stop_references.rs` writes the stop-form reference files the web tests read.
@@ -491,9 +491,15 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | File | Does |
 | --- | --- |
 | `dress.ts` | a page of the pack made into the view drawn and the options of its layout ([From a page's pack to the view drawn](#from-a-pages-pack-to-the-view-drawn)) |
-| `demo.ts` | the reader: loads font, `site.json` and the index of the readings (from a data source), gets its pages from `readings.ts`; the page, the margin (reader, choices, Go to, key and view), page turns, word card, page colour, URL hash, resume ([§7](#the-readers-shell)) |
-| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the ways to the front page and to `/about/`, which the app has not) and the start-up guard: `web.ts` loads `demo.ts` inside `guarded`; a failure fills `#error` with what the reader can do and Try again (`startupSaid`, `startupErrorHtml`), never a blank page. The cause, with the file's name, goes to the console, and into the box only with `?dev` |
-| `app.ts` | the app's entry: opens the store of the readings over the build's own copy as the seed (`useSource`), removes what apps before schema 6 stored, starts the background sync and its status line, then loads `demo.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
+| `reader.ts` | the reader's core: the link and what is stored (`applyHash`, `saveState`), moving about, what a page is read as, drawing and drawing ahead, the free text's screens on the page, page colour, resume. It starts each part below ([§7](#the-readers-shell)) |
+| `reader/` | the reader's parts, one file a feature (below). None imports `reader.ts`: what a part asks of it is handed to its `init…`, and its elements and listeners are set up by its `mount…`, in the order `reader.ts` calls them |
+| `reader/book.ts` | what is read once at the start (`openBook`: font, `site.json`, the index of the readings from a data source, the layout asked for), and a reading's catalogue, packs and āyah index |
+| `reader/state.ts`, `types.ts`, `dom.ts` | `state`, what changes and more than one file reads or sets; the shapes they share; the elements |
+| `reader/sheet.ts`, `rawis.ts`, `goto.ts`, `card.ts`, `panel.ts`, `sets.ts`, `settings.ts`, `offline.ts` | the margin and its tabs; the rāwī picker; Go to and the bookmarks; the word card, the āyah's actions and stops; the Choices tab; saved sets; Settings; "On this device" and the credits |
+| `reader/tour.ts`, `legend.ts`, `notes.ts`, `shawahid.ts`, `words.ts` | the introduction; the key; what is said of the choices over the page; the verse of a ruling; a word and a wajh drawn and named |
+| `reader/scroll.ts`, `freetext.ts`, `zoom.ts`, `pinch.ts`, `keys.ts` | scrolling; free text's lines; page sizes and the `?dev` canvas; two fingers; the keyboard, the screen reader's words and the gestures |
+| `web.ts`, `startup.ts` | the site's entry (`index.html`, served at `/read/`; it shows the ways to the front page and to `/about/`, which the app has not) and the start-up guard: `web.ts` loads `reader.ts` inside `guarded`; a failure fills `#error` with what the reader can do and Try again (`startupSaid`, `startupErrorHtml`), never a blank page. The cause, with the file's name, goes to the console, and into the box only with `?dev` |
+| `app.ts` | the app's entry: opens the store of the readings over the build's own copy as the seed (`useSource`), removes what apps before schema 6 stored, starts the background sync and its status line, then loads `reader.ts`; all inside `guarded` (a storage the device will not open is a `StorageError` in the error box) |
 | `store.ts` | the app's store: `ReadingsStore` (the sync of [packs.md](packs.md#syncing) over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests); `dropOld`, `syncLine`, `syncAsks` |
 | `readings.ts` | the published readings: their types, `Readings` (a page's pack, madd places and stops put together from the files) and the steps the publish shares ([packs.md](packs.md#a-page-from-the-files)) |
 | `source.ts` | `DataSource {index, json}`: where the reader gets the index and its files (`webSource`: the site's own `data/v6/`; the app names its own with `useSource`; `waysSource`: `data/v6-ways/` on the site) |
@@ -589,7 +595,7 @@ The corpus checks (`corpus.ts`, `corpus_units.ts` with the units of `units/`, ea
 before the test files, which read the totals. A unit names the test files that read it and what it costs, and `parts.ts` makes of
 them the parts CI runs at the same time, balanced by those costs: a new test file needs no entry (one that takes seconds has its cost in `parts.ts`), a new unit does. An item whose bytes are those it passed under is not checked again (`build/cache/web/`; a failure is never kept). A change to
 a module the checks import, directly or through others (`importsOf` in `corpus.ts`), to a font or to HarfBuzz checks all; one to
-the rest of `web/src` (`demo.ts`, the word card, the interface's sentences and their Arabic) or to a test file checks none again. `loads.ts` records what node loads and
+the rest of `web/src` (`reader.ts` and `reader/`, the word card, the interface's sentences and their Arabic) or to a test file checks none again. `loads.ts` records what node loads and
 reads for an item of each kind, and `corpus.test.ts` fails where the key lacks one of those files. CI keeps no cache: it checks
 every item on each push. Every check has a broken input it must catch.
 
@@ -1094,7 +1100,7 @@ published bytes, which hold no build hash: a rebuild that leaves a file's conten
 
 The mobile apps are a Capacitor shell that bundles a web build, carries the published readings (all twenty ruwāt, every
 page layout) inside, and takes newer ones from the site ([decisions.md](decisions.md), Rendering, 2026-12-07); the app has
-no design of its own: it shows these screens. The build for the shell is the same `index.html` and `demo.ts`, entered
+no design of its own: it shows these screens. The build for the shell is the same `index.html` and `reader.ts`, entered
 through `src/app.ts`. The readings beside the twenty are not in the shell: it reads them from the site (`useWaysOrigin`,
 `source.ts`); for a test, `?site=http://localhost:PORT` or `127.0.0.1` names another host, which must allow other origins.
 
@@ -1143,7 +1149,7 @@ on localhost only.
 
 ### The reader's shell
 
-`index.html`, `demo.ts`. The look is [design.md](design.md)'s. Its colours and faces are the custom properties and
+`index.html`, `reader.ts`, `reader/`. The look is [design.md](design.md)'s. Its colours and faces are the custom properties and
 `@font-face` rules of `src/tokens.css`, the only place a colour of the screen is written; `index.html`'s style asks for them
 (`tokens.test.ts`). What is pressed or chosen is `--ink` with `--on` on it, `--madder` is the reader you are on, `--blush`
 the word in hand and the words that differ. Commissioner, Marhey (the readers' Arabic names) and Amiri (the poems'
@@ -1441,7 +1447,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
 
 ### The options panel
 
-`demo.ts`, `settle.ts`. The Choices tab of the margin.
+`reader/panel.ts`, `settle.ts`. The Choices tab of the margin.
 
 - Its head says how many choices differ from the rāwī's default, with Reset all. Then the page's rāwī-wide options,
   its places, the saved sets, and at the foot "All of his choices".
@@ -1558,7 +1564,7 @@ card is the same, a way chosen there makes it the reader's own stop, and Read on
   the stop form changes a hamzah, the word lists no rule that speaks of that hamzah as read in waṣl (its ibdāl or
   taḥqīq, the muttaṣil or līn before it, whose length the form's own name gives: wafi 114; the madd al-badal after it,
   which no page read settles), and a word with one such form names it with its pages. `writing_only`
-  (`engine/src/stops.rs`) takes them off in the data, and `./mushaf build` fails on a rule a stopped word keeps only
+  (`engine/src/stops/unread.rs`) takes them off in the data, and `./mushaf build` fails on a rule a stopped word keeps only
   because of the word after it, on the pages it reads again.
 
 ## 8. Known limits and open items
@@ -1575,7 +1581,7 @@ card is the same, a way chosen there makes it the reader's own stop, and Read on
 | Line breaks | DigitalKhatt's lines on all 604 pages; they differ from KFGQPC's line data on some pages and are kept for now (decisions.md) |
 | Stops on a page | only a sūrah's last word is read at its stop (§3), so the pack's `waqf` key and stop rows exist only on those pages |
 | Justification | some lines are still narrowed; the font's shrink features do not run; the ṣilah small wāw sits close to the next word ([Justification](#justification)) |
-| Labels | `farsh_feature` (ishmām, ikhtilās, imālah, taqlīl) is no catalogue key (no choice; the catalogue's labels come from `data/labels.yaml`): its labels are `FEATURE_LABELS` in `web/src/labels.ts`, the feature's name transliterated ("farsh · ishmām"). A farsh choice's wajh is its group key (`text +name@at` where the group has a feature): the option shows the word and the feature's name, never the key (`featureLabel` in `demo.ts`); a bare text saved before a split reads the first group with it (`wajhIndex` in `pack.ts`, `wajh_index` in `engine/src/pack.rs`, `pick` in `engine/src/span.rs`) |
+| Labels | `farsh_feature` (ishmām, ikhtilās, imālah, taqlīl) is no catalogue key (no choice; the catalogue's labels come from `data/labels.yaml`): its labels are `FEATURE_LABELS` in `web/src/labels.ts`, the feature's name transliterated ("farsh · ishmām"). A farsh choice's wajh is its group key (`text +name@at` where the group has a feature): the option shows the word and the feature's name, never the key (`featureLabel` in `reader/words.ts`); a bare text saved before a split reads the first group with it (`wajhIndex` in `pack.ts`, `wajh_index` in `engine/src/pack.rs`, `pick` in `engine/src/span.rs`) |
 | Madd signs | A stopped word and the word after it are drawn from the stop data's items, whose text may differ from the page's and then has no row in the madd data: such a word keeps its own maddahs, with no sign and no bar. The ʿāriḍ is not shown. |
 | Bar colours | several madd bars are close blues (badal, munfaṣil, muttaṣil, ʿāriḍ): with no text under the word, telling them apart rests on the legend and the word card. The colour table is provisional (`SLICE_STYLE`); the prints colour a whole differing word red with the differing letter blue, the render colours only the letters |
 | Taḥrīr | constraints with a `cond` are published as `exception: true`. A catalogue with `relations` holds the condition by keys and places (`not_keys`, `cond_places`), so the page's refusal and the whole-reading check leave the excepted places out; a catalogue without `relations` leaves them unevaluated. `khallad_sakt_al_waqf` binds through the stop's form; the stop on شيء stays outside it |

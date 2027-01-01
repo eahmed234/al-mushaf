@@ -16,7 +16,7 @@ function browser(start = "#p=1", state: unknown = null, under: [string, unknown]
   };
   let reading = start, open = false, navigated = 0;
   const stack = backStack({ history, url: () => reading, close: () => { open = false; stack.set(false); } });
-  /** Deliver the popstates on their way, as demo.ts hears them. */
+  /** Deliver the popstates on their way, as the reader hears them. */
   const settle = () => {
     for (let d = queue.shift(); d !== undefined; d = queue.shift()) {
       if (!entries[at + d]) continue;

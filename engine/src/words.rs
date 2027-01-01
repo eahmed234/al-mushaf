@@ -6,7 +6,7 @@
 //! site), as far as the text shows a change from the word before the uṣūl. A site read with Ḥafṣ's value marks nothing.
 //! A mark is followed by the letter's id, so a letter written or dropped later does not move it; at the stop it is moved to
 //! the stop form by the word's letters.
-use crate::choices::{Asked, Choices, HafsRun, Ran, Resolved, Ways, is_part};
+use crate::choices::{Asked, Choices, HafsRun, NotRead, Ran, Resolved, Ways, is_part};
 use crate::data::{Feature, Res};
 use crate::diff;
 use crate::rawi::Rawi;
@@ -205,9 +205,9 @@ impl Reader for AtStop<'_> {
 impl<'e> Choices<'e> {
     /// The reading of a choice, word by word. `marks`: with the letters each rule changed; without them only a farsh
     /// feature has its letter, in the word before its stop form.
-    pub fn read(&self, choice: &Chosen, marks: bool) -> Res<Vec<Word<'e>>> {
+    pub fn read(&self, choice: &Chosen, marks: bool) -> Result<Vec<Word<'e>>, NotRead> {
         let r = self.resolve(choice, marks)?;
-        self.words(&r, marks)
+        Ok(self.words(&r, marks)?)
     }
 
     /// The same for any choice: one with a farsh, a start or a join of its own is another passage.

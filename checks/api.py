@@ -10,7 +10,7 @@ same whatever N is. `--rawi` / `--surah` given with `--quick` replace its defaul
 Each riwāyah's KFGQPC words are aligned with the API's reading of the sūrah (the rāwī's spine
 projection; checks.spine shows they align without gaps). A word agrees when KFGQPC's form is the
 API's text under some choice the rāwī has: the default reading, or one category switched to another
-of his wujūh (a khulf). `unknown`: the API has no text (a farsh reading stored only as the book's
+of his wujūh (a khulf; `Mushaf.candidates`). `unknown`: the API has no text (a farsh reading stored only as the book's
 words). KFGQPC reads one wajh throughout, which the single switches cover.
 
 Exit status 1 where a compared word is open (differs, and no entry of data/kfgqpc_explained.yaml names it), and where an
@@ -40,46 +40,6 @@ if TYPE_CHECKING:
     from mushaf_model.api import Mushaf
 
 
-def candidates(m: Mushaf, rawi: str, ref: str, base: list | None = None) -> dict[str, set]:
-    """slot → every text the rāwī's reading gives it, default and one switch at a time. A switch taḥrīr rules out alone is
-    tried with one switch of another category too (Warsh's taqlīl of dhawāt al-yāʾ goes only with a badal other than his
-    default qaṣr: KFGQPC reads one allowed combination throughout, which needs both switched). `base`: the default
-    reading's words, where the caller has them."""
-    base = base or m.read(rawi, ref, stop=False)
-    out = {w.slot: ({w.text} if w.text is not None else set()) for w in base}
-    choices = m.choices(rawi, ref, stop=False)
-    sw = m.switches(rawi, ref, stop=False)  # each reading below as its difference from the default (Mushaf.switches)
-
-    def add(choice):
-        try:
-            alt = sw(choice)
-        except ValueError:  # taḥrīr rules the combination out
-            return False
-        for s, t in alt.items():
-            if t is not None:
-                out[s].add(t)
-        return True
-    for cat, ws in choices.items():
-        for wj in list(ws)[1:]:
-            if not add({cat: wj}):
-                for c2, ws2 in choices.items():
-                    if c2 != cat:
-                        for wj2 in list(ws2)[1:]:
-                            add({cat: wj, c2: wj2})
-    # two switches on one word (Warsh's وَمَحۡيَايَ 6:162: taqlīl and the sākin yāʾ, KFGQPC's one wajh of the word)
-    pairs = set()
-    for w in base:
-        cats = {r.cat for r in w.rules}  # (a listed place's choice is keyed cat@slot)
-        cs = sorted(k for k in choices if len(choices[k]) > 1 and
-                    (k in cats or (k.split("@")[0] in cats and k.endswith("@" + w.slot))))
-        pairs |= {(a, b) for i, a in enumerate(cs) for b in cs[i + 1:]}
-    for a, b in pairs:
-        for wa in list(choices[a])[1:]:
-            for wb in list(choices[b])[1:]:
-                add({a: wa, b: wb})
-    return out
-
-
 TANWIN_CAT = "iltiqa_sakinayn_tanwin"
 _ENDS_IN_TANWIN = re.compile("[" + "".join(TANWIN) + "][\u0627\u0649]?[^\u0621-\u064a]*$")
 
@@ -107,8 +67,8 @@ def tanwin_vowels(slots: list[str], hafs: dict, status: dict, feats: dict) -> li
 
 def check(rawi: str, surah: int, m: Mushaf) -> dict:
     ref = str(surah)
-    base = m.read(rawi, ref, stop=False)   # (the default reading: candidates, Ḥafṣ's words and the tanwīn look at it)
-    cand = candidates(m, rawi, ref, base)
+    base = m.read(rawi, ref, stop=False)   # (the default reading: Ḥafṣ's words and the tanwīn look at it)
+    cand = m.candidates(rawi, ref, stop=False)
     slots = [s for s in cand if not (surah == 1 and rawi in UNNUMBERED_BASMALAH and s in BASMALAH)]  # their count
     kw = kwords(rawi)[surah]
     hafs = {w.slot: w.hafs for w in base}

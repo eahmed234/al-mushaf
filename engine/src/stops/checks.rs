@@ -1,7 +1,28 @@
 //! What is wrong with stop data: each check reads the stops of a page, or a whole bundle, and returns what it found.
 //!
 //! [`Whole`] and [`next_word_rules`] ask the engine; the others read the data alone, with the pack's items beside it.
-use super::*;
+use super::format::{Bundle, Change, Delta, Drawn, Form, PageStops, Stop, base_hash};
+use super::plan::{Canvas, Put, signed};
+use super::reads::{Passage, Reads, Words, waqf};
+use super::unread::{hamzah_rules, writing_only};
+use super::{SAID, START, said};
+use crate::catalogue;
+use crate::data::Res;
+use crate::keys::Site;
+use crate::labels::{Labels, WAQF};
+use crate::pack::At;
+use crate::page::{Item, Own, Read, Render, View, WordItem};
+use crate::slot::Slot;
+use crate::span::{Chosen, Ref};
+use crate::vocab::Key;
+use crate::words::FARSH_FEATURE;
+use foldhash::{HashMap, HashSet};
+use indexmap::IndexMap;
+use serde::Deserialize;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+use std::hash::Hash;
+use std::rc::Rc;
 
 /// A page's own items, by word: the pack's.
 pub type Base = HashMap<Slot, WordItem<At>>;
@@ -343,6 +364,11 @@ fn hamzahs(it: &WordItem<At>) -> usize {
     it.text.as_deref().map_or(0, written)
 }
 
+/// Where the hamzah a category's rules speak of stands.
+fn hamzah_site(category: &str) -> Option<Site> {
+    Key::parse(category)?.stated().hamzah
+}
+
 /// The rules a stopped word lists that its form contradicts. The data does not say which letter a rule is of: one of a
 /// hamzah beside another that the form keeps is let through, so `Pronounced` sees a word whose every changed hamzah is
 /// still said to be pronounced.
@@ -396,6 +422,16 @@ pub struct Named {
 #[derive(Clone, Debug, Deserialize)]
 pub struct Catalogue {
     pub keys: Vec<Named>,
+}
+impl From<catalogue::Catalogue> for Catalogue {
+    fn from(c: catalogue::Catalogue) -> Catalogue {
+        let named = |e: catalogue::Entry| Named {
+            key: e.key,
+            category: e.category,
+            labels: e.labels.into_iter().flatten().map(|(w, _)| (w, serde::de::IgnoredAny)).collect(),
+        };
+        Catalogue { keys: c.keys.into_iter().map(named).collect() }
+    }
 }
 
 /// The rules of the stopped words, by category and value, that the word card cannot name: neither the bundle does, nor

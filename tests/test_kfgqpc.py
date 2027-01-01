@@ -15,14 +15,13 @@ from .needs import sources
 
 
 def range_diffs(m, rawi: str, kw: dict) -> tuple[set, int]:
-    """The slots of 1:1-2:20 where no text the rāwī's reading gives (default, or one switch: checks.api.candidates) is KFGQPC's
+    """The slots of 1:1-2:20 where no text the rāwī's reading gives (default, or one switch: `Mushaf.candidates`) is KFGQPC's
     word under the key, or the small wāw / yāʾ differ; and how many words were compared. `kw`: sūrah →
     {slot: KFGQPC's word} (tests/shared.kfgqpc_words)."""
-    from checks.api import candidates
     from checks.kfgqpc import key, keys, small
     out, n = set(), 0
     for ref, su in (("1", 1), ("2:1-20", 2)):
-        for s, c in candidates(m, rawi, ref).items():
+        for s, c in m.candidates(rawi, ref, stop=False).items():
             k = kw[su].get(s)
             if k is None or not c:
                 continue

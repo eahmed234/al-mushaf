@@ -1,5 +1,5 @@
 /** The app's entry (the Capacitor shell bundles this build; docs/render.md "The app entry"): the same reader as the
- *  web demo (demo.ts). The build carries all the readings (its own `data/v6/`, the seed); one store on the device holds what a
+ *  web app (reader.ts). The build carries all the readings (its own `data/v6/`, the seed); one store on the device holds what a
  *  sync from the site found newer (store.ts, docs/packs.md). Reading never waits on the sync. */
 import { dataPath, type DataIndex } from "./readings.ts";
 import { useSource, useWaysOrigin } from "./source.ts";
@@ -64,5 +64,5 @@ await guarded(async () => {
   useLinkSite(SITE);
   useWaysOrigin(site);
 
-  await import("./demo.ts");
+  await import("./reader.ts");
 });

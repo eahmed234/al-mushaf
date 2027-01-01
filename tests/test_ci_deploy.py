@@ -292,13 +292,13 @@ class DeployGate(unittest.TestCase):
         self.assertEqual(goes("aaa", None), "go=true")
         self.assertEqual(goes("bbb", docs), "go=true")
         self.assertEqual(goes("bbb", moved()), "go=true")   # (an empty commit has no run either)
-        for what, answer in {"code too": moved("docs/deploy.md", "web/src/demo.ts"), "main went back": moved("README.md", status="diverged"),
+        for what, answer in {"code too": moved("docs/deploy.md", "web/src/reader.ts"), "main went back": moved("README.md", status="diverged"),
                              "code made a document": moved("docs/a.md", previous_filename="web/src/a.ts"), "GitHub does not say": None,
                              "more files than it lists": moved(*[f"docs/{i}.md" for i in range(300)])}.items():
             with self.subTest(what):
                 self.assertEqual(goes("bbb", answer), "go=false")
         # broken input: a step that asks nothing about the files
-        self.assertEqual(goes("bbb", moved("web/src/demo.ts"), step["run"].replace("test($documents)", "true")), "go=true")
+        self.assertEqual(goes("bbb", moved("web/src/reader.ts"), step["run"].replace("test($documents)", "true")), "go=true")
 
     def test_the_readings_are_numbered_from_the_live_index(self):
         """The two steps themselves, with a `curl` that gives the live index and a `git` that gives the tags. What changed and what

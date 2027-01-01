@@ -1,4 +1,5 @@
 //! What the page has whatever is read on it: the lines, the verse ends each rāwī counts, and the signs of the prints.
+use crate::canonical::sha256;
 use crate::data::{Res, yaml};
 use crate::engine::Engine;
 use crate::rawi::Rawi;
@@ -7,7 +8,6 @@ use foldhash::{HashMap, HashSet};
 use indexmap::IndexMap;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
 use std::path::Path;
@@ -128,7 +128,7 @@ impl Layout {
             pages,
             font: Font {
                 file: "hb-madina.otf".into(),
-                sha256: Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect(),
+                sha256: sha256(&bytes),
                 map: FONT_MAP.iter().map(|(a, b)| (u(*a), u(*b))).collect(),
             },
             surahs: names(sources)?,
@@ -292,27 +292,6 @@ fn ruku(path: &Path) -> Res<HashMap<Slot, Ruku>> {
 /// Each rāwī's verse ends: those of the count his numbering follows (`counts.yaml`: the spine's own, but at the places the
 /// counts differ on), and the places he takes the other side at (`numbering.yaml`). By [`Rawi::index`].
 pub fn counts(root: &Path, e: &Engine) -> Res<Vec<Count>> {
-    fn yes() -> bool {
-        true
-    }
-    #[derive(Deserialize)]
-    struct Place {
-        slot: Slot,
-        ends: Vec<String>,
-        #[serde(default)]
-        khulf: Option<Vec<String>>,
-        #[serde(default = "yes")]
-        khulf_default: bool,
-    }
-    #[derive(Deserialize)]
-    struct Surah {
-        #[serde(default)]
-        places: Option<Vec<Place>>,
-    }
-    #[derive(Deserialize)]
-    struct Counts {
-        surahs: BTreeMap<u32, Surah>,
-    }
     #[derive(Deserialize)]
     struct Override {
         slot: Slot,
@@ -328,20 +307,14 @@ pub fn counts(root: &Path, e: &Engine) -> Res<Vec<Count>> {
     struct Numbering {
         ruwat: IndexMap<Rawi, Entry>,
     }
-    let c: Counts = yaml(&root.join("data/counts.yaml"))?;
     let n: Numbering = yaml(&root.join("data/layout/numbering.yaml"))?;
     let spine = &e.d.spine;
-    let kufi = spine.iter().enumerate().filter(|(i, w)| spine.get(i + 1).is_none_or(|x| !x.slot.same_ayah(w.slot)));
-    let kufi: HashSet<Slot> = kufi.map(|(_, w)| w.slot).collect();
     let of = |r: Rawi| {
         let x = n.ruwat.get(&r).or_else(|| n.ruwat.get(&r.parent()?)).ok_or_else(|| format!("numbering.yaml: nothing for {}", r.name()))?;
-        let mut at = kufi.clone();
-        let mut put = |s: Slot, end: bool| if end { at.insert(s) } else { at.remove(&s) };
-        for p in c.surahs.values().flat_map(|s| s.places.iter().flatten()) {
-            let khulf = p.khulf.as_ref().is_some_and(|k| k.contains(&x.count));
-            put(p.slot, if khulf { p.khulf_default } else { p.ends.contains(&x.count) });
+        let mut at = e.d.counts.ends(&x.count);
+        for o in x.overrides.iter().flatten() {
+            if o.end { at.insert(o.slot) } else { at.remove(&o.slot) };
         }
-        x.overrides.iter().flatten().for_each(|o| { put(o.slot, o.end); });
         let (mut ends, mut n, mut sura) = (BTreeMap::new(), 0, 0);
         for w in spine {
             if w.slot.surah() != sura {

@@ -8,6 +8,7 @@ use crate::page::Render;
 use crate::rawi::Rawi;
 use crate::slot::Slot;
 use crate::statements::ChoiceKey;
+use crate::vocab::Key;
 use crate::ways::{Way, Ways};
 use indexmap::{IndexMap, IndexSet};
 use serde::{Deserialize, Serialize};
@@ -355,7 +356,7 @@ pub fn catalogue(x: &Render, r: Rawi, packs: &[(Pack, Facts)], names: &Labels, p
                 let tables = most(&s.tables);
                 if let Some(((t, case, _), _)) = tables.first() {
                     // (a category read at listed words alone: its rules name no table)
-                    let t = Some(t.as_str()).filter(|t| !t.is_empty()).or_else(|| labels::listed_only(category));
+                    let t = Some(t.as_str()).filter(|t| !t.is_empty()).or_else(|| e.st.info(Key::parse(category)?)?.of_listed_words());
                     o.table = Some(t.map(str::to_owned));
                     o.case = Some(Some(case.clone()).filter(|c| !c.is_empty()));
                     o.what = Some(t.and_then(what));

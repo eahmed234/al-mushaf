@@ -9,7 +9,7 @@ import { decisionsPlugin } from "./scripts/decisions_html.ts";
 import { APP_FIELDS, appSiteProblems, baseOf, copyHeaders, copySeed, layoutCredit, LAYOUTS, notFoundPage, pickFields, preloads, robots, scriptHashes, securityHeaders, sitemap } from "./scripts/site_files.ts";
 
 const pub = fileURLToPath(new URL("./public/", import.meta.url));
-/** The font is requested as `hb-madina.otf?v={this}` (src/demo.ts), so that _headers may let a browser keep it for good: a
+/** The font is requested as `hb-madina.otf?v={this}` (src/reader/book.ts), so that _headers may let a browser keep it for good: a
  *  new font is a new URL. */
 const versionOf = (font: string) => (existsSync(join(pub, font)) ? createHash("sha256").update(readFileSync(join(pub, font))).digest("hex").slice(0, 12) : "none");
 const fontV = versionOf("hb-madina.otf");
@@ -158,7 +158,7 @@ export function licences(): Plugin {
 }
 
 /** `vite build --mode app` (npm run build:app): the same index.html and screens, entered through src/app.ts instead of
- *  src/web.ts (which starts src/demo.ts), into dist-app/ with the renderer, the fonts, data/v{schema}/ (the readings of the twenty in
+ *  src/web.ts (which starts src/reader.ts), into dist-app/ with the renderer, the fonts, data/v{schema}/ (the readings of the twenty in
  *  every page layout, the app's seed: src/store.ts reads them from inside the app and syncs newer files from the site; not
  *  data/v{schema}-ways/, which the app reads from the site), and
  *  site.json with its āyah indexes for the default page layout at the root and for each other under its folder. Needs

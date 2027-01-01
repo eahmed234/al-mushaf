@@ -5,7 +5,7 @@
 //! committed: it is text), and a row that moved is compared with that.
 use crate::audit;
 use crate::canonical;
-use crate::data::Res;
+use crate::data::{Res, write};
 use crate::engine::Engine;
 use crate::rawi::Rawi;
 use crate::record::{Capture, capture, hashes};
@@ -135,10 +135,9 @@ impl Record {
     fn keep(&self, row: Row, k: &Kept<&Capture>) -> Res<()> {
         let f = self.capture_file(row);
         let at = |e: std::io::Error| format!("{}: {e}", f.display());
-        std::fs::create_dir_all(f.parent().expect("a file is in a folder")).map_err(at)?;
         let mut z = flate2::write::GzEncoder::new(vec![], flate2::Compression::fast());
         z.write_all(&serde_json::to_vec(k).map_err(|e| e.to_string())?).map_err(at)?;
-        std::fs::write(&f, z.finish().map_err(at)?).map_err(at)
+        write(&f, z.finish().map_err(at)?)
     }
 
     /// The rows written as they are now: one a line, so that a diff of the file shows which moved.

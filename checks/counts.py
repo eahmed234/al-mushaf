@@ -1,4 +1,4 @@
-"""The verse-count table (data/counts.yaml) checked three ways, report build/counts.md.
+"""The verse-count table (data/counts.yaml) checked two ways, report build/counts.md.
 
     python3 -m checks.counts [--surah N …]
 
@@ -8,8 +8,6 @@
    way: the total says which side the book counted (the place's `khulf_default`).
 2. KFGQPC's eight prints: each print's own verse ends (its words aligned to the spine's) against each count's ends.
    For every print, the count it matches in the most sūrahs, and every sūrah where it matches none, with the slots.
-3. The `ras_ay:<count>` tags (data/statements/tags.yaml), the verse ends the engine's imālah reads: in the eleven sūrahs
-   they are this table's ends, for every count.
 """
 from __future__ import annotations
 
@@ -21,10 +19,9 @@ from functools import lru_cache
 
 from mushaf_core import counts as C
 from mushaf_core.kfgqpc import load
-from mushaf_core.paths import BUILD, DATA
+from mushaf_core.paths import BUILD
 from mushaf_core.skeleton import align_skel as skel
 from mushaf_core.spine import wid, words
-from mushaf_core.yamlio import load_cached
 
 from .kfgqpc import FILES, PRINTS
 
@@ -130,24 +127,6 @@ def diff(rawi: str, count: str, s: int) -> tuple[list[str], list[str]]:
     return sorted(got - want, key=wid), sorted(want - got, key=wid)
 
 
-RAS_AY = (20, 53, 70, 75, 79, 80, 87, 91, 92, 93, 96)   # the eleven sūrahs (wafi 146)
-
-
-def ras_ay(surahs=RAS_AY, tags: dict | None = None) -> list[str]:
-    """Where the verse ends the engine reads (`ras_ay:<count>`) are not the table's; `tags`: tags.yaml, as a value."""
-    tags = load_cached(DATA / "statements" / "tags.yaml") if tags is None else tags
-    errs = []
-    for c in C.COUNTS:
-        name = f"ras_ay:{c}"
-        have = set(tags.get(name, ()))
-        want = {s for s in C.ends(c) if wid(s)[0] in RAS_AY}
-        errs += [f"{wid(s)[0]}: {name} has {s}, no verse end of the table" for s in sorted(have - want, key=wid)
-                 if wid(s)[0] in surahs or wid(s)[0] not in RAS_AY]
-        errs += [f"{wid(s)[0]}: {name} lacks {s}, a verse end of the table" for s in sorted(want - have, key=wid)
-                 if wid(s)[0] in surahs]
-    return errs
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--surah", nargs="*", type=int)
@@ -155,7 +134,6 @@ def main():
     surahs = a.surah or list(range(1, 115))
     lines = ["# Verse counts (data/counts.yaml)", ""]
     errs = arithmetic(surahs)
-    tagged = ras_ay(surahs)
     places = [p for s in surahs for p in C.places(s)]
     lines += [f"## Arithmetic: {len(surahs)} sūrahs, {len(places)} differing places, {len(errs)} problems", ""]
     lines += [f"- {e}" for e in errs] or ["Every sūrah closes for every count with a total."]
@@ -165,7 +143,6 @@ def main():
         minus = sum(1 for p in places if "kufi" in p["ends"] and not C._ends_here(p, c, None))
         tot = sum(1 for _ in C.ends(c) if wid(_)[0] in set(surahs))
         lines.append(f"- {C.NAMES[c]}: +{plus} / −{minus}, verses {tot}")
-    lines += ["", f"## The engine's verse ends (tags.yaml): {len(tagged)} problems", ""] + [f"- {e}" for e in tagged]
     lines += ["", "## KFGQPC's prints: which count each numbers by", ""]
     res = kfgqpc(surahs)
     for r, v in res.items():
@@ -184,9 +161,8 @@ def main():
     BUILD.mkdir(exist_ok=True)
     (BUILD / "counts.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines[:4 + len(errs) + 12]))
-    print("\n".join(tagged) or "the engine's verse ends (tags.yaml) are the table's")
     print(f"wrote {BUILD / 'counts.md'}")
-    return 1 if errs or tagged else 0
+    return 1 if errs else 0
 
 
 if __name__ == "__main__":

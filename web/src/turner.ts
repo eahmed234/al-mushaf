@@ -1,6 +1,6 @@
 /** The page turn on screen: `main` moves with the finger (or slides once for a key or a button) and the neighbouring page
  *  comes in beside it, drawn in `leaf`, a box lying over `main`. It moves boxes only: what the neighbour is, and what a
- *  completed turn does, are the caller's (demo.ts). One turn at a time: the next one finishes the running one at once, so
+ *  completed turn does, are the caller's (reader.ts). One turn at a time: the next one finishes the running one at once, so
  *  that quick presses neither queue up nor lose a page. */
 import { GAP, release, settleMs, turnOf, type Turn } from "./turn.ts";
 

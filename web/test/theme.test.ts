@@ -7,10 +7,11 @@ import { barsFor, dressBars, PAGE_MARKS, readColour, THEME_COLOR, themeOf } from
 import { contrast, nightStyle, PAPER } from "../src/night.ts";
 import { monoStyle, PAPER_MONO } from "../src/mono.ts";
 import { SLICE_STYLE } from "../src/style.ts";
+import { readerSource } from "./reader_sources.ts";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
-const demo = readFileSync(new URL("../src/demo.ts", import.meta.url), "utf8");
+const reader = readerSource();
 
 test("a new reader is as the device; a stored state keeps its colour, and with none the white page", () => {
   assert.deepEqual([null, undefined, 5, "night", []].map(readColour), ["auto", "auto", "auto", "auto", "auto"]);
@@ -21,8 +22,8 @@ test("a new reader is as the device; a stored state keeps its colour, and with n
   assert.equal(themeOf("auto", true), "night");
   for (const dark of [false, true]) assert.equal(themeOf("mono", dark), "mono");
   const writes = (src: string) => /setItem\(READER, .*, colour \}\)\);/.test(src);
-  assert.ok(writes(demo), "the colour is always written, or a new reader's state reads as an old one");
-  assert.ok(!writes(demo.replace(", colour }));", ", ...(colour !== \"auto\" ? { colour } : {}) }));")), "broken input: auto left out");
+  assert.ok(writes(reader), "the colour is always written, or a new reader's state reads as an old one");
+  assert.ok(!writes(reader.replace(", colour }));", ", ...(colour !== \"auto\" ? { colour } : {}) }));")), "broken input: auto left out");
 });
 
 test("the first script of the page sets the theme as theme.ts would", () => {
@@ -34,7 +35,7 @@ test("the first script of the page sets the theme as theme.ts would", () => {
     new Function("localStorage", "matchMedia", "document", script)({ getItem: () => stored }, () => ({ matches: dark }), doc);
     return [attrs["data-theme"] ?? "day", meta.content];
   };
-  /** As demo.ts reads `resumed`. */
+  /** As the reader reads `resumed`. */
   const parsed = (kept: string | null): unknown => { try { return JSON.parse(kept ?? "null"); } catch { return null; } };
   const stored = [null, "{bad", "null", "5", "\"night\"", "[]", "{}", ...["paper", "night", "mono", "auto", "x"].map((colour) => JSON.stringify({ colour }))];
   const differs = (script: string) => stored.flatMap((kept) => [false, true].flatMap((dark) => {

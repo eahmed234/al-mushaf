@@ -1,4 +1,4 @@
-/** The madd signs in the reader (src/madd_reader.ts, src/demo.ts): the path a page takes (where its signs sit → `maddView` →
+/** The madd signs in the reader (src/madd_reader.ts, src/reader.ts): the path a page takes (where its signs sit → `maddView` →
  *  `layoutPage` with the ṭūl sign and the madd bars off), beside the page drawn without it. Needs
  *  build/pack and build/madd_data (`./mushaf build`). */
 import { test } from "node:test";

@@ -1,7 +1,7 @@
 //! Everything a reading is made from, loaded once: the data, the statements, the words before the uṣūl and the tables the
 //! rules read.
 use crate::choices::HafsRun;
-use crate::data::{Data, Res, yaml};
+use crate::data::{Data, RAS_AY, Res, yaml};
 use crate::joins::Joins;
 use crate::rawi::{Rawi, Ruwat};
 use crate::relations::Relations;
@@ -96,7 +96,7 @@ impl Engine {
         let mut ras_ay = vec![];
         let (mut ha_tanith, mut waqf_hamz) = (Ruwat::default(), Ruwat::default());
         for r in Rawi::all() {
-            let count = format!("ras_ay:{}", first(r, Key::Count)?.name());
+            let count = format!("{RAS_AY}{}", first(r, Key::Count)?.name());
             ras_ay.push(Tags::named(&count).ok_or_else(|| format!("{count} is not a tag"))?);
             if first(r, Key::WaqfHaTanith)? != Val::None {
                 ha_tanith.insert(r)
@@ -126,7 +126,7 @@ impl Engine {
             problems,
             idgham: idgham::Table::load(&dir)?,
             waqf: waqf::Table::load(&dir)?,
-            rasm: rasm::Table::load(&dir)?,
+            rasm: rasm::Table::load(&dir, &d.tags)?,
             joins: Joins::load(&dir)?,
             ends: ends::Table::load(&dir)?,
             starts: starts::Table::load(&dir)?,

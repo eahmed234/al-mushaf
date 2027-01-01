@@ -35,7 +35,7 @@ test("turned or scrolled, and the free text's own settings", () => {
   // broken input: not the values
   const bad = readSettings(JSON.stringify({ flow: "sideways", free: "yes", text: { size: 5000, spacing: "wide", width: 1 } }));
   assert.deepEqual([bad.flow, bad.free, bad.text], ["pages", false, DEFAULT_FREE]);
-  // saved before there was either (and with large text, which was kept with the size, not here: demo.ts): the print's pages, turned
+  // saved before there was either (and with large text, which was kept with the size, not here: the reader): the print's pages, turned
   const old = readSettings(`{"layout":"indopak13","script":"indopak","light":false}`);
   assert.deepEqual([old.layout, old.light, old.flow, old.free, old.text], ["indopak13", false, "pages", false, DEFAULT_FREE]);
 });

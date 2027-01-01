@@ -7,6 +7,7 @@ use crate::api::{self, Mushaf};
 use crate::data::Res;
 use crate::layout;
 use crate::madd_data;
+use crate::madd_place;
 use crate::rawi::Rawi;
 use crate::shown;
 use crate::slot::Slot;
@@ -15,6 +16,7 @@ use crate::validate;
 use foldhash::HashMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -78,6 +80,14 @@ fn words(root: &Path, spine: &Path) -> Res<Arc<validate::Words>> {
     static LOADED: OnceLock<Loaded<validate::Words>> = OnceLock::new();
     once(LOADED.get_or_init(Default::default), root, spine, validate::Words::load)
 }
+fn places(root: &Path, spine: &Path) -> Res<Arc<Vec<api::Place>>> {
+    static LOADED: OnceLock<Loaded<Vec<api::Place>>> = OnceLock::new();
+    once(LOADED.get_or_init(Default::default), root, spine, |r, _| api::places(r))
+}
+fn badal_listed(root: &Path, spine: &Path) -> Res<Arc<BTreeSet<String>>> {
+    static LOADED: OnceLock<Loaded<BTreeSet<String>>> = OnceLock::new();
+    once(LOADED.get_or_init(Default::default), root, spine, |r, _| madd_place::badal_listed(r))
+}
 fn counts(root: &Path, spine: &Path) -> Res<Arc<Vec<layout::Count>>> {
     static LOADED: OnceLock<Loaded<Vec<layout::Count>>> = OnceLock::new();
     once(LOADED.get_or_init(Default::default), root, spine, |r, s| layout::counts(r, mushaf(r, s)?.e))
@@ -90,14 +100,14 @@ fn value(x: impl Serialize) -> Res<Value> {
 fn answer(q: &str) -> Res<Value> {
     let q: Question = serde_json::from_str(q).map_err(|e| format!("not a question: {e}"))?;
     if q.call == "places" {
-        return value(api::places(&q.root)?);
+        return value(&*places(&q.root, &q.spine)?);
     }
     if q.call == "check" {
         let what = q.check.ok_or("check needs what is checked")?;
         return what.answer(words(&q.root, &q.spine).as_deref(), &q.root, &q.spine);
     }
     if q.call == "madd" {
-        return q.madd.ok_or("madd needs what is asked")?.answer(&q.root);
+        return q.madd.ok_or("madd needs what is asked")?.answer(&q.root, || badal_listed(&q.root, &q.spine));
     }
     if q.call == "shown" {
         return q.shown.ok_or("shown needs what is asked")?.answer(&q.root);
@@ -111,7 +121,6 @@ fn answer(q: &str) -> Res<Value> {
     let none = Chosen::new();
     let choice = q.choice.as_ref().unwrap_or(&none);
     match q.call.as_str() {
-        "load" => Ok(Value::Null),
         "read" => value(m.read(rawi()?, at()?, q.stop, choice, q.marks)?),
         "choices" => value(m.choices(rawi()?, at()?, q.stop)?),
         "span" => value(m.e.span(rawi()?, at()?, Some(false), &none)?.slots()),
@@ -123,6 +132,7 @@ fn answer(q: &str) -> Res<Value> {
             };
             Ok(Value::Array(got.into_iter().map(one).collect::<Res<_>>()?))
         }
+        "candidates" => value(m.candidates(rawi()?, at()?, q.stop)?),
         "stop_word" => value(m.stop_word(rawi()?, at()?, q.stop)?),
         "stop_ways" => value(m.stop_ways(rawi()?, at()?, choice)?),
         "stop_results" => value(m.stop_results(rawi()?, at()?)?),

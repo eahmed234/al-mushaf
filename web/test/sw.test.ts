@@ -28,7 +28,7 @@ test("which requests are whose", () => {
   // the landing page's pictures, by their content; the list of them beside them is not one
   for (const p of ["/landing/og.0123456789abcdef.png", "/landing/fatihah.0123456789abcdef.svg"]) assert.equal(of(p), "fixed", p);
   for (const p of ["/landing/pictures.json", "/landing/og.png", "/landing/og.0123.png"]) assert.equal(of(p), "pass", p);
-  for (const p of ["/assets/demo-abc.js", "/hb-madina.otf?v=123", ...["text/p001-008", "stop/00", "pages/madinah15/001", "options/indopak13/hafs", "more/shawahid", "search"].map((f) => `/data/v6/${f}.0123456789abcdef.json`)])
+  for (const p of ["/assets/reader-abc.js", "/hb-madina.otf?v=123", ...["text/p001-008", "stop/00", "pages/madinah15/001", "options/indopak13/hafs", "more/shawahid", "search"].map((f) => `/data/v6/${f}.0123456789abcdef.json`)])
     assert.equal(of(p), "fixed", p);
   for (const p of ["/site.json", "/data/v6/index.json", "/ayat/kufi.json", "/manifest.webmanifest"])
     assert.equal(of(p), "fresh", p);

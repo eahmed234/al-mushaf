@@ -200,7 +200,7 @@ impl Order {
     }
 }
 
-/// Which letter of a passage a segment is, for the marks (`records`): given before the rules run, 0 where a rule wrote it.
+/// Which letter of a passage a segment is, for the marks (`words`): given before the rules run, 0 where a rule wrote it.
 /// It is no part of what the letter is: two segments are equal whatever theirs are.
 #[derive(Clone, Copy, Default, Debug)]
 pub struct Id(pub u32);

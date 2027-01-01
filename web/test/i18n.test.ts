@@ -27,14 +27,14 @@ import { buildRuwat } from "../src/ruwat.ts";
 const SRC = new URL("../src/", import.meta.url);
 const INDEX = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 /** These run what is at their top level after the language is set (`startLang`). */
-const ENTRIES = new Set(["demo.ts", "app.ts"]);
+const ENTRIES = new Set(["reader.ts", "app.ts"]);
 
 /** The keys of a source's `t()` calls, and what would keep one from being read or translated. */
 function scan(name: string, text: string): { keys: string[]; problems: string[] } {
   const src = ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true);
   const keys: string[] = [], problems: string[] = [];
   const own = name === "i18n.ts";
-  const uses = own || src.statements.some((s) => ts.isImportDeclaration(s) && (s.moduleSpecifier as ts.StringLiteral).text === "./i18n.ts"
+  const uses = own || src.statements.some((s) => ts.isImportDeclaration(s) && ["./i18n.ts", "../i18n.ts"].includes((s.moduleSpecifier as ts.StringLiteral).text)
     && s.importClause?.namedBindings !== undefined && ts.isNamedImports(s.importClause.namedBindings)
     && s.importClause.namedBindings.elements.some((e) => (e.propertyName ?? e.name).text === "t"));
   if (!uses) return { keys, problems };
@@ -120,7 +120,7 @@ const stale = (awaiting: Readonly<Record<string, string>>, used: readonly string
   return Object.keys(awaiting).filter((k) => !at.has(k) || Object.hasOwn(AR, k) || Object.hasOwn(TERMS, k));
 };
 
-const scans = readdirSync(SRC).filter((f) => f.endsWith(".ts") && f !== "ar.ts").map((f) => scan(f, readFileSync(new URL(f, SRC), "utf8")));
+const scans = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts") && f !== "ar.ts").map((f) => scan(f, readFileSync(new URL(f, SRC), "utf8")));
 const sourceKeys = scans.flatMap((s) => s.keys);
 const allKeys = [...sourceKeys, ...markupKeys(INDEX)];
 
@@ -134,7 +134,9 @@ test("every t() is of a literal, none is hidden by another `t`, none runs before
   assert.match(of(`const f = [1].map((t) => t + 1);`), /hides t/);
   assert.match(of(`const f = () => ["a"].map(t);`), /handed on/);
   assert.match(of(`export const NOTICE = t("Loading");`), /before the language/);
-  assert.equal(of(`export const NOTICE = t("Loading");`, "demo.ts"), "");
+  assert.equal(of(`export const NOTICE = t("Loading");`, "reader.ts"), "");
+  // a file of src/reader/ is no entry (the reader imports it before the language is set), and is read like any other
+  assert.match(scan("reader/x.ts", `import { t } from "../i18n.ts";\nexport const NOTICE = t("Loading");`).problems.join(), /before the language/);
   assert.equal(of(`const say = () => ({ t: 1 }.t) + t("Loading");`), "");
 });
 

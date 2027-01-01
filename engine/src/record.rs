@@ -8,15 +8,14 @@ use crate::choices::{Choices, Resolved, Stop};
 use crate::data::Res;
 use crate::engine::Engine;
 use crate::rawi::Rawi;
-use crate::records::Word;
 use crate::rules::waqf::Position;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
 use crate::statements::Pages;
+use crate::words::Word;
 use foldhash::HashMap;
 use indexmap::IndexMap;
 use serde::Serialize;
-use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Under what a word of a capture is read.
@@ -39,6 +38,9 @@ impl<'e> Watch<'e> for () {
     fn see(&mut self, _: &Choices<'e>, _: Under, _: &Resolved, _: &[Word<'e>]) {}
 }
 
+/// The texts a word may have, by its slot; none for a word with no written text.
+pub type Candidates = BTreeMap<Slot, BTreeSet<String>>;
+
 /// Everything a row reads.
 #[derive(Serialize)]
 pub struct Capture<'e> {
@@ -47,7 +49,7 @@ pub struct Capture<'e> {
     pub at_end: Vec<Word<'e>>,
     pub choices: IndexMap<String, IndexMap<String, Pages>>,
     /// Every text a slot may have.
-    pub candidates: BTreeMap<Slot, BTreeSet<String>>,
+    pub candidates: Candidates,
     pub switches: Vec<Switch<'e>>,
     pub stops: Vec<AyahStop<'e>>,
 }
@@ -102,13 +104,12 @@ fn by_slot<'a, 'e>(ws: &'a [Word<'e>]) -> HashMap<Slot, &'a Word<'e>> {
 }
 
 pub fn digest(x: &(impl Serialize + ?Sized)) -> String {
-    let h = Sha256::digest(canonical::json(x).expect("a record is JSON"));
-    h.iter().take(8).map(|b| format!("{b:02x}")).collect()
+    canonical::sha256(canonical::json(x).expect("a record is JSON"))[..16].to_owned()
 }
 
 /// The readings one switch gives, those of a refused switch with one of another key, and those of two switches whose rules
 /// meet on a word.
-fn switches<'e>(
+pub fn switches<'e>(
     c: &Choices<'e>,
     list: &IndexMap<String, IndexMap<String, Pages>>,
     plain: &[Word<'e>],
@@ -165,6 +166,19 @@ fn switches<'e>(
     out
 }
 
+/// Every text of the words of a passage: the default reading's, and those of its [`switches`].
+pub fn candidates(plain: &[Word], switches: &[Switch]) -> Candidates {
+    let mut out: Candidates = plain.iter().map(|w| (w.slot, w.text.iter().cloned().collect())).collect();
+    for s in switches {
+        if let Read::Words(ws) = &s.read {
+            for (slot, w) in ws {
+                out.entry(*slot).or_default().extend(w.text.clone());
+            }
+        }
+    }
+    out
+}
+
 /// The keys of a stop's forms: by the hamzahs they change.
 fn stop_keys(c: &Choices) -> BTreeSet<&'static str> {
     let mut out = BTreeSet::new();
@@ -206,15 +220,7 @@ pub fn capture_seen<'e>(e: &'e Engine, r: Rawi, sura: u32, watch: &mut impl Watc
     let at_end = read(&e.choices(r, whole, None, &none, false)?, &none, false, Under::End, watch)?;
     let choices = c.list();
     let switches = switches(&c, &choices, &plain, watch);
-    let mut candidates: BTreeMap<Slot, BTreeSet<String>> =
-        plain.iter().map(|w| (w.slot, w.text.iter().cloned().collect())).collect();
-    for s in &switches {
-        if let Read::Words(ws) = &s.read {
-            for (slot, w) in ws {
-                candidates.entry(*slot).or_default().extend(w.text.clone());
-            }
-        }
-    }
+    let candidates = candidates(&plain, &switches);
     let mut ayat: Vec<u32> = marked.iter().map(|w| w.slot.ayah()).collect();
     ayat.dedup();
     let mut stops = vec![];

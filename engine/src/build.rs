@@ -4,10 +4,12 @@
 //! Every file is written again each time: the whole build takes seconds, so nothing is kept between two of them.
 use crate::api::{self, Place};
 use crate::catalogue::catalogue;
-use crate::data::Res;
+use crate::canonical::sha256;
+use crate::data::{Res, write};
 use crate::labels::Labels;
 use crate::madd_data::{self, MaddData};
-use crate::pack::{self, At, Facts, Pack, SCHEMA, bundle};
+use crate::madd_place;
+use crate::pack::{self, At, Facts, Pack, SCHEMA, bundle_name};
 use crate::page::{Render, View, words_of};
 use crate::prove::{self, Proof};
 use crate::random::Random;
@@ -19,7 +21,6 @@ use foldhash::HashMap;
 use indexmap::IndexMap;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -82,14 +83,6 @@ pub struct Found {
 fn json(v: &impl Serialize) -> Res<String> {
     serde_json::to_string(v).map_err(|e| e.to_string())
 }
-fn write(f: &Path, text: &str) -> Res<()> {
-    let at = |e: std::io::Error| format!("{}: {e}", f.display());
-    std::fs::create_dir_all(f.parent().expect("a file is in a folder")).map_err(at)?;
-    std::fs::write(f, text).map_err(at)
-}
-fn sha(text: &str) -> String {
-    Sha256::digest(text).iter().map(|b| format!("{b:02x}")).collect()
-}
 
 /// The files of these ruwāt in every layout, and the proof of each layout's. An index keeps the other ruwāt of a build before
 /// it. `stop_pages`: how many pages of each rāwī have their stops read again from whole passages.
@@ -111,7 +104,7 @@ pub fn run(layouts: &[Build], ruwat: &[Rawi], stop_pages: usize) -> Res<Vec<Foun
 fn runs(layouts: &[Build]) -> Res<Vec<Vec<(usize, Vec<u32>)>>> {
     let bundles = |b: &Build| -> Vec<Vec<u32>> {
         let pages: Vec<u32> = b.x.l.numbers().collect();
-        pages.chunk_by(|a, b| bundle(*a) == bundle(*b)).map(|p| p.to_vec()).collect()
+        pages.chunk_by(|a, b| bundle_name(*a) == bundle_name(*b)).map(|p| p.to_vec()).collect()
     };
     let first = |b: &Build, page: u32| -> Res<Slot> {
         let word = words_of(b.x.l.page(page)?).flatten().next().copied();
@@ -149,7 +142,7 @@ fn stops(layouts: &[Build], ruwat: &[Rawi], catalogues: &[Vec<checks::Catalogue>
                 write(&l.stops.join(l.x.l.name).join(format!("{name}.json")), &text)?;
                 let views = l.views_of(&name)?;
                 let found = checks::of_bundle(l.x, checked, names, &b, p, &views, &deep[*i][n])?;
-                let files = vec![sha(&text)[..16].to_owned()];
+                let files = vec![sha256(&text)[..16].to_owned()];
                 out.push((*i, name, Bundle { pages: pages.clone(), widen: 0, bytes: text.len() as u64, files }, found));
             }
         }
@@ -196,7 +189,7 @@ impl Build<'_> {
         self.validity(ruwat, &made)?;
         self.madd.index(made.iter().flat_map(|m| m.madd.iter().cloned()).collect())?;
         // (from the packs, so that another build draws other readings)
-        let seed = sha(&index);
+        let seed = sha256(&index);
         let pages: Vec<&Pack> = made.iter().flat_map(|m| &m.packs).collect();
         // (the proof reads for itself, Ḥafṣ's words too)
         self.x.m.forget();
@@ -243,7 +236,7 @@ impl Build<'_> {
             Ok(pack)
         });
         let packs: Vec<(Pack, Facts)> = packs.collect::<Res<_>>()?;
-        let bundles = packs.par_chunk_by(|a, b| bundle(a.0.page) == bundle(b.0.page)).map(|b| self.bundle(r, b));
+        let bundles = packs.par_chunk_by(|a, b| bundle_name(a.0.page) == bundle_name(b.0.page)).map(|b| self.bundle(r, b));
         let (bundles, madd) = bundles.collect::<Res<Vec<_>>>()?.into_iter().map(|(k, b, m)| ((k.clone(), b), (k, m))).unzip();
         let c = catalogue(self.x, r, &packs, &self.names, &self.places)?;
         let packs: Vec<Pack> = packs.into_iter().map(|p| p.0).collect();
@@ -252,14 +245,12 @@ impl Build<'_> {
             || validity::vectors(self.x, r, &c),
         );
         let file = |dir: &str| self.packs.join(dir).join(format!("{}.json", r.name()));
-        let c = json(&c)?;
-        write(&file("options"), &format!("{c}\n"))?;
+        write(&file("options"), &(json(&c)? + "\n"))?;
         write(&file("vectors"), &(json(&vectors?)? + "\n"))?;
-        let catalogue = serde_json::from_str(&c).map_err(|e| e.to_string())?;
-        Ok(Made { bundles, madd, validity: validity?, packs, catalogue })
+        Ok(Made { bundles, madd, validity: validity?, packs, catalogue: c.into() })
     }
 
-    /// A bundle of the packs, and the madd data made from its text.
+    /// A bundle of the packs, and the madd data made from its pages.
     fn bundle(&self, r: Rawi, pages: &[(Pack, Facts)]) -> Res<(String, Bundle, madd_data::Entry)> {
         #[derive(Serialize)]
         struct Head<'a> {
@@ -269,20 +260,20 @@ impl Build<'_> {
             bundle: &'a str,
             hash: String,
         }
-        let name = bundle(pages[0].0.page);
+        let name = bundle_name(pages[0].0.page);
         let (mut body, mut facts) = (vec![], vec![]);
         for (p, f) in pages {
             body.push(format!("\"{}\":{}", p.page, json(p)?));
             facts.push(format!("\"{}\":{}", p.page, json(f)?));
         }
         let body = body.join(",");
-        let head = json(&Head { schema: SCHEMA, rawi: r, layout: self.x.l.name, bundle: &name, hash: sha(&body) })?;
+        let head = json(&Head { schema: SCHEMA, rawi: r, layout: self.x.l.name, bundle: &name, hash: sha256(&body) })?;
         let text = format!("{},\"pages\":{{{body}}}}}\n", &head[..head.len() - 1]);
         write(&self.packs.join(self.x.l.name).join(r.name()).join(format!("{name}.json")), &text)?;
-        let files = [&text, &format!("{{{}}}\n", facts.join(","))].map(|t| sha(t)[..16].to_owned());
-        let pages = pages.iter().map(|p| p.0.page).collect();
+        let files = [&text, &format!("{{{}}}\n", facts.join(","))].map(|t| sha256(t)[..16].to_owned());
         let key = format!("{}/{name}", r.name());
-        let madd = self.madd.bundle(&key, &text, SCHEMA)?;
+        let madd = self.madd.bundle(&key, &pages.iter().map(|p| (p.0.page, madd_place::Page::of(&p.0))).collect(), SCHEMA)?;
+        let pages = pages.iter().map(|p| p.0.page).collect();
         Ok((key, Bundle { pages, widen: 0, bytes: text.len() as u64, files: files.into() }, madd))
     }
 

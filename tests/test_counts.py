@@ -4,9 +4,9 @@ from unittest import mock
 
 from checks import counts as check
 from mushaf_core import counts as C
-from mushaf_core.paths import DATA
-from mushaf_core.yamlio import load_cached
 from mushaf_model.api import Mushaf
+
+from .shared import planted
 
 
 class TestTable(unittest.TestCase):
@@ -82,26 +82,6 @@ class TestTable(unittest.TestCase):
             self.assertTrue(p["cite"], p["slot"])
 
 
-class TestRasAyTags(unittest.TestCase):
-    """The verse ends are kept twice: the table's, and the `ras_ay:<count>` tags the engine's imālah reads."""
-
-    def test_the_tags_are_the_tables_ends(self):
-        self.assertEqual(check.ras_ay(), [])
-
-    def test_planted_differences_are_named(self):
-        """Broken inputs: an end taken out of one count's tag, a word that ends no verse put in, an end of a sūrah that is not
-        one of the eleven, and a count with no tag."""
-        tags = {k: list(v) for k, v in load_cached(DATA / "statements" / "tags.yaml").items() if k.startswith("ras_ay:")}
-        self.assertEqual(check.ras_ay(tags=tags), [])
-        tags["ras_ay:basri"].remove("20:2:5")
-        tags["ras_ay:makki"] += ["53:1:1", "2:2:7"]
-        self.assertEqual(check.ras_ay(tags=tags), [
-            "2: ras_ay:makki has 2:2:7, no verse end of the table", "53: ras_ay:makki has 53:1:1, no verse end of the table",
-            "20: ras_ay:basri lacks 20:2:5, a verse end of the table"])
-        del tags["ras_ay:himsi"]
-        self.assertGreater(len(check.ras_ay(tags=tags)), 400)
-
-
 class TestRasAy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -117,6 +97,19 @@ class TestRasAy(unittest.TestCase):
     def test_20_131(self):
         warsh = {k: list(v) for k, v in self.m.choices("warsh", "20:131").items() if k.startswith("imala")}
         self.assertEqual(warsh, {"imala_ras_ay": ["taqlil"]})
+
+    def test_the_verse_ends_are_the_tables(self):
+        """The engine takes the ruʾūs al-āy from data/counts.yaml. Broken inputs: Warsh's count made to end a verse at 79:37:3, and
+        the sūrah taken off the list; each moves how the word is read."""
+        def warsh(m, ref):
+            return {k: list(v) for k, v in m.choices("warsh", ref).items() if k.startswith("imala")}
+
+        def ends(t):
+            next(p for p in t["surahs"][79]["places"] if p["slot"] == "79:37:3")["ends"].append("madani2")
+        with planted({"counts.yaml": ends}) as m:
+            self.assertEqual(warsh(m, "79:37"), {"imala_ras_ay": ["taqlil"]})
+        with planted({"counts.yaml": lambda t: t["ras_ay"]["surahs"].remove(20)}) as m:
+            self.assertEqual(warsh(m, "20:131"), {"imala_ya": ["fath", "taqlil"]})
 
 
 ODD = {"bazzi": {78: ["78:40:4"], 91: ["91:14:2"]}, "qunbul": {78: ["78:40:4"], 91: ["91:14:2"]},

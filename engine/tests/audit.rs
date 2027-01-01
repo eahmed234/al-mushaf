@@ -5,11 +5,11 @@ use mushaf_engine::api::Mushaf;
 use mushaf_engine::audit::{self, Asks, Did, Fault, Line, Offer, Proper, Register, Seen, Tie, Written};
 use mushaf_engine::decode::decode;
 use mushaf_engine::rawi::Rawi;
-use mushaf_engine::records;
 use mushaf_engine::seg::{Id, Seg, Word};
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::{Chosen, Ref};
 use mushaf_engine::vocab::{Key, Val};
+use mushaf_engine::words;
 use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -361,14 +361,14 @@ fn a_letter_has_signs_that_are_known() {
     assert!(v[0].1.what.contains("PROPER"));
 }
 
-fn read(at: Ref) -> Vec<records::Word<'static>> {
+fn read(at: Ref) -> Vec<words::Word<'static>> {
     M.read(rawi("warsh"), at, Some(false), &Chosen::new(), true).unwrap()
 }
 
 #[test]
 fn a_mark_is_on_a_letter_the_word_has() {
     let mut words = read(Ref::sura(97));
-    let off = |w: &[records::Word]| {
+    let off = |w: &[words::Word]| {
         let mut out = vec![];
         audit::marks_off(w, &mut out);
         out.len()

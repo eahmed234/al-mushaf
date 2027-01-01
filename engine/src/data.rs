@@ -1,5 +1,5 @@
-//! The files the engine reads: the spine (Ḥafṣ's words), `data/statements/tags.yaml` and `lexicon.yaml`, the farsh texts
-//! and the added and empty slots.
+//! The files the engine reads: the spine (Ḥafṣ's words), `data/statements/tags.yaml` and `lexicon.yaml`, the verse counts,
+//! the farsh texts and the added and empty slots.
 use crate::patterns::Lexicon;
 use crate::rawi::{Ruwat, inherit, inherited};
 use crate::seg::{Boundary, Tags, Word, tag};
@@ -14,6 +14,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub type Res<T> = Result<T, String>;
+
+/// The verse ends of a count as a tag: with the count's name after it.
+pub const RAS_AY: &str = "ras_ay:";
 
 fn read<T: DeserializeOwned>(path: &Path, opt: serde_saphyr::Options) -> Res<T> {
     let text = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -30,6 +33,13 @@ pub fn yaml<T: DeserializeOwned>(path: &Path) -> Res<T> {
 pub fn yaml_loose(path: &Path) -> Res<serde_json::Value> {
     let duplicate_keys = serde_saphyr::DuplicateKeyPolicy::LastWins;
     read(path, serde_saphyr::options! { budget: None, duplicate_keys: duplicate_keys, strict_booleans: true })
+}
+
+/// A file written whole, its folder made where there is none.
+pub fn write(f: &Path, text: impl AsRef<[u8]>) -> Res<()> {
+    let at = |e: std::io::Error| format!("{}: {e}", f.display());
+    fs::create_dir_all(f.parent().expect("a file is in a folder")).map_err(at)?;
+    fs::write(f, text).map_err(at)
 }
 
 /// Every `.yaml` file of a directory, in the order of the names, read at the same time.
@@ -211,12 +221,76 @@ struct SaghirFile {
     named: SaghirNamed,
 }
 
+/// Where the seven counts end a verse (`data/counts.yaml`): the spine's own ends, but at the places the counts differ on.
+pub struct Counts {
+    /// The spine's ends: the Kūfī's.
+    kufi: HashSet<Slot>,
+    places: Vec<CountPlace>,
+    ras_ay: HashSet<u32>,
+}
+#[derive(Deserialize)]
+struct CountPlace {
+    slot: Slot,
+    ends: Vec<String>,
+    /// The counts a book reports a khulf in, and the side of it that is counted.
+    #[serde(default)]
+    khulf: Vec<String>,
+    #[serde(default = "yes")]
+    khulf_default: bool,
+}
+fn yes() -> bool {
+    true
+}
+impl Counts {
+    fn load(path: &Path) -> Res<Counts> {
+        #[derive(Deserialize)]
+        struct Surah {
+            #[serde(default)]
+            places: Option<Vec<CountPlace>>,
+        }
+        #[derive(Deserialize)]
+        struct RasAy {
+            surahs: HashSet<u32>,
+        }
+        #[derive(Deserialize)]
+        struct File {
+            ras_ay: RasAy,
+            surahs: IndexMap<u32, Surah>,
+        }
+        let f: File = yaml(path)?;
+        let places = f.surahs.into_values().flat_map(|s| s.places.unwrap_or_default()).collect();
+        Ok(Counts { kufi: HashSet::default(), places, ras_ay: f.ras_ay.surahs })
+    }
+    fn on(self, spine: &[SpineWord]) -> Counts {
+        let last = spine.iter().enumerate().filter(|(i, w)| spine.get(i + 1).is_none_or(|x| !x.slot.same_ayah(w.slot)));
+        Counts { kufi: last.map(|(_, w)| w.slot).collect(), ..self }
+    }
+    /// Every word after which the count ends a verse.
+    pub fn ends(&self, count: &str) -> HashSet<Slot> {
+        let mut at = self.kufi.clone();
+        for p in &self.places {
+            let has = |l: &[String]| l.iter().any(|c| c == count);
+            let ends = if has(&p.khulf) { p.khulf_default } else { has(&p.ends) };
+            if ends { at.insert(p.slot) } else { at.remove(&p.slot) };
+        }
+        at
+    }
+    /// The verse ends whose alifs are read by the imālah of the ruʾūs al-āy: those of the count in the sūrahs that have it.
+    pub fn ras_ay(&self, count: &str) -> impl Iterator<Item = Slot> {
+        self.ends(count).into_iter().filter(|s| self.ras_ay.contains(&s.surah()))
+    }
+}
+
 pub struct Data {
     pub root: PathBuf,
     /// Ḥafṣ's words, the whole Qurʾān, in order.
     pub spine: Vec<SpineWord>,
     index: HashMap<Slot, u32>,
-    /// The place tags of a slot: `tags.yaml`'s, and those its place in the sūrah gives.
+    /// `tags.yaml`.
+    pub tags: IndexMap<String, Vec<Slot>>,
+    pub counts: Counts,
+    /// The place tags of a slot: `tags.yaml`'s, those its place in the sūrah gives, and `ras_ay:<count>` where the count ends
+    /// a verse ([`Counts::ras_ay`]).
     placed: HashMap<Slot, Tags>,
     pub lexicon: Lexicon,
     /// The words of the spine that end in a sākin or bare letter, with that letter's marks off: a word ending in a kasrah
@@ -318,11 +392,14 @@ impl Data {
     /// `root`: the repository; `spine_file`: `sources/spine/hafs.jsonl`, which is not in it.
     pub fn load(root: &Path, spine_file: &Path) -> Res<Data> {
         let st = root.join("data/statements");
-        let (spine, (tags, (lexicon, (saghir, (farsh, slots))))) = rayon::join(
+        let (spine, ((tags, counts), (lexicon, (saghir, (farsh, slots))))) = rayon::join(
             || spine(spine_file),
             || {
                 rayon::join(
-                    || yaml::<IndexMap<String, Vec<Slot>>>(&st.join("tags.yaml")),
+                    || {
+                        let tags = || yaml::<IndexMap<String, Vec<Slot>>>(&st.join("tags.yaml"));
+                        rayon::join(tags, || Counts::load(&root.join("data/counts.yaml")))
+                    },
                     || {
                         rayon::join(
                             || Lexicon::load(&st.join("lexicon.yaml")),
@@ -341,9 +418,15 @@ impl Data {
         let index: HashMap<Slot, u32> = spine.iter().enumerate().map(|(i, w)| (w.slot, i as u32)).collect();
 
         let mut placed: HashMap<Slot, Tags> = HashMap::default();
-        for (name, slots) in tags? {
-            let t = Tags::named(&name).ok_or_else(|| format!("tags.yaml: {name} is not a tag"))?;
-            slots.into_iter().for_each(|s| *placed.entry(s).or_default() |= t);
+        let tags = tags?;
+        for (name, slots) in &tags {
+            let t = Tags::named(name).ok_or_else(|| format!("tags.yaml: {name} is not a tag"))?;
+            slots.iter().for_each(|s| *placed.entry(*s).or_default() |= t);
+        }
+        let counts = counts?.on(&spine);
+        for name in Tags::prefixed(RAS_AY).names() {
+            let t = Tags::named(name).unwrap_or_default();
+            counts.ras_ay(&name[RAS_AY.len()..]).for_each(|s| *placed.entry(s).or_default() |= t);
         }
         for (i, w) in spine.iter().enumerate() {
             let (s, next) = (w.slot, spine.get(i + 1));
@@ -403,6 +486,8 @@ impl Data {
             root: root.to_owned(),
             spine,
             index,
+            tags,
+            counts,
             placed,
             lexicon: lexicon?,
             sakin_stems,

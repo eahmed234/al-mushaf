@@ -1,4 +1,4 @@
-/** The site's entry (index.html): the reader itself is demo.ts; this keeps a failure of its start-up from leaving a
+/** The site's entry (index.html): the reader itself is reader.ts; this keeps a failure of its start-up from leaving a
  *  blank page (src/startup.ts), and once the first page is drawn registers the service worker (src/sw.ts). The app's
  *  entry is app.ts, which does the same start-up around its own and has no worker. */
 import { guarded } from "./startup.ts";
@@ -19,6 +19,6 @@ for (const [id, to] of [["goto-home", home], ["about-link", about]]) {
   way.hidden = false;
 }
 mark.href = home;
-mark.title = "Front page";   // (before demo.ts, which puts the markup in Arabic)
-await guarded(() => import("./demo.ts"));   // demo.ts ends with its first draw
+mark.title = "Front page";   // (before reader.ts, which puts the markup in Arabic)
+await guarded(() => import("./reader.ts"));   // reader.ts ends with its first draw
 if (__SW__ && document.body.dataset.startup !== "failed") registerWorker();

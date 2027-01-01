@@ -24,7 +24,7 @@ const geom = readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH);
 const OPT = join(REPO, "build/pack/options");
 const ok = existsSync(join(REPO, "build/pack/madinah15/warsh")) && existsSync(OPT);
 const cat = (rawi: string) => slimCatalogue(JSON.parse(readFileSync(join(OPT, `${rawi}.json`), "utf8")));
-/** A pack page laid out with a choice given as the demo's hash (`c=key.wajh,…`). */
+/** A pack page laid out with a choice given as the reader's hash (`c=key.wajh,…`). */
 function page(rawi: string, p: number, hash = "", lay = layoutSpaced): DrawList {
   const c = cat(rawi);
   const want = decodeHash(hash, (key) => c.keys.find((k) => k.key === key)?.wujuh.map((w) => w.wajh)).choice;
@@ -98,7 +98,7 @@ test("the SVG carries a bar's name as its tooltip, and no text under the words",
   // the only text in the page's SVG is the line numbers and the legend
   const texts = dl.decorations.filter((d) => d.kind === "label");
   assert.ok(texts.every((d) => d.kind === "label" && (d.role === "line" || d.role === "legend")));
-  // with the legend off (the demo writes it as HTML) the draw list still lists it, and draws none
+  // with the legend off (the reader writes it as HTML) the draw list still lists it, and draws none
   const off = layoutPage(shaper, resolve(loadPack("warsh", 3)), { style: SLICE_STYLE, geometry: geom, label: catalogueLabeller(cat("warsh")), legend: false });
   assert.ok(off.legend.length > 0 && off.decorations.every((d) => d.kind !== "label" || d.role !== "legend"));
 });

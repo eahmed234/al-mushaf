@@ -7,7 +7,7 @@ use mushaf_engine::catalogue::{Catalogue, Entry, Sort, Wajh, catalogue};
 use mushaf_engine::labels::Labels;
 use mushaf_engine::pack::{self, Constraint, Facts, Kind, Pack, PageKey, Refused, packed};
 use mushaf_engine::page::words_of;
-use mushaf_engine::prove::{self, Case, REFUSED};
+use mushaf_engine::prove::{self, Case};
 use mushaf_engine::random::Random;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::relations::{FarshRead, Offered, Scope, Selection};
@@ -53,7 +53,7 @@ fn same(p: &Pack, c: &[(&str, &str)]) {
 /// Both refuse the choice; the rows the pack names.
 fn refused(p: &Pack, c: &[(&str, &str)]) -> Vec<String> {
     let c = choice(c);
-    assert!(X.page(p.rawi, p.page, &c).unwrap_err().contains(REFUSED), "{c:?}");
+    assert!(X.page(p.rawi, p.page, &c).unwrap_err().is_refusal(), "{c:?}");
     let Err(Refused::Disallowed(ids)) = p.resolve(&c) else { panic!("the pack reads {c:?}") };
     ids
 }

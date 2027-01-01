@@ -1,6 +1,7 @@
 //! The proof of the packs: a page under a random choice, as the pack resolves it and as the engine reads it; the rows a page
 //! is judged by against the relations; and the cases every other client of the packs is tested with.
 use crate::canonical;
+use crate::choices::NotRead;
 use crate::data::Res;
 use crate::page::{Render, View};
 use crate::pack::{Judge, Kind, Pack, Refused, SCHEMA, avail, product};
@@ -14,10 +15,6 @@ use crate::statements::ChoiceKey;
 use crate::vocab::{Val, Vals};
 use foldhash::HashSet;
 use serde::Serialize;
-use sha2::{Digest, Sha256};
-
-/// What the engine says of a combination that may not be read.
-pub const REFUSED: &str = "taḥrīr";
 
 /// A choice over the options a reader can switch, each switched with this probability to another value.
 pub fn random_choice(p: &Pack, rng: &mut Random, switched: f64) -> Chosen {
@@ -45,7 +42,7 @@ pub fn case(x: &Render, p: &Pack, judge: &Judge, choice: &Chosen) -> Res<Case> {
     let same = |a: &View<u32>, b: &View<u32>, choice: bool| {
         a.lines == b.lines && a.rules == b.rules && a.notes == b.notes && a.at == b.at && (!choice || a.choice == b.choice)
     };
-    let refused = |e: &String, r: &Refused| e.contains(REFUSED) == matches!(r, Refused::Disallowed(_));
+    let refused = |e: &NotRead, r: &Refused| e.is_refusal() == matches!(r, Refused::Disallowed(_));
     match (&engine, &pack) {
         (Ok(a), Ok(b)) if same(a, b, true) => return Ok(Case::Same),
         (Err(a), Err(b)) if refused(a, b) => return Ok(Case::Refused),
@@ -69,12 +66,12 @@ pub fn case(x: &Render, p: &Pack, judge: &Judge, choice: &Chosen) -> Res<Case> {
     // alone; the pack judges the page by its own
     if let (Ok(_), Err(Refused::Disallowed(_))) = (&engine, &pack) {
         let alone: Chosen = choice.iter().filter(|(k, _)| !k.starts_with("bayn_")).map(|(k, v)| (k.clone(), v.clone())).collect();
-        if alone.len() < choice.len() && x.page(p.rawi, p.page, &alone).is_err_and(|e| e.contains(REFUSED)) {
+        if alone.len() < choice.len() && x.page(p.rawi, p.page, &alone).is_err_and(|e| e.is_refusal()) {
             return Ok(Case::Refused);
         }
     }
     if let Ok(b) = &pack
-        && engine.as_ref().map_or_else(|e| e.contains(REFUSED), |_| true)
+        && engine.as_ref().map_or_else(|e| e.is_refusal(), |_| true)
     {
         for more in context(x, p, choice)? {
             if let Ok(a) = x.page(p.rawi, p.page, &more)
@@ -225,7 +222,7 @@ pub fn canonical(v: &View<u32>) -> Res<String> {
     canonical::json(&bare)
 }
 pub fn digest(v: &View<u32>) -> Res<String> {
-    Ok(Sha256::digest(canonical(v)?).iter().map(|b| format!("{b:02x}")).collect())
+    Ok(canonical::sha256(canonical(v)?))
 }
 
 #[derive(Clone, PartialEq, Debug, Serialize)]
@@ -272,11 +269,11 @@ impl Cases<'_> {
         let differ = |why: &str| Err(format!("{} p{} {choice:?}: {why}", p.rawi.name(), p.page));
         let (expect, view) = match p.resolve(&choice) {
             Err(Refused::Disallowed(disallowed)) => match engine {
-                Err(e) if e.contains(REFUSED) => (Expect::Disallowed { disallowed }, None),
+                Err(e) if e.is_refusal() => (Expect::Disallowed { disallowed }, None),
                 _ => return differ("the pack refuses it and the engine does not"),
             },
             Err(Refused::NoWajh(_)) => match engine {
-                Err(e) if !e.contains(REFUSED) => (Expect::Error { error: "no such wajh on the page" }, None),
+                Err(e) if !e.is_refusal() => (Expect::Error { error: "no such wajh on the page" }, None),
                 _ => return differ("the pack has no such value and the engine does"),
             },
             Ok(v) if engine.as_ref() == Ok(&v) => (Expect::View { sha256: digest(&v)?, view: None }, Some(v)),

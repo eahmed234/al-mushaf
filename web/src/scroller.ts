@@ -1,6 +1,6 @@
 /**
  * Continuous scrolling: the pages one under another in a box the browser scrolls, only those near the view made. It moves boxes and knows
- * nothing of what is in them: what a page is and how high, is the caller's (demo.ts).
+ * nothing of what is in them: what a page is and how high, is the caller's (reader/scroll.ts).
  *
  * A page's height is known once it is made; before that it is guessed from the others. So that a wrong guess never moves what is
  * being read, a page is set against its neighbour on the screen and not at its place in the whole: the ones over it are hung from its top. What

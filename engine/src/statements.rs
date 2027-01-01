@@ -26,7 +26,7 @@ pub const META: [&str; 12] = [
 #[serde(deny_unknown_fields)]
 pub struct KeyInfo {
     pub table: Option<String>,
-    #[allow(dead_code)]
+    /// The case statement of the table it reads; none for one of listed words alone.
     case: Option<serde_json::Value>,
     /// The table of the key's listed places: a statement of `table:<it>` answers the key too.
     pub listed: Option<String>,
@@ -49,6 +49,12 @@ pub struct KeyInfo {
     /// The value that says the rāwī has none of the key's ways.
     pub absent: Option<Val>,
     pub only_where: Option<OnlyWhere>,
+}
+impl KeyInfo {
+    /// The table of a key that is read at the table's listed words alone, whose rules name none.
+    pub fn of_listed_words(&self) -> Option<&str> {
+        self.listed.as_deref().filter(|_| self.case.is_none())
+    }
 }
 #[derive(Clone, Copy, PartialEq, Debug, Deserialize)]
 #[serde(untagged)]

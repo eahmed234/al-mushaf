@@ -1,11 +1,11 @@
-/** The reader's shell (src/demo.ts): a link's choices beside the reader's own, the view's boxes, what is read where a
+/** The reader's shell (src/reader.ts, src/reader/): a link's choices beside the reader's own, the view's boxes, what is read where a
  *  rāwī cannot be loaded, and that the page is wired to these. Each with an input it must refuse. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { knownChoices, lentChoices, shownBoxes } from "../src/sets.ts";
 import { firstThatLoads } from "../src/load.ts";
 import { differSaid, useLang } from "../src/i18n.ts";
+import { readerSource } from "./reader_sources.ts";
 
 test("a link's choices are read without taking the place of the reader's own, until he changes one", () => {
   const read: Record<string, Record<string, string>> = { warsh: { badal: "tul" }, hafs: {} };
@@ -68,27 +68,27 @@ test("one word that differs is said in the singular, in both languages", () => {
   assert.equal(differSaid(2, "<b>2</b>"), "<b>2</b> words differ on this page");
 });
 
-/** What src/demo.ts, which no test can load, has to do with the above. */
+/** What the reader (src/reader.ts, src/reader/), which no test can load, has to do with the above. */
 const WIRED: [name: string, as: RegExp][] = [
   ["a rāwī is changed to only once his files are in", /const mine = \+\+taking;\n +if \(!await canRead\(id\) \|\| mine !== taking\) return false;\n +const was = rawiSel\.value;/],
-  ["a layout is kept only once its page is in", /await pageThere\(to, there, rawi, word, page\);\n +\} catch[\s\S]*?return;\n +\}\n +turner\.cancel\(\);\n +storePlace\(page\);\n +leaving = true;/],
+  ["a layout is kept only once its page is in", /await pageThere\(to, there, rawi, word, page\);\n +\} catch[\s\S]*?return;\n +\}\n +turner\.cancel\(\);\n +storePlace\(page\);\n +state\.leaving = true;/],
   ["the reader's own choices are the stored ones", /JSON\.stringify\(\{ choices: lent\.stored\(\), atStop \}\)/],
-  ["a choice he changes is his", /if \(!tour && lent\.keep\(rawi\)\) showLinkNote\(null\);/],
+  ["a choice he changes is his", /if \(!state\.tour && lent\.keep\(rawi\)\) showLinkNote\(null\);/],
   ["the place is carried by its word", /const slot = carried\.at\(first\);/],
   ["a link's boxes over the reader's own", /shownBoxes\(s, boxes\)/],
   ["no debug numbers on a visit to the site", /if \(DEV \|\| "Capacitor" in globalThis\) \(window as any\)\.__last =/],
   ["the tab is named by the place and the rāwī", /document\.title = \[said, t\("p\. \{0\}", page\), NAMES\[rawiSel\.value\]/],
   ["Escape shuts the naming of a set, not the margin", /e\.key === "Escape" && at\.id === "set-name"\) \{\n +e\.preventDefault\(\);\n +e\.stopPropagation\(\);/],
-  ["a replaced set comes back", /undo = \{ rawi, said: t\("Replaced the set \{0\}\.", name\), back: \(\) => \{ keepSets\(withSet\(sets, rawi, old\)\)/],
+  ["a replaced set comes back", /state\.undo = \{ rawi, said: t\("Replaced the set \{0\}\.", name\), back: \(\) => \{ keepSets\(withSet\(state\.sets, rawi, old\)\)/],
   ["the filter by a place", /placeAsked\(q, ayahOf\(k\.slot\), k\.verse\)/],
   ["no row for an āyah there is not", /total = ayah !== null \? noSuchAyah\(ix, s\.n, ayah\) : null;/],
   ["an unknown cmp= is told", /if \(other && !here\(other\)\) notes\.push\(/],
   ["a place that is not there is told", /if \(found === false\) notes\.push\(/],
 ];
 test("the page is wired to them", () => {
-  const demo = readFileSync(new URL("../src/demo.ts", import.meta.url), "utf8");
+  const reader = readerSource();
   for (const [name, as] of WIRED) {
-    assert.match(demo, as, name);
-    assert.doesNotMatch(demo.replace(as, ""), as, `broken input: ${name}`);
+    assert.match(reader, as, name);
+    assert.doesNotMatch(reader.replace(as, ""), as, `broken input: ${name}`);
   }
 });

@@ -72,9 +72,19 @@ one table that does not depend on the rāwī.
 
 The files are in `engine/src/`. Above the layers, a few turn them into the engine's answers: `span.rs` (the passage a
 rāwī reads: slots, stop, farsh selection, context word), `choices.rs` (the choice keys of a passage, the default
-selection, ties, refusals, stop forms), `records.rs` (the per-word rule records the page view draws from) and `api.rs`
-(the questions the apps, checks and tools ask; [api.md](api.md)). `data.rs` reads the data files and `text.rs` holds the
-mark constants.
+selection, ties, refusals, stop forms), `words.rs` (a reading's words with the rules that made them, which the page view draws from) and `api.rs`
+(the questions the apps, checks and tools ask; [api.md](api.md)). `stops/` has the readings at a stop: `unread.rs` (the
+rules a stop drops; the audit asks it too), `reads.rs`, `plan.rs` (a page's stops), `format.rs` (the file) and `checks.rs`.
+`record.rs` and `recorded.rs` are the record of all readings. `data.rs` reads the data files and `text.rs` holds the mark
+constants.
+
+**A new key** is a name in `vocab.rs`, its entry in `data/statements/keys.yaml` (what it is of the reading: table, values,
+where it is a choice) and its arm in `keys.rs` (what the code that reads its rules makes of it: the family, the madd sign,
+whether the page draws a bar, what a stop lists, whether the record has it). The `match` there has no arm for the rest, so
+the engine does not compile until the key has one.
+
+**A choice that is not read** is `NotRead` (`choices.rs`): `Refused`, where the relations do not allow the values together, or
+any other error. The proof, the packs and the audit tell the two apart by it; the library answers with its text.
 
 ### 5.1 Base words
 
@@ -221,7 +231,7 @@ and `Choices::ways_by_badal` gives the ways by each of its lengths. A stop on a 
 
 **What is left of a merged letter's vowel** (`rules/idgham/ends.rs`, stratum c, after the idghām kabīr; wafi 65-67, 80, 350): the
 merge tags its letter `kabir:<vowel>`, and one key is asked by the vowel it lost and the letter before it. The seven keys
-write nothing (`record.drawn: false`) and get no bar (`SAID_ONLY` in `page.rs`). They are al-Sūsī's choices; Ḥamzah's
+write nothing (`record.drawn: false`) and get no bar (`bar` in `keys.rs`). They are al-Sūsī's choices; Ḥamzah's
 merged tāʾ has one way, so a record and no choice; for any other rāwī the value is `none`, the key's `absent` in keys.yaml,
 which `keeps` in `choices.rs` turns into no choice and no record.
 
@@ -435,7 +445,7 @@ passages read last are kept (`api.rs`).
 
 The Python client (`mushaf_model/api.py`) asks the engine ([api.md](api.md)). A key with two values or more is no
 choice where every one of its sites is one that `hidden` in `keys.yaml` names (`hidden` in `choices.rs`); the rules
-still read it at its first value. The rule records the page view draws from (`records.rs`) mark letters by running the
+still read it at its first value. The rule records the page view draws from (`words.rs`) mark letters by running the
 rule's `act` with the value read and with Ḥafṣ's value, and keeping the letters that differ. Validity rows and
 `as_base` in the packs come from the relation (`validity.rs`, `pack.rs`); the catalogue carries the `relations` field,
 and the web judges the whole reading by it (schema 5, [packs.md](packs.md)).

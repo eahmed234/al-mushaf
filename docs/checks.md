@@ -167,7 +167,7 @@ KFGQPC), `B` = `books/`.
 | `./mushaf record check [--audit]` | the engine's own output against its record (below) | S | rules, statements, farsh |
 | `./mushaf audit [RAWI …] [--surah LIST] [--show N]` | what the engine says of a word against itself (below) | S | engine, statements, farsh |
 | `python3 -m checks.book_quotes [--base REV] [--history] [--show]` | no book's words in a tracked file (below) | S, B | any file with Arabic in it |
-| `python3 -m checks.counts [--surah N …]` | `data/counts.yaml`: arithmetic against the spine, each count's verse ends against KFGQPC's prints, and the engine's `ras_ay:<count>` tags against it; `build/counts.md` | S | counts, tags or spine |
+| `python3 -m checks.counts [--surah N …]` | `data/counts.yaml`: arithmetic against the spine, and each count's verse ends against KFGQPC's prints; `build/counts.md` | S | counts or spine |
 | `python3 -m checks.spine [--show]` | KFGQPC's eight riwāyāt align with the spine's projections without gaps | S | spine |
 | `python3 -m checks.mudgham [--surah N …] [--show N]` | al-Sūsī's idghām kabīr as the engine merges it against al-Budūr's per-rubʿ lists (`checks/budur_lists.py`); `build/mudgham_check.md` quotes the book and is not tracked; a few minutes | S, B | idghām kabīr data or rule |
 | `python3 -m render.lines check`, `render.lines13 check`, `render.lines15 check`, `render.lines16 check`, `render.numbering check`, `render.marks check`, `render.ruku check`, `render.pause_signs check` | the files of `data/layout` against their sources or their own counts ([data.md](data.md#layout)) | S | layout data |
@@ -227,8 +227,8 @@ reading a single switch gives (and the pairs of switches that meet on a word, an
 ```
 
 A check of the whole record also fails where a key of `data/statements/keys.yaml` is a rule of no row, so that a change
-of what reads it would go unseen; the few keys no row can hold are named, with the reason, in `NOT_RECORDED`
-(`engine/src/main.rs`). `engine/tests/record.rs` plants a changed statement, a missing row, a record of another format
+of what reads it would go unseen; the few keys no row can hold say so, with the reason, in `engine/src/keys.rs`
+(`recorded`). `engine/tests/record.rs` plants a changed statement, a missing row, a record of another format
 and a `take` without `--accept`.
 
 After an intended change, `check` names every row that differs (exit 1) and, where the capture of the recorded state is
@@ -266,7 +266,7 @@ Three hold how a word is written, which for the twelve readings KFGQPC does not 
 - `signs_known`: the marks a letter carries are a set that one of the eight readings held to KFGQPC writes, read on.
   Consonants are one kind; seats, hamzahs, vowel letters, the kashida and tāʾ marbūṭah are each their own; whether the
   letter ends its word counts, the letter after it does not. What is right and proper to one reading is a row of `PROPER`
-  (`audit.rs`): who, where, whether at a stop only, and why, with its page. A row its reading no longer writes is a fault;
+  (`audit/proper.rs`): who, where, whether at a stop only, and why, with its page. A row its reading no longer writes is a fault;
 - `bare_letter`: a letter read as a sākin of its own has a mark. "Read" is the engine's own model (`sound.rs`): not a madd
   letter, not merged, not unread, not an alif, not an opening letter; nor what the ḍabṭ leaves bare (a hidden or merged
   nūn, a mīm before bāʾ, ط before ت, ق before ك, the letter a stop's ḥadhf leaves last).

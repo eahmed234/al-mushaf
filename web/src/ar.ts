@@ -506,7 +506,7 @@ export const AR: Readonly<Record<string, string>> = {
   "ishmām with qaṣr": "إشمام مع القصر",
 
   // === the readings beside the twenty
-  // --- Settings, "Experimental" (index.html, demo.ts)
+  // --- Settings, "Experimental" (index.html, reader/settings.ts)
   "Experimental": "تجريبي",
   "Other ways of Ḥafṣ (al-Ṭayyibah)": "طرق أخرى لحفص (الطيبة)",
   "Unfinished, and not checked by a teacher. Some ways and rulings are missing, and some may be wrong. Do not learn or recite from it. Needs a connection.":

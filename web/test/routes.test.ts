@@ -12,12 +12,13 @@ import { withLayout } from "../src/edition.ts";
 import { encodeHash } from "../src/options.ts";
 import { ayahLink } from "../src/share.ts";
 import { LANG_STORE, readLang, SITE_PAGES } from "../src/lang.ts";
+import { readerSource } from "./reader_sources.ts";
 
 const read = (f: string) => readFileSync(join(REPO, "web", f), "utf8");
 const page = read("landing.html");
 const script = page.match(/<script>\n([\s\S]*?)<\/script>/)![1];
-/** The key the app keeps the reader's place under (src/demo.ts). */
-const READER = read("src/demo.ts").match(/const READER = "([^"]+)";/)![1];
+/** The key the app keeps the reader's place under (src/reader.ts, src/reader/). */
+const READER = readerSource().match(/const READER = "([^"]+)";/)![1];
 
 interface Visit { stored?: boolean; standalone?: boolean; ios?: boolean; back?: boolean; noStorage?: boolean; lang?: string; device?: string[] }
 

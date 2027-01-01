@@ -108,7 +108,7 @@ test("the build stamp: the commit, the day, and a flag for uncommitted inputs", 
   const day = new Date("2026-12-17T23:59:59Z");
   const git = (dirty: string, ok = 0) => (a: string[]) => a[0] === "rev-parse" ? { status: ok, stdout: ok ? "" : "3b9d29f0aa\n" } : { status: 0, stdout: dirty };
   assert.deepEqual(buildStamp("/r", git(""), day), { commit: "3b9d29f0aa", date: "2026-12-17" });
-  assert.deepEqual(buildStamp("/r", git(" M web/src/demo.ts\n"), day), { commit: "3b9d29f0aa", date: "2026-12-17", dirty: true });
+  assert.deepEqual(buildStamp("/r", git(" M web/src/reader.ts\n"), day), { commit: "3b9d29f0aa", date: "2026-12-17", dirty: true });
   assert.equal(buildStamp("/r", git("", 128), day).commit, "unknown", "outside a git checkout");
   // only the inputs of the published reading count: a doc edit does not make the build dirty (the runner is asked about them alone)
   let asked: string[] = [];

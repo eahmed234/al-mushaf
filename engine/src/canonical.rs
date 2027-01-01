@@ -4,6 +4,7 @@
 use crate::data::Res;
 use serde::Serialize;
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 pub fn json(x: &(impl Serialize + ?Sized)) -> Res<String> {
     of_value(&serde_json::to_value(x).map_err(|e| e.to_string())?)
@@ -14,6 +15,11 @@ pub fn of_value(v: &Value) -> Res<String> {
     let mut out = vec![];
     write(v, &mut out).map_err(|e| e.to_string())?;
     String::from_utf8(out).map_err(|e| e.to_string())
+}
+
+/// The SHA-256 in hexadecimal digits.
+pub fn sha256(x: impl AsRef<[u8]>) -> String {
+    Sha256::digest(x).iter().map(|b| format!("{b:02x}")).collect()
 }
 
 fn write(v: &Value, out: &mut Vec<u8>) -> serde_json::Result<()> {

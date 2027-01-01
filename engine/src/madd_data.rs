@@ -1,25 +1,27 @@
 //! The madd data: for each page of a rāwī, the letter each of its madd rules puts its sign on, for the reader's madd signs
 //! (docs/packs.md, "Madd data"). Beside the packs, not in them: its own files and index, as the stop data's are.
 //!
-//! It decides no reading. The places are [`madd_place`]'s, read from the text of the pack bundles: a page's words, and every
+//! It decides no reading. The places are [`madd_place`]'s, read from the pages of the pack bundles: a page's words, and every
 //! variant of a word under another choice. `madd_data/{layout}/` holds:
 //!
 //! - `{rawi}/{bundle}.json`: [`File`], per page the places and the `base` they were made against, the hash of the pack page's
 //!   view: a reader draws no sign where its pack page's view has another;
 //! - `index.json`: [`Index`], per bundle its pages, bytes and sha256.
-use crate::data::Res;
-use crate::madd_place::{self as place, ALIFS, BETWEEN, GRADED, Item, Of, Page, Places, RULE, Row, Rule, SOUND, badal_listed, munfasil_of,
-    unread_maddahs};
+use crate::canonical::sha256;
+use crate::data::{Res, write};
+use crate::keys::Sign;
+use crate::madd_place::{self as place, ALIFS, BETWEEN, Item, Of, Page, Places, RULE, Row, Rule, Viewed, badal_listed,
+    munfasil_of, unread_maddahs};
 use crate::rawi::Rawi;
-use crate::stops::view_hash;
+use crate::stops::{base_hash, view_hash};
 use indexmap::IndexMap;
 use rayon::prelude::*;
 use serde::de::{DeserializeOwned, IgnoredAny};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 pub const SCHEMA: u32 = 1;
 
@@ -60,7 +62,7 @@ pub struct Entry {
 #[derive(Deserialize)]
 struct PackBundle {
     layout: String,
-    pages: IndexMap<u32, Page>,
+    pages: IndexMap<u32, Page<'static>>,
 }
 #[derive(Deserialize)]
 struct PackIndex {
@@ -78,13 +80,12 @@ fn read<T: DeserializeOwned>(f: &Path) -> Res<T> {
     let b = std::fs::read(f).map_err(|e| format!("{}: {e}", f.display()))?;
     serde_json::from_slice(&b).map_err(|e| format!("{}: {e}", f.display()))
 }
-fn write(f: &Path, text: &str) -> Res<()> {
-    let at = |e: std::io::Error| format!("{}: {e}", f.display());
-    std::fs::create_dir_all(f.parent().expect("a file is in a folder")).map_err(at)?;
-    std::fs::write(f, text).map_err(at)
-}
-fn sha(b: &[u8]) -> String {
-    Sha256::digest(b).iter().map(|b| format!("{b:02x}")).collect()
+/// The hash of a pack page's default view.
+fn base(p: &Page) -> Res<String> {
+    match &p.view {
+        Viewed::Made(v) => base_hash(v),
+        Viewed::Written(v) => view_hash(v),
+    }
 }
 /// The lengths of a reading's files, by its id.
 fn lengths(rawi: &str) -> IndexMap<String, u8> {
@@ -128,29 +129,25 @@ impl MaddData {
     }
 
     /// The pages of a pack bundle in order, each with its places.
-    fn places<'p>(&self, pack: &'p PackBundle) -> Vec<(u32, &'p Page, Places)> {
-        let mut pages: Vec<(u32, &Page)> = pack.pages.iter().map(|(n, p)| (*n, p)).collect();
+    fn places<'p>(&self, pack: &'p IndexMap<u32, Page<'p>>) -> Vec<(u32, &'p Page<'p>, Places)> {
+        let mut pages: Vec<(u32, &Page)> = pack.iter().map(|(n, p)| (*n, p)).collect();
         pages.sort_by_key(|p| p.0);
-        let munfasil = munfasil_of(pack.pages.values());
+        let munfasil = munfasil_of(pack.values());
         pages.into_iter().map(|(n, p)| (n, p, RULE.page_side(p, munfasil, &self.listed))).collect()
     }
 
-    /// A bundle made from the text of the pack's, of pack schema `schema`, and written: its entry in the index.
-    pub fn bundle(&self, key: &str, pack: &str, schema: u32) -> Res<Entry> {
-        let pack: PackBundle = serde_json::from_str(pack).map_err(|e| format!("{key}: {e}"))?;
-        if pack.layout != self.layout {
-            return Err(format!("madd data: {key} is a pack of {}, not of {}", pack.layout, self.layout));
-        }
+    /// A bundle made from the pages of the pack's, of pack schema `schema`, and written: its entry in the index.
+    pub fn bundle(&self, key: &str, pack: &IndexMap<u32, Page>, schema: u32) -> Res<Entry> {
         let (rawi, bundle) = key.split_once('/').ok_or_else(|| format!("{key}: no bundle"))?;
-        let page = |(n, p, places): (u32, &Page, _)| Ok((n, PagePlaces { base: view_hash(&p.view)?, places }));
-        let pages: IndexMap<u32, PagePlaces<Places>> = self.places(&pack).into_iter().map(page).collect::<Res<_>>()?;
+        let page = |(n, p, places): (u32, &Page, _)| Ok((n, PagePlaces { base: base(p)?, places }));
+        let pages: IndexMap<u32, PagePlaces<Places>> = self.places(pack).into_iter().map(page).collect::<Res<_>>()?;
         let numbers = pages.keys().copied().collect();
         let alifs = lengths(rawi);
         let (rawi, bundle, layout) = (rawi.to_owned(), bundle.to_owned(), self.layout.clone());
         let file = File { schema: SCHEMA, rawi, layout, bundle, pack: schema, alifs, pages };
         let text = serde_json::to_string(&file).map_err(|e| e.to_string())? + "\n";
         write(&self.file(key), &text)?;
-        Ok(Entry { pages: numbers, bytes: text.len(), sha256: sha(text.as_bytes()) })
+        Ok(Entry { pages: numbers, bytes: text.len(), sha256: sha256(&text) })
     }
 
     /// The index of the bundles made and, of the other ruwāt, those an earlier build left whose packs are still there. Every
@@ -184,7 +181,11 @@ impl MaddData {
         let one = |key: &&str| {
             let f = self.pack_file(key);
             let text = std::fs::read_to_string(&f).map_err(|e| format!("{}: {e}", f.display()))?;
-            Ok((key.to_string(), self.bundle(key, &text, packs.schema)?))
+            let pack: PackBundle = serde_json::from_str(&text).map_err(|e| format!("{key}: {e}"))?;
+            if pack.layout != self.layout {
+                return Err(format!("madd data: {key} is a pack of {}, not of {}", pack.layout, self.layout));
+            }
+            Ok((key.to_string(), self.bundle(key, &pack.pages, packs.schema)?))
         };
         let made: Vec<(String, Entry)> = self.wanted(&packs, ruwat)?.par_iter().map(one).collect::<Res<_>>()?;
         self.index(made.clone())?;
@@ -269,7 +270,7 @@ impl MaddData {
         if raw.len() != e.bytes {
             say(format!(": {} bytes, the index says {}", raw.len(), e.bytes));
         }
-        if sha(&raw) != e.sha256 {
+        if sha256(&raw) != e.sha256 {
             say(": sha256 is not the index's".into());
         }
         let b: File<PagePlaces<Value>> = match serde_json::from_slice(&raw) {
@@ -304,9 +305,9 @@ impl MaddData {
             say(format!(": the index lists pages {:?}, the file has {ours:?}", e.pages));
         }
         let mut again = 0;
-        for (p, page, places) in self.places(&pack) {
+        for (p, page, places) in self.places(&pack.pages) {
             let Some(got) = b.pages.get(&p) else { continue };
-            let base = view_hash(&page.view)?;
+            let base = base(page)?;
             if got.base != base {
                 say(format!(" page {p}: made against view {}, the pack page's is {base}", got.base));
             }
@@ -358,11 +359,11 @@ pub enum Question {
     TextPlaces { text: String, nxt: Option<String>, taken: Vec<usize> },
     UnreadMaddahs { text: String, rows: Vec<Row> },
     Alifs { cat: String, wajh: Option<String> },
-    MunfasilOf { pages: Vec<Page> },
+    MunfasilOf { pages: Vec<Page<'static>> },
     /// The word items of a page: each one's word, and the text of the word after it.
-    PageItems { page: Page },
-    WordPlaces { item: Item, nxt: Option<String> },
-    PageSide { page: Page, munfasil: Option<String>, #[serde(default)] rule: Rule },
+    PageItems { page: Page<'static> },
+    WordPlaces { item: Item<'static>, nxt: Option<String> },
+    PageSide { page: Page<'static>, munfasil: Option<String>, #[serde(default)] rule: Rule },
     BaseHash { view: Value },
     Letterless { places: Places },
     Build(Folders),
@@ -400,7 +401,8 @@ impl Folders {
 }
 
 impl Question {
-    pub fn answer(self, root: &Path) -> Res<Value> {
+    /// `listed`: the badal's listed words ([`badal_listed`]), where they are asked for.
+    pub fn answer(self, root: &Path, listed: impl Fn() -> Res<Arc<BTreeSet<String>>>) -> Res<Value> {
         #[derive(Serialize)]
         struct Letter {
             at: place::Range,
@@ -408,10 +410,11 @@ impl Question {
             carries_alif: bool,
             madd_letter: bool,
         }
+        let kinds = |s| place::signed(s).collect::<Vec<_>>();
         let value = |x: Result<Value, serde_json::Error>| x.map_err(|e| e.to_string());
         value(match self {
-            Question::Names => serde_json::to_value((lengths(""), GRADED, SOUND)),
-            Question::BadalListed => serde_json::to_value(badal_listed(root)?),
+            Question::Names => serde_json::to_value((lengths(""), kinds(Sign::Length), kinds(Sign::Square))),
+            Question::BadalListed => serde_json::to_value(&*listed()?),
             Question::Letters { text } => {
                 let cls = place::letters(&text);
                 let one = |(k, at): (usize, place::Range)| Letter {
@@ -431,9 +434,9 @@ impl Question {
             Question::Alifs { cat, wajh } => serde_json::to_value(place::alifs(&cat, wajh.as_deref())),
             Question::MunfasilOf { pages } => serde_json::to_value(munfasil_of(pages.iter())),
             Question::PageItems { page } => serde_json::to_value(place::page_items(&page).iter().map(|(i, n)| (&i.slot, n)).collect::<Vec<_>>()),
-            Question::WordPlaces { item, nxt } => serde_json::to_value(RULE.word_places(&item, nxt.as_deref(), &badal_listed(root)?)),
+            Question::WordPlaces { item, nxt } => serde_json::to_value(RULE.word_places(&item, nxt.as_deref(), &*listed()?)),
             Question::PageSide { page, munfasil, rule } => {
-                serde_json::to_value(rule.page_side(&page, munfasil.as_deref(), &badal_listed(root)?))
+                serde_json::to_value(rule.page_side(&page, munfasil.as_deref(), &*listed()?))
             }
             Question::BaseHash { view } => serde_json::to_value(view_hash(&view)?),
             Question::Letterless { places } => serde_json::to_value(letterless(&places)),

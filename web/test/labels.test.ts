@@ -86,7 +86,7 @@ test("the reader's labels are in the interface's language, the checks' in Englis
   } finally { useLang("en"); }
   const takes = (text: string) => /^(?:import|export) [^;]*\bcatalogueLabeller\b/m.test(text);
   const src = join(REPO, "web/src");
-  assert.deepEqual(readdirSync(src).filter((f) => f.endsWith(".ts") && takes(readFileSync(join(src, f), "utf8"))).sort(), ["labels.ts", "labels_said.ts"]);
+  assert.deepEqual(readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts") && takes(readFileSync(join(src, f), "utf8"))).sort(), ["labels.ts", "labels_said.ts"]);
   assert.ok(takes('import { catalogueLabeller } from "./labels.ts";'));   // (broken input)
 });
 

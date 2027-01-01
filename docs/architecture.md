@@ -41,7 +41,7 @@ Rust and Python run at build time only. The browser gets static JSON and the fon
 | `mushaf_model/` | The Python client of the engine: `api.py` (`Mushaf`) asks the compiled library; beside it the data files as they are written, and their check. [api.md](api.md) | no: the checks and tools use it |
 | `mushaf_core/` | The shared base of the Python tools: the spine, paths, ruwāt, YAML, text and word skeletons, verse counts, farsh files and features. It holds no rule; `mushaf_model`, `render`, `checks` and `tools` import it, never the reverse | yes |
 | `render/` | The layout tools: `lines.py` / `lines13.py` / `lines15.py` / `lines16.py` / `numbering.py` / `marks.py` / `ruku*.py` / `pause_signs.py` (layout data), the verses of the rulings, `shapes.py` (the shape dump). [render.md](render.md) | yes |
-| `web/` | The TypeScript client and demo: `src/` is the renderer, `scripts/` are build and report tools, `test/` its tests. [render.md](render.md) | yes |
+| `web/` | The TypeScript client: `src/` is the renderer and the reader (`reader.ts`, `reader/`), `scripts/` are build and report tools, `test/` its tests. [render.md](render.md) | yes |
 | `mobile/` | The apps: a Capacitor shell around `web/`'s app build with the published readings of all twenty ruwāt inside. [mobile/README.md](../mobile/README.md) | yes |
 | `checks/` | The engine against other sources (KFGQPC, the page ledger, al-Budūr's lists). [checks.md](checks.md) | no |
 | `tests/` | `unittest` modules for all of the above. [checks.md](checks.md) | no |

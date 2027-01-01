@@ -49,7 +49,7 @@ export const APPS_READ = ["/data/*", "/pack/*"] as const;
 /** What the site asks of a browser, on every answer. `scripts`: the hashes of the pages' own scripts (`scriptHashes`).
  *  Everything a page loads is the site's own (the readings too: src/source.ts); the shaper is WebAssembly; a page's styles are
  *  written in it. No other site may put it in a frame or keep a hand on its window. Of the browser's features the pages use
- *  the share sheet, the wake lock and writing to the clipboard (src/send.ts, src/wake.ts, src/demo.ts), and the others named
+ *  the share sheet, the wake lock and writing to the clipboard (src/send.ts, src/wake.ts, src/reader/card.ts), and the others named
  *  are refused. The share sheet's feature is not named: a browser with no share sheet calls the name unknown, and left
  *  unnamed it is the site's own already. The apps read these files from another origin: none of this is asked of a `fetch`.
  *  Cloudflare Pages lets any site read every answer (`Access-Control-Allow-Origin: *`): that is taken away (`!`), and given
@@ -84,7 +84,7 @@ export const sitemap = (pages: readonly string[]): string =>
 export const robots = (): string => `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
 
 /** What the app's page (/read/) needs before it can draw and would only ask for after its script has run: the Madinah font, by
- *  the address src/demo.ts asks for it, and the shaper's WebAssembly, by the name the build gave it (`files`: the built files'). */
+ *  the address src/reader/book.ts asks for it, and the shaper's WebAssembly, by the name the build gave it (`files`: the built files'). */
 export function preloads(files: readonly string[], font: string): string[] {
   const wasm = files.find((f) => /^assets\/harfbuzz-[\w-]+\.wasm$/.test(f));
   if (!wasm || !/^[0-9a-f]{12}$/.test(font)) throw new Error(`the app's page has nothing to preload: wasm ${wasm}, font ${font}`);

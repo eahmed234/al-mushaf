@@ -5,7 +5,7 @@
 export type PageColour = "paper" | "night" | "mono" | "auto";
 export type Theme = "day" | "night" | "mono";
 
-/** Of the stored reader state (demo.ts `resumed`, parsed): none is a new reader, as the device; a state with no colour is
+/** Of the stored reader state (reader.ts `resumed`, parsed): none is a new reader, as the device; a state with no colour is
  *  from before the colour was always written, when Paper was left out, and keeps the white page. */
 export const readColour = (state: unknown): PageColour => {
   if (typeof state !== "object" || !state || Array.isArray(state)) return "auto";

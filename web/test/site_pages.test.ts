@@ -14,6 +14,7 @@ import { REPO } from "../scripts/node.ts";
 import { creditsHtml } from "../src/credits.ts";
 import { useLang } from "../src/i18n.ts";
 import { CONTACT, SITE } from "../src/name.ts";
+import { readerSource } from "./reader_sources.ts";
 
 const read = (f: string) => readFileSync(join(REPO, "web", f), "utf8");
 const index = read("index.html");
@@ -45,11 +46,11 @@ test("/read/ has a description, its address and a link's preview; the app's page
 });
 
 test("/read/ asks early for the font and the shaper, by the addresses the script asks them by", () => {
-  const files = ["assets/demo-a1.js", "assets/harfbuzz-CO-dT_78.wasm", "index.html"];
+  const files = ["assets/reader-a1.js", "assets/harfbuzz-CO-dT_78.wasm", "index.html"];
   assert.deepEqual(preloads(files, "0123456789ab"), ["/hb-madina.otf?v=0123456789ab", "/assets/harfbuzz-CO-dT_78.wasm"]);
-  assert.throws(() => preloads(["assets/demo-a1.js"], "0123456789ab"), /nothing to preload/);
+  assert.throws(() => preloads(["assets/reader-a1.js"], "0123456789ab"), /nothing to preload/);
   assert.throws(() => preloads(files, "none"), /nothing to preload/);
-  assert.match(read("src/demo.ts"), /fetchBytes\(`\/\$\{MADINA\.file\}\$\{typeof __FONT_V__ === "string" \? `\?v=\$\{__FONT_V__\}` : ""\}`/);
+  assert.match(readerSource(), /fetchBytes\(`\/\$\{MADINA\.file\}\$\{typeof __FONT_V__ === "string" \? `\?v=\$\{__FONT_V__\}` : ""\}`/);
   // the web build's /read/ alone: not another page, and no plugin of the app build's adds them
   const hook = plugin("production", "al-mushaf-site").transformIndexHtml.handler;
   const bundle = Object.fromEntries(files.map((f) => [f, {}]));

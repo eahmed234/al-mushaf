@@ -5,7 +5,7 @@ use mushaf_engine::api::Mushaf;
 use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::pack::{self, At, Pack, packed};
 use mushaf_engine::page::{Item, Own, Render, View, WordItem, words_of};
-use mushaf_engine::prove::{self, REFUSED};
+use mushaf_engine::prove;
 use mushaf_engine::random::Random;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::slot::Slot;
@@ -77,7 +77,7 @@ fn two_farsh_words_tied_on_one_page_and_on_two() {
         for w in pairs() {
             let (engine, pack, c) = (X[2].page(rawi(r), 481, &choice(&w)), p.resolve(&choice(&w)), choice(&w));
             if w[0] == w[1] {
-                assert!(engine.unwrap_err().contains(REFUSED) && pack.is_err(), "{r} {w:?}");
+                assert!(engine.unwrap_err().is_refusal() && pack.is_err(), "{r} {w:?}");
                 assert_eq!(X[2].m.refused_by(rawi(r), &c).unwrap().len(), 1, "{r} {w:?}: over the whole reading");
             } else {
                 assert_eq!(pack.unwrap(), engine.unwrap(), "{r} {w:?}");

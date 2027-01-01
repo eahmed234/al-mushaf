@@ -330,11 +330,11 @@ s?, e?, w?, n?, r?}}, b?, m?}`, a row for every word of the page:
   that form with the page's other wujūh; `d` the default (the form `Mushaf.read` gives with no label; 0 if absent);
   `k` the stop's own keys (indices into `keys`): their default wajh is the one the forms were read with.
 - `s`: keys, by name, that the pack has on a redrawn word and that move nothing the stop redraws (`Plan::still` in
-  `engine/src/stops.rs`): the stop was read at each value of the key, by every form and every start, and every redrawn word
+  `engine/src/stops/plan.rs`): the stop was read at each value of the key, by every form and every start, and every redrawn word
   was the same. Khalaf's `sakt_mafsul` where the naql takes the sakt off the word before. A stop that `m` names has none: `m`
   is read by the defaults alone. Optional: without it no key is passed over.
 - `e`: for a word with one unnamed form, how its end is read at a stop, the writing being the same (`End::of` in
-  `engine/src/stops.rs`, from the engine's stopped word decoded into its segments): `taa` (the tāʾ marbūṭah read as a hāʾ with
+  `engine/src/stops/reads.rs`, from the engine's stopped word decoded into its segments): `taa` (the tāʾ marbūṭah read as a hāʾ with
   sukūn; wafi 177), `tanwin_fath` (the tanwīn read as an alif; muradi 42-43), `tanwin` (a tanwīn of ḍamm or kasr
   dropped with its vowel; muradi 42-43, wafi 173-174), `vowel` (the last vowel dropped; wafi 173-174, 176), `sakin`
   (already sākin; wafi 176), `same` (a madd letter or a written small letter at the end: no page read settles more,
@@ -358,7 +358,7 @@ s?, e?, w?, n?, r?}}, b?, m?}`, a row for every word of the page:
 - `n`: only where the ways to start on the next word have names (`engine/src/starts.rs`): `[[label, cites, {slot: item
   index}]]`, the default first. `f` draws the default, so its map is empty; another's items go over the form's.
 - `o`: only on a word with an option that a stop alone reads, so that no page has a key of it (al-Kisāʾī's letter before
-  hāʾ al-taʾnīth; `DRAWN_AT_STOP` in `engine/src/stops.rs`): `[key, [[wajh, cites, {slot: item index}]]]`, the default
+  hāʾ al-taʾnīth; `drawn_at_stop` in `engine/src/keys.rs`): `[key, [[wajh, cites, {slot: item index}]]]`, the default
   first. `f` draws the default, so its map is empty; another's items go over the form's. One value means there is no choice
   on this word: `imala_ha_tanith`, which both madhhabs tilt, against `imala_ha_tanith_all`, on which they differ. The names
   are the bundle's `by_names` ({key: {wajh: {ar, en}}}). Such a key is not in `k`: the stop is drawn whatever its value.
@@ -377,21 +377,21 @@ A client that does not know `n`, `o`, `r`, `b`, `m` and `j` draws the default st
 
 **Many stops on a page.** Each word is redrawn by the last stop before it or by the next one, itself included, and by no other. Where one of
 the two redraws it, that one's item is taken; where both do, the item of `m`; where neither, the page's own. `composed` in
-`web/src/stops.ts` and `together` in `engine/src/stops.rs` put a page together by this same rule, and the build reads every page
+`web/src/stops.ts` and `together` in `engine/src/stops/format.rs` put a page together by this same rule, and the build reads every page
 of every rāwī so (below). With other forms than the default, `m` says nothing: the stop the reader asked for is drawn and
 the one near it is left joined.
 
-What it is read from (`engine/src/stops.rs`): the engine reads the words before the stopped word with the stop on it,
+What it is read from (`engine/src/stops/`): the engine reads the words before the stopped word with the stop on it,
 and the words from the next word on as a fresh start, two words each way (a shorter window misses changes two words
 on; the build holds them against whole passages, below). The passage after a stop ends as the page does near a sūrah's
 end: where the page goes on after the sūrah, its last word is read joined to the next, else stopped. A passage cut
 inside an āyah is a word reference (`Ref::words` in `span.rs`). The words are put into the page as the pack reads it
 (`page.rs`; `packed` in `pack.rs`), and the items that differ from the pack page are kept. On the stopped word the rules
-the engine keeps there only as writing (`WRITING_AT_STOP`: the munfaṣil, the ṣilah of a hāʾ) are taken out with their
+the engine keeps there only as writing (`AtStop::Writing` in `keys.rs`: the munfaṣil, the ṣilah of a hāʾ) are taken out with their
 bars and marks (`writing_only`; docs/render.md, "Stop here"), and so is every rule that speaks of a hamzah the stop form
 changes, as it is read in waṣl (`hamzah_rules`): the form's hamzahs in waṣl and at the stop are compared by their letters
 and by whether each is eased (`changed_hamzahs`: one eased in both is kept), and a rule goes where its site
-(`hamzah_site`) is a changed one: the hamzah itself, the one after the letter, the word's opening one, or the ones a rule
+(`Site` in `keys.rs`) is a changed one: the hamzah itself, the one after the letter, the word's opening one, or the ones a rule
 asked at the word's first letter speaks of (`Site::About`: the sakt on the article, a listed word). A hamzah the form
 keeps keeps its rules. The sakt before the opening hamzah is a rule of the word before (`Site::Next`): where the form
 changes that hamzah the word before loses the rule with its bar, and is redrawn. Where the rāwī has no sakt there, it is
@@ -446,7 +446,7 @@ changes the word's text (every item of the page's `var` is placed too). A row is
 rules, its kind `cat` and reading `wajh`, and `cp`, the [start, end) code points of the letter the sign sits on in that
 text (`null` where the rule has no letter: nothing is drawn). An item with no text has no row.
 
-- `base`: as the stop data's (`base_hash` in `engine/src/stops.rs`). The publish compares it with the pack page of the
+- `base`: as the stop data's (`base_hash` in `engine/src/stops/format.rs`). The publish compares it with the pack page of the
   same build, and also fails on a pack page with no madd page or the reverse (`maddBaseProblems` in
   `web/scripts/built.ts`).
 - Which rules are placed and where (`engine/src/madd_place.rs`): the kinds `badal`, `munfasil`, `muttasil`,
@@ -459,7 +459,7 @@ text (`null` where the rule has no letter: nothing is drawn). An item with no te
   (decisions.md, "Squares for the lām and the rāʾ"). A reader that does not know them passes them over.
 
 All twenty ruwāt are built and published.
-`./mushaf build` writes it (`engine/src/madd_data.rs`): each bundle from the text of the pack bundle it has just made, into
+`./mushaf build` writes it (`engine/src/madd_data.rs`): each bundle from the pages of the pack bundle it has just made, into
 the layout's `madd_data/` (`build/madd_data/`, `build/indopak13/madd_data/` and so on). A build of some ruwāt keeps the others' bundles and
 index entries, as the stop data's does, where their packs are still there. The same run holds the files as written to the
 packs beside them and prints `madd: 12080 pages placed again, 0 problems`; a problem fails the build. It checks the index

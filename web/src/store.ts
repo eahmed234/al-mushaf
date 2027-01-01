@@ -49,7 +49,7 @@ export class MemoryStorage implements FileStorage {
 /** The browser's storage: IndexedDB. Chosen over the Cache API because the files are ours and keyed by name, not
  *  responses to requests (no Request/Response juggling, `list` is a key listing), and bytes go in and out as they
  *  are. It is the store a plain browser (the app build opened on localhost, the Android WebView if the shell has no
- *  Filesystem plugin) uses; the web demo does not use it. Not testable under node (no IndexedDB): run in Chromium. */
+ *  Filesystem plugin) uses; the web app does not use it. Not testable under node (no IndexedDB): run in Chromium. */
 export class IndexedDbStorage implements FileStorage {
   private db: Promise<IDBDatabase> | null = null;
   private readonly dbName: string;

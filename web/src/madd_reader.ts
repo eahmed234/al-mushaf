@@ -1,6 +1,6 @@
 /**
  * The madd signs in the reader (docs/render.md "The reader's shell"; ruled 2026-12-04, decisions.md "Marks, not bars"):
- * the one place that says how a page is drawn when its rāwī has madd data, so the reader (demo.ts) and the tests take
+ * the one place that says how a page is drawn when its rāwī has madd data, so the reader (reader.ts) and the tests take
  * the same path: where the page's madd signs sit (`MaddSide`, which comes with the page: src/readings.ts) → `maddView` (src/madd.ts) → `layoutPage`
  * with the ṭūl sign (src/madd_shapes.ts) and the madd kinds' bars off, and the squares under the lām and the rāʾ, which come with the
  * same data. No setting turns them off (the maintainer, 2026-12-24).

@@ -27,10 +27,10 @@ use crate::choices::{Asked, Choices, Resolved, Stop};
 use crate::data::{Res, yaml};
 use crate::decode::decode;
 use crate::engine::Engine;
+use crate::keys::{self, AtStop, Family};
 use crate::pack::product;
 use crate::rawi::{Rawi, Ruwat};
 use crate::record::{Capture, Under, Watch, capture_seen};
-use crate::records::{FARSH_FEATURE, Word};
 use crate::relations::{FarshRead, Offered, Scope, Selection, farsh_key};
 use crate::rules::hamz::article_lam;
 use crate::rules::{Ctx, Passage, RULES, Site, waqf};
@@ -39,9 +39,10 @@ use crate::slot::Slot;
 use crate::sound::{self, among, is, last_sounding, madd_letter, merged, unread};
 use crate::span::{Chosen, Ref};
 use crate::statements::ChoiceKey;
-use crate::stops::{self, Unread, WRITING_AT_STOP, hamzah_rules, hamzah_site};
+use crate::stops::{Unread, hamzah_rules};
 use crate::text::Cl;
 use crate::vocab::{Key, Val};
+use crate::words::{FARSH_FEATURE, Word};
 use crate::{diff, text, write};
 use foldhash::{HashMap, HashSet};
 use rayon::prelude::*;
@@ -49,6 +50,9 @@ use serde::Deserialize;
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+
+mod proper;
+pub use proper::{PROPER, Proper};
 
 /// What is held, by name.
 pub const CHECKS: [(&str, &str); 11] = [
@@ -256,7 +260,7 @@ pub fn claims(key: Key, v: Val, stop: bool) -> Vec<(At, Look)> {
                 (RaaHamzah, is(both || v == Val::ImalaHamza, Tilted, Flat)),
             ]
         }
-        k if k.name().starts_with("imala_") => match v {
+        k if k.stated().family == Family::Imala => match v {
             Val::Fath => vec![(Letter, Flat)],
             Val::ImalaBoth => vec![(Letter, Tilted), (Before, Tilted)],
             _ => vec![(Letter, Tilted)],
@@ -267,12 +271,11 @@ pub fn claims(key: Key, v: Val, stop: bool) -> Vec<(At, Look)> {
             (_, Key::IdghamKabir) => vec![(Letter, NoVowel), (Next, Doubled)],
             _ => vec![(Letter, NoVowel), (After, Doubled)],
         },
-        k if k.name().starts_with("kabir_") => vec![(Letter, NoVowel)],
+        k if k.stated().family == Family::KabirWay => vec![(Letter, NoVowel)],
         Key::IdghamGhunna => vec![(Next, is(v == Val::BilaGhunna, Doubled, Single))],
         Key::GhunnaLamRa => vec![(Next, is(v == Val::Ghunna, Single, Doubled))],
         Key::IdghamSaghirWord => vec![],
-        // (the classes of the idghām ṣaghīr)
-        k if k.name().starts_with("idgham_") => match v {
+        k if k.stated().family == Family::Saghir => match v {
             Val::Idgham => vec![(Letter, NoSukun), (Next, Doubled)],
             _ => vec![(Letter, Sukun)],
         },
@@ -432,12 +435,12 @@ pub fn line_says_drawn(s: &Seen, out: &mut Vec<Fault>) {
 
 /// The hamzahs a line speaks of, by the letter it was asked at.
 fn hamzahs(s: &Seen, l: &Line) -> Vec<Id> {
-    match hamzah_site(l.key.name()) {
-        Some(stops::Site::After) if l.about.is_empty() => s.of_word(l.word, l.letter.0 + 1).into_iter().collect(),
-        Some(stops::Site::Opening) if l.i != l.word => vec![Id(s.first[l.i])],
-        Some(stops::Site::Opening) => s.of_word(l.word, l.letter.0 + 1).into_iter().collect(),
-        Some(stops::Site::Next) => s.first.get(l.word + 1).map(|id| Id(*id)).into_iter().collect(),
-        Some(stops::Site::At) if l.about.is_empty() => vec![l.letter],
+    match l.key.stated().hamzah {
+        Some(keys::Site::After) if l.about.is_empty() => s.of_word(l.word, l.letter.0 + 1).into_iter().collect(),
+        Some(keys::Site::Opening) if l.i != l.word => vec![Id(s.first[l.i])],
+        Some(keys::Site::Opening) => s.of_word(l.word, l.letter.0 + 1).into_iter().collect(),
+        Some(keys::Site::Next) => s.first.get(l.word + 1).map(|id| Id(*id)).into_iter().collect(),
+        Some(keys::Site::At) if l.about.is_empty() => vec![l.letter],
         _ => l.about.clone(),
     }
 }
@@ -451,7 +454,7 @@ pub fn lost_line(s: &Seen, out: &mut Vec<Fault>) {
             let (a, b) = (place(before, *id).map(|j| before[j]), place(after, *id).map(|j| after[j]));
             a.is_some_and(|a| a.hamzah.is_some() && b.is_some_and(|b| a.untagged() == b.untagged()))
         };
-        for l in s.lines.iter().filter(|l| l.gone && !WRITING_AT_STOP.contains(&l.key.name())) {
+        for l in s.lines.iter().filter(|l| l.gone && l.key.stated().at_stop != AtStop::Writing) {
             let whole = if l.key == Key::HamzataynListed {
                 opening(before) == opening(after)
             } else {
@@ -863,177 +866,6 @@ fn faults(
     rows.par_iter().flat_map_iter(|row| row.iter().flat_map(one)).collect()
 }
 
-/// Signs that no reading of [`HELD`] writes and that are right, being proper to the readings that have them.
-pub struct Proper {
-    /// As [`said_signs`] names them.
-    pub signs: &'static [&'static str],
-    pub who: &'static str,
-    /// The only words that have them; where a rule writes them, one such word and `more`.
-    pub at: &'static [&'static str],
-    pub more: bool,
-    /// They have them at a stop alone.
-    pub stop: bool,
-    pub why: &'static str,
-}
-pub const PROPER: &[Proper] = &[
-    Proper {
-        signs: &[
-            "U+0627 U+06DC", "U+064A U+06DC", "letter U+06DC", "letter U+06DC end", "letter U+0653 U+06DC",
-            "letter U+0653 U+06DC end",
-        ],
-        who: "abu_jafar",
-        at: &["19:1:1"],
-        more: true,
-        stop: false,
-        why: "his sakt on each of the opening letters (idah 188)",
-    },
-    Proper {
-        signs: &["U+0640 U+0650 U+06EC"],
-        who: "abu_jafar",
-        at: &["2:40:2"],
-        more: true,
-        stop: false,
-        why: "an eased hamzah inside the word that has no seat: the dot on its kashida, with its kasrah (idah 112-113)",
-    },
-    Proper {
-        signs: &["U+0640 U+08F3"],
-        who: "abu_jafar",
-        at: &["33:51:5", "70:13:3"],
-        more: false,
-        stop: false,
-        why: "a sākin hamzah changed to a wāw (idah 102) before the wāw of the rasm: a small wāw on the hamzah's kashida",
-    },
-    Proper {
-        signs: &["U+064A U+064E U+0651 U+0653 U+0670"],
-        who: "khalaf_an_hamzah",
-        at: &["2:21:1"],
-        more: true,
-        stop: false,
-        why: "his idghām without ghunnah doubles the yāʾ (wafi 138), here the vocative's, which has a madd",
-    },
-    Proper {
-        signs: &["letter U+06E0 end"],
-        who: "hamzah kisai yaqub khalaf_ashir",
-        at: &["2:259:42", "6:90:6", "69:19:9", "69:20:5", "69:25:10", "69:26:4", "69:28:4", "69:29:3", "101:10:4"],
-        more: false,
-        stop: false,
-        why: "a hāʾ al-sakt read at a stop only (wafi 223, 372; idah 152)",
-    },
-    Proper {
-        signs: &["letter U+0651 U+065E"],
-        who: "ibn_amir",
-        at: &["57:10:30"],
-        more: false,
-        stop: false,
-        why: "the rafʿ (wafi 367) of a word whose rasm has the naṣb's alif after it",
-    },
-    Proper {
-        signs: &["letter U+0657 end"],
-        who: "yaqub",
-        at: &["4:90:11"],
-        more: false,
-        stop: false,
-        why: "the naṣb with tanwīn of a tāʾ al-taʾnīth written open, so with no alif after it (idah 233)",
-    },
-    Proper {
-        signs: &["U+0648 U+064E U+0651 U+06E2"],
-        who: "yaqub",
-        at: &["6:108:10"],
-        more: false,
-        stop: false,
-        why: "a doubled wāw with a fatḥ tanwīn (idah 250) before a bāʾ",
-    },
-    Proper {
-        signs: &["letter U+0653 U+065C U+0670"],
-        who: "hamzah khalaf_ashir",
-        at: &["26:61:2"],
-        more: false,
-        stop: false,
-        why: "a tilted rāʾ whose small alif has a madd (budur 232)",
-    },
-    // of a stop: decisions.md, "Stop forms keep the rasm"
-    Proper {
-        signs: &[
-            "U+0627 U+065C", "U+0627 U+065C end", "U+0627 U+06EC end", "U+0648 U+06EC end", "U+064A U+06EC end",
-            "U+0648 U+0651", "U+0648 U+0651 end", "U+064A U+0651 end",
-        ],
-        who: "hamzah hisham",
-        at: &["5:29:4"],
-        more: true,
-        stop: true,
-        why: "a hamzah stopped on: eased, its seat with the dot, below an alif for a kasrah; or merged into the wāw or \
-              yāʾ before it",
-    },
-    Proper {
-        signs: &[
-            "U+0627 U+064F U+06E7", "U+0640 U+064E U+06E7", "U+0640 U+064F U+06E7", "U+0640 U+08F3", "U+0648 U+06E7",
-            "U+0649 U+0650 U+08F3", "U+0649 U+08F3", "U+0671 U+0670", "U+06E6 U+064F",
-        ],
-        who: "hamzah",
-        at: &["2:283:16"],
-        more: true,
-        stop: true,
-        why: "a hamzah changed at a stop to another letter than its seat's: that letter small, over the seat, a \
-              kashida or the hamzat al-waṣl, or in its place",
-    },
-    Proper {
-        signs: &["U+0627 U+065C U+06EC", "U+0640 U+065C U+06EC"],
-        who: "hamzah",
-        at: &["53:11:5"],
-        more: true,
-        stop: true,
-        why: "a hamzah eased at a stop that keeps its imālah (budur 232)",
-    },
-    Proper {
-        signs: &["U+0640 U+0653 U+0670"],
-        who: "hamzah",
-        at: &["60:4:14"],
-        more: false,
-        stop: true,
-        why: "the small alif after a hamzah eased on a kashida has a kashida of its own, and its madd",
-    },
-    Proper {
-        signs: &["letter U+0657 U+065C", "letter U+0651 U+0657 U+065C"],
-        who: "warsh abu_amr hamzah kisai khalaf_ashir",
-        at: &["20:129:9"],
-        more: true,
-        stop: true,
-        why: "the alif under a fatḥ tanwīn, tilted at a stop alone (wafi 156-157), where the word keeps its tanwīn as written on",
-    },
-    Proper {
-        signs: &["U+0648 U+0657 U+065C", "letter U+064B U+065C"],
-        who: "warsh abu_amr shuba hamzah kisai khalaf_ashir",
-        at: &["20:58:14", "75:36:5"],
-        more: true,
-        stop: true,
-        why: "the same",
-    },
-    Proper {
-        signs: &["U+0648 U+064B U+065C"],
-        who: "hamzah kisai khalaf_ashir",
-        at: &["79:16:6"],
-        more: false,
-        stop: true,
-        why: "the same",
-    },
-    Proper {
-        signs: &["U+0626 U+065C", "U+064A U+0651 U+065C"],
-        who: "kisai",
-        at: &["98:6:16"],
-        more: true,
-        stop: true,
-        why: "the letter before a hāʾ al-taʾnīth, tilted at a stop (wafi 158)",
-    },
-    Proper {
-        signs: &["U+0649 U+0653 U+0670"],
-        who: "ruways",
-        at: &["5:31:13", "11:72:2", "12:84:4", "25:28:1", "39:56:4"],
-        more: false,
-        stop: true,
-        why: "the hāʾ al-sakt of the lament at a stop, the alif before it with its full madd (idah 151)",
-    },
-];
-
 /// A letter's signs are some that a reading of [`HELD`] writes, or of `proper`; and each of those readings writes each of
 /// these.
 pub fn signs_known(rows: &[Vec<Written>], proper: &[Proper]) -> Vec<(Rawi, Fault)> {
@@ -1173,7 +1005,7 @@ impl<'e> Row<'e> {
                 letter: a.letter,
                 about: vec![],
                 own: vec![],
-                gone: (last && (gone.own.contains(&at) || WRITING_AT_STOP.contains(&a.key.name())))
+                gone: (last && (gone.own.contains(&at) || a.key.stated().at_stop == AtStop::Writing))
                     || (before && gone.before.contains(&at)),
             };
             if matches!(a.key, Key::HamzMufradListed | Key::NaqlListed | Key::HadhfDamm) {
@@ -1428,8 +1260,8 @@ impl<'e> Row<'e> {
                 let choice: Chosen = slots.iter().map(|s| farsh_key(*s)).zip(now.iter().cloned()).collect();
                 match self.e.choices(self.rawi, Ref::words(*a, *b), Some(false), &choice, false)?.read(&choice, false) {
                     Ok(_) => passage.push(now),
-                    Err(e) if e.contains("taḥrīr") => {}
-                    Err(e) => return Err(e),
+                    Err(e) if e.is_refusal() => {}
+                    Err(e) => return Err(e.into()),
                 }
             }
             farsh_tie(&Tie { row: row.id.clone(), words, allowed: row.allowed.clone(), whole, passage }, &mut self.out);
@@ -1476,7 +1308,7 @@ fn known_again(was: &[Seg], now: &mut [Seg]) {
 
 /// The lines of some words as a choice has them.
 fn asks(c: &Choices, words: &[Word], r: &Resolved, of: &dyn Fn(&Asked) -> bool) -> Vec<Asks> {
-    let ways = |r: &crate::records::Rule| r.wujuh.iter().map(|w| w.0.clone()).collect::<Vec<_>>();
+    let ways = |r: &crate::words::Rule| r.wujuh.iter().map(|w| w.0.clone()).collect::<Vec<_>>();
     let mut n = vec![0; words.len()];
     let mut lines = vec![];
     for k in c.recorded(r) {

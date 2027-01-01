@@ -1,4 +1,4 @@
-/** The pages drawn ahead of a turn (demo.ts): what tells one drawing from another, and a small cache of the last few. */
+/** The pages drawn ahead of a turn (reader.ts): what tells one drawing from another, and a small cache of the last few. */
 
 /** Everything that changes how a page is drawn. A field added here is in the key at once. */
 export interface Drawing {

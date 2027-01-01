@@ -240,21 +240,6 @@ fn build(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
     Ok(right)
 }
 
-/// The keys that no row of the whole record has as a rule, so that a change of what reads them is not caught by it. Each is
-/// held by a test of its own, or has no reading to hold.
-const NOT_RECORDED: [&str; 10] = [
-    "count",             // no values: the verse count is read, not drawn as a rule
-    "waqf_hamz",         // what the stop forms read, not a rule
-    "waqf_madhhab_order", // their order, not a rule
-    "waqf_ha_tanith",    // whether a hāʾ al-taʾnīth is read at a stop, not a rule
-    "madd_lazim",        // a case of the madd table, not a choice
-    "madd_lazim_harfi",  // the same
-    "hamzatayn_waqf",    // read at a stop inside an āyah
-    "imala_listed_stop", // the same (26:61:2)
-    "ghunna_lam_ra",     // of a reading that is not in the record
-    "sakt_mawsul",       // the same
-];
-
 fn record(a: &mut Args, place: &Place, take: bool, ruwat: &[&str]) -> Res<ExitCode> {
     let surahs = a.take("surah").map(|s| numbers(&s)).transpose()?.unwrap_or_default();
     let show = if take { None } else { shown(a)? };
@@ -361,12 +346,14 @@ fn report(n: &Now, show: usize) {
 /// Every key is a rule of some row, but those said not to be.
 fn covered(e: &Engine, now: &[Now]) -> bool {
     let has: BTreeSet<&str> = now.iter().flat_map(|n| n.keys.iter().map(|k| k.as_str())).collect();
-    let keys = e.st.keys.keys().map(|k| k.name());
-    let bare: Vec<&str> = keys.filter(|k| !has.contains(k) && !NOT_RECORDED.contains(k)).collect();
+    let of = |recorded: bool| {
+        e.st.keys.keys().filter(move |k| k.stated().recorded == recorded).map(|k| k.name())
+    };
+    let bare: Vec<&str> = of(true).filter(|k| !has.contains(k)).collect();
     if !bare.is_empty() {
         println!("no row of the record has a rule of: {}", bare.join(", "));
     }
-    let held: Vec<&str> = NOT_RECORDED.into_iter().filter(|k| has.contains(k)).collect();
+    let held: Vec<&str> = of(false).filter(|k| has.contains(k)).collect();
     if !held.is_empty() {
         println!("said not to be recorded, and a row has a rule of: {}", held.join(", "));
     }

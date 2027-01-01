@@ -5,7 +5,7 @@
 use crate::base;
 use crate::data::{Data, Group};
 use crate::decode::decode;
-use crate::rawi::{Rawi, Ruwat};
+use crate::rawi::Ruwat;
 use crate::seg::*;
 use crate::slot::Slot;
 use crate::sound::{among, is, madd_letter};
@@ -188,11 +188,4 @@ pub fn of_slot(d: &Data, slot: Slot) -> (Vec<Variant>, Vec<Problem>) {
         }
     }
     (vs, problems)
-}
-
-/// The rāwī's variants among a place's, the base group included where they are in it alongside another (khulf); none where
-/// they read Ḥafṣ's word.
-pub fn for_rawi(vs: &[Variant], r: Rawi) -> Vec<&Variant> {
-    let mine: Vec<&Variant> = vs.iter().filter(|v| v.readers.has(r)).collect();
-    if mine.iter().all(|v| v.base) { vec![] } else { mine }
 }

@@ -329,7 +329,8 @@ class RasAyStop(unittest.TestCase):
 
     def test_a_planted_fault_is_seen(self):
         """The place no verse end of Warsh's count: the two wujūh of any word come back."""
-        with planted({"statements/tags.yaml": lambda t: t["ras_ay:madani2"].remove("20:59:8")}) as m:
+        place = {"slot": "20:59:8", "ends": ["kufi"]}
+        with planted({"counts.yaml": lambda t: t["surahs"][20]["places"].append(place)}) as m:
             self.assertEqual(sorted(wujuh("warsh", "20:59:8", m)), ["fath", "taqlil"])
 
 

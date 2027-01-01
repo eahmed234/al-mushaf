@@ -62,7 +62,7 @@
 //! [`unread_maddahs`] names a maddah of a text that none of these reads: the check that a sign never stands for a length nobody
 //! gave.
 //!
-//! Two rules of a letter's sound ([`SOUND`]), which are no madd, take a sign under their letter (the reader's squares):
+//! Two rules of a letter's sound ([`Sign::Square`]), which are no madd, take a sign under their letter (the reader's squares):
 //!
 //! - **rāʾ** (`tarqiq_ra`): the word's last rāʾ with a fatḥah or a ḍammah, tanwīn or not; the word's only rāʾ where none has
 //!   (firq 26:63, a stop). A rāʾ with a kasrah is read thin by all (wafi 164) and has no rule.
@@ -70,6 +70,9 @@
 //!   over. The lām of the Name has no square, heavy or light, as nowhere on the page: al-Sūsī's three (2:55:9, 9:94:18, 9:105:4)
 //!   have no row. Both are held to the engine's own letters by tests/test_madd_place.py.
 use crate::data::{Res, yaml};
+use crate::keys::Sign;
+use crate::pack::{At, Pack};
+use crate::page::{self, View};
 use crate::text::{self, Cl, DAGGER, DAMMA, FATHA, HAMZA_ABOVE, HAMZA_BELOW, IMALA, KASRA, MADDAH, SHADDA, SMALL_WAW, SMALL_YA, SUKUN,
     TASHIL, TATWEEL, WASL, ZERO, is_pause, is_vowel};
 use foldhash::HashMap;
@@ -77,6 +80,8 @@ use indexmap::{IndexMap, IndexSet};
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use crate::vocab::Key;
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -86,18 +91,45 @@ pub const ALIFS: [(&str, u8); 4] = [("qasr", 1), ("tawassut", 2), ("tul", 3), ("
 /// The lengths a reading beside the twenty may have between those: each has the sign of the tawassuṭ, for no print of such a
 /// reading is read yet. Its own files list them and the twenty's do not.
 pub const BETWEEN: [(&str, u8); 2] = [("fuwayq_qasr", 2), ("fuwayq_tawassut", 2)];
-/// The madd keys whose length the sign shows (their wujūh are lengths).
-pub const GRADED: [&str; 9] =
-    ["badal", "munfasil", "muttasil", "muttasil_isqat", "madd_arid", "lin_hamz", "madd_lazim_haraka", "madd_lazim_lin", "madd_lazim"];
-/// The rules of a letter's sound, not of a madd: the rāʾ with tarqīq and the lām with taghlīẓ take a square under the letter.
-pub const SOUND: [&str; 2] = ["tarqiq_ra", "taghliz_lam"];
 /// Every kind placed, in the order of a word's rows. (`madd_lazim` is no rule's: [`Rule::text_places`] alone names it. One that
 /// came would have no letter, which the check finds.)
-fn kinds() -> impl Iterator<Item = &'static str> {
-    GRADED.into_iter().chain(["silah_mim_hamza"]).chain(SOUND)
+const KINDS: [Key; 12] = [
+    Key::Badal,
+    Key::Munfasil,
+    Key::Muttasil,
+    Key::MuttasilIsqat,
+    Key::MaddArid,
+    Key::LinHamz,
+    Key::MaddLazimHaraka,
+    Key::MaddLazimLin,
+    Key::MaddLazim,
+    Key::SilahMimHamza,
+    Key::TarqiqRa,
+    Key::TaghlizLam,
+];
+/// (they are the keys that say they have a sign, and no other)
+const _: () = {
+    let mut i = 0;
+    while i < Key::ALL.len() {
+        let (mut listed, mut k) = (false, 0);
+        while k < KINDS.len() {
+            listed |= KINDS[k] as u8 == Key::ALL[i] as u8;
+            k += 1;
+        }
+        assert!(listed == Key::ALL[i].sign().is_some(), "KINDS is not the keys with a sign");
+        i += 1;
+    }
+};
+/// The kinds with this sign.
+pub fn signed(sign: Sign) -> impl Iterator<Item = &'static str> {
+    KINDS.into_iter().filter(move |k| k.sign() == Some(sign)).map(Key::name)
 }
-const LAZIM: &str = "madd_lazim";
-const MUNFASIL: &str = "munfasil";
+/// Whether the sign of a category's rules shows a length.
+fn graded(cat: &str) -> bool {
+    signed(Sign::Length).any(|k| k == cat)
+}
+const LAZIM: &str = Key::MaddLazim.name();
+const MUNFASIL: &str = Key::Munfasil.name();
 
 /// Small high rounded zero: a letter written, not read.
 const SILENT: char = '\u{6df}';
@@ -421,63 +453,94 @@ impl Rule {
 
 /// The length of a kind's wajh in alifs; none for a reading name the decision gives no length for (left as the text has it).
 pub fn alifs(cat: &str, wajh: Option<&str>) -> Option<u8> {
-    let of = ALIFS.iter().chain(&BETWEEN).find(|a| Some(a.0) == wajh).filter(|_| GRADED.contains(&cat))?;
+    let of = ALIFS.iter().chain(&BETWEEN).find(|a| Some(a.0) == wajh).filter(|_| graded(cat))?;
     Some(of.1)
 }
 
 // --- over the pages of a pack ----------------------------------------------------------------------------------------
 
-/// A pack's page, what is read of it here (docs/packs.md).
+/// A pack's page, what is read of it here (docs/packs.md): of the page as it is made ([`Page::of`]), or of its file.
 #[derive(Deserialize)]
 #[serde(try_from = "Written")]
-pub struct Page {
-    /// The default view as the file has it, and its words.
-    pub view: Value,
-    words: Vec<Item>,
+pub struct Page<'a> {
+    /// The default view.
+    pub view: Viewed<'a>,
+    /// Its words.
+    words: Vec<Item<'a>>,
     /// The words under other choices.
-    others: Vec<Item>,
-    keys: Vec<PageKey>,
+    others: Vec<Item<'a>>,
+    keys: Vec<PageKey<'a>>,
     /// The text of the word after the page's last, where the page ends inside an āyah.
-    after: Option<String>,
+    after: Option<Cow<'a, str>>,
+}
+/// A page's default view, as it is made or as a file has it.
+pub enum Viewed<'a> {
+    Made(&'a View<At>),
+    Written(Value),
+}
+impl<'a> Page<'a> {
+    pub fn of(p: &'a Pack) -> Page<'a> {
+        let word = |i: &'a page::Item<At>| if let page::Item::Word(w) = i { Some(Item::of(w)) } else { None };
+        Page {
+            view: Viewed::Made(&p.view),
+            words: p.view.words().map(Item::of).collect(),
+            others: p.var.values().flat_map(|v| v.1.values()).filter_map(word).collect(),
+            keys: p.keys.iter().map(|k| PageKey(k.0.as_str().into(), k.1.as_slice().into(), IgnoredAny)).collect(),
+            after: p.after.as_deref().map(Cow::from),
+        }
+    }
 }
 #[derive(Default, Deserialize)]
 #[serde(default)]
 struct Written {
     view: Value,
-    var: IndexMap<String, (IgnoredAny, IndexMap<String, Item>)>,
-    keys: Vec<PageKey>,
+    var: IndexMap<String, (IgnoredAny, IndexMap<String, Item<'static>>)>,
+    keys: Vec<PageKey<'static>>,
     after: Option<String>,
 }
-impl TryFrom<Written> for Page {
+impl TryFrom<Written> for Page<'_> {
     type Error = serde_json::Error;
-    fn try_from(p: Written) -> Result<Page, serde_json::Error> {
+    fn try_from(p: Written) -> Result<Self, serde_json::Error> {
         let lines = p.view["lines"].as_array().into_iter().flatten();
         let items = lines.filter_map(|l| l["items"].as_array()).flatten().filter(|i| i["t"] == "word");
         let words = items.map(Item::deserialize).collect::<Result<_, _>>()?;
         let others = p.var.into_values().flat_map(|v| v.1.into_values()).filter(|i| i.t == "word").collect();
-        Ok(Page { view: p.view, words, others, keys: p.keys, after: p.after })
+        Ok(Page { view: Viewed::Written(p.view), words, others, keys: p.keys, after: p.after.map(Cow::from) })
     }
 }
 #[derive(Deserialize)]
-struct PageKey(String, Vec<String>, #[serde(default)] IgnoredAny);
+struct PageKey<'a>(Cow<'a, str>, Cow<'a, [String]>, #[serde(default)] IgnoredAny);
+/// What is read here of an item: a file or a question may have no more of it than this.
 #[derive(Deserialize)]
-pub struct Item {
-    t: String,
+pub struct Item<'a> {
+    t: Cow<'a, str>,
     #[serde(default)]
     pub slot: String,
     #[serde(default)]
-    text: Option<String>,
+    text: Option<Cow<'a, str>>,
     #[serde(default)]
-    hafs: Option<String>,
+    hafs: Option<Cow<'a, str>>,
     #[serde(default)]
-    rules: Vec<Own>,
+    rules: Vec<Own<'a>>,
 }
 #[derive(Clone, PartialEq, Deserialize)]
-struct Own {
-    cat: String,
-    wajh: String,
+struct Own<'a> {
+    cat: Cow<'a, str>,
+    wajh: Cow<'a, str>,
     #[serde(default)]
     off_page: bool,
+}
+impl<'a> Item<'a> {
+    fn of(w: &'a page::WordItem<At>) -> Item<'a> {
+        let own = |r: &'a page::Own| Own { cat: (&*r.cat).into(), wajh: (&*r.wajh).into(), off_page: r.off_page };
+        Item {
+            t: "word".into(),
+            slot: w.slot.to_string(),
+            text: w.text.as_deref().map(Cow::from),
+            hafs: w.hafs.as_deref().map(Cow::from),
+            rules: w.rules.iter().map(own).collect(),
+        }
+    }
 }
 
 /// A madd of a word: its rule's index among the word's own (none: a length no rule names), its kind and reading, and its
@@ -505,16 +568,16 @@ pub fn badal_listed(root: &Path) -> Res<BTreeSet<String>> {
 /// The length of the munfaṣil a rāwī has on these pages where it is written with a maddah: the one he has besides qaṣr, for
 /// which the texts have none; of several with one sign, the first. None where he has qaṣr alone, or two with a sign each (no
 /// text could tell which).
-pub fn munfasil_of<'a>(pages: impl Iterator<Item = &'a Page>) -> Option<&'a str> {
+pub fn munfasil_of<'a>(pages: impl Iterator<Item = &'a Page<'a>>) -> Option<&'a str> {
     let keys = pages.flat_map(|p| &p.keys).filter(|k| k.0 == MUNFASIL);
-    let got: IndexSet<&str> = keys.flat_map(|k| &k.1).map(|w| w.as_str()).filter(|w| *w != "qasr").collect();
+    let got: IndexSet<&str> = keys.flat_map(|k| &*k.1).map(|w| w.as_str()).filter(|w| *w != "qasr").collect();
     let signs: BTreeSet<_> = got.iter().map(|w| alifs(MUNFASIL, Some(w))).collect();
     got.first().copied().filter(|_| signs.len() == 1)
 }
 
 /// Every word item of a page (the default view's words, then each variant of `var`) with the text of the word after it: the
 /// next on the page, and for the page's last word the pack's `after`.
-pub fn page_items(p: &Page) -> Vec<(&Item, Option<&str>)> {
+pub fn page_items<'a>(p: &'a Page) -> Vec<(&'a Item<'a>, Option<&'a str>)> {
     let ws = &p.words;
     let mut nxt: HashMap<&str, Option<&str>> = HashMap::default();
     for (k, w) in ws.iter().enumerate() {
@@ -541,8 +604,8 @@ impl Rule {
         let of = Of { nxt, listed: listed.contains(&it.slot), isqat };
         let (cls, at): (Vec<Cl>, Vec<Range>) = split(w).into_iter().unzip();
         let mut out = vec![];
-        for cat in kinds() {
-            let own: Vec<(usize, &str)> = rules.iter().enumerate().filter(|(_, r)| r.cat == cat).map(|(i, r)| (i, r.wajh.as_str())).collect();
+        for cat in KINDS.map(Key::name) {
+            let own: Vec<(usize, &str)> = rules.iter().enumerate().filter(|(_, r)| r.cat == cat).map(|(i, r)| (i, &*r.wajh)).collect();
             if own.is_empty() || (cat == "taghliz_lam" && the_name(w)) {
                 continue;
             }
@@ -576,7 +639,7 @@ impl Rule {
                 }
             }
             let (cls, at): (Vec<Cl>, Vec<Range>) = split(w).into_iter().unzip();
-            let graded = rows.iter().filter(|r| GRADED.contains(&r.cat.as_str())).filter_map(|r| r.cp);
+            let graded = rows.iter().filter(|r| graded(&r.cat)).filter_map(|r| r.cp);
             let taken: Vec<usize> = graded.filter_map(|cp| at.iter().position(|a| *a == cp)).collect();
             let [lazim, own] = self.text_places(&cls, nxt, &taken);
             for (cat, wajh, ks) in [(LAZIM, Some("ishba"), lazim), (MUNFASIL, munfasil, own)] {

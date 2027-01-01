@@ -138,6 +138,12 @@ class Mushaf:
             return got["ok"]
         return switch
 
+    def candidates(self, rawi: str, ref: str, stop: bool | None = None) -> dict[str, set[str]]:
+        """slot → every text the rāwī's reading gives the word, in the order of the passage: the default's, and what one switch
+        makes of it. A switch the relations refuse alone is tried with one of another key too, and so are two whose rules meet
+        on a word (`switches` in engine/src/record.rs, whose texts the record holds)."""
+        return {s: set(t) for s, t in self.ask("candidates", rawi=rawi, ref=ref, stop=stop).items()}
+
     def farsh_texts(self, rawi: str, slot: str) -> dict[str, list[str]]:
         """The rāwī's farsh readings of a word, the default first: the `farsh:<slot>` value → the readings it writes."""
         return self.ask("farsh_texts", rawi=rawi, slot=slot)

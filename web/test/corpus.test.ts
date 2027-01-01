@@ -30,6 +30,7 @@ import { labelsOf } from "./units/views.ts";
 import { checkDump, checkLabels, checkQuarters, checkShaped, checkView, layoutUnmarked } from "./view_checks.ts";
 import { SectionsFailed } from "./sections.ts";
 import { checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, cat, modelCatalogue, PACKS, randomChoices, readVectors, refusalOf, refusedOn, selection } from "./pack_checks.ts";
+import { READER_FILES } from "./reader_sources.ts";
 
 const shaper = await loadShaper();
 const ctx: ViewCtx = { shaper, geom: readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH), fontSha: createHash("sha256").update(fontBytes()).digest("hex") };
@@ -159,7 +160,7 @@ test("the checks of every page do not import the interface's sentences: a change
   const found = (files: string[]) => words.filter((f) => files.includes(f));
   for (const f of words) assert.ok(existsSync(f), f);
   for (const u of Object.values(units)) assert.deepEqual(found(codeFiles(u)), [], u.id);
-  assert.deepEqual(found(importsOf([join(REPO, "web/src/demo.ts")])), words);   // (broken input: the reader itself, which has them all)
+  assert.deepEqual(found(importsOf([join(REPO, "web/src/reader.ts")])), words);   // (broken input: the reader itself, which has them all)
 });
 
 test("importsOf: each way a module is imported, through others and round in a circle; not a comment, a string, a file no one imports, or one of types alone", () => {
@@ -196,7 +197,7 @@ test("each unit's code key has every file node loads and reads to check an item 
     for (const f of mine(id)) assert.deepEqual(left(files.filter((x) => relative(REPO, x) !== f), id), [f], `${id}: ${f}`);
     // and the key of what runs any unit, with nothing of the unit's own
     assert.ok(left(importsOf(ENTRIES), id).includes(`web/test/units/${UNITS[id].module}`), id);
-    for (const f of ["src/demo.ts", "src/stopgroups.ts", "test/layout.test.ts"]) { assert.ok(existsSync(join(REPO, "web", f)), f); assert.ok(!files.includes(join(REPO, "web", f)), `${id}: ${f}`); }
+    for (const f of [...READER_FILES, "src/stopgroups.ts", "test/layout.test.ts"]) { assert.ok(existsSync(join(REPO, "web", f)), f); assert.ok(!files.includes(join(REPO, "web", f)), `${id}: ${f}`); }
   }
   // broken input: a unit held to the key of one that runs other checks
   assert.deepEqual(left(codeFiles(units.views), "madd").filter((f) => f.startsWith("web/scripts/")), ["web/scripts/madd_collisions.ts", "web/scripts/page_layouts.ts"]);

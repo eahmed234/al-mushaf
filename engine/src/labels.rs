@@ -69,16 +69,6 @@ impl Labels {
     }
 }
 
-/// The table of a category that is read at a table's listed words alone, whose rules name none.
-pub fn listed_only(category: &str) -> Option<&'static str> {
-    Some(match category {
-        "ya_zaida_listed" => "ya_zaida",
-        "imala_listed" => "imala",
-        "naql_listed" => "naql",
-        _ => return None,
-    })
-}
-
 /// The pages a stop form rests on, by its label, a form of two hamzahs on both forms'. None for a label not here.
 pub fn waqf_pages(label: &str) -> Vec<&'static str> {
     const RASM: [&str; 3] = ["budur 91-92", "budur 209", "wafi 119-120"];

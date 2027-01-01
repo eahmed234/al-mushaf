@@ -6,6 +6,10 @@
 # count the book reports a khulf in (`khulf_default`: the side its total counts), `bayan_ends` al-Bayān's own where it
 # differs (the six counts it covers), `word` the spine's word at the slot. `totals` are al-Bayān's per sūrah (the Ḥimṣī
 # has none there; faraid 26 gives its whole: 6232).
+# `ras_ay`: the sūrahs whose verse ends are the ruʾūs al-āy of the imālah, each rāwī's by his own count.
+ras_ay:
+  surahs: [20, 53, 70, 75, 79, 80, 87, 91, 92, 93, 96]
+  cite: wafi 146
 surahs:
   1:
     totals:

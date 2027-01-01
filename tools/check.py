@@ -315,7 +315,7 @@ def read_row(root: Path, rawi: str, sura: int, known: dict) -> dict:
     import checks.api as A
     from checks.kfgqpc import FILES
     m, ref = _mushaf(root), str(sura)
-    others = A.candidates(m, rawi, ref)
+    others = m.candidates(rawi, ref, stop=False)
     verdicts = {}
     if rawi in FILES:
         verdicts = {s: [st, k, known.get((rawi, s))] for s, (st, k) in A.check(rawi, sura, m)["status"].items()}

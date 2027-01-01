@@ -22,7 +22,7 @@ const OLD = /--(?:ground|paper|green|green-dark|gold|gold-text|outline|hair|grab
 const old = (text: string) => [...new Set(text.match(OLD) ?? [])];
 
 /** The variables `page` asks for that neither tokens.css, the page itself nor the reader's code gives it. */
-const code = readdirSync(new URL("../src/", import.meta.url)).filter((f) => f.endsWith(".ts")).map((f) => read(`src/${f}`)).join("\n");
+const code = readdirSync(new URL("../src/", import.meta.url), { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts")).map((f) => read(`src/${f}`)).join("\n");
 const given = new Set([...`${tokens}\n${html}`.matchAll(/(--[\w-]+)\s*:/g), ...code.matchAll(/setProperty\("(--[\w-]+)"/g)].map((m) => m[1]));
 const unknown = (page: string) => [...new Set([...page.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]))].filter((v) => !given.has(v));
 

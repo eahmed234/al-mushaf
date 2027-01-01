@@ -2,7 +2,7 @@
 //! reads it. render/shawahid_data.py holds data/shawahid to it, and has the names' meanings.
 //!
 //! A ruling's name is its key's category; `form:X`, `start:X`, `ends:X`, `ways:X`, `resume:` and `stopopt:X` are the stop
-//! panel's, `rel:X` a row of the relation, one name for the rows that differ only in their place (the names web/src/demo.ts
+//! panel's, `rel:X` a row of the relation, one name for the rows that differ only in their place (the names web/src/reader.ts
 //! asks with). The farsh is not here.
 use crate::data::{Res, yaml_files, yaml_loose};
 use crate::layout::LAYOUTS;

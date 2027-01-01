@@ -1,6 +1,6 @@
 /** Back closes an open sheet or card on a phone instead of leaving the page. One history entry is pushed over the reading
  *  when one opens; closed any other way, it is popped, so that Back never needs two presses. The reading's own entries
- *  (demo.ts `saveState`) go through `write`, so that a change made while a sheet is open neither is lost to Back nor
+ *  (reader.ts `saveState`) go through `write`, so that a change made while a sheet is open neither is lost to Back nor
  *  leaves an entry that does nothing. */
 
 export interface HistoryLike {

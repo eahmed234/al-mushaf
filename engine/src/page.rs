@@ -5,17 +5,19 @@
 //! ends a sūrah. The words before the page and after it are context and are not in the view. Ḥafṣ's reading, which the
 //! view compares with, is read over the same span with the same stop.
 use crate::api::Mushaf;
+use crate::choices::NotRead;
 use crate::data::Res;
 use crate::diff::{self, Tag};
 use crate::joins;
+use crate::keys::Family;
 use crate::layout::{Font, Layout, Row, RowKind, Ruku, Source};
 use crate::rawi::Rawi;
-use crate::records::Word;
 use crate::rules::Join;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
 use crate::text;
 use crate::vocab::Key;
+use crate::words::Word;
 use foldhash::{HashMap, HashSet};
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
@@ -188,23 +190,12 @@ pub struct Note<R> {
     pub clusters: Option<Vec<usize>>,
 }
 
-/// Rules of a letter's sound alone, on thousands of a rāwī's words: a word's card lists them and the view marks nothing
-/// (the reader's squares are placed by the madd data, `madd_place.rs` `SOUND`).
-const NO_BAR: [&str; 2] = ["tarqiq_ra", "taghliz_lam"];
-/// The letter before hāʾ al-taʾnīth at a stop, which al-Kisāʾī alone may tilt.
-const HA_TANITH: [&str; 2] = ["imala_ha_tanith", "imala_ha_tanith_all"];
-/// Rules that only readings beside the twenty have a choice in.
-const OTHER_WAYS: [&str; 2] = ["ghunna_lam_ra", "sakt_mawsul"];
-/// Rules the card says and the page never signs (decisions.md, Rendering, "Stops"): the ways of al-Sūsī's merged letter,
-/// whose merge has its own mark.
-const SAID_ONLY: [&str; 7] =
-    ["kabir_damm", "kabir_kasr", "kabir_sakin", "kabir_sakin_damm", "kabir_madd", "kabir_madd_kasr", "kabir_madd_damm"];
-
 /// Two rules of one word, each with its value, are one reading of it. The fatḥ is one sound whatever class of imālah a word
 /// is looked up by: 39:56:4 ends in its alif for Ḥafṣ (`imala_ya`) and in an added yāʾ for Abū Jaʿfar's two, where the
 /// listed entry of the word is what is left (`imala_listed`), and all of them read the fatḥ.
 fn same_sound(a: (&str, &str), b: (&str, &str)) -> bool {
-    let fath = |(cat, wajh): (&str, &str)| cat.starts_with("imala_") && wajh == "fath";
+    let imala = |cat: &str| Key::parse(cat).is_some_and(|k| k.stated().family == Family::Imala);
+    let fath = |(cat, wajh): (&str, &str)| wajh == "fath" && imala(cat);
     a == b || (fath(a) && fath(b))
 }
 
@@ -391,11 +382,11 @@ impl Render {
         self.m.hafs(read.at, read.stop)
     }
 
-    pub fn page(&self, r: Rawi, page: u32, choice: &Chosen) -> Res<View<u32>> {
+    pub fn page(&self, r: Rawi, page: u32, choice: &Chosen) -> Result<View<u32>, NotRead> {
         let rows = self.l.page(page)?;
         let read = self.read_of(r, rows, choice)?;
         let words = self.m.read(r, read.at, read.stop, choice, true)?;
-        self.view(r, Some(page), rows, choice, &words, &self.hafs(read)?)
+        Ok(self.view(r, Some(page), rows, choice, &words, &self.hafs(read)?)?)
     }
 
     /// The view of some lines, from the words of their span (`read_of`): the rāwī's with their marks, and Ḥafṣ's.
@@ -469,8 +460,8 @@ impl Render {
         }
         let mut bars: HashMap<Slot, Vec<u32>> = HashMap::default();
         for x in &rules {
-            let said = NO_BAR.contains(&&*x.cat) || SAID_ONLY.contains(&&*x.cat);
-            if x.differs && !x.placed && !x.off_page && !said {
+            let bar = || Key::parse(&x.cat).is_none_or(|k| k.stated().bar);
+            if x.differs && !x.placed && !x.off_page && bar() {
                 bars.entry(x.slot).or_default().push(x.id);
             }
         }
@@ -605,10 +596,7 @@ impl Render {
     /// Whether it is Ḥafṣ's own sound of a rāʾ, a lām or the letter before hāʾ al-taʾnīth at a stop, or what he reads where
     /// only other ways than the twenty's have a choice: his reading records none of these, so the statements say it.
     fn as_hafs(&self, cat: &str, wajh: &str, s: Slot) -> Res<bool> {
-        if ![&NO_BAR, &HA_TANITH, &OTHER_WAYS].iter().any(|l| l.contains(&cat)) {
-            return Ok(false);
-        }
-        let key = Key::parse(cat).ok_or_else(|| format!("{cat} is no key"))?;
+        let Some(key) = Key::parse(cat).filter(|k| k.stated().asks_hafs) else { return Ok(false) };
         let a = self.m.e.st.resolve(Rawi::HAFS, key, s.spine(), Default::default())?;
         Ok(a.values[0].name() == wajh)
     }

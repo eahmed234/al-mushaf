@@ -12,7 +12,7 @@ macro_rules! vocab {
             pub const ALL: &'static [$t] = &[$($t::$v),+];
             const NAMES: &'static [&'static str] = &[$($s),+];
             #[inline]
-            pub fn name(self) -> &'static str {
+            pub const fn name(self) -> &'static str {
                 Self::NAMES[self as usize]
             }
             pub fn parse(s: &str) -> Option<$t> {

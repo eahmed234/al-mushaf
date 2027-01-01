@@ -376,7 +376,7 @@ test("every page takes the settled choice", () => {
 });
 
 test("a choice kept or linked before a ruling took it away: it is dropped, and its page is read", () => {
-  /** The page as the reader's `read` (src/demo.ts) takes a kept choice: cut down where it cannot stand, then settled. */
+  /** The page as the reader's `read` (src/reader.ts) takes a kept choice: cut down where it cannot stand, then settled. */
   const page = (rawi: string, n: number, slot: string, kept: Choice) => {
     const c = cat(rawi), a = admit(c, kept), pack = loadPack(rawi, n);
     const now = settle(c, a.kept)!.choice, read = pageChoice(pack, wholeChoice(c, now));

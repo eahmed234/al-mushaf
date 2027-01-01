@@ -1,5 +1,5 @@
 /** The first opening (docs/render.md "The first opening"): four things done by hand over a real page, then the reader's
- *  own page. Here are its states and what its third step says; what it shows is src/tour_view.ts, and demo.ts moves it. */
+ *  own page. Here are its states and what its third step says; what it shows is src/tour_view.ts, and src/reader/tour.ts moves it. */
 import type { SlimCatalogue } from "./publish.ts";
 import { offer, open, press, settle } from "./settle.ts";
 

@@ -1,6 +1,6 @@
 # Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
 # The names of the rule tables' cases, by table and case number (keys.yaml `table`/`case` and `record`): the
-# record's `case` (engine/src/records.rs) and the case a farsh reading is held by (`usul` in data/farsh_books).
+# record's `case` (engine/src/words.rs) and the case a farsh reading is held by (`usul` in data/farsh_books).
 badal:
   0: madd letter after a hamzah
 ha_mim_jam:

@@ -112,9 +112,9 @@ test("the start-up box says what to do; the file and the cause are for ?dev", ()
 test("the site's page starts through the guard, says what to do without JavaScript, and the app build still finds its entry", () => {
   const html = readFileSync(here("index.html"), "utf8");
   assert.match(html, /<noscript>[\s\S]*JavaScript[\s\S]*<\/noscript>/);
-  assert.match(html, /<script type="module" src="\/src\/web\.ts"><\/script>/, "the entry that guards demo.ts");
+  assert.match(html, /<script type="module" src="\/src\/web\.ts"><\/script>/, "the entry that guards reader.ts");
   const web = readFileSync(here("src/web.ts"), "utf8");
-  assert.match(web, /guarded\(\(\) => import\("\.\/demo\.ts"\)\)/);
+  assert.match(web, /guarded\(\(\) => import\("\.\/reader\.ts"\)\)/);
   // the app build swaps the entry by text: the text it looks for must be in the page
   const vite = readFileSync(here("vite.config.ts"), "utf8");
   const swapped = /html\.replace\('([^']+)', '([^']+)'\)/.exec(vite);

@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { textLayer, textLayerHtml, wordMove } from "../src/a11y.ts";
 import { restAt, rove, stepTo } from "../src/roving.ts";
 import { loadView } from "../scripts/node.ts";
+import { readerSource } from "./reader_sources.ts";
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 
@@ -104,14 +105,14 @@ test("the reader's markup: a skip link, a heading, names, one Tab stop a row, no
   }
 });
 
-/** What src/demo.ts must keep wired, each by the line that does it. */
+/** What the reader (src/reader.ts, src/reader/) must keep wired, each by the line that does it. */
 const WIRED: [string, RegExp][] = [
   ["the foot line and the page bar are inert under a sheet", /\$\("mhead"\)\.inert = \$\("rest"\)\.inert = !column\(\) && now !== null;/],
-  ["a screen reader's press on a word is not a tap on the drawing", /if \(e\.button !== 0 \|\| tour \|\| \(e\.target as Element\)\.closest\("\.text-layer"\)\) return;/],
+  ["a screen reader's press on a word is not a tap on the drawing", /if \(e\.button !== 0 \|\| state\.tour \|\| \(e\.target as Element\)\.closest\("\.text-layer"\)\) return;/],
   ["a word pressed opens its card", /main\.addEventListener\("click", \(e\) => \{ const w = .*if \(w\) openWord\(w\); \}\);/],
   ["a word's arrows turn no page", /e\.stopPropagation\(\);   \/\/ \(the word's own arrows/],
   ["a card asked for takes the focus", /cardBack = back;\n +card\.focus\(\{ preventScroll: true \}\);/],
-  ["closing it gives the focus back", /if \(selected\) \{ selected = null; paint\(\); \}\n +if \(had\) fromCard\(had\);/],
+  ["closing it gives the focus back", /if \(state\.selected\) \{ state\.selected = null; paint\(\); \}\n +if \(had\) fromCard\(had\);/],
   ["a card drawn again keeps the focus", /if \(had && !card\.contains\(document\.activeElement\)\)/],
   ["a compared word's card comes back to its button", /cardFrom\(\(\) => panelBody\.querySelector<HTMLElement>\(`\[data-diff=/],
   ["a bookmark removed leaves the focus on its neighbour", /focusAt\(\$\("gp-marks"\), "#marks-list \[data-bm-x\]", i, "#mark-page"\);/],
@@ -123,8 +124,8 @@ const WIRED: [string, RegExp][] = [
   ["a notice that stands is not written again", /if \(html !== noticesShown\) notices\.innerHTML = noticesShown = html;/],
 ];
 
-test("demo.ts keeps the focus, the words and the announcements wired", () => {
-  const src = read("src/demo.ts");
+test("the reader keeps the focus, the words and the announcements wired", () => {
+  const src = readerSource();
   for (const [what, line] of WIRED) {
     assert.match(src, line, what);
     assert.doesNotMatch(src.replace(line, ""), line, `${what}: found even with it taken out`);
@@ -133,7 +134,7 @@ test("demo.ts keeps the focus, the words and the announcements wired", () => {
 
 test("a row of Go to is named by what it shows: no label of its own over it", () => {
   const labelled = /<button data-surah="\$\{s\.n\}"[^`]*aria-label=/;
-  const src = read("src/demo.ts");
+  const src = readerSource();
   assert.doesNotMatch(src, labelled);
   assert.match(src.replace(`<button data-surah="\${s.n}"`, `<button data-surah="\${s.n}" aria-label="x"`), labelled);
 });

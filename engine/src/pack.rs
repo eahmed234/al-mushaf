@@ -4,19 +4,19 @@
 //! The engine reads the page at the default and with each option switched, alone and beside each other switched option, and
 //! sees which words change; each such word then has a table of its item under every allowed combination of the options it
 //! depends on. An option's index is its place in `keys`; a value's, its place in the option's list, 0 the default.
-use crate::choices::{Choices, is_part};
+use crate::choices::{Choices, NotRead, is_part};
 use crate::data::Res;
 use crate::joins::{self, KEYS};
 use crate::layout::{Row, RowKind};
 use crate::page::{Item, Own, Read, Render, Rule, SAJDAH, View, WordItem, words_of};
 use crate::rawi::Rawi;
-use crate::records::{FARSH_FEATURE, Word};
 use crate::relations::{FarshRead, Implication, Offered, Scope, Selection, farsh_key};
 use crate::rules::waqf::Combo;
 use crate::slot::Slot;
 use crate::span::Chosen;
 use crate::statements::{ByKey, ChoiceKey};
 use crate::vocab::{Val, Vals};
+use crate::words::{FARSH_FEATURE, Word};
 use foldhash::{HashMap, HashSet};
 use indexmap::{IndexMap, IndexSet};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -131,7 +131,7 @@ pub struct Unread {
 }
 
 /// The file a page is in: `p001-008`.
-pub fn bundle(page: u32) -> String {
+pub fn bundle_name(page: u32) -> String {
     let a = (page - 1) / BUNDLE * BUNDLE + 1;
     format!("p{a:03}-{:03}", a + BUNDLE - 1)
 }
@@ -509,7 +509,7 @@ impl<'a> Reader<'a> {
         Ok(out)
     }
 
-    fn view(&self, choice: &Chosen) -> Res<View<At>> {
+    fn view(&self, choice: &Chosen) -> Result<View<At>, NotRead> {
         let read = self.x.read_of(self.r, self.rows, choice)?;
         let mut part: Vec<_> = choice.iter().filter(|(k, _)| is_part(k)).map(|(k, v)| (k.clone(), v.clone())).collect();
         part.sort();
@@ -526,7 +526,7 @@ impl<'a> Reader<'a> {
         let hafs = self.x.hafs(read)?;
         let mut all = choice.clone();
         c.unhide(&mut all);
-        packed(&self.x.view(self.r, Some(self.page), self.rows, choice, &c.read(&all, true)?, &hafs)?)
+        Ok(packed(&self.x.view(self.r, Some(self.page), self.rows, choice, &c.read(&all, true)?, &hafs)?)?)
     }
 
     /// The reading's words; none where the engine refuses it.
@@ -537,8 +537,8 @@ impl<'a> Reader<'a> {
         }
         let choice: Chosen = to.iter().map(|(i, j)| (self.keys[*i].0.clone(), self.keys[*i].1[*j].clone())).collect();
         let items = match self.view(&choice) {
-            Err(e) if e.contains("taḥrīr") => None,
-            Err(e) => return Err(e),
+            Err(e) if e.is_refusal() => None,
+            Err(e) => return Err(e.into()),
             Ok(v) if !self.framed(&v) => {
                 return Err(format!("{} p{} {choice:?}: a choice changed more than words", self.r.name(), self.page));
             }

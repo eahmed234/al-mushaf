@@ -6,7 +6,7 @@
 use crate::data::Res;
 use crate::engine::Engine;
 use crate::rawi::Rawi;
-use crate::relations::{FarshRead, Offered, Refusal, Scope, Selection};
+use crate::relations::{FarshRead, Offered, Scope, Selection};
 use crate::rules::waqf::Combo;
 use crate::rules::{Ctx, Hit, Join, Passage, Reader, Rule, Site, Stratum, Touched, hamz, idgham, rasm, run_stratum, waqf};
 use crate::seg::*;
@@ -15,11 +15,12 @@ use crate::span::{Chosen, Farsh, Ref, Span};
 use crate::statements::{Answer, ByKey, Choice, ChoiceKey, Hidden, KeyInfo, OnlyWhere, OrderIf, Pages, Rank};
 use crate::vocab::{Key, Val, Vals};
 use crate::write;
-use crate::{joins, records};
+use crate::{joins, words};
 use foldhash::HashSet;
 use indexmap::IndexMap;
 use std::borrow::Cow;
 use std::collections::VecDeque;
+use std::fmt;
 use std::sync::{Arc, OnceLock};
 
 /// The strata of a reading before the stop form.
@@ -152,7 +153,7 @@ impl Reader for Asking<'_> {
 
     fn act(&mut self, ctx: &mut Ctx, rule: &Rule, site: Site, v: Val) -> Option<Touched> {
         let Some(hafs) = self.marks else { return (rule.act)(ctx, site, v) };
-        let (touched, marks) = records::act(ctx, rule, site, v, self.all, hafs, &mut self.ids);
+        let (touched, marks) = words::act(ctx, rule, site, v, self.all, hafs, &mut self.ids);
         self.asked.last_mut().unwrap().marks = marks;
         touched
     }
@@ -396,10 +397,39 @@ fn list(xs: impl IntoIterator<Item = String>) -> String {
     format!("[{}]", xs.into_iter().collect::<Vec<_>>().join(", "))
 }
 
-/// What a selection that may not be read says.
-pub fn refused(r: Rawi, sel: &Selection, _rows: &[Refusal]) -> String {
-    let sel: Vec<_> = sel.iter().map(|(k, v)| format!("{}: {}", repr(&k.to_string()), repr(v.name()))).collect();
-    format!("taḥrīr: {{{}}} is not an allowed combination for {}", sel.join(", "), r.name())
+/// Why a choice is not read. It is its text (`From`) for who only passes it on.
+#[derive(Clone, PartialEq, Debug)]
+pub enum NotRead {
+    /// The relations do not allow these values together.
+    Refused { rawi: Rawi, selection: Selection },
+    /// Anything else: a value the passage does not offer, or a fault.
+    Other(String),
+}
+impl NotRead {
+    pub fn is_refusal(&self) -> bool {
+        matches!(self, NotRead::Refused { .. })
+    }
+}
+impl fmt::Display for NotRead {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            NotRead::Refused { rawi, selection } => {
+                let sel: Vec<_> = selection.iter().map(|(k, v)| format!("{}: {}", repr(&k.to_string()), repr(v.name()))).collect();
+                write!(f, "taḥrīr: {{{}}} is not an allowed combination for {}", sel.join(", "), rawi.name())
+            }
+            NotRead::Other(e) => f.write_str(e),
+        }
+    }
+}
+impl From<String> for NotRead {
+    fn from(e: String) -> NotRead {
+        NotRead::Other(e)
+    }
+}
+impl From<NotRead> for String {
+    fn from(e: NotRead) -> String {
+        e.to_string()
+    }
 }
 
 impl<'e> Choices<'e> {
@@ -556,7 +586,7 @@ impl<'e> Choices<'e> {
     /// The reading a choice asks for: every key at the value chosen or its first, a tied key at the other's, and the first
     /// stop form the relations allow with them where none is chosen. An error for a value the passage does not offer and
     /// for a selection the relations refuse.
-    pub fn resolve(&self, choice: &Chosen, marks: bool) -> Res<Resolved<'_>> {
+    pub fn resolve(&self, choice: &Chosen, marks: bool) -> Result<Resolved<'_>, NotRead> {
         let r = self.rawi;
         let mut sel: Selection = self.offered.0.iter().map(|(k, (vs, _))| (*k, vs[0])).collect();
         let mut bad = vec![];
@@ -576,7 +606,7 @@ impl<'e> Choices<'e> {
             let asked = bad.iter().map(|(k, v, _)| format!("({}, {})", repr(k), repr(v)));
             let has = |vs: &Vals| list(vs.iter().map(|v| repr(v.name())));
             let has = bad.iter().map(|(k, _, vs)| format!("({}, {})", repr(k), has(vs)));
-            return Err(format!("{} has no {} here; has {}", r.name(), list(asked), list(has)));
+            return Err(format!("{} has no {} here; has {}", r.name(), list(asked), list(has)).into());
         }
 
         let mut c = self.start.clone();
@@ -605,14 +635,13 @@ impl<'e> Choices<'e> {
             if let (Some(l), None) = (asked, pick) {
                 let slot = self.span.all[self.span.len() - 1];
                 let has = list(forms.iter().map(|f| repr(&f.0)));
-                return Err(format!("{} has no waqf {} at {slot}; has {has}", r.name(), repr(l)));
+                return Err(format!("{} has no waqf {} at {slot}; has {has}", r.name(), repr(l)).into());
             }
             let pick = pick.or_else(|| forms.iter().find(|f| check(Some(&f.1)).is_empty())).unwrap_or(&forms[0]);
             waqf = Some(pick.clone());
         }
-        let bad = check(waqf.as_ref().map(|w| &w.1));
-        if !bad.is_empty() {
-            return Err(refused(r, &sel, &bad));
+        if !check(waqf.as_ref().map(|w| &w.1)).is_empty() {
+            return Err(NotRead::Refused { rawi: r, selection: sel });
         }
         Ok(Resolved { selection: sel, ran, waqf })
     }
