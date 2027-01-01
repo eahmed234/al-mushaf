@@ -22,7 +22,7 @@ import { LANDING_AR } from "../scripts/landing_ar.ts";
 import { REPO } from "../scripts/node.ts";
 import { pageChoice, Refused, resolve } from "../src/pack.ts";
 import { arDigits, saidFull, useLang } from "../src/i18n.ts";
-import { changed, PICKED, start, step, type WordShare } from "../src/landing.ts";
+import { changed, PICKED, shownAs, start, step, type WordShare } from "../src/landing.ts";
 import { kept } from "../src/site_lang.ts";
 import { NAME, NAME_AR, SITE } from "../src/name.ts";
 
@@ -642,4 +642,101 @@ function partFaults(page: string): string[] {
 test("the page about it opens with a link to each of its parts", () => {
   for (const page of [about, aboutAr]) assert.deepEqual(partFaults(page), []);
   assert.deepEqual(partFaults(broken('<li><a href="#checked">How they are checked</a></li>', "", about)), ["4 links for 5 headings"]);
+});
+
+// --- black and white, the pinned name, the sign of a press, the Arabic floor ----------------------------------------------
+
+const style = readFileSync(join(REPO, "web/src/landing.css"), "utf8");
+const svgOf = (src: string) => String(files.get(src.slice("/landing/".length)) ?? "");
+/** A colour that says something: not a grey, nor the day's --mute in which the second word of the figure is drawn. */
+const hued = (svg: string) => (svg.match(/#[0-9a-f]{6}\b/gi) ?? []).some((c) => c.toLowerCase() !== "#5b5854" && !(c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7)));
+
+/** What is wrong in black and white: a picture the page names with none of its own, one with a colour in it, and one whose day
+ *  picture has a coloured letter and which draws no line under it. */
+function monoFaults(page: string, bw: Readonly<Record<string, string>>): string[] {
+  const named = [...new Set([...page.matchAll(/ (?:src|data-src|data-a|data-b)="(\/landing\/[^"]*\.svg)"/g)].map((m) => m[1]))];
+  const lines = (svg: string) => svg.match(/<line /g)?.length ?? 0;
+  return named.flatMap((day) => {
+    const mono = bw[day];
+    if (!mono || !svgOf(mono)) return [`${day}: none in black and white`];
+    return [...(hued(svgOf(mono)) ? [`${day}: a colour in black and white`] : []),
+      ...(hued(svgOf(day)) && lines(svgOf(mono)) <= lines(svgOf(day)) ? [`${day}: a coloured letter and no line`] : [])];
+  });
+}
+
+test("in black and white every picture is the one drawn for it: no colour, a line under what is coloured by day", () => {
+  assert.deepEqual(monoFaults(html, manifest.bw), []);
+  assert.deepEqual(monoFaults(ar, manifest.bw), []);
+  assert.deepEqual(JSON.parse(html.match(/<script type="application\/json" id="bw">([\s\S]*?)<\/script>/)![1]), manifest.bw);
+  assert.doesNotMatch(style, /data-theme=mono\][^{]*img\{filter/);
+  const coloured = manifest.pairs["qasr-fath"].a.src;
+  assert.ok(hued(svgOf(coloured)), "a picture with a coloured letter to try");
+  assert.deepEqual(monoFaults(html, { ...manifest.bw, [coloured]: coloured }), [`${coloured}: a colour in black and white`, `${coloured}: a coloured letter and no line`], "broken input: the day picture");
+  const { [coloured]: _gone, ...less } = manifest.bw;
+  assert.deepEqual(monoFaults(html, less), [`${coloured}: none in black and white`]);
+});
+
+/** What is wrong with what is shown as the page is taken up in `theme`, and at a press. */
+function shownFaults(theme: string | null): string[] {
+  const img = (src: string) => { const el = { src, dataset: {} as Record<string, string>, getAttribute: () => el.src, previousElementSibling: null, alt: "" }; return el; };
+  const pictures = [img("/x/a.svg")], key = element({ "data-src": "/x/b.svg", "aria-label": "b", "data-same": "", "data-rawi": "b" });
+  const elements: Record<string, object> = { readers: element({ "data-says": "{0}" }, [element({ "aria-checked": "true" }), key]), pairs: element(), layouts: element(), taps: element(), cards: element(), fatihah: pictures[0], bw: { textContent: JSON.stringify({ "/x/a.svg": "/x/a-bw.svg", "/x/b.svg": "/x/b-bw.svg" }) } };
+  const doc = { documentElement: { classList: { add: () => {} }, dir: "ltr", getAttribute: () => theme }, getElementById: (id: string) => (elements[id] ??= element()), querySelectorAll: () => pictures };
+  const had = (globalThis as { Image?: unknown }).Image;
+  // (a picture that has arrived at once)
+  (globalThis as { Image?: unknown }).Image = class { src = ""; decode = () => ({ then: (f: () => void) => f() }); };
+  try {
+    start(doc as unknown as Document, () => ({ setItem: () => {} }));
+    const atLoad = pictures[0].src;
+    key.on.click?.();
+    return [atLoad, pictures[0].src];
+  } finally { (globalThis as { Image?: unknown }).Image = had; }
+}
+
+test("a picture is changed for its black-and-white one as the page is taken up and at a press, and only then", () => {
+  assert.deepEqual(shownFaults("mono"), ["/x/a-bw.svg", "/x/b-bw.svg"]);
+  for (const theme of [null, "night"]) assert.deepEqual(shownFaults(theme), ["/x/a.svg", "/x/b.svg"]);
+  assert.equal(shownAs("/x/c.svg", "mono", {}), "/x/c.svg", "one with none of its own is let be");
+});
+
+/** What hides the reading's name on a phone: it is no line of its own, or does not stay under the pinned page. */
+function nameUnderFaults(page: string, css: string): string[] {
+  const phone = appliesAt(css, 390, 844);
+  return [...(/<p class="who" aria-live="polite"><b id="who">/.test(page) ? [] : ["the name is not a line of its own"]),
+    ...(/\.js \.who\{position:sticky;top:var\(--pinned\)/.test(phone) && /--pinned:calc\([^;]*var\(--fh\) \/ var\(--fw\)/.test(phone) ? [] : ["it does not stay under the page"]),
+    ...(/class="wrap" style="--fw:\d+;--fh:\d+"/.test(page) ? [] : ["the picture's sides are not said"])];
+}
+
+test("on a phone the reading's name stays under the pinned page", () => {
+  for (const page of [html, ar]) assert.deepEqual(nameUnderFaults(page, style), []);
+  assert.deepEqual(nameUnderFaults(html, broken(".js .who{position:sticky;", ".js .who{", style)), ["it does not stay under the page"]);
+  assert.deepEqual(nameUnderFaults(broken(/ style="--fw[^"]*"/, ""), style), ["the picture's sides are not said"]);
+});
+
+/** What of the word figure can be pressed and does not say so by its shape. */
+function signFaults(page: string, css: string): string[] {
+  const got = [...page.matchAll(/<button [^>]*data-word="(\d)"[^>]*style="([^"]*)"><\/button>(<i aria-hidden="true" style="([^"]*)"><\/i>)?/g)];
+  return [...got.filter((b) => b[4] !== b[2]).map((b) => `word ${b[1]} has no frame of its own size`), ...(got.length === 3 ? [] : [`${got.length} words`]),
+    ...(/\n\.taps i\{[^}]*border:[\d.]+px dashed/.test(css) && css.includes(".taps button[aria-checked=true]+i{display:none}") ? [] : ["no dashed frame, or one on the word in hand"])];
+}
+
+test("each word that can be pressed has a dashed frame, the one in hand its full one", () => {
+  for (const page of [html, ar]) assert.deepEqual(signFaults(page, style), []);
+  assert.deepEqual(signFaults(broken(/<\/button><i aria-hidden="true" style="[^"]*"><\/i>/, "</button>"), style), ["word 0 has no frame of its own size"]);
+  assert.deepEqual(signFaults(html, broken("px dashed var(--madder)", "px solid var(--madder)", style)), ["no dashed frame, or one on the word in hand"]);
+});
+
+/** The selectors of the front page that set words under 14.5 px and are not set up again in Arabic. */
+function floorFaults(css: string): string[] {
+  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const last = (selector: string) => selector.trim().split(/[ >]/).at(-1)!;
+  const lifted = new Set(rules.filter((r) => r[1].includes(":root[lang=ar]") && r[2].includes("font-size:14.5px")).flatMap((r) => /:is\(([^()]*)\)\s*$/.exec(r[1])![1].split(",").map(last)));
+  return rules.filter((r) => Number(/font-size:([\d.]+)px/.exec(r[2])?.[1] ?? 99) < 14.5)
+    .flatMap((r) => r[1].split(",")).filter((s) => !s.includes(".about") && !lifted.has(last(s))).map((s) => s.trim());
+}
+
+test("nothing Arabic on the front page is set under 14.5 px", () => {
+  assert.deepEqual(floorFaults(style), []);
+  assert.deepEqual(floorFaults(`${style}\n.hero .tiny{font-size:13px}`), [".hero .tiny"], "broken input: a line of 13 px");
+  assert.ok(floorFaults(style.replace(/font-size:14\.5px/g, "font-size:14px")).includes(".key"));
 });

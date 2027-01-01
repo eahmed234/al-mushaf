@@ -69,8 +69,12 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 .marks{position:absolute;inset:0;pointer-events:none}
 .marks i{position:absolute;background:var(--blush);box-shadow:inset 0 0 0 1px var(--madder);border-radius:4px}
 .free,.hg .steps{margin-top:12px;font-size:14px;line-height:20px}
-.cap{min-height:104px;padding:32px 0 20px}
-.cap b{display:block;font-size:18px;font-weight:600;line-height:24px}
+/* the line that names the reading and, under it, who else has that page: together 104 px at the least (--cap-h), with --cap-t
+   over the name */
+.hero{--cap-h:104px;--cap-t:32px}
+.who{padding-top:var(--cap-t)}
+.who b{display:block;font-size:18px;font-weight:600;line-height:24px}
+.cap{min-height:calc(var(--cap-h) - var(--cap-t) - 24px);padding-bottom:20px}
 .cap span{line-height:20px}
 .keys{direction:rtl;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:24px 12px;padding-bottom:48px}
 .kg{display:flex;flex-direction:column;gap:8px}
@@ -100,6 +104,10 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 .taps{display:none}.js .taps{display:block}
 .taps button{position:absolute;min-width:44px;min-height:44px;border-radius:4px;transform:translate(-50%,-50%)}
 .taps button:hover{box-shadow:inset 0 0 0 1px var(--madder)}
+/* each word that can be pressed says so by its shape, as the introduction's does: a dashed frame its own size (the button over it
+   is 44 px at the least); the word in hand has the full frame of its picture instead */
+.taps i{position:absolute;pointer-events:none;border:1.5px dashed var(--madder);border-radius:4px;transform:translate(-50%,-50%)}
+.taps button[aria-checked=true]+i{display:none}
 /* the cards of those words lie in one place, so that nothing moves from one to the next */
 .cards,.card{gap:inherit}
 .cards{display:grid}
@@ -138,10 +146,9 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 .sheet{background:var(--table);border-radius:12px;padding:40px}
 .sheet .leaf{max-width:420px;margin:0 auto;padding:16px 20px}
 .sheet img{width:100%;object-fit:contain}
-/* the pictures are black ink: at night it is turned light on the night page, its colours keeping their hues; in black and
-   white they are grey */
+/* the pictures are black ink: at night it is turned light on the night page, its colours keeping their hues (black and white
+   has pictures of its own, drawn as the app draws that page: landing.ts) */
 :root[data-theme=night] :is(.paper,.ln,.app-p,.sheet,.wd) img{filter:invert(.9) hue-rotate(180deg)}
-:root[data-theme=mono] :is(.paper,.ln,.app-p,.sheet,.wd) img{filter:grayscale(1)}
 
 .last .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
 .last{padding:96px 0}
@@ -197,7 +204,8 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
   .ld{font-size:18px;margin-top:16px}
   .hg .cta{margin-top:24px}
   .paper{padding:16px 12px}
-  .cap{min-height:128px;padding:24px 0 16px}
+  .hero{--cap-h:128px;--cap-t:24px}
+  .cap{padding-bottom:16px}
   .sec{padding:64px 0 0}
   .app{grid-template-columns:minmax(0,1fr);margin-top:28px}
   .app-p{padding:12px}
@@ -230,6 +238,8 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
   .cta.quiet{padding-inline:14px}
   .go,.hg>div:first-child{column-gap:8px}
   .keys{gap:24px 16px}
+  /* (the reading's name takes two lines here) */
+  .hero{--cap-h:104px}
   .mx{grid-template-columns:48px repeat(3,minmax(0,1fr));gap:4px;font-size:14px}
   .js .pick{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
   .pick button{padding:0 4px;font-size:14px}
@@ -244,11 +254,16 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
   .js .stick{position:sticky;top:0;z-index:5}
   .stick{margin:24px -20px 0;padding:8px 20px;background:var(--opening)}
   .paper{width:min(100%,var(--pw));margin:0 auto}
-  .cap{padding-top:16px}
-  /* (a letter reached by the keyboard is brought out from under the page) */
-  .key{scroll-margin-top:calc((var(--pw) - 24px) * .82 + 56px)}
+  /* the name of the reading stays too, right under the page: the page's height is what stands over and under it (48 px) and
+     its picture's, by the picture's own sides (--fw, --fh on the opening) */
+  .hero>.wrap{--pinned:calc(48px + (var(--pw) - 24px) * var(--fh) / var(--fw))}
+  .js .who{position:sticky;top:var(--pinned);z-index:5}
+  .who{margin:8px -20px 0;padding:8px 20px 4px;background:var(--opening)}
+  .cap{min-height:84px}
+  /* (a letter reached by the keyboard is brought out from under the page and its name, which may take two lines) */
+  .key{scroll-margin-top:calc(var(--pinned) + 72px)}
 }
-@media (max-width:360px) and (min-height:600px){.stick{margin-inline:-16px;padding-inline:16px}}
+@media (max-width:360px) and (min-height:600px){.stick,.who{margin-inline:-16px;padding-inline:16px}}
 /* a laptop and wider: a column that grows with the window to 1,360 px, and room around each part. The page of the opening takes the height
    that is left (its width is 1.23 of its height), so that the letters that change it are in sight with it from 700 px of height */
 @media (min-width:1240px){
@@ -260,7 +275,8 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
   .paper{width:clamp(500px,(100vh - 373px)*1.23,min(640px,40vw));padding:40px 48px 36px}
   .ld{font-size:22px;margin-top:28px}
   .hg .cta{margin-top:40px}
-  .cap{padding:clamp(32px,8vh - 32px,64px) 0 24px}
+  .hero{--cap-t:clamp(32px,8vh - 32px,64px)}
+  .cap{padding-bottom:24px}
   .keys{gap:clamp(12px,5vw - 52px,28px);padding-bottom:clamp(40px,10vh - 36px,80px)}
   .kp{gap:clamp(4px,2.4vw - 26px,10px)}
   .key .t{width:52px}
@@ -297,7 +313,8 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
   .hg{padding-top:0}
   .ld{margin-top:16px}
   .hg .cta{margin-top:24px}
-  .cap{min-height:0;padding:16px 0 12px}
+  .hero{--cap-h:0px;--cap-t:16px}
+  .cap{padding-bottom:12px}
 }
 /* a window wide enough for two columns and too short to hold the opening (under 860 px of height, from 1,240 px of width
    under 700): the page stays in view beside the words, and the caption and the letters come into their column, under the way
@@ -307,12 +324,13 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
   .hero>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);column-gap:64px;align-content:start}
   .hero nav{grid-column:1/-1}
   .hg{display:contents}
-  .hg>div:first-child,.cap,.keys{grid-column:1}
+  .hg>div:first-child,.who,.cap,.keys{grid-column:1}
   .hg>div:first-child{padding-top:16px}
-  .stick{grid-column:2;grid-row:2/span 3;position:sticky;top:12px;align-self:start;margin-top:16px}
+  .stick{grid-column:2;grid-row:2/span 4;position:sticky;top:12px;align-self:start;margin-top:16px}
   /* (no taller than the window: 12 px over it and under, and the paper's own padding) */
   .paper{width:min(100%,(100vh - 76px)*1.22 + 64px);margin:0 auto}
-  .cap{min-height:0;padding:24px 0 16px}
+  .hero{--cap-h:0px;--cap-t:24px}
+  .cap{padding-bottom:16px}
   .keys{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:24px 12px}
   :root[lang=ar] .keys{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
   .key{white-space:nowrap}
@@ -326,6 +344,13 @@ nav .nm{font-size:24px;letter-spacing:-.01em}
 /* (the interface's Arabic face is wide: at this size the opening's heading would run to three lines and push the letters
    under the window's edge) */
 @media (min-width:1240px){:root[lang=ar] .hero h1{font-size:clamp(54px,min(4.2vw,7.5vh),72px)}}
+/* (and its names' taller lines are drawn closer to their keys, so that the last row of letters stays inside the window) */
+@media (min-width:1240px){:root[lang=ar] .kg,:root[lang=ar] .key{gap:4px}:root[lang=ar] .kg>span{padding-bottom:4px}}
+/* nothing Arabic is under 14.5 px, at a line height that keeps its marks clear (docs/design.md, Tokens): what is 14 px or
+   less in the Latin, and the lines set closer than that */
+:root[lang=ar] :is(.hero,.sec) :is(.free,.steps,.soon,.note,.key,.kg>span,.card>figure>figcaption){font-size:14.5px}
+:root[lang=ar] :is(.hero,.sec) :is(.free,.steps,.soon,.note,.key,.kg>span,figcaption,.who b,.cap span){line-height:1.6}
+@media (max-width:360px){:root[lang=ar] :is(.cta.small,.mx,.pick button){font-size:14.5px}}
 /* an address is not broken at its hyphen */
 .address{white-space:nowrap}
 /* with no script a reader's letter and a cell of the ways can change nothing: not shown (the lines to a page are shown only

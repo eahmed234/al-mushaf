@@ -3,7 +3,8 @@
  * reading and says who else shares the page; a cell of the badal and imālah grid sets the two lines of page 3; a marked word
  * of the word figure shows its card; the lines to a page set the page beside them. Every picture is drawn beforehand
  * (scripts/landing.ts) and named in the markup; it is fetched when it is wanted. The words that a press has changed are
- * marked for a moment, from their boxes and readings, which the page holds (#words). Its install buttons are install.ts's.
+ * marked for a moment, from their boxes and readings, which the page holds (#words). In the black-and-white page colour each
+ * picture is the one drawn for it (#bw), the words still known by the day picture's name. Its install buttons are install.ts's.
  */
 import "./site_lang.ts";
 import { wireInstall } from "./install.ts";
@@ -70,58 +71,80 @@ function frame(img: HTMLImageElement, boxes: readonly WordShare[]) {
   if (marks.length) setTimeout(() => { for (const m of marks) m.remove(); }, MARKED_MS);
 }
 
-/** The picture set once it has arrived, so that the old one stays till then; a later choice wins over an earlier. The words
- *  it reads otherwise than the one it replaces are marked (`words`, by picture). */
-function swap(img: HTMLImageElement, src: string, alt: string, words: Readonly<Record<string, WordShare[]>> = {}) {
+/** The file to show for the day picture `day`: in the black-and-white page colour its own, where it has one (`bw`). */
+export const shownAs = (day: string, theme: string | null | undefined, bw: Readonly<Record<string, string>>): string => (theme === "mono" ? bw[day] ?? day : day);
+
+/** The picture of the day picture `src`, set once it has arrived, so that the old one stays till then; a later choice wins over an
+ *  earlier. The words it reads otherwise than the one it replaces are marked (`words`, by day picture; `img.dataset.day` is
+ *  the one shown). */
+function swap(img: HTMLImageElement, src: string, alt: string, shown: (day: string) => string, words: Readonly<Record<string, WordShare[]>> = {}) {
   img.dataset.want = src;
   const next = new Image();
   const put = () => {
     if (img.dataset.want !== src) return;
-    const was = img.getAttribute("src")!;
-    img.src = src;
+    const was = img.dataset.day ?? img.getAttribute("src")!;
+    img.dataset.day = src;
+    img.src = shown(src);
     img.alt = alt;
     frame(img, was === src ? [] : changed(words[was], words[src]));
   };
-  next.src = src;
+  next.src = shown(src);
   next.decode().then(put, put);
+}
+
+/** Every picture of the page as the page colour has it, now and whenever the colour is changed (the first script sets it
+ *  again when the device turns, and when Back brings the page out of the browser's memory). */
+function dressPictures(d: Document, shown: (day: string) => string) {
+  const dress = () => {
+    for (const img of d.querySelectorAll?.<HTMLImageElement>("img") ?? []) {
+      const day = img.dataset.day ?? img.getAttribute("src")!, want = shown(day);
+      img.dataset.day = day;
+      if (img.getAttribute("src") !== want) img.src = want;
+    }
+  };
+  dress();
+  const Observer = d.defaultView?.MutationObserver;
+  if (Observer) new Observer(dress).observe(d.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 }
 
 /** A sentence of the markup (`data-says`), which is in the page's language, with what it is said of. */
 const said = (group: HTMLElement, what: string, of: string) => group.getAttribute(what)!.replace("{0}", of);
 
-/** The page's words (scripts/landing_html.ts), or none. */
-function wordsOfPage(d: Document): Record<string, WordShare[]> {
-  try { return JSON.parse(d.getElementById("words")!.textContent!) as Record<string, WordShare[]>; } catch { return {}; }
+/** What the page holds under `id` (scripts/landing_html.ts), or nothing. */
+function heldByPage<T>(d: Document, id: "words" | "bw"): Record<string, T> {
+  try { return JSON.parse(d.getElementById(id)!.textContent!) as Record<string, T>; } catch { return {}; }
 }
 
 /** Takes up the page's choices. `store`: where the pressed reader is kept; one that refuses (private mode) is let be. */
 export function start(d: Document, store: () => Pick<Storage, "setItem">) {
   const byId = <T extends HTMLElement>(id: string) => d.getElementById(id) as T;
   d.documentElement.classList.add("js");
-  const words = wordsOfPage(d);
+  const words = heldByPage<WordShare[]>(d, "words"), bw = heldByPage<string>(d, "bw");
+  const shown = (day: string) => shownAs(day, d.documentElement.getAttribute?.("data-theme"), bw);
+  dressPictures(d, shown);
   const fatihah = byId<HTMLImageElement>("fatihah"), who = byId("who"), same = byId("same");
   const rtl = d.documentElement.dir === "rtl", readers = byId("readers"), pairs = byId("pairs"), layouts = byId("layouts");
   radios(readers, true, (b) => {
     const title = said(readers, "data-says", b.getAttribute("aria-label")!);
     who.textContent = title;
     same.textContent = b.dataset.same!;
-    swap(fatihah, b.dataset.src!, title, words);
+    swap(fatihah, b.dataset.src!, title, shown, words);
     try { store().setItem(PICKED, b.dataset.rawi!); } catch { /* private mode */ }
   });
   const a = byId<HTMLImageElement>("line-a"), b = byId<HTMLImageElement>("line-b");
   radios(pairs, rtl, (cell) => {
     for (const c of pairs.querySelectorAll<HTMLElement>("[role=radio]")) c.textContent = pairs.getAttribute(c === cell ? "data-on" : "data-off");
-    swap(a, cell.dataset.a!, said(pairs, "data-says-a", cell.dataset.badal!), words);
-    swap(b, cell.dataset.b!, said(pairs, "data-says-b", cell.dataset.imala!), words);
+    swap(a, cell.dataset.a!, said(pairs, "data-says-a", cell.dataset.badal!), shown, words);
+    swap(b, cell.dataset.b!, said(pairs, "data-says-b", cell.dataset.imala!), shown, words);
   });
   // the marked words of the three lines, which run from the right in either language
   const tapped = byId<HTMLImageElement>("tapped"), cards = [...byId("cards").children] as HTMLElement[];
   radios(byId("taps"), true, (w) => {
     cards.forEach((c, i) => c.toggleAttribute("data-off", String(i) !== w.dataset.word));
-    swap(tapped, w.dataset.src!, tapped.alt);
+    swap(tapped, w.dataset.src!, tapped.alt, shown);
   });
   const sheet = byId<HTMLImageElement>("sheet");
-  radios(layouts, rtl, (b) => swap(sheet, b.dataset.src!, said(layouts, "data-says", b.textContent!)));
+  radios(layouts, rtl, (b) => swap(sheet, b.dataset.src!, said(layouts, "data-says", b.textContent!), shown));
 }
 
 if (typeof document !== "undefined") {

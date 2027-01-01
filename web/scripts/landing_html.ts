@@ -9,7 +9,7 @@
  *   title a link to the copy that was read, each licence to its text;
  * - the pictures' names, sizes and what is computed of them (`{{fatihah.warsh.same}}`), from
  *   web/public/landing/pictures.json (scripts/landing.ts draws them: run it first); the words of those pictures,
- *   `<!--words-->`; and for each word of the word figure (`{{cards.0}}`) its verse of a poem and its cite;
+ *   `<!--words-->`, and which picture is each one's in black and white, `<!--bw-->`; and for each word of the word figure (`{{cards.0}}`) its verse of a poem and its cite;
  * - `<!--theme-->`, the app's first script (web/index.html), so that these pages take the page colour chosen in the app.
  *
  * The app's page, web/index.html, has one such part, `<!--preview-->`: what a link to it is shown with.
@@ -182,9 +182,9 @@ export const landingCredits = (lang: Lang = "en"): string => `<ul class="credits
 
 /** `html` with every `{{path}}` filled from `from`, and the books and the credits put in; fails on one that names nothing. */
 export function fillLanding(html: string, from: object, lang: Lang = "en"): string {
-  const words = () => JSON.stringify((from as { words?: unknown }).words ?? {});
+  const held = (k: "words" | "bw") => () => JSON.stringify((from as { words?: unknown; bw?: unknown })[k] ?? {});
   return html.replace("<!--books-->", () => landingBooks(lang)).replace("<!--credits-->", () => landingCredits(lang))
-    .replace("<!--theme-->", () => themeScript(false)).replace("<!--theme:opening-->", () => themeScript(true)).replace("<!--words-->", words)
+    .replace("<!--theme-->", () => themeScript(false)).replace("<!--theme:opening-->", () => themeScript(true)).replace("<!--words-->", held("words")).replace("<!--bw-->", held("bw"))
     .replace(/\{\{([\w.-]+)\}\}/g, (all, path: string) => {
     const v = path.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" && Object.hasOwn(o, k) ? (o as Record<string, unknown>)[k] : undefined), from);
     if (typeof v !== "string" && typeof v !== "number") throw new Error(`nothing for ${all}`);

@@ -15,6 +15,11 @@
  *   with the pause signs of its print;
  * - the picture a link to the site is shown with (og.ts).
  *
+ * Each picture of a page or a word is drawn a second time for the black-and-white page colour, by the style the reader uses
+ * there (src/mono.ts: black ink, a line under each letter that is coloured on paper), its frames as that page's
+ * (theme.ts `PAGE_MARKS.mono`). `bw` names it by the day picture's `src`; src/landing.ts changes one for the other. It is cut
+ * where the day picture is, and wider only if a line under a letter goes past that.
+ *
  * With the pictures of al-Fātiḥah and of the two lines go their words' boxes, in shares of the picture, and a short hash of
  * what each word reads: the page marks the words that a press has changed (src/landing.ts).
  *
@@ -37,6 +42,7 @@ import { catalogueOf, drawn, packOf, PUB, SHAPERS, site, STYLE, type Rawi } from
 import { publishedFile, publishedIndex } from "./node.ts";
 import { OG_SIZE, ogPicture } from "./og.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
+import { monoStyle } from "../src/mono.ts";
 import { settle } from "../src/settle.ts";
 import { farshShahid, shahidOf, type Shahid, type Shawahid } from "../src/shawahid.ts";
 import type { Shaper } from "../src/shape.ts";
@@ -48,6 +54,9 @@ const TEMPLATE = fileURLToPath(new URL("../landing.html", import.meta.url));
 
 /** The index.html token --mute: the second word of 2:9 is drawn in it, as the landing page sets it apart. */
 const MUTE = "#5b5854";
+/** Black and white (scripts of the reader's own, src/mono.ts), and the second word there: --mute's grey of that colour, which
+ *  is no colour's. */
+const MONO = monoStyle(STYLE), MONO_MUTE = "#333333";
 
 /** The four pairs of badal and imālah the page offers, and the two it calls "not read" (Warsh, page 3). */
 export const SHOWN: readonly (readonly [string, string])[] = [["qasr", "fath"], ["tawassut", "taqlil"], ["tul", "fath"], ["tul", "taqlil"]];
@@ -79,6 +88,8 @@ export interface Manifest {
   /** The words of those lines that can be pressed, in reading order; one of them is `word` and `tap`. */
   cards: Card[];
   og: Picture;
+  /** The black-and-white picture of each picture, by its `src`; `og` has none. */
+  bw: Record<string, string>;
 }
 
 /** A page as the reader reads and dresses it with `choice` (madd signs, sajdahs, the 16-line print's pause signs), and
@@ -199,10 +210,22 @@ export function pairFaults(cat: SlimCatalogue, shown: readonly (readonly [string
 /** Every picture of the landing page, and which is which. */
 export async function pictures(): Promise<Drawn> {
   const files = new Map<string, string | Buffer>(), write = writer(files);
+  const bw: Manifest["bw"] = {};
+  /** `day`, with its black-and-white form drawn from `dl` and cut where it is. */
+  const pair = (day: Picture, name: string, dl: DrawList, cut: Box, under = "", shaper = SHAPERS.madinah): Picture => {
+    const { src } = write(`${name}-bw`, dl, union([cut, framed(inkBox(dl, shaper), 1)].map((b, i) => (i ? [Math.max(b[0], 0), b[1], Math.min(b[2], dl.width), b[3]] as Box : b))), under, shaper);
+    if (bw[day.src] && bw[day.src] !== src) throw new Error(`${day.src} is drawn alike and in black and white otherwise`);
+    bw[day.src] = src;
+    return day;
+  };
   const { ruwat } = site();
 
-  const fatihas: DrawList[] = [], written: PageView[] = [];
-  for (const r of ruwat) { const p = await page(r.id, 1, "madinah15"); fatihas.push(p.dl); written.push(p.written); }
+  const fatihas: DrawList[] = [], written: PageView[] = [], plain: DrawList[] = [];
+  for (const r of ruwat) {
+    const p = await page(r.id, 1, "madinah15");
+    fatihas.push(p.dl); written.push(p.written);
+    plain.push((await page(r.id, 1, "madinah15", {}, MONO)).dl);
+  }
   // one box for all, so that the page does not move under the reader's eye from one rāwī to the next
   const frame = framed(union(fatihas.map((dl) => inkBox(dl))), 2, fatihas[0].width);
   const fatihah: Manifest["fatihah"] = {};
@@ -213,7 +236,7 @@ export async function pictures(): Promise<Drawn> {
     words[src] = of;
   };
   ruwat.forEach((r, i) => {
-    fatihah[r.id] = { ...write("fatihah", fatihas[i], frame), full: r.full, same: "" };
+    fatihah[r.id] = { ...pair(write("fatihah", fatihas[i], frame), "fatihah", plain[i], frame), full: r.full, same: "" };
     keep(fatihah[r.id].src, wordsOf(fatihas[i], written[i], frame));
   });
   const srcs = Object.fromEntries(ruwat.map((r) => [r.id, fatihah[r.id].src]));
@@ -221,30 +244,32 @@ export async function pictures(): Promise<Drawn> {
 
   const cat = await catalogueOf("warsh"), wrong = pairFaults(cat);
   if (wrong.length) throw new Error(wrong.join("; "));
-  const drawn: { id: string; lines: Record<"a" | "b", DrawList>; written: PageView }[] = [];
-  for (const pair of SHOWN) {
-    const settled = settle(cat, { badal: pair[0], imala_ya: pair[1] });
-    if (!settled) throw new Error(`the data refuses ${pairId(pair)}`);
+  const drawn: { id: string; lines: Record<"a" | "b", DrawList>; plain: Record<"a" | "b", DrawList>; written: PageView }[] = [];
+  for (const two of SHOWN) {
+    const settled = settle(cat, { badal: two[0], imala_ya: two[1] });
+    if (!settled) throw new Error(`the data refuses ${pairId(two)}`);
     const { dl, written } = await page("warsh", 3, "madinah15", settled.choice);
-    const line = (n: number): DrawList => {
+    const line = (n: number, dl: DrawList): DrawList => {
       const l = dl.lines.find((x) => x.n === n);
       if (!l) throw new Error(`Warsh's page 3 has no line ${n}`);
       // its own glyphs, and the bars in its box
       return { ...dl, glyphs: dl.glyphs.slice(...l.glyphs), decorations: dl.decorations.filter((d) => d.kind === "bar" && d.y >= l.y && d.y < l.y + LINE_PITCH * dl.scale / 2) };
     };
-    drawn.push({ id: pairId(pair), lines: { a: line(LINES.a), b: line(LINES.b) }, written });
+    const mono = (await page("warsh", 3, "madinah15", settled.choice, MONO)).dl;
+    drawn.push({ id: pairId(two), lines: { a: line(LINES.a, dl), b: line(LINES.b, dl) }, plain: { a: line(LINES.a, mono), b: line(LINES.b, mono) }, written });
   }
   const pairs: Manifest["pairs"] = {};
   const boxes = { a: framed(union(drawn.map((d) => inkBox(d.lines.a))), 3, drawn[0].lines.a.width), b: framed(union(drawn.map((d) => inkBox(d.lines.b))), 3, drawn[0].lines.b.width) };
   for (const d of drawn) {
-    pairs[d.id] = { a: write("badal", d.lines.a, boxes.a), b: write("imalah", d.lines.b, boxes.b) };
+    pairs[d.id] = { a: pair(write("badal", d.lines.a, boxes.a), "badal", d.plain.a, boxes.a), b: pair(write("imalah", d.lines.b, boxes.b), "imalah", d.plain.b, boxes.b) };
     for (const l of ["a", "b"] as const) keep(pairs[d.id][l].src, wordsOf(d.lines[l], d.written, boxes[l], LINES[l]));
   }
 
   const pages: Manifest["pages"] = {};
   for (const [layout, { page: n, script }] of Object.entries(PAGES)) {
     const { dl, shaper } = await page("hafs", n, layout, {}, STYLE, true, script);
-    pages[layout] = write(layout, dl, framed(inkBox(dl, shaper), 2, dl.width), "", shaper);
+    const cut = framed(inkBox(dl, shaper), 2, dl.width), mono = (await page("hafs", n, layout, {}, MONO, true, script)).dl;
+    pages[layout] = pair(write(layout, dl, cut, "", shaper), layout, mono, cut, "", shaper);
   }
 
   // the word of 2:9 that the two read otherwise: Warsh's farsh word of that āyah
@@ -256,26 +281,31 @@ export async function pictures(): Promise<Drawn> {
   const at = place(slot);
   if (!at) throw new Error(`Warsh's page 3 has no ${slot}`);
   const near = whole.lines.filter((l) => Math.abs(l.n - at.line) <= 1), [from, to] = [near[0], near[near.length - 1]];
-  const lines: DrawList = { ...whole, glyphs: whole.glyphs.slice(from.glyphs[0], to.glyphs[1]),
-    decorations: whole.decorations.filter((d) => d.kind === "bar" && d.y >= from.y && d.y < to.y + LINE_PITCH * whole.scale / 2) };
+  const ofNear = (dl: DrawList): DrawList => ({ ...dl, glyphs: dl.glyphs.slice(from.glyphs[0], to.glyphs[1]),
+    decorations: dl.decorations.filter((d) => d.kind === "bar" && d.y >= from.y && d.y < to.y + LINE_PITCH * whole.scale / 2) });
+  const lines = ofNear(whole), plainLines = ofNear((await page("warsh", 3, "madinah15", {}, MONO)).dl);
   const linesAt = framed(inkBox(lines), 3, whole.width);
   /** Those lines with a word in hand, as the reader draws it (src/reader.ts `buildSection`). */
   const pressed = (w: WordBox) => {
-    const { chosen, line } = PAGE_MARKS.day;
-    return write("tap", lines, linesAt,
-      `<rect x="${(w.x0 - 3).toFixed(1)}" y="${(w.y0 + 4).toFixed(1)}" width="${(w.x1 - w.x0 + 6).toFixed(1)}" height="${(w.y1 - w.y0 - 8).toFixed(1)}" rx="6" fill="${chosen}" stroke="${line}" stroke-width="2"/>`);
+    const inHand = ({ chosen, line }: { chosen: string; line: string }) =>
+      `<rect x="${(w.x0 - 3).toFixed(1)}" y="${(w.y0 + 4).toFixed(1)}" width="${(w.x1 - w.x0 + 6).toFixed(1)}" height="${(w.y1 - w.y0 - 8).toFixed(1)}" rx="6" fill="${chosen}" stroke="${line}" stroke-width="2"/>`;
+    return pair(write("tap", lines, linesAt, inHand(PAGE_MARKS.day)), "tap", plainLines, linesAt, inHand(PAGE_MARKS.mono));
   };
 
   /** A word alone, as Warsh and as Ḥafṣ read it: the same top and bottom for both, so that the two stand on one line. */
   const alone = async (of: string) => {
-    const one = async (rawi: string, ink: string) => {
-      const { dl, view } = await page(rawi, 3, "madinah15", {}, { ...STYLE, ink }, false);
+    const one = async (rawi: string, style: Style) => {
+      const { dl, view } = await page(rawi, 3, "madinah15", {}, style, false);
       const text = wordsBySlot(view).get(of)?.text;
-      return { dl: { ...dl, glyphs: dl.glyphs.filter((g) => g.slot === of), decorations: [] } as DrawList, text };
+      // (of the bars, only the lines under its letters, which black and white alone has)
+      return { dl: { ...dl, glyphs: dl.glyphs.filter((g) => g.slot === of), decorations: dl.decorations.filter((d) => d.kind === "bar" && d.label === "letter" && d.slot === of) } as DrawList, text };
     };
-    const w = await one("warsh", STYLE.ink), h = await one("hafs", MUTE);
-    const [wb, hb] = [inkBox(w.dl), inkBox(h.dl)], [, top, , bottom] = union([wb, hb]);
-    return { alike: w.text === h.text, warsh: write("word-warsh", w.dl, framed([wb[0], top, wb[2], bottom], 2)), hafs: write("word-hafs", h.dl, framed([hb[0], top, hb[2], bottom], 2)) };
+    /** The two words' cuts: each its own width, one top and bottom. */
+    const cuts = (a: Box, b: Box): [Box, Box] => { const [, top, , bottom] = union([a, b]); return [framed([a[0], top, a[2], bottom], 2), framed([b[0], top, b[2], bottom], 2)]; };
+    const w = await one("warsh", STYLE), h = await one("hafs", { ...STYLE, ink: MUTE });
+    const mw = await one("warsh", MONO), mh = await one("hafs", { ...MONO, ink: MONO_MUTE });
+    const [wc, hc] = cuts(inkBox(w.dl), inkBox(h.dl)), [mwc, mhc] = cuts(inkBox(mw.dl), inkBox(mh.dl));
+    return { alike: w.text === h.text, warsh: pair(write("word-warsh", w.dl, wc), "word-warsh", mw.dl, union([wc, mwc])), hafs: pair(write("word-hafs", h.dl, hc), "word-hafs", mh.dl, union([hc, mhc])) };
   };
 
   // every marked word of the three lines that has a verse to show, each with its own card
@@ -297,7 +327,7 @@ export async function pictures(): Promise<Drawn> {
   files.set(file, png);
   const og = { src: `/landing/${file}`, ...OG_SIZE };
 
-  return { files, manifest: { fatihah, pairs, refused: pairsOf(cat).refused, pages, words, word: { warsh: farsh.warsh, hafs: farsh.hafs }, tap: farsh.tap, cards, og } };
+  return { files, manifest: { fatihah, pairs, refused: pairsOf(cat).refused, pages, words, word: { warsh: farsh.warsh, hafs: farsh.hafs }, tap: farsh.tap, cards, og, bw } };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

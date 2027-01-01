@@ -54,6 +54,7 @@ function inArabic(kept, device) {
 <meta name="theme-color" content="#7d1128">
 <!--theme:opening-->
 <script type="application/json" id="words"><!--words--></script>
+<script type="application/json" id="bw"><!--bw--></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icons/tab-2.svg" type="image/svg+xml">
@@ -82,7 +83,7 @@ function inArabic(kept, device) {
   <symbol id="l-ta" viewBox="-775 -775 1550 1550"><path fill="currentColor" d="M61 277Q1 277 -62 267Q-124 257 -185 232Q-246 207 -301 163Q-356 119 -400 50L-184 -80Q-167 -15 -140 32Q-113 79 -80 110Q-46 140 -9 155Q28 170 64 170Q113 170 140 144Q167 119 167 79Q167 48 158 16Q149 -16 132 -59L381 -140Q390 -104 395 -69Q400 -34 400 1Q400 77 365 140Q330 202 255 240Q180 277 61 277ZM-30 -98Q-58 -116 -84 -138Q-111 -160 -131 -184L-44 -277Q-21 -251 3 -230Q27 -208 58 -188ZM95 -98Q67 -116 40 -138Q14 -160 -6 -184L81 -277Q104 -251 128 -230Q152 -208 183 -188Z"/></symbol>
 </svg>
 <header class="hero">
-  <div class="wrap">
+  <div class="wrap" style="--fw:{{fatihah.warsh.w}};--fh:{{fatihah.warsh.h}}">
     <nav aria-label="Site">
       <a class="nm" href="#top"><svg width="36" height="36" viewBox="{{mark.box}}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="{{mark.d}}"/></svg>{{name}}</a>
       <a class="o" data-lang="{{other.lang}}" lang="{{other.lang}}" hreflang="{{other.lang}}" href="{{other.home}}">{{other.name}}</a>
@@ -105,8 +106,10 @@ function inArabic(kept, device) {
         <div class="paper"><span class="pic"><span class="marks" aria-hidden="true"></span><img src="{{fatihah.warsh.src}}" width="{{fatihah.warsh.w}}" height="{{fatihah.warsh.h}}" alt="Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it" id="fatihah" fetchpriority="high"></span></div>
       </div>
     </div>
+    <!-- (a line of its own, which stays under the pinned page on a phone: landing.css) -->
+    <p class="who" aria-live="polite"><b id="who">Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it</b></p>
     <div class="cap" aria-live="polite">
-      <p><b id="who">Al-Fātiḥah as Warsh ʿan Nāfiʿ reads it</b><span id="same"><span class="js-only">Press a letter to change the reader</span></span></p>
+      <p><span id="same"><span class="js-only">Press a letter to change the reader</span></span></p>
     </div>
     <div class="keys" id="readers" role="radiogroup" aria-label="Reader" data-says="Al-Fātiḥah as {0} reads it">
       <div class="kg" role="presentation"><span aria-hidden="true">Nāfiʿ</span><div class="kp" role="presentation">
@@ -160,11 +163,12 @@ function inArabic(kept, device) {
       <div class="app">
         <div class="app-p"><div class="leaf"><span class="pic">
           <img src="{{tap.src}}" width="{{tap.w}}" height="{{tap.h}}" alt="Three lines of al-Baqarah as Warsh reads them, with one word pressed" id="tapped" loading="lazy">
-          <!-- the marked words of the three lines, in reading order: each shows its card -->
+          <!-- the marked words of the three lines, in reading order: each shows its card. After each, the dashed frame that says it can be
+               pressed, as the introduction draws round its word; the word in hand has its full frame in the picture -->
           <div class="taps" id="taps" role="radiogroup" aria-labelledby="word-h">
-            <button type="button" role="radio" aria-checked="false" aria-label="{{cards.0.name}}" data-word="0" data-src="{{cards.0.tap.src}}" style="left:{{cards.0.at.x}}%;top:{{cards.0.at.y}}%;width:{{cards.0.at.w}}%;height:{{cards.0.at.h}}%"></button>
-            <button type="button" role="radio" aria-checked="false" aria-label="{{cards.1.name}}" data-word="1" data-src="{{cards.1.tap.src}}" style="left:{{cards.1.at.x}}%;top:{{cards.1.at.y}}%;width:{{cards.1.at.w}}%;height:{{cards.1.at.h}}%"></button>
-            <button type="button" role="radio" aria-checked="true" aria-label="{{cards.2.name}}" data-word="2" data-src="{{cards.2.tap.src}}" style="left:{{cards.2.at.x}}%;top:{{cards.2.at.y}}%;width:{{cards.2.at.w}}%;height:{{cards.2.at.h}}%"></button>
+            <button type="button" role="radio" aria-checked="false" aria-label="{{cards.0.name}}" data-word="0" data-src="{{cards.0.tap.src}}" style="left:{{cards.0.at.x}}%;top:{{cards.0.at.y}}%;width:{{cards.0.at.w}}%;height:{{cards.0.at.h}}%"></button><i aria-hidden="true" style="left:{{cards.0.at.x}}%;top:{{cards.0.at.y}}%;width:{{cards.0.at.w}}%;height:{{cards.0.at.h}}%"></i>
+            <button type="button" role="radio" aria-checked="false" aria-label="{{cards.1.name}}" data-word="1" data-src="{{cards.1.tap.src}}" style="left:{{cards.1.at.x}}%;top:{{cards.1.at.y}}%;width:{{cards.1.at.w}}%;height:{{cards.1.at.h}}%"></button><i aria-hidden="true" style="left:{{cards.1.at.x}}%;top:{{cards.1.at.y}}%;width:{{cards.1.at.w}}%;height:{{cards.1.at.h}}%"></i>
+            <button type="button" role="radio" aria-checked="true" aria-label="{{cards.2.name}}" data-word="2" data-src="{{cards.2.tap.src}}" style="left:{{cards.2.at.x}}%;top:{{cards.2.at.y}}%;width:{{cards.2.at.w}}%;height:{{cards.2.at.h}}%"></button><i aria-hidden="true" style="left:{{cards.2.at.x}}%;top:{{cards.2.at.y}}%;width:{{cards.2.at.w}}%;height:{{cards.2.at.h}}%"></i>
           </div>
         </span></div></div>
         <div class="app-c">
