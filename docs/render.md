@@ -532,7 +532,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `style.ts` | `SLICE_STYLE`: colours per category prefix (provisional), bar, overline, header, rukūʿ geometry |
 | `mono.ts` | `monoStyle`: the page in black and white, a line under each letter that has a colour on paper; `monoSample`: the Key's sample of each entry there |
 | `night.ts` | `nightStyle`: the marks' colours for a dark page, from the day's (same hue, lighter until 7:1 on the ground); `PAPER`, `contrast` |
-| `theme.ts` | the page colour: the setting, the theme it gives, `theme-color`, the colours of the boxes drawn over the page |
+| `theme.ts` | the page colour: the setting, the theme it gives, `theme-color`, the colours of the boxes drawn over the page; whether anything is to move (`still`) |
 | `labels.ts`, `labels_said.ts` | `catalogueLabeller`: legend text and bar names (tooltips) from the published catalogue's labels, never an id; `FEATURE_LABELS`. In English, as the checks of every page take it; `labels_said.ts` makes the reader's, in the interface's language, and the words for a farsh form and its feature |
 | `madd.ts`, `madd_shapes.ts`, `outline.ts` | the madd signs and squares: `maddView` rewrites a resolved view's graded madd places by their length; `madd_shapes.ts` draws the ṭūl sign; `outline.ts` the distance between two glyphs' outlines ([Madd signs](#madd-signs-and-the-squares)) |
 | `madd_reader.ts` | the madd step of the reader's path (`dress.ts` calls it): `maddShown` (the view drawn and the options added to `layoutPage`'s, from a page's `MaddSide`), `maddBarSlots` and `squareSlots` (the words that had a madd bar and those with a square, words that have a mark), the key's lines (`KEY_SIGNS`, `KEY_SQUARES`, `lengthNames`: the catalogue's own length names) |
@@ -540,13 +540,13 @@ DigitalKhatt's lines differ from KFGQPC's line data on 78 pages (§8); they are 
 | `stopgroups.ts` | the ways to stop on a word in their groups for the card: `stopGroups` (by ruling, `RULE` and `RULING`), `eachAlone` |
 | `shawahid.ts` | the verse of a ruling: `shahidOf` (an uṣūl rule), `farshShahid` (a farsh word), `formRules` (the rules behind a stop's forms), `shahidLine`; the same lookup as `render/shawahid_data.py`, both held to `tests/fixtures/shawahid_cases.json` |
 | `ruwat.ts` | the reader tab's twenty ruwāt from `mushaf_core/ruwat.py` and `data/readers.yaml` (read as text), the Latin names, `ruwatProblems`; run by `assets.mjs` |
-| `nav.ts` | `ayahStarts` (the page each āyah starts on, from page views), `ayahIndexProblems`, `ayahPage`, `noSuchAyah` (an āyah past the count); the sūrah search (`foldName`, `foldArabic`, `matchSurahs`); `placeAsked` and `surahPlaces` (the choices' filter by place, a number's or a named sūrah's); `carriedWord` (the word the place is kept by between layouts) |
+| `nav.ts` | `ayahStarts` (the page each āyah starts on, from page views), `ayahIndexProblems`, `ayahPage`, `noSuchAyah` (an āyah past the count); the sūrah search (`foldName`, `foldArabic`, `matchSurahs`); the sūrah a page is named after (`surahOfPage`); `placeAsked` and `surahPlaces` (the choices' filter by place, a number's or a named sūrah's); `carriedWord` (the word the place is kept by between layouts) |
 | `publish.ts` | `reduceCite`, `slimCatalogue`, `publicLabel`, `assertNoBookText`, `assertPublic` |
 | `fontlicence.ts` | the font's licence file from its name table |
 | `ayat.ts` | the āyāt of a drawn page in the rāwī's own numbering (`ayatOf`, `ayahAt`, `wordsOfAyah`), and `runsOf`: a run of words as one box a line |
 | `device.ts`, `backup.ts`, `offline.ts` | the Settings tab's "On this device": everything asked of the service worker to be kept (`keepAll`), and the copy of the bookmarks and sets (`copyOf`, `readCopy`, `withCopy`) |
 | `send.ts` | a text or a file handed to the share sheet: the app's Share plugin, else the browser's |
-| `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, whole in the Settings tab, with the privacy page and the address to write to under it; at `/about/` without the lines that page says itself (ours, and the books) |
+| `credits.ts` | whose work is in the muṣḥaf and under what licence: the one list, whole in the Settings tab, with the privacy page and the address to write to under it; at `/about/` without the lines that page says itself (ours, and the books). A line's sentence of what it is there for is optional; Noto Sans Arabic has none yet |
 | `bookmarks.ts`, `sets.ts` | the bookmarks, and the saved sets of choices, as kept in `localStorage`: read back whatever is there, added to, taken from. `sets.ts` also reads a link's choices beside the reader's own (`lentChoices`, `knownChoices`) and says which view boxes are ticked (`shownBoxes`) |
 | `name.ts` | the name in both languages, the site's address (`SITE`) and the address to write to (`CONTACT`) |
 | `search.ts` | the search of the text: `searchText` (written by `assets.mjs`), letters folded to their skeleton, whole words first, then words near them |
@@ -634,14 +634,15 @@ every item on each push. Every check has a broken input it must catch.
 | `dress.test.ts` (+ `dressed.ts`) | a page is put together by `src/dress.ts` and nothing else; a test's built view written as the reader writes it |
 | `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts`, `madd_lengths.test.ts` (+ `madd_built.ts`) | the madd signs on the built data (skipped where not built): forms and shapes, what the publish refuses, the reader's path, and the pages clear |
 | `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the white page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script, text contrast and the page's marks against `tokens.css` |
-| `tokens.test.ts` | `app.css` and `index.html` name no colour of their own and no old variable; each face of `tokens.css` is in `src/fonts/` and has its licence |
+| `tokens.test.ts` | `app.css` and `index.html` name no colour of their own and no old variable; each face of `tokens.css` is in `src/fonts/` and has its licence, a bold its face's; the interface's Arabic has one face, next after Commissioner in `--ui`, fetched only where there is Arabic to set, and not for the other language's name on an English page of the site |
+| `credits.test.ts` | every package, font and licence of the builds has a line, and none is of something gone; each licence linked names its holder; the lists in both languages, and the phone app's shell in the app alone; a credit with no sentence leaves nothing empty |
 | `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `stopgroups.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); every stop's ways each in one group, named as the data names it; the screen reader's text layer; the font's licence; the icons |
 | `standard.test.ts`, `keyboard.test.ts` | every entry of `FONT_MAP` decided, and no letter changed in the words of two sūrahs for every rāwī; the tab stops, the arrow keys and the focus wiring of the reader |
 | `free.test.ts`, `scroller.test.ts` | free text: no word lost or doubled in the lines or from screen to screen, on and back the same screens; the scroller on a fake view: no gap between pages, nothing being read moved |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts`, `margin.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen and the width a page opens at; the margin's states, taps and cut |
 | `tour.test.ts` | the first opening: its steps, and that its word, its two choices, its count and what step 3 says of each press are what the built data gives; that it reads the reader pressed on the front page under the key the front page keeps it |
 | `flash.test.ts`, `opening.test.ts` | the words a choice changed and how long they are marked; the opening's bar only goes forward, a part counting once |
-| `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the reader's ways to the front page; the landing page's pictures and link preview, that the books and names are on `/about/` alone and no count of rulings on either, that the bibliography is whole, that no page links to a working file of the repository or names the readings beside the twenty, and the script of each layout's page; that the Arabic pages are Arabic throughout, and which language `/` opens in |
+| `routes.test.ts`, `landing.test.ts` | the site's pages: old links, a stored place, an installed app and the addresses; the reader's ways to the front page; the landing page's pictures and link preview, that the books and names are on `/about/` alone and no count of rulings on either, that the bibliography is whole, that no page links to a working file of the repository or names the readings beside the twenty, and the script of each layout's page; that the Arabic pages are Arabic throughout, and which language `/` opens in; that on a wide and short window the opening's page stays in view beside the letters, that from 1,240 px the Arabic heading is set smaller, and that the other language's name is 44 px to press |
 | `reader_shell.test.ts` | a link's choices beside the reader's own, the view's boxes, the rāwī read where one cannot be loaded, the singular of "differs", and that the reader is wired to these |
 | `site_pages.test.ts` | `/read/`'s head and preloads, the sitemap, the content policy's hashes, the `noindex` hosts, what stands before the first page, the screen's insets, forced colours, the fields a bundle carries, the privacy page and the address in the credits, the manifest |
 | `letters.test.ts`, `books.test.ts`, `i18n.test.ts` | the imams' letters and seals; every book the published files cite has its name; every sentence of the interface has its Arabic |
@@ -1073,7 +1074,7 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `hb-madina.otf` | `sources/digitalkhatt/digitalkhatt-js/hb-madina.otf` | the sha256 of `MADINA` in `shape.ts` |
 | `hb-madina.otf.LICENSE.txt` | the font's name table and `sources/digitalkhatt/digitalkhatt-js-be4e771/fonts-madina/LICENSE` | `fontlicence.ts`; the publish fails if the font does not name the OFL 1.1 |
 | `indopak.otf`, `indopak.otf.LICENSE.txt` | `sources/digitalkhatt/digitalkhatt-js-d562f16/indopak.otf` | the IndoPak script's font; the licence is the one its own name table holds |
-| `{font}.woff2.LICENSE.txt` | `web/licenses/{font}-OFL.txt` | the app's own faces, written by the build (`vite.config.ts` `licences`), not by `assets.mjs` |
+| `{font}.woff2.LICENSE.txt` | `web/licenses/{font}-OFL.txt`, for `{font}-bold.woff2` too | the app's own faces, written by the build (`vite.config.ts` `licences`), not by `assets.mjs` |
 | `licenses/{name}.txt` | `web/licenses/{name}.txt`, and `LICENSE` as `wujuh.txt` | the licences of the code in the build that is not ours, and of ours; the credits link to them (`web/src/credits.ts`) |
 | `indopak13/`, `indopak16/`, `indopak15/` | the same under `build/` | the other three layouts' `site.json` and `ayat/`; `indopak16/CREDIT.txt` too ([packs.md](packs.md#the-other-page-layouts)) |
 | `data/v6/text/`, `stop/`, `pages/{layout}/` | every layout's `pack/`, `stop/` and `madd_data/` under `build/` | the words, stops and pages cut again (`shelve_all.ts`), compact JSON, each file named by the first 16 hex digits of its sha256; the publish fails unless every page of every rāwī, put together from them, is the built one ([packs.md](packs.md#what-is-published)) |
@@ -1089,14 +1090,16 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `site.json` | generated | below |
 | `ayat/{count}.json` | generated | `{schema: 1, count, surahs: [[page per āyah] per sūrah], hafs}`: the page each āyah starts on in that numbering (`ayahStarts` over the built pages' default views: a word belongs to the verse after its sūrah's last āyah end); one file per distinct index. `hafs`: for each sūrah the count divides otherwise than Ḥafṣ's, his first and last āyah in each of its āyāt (`hafsAyat`). The publish fails if an āyah end skips a number, an āyah has no page, or Ḥafṣ's index differs from KFGQPC's `page` at any āyah. `build:app` ships them; the app does not sync them |
 
-`site.json`: `{schema: 3, surahs: [{n, name, en, page}], juz: [juz per page], ruwat: [{id, en, ar, full, label, qari,
+`site.json`: `{schema: 3, surahs: [{n, name, en, page}], pageSurah: [sūrah per page], juz: [juz per page], ruwat: [{id, en, ar, full, label, qari,
 qariEn, group}], ayat: {rawi: {file, count, name, ruling?}}, juzStart: [page per juzʾ], hizb: {slots, pages, ruwat},
 juzQuarters: {words, slots, before, pages, juz}, layouts: [{id, base, first, last, rows}], layout}`.
 
 - Sūrahs come from Ḥafṣ's `surah_header` lines. `en` (the Latin name, KFGQPC's quote marks written ʿ ʾ: `latinMarks`;
   the publish fails on any other quote mark) and `juz` (the juzʾ each page begins in) come from
   `sources/kfgqpc/mirror/hafs/hafsData_v18.json`, both left out without it; the publish fails if `juz` does not run 1 to
-  30 over every page without a step back. `juzStart` is the page of the quarter each juzʾ begins with, and `hizb`
+  30 over every page without a step back. `pageSurah` is the sūrah of each page's first word, from the page's `ref`, indexed
+  as `juz` is (`null` for a page the layout has not); a copy of the data without it is read by the sūrahs' start pages.
+  `juzStart` is the page of the quarter each juzʾ begins with, and `hizb`
   the 240 quarters: the word each begins with, its page and the ruwāt they hold for (`hizb.ts`, `data/layout/hizb_quarters.yaml`).
 - `juzQuarters` (`juzquarters.ts`, from `data/layout/juz_quarters_indopak13.json`, the same for every rāwī): the print's four
   words; per part (120) the word it begins with, the word before it and its page on this layout; and the juzʾ each page begins
@@ -1167,8 +1170,10 @@ it shares are to `https://wujuh.app`), or `VITE_SITE_ORIGIN` at build time, or `
 `@font-face` rules of `src/tokens.css`, the only place a colour of the screen is written; the screen's style, `src/app.css`,
 asks for them (`tokens.test.ts`). `index.html` links both in its head, where they hold back the first paint; written in the
 page are only the script that sets the theme and the rules for a browser with no scripts. What is pressed or chosen is `--ink` with `--on` on it, `--madder` is the reader you are on, `--blush`
-the word in hand and the words that differ. Commissioner, Marhey (the readers' Arabic names) and Amiri (the poems'
-verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, built into `assets/` and so into the worker's shell. The marks' colours on the page are `style.ts`'s.
+the word in hand and the words that differ. Commissioner, Noto Sans Arabic (the interface's Arabic, Regular and Bold),
+Marhey (the readers' Arabic names) and Amiri (the poems' verses, the sūrahs' names, the page's head and number) are in
+`src/fonts/`, built into `assets/` and so into the worker's shell. Noto Sans Arabic is declared for the Arabic block alone, so
+a page asks for it only where it has Arabic to set. The marks' colours on the page are `style.ts`'s.
 
 - **Before the first page:** `<main id="pages">` holds the mark, the name and "Opening…" in both languages (`#opening`),
   unseen for the first moment, until the first page is drawn; where scripts are off a `<noscript>` line, in both, says to
@@ -1307,6 +1312,10 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   - The page's SVG has each glyph written out (`defs: false`): with `<use>` the browser took ten times as long to style a page,
     for the same picture. A row's height is known from the page's shape and is not measured, and rows out of view are not laid out
     (`content-visibility`).
+- **The sūrah named beside the page** (the foot line, the document's title, over the column's pager, the scrolling free text's
+  head when the line being read gives none, "you are here" in Go to) is the one the page's first word is in, as the running head has it
+  (`nav.ts` `surahOfPage`, from `site.json pageSurah`, so it is right before the page is read). A sūrah whose header is a page's
+  last line names the next page.
 - **The running head and folio**: above the page a running head in Arabic (the sūrah of the page's first word on the
   right; on the left the juzʾ the page begins in, from `site.json`, and the ḥizb, or on a page where a quarter begins that quarter, in
   the words of the print's margin. With the Indo-Pak divisions, the juzʾ by that print and the part of it the page is in (the one
@@ -1344,6 +1353,13 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   and out of the tab order, its option texts unchanged (the scripts read it). A rāwī change is a history entry. A rāwī's
   options and a page of his are asked for before anything changes (`canRead`), for a change of rāwī and for Compare: where
   they cannot be had, the page, the rāwī and what is stored stay, and a line says so.
+- **Still**: where the device asks for less motion, and in the black-and-white page colour (screens without colour redraw
+  slowly, and need not report either), nothing slides or scrolls smoothly, and the marks after a choice and the opening do
+  not fade. The script asks `theme.ts` `still`; each of `app.css`'s rules under `prefers-reduced-motion` is said again for
+  `data-theme=mono` (`theme.test.ts` holds both). Less motion keeps the colour fades (the controls', a choice's ground); black
+  and white has none, by one rule over every element.
+- **A field above a list that scrolls**: its label is positioned (`.f`). An Android phone's web view (Chrome 159) drew the
+  focus ring of a field in a block that is not with the row squashed to a few px (`margin.test.ts`).
 - **Go to** (`#goto`): four tabs (← → between them). Sūrah: a search (the number; sūrah and āyah together, `2:255`, `kahf 10`, in either
   digits, `splitQuery`; the Latin name by its common spellings, `foldName`: without
   diacritics, ʿ ʾ marks, spaces, hyphens or the article, a doubled vowel as one, ee and oo as i and u, aw and ay as au and ai;
@@ -1387,8 +1403,8 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
   instead. On a phone a tap in the left 15% of the reading area is the next page, in the right 15% the previous; these,
   Next, Previous and ← → slide the same way once (a second press finishes the first at once); with a mouse on a wide screen
   the new page fades in. A jump (Go to, a link, a rāwī) plays a short rise, which moves the page only (no opacity), so a
-  throttled animation never leaves it invisible. With `prefers-reduced-motion` the page just changes. After a page is
-  drawn, the next and the previous are read and laid out when idle (three kept, `prepared.ts`); a neighbour not ready
+  throttled animation never leaves it invisible. With `prefers-reduced-motion`, and in black and white, the page just
+  changes. After a page is drawn, the next and the previous are read and laid out when idle (three kept, `prepared.ts`); a neighbour not ready
   shows "Opening page N…". Nothing drawn ahead is announced or written to the link or storage. ← and → turn the page
   wherever the focus is, except where what has it takes them (a text field, the slider, a select, the tabs, a radio
   group, the reader table, the juzʾ grid: `margin.ts` `arrowsTurn`) and under a pane of the whole height.
@@ -1638,7 +1654,7 @@ Licences in use (the credits, `web/src/credits.ts`, name them to the reader; `we
 | `web/src/justify.ts` (port of `just.service.ts` and the page geometry, be4e771) | MIT | `web/licenses/digitalkhatt-js.txt`, header of `justify.ts` |
 | `madinah15.json` line breaks and widths (from `quran_text_madina.ts`) | MIT (only ids and widths taken) | `tools/sources.tsv`, `render/lines.py` |
 | KFGQPC texts (spine, sūrah names, prints for numbering and signs) | no licence file; treated as redistributable by the maintainer | `tools/sources.tsv` |
-| Commissioner, Marhey, Amiri (`web/src/fonts/`, the app's own faces) | OFL-1.1 | `web/licenses/{commissioner,marhey,amiri}-OFL.txt`; the build publishes each as `{font}.woff2.LICENSE.txt` |
+| Commissioner, Noto Sans Arabic, Marhey, Amiri (`web/src/fonts/`, the app's own faces) | OFL-1.1 | `web/licenses/{commissioner,noto-sans-arabic,marhey,amiri}-OFL.txt`; the build publishes `{font}.woff2.LICENSE.txt` beside each file, a bold with its face's text (`web/vite.config.ts`) |
 | harfbuzzjs 1.6.4, with HarfBuzz compiled in it | MIT, and HarfBuzz's "Old MIT" | `web/licenses/harfbuzz.txt` |
 | Capacitor and its plugins (the apps alone) | MIT | `web/licenses/capacitor.txt` |
 | AndroidX, the Kotlin standard library and kotlinx.coroutines (the Android app alone) | Apache-2.0 | `web/licenses/android.txt` |

@@ -502,7 +502,7 @@ Every `site.json` lists the layouts (`layouts`) and names its own (`layout`):
 ```
 
 `first` and `last` are read from the pack index that was built, `rows` from `data/layout/{id}.json` (the most lines a page
-has). `ayat[rawi].file` is relative to the layout's `base`. `juz` starts at page 1 in each, `null` for a page the layout has not. The publish holds Ḥafṣ's āyah index to
+has). `ayat[rawi].file` is relative to the layout's `base`. `juz` and `pageSurah` (the sūrah of each page's first word) start at page 1 in each, `null` for a page the layout has not. The publish holds Ḥafṣ's āyah index to
 KFGQPC's pages for the Madinah print alone (they are that print's pages), and the juzʾ per page for all.
 
 The IndoPak script's font, which any layout can be read in, is `indopak.otf` at the root, with `indopak.otf.LICENSE.txt` (the licence is the one its own name table holds),

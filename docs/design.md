@@ -49,16 +49,23 @@ In `web/src/tokens.css`. The colours of the rules on the page are not among them
 | on-madder | #fff | #fff | #fff | text on madder |
 | opening | #7d1128 | #7d1128 | #000 | the front page's opening: a ground, so it stays deep at night |
 
-- **Type**: Commissioner (flared for titles, plain for the app), Marhey for the readers' Arabic names and the letters, Amiri for the
-  poems, the sūrahs' names and the page's head and number, the muṣḥaf's own face for the muṣḥaf. All are bundled in the app, so ʿ ʾ ḥ ṭ look the same everywhere; their
+- **Type**: Commissioner (flared for titles, plain for the app), Noto Sans Arabic (Regular and Bold) for the interface's Arabic, Marhey
+  for the readers' Arabic names and the letters, Amiri for the poems, the sūrahs' names and the page's head and number, the muṣḥaf's
+  own face for the muṣḥaf. All are bundled in the app, so ʿ ʾ ḥ ṭ and the interface's Arabic look the same on every device; their
   licences (SIL OFL) go in `web/licenses/`.
 - **Sizes**: 15 px in the app, 12.5 px at the least; titles 23 on a phone, 44 to 88 on the site. In the Arabic interface nothing is
-  under 14.5 px, at a line height of 1.6: Arabic at the Latin's size reads smaller. The Arabic of the interface is set in the device's
-  own face; Marhey is for the letters and for a reader's Arabic name beside his Latin one.
+  under 14.5 px, at a line height of 1.6: Arabic at the Latin's size reads smaller. The Arabic of the interface is set in Noto Sans
+  Arabic, fetched only by a page that has Arabic to set in it. The one Arabic of an English page's interface on the site, the other
+  language's name in the bar, is left to the device's face, so that none is fetched for it. Marhey is for the letters and for a
+  reader's Arabic name beside his Latin one.
 - **Corners** 12; a button inside a framed group takes the corner less the group's inset (9 inside 3, 8 inside 4); a page of paper
   takes 4. Press targets 44 or more, lines of 1 and 1.5 px. No shadows.
+- **A press** is answered by the app (a button gives a little, the word in hand is framed): the web view's own flash over what
+  is touched is off.
 - **Motion**: one moment. After a press, the words it changed are framed for 1.2 s and let go: on the front page, and in the app after
-  a choice. Where the device asks for less motion they show and leave without a fade.
+  a choice. Where the device asks for less motion they show and leave without a fade. In the app the black-and-white page is still
+  in the same way, asked or not: it is for screens without colour, which redraw slowly, and one need not report either. Less
+  motion keeps the colour fades of controls; black and white has none.
 - **A madd length** is drawn as one, two or three alifs.
 
 ## The app
@@ -92,13 +99,19 @@ What the muṣḥaf does, in plain words, each part shown by the app's own pages
 5. A last line and the way in; the store links, once there are any.
 
 The way in stands once in the opening, under its heading, with what it costs said beneath it, and once at the foot; the opening's bar
-holds the other language and About. Every part begins at the same distance from the one before it, its text and its figure level at their tops.
+holds the other language and About. The other language's name, a short word, is 44 px to press. Every part begins at the same distance
+from the one before it, its text and its figure level at their tops.
 These pages take the page colour chosen in the app (night, black and white, or as the device): at night the pictures are turned so that
 their ink is light, and the opening keeps its deep madder.
 
 From 1,240 px of width the page opens up: a column of up to 1,360 px, larger titles, more room around each part, and `/about/` with each
 heading beside its text. The opening is fitted to the window's height as well: al-Fātiḥah gives way, so that the letters that change it are in
-sight with it from 700 px of height. Narrower than that, nothing of it applies.
+sight with it from 700 px of height; under that the page stays in view, as below. In Arabic the opening's heading is a little smaller
+from this width, for its wider face. Narrower than that, nothing of it applies.
+
+A window at least 901 px wide that is too short to hold the opening (under 860 px high; from 1,240 px wide, under 700; and at least
+500 high) keeps the page in view at the side, while the caption and the letters come into the words' column and scroll past it, the
+imams in as many columns as that column holds.
 
 The books, the licences and who made it are on `/about/`, not here, and neither page counts rulings or words that agree (the
 maintainer, 2026-12-27; a test holds both: the only figures on `/about/` are the layouts' pages and the years of the books). A heading says what the reader can do and takes no full stop.
