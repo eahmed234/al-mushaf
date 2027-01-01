@@ -151,7 +151,7 @@ One reading of the span: one `Word` per slot of `span(rawi, ref)`, in order.
 | --- | --- |
 | `rawi` | a rāwī id |
 | `ref` | a reference (see above) |
-| `choice` | `{key: wajh}` (see [Choice keys](#choice-keys)); missing keys take the default, keys the passage lacks are ignored |
+| `choice` | `{key: wajh}` (see [Choice keys](#choice-keys)); missing keys take the default, keys the passage lacks are ignored, and what is no key at all is an error |
 | `stop` | `True`: stop ([waqf](glossary.md)) on the last word; `False`: read it joined ([waṣl](glossary.md)) to the next word, which is used as context but not returned; `None`: stop when the span ends at an āyah end, which for a whole-āyah reference is always |
 | `marks` | fill `Rule.at` with the letters each rule changed |
 
@@ -203,7 +203,7 @@ A farsh feature, `m.read("khalaf_an_hamzah", "1:7")` at `1:7:1`: `text` `صِر�
 `"farsh_text"`, and a rule with `cat="farsh_feature"`, `chosen="ishmam"`, `text_visible=False`,
 `at=[{"slot": "1:7:1", "clusters": [0]}]`, `feature={"name": "ishmam", "at": 0, "of": "ص", "into": "ز"}`.
 
-Errors (`ValueError`): unknown rāwī; a wajh the key does not offer here; a `farsh:` text the rāwī does
+Errors (`ValueError`): unknown rāwī; a choice key that is no key at all, such as a misspelt one (`"badl" is not a key`); a wajh the key does not offer here; a `farsh:` text the rāwī does
 not have at that slot; a `waqf` label the stop word does not have; a combination taḥrīr forbids.
 
 ### `choices(rawi, ref, stop=None) -> dict[str, dict]`
@@ -294,8 +294,8 @@ In the model ([usul-model.md](usul-model.md) has the design):
    waqf of Ḥamzah. Each site asks the statements for the rāwī's values there: a place entry beats a lemma, a lemma
    a tag, a tag the general case. A key the rāwī has no statement for reads as Ḥafṣ (cite `as_hafs`).
 3. **One wajh per key for the whole span.** A key's choice applies to every site of it in the span. The default is the
-   first value listed (the book's preferred one). `choice` overrides it. Keys the span does not hold are ignored; a
-   value the key does not offer raises `ValueError`.
+   first value listed (the book's preferred one). `choice` overrides it. Keys the span does not hold are ignored; what
+   is no key at all, and a value the key does not offer, raise `ValueError`.
 4. **Tied keys.** A key tied to another by the relation (a finer case whose values equal its parent's, or a tie such as
    Qālūn's ṣilah of the mīm) is left out of `choices()`, and `read` gives it the parent's value.
 5. **Taḥrīr.** The selection is checked against the relation (`data/relations/`), in span scope: a row binds only

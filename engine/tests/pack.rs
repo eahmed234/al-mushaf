@@ -162,7 +162,9 @@ fn what_may_not_be_read_is_refused_as_the_engine_does() {
     assert!(refused(p, &[("badal", "tawassut")]).contains(&"warsh_badal_dhawat_ya".into()));
     same(p, &[("badal", "tawassut"), ("imala_ya", "taqlil"), ("madd_arid", "tawassut")]);
     assert!(matches!(p.resolve(&choice(&[("badal", "no_such_wajh")])), Err(Refused::NoWajh(_))));
-    same(p, &[("no_such_key", "x")]);
+    // a key the page does not have is not the page's to judge: both read on (what is no key at all the engine refuses,
+    // and a pack, which knows its own page's options alone, cannot tell from one of another page: tests/refusals.rs)
+    same(p, &[("bayn_suratayn", "sakt")]);
 
     let p = build("warsh", 62).0;
     let rows = X.l.page(62).unwrap();

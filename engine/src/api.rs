@@ -61,8 +61,8 @@ impl Mushaf {
         Ok(c)
     }
 
-    /// One reading, word by word. A key the passage does not have is ignored; a value it does not offer, or a combination
-    /// the relations refuse, is an error. `marks`: each rule with the letters it changed.
+    /// One reading, word by word. A key the passage does not have is ignored; what is no key at all, a value the
+    /// passage does not offer, or a combination the relations refuse, is an error. `marks`: each rule with the letters it changed.
     pub fn read(&self, r: Rawi, at: Ref, stop: Option<bool>, choice: &Chosen, marks: bool) -> Result<Vec<Word<'static>>, NotRead> {
         let c = self.passage(r, at, stop, choice, marks)?;
         let mut choice = choice.clone();

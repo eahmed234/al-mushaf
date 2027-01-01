@@ -294,6 +294,17 @@ pub fn is_part(k: &str) -> bool {
     k.starts_with("farsh:") || k.starts_with("start:") || joins::KEYS.contains(&k)
 }
 
+/// An error that names what is no key at all in a choice: not a rule's, not a passage's own ([`is_part`]), not the stop form's.
+fn known_keys(choice: &Chosen) -> Res<()> {
+    let known = |k: &str| k == "waqf" || is_part(k) || ChoiceKey::parse(k).is_some();
+    let bad: Vec<String> = choice.keys().filter(|k| !known(k)).map(|k| format!("{k:?}")).collect();
+    match bad.len() {
+        0 => Ok(()),
+        1 => Err(format!("{} is not a key", bad[0])),
+        _ => Err(format!("{} are not keys", bad.join(", "))),
+    }
+}
+
 /// One way to stop on the word.
 #[derive(Clone, Debug)]
 pub enum Stop {
@@ -584,9 +595,10 @@ impl<'e> Choices<'e> {
     }
 
     /// The reading a choice asks for: every key at the value chosen or its first, a tied key at the other's, and the first
-    /// stop form the relations allow with them where none is chosen. An error for a value the passage does not offer and
-    /// for a selection the relations refuse.
+    /// stop form the relations allow with them where none is chosen. A key the passage does not have is ignored. An error for
+    /// what is no key at all, for a value the passage does not offer and for a selection the relations refuse.
     pub fn resolve(&self, choice: &Chosen, marks: bool) -> Result<Resolved<'_>, NotRead> {
+        known_keys(choice)?;
         let r = self.rawi;
         let mut sel: Selection = self.offered.0.iter().map(|(k, (vs, _))| (*k, vs[0])).collect();
         let mut bad = vec![];
