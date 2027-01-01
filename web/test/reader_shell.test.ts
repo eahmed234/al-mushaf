@@ -70,6 +70,10 @@ test("one word that differs is said in the singular, in both languages", () => {
 
 /** What the reader (src/reader.ts, src/reader/), which no test can load, has to do with the above. */
 const WIRED: [name: string, as: RegExp][] = [
+  ["a link to another layout brings its print for the visit", /visit = visitOf\(settings, linkLayout\(opened\.hash, location\.search\), layout\.id\);/],
+  ["what the link brought is not stored", /setItem\(EDITION_STORE, JSON\.stringify\(visit\.stored\(\)\)\)/],
+  ["a script, signs or divisions he changes are his", /visit\.set\(\{ script: id \}\);[\s\S]*?visit\.set\(\{ pauses: id \}\);[\s\S]*?visit\.set\(\{ divisions: id \}\);/],
+  ["a layout he chooses is his, with its print's three", /visit\.set\(onLayout\(id\)\);\n +keepSettings\(\);/],
   ["a rāwī is changed to only once his files are in", /const mine = \+\+taking;\n +if \(!await canRead\(id\) \|\| mine !== taking\) return false;\n +const was = rawiSel\.value;/],
   ["a layout is kept only once its page is in", /await pageThere\(to, there, rawi, word, page\);\n +\} catch[\s\S]*?return;\n +\}\n +turner\.cancel\(\);\n +storePlace\(page\);\n +state\.leaving = true;/],
   ["the reader's own choices are the stored ones", /JSON\.stringify\(\{ choices: lent\.stored\(\), atStop \}\)/],

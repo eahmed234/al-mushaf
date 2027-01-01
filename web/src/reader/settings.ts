@@ -18,7 +18,7 @@ import type { Recent } from "../prepared.ts";
 import { $, phone, noteLive, editionNote, pageIn, main, rawiSel } from "./dom.ts";
 import type { Spread, Reading, Goal } from "./types.ts";
 import { state } from "./state.ts";
-import { settings, layouts, layout, site, keepSettings, loadLayout, pageThere, madina, loadIndopak, loadPauses, loadPrint, beside, isBeside } from "./book.ts";
+import { settings, visit, layouts, layout, site, keepSettings, loadLayout, pageThere, madina, loadIndopak, loadPauses, loadPrint, beside, isBeside } from "./book.ts";
 import { inMargin, shut } from "./sheet.ts";
 import { renderPanel } from "./panel.ts";
 import { endStop, closeCard } from "./card.ts";
@@ -174,7 +174,7 @@ function setReading(to: { flow?: Flow; free?: boolean }) {
   const here = hereNow();
   if ((to.flow ?? settings.flow) === settings.flow && (to.free ?? settings.free) === settings.free) return;
   turner.cancel();
-  Object.assign(settings, to);
+  visit.set(to);
   keepSettings();
   state.goTo = here;
   pageIn.value = String(here.page);
@@ -219,7 +219,7 @@ export async function changeLayout(id: string) {
   storePlace(page);
   state.leaving = true;
   // (with its print's script and pause signs, which the load that follows draws)
-  Object.assign(settings, onLayout(id));
+  visit.set(onLayout(id));
   keepSettings();
   await leaveSheet();
   const q = new URLSearchParams(location.search);
@@ -243,7 +243,7 @@ async function setScript(id: Script) {
     }
   }
   if (wanted !== id) return;
-  settings.script = id;
+  if (id !== settings.script) visit.set({ script: id });
   keepSettings();
   if (id === state.script) return;
   turner.cancel();
@@ -277,7 +277,7 @@ async function setPauses(id: PauseSet) {
   // (the print's signs are in before its pages are drawn with the app's own set)
   else if (!state.print && usesPrint(layout.id, false, settings.free)) await loadPrint().then((got) => { state.print = got; }, (e) => { console.error(e); sayEdition(printSignsNotice()); });
   if (wantedPauses !== id) return;
-  settings.pauses = id;
+  if (id !== settings.pauses) visit.set({ pauses: id });
   keepSettings();
   if (next === state.pauses) return;
   turner.cancel();
@@ -287,7 +287,7 @@ async function setPauses(id: PauseSet) {
 /** The other divisions of the juzʾ: the running head, the margin and Go to are of them (the page is drawn anew). */
 async function setDivisions(id: DivisionSet) {
   if (id === settings.divisions) return;
-  settings.divisions = id;
+  visit.set({ divisions: id });
   keepSettings();
   turner.cancel();
   showPosition(+pageIn.value);

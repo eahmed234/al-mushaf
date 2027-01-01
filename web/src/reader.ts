@@ -56,7 +56,7 @@ import { wireToolbars } from "./roving.ts";
 import { DEV, $, rawiSel, marks, hlBox, rukuBox, pageIn, fitSel, next, main, prev, painter, copyBtn, linkNote, noteLive, RUKU_MARGIN, pageInfo, card, errorBox, stats, phone, live } from "./reader/dom.ts";
 import type { Boxes, Goal, Reading, Site, Spread, Section } from "./reader/types.ts";
 import { state } from "./reader/state.ts";
-import { layout, settings, loadPrint, index, ruwat, NAMES, keepSettings, catalogues, beside, RAWI, here, isBeside, pageOfSlot, allPages, loadCat, readingsOf, loadPack, layouts, opened, READER, site, defaultOf, readings, ip, openBook } from "./reader/book.ts";
+import { layout, settings, loadPrint, index, ruwat, NAMES, keepSettings, catalogues, beside, RAWI, here, isBeside, pageOfSlot, allPages, loadCat, readingsOf, loadPack, layouts, opened, READER, site, defaultOf, readings, ip, openBook, visit } from "./reader/book.ts";
 import { needShawahid, initShawahid } from "./reader/shawahid.ts";
 import { shut, column, inMargin, short, setMargin, fitMargin, mountSheet, initSheet } from "./reader/sheet.ts";
 import { renderKey, mountLegend, initLegend } from "./reader/legend.ts";
@@ -140,8 +140,7 @@ for (const [box, name] of [[marks, "marks"], [hlBox, "highlight"], [rukuBox, "ru
   if (z?.mode === "page" || z?.mode === "width") state.zoom = { mode: z.mode };
   // (large text, before 2026-12-26: asked once, for what is saved from now on has no such size)
   else if ((large = largeText(z, innerWidth)) !== null) {
-    settings.free = true;
-    settings.flow = "scroll";
+    visit.set({ free: true, flow: "scroll" });
     settings.text.size = large;
     keepSettings();
   }

@@ -2,7 +2,7 @@
  *  files of a reading, loaded as they are asked for and kept. */
 import { MADINA, Shaper, INDOPAK } from "../shape.ts";
 import type { PauseTable, PrintSigns } from "../pausesigns.ts";
-import { readSettings, EDITION_STORE, findPage, wordSlots, offeredLayouts, openLayout, linkLayout, linkSlot, type Layout } from "../edition.ts";
+import { readSettings, visitOf, EDITION_STORE, findPage, wordSlots, offeredLayouts, openLayout, linkLayout, linkSlot, type Layout, type Script, type PauseSet } from "../edition.ts";
 import type { PageView } from "../layout.ts";
 import { defaultView, type Pack } from "../pack.ts";
 import { openSource, waysSource } from "../source.ts";
@@ -42,9 +42,11 @@ export let allPages: number[];
 export function kept(key: string): string | null {
   try { return localStorage.getItem(key); } catch { return null; }
 }
-/** The reader's settings as stored (src/edition.ts): the page layout, the script and the pause signs. */
+/** The settings this visit is drawn by (src/edition.ts): the reader's stored ones, but for what a link to another layout brings. */
 export const settings = readSettings(kept(EDITION_STORE));
-export const keepSettings = () => { try { localStorage.setItem(EDITION_STORE, JSON.stringify(settings)); } catch { /* private mode: the link holds the layout */ } };
+/** Which of them are this visit's alone, once the layout is open: a setting the reader changes goes through its `set`. */
+export let visit: ReturnType<typeof visitOf>;
+export const keepSettings = () => { try { localStorage.setItem(EDITION_STORE, JSON.stringify(visit.stored())); } catch { /* private mode: the link holds the layout */ } };
 /** The last rāwī and page read, to resume there when the URL names none (the hash wins). */
 export const READER = "al-mushaf:reader:v1";
 
@@ -158,8 +160,15 @@ export async function pageOfSlot(rawi: string, slot: string): Promise<number> {
 /** Reads what every page needs: the text shaper, the layout asked for and its readings. Awaited before anything else is done. */
 export async function openBook() {
   try { state.resumed = JSON.parse(kept(READER) ?? "null"); } catch { /* bad */ }
+  // the font and the pause signs are asked for along with the layout: those the link's layout would bring, where it names one
+  const early = { ...settings }, asked = linkLayout(location.hash, location.search);
+  visitOf(early, asked, asked ?? early.layout);
+  // (with the script IndoPak the first page waits for its font; without the font it is drawn in Madinah)
+  const fontOf = (s: Script) => (s === "indopak" ? loadIndopak().catch((e) => { console.error(e); return null; }) : null);
+  const pausesOf = (p: PauseSet) => (p === "indopak" ? loadPauses().catch((e) => { console.error(e); return null; }) : null);
+  const earlyFont = fontOf(early.script), earlyPauses = pausesOf(early.pauses);
   // each load names itself: a failure here reaches the start-up error box (src/startup.ts) with the cause, not a blank page
-  [madina, opened, ip, ipPauses] = await Promise.all([
+  [madina, opened] = await Promise.all([
     loadMadina(),
     // the root's site.json lists the layouts; the one asked (by the link, else the setting), else the default
     Promise.all([siteJson(""), theSource()]).then(async ([root]) => {
@@ -174,13 +183,14 @@ export async function openBook() {
       });
       return { ...got, layouts, hash };
     }),
-    // (with the script saved as IndoPak the first page waits for its font; without the font it is drawn in Madinah)
-    settings.script === "indopak" ? loadIndopak().catch((e) => { console.error(e); return null; }) : null,
-    settings.pauses === "indopak" ? loadPauses().catch((e) => { console.error(e); return null; }) : null,
   ]);
   /** The layout read, and those the site offers (src/edition.ts): one for the life of the document. */
   ({ layout, layouts } = opened);
   ({ site, index, json, readings } = opened.files);
+  visit = visitOf(settings, linkLayout(opened.hash, location.search), layout.id);
+  // (where the link's layout could not be had, what was asked for early may not be what this visit takes)
+  ip = await (settings.script === early.script ? earlyFont : fontOf(settings.script));
+  ipPauses = await (settings.pauses === early.pauses ? earlyPauses : pausesOf(settings.pauses));
   state.script = ip ? "indopak" : "madinah";
   state.shaper = ip ?? madina;
   state.pauses = ipPauses;

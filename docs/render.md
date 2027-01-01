@@ -1189,7 +1189,7 @@ verses, the sūrahs' names, the page's head and number) are in `src/fonts/`, bui
     `indopak15`, pages 2-611; the two of 15 are named by their print under the number). `site.json` lists the layouts and the folder of each; the row is not shown where it lists one.
     Changing it sets the script, the pause signs and the juzʾ divisions to that print's (`onLayout`: the Madinah ones with the
     Madinah page, the Indo-Pak ones with the 13 and the 15 lines; with the 16 lines the IndoPak script, the Indo-Pak divisions
-    and the Madinah set of signs, which on those pages is that print's own), and each can be changed after. It loads the document again, on the page that holds the first word of the page shown before
+    and the Madinah set of signs, which on those pages is that print's own), and each can be changed after. A link that names another layout than the stored one (`l=`; one with a page and no `l=` names the Madinah page) is drawn the same way for that visit, and stores nothing of it (`visitOf`): the reader's own script, signs and divisions are there again on his next visit, and one he sets during the visit is kept as he set it. It loads the document again, on the page that holds the first word of the page shown before
     (`at=sūrah:āyah:word` in the hash, gone once that page is open). The saved place keeps its layout and that word, so
     a page number is never read under another layout. A link names a layout with `l=`; one that gives a page and no
     `l=` is of the 15-line print. One that comes while the reader is still starting is taken whole as well

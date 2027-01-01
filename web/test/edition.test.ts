@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { layoutNotice } from "../src/notices.ts";
-import { carryHash, compareSlots, findPage, leadsAway, linkLayout, linkSlot, MADINAH15, offeredLayouts, onLayout, openLayout, placeIn, readSettings, startLink, textWidth, withLayout, wordSlots, type Layout } from "../src/edition.ts";
+import { carryHash, compareSlots, findPage, leadsAway, linkLayout, linkSlot, MADINAH15, offeredLayouts, onLayout, openLayout, placeIn, readSettings, startLink, textWidth, visitOf, withLayout, wordSlots, type Layout } from "../src/edition.ts";
 import { decodeHash, encodeHash } from "../src/options.ts";
 import { DEFAULT_FREE } from "../src/free.ts";
 import { textWidthOf } from "../src/justify.ts";
@@ -55,6 +55,42 @@ test("a new page layout brings its print's script, pause signs and divisions, an
   assert.deepEqual({ ...there, ...onLayout("madinah15") }, { ...mine, free: false });
   // broken input: a layout of no print known here changes neither, and no name of an object's own is one (`__proto__`)
   for (const id of ["kufi12", "__proto__", "toString"]) assert.deepEqual(onLayout(id), { layout: id, free: false }, id);
+});
+
+test("a link to another layout is drawn with its print's script, pause signs and divisions, and arriving stores nothing of them", () => {
+  const raw = `{"layout":"madinah15","script":"madinah","pauses":"madinah","divisions":"madinah","free":true,"stops":"ends"}`;
+  const mine = readSettings(raw);
+  /** The reader's visit to `opened`, that the link names `linked`. */
+  const arrive = (linked: string | null, opened: string, stored = raw) => { const now = readSettings(stored); return { now, visit: visitOf(now, linked, opened) }; };
+  const there = arrive("indopak13", "indopak13");
+  assert.deepEqual(there.now, { ...mine, free: false, script: "indopak", pauses: "indopak", divisions: "indopak" });
+  assert.deepEqual(there.visit.stored(), mine);
+  assert.deepEqual(arrive("indopak16", "indopak16").now, { ...mine, ...onLayout("indopak16"), layout: "madinah15" });
+  // an old link, of a page and no layout, to one who reads the 13 lines: the Madinah print's
+  const kept = `{"layout":"indopak13","script":"indopak","pauses":"indopak","divisions":"indopak"}`;
+  assert.deepEqual(arrive("madinah15", "madinah15", kept).now, { ...readSettings(kept), script: "madinah", pauses: "madinah", divisions: "madinah" });
+  // the stored layout already: the three are the reader's own choice
+  const own = `{"layout":"indopak13","script":"madinah","pauses":"madinah"}`;
+  assert.deepEqual(arrive("indopak13", "indopak13", own).now, readSettings(own));
+  // a link that names no layout, one whose layout could not be had, a layout of no print known here: as stored
+  assert.deepEqual(arrive(null, "indopak13").now, mine);
+  assert.deepEqual(arrive("indopak13", "madinah15", own).now, readSettings(own));
+  const unknown = arrive("kufi12", "kufi12").now;
+  assert.deepEqual([unknown.script, unknown.pauses, unknown.divisions], ["madinah", "madinah", "madinah"]);
+});
+
+test("what the reader sets during a link's visit is stored, and what the link brought still is not", () => {
+  const raw = `{"layout":"madinah15","script":"madinah","pauses":"madinah","divisions":"madinah","free":true}`;
+  const mine = readSettings(raw), now = readSettings(raw), visit = visitOf(now, "indopak13", "indopak13");
+  visit.set({ stops: "signs" });
+  assert.deepEqual(visit.stored(), { ...mine, stops: "signs" });
+  visit.set({ divisions: "madinah" });
+  visit.set({ divisions: "indopak" });   // (and back to the print's: his choice now)
+  assert.deepEqual([now.divisions, visit.stored().divisions, visit.stored().script, visit.stored().pauses, visit.stored().free], ["indopak", "indopak", "madinah", "madinah", true]);
+  // a change of layout is his for all it sets, where the visit had the value already too
+  visit.set(onLayout("indopak16"));
+  assert.deepEqual(visit.stored(), now);
+  assert.deepEqual([now.layout, now.script, now.pauses, now.divisions, now.free], ["indopak16", "indopak", "madinah", "indopak", false]);
 });
 
 test("the two settings are independent: the width is the layout's alone", () => {

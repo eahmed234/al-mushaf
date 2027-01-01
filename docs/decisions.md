@@ -945,6 +945,9 @@ Places:
   Indo-Pak signs (the 13-line print's, below). Darussalam's 16: the IndoPak script and the Madinah set, which on its pages is drawn as
   that print has it ("The 16-line pages"). Free text is of the pages that are open and changes neither. A reader who has a layout already
   keeps what he had set. Drawing only.
+  **A link brings its print too** (the maintainer, 2027-01-01): a link to a page of another layout than the reader's own is drawn in
+  that print's script, signs and divisions for the visit, and nothing of it is stored; until then it opened in the reader's own, a
+  13-line page in the Madinah script for whoever had no layout yet, which no print has.
 - **In the IndoPak script, a letter only this rāwī leaves unread has the small round zero** (the maintainer, 2026-12-29, on Abū Jaʿfar's
   106:1): the Indo-Pak muṣḥafs leave an unread letter bare and write the zero on 18 words where an alif would else be read long. A letter that
   Ḥafṣ reads and the rāwī does not had only its colour; it now has that zero, in every page colour. Drawing only (render.md, "The IndoPak

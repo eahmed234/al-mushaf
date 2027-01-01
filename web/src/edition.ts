@@ -42,6 +42,30 @@ export function onLayout(id: string): Pick<Settings, "layout" | "free"> & Partia
   return { layout: id, free: false, ...(Object.hasOwn(PRINTS, id) ? PRINTS[id] : {}) };
 }
 
+/**
+ * The settings of one visit. A visit to `opened` because the link names it (`linked`, `linkLayout`), where it is not the stored layout,
+ * is drawn as a change to that layout would set it (`onLayout`: printed, with its print's script, pause signs and divisions). The reader's
+ * own stay the stored ones, each until he sets it himself. `settings`, as stored, is changed in place to what the visit is drawn by; the
+ * layout in it stays the stored one.
+ */
+export function visitOf(settings: Settings, linked: string | null, opened: string) {
+  const own: Partial<Settings> = {};
+  if (linked === opened && opened !== settings.layout) {
+    const { layout: _, ...brought } = onLayout(opened);
+    for (const k of Object.keys(brought) as (keyof typeof brought)[]) Object.assign(own, { [k]: settings[k] });
+    Object.assign(settings, brought);
+  }
+  return {
+    /** What is to be stored now. */
+    stored: (): Settings => ({ ...settings, ...own }),
+    /** The reader sets these himself: drawn, and stored as they are. */
+    set(to: Partial<Settings>): void {
+      for (const k of Object.keys(to) as (keyof Settings)[]) delete own[k];
+      Object.assign(settings, to);
+    },
+  };
+}
+
 /** The text width a page of `layout` is set at, the same in both scripts (`dk`: the dev option of DigitalKhatt's own). */
 export const textWidth = (layout: string, dk = false): number => (dk ? fitWidth(true) : textWidthOf(layout));
 
