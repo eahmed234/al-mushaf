@@ -347,7 +347,8 @@ over every page (`web/test/units/`) and have a register, as the audit has.
   rāwī: the default reading's, each item of a page's option tables, and each a stop draws in its place. Each is placed
   once, alone, as the page places it, and its marks, dots and signs are held against each other and against its letters.
   A touch has a class, the two pieces' relation and their characters (`mark on another letter U+064F U+06E5`), which
-  reads the same when the font changes. 2,545,770 word items; `web/test/forms_open.json` has the classes known and the
+  reads the same when the font changes. One class is no touch: a small alif that stands on its letter's shaddah (40:42:15
+  with the imālah, before `DAGGER_SHADDAH`), in the Madinah script. 2,545,770 word items; `web/test/forms_open.json` has the classes known and the
   number of distinct words of each: it has none.
 - **`ink`** (`web/test/ink_checks.ts`, the section `ink` of `checkView`): on every page of every unit that draws page
   views, in its layout and script, no two glyphs of different runs touch: a word against its neighbour, a sign against

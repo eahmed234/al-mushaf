@@ -136,6 +136,11 @@ export const DOT_BELOW = { clear: 25, drop: 300 } as const;
  *  input of web/test/stop_signs.test.ts). `pieces` sets it where the font sets it on the same letter without the small
  *  alif (تَرٜـ), measured from the letter's glyph, as رٜءٜا has it and the prints (Ḥamzah print p. 370). */
 export const DAGGER_IMALA = { on: true };
+/** The small alif of a letter with a shaddah and no fatḥah, its imālah sign in the fatḥah's place (ٱلۡغَفّٰٜر 40:42:15): the font
+ *  sets it on the shaddah, and a maddah under the two. `pieces` sets the two where the font sets them with the fatḥah,
+ *  beside the shaddah, measured from the letter's glyph, as the print has it (Abū ʿAmr's, p. 472). Not the IndoPak font,
+ *  which stacks every such alif. `on: false`: the font's place (the broken input of web/test/forms.test.ts). */
+export const DAGGER_SHADDAH = { on: true };
 /** An imālah or taqlīl sign (U+065C; KFGQPC's U+06EA) of a letter other than an alif or a kashida, from the right of
  *  the word: lowered until its ink is `clear` units from all other ink of the word (by the outlines), by `drop` at most
  *  (the font sets a hamzah's sign on the rāʾ's tail before it, رٜءٜا, and its sign under a joined rāʾ, تَرٜءَا, touches

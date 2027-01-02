@@ -461,11 +461,13 @@ text (`null` where the rule has no letter: nothing is drawn). An item with no te
   same build, and also fails on a pack page with no madd page or the reverse (`maddBaseProblems` in
   `web/scripts/built.ts`).
 - Which rules are placed and where (`engine/src/madd_place.rs`): the kinds `badal`, `munfasil`, `muttasil`,
-  `muttasil_isqat`, `lin_hamz`, `madd_lazim_haraka`, `madd_lazim_lin`, `madd_arid` and `silah_mim_hamza`, each by one stated rule on the reading's own text; a
+  `muttasil_isqat`, `lin_hamz`, `madd_lazim_haraka`, `madd_lazim_lin`, `madd_arid`, `silah_mim_hamza` and al-Sūsī's
+  `kabir_madd`, `kabir_madd_kasr` and `kabir_madd_damm` (a name of two parts, `qasr+idgham_ishmam`, has the length of the part
+  that `alifs` names; Ḥamzah's `idgham_ishba` has no row, its maddah being the text's own and the lāzim's), each by one stated rule on the reading's own text; a
   `madd_arid` is placed, but the reader leaves it off the page (ruled 2026-12-04), and a `silah_mim_hamza` has no length (its
   reading name `silah` has no number in `alifs`): `maddView` reports it `unmapped`. Its length is a row of its own with `i` null,
   kind `munfasil`, where the rāwī has one length of the munfaṣil besides qaṣr; so has each lāzim, kind `madd_lazim` (the ibdāl of
-  a second hamzah before a sākin with it, and a madd letter before a doubled letter of the next word). The check fails on a maddah of a text that no row gives a length. Two kinds are no madd: `taghliz_lam` and
+  a second hamzah before a sākin with it, and a madd letter before a doubled letter of the next word). The check fails on a maddah of a text that no row gives a length, and on a rule that says a length and is of a kind with no sign (`signless`). Two kinds are no madd: `taghliz_lam` and
   `tarqiq_ra`, whose `cp` is the lām or the rāʾ the reader draws a square under when the wajh is `taghliz` or `tarqiq`
   (decisions.md, "Squares for the lām and the rāʾ"). A reader that does not know them passes them over.
 

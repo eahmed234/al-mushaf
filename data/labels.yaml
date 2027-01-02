@@ -478,7 +478,7 @@ imala_ha_tanith_all:
     ar: 'المذهب الثاني: إمالة كل الحروف إلا الألف'
     en: 'second madhhab: imālah of every letter but the alif'
 kabir_ends:
-  what: "the letter merged by the idghām kabīr: ishmām, rawm, and the length before it (not shown on the page)"
+  what: "the letter merged by the idghām kabīr: ishmām, rawm, and the length before it (the page shows the length alone, by its madd sign)"
   wujuh:
   - id: idgham
     ar: الإدغام المحض

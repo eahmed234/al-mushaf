@@ -257,6 +257,17 @@ class MaddPlaceBadal(unittest.TestCase):
         self.assertEqual(M.candidates(text.format("\u0652"), "lin_hamz", None), [3])
         self.assertIsInstance(M.candidates(text.format(""), "lin_hamz", None), str)
 
+    def test_the_letter_before_a_merged_one(self):
+        """The idghām kabīr's lengths: on the madd letter or the līn letter before the merged letter (wafi 66-67, budur 31)."""
+        for text, cat in (("\u0642\u064e\u0627\u0644", "kabir_madd"), ("\u062d\u064e\u064a\u06e1\u062b", "kabir_madd_damm")):
+            self.assertEqual(M.candidates(text, cat, None), [1])
+        self.assertIsInstance(M.candidates("\u0628\u064e\u0639\u06e1\u062f", "kabir_madd", None), str)   # (planted: a sākin that is neither)
+        self.assertIsInstance(M.candidates("\u0642\u064e\u0627\u0644\u064e", "kabir_madd", None), str)   # (planted: not merged)
+
+    def test_a_length_named_with_its_ending(self):
+        self.assertEqual([M.form("kabir_madd_damm", w) for w in ("ishba+idgham_ishmam", "tawassut+idgham_ishmam", "rawm+qasr")], ["B", "A", None])
+        self.assertIs(M.form("kabir_madd_kasr", "rawm"), False)
+
     def test_a_madd_letter_ending_its_word_before_a_hamzah_is_not_the_badal(self):
         """The munfaṣil's (جَآءُوٓ أَبَاهُمۡ): no badal letter there, and it is there without the next word."""
         text = "\u062c\u064e\u0627\u0653\u0621\u064f\u0648\u0653"   # جَآءُوٓ (the alif and its maddah apart, as the print's text)

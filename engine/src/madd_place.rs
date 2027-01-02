@@ -97,7 +97,7 @@ pub const ALIFS: [(&str, u8); 4] = [("qasr", 1), ("tawassut", 2), ("tul", 3), ("
 pub const BETWEEN: [(&str, u8); 2] = [("fuwayq_qasr", 2), ("fuwayq_tawassut", 2)];
 /// Every kind placed, in the order of a word's rows. (`madd_lazim` is no rule's: [`Rule::text_places`] alone names it. One that
 /// came would have no letter, which the check finds.)
-const KINDS: [Key; 12] = [
+const KINDS: [Key; 15] = [
     Key::Badal,
     Key::Munfasil,
     Key::Muttasil,
@@ -107,6 +107,9 @@ const KINDS: [Key; 12] = [
     Key::MaddLazimHaraka,
     Key::MaddLazimLin,
     Key::MaddLazim,
+    Key::KabirMadd,
+    Key::KabirMaddKasr,
+    Key::KabirMaddDamm,
     Key::SilahMimHamza,
     Key::TarqiqRa,
     Key::TaghlizLam,
@@ -392,6 +395,14 @@ impl Rule {
                 };
                 one((1..n.saturating_sub(1)).find(lin), "no līn letter before a hamzah")
             }
+            // (the merged letter is the word's last, and has no vowel)
+            "kabir_madd" | "kabir_madd_kasr" | "kabir_madd_damm" => {
+                let read = |k: &usize| !unread(&cls[*k]) && !cls[*k].has(SILENT);
+                let lin = |k: usize| cls[k].is("وي") && cls[k].any(&SUKUNS) && before(cls, k).is_some_and(|p| p.has(FATHA));
+                let small = |k: usize| cls[k].b() == TATWEEL && cls[k].has(HIGH_YA);
+                let k = n.checked_sub(1).filter(|k| !cls[*k].vowel()).and_then(|m| (0..m).rfind(read));
+                one(k.filter(|k| madd_letter(cls, *k) || lin(*k) || small(*k)), "no madd or līn letter before the merged one")
+            }
             "tarqiq_ra" => {
                 let ras: Vec<usize> = (0..n).filter(|k| cls[*k].b() == 'ر').collect();
                 let vowelled = ras.iter().rfind(|k| cls[**k].any(&FATHAS) || cls[**k].any(&DAMMAS));
@@ -455,10 +466,20 @@ impl Rule {
     }
 }
 
-/// The length of a kind's wajh in alifs; none for a reading name the decision gives no length for (left as the text has it).
+/// The length of a kind's wajh in alifs; none for a reading name the decision gives no length for (left as the text has it). A
+/// wajh of two parts (`qasr+idgham_ishmam`) has the length of the one that is a length.
 pub fn alifs(cat: &str, wajh: Option<&str>) -> Option<u8> {
-    let of = ALIFS.iter().chain(&BETWEEN).find(|a| Some(a.0) == wajh).filter(|_| graded(cat))?;
-    Some(of.1)
+    wajh.filter(|_| graded(cat)).and_then(length)
+}
+/// The length a reading name says, whatever it is of.
+pub fn length(wajh: &str) -> Option<u8> {
+    wajh.split('+').find_map(|w| ALIFS.iter().chain(&BETWEEN).find(|a| a.0 == w)).map(|a| a.1)
+}
+/// (word, rule, wajh) of every rule of a page, by any choice, that says a length and is of a kind with no sign: the reader would
+/// choose a length and see nothing of it.
+pub fn signless<'a>(p: &'a Page) -> BTreeSet<(&'a str, &'a str, &'a str)> {
+    let all = p.words.iter().chain(&p.others).flat_map(|w| w.rules.iter().filter(|r| !r.off_page).map(move |r| (&*w.slot, &*r.cat, &*r.wajh)));
+    all.filter(|(_, cat, wajh)| length(wajh).is_some() && !KINDS.iter().any(|k| k.name() == *cat)).collect()
 }
 
 // --- over the pages of a pack ----------------------------------------------------------------------------------------
@@ -637,6 +658,10 @@ impl Rule {
             }
             for (n, (i, wajh)) in own.iter().enumerate() {
                 if cat == "lin_hamz" && *wajh == "qasr" && !cls.iter().any(|c| self.after_madd(c)) {
+                    continue;
+                }
+                // (Ḥamzah's merged tāʾ has one length, whose maddah the text has: its row is the lāzim's, as `unnamed` gives it)
+                if *wajh == "idgham_ishba" {
                     continue;
                 }
                 let cp = self.placed(&cls, &at, cat, of, n, own.len()).ok();

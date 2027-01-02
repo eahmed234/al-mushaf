@@ -177,6 +177,7 @@ function written(ls: readonly Letter[], after: string | null, begun: number | nu
     // the small yāʾ on a kashida after its letter's kasrah: the standing kasrah
     if (prev && l.c === TATWEEL && has(l, K.highYa) && v === undefined && prev.vowel?.[0] === KASRA) {
       prev.vowel = [STANDING_KASRA, [...prev.vowel[1], ...at(K.highYa)]];
+      if (has(l, MADDA)) prev.madda = at(MADDA);
       continue;
     }
     // hamzah, fatḥah and alif: an alif with the dagger alif

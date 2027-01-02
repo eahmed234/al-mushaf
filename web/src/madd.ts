@@ -29,7 +29,7 @@ export interface MaddSide { alifs: Record<string, number>; places: Record<string
 
 /** The kinds whose length the sign shows (their wujūh are lengths). The ʿāriḍ (a stop's length) is one but is not
  *  drawn (ruled 2026-12-04): its placement stays in the side file. */
-export const GRADED: ReadonlySet<string> = new Set(["badal", "munfasil", "muttasil", "muttasil_isqat", "lin_hamz", "madd_lazim_haraka", "madd_lazim_lin", "madd_lazim"]);
+export const GRADED: ReadonlySet<string> = new Set(["badal", "munfasil", "muttasil", "muttasil_isqat", "lin_hamz", "madd_lazim_haraka", "madd_lazim_lin", "madd_lazim", "kabir_madd", "kabir_madd_kasr", "kabir_madd_damm"]);
 /** Every madd kind: their bars are not drawn with the signs on. */
 export const MADD_CATS: ReadonlySet<string> = new Set([...GRADED, "madd_arid", "silah_mim_hamza"]);
 
@@ -54,8 +54,9 @@ export function lightLamAt(slot: string, text: string): number | null {
 export type Length = "none" | "A" | "B";
 /** The sign a length gives: 1 alif none, 2 A, 3 B; null where the reading name has no number in `alifs`. */
 export function formOf(alifs: Record<string, number>, cat: string, wajh: string): Length | null {
-  if (!GRADED.has(cat) || !Object.hasOwn(alifs, wajh)) return null;
-  return ({ 1: "none", 2: "A", 3: "B" } as Record<number, Length>)[alifs[wajh]] ?? null;
+  // (a wajh of two parts, `qasr+idgham_ishmam`: the one that is a length)
+  const len = GRADED.has(cat) ? wajh.split("+").find((w) => Object.hasOwn(alifs, w)) : undefined;
+  return len === undefined ? null : ({ 1: "none", 2: "A", 3: "B" } as Record<number, Length>)[alifs[len]] ?? null;
 }
 
 export interface MaddPlaced {

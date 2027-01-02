@@ -8,7 +8,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pieces, type Piece } from "../src/layout.ts";
+import { DAGGER_SHADDAH, pieces, type Piece } from "../src/layout.ts";
 import { outlinePolys } from "../src/outline.ts";
 import { loadShaper } from "../scripts/node.ts";
 import { noFailures, total, usable } from "./corpus.ts";
@@ -40,6 +40,16 @@ test("a mark moved onto another of its letter is found, under the two marks' nam
   // and onto the letter itself, its middle on the letter's outline
   const letter = set.find((p) => !p.over)!, [lx, ly] = outlinePolys(shaper.glyphCommands(letter.g))[0][0], bx = letter.x + lx * letter.scale, by = letter.y + ly * letter.scale;
   assert.deepEqual(touches(shaper, text, set.map((p) => (p === fathah ? { ...p, x: p.x + bx - u, y: p.y + by - v } : p))), ["mark on its own letter U+0628 U+064E"]);
+});
+
+test("a small alif on its letter's shaddah is found: 40:42:15 as the font sets it (DAGGER_SHADDAH off)", async () => {
+  const shaper = await loadShaper(), text = "\u0641\u0651\u065c\u0670\u0631", said = () => touches(shaper, text, pieces(shaper, text).pieces);
+  assert.deepEqual(said(), []);
+  // (its maddah stands over the small alif, at the height it has with a fatḥah)
+  const high = (t: string) => { const m = pieces(shaper, t).pieces.find((p) => p.g === shaper.glyphOf(0x0653))!; return [m.x, m.y]; };
+  assert.deepEqual(high("\u0641\u0651\u065c\u0670\u0653\u0631"), high("\u0641\u0651\u064e\u0670\u0653\u0631"));
+  DAGGER_SHADDAH.on = false;
+  try { assert.deepEqual(said(), ["small alif on its letter's shaddah U+0651 U+0670"]); } finally { DAGGER_SHADDAH.on = true; }
 });
 
 const found: FormsFound = new Map([["a class", new Map([["one", "hafs p1 1:1:1"], ["two", "warsh p2 2:1:1"]])]]);

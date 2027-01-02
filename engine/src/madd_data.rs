@@ -11,7 +11,7 @@ use crate::canonical::sha256;
 use crate::data::{Res, write};
 use crate::keys::Sign;
 use crate::madd_place::{self as place, ALIFS, BETWEEN, Item, Of, Page, Places, RULE, Row, Rule, badal_listed,
-    munfasil_of, unread_maddahs};
+    munfasil_of, signless, unread_maddahs};
 use crate::rawi::Rawi;
 use crate::stops::{self, view_hash};
 use indexmap::IndexMap;
@@ -331,6 +331,9 @@ impl MaddData {
             let base = base(page)?;
             if got.base != base {
                 say(format!(" page {p}: made against view {}, the pack page's is {base}", got.base));
+            }
+            for (slot, cat, wajh) in signless(page) {
+                say(format!(" page {p}: {slot} {cat} {wajh}: a length of a kind with no sign"));
             }
             if let Ok(rows) = Places::deserialize(&got.places) {
                 for (slot, cat, wajh) in letterless(&rows) {

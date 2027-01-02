@@ -2,7 +2,7 @@
  * What the IndoPak script must keep and must have, on every word of a page view (test/corpus_units.ts, unit `indopak`): the
  * rāwī's own letters, no sign of the engine's that the script has another for, no letter with signs the Indo-Pak text never
  * writes together, every sign the font lacks drawn as itself, no drawn-in sign that meets another mark, and no dagger alif on
- * its letter's shaddah; the iqlāb's kasrah and low mīm under a last jīm or ḥāʾ (`bowlFault`, broken in bowl_iqlab.test.ts);
+ * its letter's shaddah; a maddah on every letter read with ṭūl; the iqlāb's kasrah and low mīm under a last jīm or ḥāʾ (`bowlFault`, broken in bowl_iqlab.test.ts);
  * and a word written with its pause sign in it is the page's word (`signFault`).
  */
 import assert from "node:assert/strict";
@@ -93,7 +93,8 @@ function right(ctx: ScriptCtx, section: string, of: string, check: () => void): 
   passed.add(key);
 }
 
-export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): { words: number; signs: number } {
+/** `madds`: the page as drawn with its madd signs (`drawn` is without). */
+export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView, madds?: PageView): { words: number; signs: number } {
   const S = sections(), out = { words: 0, signs: 0 };
   const wordsOf = (v: PageView) => textLines(v).flatMap((l) => l.items.filter((i): i is Word => i.t === "word" && (i.text ?? i.hafs) != null));
   const was = wordsOf(engine), now = wordsOf(drawn);
@@ -124,6 +125,14 @@ export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): 
     const not = bowlFault(ctx.shaper, text, piecesOf(ctx.shaper, it));
     assert.equal(not, null, `${at(it)}: ${not}`);
   }));
+  // (a length's range that lost its maddah in the spelling: 2:125:10, whose small yāʾ is written as the standing kasrah)
+  S.run("ṭūl", () => {
+    const all = madds ? textLines(madds).flatMap((l) => l.items) : [];
+    all.forEach((it, k) => {   // (a word with no word after it ends its āyah, or the page)
+      const not = it.t === "word" && it.maddB ? unsigned(it, !!it.pause || all[k + 1]?.t !== "word") : null;
+      assert.equal(not, null, `${at(it as Word)}: ${not}`);
+    });
+  });
   S.run("signs_after", () => was.forEach((it) => {
     if (!signed(it)) return;
     // (all of the word but where it stands)
@@ -132,6 +141,15 @@ export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): 
   S.run("drawn", () => ctx.fresh.splice(0).forEach((it) => { const not = undrawn(ctx.shaper, it); assert.equal(not, null, `${at(it)}: ${not}`); }));
   if (S.fails.length) throw new SectionsFailed(S.fails);
   return out;
+}
+
+/** A letter read with ṭūl (`maddB`) that has no maddah in the word as spelt, so no sign is drawn, or null. Not the last letter of a
+ *  word (the alif of a plural after it or not) that `ends` a phrase (its pause sign, an āyah's end): the script writes no length
+ *  there that only the next word gives. */
+export function unsigned(it: Word, ends = false): string | null {
+  const cps = Array.from((it.text ?? it.hafs)!), last = (b: number) => /^ا?[\p{Mn}]*$/u.test(cps.slice(b).join("").replace(PAUSE, ""));
+  const range = it.maddB?.find(([a, b]) => !cps.slice(a, b).some((c) => c === "\u0653" || c === "\u089c" || c === "\u0622") && !(ends && last(b)));
+  return range ? `the letter at ${range[0]} is read with ṭūl and has no maddah` : null;
 }
 
 /** What is wrong with a word that carries a pause sign or the sajdah's when its text is written with the sign in it, as the card

@@ -73,7 +73,7 @@ export type { Mark, Item, Pause, PauseMode, ViewLine, FontBlock, ViewRule, PageV
 export { NO_JOIN, joinColours, letterIndex } from "./layout/chars.ts";
 export { exitEnd, yaHeadEnd, verticalCut, stemHead, wawHead, inkMeets } from "./layout/glyphs.ts";
 export { thanksSign, SIGN_FORMS, signForms, signValues, taqlilOf, MIXED, SAKT_RULES, saktLetter, tanwinAt, overFont, overSigns, withSignForms } from "./layout/signs.ts";
-export { SEAT, seatLetters, WAW_DOT, ALIF_DOT, SEAT_ZERO, YA_DOT, wawDots, HAMZAH_UNDER, SMALL_ON_SEAT, DOT_BELOW, DAGGER_IMALA, IMALA_CLEAR, JOINED_DOT, joinedDots, KASHIDA_DRAWN, seatSmalls, HAMZAH_PLACE, fullHamzah, signsAt } from "./layout/seats.ts";
+export { SEAT, seatLetters, WAW_DOT, ALIF_DOT, SEAT_ZERO, YA_DOT, wawDots, HAMZAH_UNDER, SMALL_ON_SEAT, DOT_BELOW, DAGGER_IMALA, DAGGER_SHADDAH, IMALA_CLEAR, JOINED_DOT, joinedDots, KASHIDA_DRAWN, seatSmalls, HAMZAH_PLACE, fullHamzah, signsAt } from "./layout/seats.ts";
 export type { SignAt } from "./layout/seats.ts";
 export { SAKT, saktHit } from "./layout/sakt.ts";
 export { DOT, STAND_DOT, pieces } from "./layout/word.ts";

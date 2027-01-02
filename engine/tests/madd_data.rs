@@ -27,10 +27,14 @@ const IBDAL: &str = "\u{628}\u{64e}\u{627}\u{653}";
 /// A pack of one page for each rāwī: a letter with fatḥah, an alif with a maddah and a hamzah, and its rule. Its stop data: these
 /// forms of the stop on the word, each a name and the text, with no rules.
 fn packs(out: &Path, layout: &str, ruwat: &[Rawi], forms: &[(&str, &str)]) {
+    packs_of(out, layout, ruwat, ("muttasil", "ishba"), forms);
+}
+/// The same, with this rule (its kind and its reading) in place of the muttaṣil.
+fn packs_of(out: &Path, layout: &str, ruwat: &[Rawi], (cat, wajh): (&str, &str), forms: &[(&str, &str)]) {
     let packs = dir(out, layout).join("pack").join(layout);
     let mut bundles = serde_json::Map::new();
     for r in ruwat {
-        let rule = json!({"cat": "muttasil", "wajh": "ishba"});
+        let rule = json!({"cat": cat, "wajh": wajh});
         let word = json!({"t": "word", "slot": "1:1:1", "text": "\u{628}\u{64e}\u{627}\u{653}\u{621}", "rules": [rule]});
         let page = json!({"view": {"lines": [{"items": [word]}]}, "var": {}, "keys": []});
         let f = packs.join(r.name()).join("p001-008.json");
@@ -129,4 +133,21 @@ fn a_stop_has_its_own_rows() {
     assert!(data(&out, l).build(&[khallad]).is_err_and(|e| e.contains("another view")));
     std::fs::remove_file(&f).unwrap();
     assert!(data(&out, l).build(&[khallad]).is_err());
+}
+
+/// A rule that says a length is of a kind with a sign, or the reader chooses a length and sees nothing of it: one of another
+/// kind is a fault of the page. The length before a merged letter is of one with a sign.
+#[test]
+fn a_length_of_a_kind_with_no_sign_is_a_fault() {
+    let (out, l) = (folder("signless"), LAYOUTS[0]);
+    let susi = Rawi::parse("susi").unwrap();
+    let said = |cat: &str, wajh: &str| {
+        packs_of(&out, l, &[susi], (cat, wajh), &[]);
+        let d = data(&out, l);
+        d.build(&[susi]).unwrap();
+        d.problems(&[susi], &[susi]).unwrap().0.join("\n")
+    };
+    assert!(said("kabir_damm", "qasr+idgham_ishmam").contains("1:1:1 kabir_damm qasr+idgham_ishmam: a length of a kind with no sign"));
+    assert!(!said("kabir_damm", "idgham_ishmam").contains("no sign"));
+    assert_eq!(said("kabir_madd", "ishba"), "");
 }

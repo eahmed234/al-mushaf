@@ -180,10 +180,10 @@ const fn stated(k: Key) -> Stated {
         IdghamRaLam | IdghamSaghir => Stated::of(Family::Saghir),
         IdghamSaghirWord | IdghamKabir | IdghamKabirMim | IdghamKabirWord | IdghamGhunna | Dabt => PLAIN,
         GhunnaLamRa => PLAIN.beside(),
-        // said on the card and never signed on the page (decisions.md, Rendering, "Stops"): the merge has its own mark
-        KabirDamm | KabirKasr | KabirSakin | KabirSakinDamm | KabirMadd | KabirMaddKasr | KabirMaddDamm => {
-            Stated { bar: false, ..Stated::of(Family::KabirWay) }
-        }
+        // said on the card alone: the merge has its own mark
+        KabirDamm | KabirKasr | KabirSakin | KabirSakinDamm => Stated { bar: false, ..Stated::of(Family::KabirWay) },
+        // (of these the length before the merged letter has its sign)
+        KabirMadd | KabirMaddKasr | KabirMaddDamm => Stated { bar: false, ..Stated::of(Family::KabirWay) }.length(),
 
         // --- the yāʾs, and two sākins that meet
         YaIdafaFath | YaIdafaKasr | YaIdafaDamm | YaIdafaLam | YaIdafaWasl | YaIdafaOther | YaZaidaListed => PLAIN,

@@ -4,7 +4,7 @@ import { letterIndex, TATWEEL, DOT_SIGN, SMALL_SIN, ALIF, CGJ, IMALA, DAGGER, is
 import { inkMeets, stemHead } from "./glyphs.ts";
 import { MADDAH_OWN, DOT_STACK, STACKED, underBowl, clearMarks, stackOnDot } from "./marks.ts";
 import { placeSakt } from "./sakt.ts";
-import { JOINED_DOT, seatLetters, wawDots, seatSmalls, joinedDots, KASHIDA_DRAWN, hamzahsUnder, SEAT, ALIF_DOT, placeOnHamzah, YA_DOT, smallOf, DOT_BELOW, DAGGER_IMALA, IMALA_CLEAR, SEAT_ZERO } from "./seats.ts";
+import { JOINED_DOT, seatLetters, wawDots, seatSmalls, joinedDots, KASHIDA_DRAWN, hamzahsUnder, SEAT, ALIF_DOT, placeOnHamzah, YA_DOT, smallOf, DOT_BELOW, DAGGER_IMALA, DAGGER_SHADDAH, IMALA_CLEAR, SEAT_ZERO } from "./seats.ts";
 import { signForms, SIGN_FORMS } from "./signs.ts";
 import type { Piece, P } from "./types.ts";
 
@@ -234,6 +234,26 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
       const cx = (g: number) => { const [a, , c] = shaper.inkBounds(g); return (a + c) / 2; };
       o.x = b.x + cx(b.g) + (go.x - gb.x - cx(gb.g));
       o.y = b.y + (go.y - gb.y);
+    }
+    for (let j = 1; DAGGER_SHADDAH.on && !shaper.config.standIn && j < cps.length; j++) {   // a small alif on its letter's shaddah (DAGGER_SHADDAH)
+      if (cps[j].codePointAt(0) !== DAGGER) continue;
+      const bi = letter.indexOf(letter[j]), has = (c: number) => cps.some((m, k) => letter[k] === letter[j] && m.codePointAt(0) === c);
+      if (!has(0x0651) || !has(IMALA) || has(0x064e)) continue;
+      const shape = shaper.shapeWord(cps.map((c, k) => (letter[k] === letter[j] && isImala(c) ? "\u064e" : c)).join("")), b = ps.find((q) => q.ch === bi && q.ax > 0);
+      const own = (cl: number) => letter[cl] === letter[j];
+      let x0 = 0, bx: number | undefined, by = 0;
+      const at = new Map<number, { x: number; y: number }>();
+      for (const g of shape.glyphs) {
+        if (own(g.cl) && g.ax > 0 && bx === undefined) { bx = x0 + g.dx; by = g.dy; }
+        if (own(g.cl) && g.ax === 0) at.set(g.g, { x: x0 + g.dx, y: g.dy });
+        x0 += g.ax;
+      }
+      if (!b || bx === undefined) continue;
+      // (by glyph, not cluster, as above; the shaddah and the dots stand where they stood, and the imālah sign is not moved)
+      for (const q of ps) {
+        const to = q !== b && q.letter === letter[j] ? at.get(q.g) : undefined;
+        if (to) { q.x = b.x + to.x - bx; q.y = b.y + to.y - by; }
+      }
     }
     if (IMALA_CLEAR.on) {   // clear of all ink and apart from the other signs (IMALA_CLEAR)
       const ig = shaper.glyphOf(IMALA), C = IMALA_CLEAR.clear, A = IMALA_CLEAR.apart;

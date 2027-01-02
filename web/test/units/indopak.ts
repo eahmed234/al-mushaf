@@ -10,5 +10,5 @@ export const indopak = pairUnit("indopak", {
   files: [TEXT],
   shaper: async () => (script ??= await scriptCtx(await initIndopak())).shaper,
   script: "indopak",
-  also: { name: "script", check: (_c, engine, _drawn, _fit, _unmarked, spelt) => checkScript(script!, engine, spelt()) },
+  also: { name: "script", check: (_c, engine, drawn, _fit, _unmarked, spelt) => checkScript(script!, engine, spelt(), drawn) },
 });

@@ -619,7 +619,7 @@ every item on each push. Every check has a broken input it must catch.
 | `budget.test.ts` | what a test may cost (`budget.ts`, `slow.txt`; [checks.md](checks.md#what-a-new-test-may-cost)) |
 | `parity.test.ts` | harfbuzzjs against Python HarfBuzz's shapes of every view text, glyph for glyph; the font's sha256 |
 | `layout.test.ts` | layout invariants over every exported view (a differing rule of a word colours it or lies under a later one's colour, `undrawn`; every differing rule of the view is then shown by a letter, a sign, a bar or the line under a shared letter, `unshown`); the tas-hīl dot against the committed reference `dot_reference.json` |
-| `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another, the iqlāb's marks under a last jīm or ḥāʾ |
+| `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another, a maddah on every letter read with ṭūl, the iqlāb's marks under a last jīm or ḥāʾ |
 | `lines.test.ts` | the pages of the three Indo-Pak prints in both scripts, with the same checks: every page of Ḥafṣ and, of the other nineteen, each page in a fifth of them |
 | `pause_signs.test.ts`, `pause_lines.test.ts` (+ `pause_checks.ts`) | the Indo-Pak pause signs: every page of Ḥafṣ and a fifth of the other nineteen's, on the Madinah print's pages in the Madinah script and on the three Indo-Pak prints' in the IndoPak one: the table's signs, each once and in its place, on no letter, the lines full; Ḥafṣ's words written with them as the Indo-Pak text writes them; the outlines against the font; the 16-line print's signs on its pages, at each place of their table and no other |
 | `justify.test.ts` | justification invariants on a fixed sample |
@@ -818,7 +818,9 @@ is never moved off its letter. Only where the code point sits, no rule. A sīn t
 
 `DAGGER_IMALA`, `IMALA_CLEAR`; U+065C (KFGQPC's U+06EA). A letter's sign beside its small alif (تَرٰٜٓءَا 26:61:2,
 عِمۡرٰٜنَ, إِكۡرٰٜهِهِنَّ) is hung by the font on the small alif, on the rāʾ's tail; it is set where the font sets it on
-the same letter without the small alif. Then every sign of a letter other than an alif, from the right of the word, is
+the same letter without the small alif. Where the letter has a shaddah too and so no fatḥah (ٱلۡغَفّٰٜر 40:42:15, its one word:
+`DAGGER_SHADDAH`), the font sets the small alif on the shaddah and a maddah under both; the two are set where it sets them with the
+fatḥah, beside the shaddah, as the print has them (Abū ʿAmr's, p. 472). Then every sign of a letter other than an alif, from the right of the word, is
 lowered until `clear` 10 from all other ink of the word (by `drop` 220 at most). Where that is not enough, or another
 sign is within `apart` 150, room is made on the line between its letter and the other's, so each sign stays under its
 own letter; inside a joined stroke, which room would cut (وَنٜـٜٔا), `joined` 40 is enough. Without this the two signs
@@ -934,6 +936,9 @@ no maddah, tawassuṭ the ordinary maddah, ṭūl a second sign (the lengths are
 name with no number, and the ʿāriḍ, are left as they are. A letter with two rules of different lengths takes the longer.
 Nothing here decides a reading: the places are the view's own rules and the letter each sits on is
 `engine/src/madd_place.rs`'s.
+
+al-Sūsī's length before a letter merged by the idghām kabīr is one of them (wafi 66-67, 80; budur 31): its sign stands on the madd
+letter or the līn letter before the merged one, by the length read joined. The ending chosen with it (ishmām, rawm) has no sign.
 
 The data has the page's words, and the words as its stops write them where that is otherwise ([packs.md](packs.md#madd-data)).
 A word stopped on:

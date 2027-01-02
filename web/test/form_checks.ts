@@ -41,6 +41,20 @@ export function* formsOf(bundle: Bundle, stops: StopBundle): Generator<Form> {
 const outlines = new WeakMap<Shaper, Map<number, Pt[][]>>();
 const code = (cps: readonly string[], p: Piece) => `U+${cps[p.ch].codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`;
 
+const daggers = new WeakMap<Shaper, Set<number>>();
+/** A letter's small alif that stands on its shaddah, not beside it: its foot over the shaddah's middle. By glyph: the clusters of a
+ *  letter's marks may be merged. Not the IndoPak font, which stacks them. */
+function perched(shaper: Shaper, pieces: readonly Piece[], boxes: readonly number[][]): boolean {
+  if (shaper.config.standIn) return false;
+  let small = daggers.get(shaper);
+  if (!small) {
+    const of = (t: string) => shaper.shapeWord(t).glyphs.filter((g) => g.ax === 0).map((g) => g.g), plain = new Set(of("\u0628\u0651\u064e\u0628"));
+    daggers.set(shaper, (small = new Set(of("\u0628\u0651\u064e\u0670\u0628").filter((g) => !plain.has(g)))));
+  }
+  const shaddah = shaper.glyphOf(0x0651);
+  return pieces.some((a, i) => a.over && small.has(a.g) && pieces.some((q, j) => q.over && q.g === shaddah && q.letter === a.letter && boxes[i][1] > (boxes[j][1] + boxes[j][3]) / 2));
+}
+
 /** The classes of the touches among the pieces of a word placed from `text`, each once. */
 export function touches(shaper: Shaper, text: string, pieces: readonly Piece[]): string[] {
   let polys = outlines.get(shaper);
@@ -65,6 +79,7 @@ export function touches(shaper: Shaper, text: string, pieces: readonly Piece[]):
       out.add(`${rel} ${[code(cps, a), code(cps, b)].sort().join(" ")}`);
     }
   }
+  if (perched(shaper, pieces, boxes)) out.add("small alif on its letter's shaddah U+0651 U+0670");
   return [...out];
 }
 

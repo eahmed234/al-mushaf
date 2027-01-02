@@ -743,7 +743,9 @@ Places:
   it: the madd's three as `madd_arid` orders them, a līn's ṭūl, tawassuṭ, qaṣr (wafi 82-83), rawm with qaṣr (budur 15); a
   madd before a hamzah its waṣl length, three beside two, rawm at the waṣl length (budur 19).
 - **al-Sūsī's merged letter** (decided 2026-12-22; kept by the maintainer, 2026-12-26): the pure idghām stays the default; ishmām, rawm and the
-  three lengths before the letter are his options (wafi 65-67, 80; budur 31), with no sign on the page. By al-Shāṭibī the
+  three lengths before the letter are his options (wafi 65-67, 80; budur 31). The length read is signed as a joined madd's
+  is: the ṭūl sign at the first value, the maddah at tawassuṭ, none at qaṣr (the maintainer, 2027-01-01; Abū ʿAmr's print sets
+  a maddah there, its key p. 615); ishmām and rawm have no sign on the page. By al-Shāṭibī the
   four meetings of bāʾ and mīm have neither ishmām nor rawm. After a sākin ṣaḥīḥ the second way is ikhfāʾ (wafi 67).
 - **Ḥamzah's merged tāʾ** (decided 2026-12-22; kept by the maintainer, 2026-12-26): a full madd and no rawm (wafi 79, 350); its sign is drawn since
   2026-12-23 ("The open readings").

@@ -15,7 +15,7 @@ import { FONT_INDOPAK, loadShaper, loadView, REPO } from "../scripts/node.ts";
 import { noFailures, signsOver, total, usable } from "./corpus.ts";
 import { pageTest } from "./page_test.ts";
 import { inkHeld } from "./registers.ts";
-import { checkScript, meeting, piecesOf, scriptCtx, signFault, undrawn } from "./indopak_checks.ts";
+import { checkScript, meeting, piecesOf, scriptCtx, signFault, undrawn, unsigned } from "./indopak_checks.ts";
 import { SectionsFailed } from "./sections.ts";
 
 type Word = Extract<Item, { t: "word" }>;
@@ -129,6 +129,17 @@ test("a dagger alif stands over the shaddah of a letter with the imālah's dot, 
   // broken input: where the font sets it with the dot between the two
   STACK.on = false;
   try { assert.match(meeting(shaper, w) ?? "", /lies on/); } finally { STACK.on = true; }
+});
+
+test("the maddah of a small yāʾ on a kashida is kept on the standing kasrah it is written as (al-Sūsī's 2:125:10)", () => {
+  const word = (text: string, maddB: [number, number][]) => ({ t: "word", slot: "2:125:10", text, maddB }) as unknown as Word;
+  const t = "إِبۡرَٰهِـ\u06e7\u0653م", spelt = respellWord(word(t, [[9, 12]]), { before: null, after: "مُّصَلّٗى", begins: false, stops: false });
+  assert.ok(spelt.text!.includes("\u0656\u0653") || spelt.text!.includes("\u0656\u089c"), spelt.text!);
+  assert.equal(unsigned(spelt), null);
+  // broken input: the maddah lost in the spelling; and a word's last letter is asked where no pause sign is on it
+  assert.match(unsigned({ ...spelt, text: spelt.text!.replace(/[\u0653\u089c]/u, "") }) ?? "", /no maddah/);
+  assert.match(unsigned(word("بِهٖ", [[2, 4]])) ?? "", /no maddah/);
+  assert.equal(unsigned(word("بِهٖ", [[2, 4]]), true), null);
 });
 
 test("a tas-hīl dot over a small alif is drawn as the dot, not as the sukūn it is shaped as", () => {

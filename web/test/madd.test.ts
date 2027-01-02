@@ -60,6 +60,10 @@ test("lengths only from the decision's numbers", () => {
   assert.equal(formOf(al, "badal", "tul"), "B");
   assert.equal(formOf(al, "munfasil", "ishba"), null);
   assert.equal(formOf(al, "madd_arid", "tawassut"), null);
+  // (a wajh of two parts has the length of the one that is a length; one that says none has no sign)
+  assert.equal(formOf(al, "kabir_madd_damm", "tawassut+idgham_ishmam"), "A");
+  assert.equal(formOf(al, "kabir_madd_kasr", "rawm+qasr"), "none");
+  assert.equal(formOf(al, "kabir_madd_kasr", "rawm"), null);
 });
 
 /** Badal places whose letter does not carry a maddah as its length says (the check), and ranges that left their word. */
