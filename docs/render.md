@@ -1080,9 +1080,15 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
   15-line pages of both prints `DEFAULT_TEXT_WIDTH` 17,500 units (0.90 and 0.89), against DigitalKhatt's `MADINA_TEXT_WIDTH` 15,437.65: at
   DigitalKhatt's width this font is too wide for the Madinah line breaks and many full lines would be scaled.
   `fitDigitalKhatt` is drawn at DigitalKhatt's own (`fitWidth`).
-- Some lines are still narrowed at 17,500, a few by more than 5%. The font's shrink features (`shr2`, `sch1`) had no
-  effect in stock HarfBuzz nor in DigitalKhatt's published `hb.wasm`. The ṣilah small wāw sits close to the next word
-  (`silahPad` mitigates).
+- Lines are still narrowed at 17,500 (measured 2027-01-02, Ḥafṣ, every page): of 8,790 full lines 1,249 have their
+  letters narrowed at all, 397 by more than 5%, 85 by more than 10%, the most to 0.817 (page 579, line 3).
+- The font has four shrink features, and stock HarfBuzz runs two of them. `shr2` and `sch1` change nothing, on a word
+  or on a line shaped whole, nor in DigitalKhatt's published `hb.wasm`. `shrr` runs and sets the separate letters of a
+  word on top of each other: its cursive anchors all stand at the origin, for DigitalKhatt's own engine to move.
+  `shr1` runs and draws a few pairs of letters in a stacked form (a dhāl under its lām, a fāʾ over its jīm). Turned on
+  for the narrowed lines it changes 245 of them and leaves 48 not narrowed; of the ten most narrowed it changes one,
+  from 0.846 to 0.872. It is not used: the gain is small, and its stacked forms are not held to a print.
+- The ṣilah small wāw sits close to the next word (`silahPad` mitigates).
 - The rules match on the base letters of each word; KFGQPC's precomposed hamzah letters are read as DigitalKhatt's text
   has them (`NORM`).
 
@@ -1693,7 +1699,7 @@ Read on are one button in one place at the card's foot.
 | Twelve ruwāt without a KFGQPC print | their city's numbering (`numbering.yaml`); Ḥafṣ's ḥizb and sajdah places (`own: false`) |
 | Line breaks | DigitalKhatt's lines on all 604 pages; they differ from KFGQPC's line data on some pages and are kept for now (decisions.md) |
 | Stops on a page | only a sūrah's last word is read at its stop (§3), so the pack's `waqf` key and stop rows exist only on those pages |
-| Justification | some lines are still narrowed; the font's shrink features do not run; the ṣilah small wāw sits close to the next word ([Justification](#justification)) |
+| Justification | one full line in seven has its letters narrowed, one in a hundred by more than a tenth; of the font's shrink features stock HarfBuzz runs one that is of use, and it relieves little; the ṣilah small wāw sits close to the next word ([Justification](#justification)) |
 | Labels | `farsh_feature` (ishmām, ikhtilās, imālah, taqlīl) is no catalogue key (no choice; the catalogue's labels come from `data/labels.yaml`): its labels are `FEATURE_LABELS` in `web/src/labels.ts`, the feature's name transliterated ("farsh · ishmām"). A farsh choice's wajh is its group key (`text +name@at` where the group has a feature): the option shows the word and the feature's name, never the key (`featureLabel` in `reader/words.ts`); a bare text saved before a split reads the first group with it (`wajhIndex` in `pack.ts`, `wajh_index` in `engine/src/pack.rs`, `pick` in `engine/src/span.rs`) |
 | Madd signs | A word stopped on with the ibdāl of its final hamzah, or the rasm's letter for it, with madd has the ordinary maddah and not the ṭūl sign: the same text is the tawassuṭ's ("Madd signs and the squares"). The ʿāriḍ is not shown. |
 | Bar colours | several madd bars are close blues (badal, munfaṣil, muttaṣil, ʿāriḍ): with no text under the word, telling them apart rests on the legend and the word card. The colour table is provisional (`SLICE_STYLE`); the prints colour a whole differing word red with the differing letter blue, the render colours only the letters |
