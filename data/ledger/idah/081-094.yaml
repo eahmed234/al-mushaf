@@ -17,11 +17,10 @@ rulings:
   - "ruways 26:4:6 → ٱلسَّمَآءِ (muttasil, tawassut)"
 - page: 81
   n: 2
-  state: "not_built"
-  reason: "no rule carries it (data not_built at the ledger)"
-  data: "not_built"
-  engine: "differs"
-  ruling: "Editor's footnote 4: Abū Jaʿfar and Yaʿqūb may also read the muttaṣil with three ḥarakāt (citing al-Taḥbīr)."
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Editor's footnote 4: Abū Jaʿfar and Yaʿqūb may also read the muttaṣil with three ḥarakāt (citing al-Taḥbīr). A length of the four-rank way and not the author's: his text gives them tawassuṭ (idah 82-83), and two ranks are followed (budur 17-18), so it is not read."
   engine_checked:
   - "ibn_wardan, ibn_jammaz, ruways, rawh 2:19:4 offers muttasil → tawassut"
 - page: 82

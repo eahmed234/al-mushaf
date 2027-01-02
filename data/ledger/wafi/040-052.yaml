@@ -163,11 +163,10 @@ rulings:
   - "hisham, ibn_dhakwan, warsh, duri_abuamr, susi 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
 - page: 47
   n: 3
-  state: "not_built"
-  reason: "no rule carries it (data not_built at the ledger)"
-  data: "not_built"
-  engine: "differs"
-  ruling: "Some of the people of adāʾ chose, for those with sakt elsewhere (Warsh, Abū ʿAmr, Ibn ʿĀmir), the basmalah before the four \"zuhr\" sūrahs (between al-Muddaththir and al-Qiyāmah, al-Infiṭār and al-Muṭaffifīn, al-Fajr and al-Balad, al-ʿAṣr and al-Humazah), without a naṣṣ; and sakt there for those with waṣl elsewhere (the same three and Ḥamzah)."
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Some of the people of adāʾ chose, for those with sakt elsewhere (Warsh, Abū ʿAmr, Ibn ʿĀmir), the basmalah before the four \"zuhr\" sūrahs (between al-Muddaththir and al-Qiyāmah, al-Infiṭār and al-Muṭaffifīn, al-Fajr and al-Balad, al-ʿAṣr and al-Humazah), without a naṣṣ; and sakt there for those with waṣl elsewhere (the same three and Ḥamzah). Not followed: the four are as the other sūrahs (wafi 48; idah 51; budur 14), so no key carries it."
   engine_checked:
   - "khalaf_an_hamzah, khallad 74 to 75 between → none | wasl"
   - "khalaf_an_hamzah, khallad 82 to 83 between → none | wasl"

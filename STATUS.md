@@ -12,7 +12,7 @@ Licences since 2026-12-27: the code MIT, the data and the published readings CC 
 |---|---|---|
 | Uṣūl | the whole Qurʾān, all twenty ruwāt: `data/statements`, `data/relations`. A change is shown by the record (2,280 rows: every rāwī, every sūrah) | `./mushaf check`; `./mushaf record check` |
 | Farsh | all 114 sūrahs: `data/farsh_books` (what the books say), `data/farsh_text` (the word as each group reads it) | `.venv/bin/python -m checks.farsh_written` |
-| Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,863 hold, 153 differ with a reason, 7 not built, 297 not testable. 83 entries say something of the engine in words no question is made of (35 rulings have nothing else), 2,260 are asked in part: counted, and only fewer | `.venv/bin/python -m checks.ledger` (`--unbuilt`, `--unasked`) |
+| Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,865 hold, 153 differ with a reason, 5 not built, 297 not testable. 83 entries say something of the engine in words no question is made of (35 rulings have nothing else), 2,260 are asked in part: counted, and only fewer | `.venv/bin/python -m checks.ledger` (`--unbuilt`, `--unasked`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,764 of 619,400 agree, the 636 others explained (`data/kfgqpc_explained.yaml`), none open, 18 more not compared where KFGQPC divides the words otherwise (`UNALIGNED` in `checks/api.py`); six against v3.0, Qunbul and al-Dūrī, which have none, against the 2021-22 texts | `.venv/bin/python -m checks.api --all`; `.venv/bin/python -m checks.usul_debt` |
 | Audit | what the engine says of a word against itself (text, rule lines, choices, and how it is written: the order of a letter's marks, the marks a letter may carry, no read letter bare), fifteen invariants; the contradictions not yet mended go in `data/audit_open.yaml`, which is empty; run by ship and CI ([docs/checks.md](docs/checks.md#the-engine-against-itself-mushaf-audit)) | `./mushaf audit` |
 | Drawn page | all ink against itself, for every rāwī: `forms`, every form of every word (default, options, stops: 2,545,770 items), marks against marks and letters; `ink`, every page of every layout and script, no two runs touching. The renderer keeps both: a word's marks are moved clear (`MARK_CLEAR`), neighbouring words keep an ink floor (`INK_FLOOR`). Nothing is known and open: `web/test/forms_open.json` and `web/test/ink_open.json` are empty ([docs/checks.md](docs/checks.md#the-drawn-page-against-itself-forms-and-ink)) | `npm test` in `web/`; `node scripts/registers.ts` |
@@ -43,9 +43,8 @@ the farsh: `.venv/bin/python tools/editor.py`.
   share sheet, the launch screen at night, the themed icon, the system's preview of Back, Back before Android 12, a
   release build, or anything on iOS.
 - **The rule on `main`** that requires the checks before a merge is not set (the maintainer's, [docs/deploy.md](docs/deploy.md)).
-- **Not built**, 7 rulings: the muttaṣil of three ḥarakāt (idah 81, an editor's note); a sakt for Ḥamzah at the four
-  sūrahs (wafi 47, set aside by 48); al-Sūsī's rawm in the meetings of bāʾ and mīm (wafi 66); al-Kisāʾī's stop on the
-  yāʾ alone at 27:25 (wafi 334-335).
+- **Not built**, 5 rulings, each waiting on a ruling ("Needs a ruling"): al-Sūsī's rawm in the meetings of bāʾ and mīm
+  (wafi 66, three rows); al-Kisāʾī's stop on the yāʾ alone at 27:25 (wafi 334-335, two rows).
 - **Not shown everywhere:** al-Kisāʾī's two ways of
   hāʾ al-taʾnīth are chosen on the card, not in the link or the options panel; the record holds the default way between
   two sūrahs only (`tests/` and the pack proof hold the others).
@@ -90,6 +89,16 @@ madd bars, several of them close blues.
 on 2027-01-01): the rāʾ of 11:81:9, 15:65:1, 44:23:1, 20:77:6 and 26:52:5 stopped on (`tarqiq_ra.yaml`, budur 157, 206, 231; wafi 168
 to be held beside it); which of Ḥamzah's two ways at the stop on huzuwan and kufuwan is first (`waqf_madhhab_order`, budur 34, 349;
 wafi 204-205 names the other first). To rule: each stays as al-Budūr has it, or follows al-Wāfī's page.
+
+**al-Sūsī's four meetings of bāʾ and mīm** (read on 2027-01-02). As built, by the decision of 2026-12-22 kept on 2026-12-26: neither
+ishmām nor rawm there. The pages: the verse excepts the four and rawm there is given as others' view, not al-Shāṭibī's (wafi 65-66);
+wafi 67 then counts seven ways at 12:56:10, one of the four, ishmām and rawm among them; budur 27 says the scholars barred both
+there and that some muḥaqqiqūn allowed rawm. To rule: it stays as it is, or rawm (or both) is offered at the four.
+
+**A stop on the yāʾ alone at 27:25:2** (read on 2027-01-02). wafi 334-335 allows al-Kisāʾī a test stop there, beside the two that are
+built (on alā, on the whole word); budur 234-235 gives the same to Abū Jaʿfar and Ruways; idah 326 gives those two the reading and
+says nothing of stops; both books bar it as a chosen stop. The test stops of 2026-12-05 name other words. To rule: it is offered on a
+tap or not, and for al-Kisāʾī alone or for the three.
 
 **Not readings:** which pause signs count as stops ("The page with its stops drawn"); how a book's words are found in a file, and the page
 ledgers as a net ("Public repo", "the page ledgers as a net").
