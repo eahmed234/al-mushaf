@@ -323,6 +323,60 @@ the `count` statement).
 `./mushaf` at the root runs the engine's own commands (`./mushaf help` lists them; `engine/src/main.rs`): `read` and
 `page` read a passage and a page, `build` writes the packs, page views and stop data ([render.md](render.md),
 [packs.md](packs.md)), `record` holds every reading against its record, `check` validates the statements and relations.
+`who`, `explain` and `export` tell a reading to a person or to another program.
+
+### What a word is, told
+
+```bash
+./mushaf who 2:6:5                       # how each of the twenty reads a word, or every word of an āyah (2:6)
+./mushaf explain warsh 2:14 badal=tul    # why he reads it so; of an āyah, the words with something to tell
+./mushaf export warsh                    # his whole reading, in build/export/warsh.jsonl
+```
+
+`who` and `explain` print text, and with `--json` the shapes below. All three read each sūrah joined throughout, as the
+record does, so what only a stop makes (`madd_arid`) is not among the rules; `explain` lists the forms of a stop on each
+word by themselves. They only read (`engine/src/tell.rs`). Ids are those of `choices()`; a cite is `book page`. An unknown
+rāwī, place, key or value is an error that says what is accepted (exit 2).
+
+**`who REF --json`**: a list of words.
+
+| Field | Holds |
+|---|---|
+| `slot`, `hafs` | the word, and the muṣḥaf's text of it (`""` for a word Ḥafṣ does not read) |
+| `groups` | one for each text, Ḥafṣ's first; each of the twenty is in one |
+| `groups[].text`, `ruwat` | the text (`null`: they do not read the word) and who reads it |
+| `groups[].lines` | what makes it other than Ḥafṣ's: `{category, on, value, cites, written, ruwat}` |
+| `groups[].choices` | who of them has another way here: `{rāwī: {key: [value…]}}`, the default first |
+
+`on` is the word the rule is on: this one, or a neighbour whose rule changes it. `written: false` is a difference the text does
+not show (a length, a sakt), so it may be in Ḥafṣ's own group. The category `farsh` has the farsh text as its value (`none` for a
+word he drops).
+
+**`explain RAWI REF [KEY=VALUE …] --json`**: `{rawi, choice, refused, words}`. `refused` is not empty where the relation does not
+allow the choice itself over the whole reading. A word is:
+
+| Field | Holds |
+|---|---|
+| `slot`, `hafs`, `text` | the word as Ḥafṣ reads it and as he does; `null` where one does not read it |
+| `rules` | `{category, on, case, value, cites, written, at, values, shahid}`; `at`: the letters of this word the value decides, by cluster; `values`: what he has here, the default first, `{value: [cite…]}` |
+| `choices` | `{key: {value: [cite…]}}`, the default first: the keys that `KEY=VALUE` takes |
+| `forbidden` | the values he may not take with those in force: `{key, value, rows}` |
+| `stops` | the forms of a stop on the word, where there is one to tell: `{form, text, before, cites, shahid, refused}`; `before`: the word before, where the stop changes it; `text` is `null` where `refused` has a row |
+
+A row of `refused`, `rows` is `{row, keys, values, cites, shahid}`: the relation's id and the values it does not allow together. It is
+judged as the app does: over the whole reading, what is not chosen at its default and a tied key at the value of the one it follows.
+`shahid` is `{poem, verses, agrees}`, or `null` where no verse gives the ruling (`data/shawahid`); `agrees` names his aṣl, where the
+Durrah is silent and the verse is his aṣl's.
+
+**`export RAWI [KEY=VALUE …] [--out FILE]`**: JSON Lines, one for each word he reads, in order, and no header:
+
+```json
+{"slot":"1:1:1","text":"…","rules":[{"category":"…","value":"…"}]}
+```
+
+`text` is `null` for a farsh word with no written text. The same data gives the same bytes. The file is
+`build/export/RAWI.jsonl`, with eight more letters in its name for a choice; `--out` may not name a place in the repository
+outside `build/`. A choice the relation refuses over the whole reading is an error that names its rows.
 
 ## Known limits
 

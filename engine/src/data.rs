@@ -191,6 +191,7 @@ pub struct Added {
     pub after: Slot,
     pub readers: Ruwat,
     pub text: AddedText,
+    pub cite: Vec<String>,
 }
 #[derive(Clone, Debug, Deserialize)]
 pub struct AddedText {
@@ -201,6 +202,7 @@ pub struct AddedText {
 pub struct Empty {
     pub slot: Slot,
     pub readers: Ruwat,
+    pub cite: Vec<String>,
 }
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct Slots {

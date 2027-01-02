@@ -288,6 +288,11 @@ impl Relations {
         self.eqs(r).filter_map(|x| Relations::binds(x, at)).collect()
     }
 
+    /// Whether some passage may have the key take another's value.
+    pub fn may_follow(&self, r: Rawi, k: ChoiceKey) -> bool {
+        self.eqs(r).any(|x| x.row.keys.is_some_and(|(a, _)| a == k))
+    }
+
     /// The finer keys that stand for a category in the rows written for it.
     pub fn as_base(&self, r: Rawi) -> ByKey<ChoiceKey> {
         self.eqs.iter().filter(|x| x.row.as_base && x.ruwat.has(r)).filter_map(|x| x.row.keys).collect()

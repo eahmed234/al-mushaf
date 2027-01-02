@@ -452,7 +452,9 @@ rule's `act` with the value read and with Ḥafṣ's value, and keeping the lett
 `as_base` in the packs come from the relation (`validity.rs`, `pack.rs`); the catalogue carries the `relations` field,
 and the web judges the whole reading by it (schema 5, [packs.md](packs.md)).
 
-`who` and `explain` are not built ([STATUS.md](../STATUS.md), Next steps).
+`./mushaf who`, `explain` and `export` (`tell.rs`) tell a word's reading across the twenty, the rules, pages, verses and
+choices behind one rāwī's, and a whole reading as JSON Lines ([api.md](api.md#what-a-word-is-told)). They ask the engine as the
+record does. The verse of a ruling is found by `shahid.rs`, the same rule as the app's, held to the same cases.
 
 ## 9. What this does not settle
 

@@ -54,6 +54,8 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[render]"
 .venv/bin/python -I tools/fetch_sources.py    # the King Fahd Complex's texts and the fonts, checked by sha256
 .venv/bin/python tools/build_spine.py         # the words of Ḥafṣ, which everything is keyed by
 ./mushaf read warsh 1:1-3                     # prints JSON; the first run builds the engine, a minute or two
+./mushaf who 2:9:6                            # how each of the twenty reads a word
+./mushaf explain warsh 2:9                    # why one of them does: rules, pages, verses, choices
 ```
 
 [docs/render.md](docs/render.md) says how to build the pages and open the web app.

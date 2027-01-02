@@ -5,7 +5,7 @@ Start with the [README](../README.md), then [architecture.md](architecture.md).
 | Doc | Read it when you want to |
 | --- | --- |
 | [architecture.md](architecture.md) | see how the folders fit together and what the web render depends on |
-| [api.md](api.md) | call the engine: `Mushaf.read()`, choices, rules, refs, rāwī ids |
+| [api.md](api.md) | call the engine: `Mushaf.read()`, choices, rules, refs, rāwī ids; `./mushaf who`, `explain`, `export` |
 | [data.md](data.md) | read or edit a file under `data/`: the schema of each |
 | [sources.md](sources.md) | know which book governs what, and get the books and KFGQPC's files |
 | [../DESIGN.md](../DESIGN.md) | change how the site or the app looks: the rules, the colours and type, the components |

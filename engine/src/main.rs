@@ -2,14 +2,16 @@
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::audit::{self, Fault};
 use mushaf_engine::build::{self, Build, Found};
-use mushaf_engine::data::Res;
+use mushaf_engine::data::{self, Res};
 use mushaf_engine::engine::Engine;
 use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::madd_data::MaddData;
 use mushaf_engine::page::Render;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::recorded::{self, Now, Record, Row};
+use mushaf_engine::shahid::Shawahid;
 use mushaf_engine::span::{Chosen, Ref};
+use mushaf_engine::tell;
 use mushaf_engine::validate::{self, Dirs, Words};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -29,6 +31,10 @@ const HELP: &str = "\
 ./mushaf madd check [RAWI …] [--out build] [--layout NAME]…   the madd data of a build held to its packs, every page placed again
 ./mushaf page RAWI PAGE [KEY=VALUE …] [--layout madinah15]    a page's view
 ./mushaf read RAWI REF [KEY=VALUE …]                          the words of a passage, such as 2:255 or 18
+./mushaf who REF [--json]                                     how each of the twenty reads a word (2:6:5) or an āyah (2:6)
+./mushaf explain RAWI REF [KEY=VALUE …] [--json]              why he reads it so: rules, pages, verses, choices, stops
+./mushaf export RAWI [KEY=VALUE …] [--out FILE]               his whole reading, a JSON line a word, in build/export/
+    (the shapes of these three: docs/api.md)
 ./mushaf check                                                what is wrong in data/statements and data/relations
 
 --root DIR      the repository (default: here or above)
@@ -40,7 +46,7 @@ struct Args {
     options: Vec<(String, String)>,
 }
 /// The options that stand alone.
-const ALONE: [&str; 2] = ["accept", "audit"];
+const ALONE: [&str; 3] = ["accept", "audit", "json"];
 
 impl Args {
     fn parse(all: impl Iterator<Item = String>) -> Res<Args> {
@@ -147,6 +153,22 @@ fn main() -> ExitCode {
                 let m = place?.mushaf()?;
                 print(&m.read(rawi(r)?, Ref::parse(at)?, None, &choice(&words[3..])?, true)?)
             }
+            ["who", at] => {
+                let json = a.take("json").is_some();
+                a.done()?;
+                let m = place?.mushaf()?;
+                let words = tell::who(&m, tell::Place::parse(&m, at)?)?;
+                if json { print(&words) } else { say(&tell::who_text(&words)) }
+            }
+            ["explain", r, at, ..] => {
+                let json = a.take("json").is_some();
+                a.done()?;
+                let (r, choice, place) = (rawi(r)?, choice(&words[3..])?, place?);
+                let (m, sh) = (place.mushaf()?, Shawahid::load(&place.root.join("data/shawahid"))?);
+                let x = tell::explain(&m, &sh, r, tell::Place::parse(&m, at)?, &choice)?;
+                if json { print(&x) } else { say(&tell::explain_text(&x)) }
+            }
+            ["export", r, ..] => export(&mut a, &place?, rawi(r)?, &choice(&words[2..])?),
             ["check"] => {
                 a.done()?;
                 check(&place?)
@@ -167,6 +189,25 @@ fn main() -> ExitCode {
 
 fn print(v: &impl serde::Serialize) -> Res<bool> {
     println!("{}", serde_json::to_string_pretty(v).map_err(|e| e.to_string())?);
+    Ok(true)
+}
+
+fn say(text: &str) -> Res<bool> {
+    print!("{text}");
+    Ok(true)
+}
+
+fn export(a: &mut Args, place: &Place, r: Rawi, choice: &Chosen) -> Res<bool> {
+    let out = a.take("out").map(PathBuf::from);
+    a.take("json"); // (it is JSON whether or not it is asked for)
+    a.done()?;
+    let out = out.unwrap_or_else(|| place.root.join("build/export").join(tell::export_name(r, choice)));
+    tell::may_write(&place.root, &out)?;
+    let m = place.mushaf()?;
+    let t = Instant::now();
+    let text = tell::export(&m, r, choice)?;
+    data::write(&out, &text)?;
+    println!("{}: {} words, {:.1} MB, in {:.1} s", out.display(), text.lines().count(), text.len() as f64 / 1e6, t.elapsed().as_secs_f64());
     Ok(true)
 }
 

@@ -109,10 +109,9 @@ of it was seen.
 ## Next steps
 
 1. The open items above.
-2. **Engine:** `who` and `explain`; an export of a rāwī's whole reading.
-3. **Rendering and apps:** the render against the printed muṣḥafs; the five checks on a real device; the iPhone app: each run on GitHub's Mac tries it in the simulator and keeps an unsigned build for a real iPhone
+2. **Rendering and apps:** the render against the printed muṣḥafs; the five checks on a real device; the iPhone app: each run on GitHub's Mac tries it in the simulator and keeps an unsigned build for a real iPhone
    ([mobile/README.md](mobile/README.md), "On an iPhone"); not on a phone yet, and how it is signed is the maintainer's to choose; the signing key (the maintainer's, [mobile/README.md](mobile/README.md), "A release build"). For the landing page: links to the stores (a line says the apps are coming, until there are any), a guide. The name: a first search of the trademark registers is done ([docs/design.md](docs/design.md), "Name and mark"); those of the Gulf are not searched.
-4. **The kubrā**, in this app as readings beside the twenty (decisions.md, Scope): Ḥafṣ by al-Ṭayyibah is there as an experiment, off and
+3. **The kubrā**, in this app as readings beside the twenty (decisions.md, Scope): Ḥafṣ by al-Ṭayyibah is there as an experiment, off and
    not announced. Next for him: the takbīr, the madd of taʿẓīm, 77:20, the stops of 27:36 and 76:4, a sign for the lengths of 3 and
    5. Then Warsh, whose second way needs a book and a check first ([docs/usul-model.md](docs/usul-model.md) §9, "The readings to come").
 
