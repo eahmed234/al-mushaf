@@ -395,8 +395,9 @@ and by whether each is eased (`changed_hamzahs`: one eased in both is kept), and
 (`Site` in `keys.rs`) is a changed one: the hamzah itself, the one after the letter, the word's opening one, or the ones a rule
 asked at the word's first letter speaks of (`Site::About`: the sakt on the article, a listed word). A hamzah the form
 keeps keeps its rules. The sakt before the opening hamzah is a rule of the word before (`Site::Next`): where the form
-changes that hamzah the word before loses the rule with its bar, and is redrawn. Where the rāwī has no sakt there, it is
-left as it is. A rule of another letter goes where the form writes that letter otherwise (`other_letter`). A category the
+changes that hamzah the word before loses the rule with its bar. Where the form moves that hamzah's vowel onto the word before, the
+form has an item for that word, with its text so written (`before_stopped` in `words.rs`; usul-model.md, the class `initial`), for
+Khallād, who has no sakt there, as for Khalaf: an option that changes that word then blocks the stop, as for any redrawn word. A rule of another letter goes where the form writes that letter otherwise (`other_letter`). A category the
 engine reads only at a stop is listed under its family's key (`stop_family`: `imala_listed_stop` as `imala_listed`, one
 line where both say the same). A word with one stop form that changes a hamzah carries the engine's name for it
 (`Word.waqf`) and its pages (`waqf_pages` in `labels.rs`).

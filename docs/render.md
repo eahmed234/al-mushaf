@@ -1649,6 +1649,9 @@ Read on are one button in one place at the card's foot.
   which no page read settles), and a word with one such form names it with its pages. `writing_only`
   (`engine/src/stops/unread.rs`) takes them off in the data, and `./mushaf build` fails on a rule a stopped word keeps only
   because of the word after it, on the pages it reads again.
+- Where the form moves the word's opening hamzah onto the word before (Khalaf and Khallād), that word is redrawn with the
+  hamzah's vowel, as the text of Warsh writes his naql: خَلَوِاْ before اِلَىٰ. A tanwīn is drawn as it was. Fourteen places are left
+  as in waṣl ([decisions.md](decisions.md), "The word before a stop by naql is written with the vowel").
 
 ## 8. Known limits and open items
 

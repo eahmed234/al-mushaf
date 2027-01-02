@@ -56,7 +56,7 @@ mod proper;
 pub use proper::{PROPER, Proper};
 
 /// What is held, by name.
-pub const CHECKS: [(&str, &str); 14] = [
+pub const CHECKS: [(&str, &str); 15] = [
     ("dead_choice", "a value offered changes what is read, and no two values of a key are one reading"),
     ("twice_offered", "no two keys offer one reading"),
     ("unseen_written", "a value the text is said not to show changes no word's text"),
@@ -68,6 +68,7 @@ pub const CHECKS: [(&str, &str); 14] = [
     ("farsh_tie", "what a relation says of farsh words is what may be read of them, and leaves every way offered"),
     ("stop_length", "a maddah of a word stopped on has a length, by a line it lists or by its form's name"),
     ("stop_imala", "the alif written as a yāʾ that a word is stopped on has a line of imālah, but of the five words with none"),
+    ("stop_naql", "the word before a stop by naql has the hamzah's vowel on its last sākin letter, and nothing else of it is changed"),
     ("bare_letter", "a sākin letter that is read has a mark, but where the writing leaves one bare"),
     (MARK_ORDER, "of two marks on a letter, one order is written"),
     (SIGNS_KNOWN, "a letter has signs that a reading held to an outside text writes, or that are proper to its own"),
@@ -473,6 +474,35 @@ pub fn stop_imala(s: &Seen) -> Option<String> {
     // (not the yāʾ of تُرِى, 37:102:15, which Ḥamzah, al-Kisāʾī and Khalaf read: wafi 351, budur 270)
     let read = sound::before(w, alif).is_some_and(|x| x.vowel == Some(Vowel::A) || x.imala);
     (read && !ruled && !of_none).then(|| "it is stopped on with an alif written as a yāʾ, and has no line of imālah".into())
+}
+
+/// The word before a stop whose form moves the opening hamzah's `vowel` onto it: a sākin consonant, a līn letter, or a mīm that is
+/// not the plural's has that vowel and no sukūn; a tanwīn is written as it was, and so is a letter's name (29:1:1, whose mīm has no
+/// place for it). No naql goes onto the plural's mīm, nor onto a letter of madd (wafi 104-105; budur 67; docs/decisions.md, "The word
+/// before a stop by naql is written with the vowel"). `was`, `now`: the word in waṣl, and as it is drawn before the stop.
+pub fn stop_naql(was: &[Seg], now: &[Seg], vowel: Option<Vowel>) -> Option<String> {
+    // (the silent alif at the word's end, and the one of a fatḥ tanwīn)
+    let bare = |x: &Seg| matches!(x.rasm, Some('ا' | 'ى')) && x.vowel.is_none() && x.tanwin.is_none() && x.hamzah.is_none() && !x.madd;
+    let mut j = was.len().checked_sub(1)?;
+    if j > 0 && bare(&was[j]) && (was[j - 1].sukun || was[j - 1].tanwin.is_some()) {
+        j -= 1;
+    }
+    let x = &was[j];
+    let mut due: Vec<Seg> = was.iter().map(|x| x.untagged()).collect();
+    let kind = match x.rasm {
+        _ if x.tanwin.is_some() => "tanwīn",
+        _ if x.has(tag::MADD_HARFI) => "letter's name",
+        Some('م') if x.has(tag::MIM_JAM) => return Some("a naql onto the plural's mīm".into()),
+        _ if x.vowel.is_some() || !x.sukun => return Some("a naql onto a letter that is not a sākin consonant".into()),
+        Some('م') => "mīm",
+        Some('و' | 'ي' | 'ى') => "līn letter",
+        _ => "sākin consonant",
+    };
+    if x.sukun && x.tanwin.is_none() && !x.has(tag::MADD_HARFI) {
+        (due[j].sukun, due[j].vowel, due[j].sakt) = (false, vowel, false);
+    }
+    let same = now.len() == due.len() && now.iter().zip(&due).all(|(a, b)| a.untagged() == *b);
+    (!same).then(|| format!("the word before the naql, ending in a {kind}, is not written as the naql has it"))
 }
 
 /// A letter a rule decided and left has the rule's line: a stop takes no line of a hamzah it leaves as it was, and in waṣl a
@@ -1113,6 +1143,9 @@ impl<'e> Row<'e> {
                 known_again(&was, last);
             }
             before = Some(was);
+            if let Some(w) = c.before_stopped(r) {
+                drawn.to_mut()[n - 2] = w;
+            }
         }
         let mut unlisted = vec![];
         if first {
@@ -1150,6 +1183,11 @@ impl<'e> Row<'e> {
         }
         if let (Some(i), Some(what)) = (seen.stop, stop_imala(&seen)) {
             self.out.push(Fault { check: "stop_imala", slot: words[i].slot, key: String::new(), under: name.clone(), what });
+        }
+        if let (Some(i), Some(vowel)) = (seen.stop.filter(|i| *i > 0), r.opening_naql()) {
+            if let Some(what) = stop_naql(&r.ran.p.words[i - 1], &seen.words[i - 1], vowel) {
+                self.out.push(Fault { check: "stop_naql", slot: words[i - 1].slot, key: String::new(), under: name.clone(), what });
+            }
         }
         line_says_drawn(&seen, &mut self.out);
         lost_line(&seen, &mut self.out);

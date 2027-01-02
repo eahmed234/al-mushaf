@@ -4,6 +4,7 @@
 use super::derive::Letter;
 use super::{Scope, Stop};
 use crate::data::Res;
+use crate::rules::hamz::sakin_end;
 pub use crate::seg::Hamzah as Head;
 use crate::seg::*;
 use crate::sound::is;
@@ -226,26 +227,11 @@ fn opens_with_hamzah(w: &[Seg]) -> bool {
     }
 }
 
-/// The word's last sākin consonant or tanwīn, onto which a naql moves the next word's vowel: a silent alif after it passed
-/// over, ى after a tanwīn too; or the last letter of an opening letter's name, sākin by its name.
-fn sakin_end(w: &[Seg]) -> Option<&Seg> {
-    let (last, before) = w.split_last()?;
-    let mut s = last;
-    if let Some(b) = before.last() {
-        let alif = is(last, 'ا') && last.tanwin.is_none() && !last.madd && last.hamzah.is_none();
-        if last.vowel.is_none() && (alif || (is(last, 'ى') && b.tanwin.is_some())) {
-            s = b;
-        }
-    }
-    let sakin = (s.sukun || s.tanwin.is_some()) && !s.madd;
-    (!s.attached() && (sakin || s.has(tag::MADD_HARFI))).then_some(s)
-}
-
 /// The word opens with a vowelled hamzah, and the word before it, read joined to it, ends in the sākin or tanwīn that takes
 /// a naql: the stop on it has that naql, or the taḥqīq (wafi 105-107; budur 21; muradi 72-73: an initial hamzah is not eased
 /// but by this naql). Not after the mīm al-jamʿ, onto which no vowel moves (wafi 105 n. 1).
 pub fn initial_spot(w: &[Seg], prev: Option<&[Seg]>) -> bool {
-    opens_with_hamzah(w) && prev.and_then(sakin_end).is_some_and(|s| !s.has(tag::MIM_JAM))
+    opens_with_hamzah(w) && prev.is_some_and(|p| sakin_end(p).is_some_and(|j| !p[j].has(tag::MIM_JAM)))
 }
 
 fn classify(cls: &[Cluster], k: usize, is_final: bool, zaid: bool) -> Hamzah {

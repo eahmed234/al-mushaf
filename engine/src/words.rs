@@ -10,7 +10,7 @@ use crate::choices::{Asked, Choices, HafsRun, NotRead, Ran, Resolved, Ways, is_p
 use crate::data::{Feature, Res};
 use crate::diff;
 use crate::rawi::Rawi;
-use crate::rules::{Ctx, Passage, Reader, Rule as RuleFn, Site, Stratum, Touched, rasm, run_stratum};
+use crate::rules::{Ctx, Passage, Reader, Rule as RuleFn, Site, Stratum, Touched, hamz, rasm, run_stratum};
 use crate::seg::{Id, Word as Segs};
 use crate::slot::Slot;
 use crate::span::{Chosen, Farsh};
@@ -25,6 +25,27 @@ use std::sync::Arc;
 
 /// The category of a farsh text's feature.
 pub const FARSH_FEATURE: &str = "farsh_feature";
+
+/// The words before a stop by naql that are left as they are in waṣl, his measure having none there: Warsh reads the two words
+/// otherwise and has no naql, or has one of another vowel (9:109:1, 9:109:11, 34:23:6); or has it as the second of two ways, on the
+/// hāʾ of the sakt (69:19:9: wafi 109-110; budur 326). Open: docs/decisions.md, "The word before a stop by naql is written with the
+/// vowel". `tests/stops.rs` holds the list to his text.
+pub const NAQL_UNMEASURED: [Slot; 14] = [
+    Slot::new(2, 259, 61),
+    Slot::new(3, 75, 8),
+    Slot::new(3, 75, 16),
+    Slot::new(9, 109, 1),
+    Slot::new(9, 109, 11),
+    Slot::new(20, 77, 5),
+    Slot::new(23, 114, 1),
+    Slot::new(26, 52, 4),
+    Slot::new(27, 28, 4),
+    Slot::new(34, 23, 6),
+    Slot::new(36, 35, 5),
+    Slot::new(40, 26, 13),
+    Slot::new(69, 19, 9),
+    Slot::new(72, 20, 1),
+];
 
 /// Letters of a word, by cluster.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize)]
@@ -250,6 +271,20 @@ impl<'e> Choices<'e> {
         Ok(p.words.swap_remove(k - lo))
     }
 
+    /// The word before the one stopped on, where the stop's form moves that one's opening hamzah onto it: written as the text of Warsh
+    /// writes his naql (docs/decisions.md, "The word before a stop by naql is written with the vowel"; the reading: wafi 104-105,
+    /// budur 21). None where the naql writes nothing on it: a tanwīn, and the letters' names of 29:1:1, which his text
+    /// writes the same with the naql (budur 244).
+    pub(crate) fn before_stopped(&self, r: &Resolved) -> Option<Segs> {
+        let i = (self.span.len() - 1).checked_sub(1)?;
+        let vowel = r.opening_naql().filter(|_| !NAQL_UNMEASURED.contains(&self.span.all[i]))?;
+        let mut w = r.ran.p.words[i].clone();
+        let j = hamz::sakin_end(&w)?;
+        // (the sakt of his waṣl is on the sākin the naql leaves none of)
+        w[j].sakt &= !hamz::take_vowel(&mut w[j], vowel);
+        (*w != *r.ran.p.words[i]).then_some(w)
+    }
+
     pub fn words(&self, r: &Resolved, marks: bool) -> Res<Vec<Word<'e>>> {
         let (sp, ran) = (&self.span, &*r.ran);
         let n = sp.len();
@@ -264,6 +299,7 @@ impl<'e> Choices<'e> {
             let at = if marks { marker.marks(a, &text)? } else { vec![] };
             rules[a.i].push(self.rule(a, r, at));
         }
+        let onto = if sp.stop { self.before_stopped(r) } else { None };
         let mut out: Vec<Word> = Vec::with_capacity(n);
         for (i, mut rules) in rules.into_iter().enumerate() {
             let slot = sp.all[i];
@@ -320,6 +356,9 @@ impl<'e> Choices<'e> {
                 w.text = Some(after);
             } else if source != "none" {
                 w.text = Some(before);
+            }
+            if let Some(naql) = onto.as_ref().filter(|_| i + 2 == n) {
+                w.text = Some(write::write(naql, &self.e.d.sign(slot)).map_err(|e| format!("{} {slot}: {e}", self.rawi.name()))?);
             }
             out.push(w);
         }

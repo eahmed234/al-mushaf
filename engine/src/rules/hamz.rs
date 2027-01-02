@@ -716,7 +716,7 @@ fn opens_with_hamzah(n: &[Seg]) -> bool {
 
 /// The word's last sākin consonant or tanwīn, which a naql gives the next word's vowel (a silent alif after it passed over;
 /// ى after a tanwīn too), or the last letter of an opening letter's name (sākin by its name).
-fn sakin_end(w: &[Seg]) -> Option<usize> {
+pub(crate) fn sakin_end(w: &[Seg]) -> Option<usize> {
     let mut j = w.len().checked_sub(1)?;
     let s = &w[j];
     if j > 0
@@ -747,6 +747,17 @@ fn find_naql_word(ctx: &Ctx) -> Vec<Site> {
     out
 }
 
+/// A naql writes the hamzah's vowel on the sākin; a tanwīn keeps its nūn and is written as it was, and so is the mīm of a letter's
+/// name. Whether it wrote.
+pub(crate) fn take_vowel(s: &mut Seg, vowel: Option<Vowel>) -> bool {
+    if s.sukun {
+        (s.sukun, s.vowel) = (false, vowel);
+        s.tags |= tag::NAQL_VOWEL;
+        return true;
+    }
+    false
+}
+
 /// `naql`: the sākin takes the hamzah's vowel (a tanwīn keeps its nūn) and the hamzah goes: its alif seat stays (`SEAT`);
 /// ءَا becomes the seat and the alif after it (اٰ); the first of two hamzahs goes and the second stays as the word's own
 /// rule left it.
@@ -768,10 +779,7 @@ fn act_naql_word(ctx: &mut Ctx, site: Site, v: Val) -> Option<Touched> {
     }
     let a = *ctx.nxt()?;
     let mut touched = vec![];
-    let s = &mut ctx.word_mut()[j];
-    if s.sukun {
-        (s.sukun, s.vowel) = (false, a.vowel);
-        s.tags |= tag::NAQL_VOWEL;
+    if take_vowel(&mut ctx.word_mut()[j], a.vowel) {
         touched.push((i, j));
     }
     touched.push((i + 1, 0));

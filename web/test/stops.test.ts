@@ -46,6 +46,23 @@ test("a stop redraws its words and nothing else; Read on is the page again", { s
   assert.deepEqual(resolve(pack, {}), plain);
 });
 
+// 2:14:8 before the stop on 2:14:9 by naql (docs/decisions.md, "The word before a stop by naql is written with the vowel"); 2:10:8 has a tanwīn
+for (const rawi of ["khalaf_an_hamzah", "khallad"]) test(`${rawi}: a stop by naql draws the word before with the vowel, and a tanwīn as it was`, { skip: !built(rawi, 3) && "no stop data" }, () => {
+  const pack = loadPack(rawi, 3), b = built(rawi, 3)!, stops = b.pages["3"].stops;
+  const warsh = resolve(loadPack("warsh", 3), {});
+  const before = (stop: string, slot: string, by: (label: string) => boolean, drop = false) => {
+    const row = structuredClone(stops[stop]), i = row.f.findIndex((f) => by(f[0]!));
+    if (drop) delete row.f[i][2]![slot];
+    return word(stoppedView(pack, {}, b, row, i), slot)!.text;
+  };
+  const naql = (l: string) => l.startsWith("naql"), page = word(resolve(pack, {}), "2:14:8")!.text;
+  assert.equal(before("2:14:9", "2:14:8", naql), word(warsh, "2:14:8")!.text);
+  assert.notEqual(page, word(warsh, "2:14:8")!.text);
+  assert.equal(before("2:14:9", "2:14:8", (l) => !naql(l)), page);
+  assert.equal(before("2:14:9", "2:14:8", naql, true), page, "without its item the word is the page's");
+  assert.equal(before("2:10:9", "2:10:8", naql), word(resolve(pack, {}), "2:10:8")!.text);
+});
+
 test("a word with one form says how its end is read, from the bundle's own words", { skip: !built(K.rawi, K.page) && "no stop data" }, () => {
   const b = built(K.rawi, K.page)!, st = b.pages[String(K.page)].stops;
   const ends = Object.values(st).filter((r) => r.e);

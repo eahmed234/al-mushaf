@@ -252,9 +252,13 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   budur 295; his print p504), at 68:14 with tas-hīl (wafi 86; his print p564).
 - **The word before a stop by naql is written with the vowel** (the maintainer, 2027-01-01). Where Khalaf or Khallād stop by
   the naql on a word that opens with a hamzah, the word before is written as the text of Warsh writes his naql: the vowel on
-  a sākin consonant or a līn letter, a tanwīn left as it is (about 1,128 of some 2,209 such stops each). The books give the
+  a sākin consonant or a līn letter, a tanwīn left as it is (about 1,128 of some 2,209 such stops each). His text is the
+  measure wherever he has the same naql, at 2,195 of the 2,209 (held on every stop by `engine/tests/stops.rs`); there is none
+  onto the mīm of the plural (the maintainer, the same day; wafi 105; budur 67). At 14 places his text is no measure and
+  the word before stays as it was drawn (STATUS.md, "Needs a ruling"); 29:1:1 is written as his text has it, unchanged
+  (budur 244; wafi 81, 104). The books give the
   reading, not the writing (wafi 104-106; budur 21, 67; muradi 72); Ḥamzah's print leaves the word before as it is and keeps
-  the hamzah, in red (pp. 16, 615). Two places wait for their pages: 69:19:9 and 29:1:1.
+  the hamzah, in red (pp. 16, 615).
 - **A hamzah before a read alif is medial at the stop** (the maintainer, 2026-12-16; budur 150, 188, 232; wafi
   114, 116; for رَءَا the Ḥamzah and Ibn ʿĀmir prints p137): in رَءَا، تَرَٰٓءَا، تَبَوَّءَا، وَنَـَٔا the alif after the hamzah
   is read, so the hamzah is not final: Hishām keeps its taḥqīq, Ḥamzah's two ruwāt ease it (26:61: with madd and qaṣr,

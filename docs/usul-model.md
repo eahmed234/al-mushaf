@@ -331,7 +331,9 @@ after an alif before the alif of a fatḥ tanwīn (دعاءً) is medial and lef
 1. **Classify** each hamzah after the word's first letter from its segments (`Hamzah`): position, own vowel or sukūn,
    what precedes it (alif, a sākin, a vowel), its rasm seat, made medial by a zāʾid letter. The classes are the book's
    (muradi 72, 79, 102). A class `initial` covers a stopped word that opens with a hamzah after a sākin (Khalaf's naql,
-   wafi 105-107). Which of the letters و ف ب ل ك س before a hamzah are zāʾid is read from a table,
+   wafi 105-107). Its naql writes the word before too, by the function that writes Warsh's (`take_vowel` in `rules/hamz.rs`): the
+   vowel on the sākin, a tanwīn as it was (decisions.md, "The word before a stop by naql is written with the vowel"). Fourteen places
+   are left as in waṣl, where his text has no such naql (`NAQL_UNMEASURED` in `words.rs`). Which of the letters و ف ب ل ك س before a hamzah are zāʾid is read from a table,
    `data/statements/zaid_letters.yaml`, by word form (`word_form` in `rules/waqf/hamzah.rs`): a root letter written the same (the بئس,
    سأل, فئة kind) does not make the hamzah medial, so it gets no taḥqīq (wafi 122; muradi 74, 144); a form the table
    does not list is refused, and the validator lists every such form of the spine and the farsh texts. The same file

@@ -4,4 +4,17 @@
 # the last letter of a word, `letter` for a plain consonant; of bare_letter none), what is wrong, under what it is read (default; the key of a
 # choice; `stop` with the form's name, a last * for any ending), and by rāwī the words, or the count of them where the
 # fault is of every word of a kind.
-[]
+- check: stop_naql
+  key: ''
+  why: >-
+    The word before is written as the text of Warsh writes his naql, and at these he gives no measure. He reads the two words otherwise:
+    with no naql at 2:259:61 (budur 54), 3:75:8 and 3:75:16 (budur 66), 20:77:5 (budur 205), 23:114:1 (budur 220), 26:52:4 (budur
+    231), 27:28:4 (budur 235), 36:35:5 (budur 266), 40:26:13 (budur 279) and 72:20:1 (budur 330); with a naql of another vowel at
+    9:109:1 and 9:109:11 (budur 140) and 34:23:6 (budur 260). At 69:19:9 the naql is the second of his two ways (wafi 109-110;
+    budur 326). Left as in waṣl until the maintainer rules.
+  under: ['stop naql*']
+  places:
+    khalaf_an_hamzah: ['2:259:61', '3:75:8', '3:75:16', '9:109:1', '9:109:11', '20:77:5', '23:114:1', '26:52:4', '27:28:4', '34:23:6',
+      '36:35:5', '40:26:13', '69:19:9', '72:20:1']
+    khallad: ['2:259:61', '3:75:8', '3:75:16', '9:109:1', '9:109:11', '20:77:5', '23:114:1', '26:52:4', '27:28:4', '34:23:6',
+      '36:35:5', '40:26:13', '69:19:9', '72:20:1']

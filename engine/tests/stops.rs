@@ -5,10 +5,13 @@ use crate::M;
 use mushaf_engine::rawi::Rawi;
 use mushaf_engine::rules::waqf::{Combo, Derivation, Form, Hamzah, Length, Madhhab, Mode, Options, Position, Scope, Stop, Takhfif};
 use mushaf_engine::rules::waqf::{MadhhabOrder, ZaidOrder, apply, clusters, label};
-use mushaf_engine::seg::{Seg, Small, Tags, Vowel};
+use mushaf_engine::seg::{Seg, Small, Tags, Vowel, tag};
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::{Chosen, Ref};
-use mushaf_engine::vocab::Key;
+use mushaf_engine::text;
+use mushaf_engine::vocab::{Key, Val};
+use mushaf_engine::words::NAQL_UNMEASURED;
+use mushaf_engine::write;
 use rayon::prelude::*;
 use std::collections::{BTreeSet, HashSet};
 
@@ -605,4 +608,50 @@ fn a_small_alif_takes_the_kashida_of_its_hamzah() {
         form.iter().find(|x| x.small == Some(Small::Alif)).unwrap().tatweel
     };
     assert!(!on_kashida("18:96:16", "18:96:15") && on_kashida("9:44:2", "9:44:1"));
+}
+
+/// Where Khalaf or Khallād stop by the naql of an opening hamzah, the word before ends as the text of Warsh, whose naql is the measure
+/// (docs/decisions.md, "The word before a stop by naql is written with the vowel"), writes it: at every such place but the ones where
+/// his text has no such naql, which are as in waṣl (`NAQL_UNMEASURED`, exactly). A tanwīn is as in waṣl (his own may be on another
+/// letter: نَبِيٓءٍ). None is offered after the plural's mīm (wafi 105 n. 1; budur 67).
+#[test]
+fn the_word_before_a_stop_by_naql_is_written_as_warsh_writes_it() {
+    let (e, none, warsh) = (M.e, Chosen::new(), rawi("warsh"));
+    let opens = |s: Slot| e.d.hafs_text(s).starts_with(['أ', 'إ', 'ء']);
+    for r in [KHALAF, "khallad"] {
+        let r = rawi(r);
+        let pairs = e.reads[r.index()].par_windows(2).filter(|p| p[0].surah() == p[1].surah() && opens(p[1]));
+        // (the place; whether a vowel is due; whether it is written; whether Warsh has it so; whether the mīm is the plural's)
+        let found: Vec<(Slot, bool, bool, bool, bool)> = pairs
+            .filter_map(|p| {
+                let at = Ref::words(p[0], p[1]);
+                let c = e.choices(r, at, Some(true), &none, false).unwrap();
+                let i = c.span.len() - 2;
+                let was = &c.ran.p.words[i];
+                let naql = |f: &&(String, mushaf_engine::choices::Stop)| {
+                    f.1.combo().is_some_and(|c| c.iter().any(|(_, d)| d.initial && d.takhfif == Takhfif::Naql))
+                };
+                let Some(form) = c.forms.iter().find(naql) else {
+                    return was.last().filter(|s| s.has(tag::MIM_JAM)).map(|_| (p[0], false, false, false, true));
+                };
+                assert!(!was.iter().any(|s| s.has(tag::MIM_JAM) && s.sukun), "{} {}: a naql onto the plural's mīm", r.name(), p[0]);
+                let words = c.read(&Chosen::from([("waqf".into(), form.0.clone())]), false).unwrap();
+                let now = words[i].text.clone().unwrap();
+                let due = !was.iter().any(|s| s.tanwin.is_some() || s.has(tag::MADD_HARFI));
+                let wasl = write::write(was, &e.d.sign(p[0])).unwrap();
+                let w = e.choices(warsh, at, Some(false), &none, false).unwrap();
+                let took = w.ran.asked.iter().any(|a| a.key == Key::NaqlWord && a.value == Val::Naql);
+                let his = w.read(&none, false).unwrap().into_iter().find(|w| w.slot == p[0]).and_then(|w| w.text).unwrap_or_default();
+                // (past a silent alif)
+                let end = |t: &str| text::letters(t.trim_end_matches("اْ")).pop();
+                Some((p[0], due, now != wasl, took && (due && end(&his) == end(&now) || !due), false))
+            })
+            .collect();
+        let of = |f: fn(&(Slot, bool, bool, bool, bool)) -> bool| found.iter().filter(|x| f(x)).map(|x| x.0).collect::<Vec<_>>();
+        assert_eq!(of(|x| x.1 && !x.2), NAQL_UNMEASURED, "{}: the words left", r.name());
+        assert_eq!(of(|x| x.1 && !x.3), NAQL_UNMEASURED, "{}: the words Warsh does not write so", r.name());
+        assert_eq!(of(|x| !x.1 && (x.2 || !x.3) && !x.4), [], "{}: a tanwīn changed, or with no naql of his", r.name());
+        let n = (of(|x| x.1 && x.2).len(), of(|x| !x.1 && !x.4).len(), of(|x| x.4).len());
+        assert_eq!(n, (1115, 1080, 888), "{}: written, as in waṣl, the plural's mīm before a hamzah", r.name());
+    }
 }

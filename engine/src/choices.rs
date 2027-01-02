@@ -381,6 +381,15 @@ pub struct Resolved<'a> {
     pub waqf: Option<(String, Stop)>,
 }
 
+impl Resolved<'_> {
+    /// The vowel that the stop moves from the word's opening hamzah onto the word before it, where its form has that naql.
+    pub(crate) fn opening_naql(&self) -> Option<Option<Vowel>> {
+        let combo = self.waqf.as_ref()?.1.combo()?;
+        let (h, _) = combo.iter().find(|(_, d)| d.initial && d.takhfif == waqf::Takhfif::Naql)?;
+        Some(h.vowel)
+    }
+}
+
 /// The hāʾ of a ṣilah that is read with none: merged into the hāʾ after it, which the later idghām does.
 fn merged_silah(ran: &Ran, a: &Asked) -> bool {
     if a.value != Val::Silah || !matches!(a.key, Key::SilahHa | Key::SilahHaMutaharrik) {

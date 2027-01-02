@@ -103,6 +103,9 @@ impl Mushaf {
         let stops = c.span.stop;
         if stops {
             words[end] = c.stopped(&got)?;
+            if let Some(w) = c.before_stopped(&got) {
+                words[end - 1] = w;
+            }
         }
         let ways = |a: &crate::statements::Answer, v: Val| -> Said {
             let pages = self.e.ways(r, a).into_iter().find(|w| w.0 == v.name()).map(|w| w.1);

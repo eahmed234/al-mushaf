@@ -159,6 +159,41 @@ fn an_alif_read_at_a_stop_has_its_line() {
     assert_eq!(named("2:2:6", line("dabt", "izhar", 1), true, none), 0);
 }
 
+/// The word before a stop by naql: a sākin consonant, a līn letter and a mīm have the hamzah's vowel; a tanwīn and a letter's name are
+/// as they were; the plural's mīm and a vowelled letter take none. Each written otherwise is named.
+#[test]
+fn the_word_before_a_stop_by_naql_has_the_vowel() {
+    use mushaf_engine::seg::{tag, Vowel};
+    let named = |was: &[Seg], now: &[Seg]| audit::stop_naql(was, now, Some(Vowel::A)).is_some();
+    let with = |w: &[Seg], j: usize, f: fn(&mut Seg)| {
+        let mut w = w.to_vec();
+        f(&mut w[j]);
+        w
+    };
+    let took: fn(&mut Seg) = |s| (s.sukun, s.vowel, s.sakt) = (false, Some(Vowel::A), false);
+    let other: fn(&mut Seg) = |s| (s.sukun, s.vowel) = (false, Some(Vowel::I));
+    let sakt: fn(&mut Seg) = |s| s.sakt = true;
+    // (أَوۡ, whose wāw is a līn letter; خَلَوۡاْ, its silent alif after it; مَنۡ; أَلَمۡ)
+    for (s, back) in [("2:74:9", 1), ("2:14:8", 2), ("2:62:8", 1), ("2:33:9", 1)] {
+        let w = letters(s);
+        let j = w.len() - back;
+        let right = with(&w, j, took);
+        assert!(!named(&w, &right) && !named(&with(&w, j, sakt), &right), "{s}");
+        assert!(named(&w, &w) && named(&w, &with(&w, j, other)) && named(&w, &with(&right, j, sakt)), "{s}");
+        assert!(named(&w, &with(&right, 0, |s| s.shadda = true)), "{s}: another letter changed");
+    }
+    let plural = with(&letters("2:33:9"), 2, |s| s.tags |= tag::MIM_JAM);
+    assert!(named(&plural, &plural) && named(&plural, &with(&plural, 2, took)));
+    let vowelled = with(&letters("2:62:8"), 1, took);
+    assert!(named(&vowelled, &vowelled));
+    // عَذَابٌ, and the mīm of الٓمٓ
+    let tanwin = letters("2:10:8");
+    assert!(!named(&tanwin, &tanwin) && named(&tanwin, &with(&tanwin, tanwin.len() - 1, |s| s.tanwin = None)));
+    let c = M.e.choices(rawi("khalaf_an_hamzah"), Ref::words(slot("29:1:1"), slot("29:2:1")), Some(true), &Chosen::new(), false).unwrap();
+    let name = c.ran.p.words[0].to_vec();
+    assert!(!named(&name, &name) && named(&name, &with(&name, name.len() - 1, took)));
+}
+
 /// Each maddah of a stopped word has a length: its rule's, its form's name's, the lāzim's, or none that the stop reaches.
 #[test]
 fn a_maddah_at_a_stop_has_a_length() {
