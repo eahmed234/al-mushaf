@@ -135,6 +135,11 @@ pub(crate) fn hamzah_rules(c: &Choices, r: &Resolved) -> Res<Unread> {
             Some(Site::Next) | None => other_letter(a, before, &after),
         }
     };
+    // (the letter of the word before that takes the vowel of a naql: its own rule said what it was without it)
+    let onto = c.before_stopped(r).and_then(|now| {
+        let was = &r.ran.p.words[i - 1];
+        was.iter().zip(now.iter()).find(|(a, b)| a.untagged() != b.untagged()).map(|(a, _)| a.id.0)
+    });
     let (mut own, mut prev) = (0.., 0..);
     for a in c.recorded(r).into_iter().map(|k| &r.ran.asked[k]) {
         if a.i == i {
@@ -146,7 +151,8 @@ pub(crate) fn hamzah_rules(c: &Choices, r: &Resolved) -> Res<Unread> {
             let n = prev.next().expect("no end");
             // (one who has no sakt there keeps the line that says none: the word is left as the page has it)
             let sakt = a.answer.values.contains(&Val::Sakt);
-            if opening && sakt && a.answer.base.stated().hamzah == Some(Site::Next) {
+            let of = a.answer.base.stated().hamzah;
+            if (opening && sakt && of == Some(Site::Next)) || (of.is_none() && onto == Some(a.letter.0)) {
                 out.before.insert(n);
             }
         }

@@ -396,11 +396,13 @@ and by whether each is eased (`changed_hamzahs`: one eased in both is kept), and
 asked at the word's first letter speaks of (`Site::About`: the sakt on the article, a listed word). A hamzah the form
 keeps keeps its rules. The sakt before the opening hamzah is a rule of the word before (`Site::Next`): where the form
 changes that hamzah the word before loses the rule with its bar. Where the form moves that hamzah's vowel onto the word before, the
-form has an item for that word, with its text so written (`before_stopped` in `words.rs`; usul-model.md, the class `initial`), for
-Khallād, who has no sakt there, as for Khalaf: an option that changes that word then blocks the stop, as for any redrawn word. A rule of another letter goes where the form writes that letter otherwise (`other_letter`). A category the
-engine reads only at a stop is listed under its family's key (`stop_family`: `imala_listed_stop` as `imala_listed`, one
-line where both say the same). A word with one stop form that changes a hamzah carries the engine's name for it
-(`Word.waqf`) and its pages (`waqf_pages` in `labels.rs`).
+form has an item for that word, with its text so written (`before_stopped` in `words.rs`; usul-model.md, the class
+`initial`), for Khallād, who has no sakt there, as for Khalaf, and without that word's own rule that says the letter sākin
+(the hāʾ of 3:75:8, 3:75:16 and 27:28:4, `silah_ha_listed`): an option that changes that word then blocks the stop, as for
+any redrawn word. A rule of another letter goes where the form writes that letter otherwise (`other_letter`). A category the
+engine reads only at a stop is listed under its family's key (`stop_family`: `imala_listed_stop` as `imala_listed`, one line
+where both say the same). A word with one stop form that changes a hamzah carries the engine's name for it (`Word.waqf`) and
+its pages (`waqf_pages` in `labels.rs`).
 
 **Only for the default options.** The stop is read with the rāwī's default wujūh. Where an option of the reader's
 changes one of the redrawn words (a key of the pack's `var` on that word), or a stop key is not at its default, the

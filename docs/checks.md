@@ -287,7 +287,8 @@ own, in each of its forms, or that ends in an alif written as a yāʾ. It holds 
   155-157). An alif written as an alif (طَغَا, كِلۡتَا) it does not look at;
 - `stop_naql`: the word before a stop by naql has the opening hamzah's vowel on its last sākin consonant, līn letter or mīm, and
   nothing else of it is changed; a tanwīn, and the letters' names of 29:1:1, are as in waṣl; a form by naql after the plural's mīm or
-  a letter of madd is a fault (wafi 104-105; budur 67). That the writing is Warsh's is held in `engine/tests/stops.rs`.
+  a letter of madd is a fault (wafi 104-105; budur 67). That the writing is Warsh's, and the rule itself where
+  his text is no measure, is held in `engine/tests/stops.rs`.
 
 Three hold how a word is written, which for the twelve readings KFGQPC does not print is held to no outside text:
 

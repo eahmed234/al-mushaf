@@ -254,8 +254,10 @@ Questions still open are in [../STATUS.md](../STATUS.md); an entry here that wai
   the naql on a word that opens with a hamzah, the word before is written as the text of Warsh writes his naql: the vowel on
   a sākin consonant or a līn letter, a tanwīn left as it is (about 1,128 of some 2,209 such stops each). His text is the
   measure wherever he has the same naql, at 2,195 of the 2,209 (held on every stop by `engine/tests/stops.rs`); there is none
-  onto the mīm of the plural (the maintainer, the same day; wafi 105; budur 67). At 14 places his text is no measure and
-  the word before stays as it was drawn (STATUS.md, "Needs a ruling"); 29:1:1 is written as his text has it, unchanged
+  onto the mīm of the plural (the maintainer, the same day; wafi 105; budur 67). At 14 places his text is no measure, since he reads
+  the word before or the hamzah otherwise (2:259:61, 3:75:8, 3:75:16, 9:109:1, 9:109:11, 20:77:5, 23:114:1, 26:52:4, 27:28:4,
+  34:23:6, 36:35:5, 40:26:13, 69:19:9, 72:20:1; budur 54, 66, 140, 205, 220, 231, 235, 260, 266, 279, 326, 330): they are
+  written by the same rule, with the vowel of Ḥamzah's own hamzah (the maintainer, the same day, shown each of them drawn); 29:1:1 is written as his text has it, unchanged
   (budur 244; wafi 81, 104). The books give the
   reading, not the writing (wafi 104-106; budur 21, 67; muradi 72); Ḥamzah's print leaves the word before as it is and keeps
   the hamzah, in red (pp. 16, 615).

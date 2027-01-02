@@ -10,7 +10,6 @@ use mushaf_engine::slot::Slot;
 use mushaf_engine::span::{Chosen, Ref};
 use mushaf_engine::text;
 use mushaf_engine::vocab::{Key, Val};
-use mushaf_engine::words::NAQL_UNMEASURED;
 use mushaf_engine::write;
 use rayon::prelude::*;
 use std::collections::{BTreeSet, HashSet};
@@ -610,9 +609,36 @@ fn a_small_alif_takes_the_kashida_of_its_hamzah() {
     assert!(!on_kashida("18:96:16", "18:96:15") && on_kashida("9:44:2", "9:44:1"));
 }
 
+/// The words before a stop by naql at which the text of Warsh is no measure, and why. He reads the two words with no naql where
+/// nothing is said of it: another word or another way of the same one.
+const NO_TWIN: [(Slot, &str); 14] = [
+    (Slot::new(2, 259, 61), "budur 54"),
+    (Slot::new(3, 75, 8), "budur 66"),
+    (Slot::new(3, 75, 16), "budur 66"),
+    (Slot::new(9, 109, 1), "his naql has another vowel: budur 140"),
+    (Slot::new(9, 109, 11), "his naql has another vowel: budur 140"),
+    (Slot::new(20, 77, 5), "budur 205"),
+    (Slot::new(23, 114, 1), "budur 220"),
+    (Slot::new(26, 52, 4), "budur 231"),
+    (Slot::new(27, 28, 4), "budur 235"),
+    (Slot::new(34, 23, 6), "his naql has another vowel: budur 260"),
+    (Slot::new(36, 35, 5), "budur 266"),
+    (Slot::new(40, 26, 13), "budur 279"),
+    (Slot::new(69, 19, 9), "the naql is the second of his two ways: wafi 109-110; budur 326"),
+    (Slot::new(72, 20, 1), "budur 330"),
+];
+
+/// The word with the vowel that `next` opens with in place of its last sukūn sign.
+fn with_vowel(word: &str, next: &str) -> String {
+    let vowel = next.chars().find(|c| ('\u{64e}'..='\u{650}').contains(c)).expect("a vowel");
+    let (before, after) = word.rsplit_once('\u{6e1}').expect("a sukūn sign");
+    format!("{before}{vowel}{after}")
+}
+
 /// Where Khalaf or Khallād stop by the naql of an opening hamzah, the word before ends as the text of Warsh, whose naql is the measure
 /// (docs/decisions.md, "The word before a stop by naql is written with the vowel"), writes it: at every such place but the ones where
-/// his text has no such naql, which are as in waṣl (`NAQL_UNMEASURED`, exactly). A tanwīn is as in waṣl (his own may be on another
+/// his text has no such naql (`NO_TWIN`, exactly), which are held to the rule itself: the vowel of Ḥamzah's own hamzah for the sukūn,
+/// and no line left that says the letter sākin. A tanwīn is as in waṣl (his own may be on another
 /// letter: نَبِيٓءٍ). None is offered after the plural's mīm (wafi 105 n. 1; budur 67).
 #[test]
 fn the_word_before_a_stop_by_naql_is_written_as_warsh_writes_it() {
@@ -648,10 +674,41 @@ fn the_word_before_a_stop_by_naql_is_written_as_warsh_writes_it() {
             })
             .collect();
         let of = |f: fn(&(Slot, bool, bool, bool, bool)) -> bool| found.iter().filter(|x| f(x)).map(|x| x.0).collect::<Vec<_>>();
-        assert_eq!(of(|x| x.1 && !x.2), NAQL_UNMEASURED, "{}: the words left", r.name());
-        assert_eq!(of(|x| x.1 && !x.3), NAQL_UNMEASURED, "{}: the words Warsh does not write so", r.name());
+        assert_eq!(of(|x| x.1 && !x.2), [], "{}: a word left as in waṣl", r.name());
+        assert_eq!(of(|x| x.1 && !x.3), NO_TWIN.map(|x| x.0), "{}: the words Warsh does not write so", r.name());
         assert_eq!(of(|x| !x.1 && (x.2 || !x.3) && !x.4), [], "{}: a tanwīn changed, or with no naql of his", r.name());
         let n = (of(|x| x.1 && x.2).len(), of(|x| !x.1 && !x.4).len(), of(|x| x.4).len());
-        assert_eq!(n, (1115, 1080, 888), "{}: written, as in waṣl, the plural's mīm before a hamzah", r.name());
+        assert_eq!(n, (1129, 1080, 888), "{}: written, as in waṣl, the plural's mīm before a hamzah", r.name());
+        for (s, why) in NO_TWIN {
+            let next = e.reads[r.index()][e.place(r, s).unwrap() + 1];
+            let wasl = e.choices(r, Ref::words(s, next), Some(false), &none, false).unwrap().read(&none, false).unwrap();
+            let c = e.choices(r, Ref::words(s, next), Some(true), &none, false).unwrap();
+            let form = c.forms.iter().find(|f| f.0.starts_with("naql")).unwrap().0.clone();
+            let words = c.read(&Chosen::from([("waqf".into(), form)]), false).unwrap();
+            let [was, own] = [0, 1].map(|i| wasl[i].text.as_deref().unwrap());
+            assert_eq!(words[0].text, Some(with_vowel(was, own)), "{} {s} ({why})", r.name());
+        }
+    }
+}
+
+/// A word whose hāʾ is sākin by a rule of its own (wafi 69; budur 66, 235) has that line wherever it is written so, and not before a
+/// stop by naql, which gives the hāʾ a vowel.
+#[test]
+fn a_ha_that_takes_the_vowel_of_a_naql_has_no_line_that_says_it_sakin() {
+    for (r, surah, at) in [(KHALAF, 27, vec!["27:28:4"]), ("khallad", 3, vec!["3:75:8", "3:75:16"])] {
+        // (as JSON, for the words a form leaves out are as by the default, and those that leaves out as in waṣl)
+        let got = serde_json::to_value(mushaf_engine::record::capture(M.e, rawi(r), surah).unwrap()).unwrap();
+        for x in at {
+            let marked = got["marked"].as_array().unwrap().iter().position(|w| w["slot"] == x).unwrap();
+            let stop = &got["within"][marked + 1];
+            let mut naql = 0;
+            for (form, words) in stop["waqf"].as_object().unwrap() {
+                let word = [&words[x], &stop["words"][x], &got["marked"][marked]].into_iter().find(|w| !w.is_null()).unwrap();
+                let says = word["rules"].as_array().unwrap().iter().any(|l| l["cat"] == "silah_ha_listed");
+                assert_eq!(says, !form.starts_with("naql"), "{r} {x} {form}: {}", word["text"]);
+                naql += form.starts_with("naql") as usize;
+            }
+            assert!(naql > 0 && naql < stop["waqf"].as_object().unwrap().len(), "{r} {x}: {}", stop["waqf"]);
+        }
     }
 }
