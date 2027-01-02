@@ -18,16 +18,16 @@ basmalah:
   wujuh:
   - id: none
     ar: الوقف بلا وصل بين السورتين
-    en: no connection between the two sūrahs
+    en: a stop, the two sūrahs not joined
   - id: basmalah_waqf
     ar: 'البسملة: الوقف على آخر السورة وعلى البسملة'
-    en: stop on the sūrah's end and on the basmalah
+    en: 'basmalah: a stop before it and after it'
   - id: basmalah_ibtida
     ar: 'البسملة: الوقف على آخر السورة ووصل البسملة بأول التالية'
-    en: stop on the sūrah's end then join the basmalah to the next
+    en: 'basmalah: a stop before it, then joined to the next sūrah'
   - id: basmalah_wasl
     ar: 'البسملة: وصل الجميع'
-    en: join the sūrah's end and the basmalah and the next
+    en: 'basmalah: joined on both sides'
   - id: basmala
     ar: البسملة
     en: basmalah between the two
