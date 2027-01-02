@@ -25,7 +25,7 @@ import { stopGroups, eachAlone, type Name, type StopSection, type GroupWay, type
 import { formRules, together, type Shahid } from "../shawahid.ts";
 import { citeLine, type CatKey } from "../options.ts";
 import type { Settled } from "../settle.ts";
-import { wordPlace, placeLine, cardRules } from "../card.ts";
+import { wordPlace, placeLine, placeHtml, farshSentence, cardRules } from "../card.ts";
 import * as mg from "../margin.ts";
 import { card, rukuBox, main, rawiSel, DEV, CLOSE_ICON, across, MARK_ICON, SHARE_ICON, FLAG_ICON, STOP_ICON, READ_ON_ICON, live, seen } from "./dom.ts";
 import type { Section, Reading, StopNote, Stop } from "./types.ts";
@@ -90,7 +90,7 @@ function placeNote(r: Reading, slot: string): string {
     if (ix) p = wordPlace(r.view, slot, ayahPage(ix, p.surah, p.ayah) === r.page);
     else void ayahIndexOf(r.rawi)?.then((got) => { ayahNow.set(num.file, got); if (state.selected === slot && !card.hidden) openCard(slot); }, () => {});
   }
-  return `<div class="where">${esc(said(placeLine(p, num?.name)))}</div>`;
+  return `<div class="where">${placeHtml(said(placeLine(p, num?.name)), esc)}</div>`;
 }
 
 /** The rukūʿ that ends after this word, when the rukūʿ marks are shown: the print's three numbers. */
@@ -177,7 +177,7 @@ export function openCard(slot: string) {
     (it.text == null ? `<div class="note">${t("No written text for this rāwī here; Ḥafṣ’s is drawn in grey.")}</div>` : "") +
     (ch ? `<div class="tag">${t("changed by your choices")}</div>` : "") +
     otherReading(r, slot) +
-    (items.length ? `<ul>${items.join("")}</ul>` : r.stops?.on.has(slot) ? "" : `<div class="note">${r.stops?.slots.has(slot) ? t("No rule on this word.") : t("No rule on this word in the joined reading.")}</div>`) +
+    (items.length ? `<ul>${items.join("")}</ul>` : r.stops?.on.has(slot) ? "" : `<div class="note">${r.stops?.slots.has(slot) ? t("No particular rule on this word.") : t("No particular rule on this word when it is joined to the next.")}</div>`) +
     stopSection(r, slot, shown) + `<div class="act-note" role="status"></div></div>` + cardFoot(stopHead.button, cardActs(r, slot));
   const body = card.querySelector<HTMLElement>(".cbody")!;
   setMargin(mg.openCard(state.margin));
@@ -250,15 +250,13 @@ export function cardItems(r: Reading, slot: string, it: Extract<Item, { t: "word
   // al-lāt stopped on with a hāʾ: what the square under its lām says (src/madd.ts `lightLamAt`)
   if (lightLamAt(slot, it.text ?? "") !== null) items.push(`<li><b>${t("The empty square under the lām: tarqīq, a light lām")}</b></li>`);
   const fk = keyOf(r.rawi, `farsh:${slot}`);
-  if (fk) {
-    items.push(`<li>${t("Farsh, {0} wujūh:", fk.wujuh.length)}${fk.wujuh.map((w) => ` ${wordSVG(farshText(w.wajh))}`).join("")}` +
-      `${shahidHtml(keyShahid(fk, r.rawi), citesOf(fk), shown, change(fk))}</li>`);
-  } else if (it.farsh) {
-    items.push(`<li>${t("A farsh word of {0} here (no choice).", esc(NAMES[r.rawi]))}${shahidHtml(farshVerse(slot, r.rawi), "", shown)}</li>`);
-  } else {
-    // a word the readers differ on and he reads as Ḥafṣ does: its verse, unless a rule above has given it
-    const s = farshVerse(slot, r.rawi);
-    if (s && !s.verses.every((n) => shown.has(`${s.poem} ${n}`))) items.push(`<li>${t("The readers differ on this word.")}${shahidHtml(s, "", shown)}</li>`);
+  // (the verse of a word the readers differ on and no choice or farsh mark tells of: unless a rule above has given it)
+  const s = fk || it.farsh ? null : farshVerse(slot, r.rawi);
+  const says = farshSentence(fk?.wujuh.length ?? null, !!it.farsh, !!s && !s.verses.every((n) => shown.has(`${s.poem} ${n}`)));
+  if (says !== null) {
+    const words = fk ? fk.wujuh.map((w) => ` ${wordSVG(farshText(w.wajh))}`).join("") : "";
+    const verse = fk ? shahidHtml(keyShahid(fk, r.rawi), citesOf(fk), shown, change(fk)) : shahidHtml(it.farsh ? farshVerse(slot, r.rawi) : s, "", shown);
+    items.push(`<li>${says}${words}${verse}</li>`);
   }
   return items;
 }

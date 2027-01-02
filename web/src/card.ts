@@ -1,5 +1,6 @@
 /** What the word card says of a word: its rules, and where it is in the rāwī's own numbering. A slot is a spine id in
  *  Ḥafṣ's numbering, so neither its āyah nor its place in the āyah can be shown as it stands. */
+import { t } from "./i18n.ts";
 import { verseOf, type Item, type PageView, type ViewRule } from "./layout.ts";
 
 /** A rule on the card, and the neighbour it is read with where it is kept on that word. */
@@ -56,10 +57,23 @@ export function wordPlace(v: Pick<PageView, "lines" | "ayah_count">, slot: strin
   return { surah: Number(surah), ayah, word, hafs: `${surah}:${hafs}` };
 }
 
-/** One line: "Āyah 2:14 · word 9"; where the rāwī's āyah is not Ḥafṣ's, the count's name and Ḥafṣ's beside it. */
+/** One line: "Āyah 2:14 · word 9"; where the rāwī's āyah is not Ḥafṣ's, the count's name and Ḥafṣ's number beside it,
+ *  each said to be a count. */
 export function placeLine(p: WordPlace, countName: string | undefined): string {
   if (p.ayah === null) return `Ḥafṣ ${p.hafs}`;
   const own = `${p.surah}:${p.ayah}`;
-  return [`Āyah ${own}`, p.word === null ? "" : `word ${p.word}`, ...(own === p.hafs ? [] : [countName ?? "", `Ḥafṣ ${p.hafs}`])]
+  return [`Āyah ${own}`, p.word === null ? "" : `word ${p.word}`, ...(own === p.hafs ? [] : [countName ? `${countName} count` : "", `Ḥafṣ’s count ${p.hafs}`])]
     .filter(Boolean).join(" · ");
+}
+
+/** The line as the card draws it: it breaks between its parts and never inside one (the dot stays with the part before). */
+export const placeHtml = (line: string, esc: (s: string) => string): string =>
+  line.split(" · ").map((part) => `<span style="white-space:nowrap">${esc(part)}</span>`).join("\u00a0· ");
+
+/** What the card says of a word as the readers' farsh: `wujuh`, the ways its choice has, null with none; `farsh`, the word
+ *  is marked as one; `verse`, a verse on it is still to be given. It names no rāwī and says of none whom he is with: the
+ *  page does not tell that. */
+export function farshSentence(wujuh: number | null, farsh: boolean, verse: boolean): string | null {
+  if (wujuh !== null) return t("Farsh: {0} ways to read the word itself:", wujuh);
+  return farsh || verse ? t("Farsh: the readers differ on the word itself here.") : null;
 }

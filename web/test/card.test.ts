@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cardRules, placeLine, wordPlace } from "../src/card.ts";
+import { cardRules, farshSentence, placeHtml, placeLine, wordPlace } from "../src/card.ts";
 import { verseOf, type Item, type PageView } from "../src/layout.ts";
 import { loadView } from "../scripts/node.ts";
 import { CONTACT, mailUrl } from "../src/name.ts";
@@ -41,9 +41,30 @@ test("another count: the rāwī's āyah, and the word counted from that āyah's 
 
 test("the line names the count only where its āyah is not Ḥafṣ's", () => {
   assert.equal(placeLine({ surah: 2, ayah: 14, word: 9, hafs: "2:14" }, "al-Kūfī"), "Āyah 2:14 · word 9");
-  assert.equal(placeLine({ surah: 2, ayah: 13, word: 9, hafs: "2:14" }, "al-Madanī al-akhīr"), "Āyah 2:13 · word 9 · al-Madanī al-akhīr · Ḥafṣ 2:14");
-  assert.equal(placeLine({ surah: 2, ayah: 13, word: null, hafs: "2:14" }, undefined), "Āyah 2:13 · Ḥafṣ 2:14");
+  assert.equal(placeLine({ surah: 2, ayah: 13, word: 9, hafs: "2:14" }, "al-Madanī al-akhīr"), "Āyah 2:13 · word 9 · al-Madanī al-akhīr count · Ḥafṣ’s count 2:14");
+  assert.equal(placeLine({ surah: 2, ayah: 13, word: null, hafs: "2:14" }, undefined), "Āyah 2:13 · Ḥafṣ’s count 2:14");
   assert.equal(placeLine({ surah: 2, ayah: null, word: null, hafs: "2:14" }, "x"), "Ḥafṣ 2:14");
+  // each part says what it is
+  const bare = (line: string) => line.split(" · ").filter((x) => !/^(?:Āyah |word )| count(?: \d+:\d+)?$/.test(x));
+  assert.deepEqual(bare(placeLine({ surah: 2, ayah: 13, word: 9, hafs: "2:14" }, "al-Madanī al-akhīr")), []);
+  assert.deepEqual(bare("Āyah 2:13 · word 9 · al-Madanī al-akhīr · Ḥafṣ 2:14"), ["al-Madanī al-akhīr", "Ḥafṣ 2:14"], "broken: the line as it was");
+});
+
+test("on the card a part of the place line never breaks inside", () => {
+  /** The places where the markup's text may break, but between parts. */
+  const inside = (html: string) => html.replace(/<span style="white-space:nowrap">[^<]*<\/span>/g, "").replace(/\u00a0· /g, "").length;
+  const line = placeLine({ surah: 2, ayah: 13, word: 9, hafs: "2:14" }, "al-Madanī al-akhīr");
+  assert.equal(inside(placeHtml(line, (s) => s)), 0);
+  assert.equal(placeHtml(line, (s) => s).split("</span>").length - 1, 4);
+  assert.ok(inside(line) > 0, "broken: the line as one text");
+});
+
+test("the card says of the farsh what is true of any rāwī", () => {
+  const one = "Farsh: the readers differ on the word itself here.";
+  assert.equal(farshSentence(null, true, false), one, "a farsh word with no choice");
+  assert.equal(farshSentence(null, false, true), one, "a word with a verse that is not marked");
+  assert.equal(farshSentence(2, true, true), "Farsh: 2 ways to read the word itself:", "broken: a choice is not told as a word with none");
+  assert.equal(farshSentence(null, false, false), null, "broken: a word with neither says nothing");
 });
 
 test("the card of a marked word names what its mark stands for, a rule kept on the neighbour too", () => {

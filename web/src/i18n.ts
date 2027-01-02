@@ -98,8 +98,11 @@ const SAID: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
   }],
   // card.ts and options.ts: where a word is
   [/^(?:Āyah|Ḥafṣ) \d+:\d+(?: · .*)?$/, (m) => m[0].split(" · ").map((part) => {
-    const [, what, n] = /^(Āyah|word|Ḥafṣ) ([\d:]+)$/.exec(part) ?? [];
-    return what === "Āyah" ? t("Āyah {0}", num(n)) : what === "word" ? t("word {0}", num(n)) : what === "Ḥafṣ" ? t("Ḥafṣ {0}", num(n)) : term(part);
+    const [, what, n] = /^(Āyah|word|Ḥafṣ’s count|Ḥafṣ) ([\d:]+)$/.exec(part) ?? [];
+    if (what) return what === "Āyah" ? t("Āyah {0}", num(n)) : what === "word" ? t("word {0}", num(n))
+      : what === "Ḥafṣ" ? t("Ḥafṣ {0}", num(n)) : t("Ḥafṣ’s count {0}", num(n));
+    const count = /^(.+) count$/.exec(part)?.[1];
+    return count === undefined ? term(part) : t("{0} count", term(count));
   }).join(" · ")],
   [/^(\d+:\d+) \(Ḥafṣ (\d+:\d+)\)$/, (m) => `${num(m[1])} (${t("Ḥafṣ {0}", num(m[2]))})`],
   [/^\d+:\d+$/, (m) => num(m[0])],

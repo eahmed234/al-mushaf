@@ -252,6 +252,9 @@ test("in English, `said` changes no word of what the modules say", () => {
 test("in Arabic, nothing of them is left in English but what is data's", () => {
   useLang("ar");
   try {
+    // the place line says of each count that it is one (broken: the English parts as they were, with no such word)
+    assert.equal(said(placeLine(...PLACES[1])), "الآية ٢:١٣ · الكلمة ٩ · عدّ المدني الأخير · عدّ حفص ٢:١٤");
+    assert.ok(!said("Āyah 2:13 · al-Madanī al-akhīr · Ḥafṣ 2:14").includes("عدّ"));
     assert.deepEqual(latin([...theirs().map(said), saidCites(citeLine(["wafi 75", "as_hafs"]))]), []);
     // the version line is an identifier: Western digits, with a build id and without one
     const arabicVersion = (xs: readonly string[]) => xs.filter((x) => !/: v[\d.]+(?!\d)/.test(x) || /[٠-٩]/.test(x));
