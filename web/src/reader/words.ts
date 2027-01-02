@@ -6,6 +6,7 @@ import { featureName } from "../labels_said.ts";
 import { farshFeature, farshText } from "../pack.ts";
 import { isArabic, t, said, term } from "../i18n.ts";
 import { esc } from "../a11y.ts";
+import { asSpelt } from "../madd.ts";
 import { placeOf, citeLine, type CatKey } from "../options.ts";
 import { state } from "./state.ts";
 
@@ -21,12 +22,13 @@ const wordSvgCache = new Map<string, string>();
 /** A word of a page as a small inline SVG: as the page has it, with its signs. */
 export const itemSVG = (it: Extract<Item, { t: "word" }>, madd = false): string => wordSVG(drawnText(it), "qw", madd, it.thanks, state.script === "indopak" ? unreadOwn(drawnItem(it)) : []);
 /** A word as a small inline SVG, shaped like the page (font map, dot letters as words carry them). `madd`, `zeros`: src/indopak.ts `Around`. */
-export function wordSVG(text: string | null | undefined, cls = "qw", madd = false, thanks = false, zeros: readonly number[] = []): string {
-  if (!text) return "";
-  const key = `${state.script}\u0000${cls}\u0000${madd}\u0000${thanks}\u0000${zeros}\u0000${text}`;
+export function wordSVG(drawn: string | null | undefined, cls = "qw", madd = false, thanks = false, zeros: readonly number[] = []): string {
+  if (!drawn) return "";
+  const text = asSpelt(drawn);   // (what a screen reader is given)
+  const key = `${state.script}\u0000${cls}\u0000${madd}\u0000${thanks}\u0000${zeros}\u0000${drawn}`;
   if (wordSvgCache.has(key)) return wordSvgCache.get(key)!;
   // drawn in the script of the page, the word standing alone; a screen reader still gets the engine's own text
-  const written = state.script !== "indopak" ? text : text.includes(" ") ? respellPhrase(text) : respell(text, { before: null, after: null, begins: true, stops: true, madd, zeros }).text;
+  const written = state.script !== "indopak" ? drawn : text.includes(" ") ? respellPhrase(drawn) : respell(drawn, { before: null, after: null, begins: true, stops: true, madd, zeros }).text;
   const { pieces: full, advance } = pieces(state.shaper, written), ps = thanks ? thanksSign(state.shaper, full) : full;
   let x0 = 0, x1 = advance, y0 = -200, y1 = 900;
   const out: string[] = [];

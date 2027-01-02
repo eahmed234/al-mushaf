@@ -17,7 +17,7 @@ import { mailUrl } from "../name.ts";
 import { waysOf } from "../stopmarks.ts";
 import { num, said, t, arDigits, term, saidCites, isArabic, named } from "../i18n.ts";
 import { esc, SURAH_WORD } from "../a11y.ts";
-import { lightLamAt } from "../madd.ts";
+import { asSpelt, lightLamAt } from "../madd.ts";
 import { stopItems, stopForms, stopValues, stopStarts, stopBlockers, stopWays, waysAt, type StopRow, type StopOn, type StopBundle } from "../stops.ts";
 import { stopSet } from "../stopset.ts";
 import { rawiOf } from "../ruwat.ts";
@@ -319,7 +319,7 @@ function reportOf(r: Reading, slot: string): Report {
   const it = wordOf(r.view, slot), on = r.stops?.on.get(slot), label = on?.row?.f[on.form]?.[0];
   return {
     rawi: inEnglish(r.rawi), page: `page ${r.page}, ${layout.rows} lines${layout.id === "indopak15" ? " (Indo-Pak)" : ""}`, place: `${placeLine(wordPlace(r.view, slot), numberingOf(r.rawi)?.name)} [${slot}]`,
-    word: (it && drawnText(it)) ?? "",
+    word: asSpelt((it && drawnText(it)) ?? ""),
     choices: Object.entries(choices[r.rawi] ?? {}).map(([k, w]) => `${keyName(keyOf(r.rawi, k), true)}: ${wajhName(keyOf(r.rawi, k), w, true)}`),
     stop: on ? (label ? r.stops?.bundle?.labels[label]?.en ?? label : "its plain stop") : null,
     shown: `${state.script} script, ${state.pauses ? "indopak" : state.print && usesPrint(layout.id, false, settings.free) ? "madinah (16-line print’s)" : "madinah"} signs, sajdahs: ${settings.sajdahs}`, version: versionLine(readingsOf(r.rawi).index),

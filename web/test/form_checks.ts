@@ -10,6 +10,7 @@
  * reads the same after the font changes.
  */
 import { lineRuns, type Piece, type ViewLine } from "../src/layout.ts";
+import { letterIndex } from "../src/layout/chars.ts";
 import { outlineDist, outlinePolys, type Pt } from "../src/outline.ts";
 import { resolve, type Bundle, type PackItem } from "../src/pack.ts";
 import type { Shaper } from "../src/shape.ts";
@@ -55,6 +56,15 @@ function perched(shaper: Shaper, pieces: readonly Piece[], boxes: readonly numbe
   return pieces.some((a, i) => a.over && small.has(a.g) && pieces.some((q, j) => q.over && q.g === shaddah && q.letter === a.letter && boxes[i][1] > (boxes[j][1] + boxes[j][3]) / 2));
 }
 
+/** A maddah drawn that is only the spelling of a hamzah's alif (أٓ, one maddah in the text): the prints write none there, and the
+ *  reader would take it for a length's (`LAM_HAMZAH_ALIF`, src/shape.ts). A length's own is a second maddah of the text. Not the
+ *  IndoPak font: its script spells the word otherwise. */
+function speltMaddah(shaper: Shaper, cps: readonly string[], pieces: readonly Piece[]): boolean {
+  if (shaper.config.standIn || !cps.includes("\u0653")) return false;
+  const maddah = shaper.glyphOf(0x0653), letter = letterIndex(cps);
+  return pieces.some((p) => p.g === maddah && cps[letter.indexOf(p.letter)] === "\u0623" && cps.filter((c, i) => c === "\u0653" && letter[i] === p.letter).length < 2);
+}
+
 /** The classes of the touches among the pieces of a word placed from `text`, each once. */
 export function touches(shaper: Shaper, text: string, pieces: readonly Piece[]): string[] {
   let polys = outlines.get(shaper);
@@ -80,6 +90,7 @@ export function touches(shaper: Shaper, text: string, pieces: readonly Piece[]):
     }
   }
   if (perched(shaper, pieces, boxes)) out.add("small alif on its letter's shaddah U+0651 U+0670");
+  if (speltMaddah(shaper, cps, pieces)) out.add("maddah of the spelling drawn U+0623 U+0653");
   return [...out];
 }
 

@@ -925,6 +925,15 @@ of an iqlāb under a final jīm or ḥāʾ, and `stackOnDot` (`DOT_STACK`) the s
   the alif's; the small yāʾ stays above. It goes right, along the stroke, from the tail of a letter after it (ـِٕي). The
   font's tatweel at a word's end after a lām (ٱلَّٰٓـِٕ) stops short of the lām: it is brought to meet it. The IndoPak
   script places its own hamzah, by its own rules, whichever of the two the text has. `web/test/hamzah_join.test.ts`.
+- **A lām-alif whose alif is a hamzah and its own alif** (`lamHamzahAlif`, `LAM_HAMZAH_ALIF` in `shape.ts`; `lam_hamzah_alif`
+  in `render/shapes.py`). KFGQPC's texts, and ours, write it أٓ (U+0623 U+0653: لِأٓدَمَ 20:116:5, ٱلۡأٓخِرِ 2:8:8, لَأٓيَةٗ 2:248:26; 277
+  words of Ḥafṣ, all after a lām), and KFGQPC's font draws the hamzah with a fatḥah between the lām and the alif, as the
+  prints do (ʿĀṣim's and Ibn Kathīr's pp. 3, 40, 320), with no maddah. This font draws the two code points as they stand, so
+  that the spelling looked like the sign of a tawassuṭ. So the word is shaped as the font's own texts spell it, a hamzah and
+  a fatḥah on a tatweel and then the alif, each glyph given its own letter's index; the text is not changed. A length read
+  there is a second maddah (`maddView`), which stands on the alif as in Warsh's print (pp. 40, 320), and which
+  the text read out or copied leaves out (`asSpelt`). Not in the IndoPak script, which writes a small alif
+  there, whatever the length. `web/test/lam_hamzah_alif.test.ts`, `madd.test.ts`, `tests/test_shapes.py`, and the unit `forms`.
 - **A kashida of the word's own** (no tas-hīl dot on it; `KASHIDA_DRAWN`) is drawn where the font leaves its tatweel
   glyph alone: the stroke joins the letters on both sides (Abū Jaʿfar's تُـࣳوِيهِ 70:13).
   Only a dot letter's tatweel gives way to the dot's slot (al-lāʾī's does not: [a dot on a seat](#the-tas-hīl-dot-and-the-other-signs-on-a-seat)).

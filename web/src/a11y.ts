@@ -8,6 +8,7 @@
  *  item, apart from its text, and `drawnItem(…, "gap")` leaves them there) and the ḥizb sign. Kept: the sajdah sign
  *  U+06E9 (a listener should hear that there is a prostration) and the small marks inside a word's own text, which are
  *  part of its spelling. The āyah end is the page's own item: its sign and number in the rāwī's own count. */
+import { asSpelt } from "./madd.ts";
 import { t } from "./i18n.ts";
 import { drawnItem, type PageView } from "./layout.ts";
 
@@ -44,7 +45,7 @@ export function textLayer(v: Pick<PageView, "lines">, surahName: (n: number) => 
           const text = d.text ?? d.hafs;
           if (!text) continue;
           part ??= { kind: "ayah", words: [], slots: [], end: null };
-          part.words.push(text);
+          part.words.push(asSpelt(text));
           part.slots.push(it.slot);
         } else if (it.t === "ayah") {
           part ??= { kind: "ayah", words: [], slots: [], end: null };

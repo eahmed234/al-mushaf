@@ -1,5 +1,5 @@
 /** The placement of a word: its glyphs as drawn (`pieces`), every sign of it set (docs/render.md, "How each sign is placed"). */
-import { type Shaper, type FeatureRange, fontGlyph, SIGN_GLYPH } from "../shape.ts";
+import { type Shaper, type FeatureRange, fontGlyph, LAM_HAMZAH_ALIF, remapFeatures, SIGN_GLYPH } from "../shape.ts";
 import { letterIndex, TATWEEL, DOT_SIGN, SMALL_SIN, ALIF, CGJ, IMALA, DAGGER, isImala, NO_JOIN, ZERO, WAW, DUAL_JOINING } from "./chars.ts";
 import { inkMeets, stemHead } from "./glyphs.ts";
 import { MADDAH_OWN, DOT_STACK, STACKED, underBowl, clearMarks, stackOnDot } from "./marks.ts";
@@ -37,7 +37,7 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
   dot: readonly (readonly [number, number])[] = [], taqlil: readonly (readonly [number, number])[] = []): { pieces: Piece[]; advance: number } {
   const kept = p === DOT ? shaper.placed : undefined;
   if (!kept) return placeWord(shaper, text, features, p, dot, taqlil);
-  const key = (MADDAH_OWN.on ? "" : "\u0001") + (MADDAH_OWN.between ? "" : "\u0003") + (JOINED_DOT.on ? "" : "\u0002") + (features?.length || dot.length || taqlil.length ? JSON.stringify([text, features ?? [], dot, taqlil]) : text);
+  const key = (LAM_HAMZAH_ALIF.on ? "" : "\u0004") + (MADDAH_OWN.on ? "" : "\u0001") + (MADDAH_OWN.between ? "" : "\u0003") + (JOINED_DOT.on ? "" : "\u0002") + (features?.length || dot.length || taqlil.length ? JSON.stringify([text, features ?? [], dot, taqlil]) : text);
   let w = kept.get(key);
   if (!w) kept.set(key, (w = placeWord(shaper, text, features, p, dot, taqlil)));
   return w;
@@ -389,13 +389,3 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
   return { pieces: out, advance: x };
 }
 
-/** Feature ranges over `text` → over the ZWNJ-wrapped text (`at`: wrapped index → text index). */
-function remapFeatures(fs: readonly FeatureRange[], at: readonly number[]): FeatureRange[] {
-  return fs.map((f) => {
-    if (f.start === undefined && f.end === undefined) return f;
-    const s = f.start ?? 0, e = f.end ?? Infinity;
-    let a = at.length, b = 0;
-    at.forEach((t, i) => { if (t >= s && t < e) { a = Math.min(a, i); b = Math.max(b, i + 1); } });
-    return { ...f, start: a, end: Math.max(a, b) };
-  });
-}

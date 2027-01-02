@@ -4,7 +4,7 @@
 
 Each distinct text is shaped once, by the font alone (hb-madina.otf, no features), as `font_text` gives it to the font and
 with a tatweel under a dagger alif drawn as a stretched joint (`kashida_alif`) and a hamzah on a tatweel clear above its
-join (`hamzah_join`, `hamzah_beside`, `hamzahs_up`). `at` names one place that draws it.
+join (`hamzah_join`, `hamzah_beside`, `hamzahs_up`), and a lām-alif written with أٓ as the prints have it (`lam_hamzah_alif`). `at` names one place that draws it.
 """
 from __future__ import annotations
 
@@ -34,12 +34,26 @@ KASHIDA_ALIF = re.compile("\u0640\u0670")
 HAMZAH_JOIN = re.compile("\u0640\u06e1\u0654")
 # A dagger alif with no maddah and then a tatweel with a hamzah (`hamzahBesideAt`).
 HAMZAH_BESIDE = re.compile("(?<!\u0653)\u0670(?=\u0640[\u064b-\u0652\u06e1]*\u0654)")
+# A lām, its marks, and the hamzah on an alif whose maddah spells its own alif (`lamHamzahAlif`).
+LAM_HAMZAH = re.compile("(?<=\u0644)([\u064b-\u065f\u0670\u06d6-\u06dc\u06df-\u06e4\u06e7\u06e8\u06ea-\u06ed]*)\u0623\u0653")
 SAJDAH_SIGN = "\u06e9"
 
 
 def font_text(text: str) -> str:
     """The text as the font takes it, one code point to one."""
     return EASED_YA.sub(lambda m: "\u0649" + m[0][1:].replace("\u06ec", "\u065c", 1), text).translate(FONT_MAP)
+
+
+def lam_hamzah_alif(text: str) -> tuple[str, list[int]]:
+    """The text as it is shaped, and the index in `text` each of its code points stands for: أٓ after a lām is a hamzah and a
+    fatḥah on a tatweel and then the alif, as web/src/shape.ts `lamHamzahAlif` has it (its docstring has the reasons)."""
+    out, at, start = [], [], 0
+    for m in LAM_HAMZAH.finditer(text):
+        n = m.end() - 2
+        out.append(text[start:n] + "\u0640\u0654\u034f\u064e\u0627")
+        at += [*range(start, n), n, n, n, n + 1, n]
+        start = m.end()
+    return "".join(out) + text[start:], at + list(range(start, len(text)))
 
 
 def drawn(word: dict) -> str | None:
@@ -162,8 +176,9 @@ def shaped(places: dict[str, str]) -> dict:
     hamzah = next((g["g"] for g in raw("\u0628\u064e\u0640\u0654") if g["ax"] == 0 and g["cl"] == 2), -1)
     words = []
     for text in sorted(places):
-        glyphs = hamzah_join(lambda t: hamzah_beside(lambda u: kashida_alif(raw, small_ya, u), t), font_text(text))
-        glyphs = hamzahs_up(glyphs, hamzah, font_text(text))
+        written, at = lam_hamzah_alif(text)
+        glyphs = hamzah_join(lambda t: hamzah_beside(lambda u: kashida_alif(raw, small_ya, u), t), font_text(written))
+        glyphs = [{**g, "cl": at[g["cl"]]} for g in hamzahs_up(glyphs, hamzah, font_text(written))]
         words.append({"text": text, "at": places[text], "advance": sum(g["ax"] for g in glyphs), "glyphs": glyphs})
     return {"font": {"file": FONT.name, "sha256": hashlib.sha256(data).hexdigest(), "upem": font.face.upem},
             "harfbuzz": hb.version_string(), "uharfbuzz": hb.__version__,

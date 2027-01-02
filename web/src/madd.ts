@@ -21,8 +21,12 @@
  * tarqīq (`thin`), which `layoutPage` with `squares` draws a full and an empty square under.
  */
 import type { PageView } from "./layout/types.ts";
+import { LAM_HAMZAH_ALIF } from "./shape.ts";
 
 export const MADDAH = "ٓ";
+/** A word of a view with its lengths signed, as text to read, copy or send: a length's own maddah after the one of أٓ (`maddView`)
+ *  is for the drawing alone. */
+export const asSpelt = (text: string): string => text.replace(/\u0653{2}/gu, MADDAH);
 export interface MaddRow { i: number | null; cat: string; wajh: string; cp: [number, number] | null }
 /** One page of the madd data (engine/src/madd_data.rs): per slot, per word text, the word's madd rules and their letter. */
 export interface MaddSide { alifs: Record<string, number>; places: Record<string, Record<string, MaddRow[]>> }
@@ -189,8 +193,10 @@ export function maddView(view: PageView, side: MaddSide, stopped: ReadonlySet<st
           continue;
         }
         // (آ carries its maddah in its one code point: the font draws it as the alif's glyph and the maddah's)
+        // (the maddah of أٓ is the spelling of the hamzah's alif, drawn as no maddah: the length's is a second one, src/shape.ts
+        // `LAM_HAMZAH_ALIF`)
         let end = b;
-        if (m < 0 && letter[0] !== "آ") { w = edit(w, b, MADDAH); end = b + 1; }
+        if (LAM_HAMZAH_ALIF.on && letter[0] === "أ" ? letter.filter((c) => c === MADDAH).length < 2 : m < 0 && letter[0] !== "آ") { w = edit(w, b, MADDAH); end = b + 1; }
         // (the letter's range: HarfBuzz gives the maddah's glyph the cluster of its letter, not its own code point)
         if (f === "B") w = { ...w, maddB: [...(w.maddB ?? []), [a, end]] };
         placed.push({ ...base, form: f, cp: [a, end] });

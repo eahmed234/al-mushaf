@@ -94,7 +94,7 @@ nūn) are segments of their own. The rasm letter stays on the segment through ev
 and the writer all need it. A base word is Ḥafṣ's word with his uṣūl un-applied for the families whose ḍabṭ the rules
 write:
 
-- no madd sign on a letter (a sign on a hamzah, أٓ, stays: it writes the alif after the hamzah for every reader);
+- no madd sign on a letter (a sign on a hamzah, أٓ, stays: it writes the alif after the hamzah for every reader, and is drawn as the prints have the form, with no maddah: [render.md](render.md));
 - no ṣilah letter after a pronoun hāʾ;
 - a yāʾ al-iḍāfah neutral (no vowel, no sukūn, no sign), and a neutral yāʾ added where Ḥafṣ drops it, so that dropping
   is a value like the others;

@@ -26,6 +26,20 @@ class FontText(unittest.TestCase):
             self.assertEqual(S.font_text(w), w)
 
 
+class LamHamzahAlif(unittest.TestCase):
+    """A hamzah and its alif after a lām, written U+0623 U+0653, are shaped as the prints have them, each code point with its
+    own (web/src/shape.ts `lamHamzahAlif`)."""
+
+    def test_written(self):
+        word = "\u0644\u0650\u0623\u0653\u062f"
+        self.assertEqual(S.lam_hamzah_alif(word),
+                         ("\u0644\u0650\u0640\u0654\u034f\u064e\u0627\u062f", [0, 1, 2, 2, 2, 3, 2, 4]))
+
+    def test_others_stay(self):
+        for w in ("\u0628\u0623\u0653", "\u0644\u0623\u064e", "\u0644\u0627\u0653"):   # (no lām; a vowel; no hamzah)
+            self.assertEqual(S.lam_hamzah_alif(w), (w, [0, 1, 2]))
+
+
 class Texts(unittest.TestCase):
     """Every run a view draws, once, with a place: words (Ḥafṣ's where the rāwī has no text), āyah ends, ḥizb signs,
     basmalahs."""

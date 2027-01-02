@@ -70,6 +70,9 @@ the farsh: `.venv/bin/python tools/editor.py`.
 - **Madd signs on a stopped word:** an ibdāl, or the rasm's letter, with madd shows the ordinary maddah, its text being the
   tawassuṭ's too and its name saying the length (decisions.md, 2026-12-25): Hishām 889 words, Khalaf and Khallād 882 each, on the
   default form. The squares under a rāʾ or a lām are not drawn on a word a stop writes otherwise.
+- **IndoPak script, Warsh's badal in a lām-alif:** at his 69 words that the Madinah print writes with the hamzah inside the
+  lām-alif, the IndoPak page has a small alif and no sign at tawassuṭ or ṭūl (the 13-line print, p. 446, is Ḥafṣ's and has
+  none). No print of that script for Warsh to go by; the maintainer's to say.
 - **Data:** 13 case statements leave a rāwī to `default:`, 184 places, held by a register that only shrinks (`CASE_OPEN`
   in `tests/test_data.py`): the four of the hamzah stopped on, and nine that give every rāwī or all but al-Sūsī the default
   (`ghunna_lam_ra`, `sakt_mawsul`, the seven `kabir_*`), which may be meant so; 34 `tied:` rows have no

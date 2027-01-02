@@ -6,19 +6,20 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { layoutPage, tulShape, type DrawGlyph, type DrawList, type PageView } from "../src/layout.ts";
 import { clearance } from "./madd_check.ts";
+import { touches } from "./form_checks.ts";
 import { clearOf, drawnPolys, outlineDist, outlinePoints, type Pt } from "../src/outline.ts";
 import { madinaGeometry } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { slimCatalogue } from "../src/publish.ts";
 import { pageChoice, resolve } from "../src/pack.ts";
 import { wholeChoice } from "../src/options.ts";
-import { BY_KIND, formOf, MADD_CATS, MADDAH, maddView, PARTED, type MaddPlaced, type MaddSide } from "../src/madd.ts";
+import { asSpelt, BY_KIND, formOf, MADD_CATS, MADDAH, maddView, PARTED, type MaddPlaced, type MaddSide } from "../src/madd.ts";
 import { MAST } from "../src/madd_shapes.ts";
 import { loadIndopak, loadShaper, REPO } from "../scripts/node.ts";
 import { loadPack, loadStops } from "./packs.ts";
 import { stoppedView } from "../src/stops.ts";
-import { SIGN_GLYPH, SIGN_SHAPE } from "../src/shape.ts";
-import { placeSquare, SMALL_CENTRED, SOUND_SIGN } from "../src/layout.ts";
+import { LAM_HAMZAH_ALIF, SIGN_GLYPH, SIGN_SHAPE } from "../src/shape.ts";
+import { pieces, placeSquare, SMALL_CENTRED, SOUND_SIGN } from "../src/layout.ts";
 import { builtMadd, maddSide, readerPage } from "./madd_built.ts";
 
 const ok = builtMadd();
@@ -333,4 +334,32 @@ test("one letter with two lengths (a fixture: the tawassuṭ badal of 53:31:10, 
   const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: madinaGeometry(1040, shaper.upem), maddSign: true, noBars: MADD_CATS });
   assert.equal(dl.glyphs.filter((g) => g.maddB && g.slot === slot).length, 1);
   assert.equal(clearance(shaper, dl, (g) => g.maddB === true && g.slot === slot).touching, 0);
+});
+
+/** 20:116:5 as the packs have it, its hamzah's alif written by a maddah (`LAM_HAMZAH_ALIF`), and under a badal read with each length. */
+const LAM_WORD = "\u0644\u0650\u0623\u0653\u062f\u064e\u0645\u064e";
+const lamView = (wajh: string, text = LAM_WORD) => {
+  const v = { rules: [{ slot: "20:116:5", cat: "badal", wajh }], lines: [{ type: "text", n: 1, items: [{ t: "word", slot: "20:116:5", text }] }] } as unknown as PageView;
+  const side: MaddSide = { alifs: { qasr: 1, tawassut: 2, tul: 3 }, places: { "20:116:5": { [text]: [{ i: 0, cat: "badal", wajh, cp: [2, 4] }] } } };
+  return (maddView(v, side).view.lines[0] as unknown as { items: { text: string; maddB?: [number, number][] }[] }).items[0];
+};
+test("the badal of a lām-alif with a hamzah (20:116:5) is signed as any other: nothing at qaṣr, one maddah at tawassuṭ and at ṭūl, the last marked", async () => {
+  const shaper = await loadShaper(), glyph = (c: number) => shaper.glyphOf(c)!;
+  const on = (text: string) => pieces(shaper, text).pieces.filter((p) => p.letter === 1);
+  const off = (f: () => void) => { LAM_HAMZAH_ALIF.on = false; try { f(); } finally { LAM_HAMZAH_ALIF.on = true; } };
+  const maddahs = (w: { text: string }) => on(w.text).filter((p) => p.g === glyph(0x0653));
+  assert.equal(maddahs(lamView("qasr")).length, 0);
+  for (const wajh of ["tawassut", "tul"]) {
+    const w = lamView(wajh), [m, ...more] = maddahs(w), fathah = on(w.text).find((p) => p.g === glyph(0x064e))!;
+    assert.ok(m && !more.length);
+    assert.ok(m.x < fathah.x, "the sign stands left of the fatḥah, on the alif");
+    assert.deepEqual(touches(shaper, w.text, pieces(shaper, w.text).pieces), []);
+    assert.deepEqual(w.maddB, wajh === "tul" ? [[2, 5]] : undefined);
+    if (w.maddB) assert.ok(m.ch >= 2 && m.ch < 5);
+  }
+  // broken input: without it qaṣr and tawassuṭ are one text
+  off(() => assert.equal(lamView("qasr").text, lamView("tawassut").text));
+  assert.notEqual(lamView("qasr").text, lamView("tawassut").text);
+  // and the text read out or copied has the one maddah of the spelling
+  assert.equal(asSpelt(lamView("tul").text), LAM_WORD);
 });

@@ -86,6 +86,43 @@ export function easedYa(text: string): string {
     : text;
 }
 
+/** The lām-alif whose alif is a hamzah and its own alif is written أٓ in the texts (لِأٓدَمَ, ٱلۡأٓخِرَةِ: KFGQPC's spelling, whose font
+ *  draws it so). The prints set the hamzah with its fatḥah between the lām and the alif, and no maddah (muṣḥaf p. 320, 20:116). This
+ *  font draws the two code points as they stand, a maddah over a hamzah on the alif, so the word is shaped as the font's own texts
+ *  spell the form: a hamzah and a fatḥah on a tatweel, then the alif. A second maddah is the sign of a length (src/madd.ts) and
+ *  stands on that alif. Not the IndoPak script, which has a spelling of its own. `on: false`: shaped as it is typed (the broken
+ *  input of `web/test/lam_hamzah_alif.test.ts`). */
+export const LAM_HAMZAH_ALIF = { on: true };
+const LAM_HAMZAH = /(\u0644\p{Mn}*)\u0623\u0653/gu;
+/** `text` as it is shaped, and the code point of `text` each of its own stands for; null where it is shaped as it is. */
+export function lamHamzahAlif(text: string): { text: string; at: number[] } | null {
+  if (!LAM_HAMZAH_ALIF.on || !text.includes("\u0623\u0653")) return null;
+  const at: number[] = [];
+  let out = "", from = 0, n = 0;
+  const take = (t: string) => { for (const c of t) { out += c; at.push(n++); } };
+  for (const m of text.matchAll(LAM_HAMZAH)) {
+    take(text.slice(from, m.index) + m[1]);
+    out += "\u0640\u0654\u034F\u064E\u0627";   // (the CGJ: unsorted, or the two marks would share a cluster)
+    at.push(n, n, n, n + 1, n);   // (the fatḥah is the maddah's code point, the rest the hamzah's)
+    n += 2;
+    from = m.index + m[0].length;
+  }
+  if (!from) return null;
+  take(text.slice(from));
+  return { text: out, at };
+}
+
+/** Feature ranges over `text` → over a text it is shaped as (`at`: an index of that → the index in `text`). */
+export function remapFeatures(fs: readonly FeatureRange[], at: readonly number[]): FeatureRange[] {
+  return fs.map((f) => {
+    if (f.start === undefined && f.end === undefined) return f;
+    const s = f.start ?? 0, e = f.end ?? Infinity;
+    let a = at.length, b = 0;
+    at.forEach((t, i) => { if (t >= s && t < e) { a = Math.min(a, i); b = Math.max(b, i + 1); } });
+    return { ...f, start: a, end: Math.max(a, b) };
+  });
+}
+
 /** `on: false`: the joint under a dagger alif is the font's own, a short join (the
  *  broken input of `web/test/kashida_alif.test.ts`). */
 export const KASHIDA_ALIF = { on: true };
@@ -341,10 +378,12 @@ export class Shaper implements GlyphSource {
    *  directly under a dagger alif is drawn as a stretched joint (`kashidaAlifAt`, `withKashidaAlif`), and a hamzah with a
    *  sukūn on a tatweel stands above the join (`hamzahJoinAt`). */
   shapeWord(text: string, features?: readonly FeatureRange[]): Shaped {
-    const key = (KASHIDA_ALIF.on ? "" : "\u0001") + (STACK.on ? "" : "\u0002") + (MERGED.on ? "" : "\u0003") + (HAMZAH_JOIN.on ? "" : "\u0004") + (features?.length ? text + "\u0000" + JSON.stringify(features) : text);
+    const key = (LAM_HAMZAH_ALIF.on ? "" : "\u0005") + (KASHIDA_ALIF.on ? "" : "\u0001") + (STACK.on ? "" : "\u0002") + (MERGED.on ? "" : "\u0003") + (HAMZAH_JOIN.on ? "" : "\u0004") + (features?.length ? text + "\u0000" + JSON.stringify(features) : text);
     let s = this.shapes.get(key);
     if (s) return s;
-    const cps = Array.from(easedYa(text), (c) => {
+    const lam = this.config.standIn ? null : lamHamzahAlif(text);
+    if (lam && features) features = remapFeatures(features, lam.at);
+    const cps = Array.from(easedYa(lam?.text ?? text), (c) => {
       const cp = c.codePointAt(0)!;
       return this.config.map[cp] ?? cp;
     });
@@ -361,6 +400,7 @@ export class Shaper implements GlyphSource {
     if (at.length) glyphs = this.withKashidaAlif(cps, at, glyphs, features);
     if (joins.length) glyphs = glyphs.map((g) => (joins.includes(g.cl - 2) ? { ...g, cl: g.cl - 1 } : joins.includes(g.cl - 1) ? { ...g, cl: g.cl + 1 } : g));
     if (HAMZAH_JOIN.on && !own) glyphs = this.hamzahsUp(glyphs, cps);
+    if (lam) glyphs = glyphs.map((g) => ({ ...g, cl: lam.at[g.cl] }));
     s = { glyphs, advance: glyphs.reduce((a, g) => a + g.ax, 0) };
     if (this.shapes.size >= this.keep) { this.shapes.clear(); this.placed?.clear(); }
     this.shapes.set(key, s);
