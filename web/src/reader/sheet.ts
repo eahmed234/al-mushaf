@@ -68,6 +68,8 @@ export function setMargin(to: mg.Margin) {
   }
   $("mtabs").hidden = now === "card";
   card.hidden = now !== "card";
+  if (now !== "card" || column()) behindCard(false);
+  ownPageButtons();
   placeNotices(now);
   // (mobile/scripts read the class)
   panel.classList.toggle("open", now === "choices");
@@ -91,6 +93,19 @@ export function setMargin(to: mg.Margin) {
   }
   syncBack();
   fitMargin();
+}
+/** What lies behind the card under the page, hidden from a screen reader until the card is shut. Not `aria-modal`, which
+ *  would silence the announcements too. */
+export function behindCard(hidden: boolean) {
+  for (const el of [reader, $("mhead"), $("rest"), $("skip")]) {
+    if (hidden) el.setAttribute("aria-hidden", "true"); else el.removeAttribute("aria-hidden");
+  }
+}
+/** Under the page the page buttons are drawn for a screen reader alone, and follow the text in the document: to it they are
+ *  the header's, before the page, so that they are not met only after every word. Nothing moves on the screen. */
+function ownPageButtons() {
+  const head = $("page-h").parentElement!;
+  if (column()) head.removeAttribute("aria-owns"); else head.setAttribute("aria-owns", "mhead");
 }
 /** The page's own notes put where they are read (src/margin.ts `notesIn`). With another pane or the card up on a phone they wait
  *  (index.html). */
@@ -185,6 +200,7 @@ export function initSheet(deps: SheetDeps) {
 export function mountSheet() {
   state.shownPart = { top: 0, height: 0 };
   state.margin = mg.AT_REST;
+  ownPageButtons();
   drawer.addEventListener("toggle", () => fitMargin(), true);   // (a verse unfolded)
 
   for (const tab of mg.TABS) tabOf(tab).addEventListener("click", () => {

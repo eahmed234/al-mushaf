@@ -150,7 +150,7 @@ export function showZoom() {
   const size = settings.free ? frameNow().size : 0;
   for (const b of document.querySelectorAll<HTMLButtonElement>(".zstep")) b.disabled = size ? size === (+b.dataset.step! < 0 ? SIZE.min : SIZE.max) : +b.dataset.step! < 0 ? w <= w0 : w >= max;
   const mode = state.zoom ? (state.zoom.mode === "scale" ? "" : state.zoom.mode) : def > w0 ? "default" : "page";
-  for (const b of document.querySelectorAll<HTMLElement>(".zfit [data-zoom]")) b.setAttribute("aria-pressed", String(b.dataset.zoom === mode));
+  for (const b of document.querySelectorAll<HTMLElement>(".zfit [data-zoom]")) b.setAttribute("aria-checked", String(b.dataset.zoom === mode));
   // (where the default is the whole page, Fit page says it)
   document.querySelector<HTMLElement>(".zfit [data-zoom=default]")!.hidden = def <= w0;
   $("zoom-default-sub").textContent = def > w0 ? t("{0}%", Math.round((def / w0) * 100)) : "";

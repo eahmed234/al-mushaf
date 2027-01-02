@@ -27,14 +27,14 @@ import { citeLine, type CatKey } from "../options.ts";
 import type { Settled } from "../settle.ts";
 import { wordPlace, placeLine, cardRules } from "../card.ts";
 import * as mg from "../margin.ts";
-import { card, rukuBox, main, rawiSel, DEV, CLOSE_ICON, across, MARK_ICON, SHARE_ICON, FLAG_ICON, STOP_ICON, READ_ON_ICON, live } from "./dom.ts";
+import { card, rukuBox, main, rawiSel, DEV, CLOSE_ICON, across, MARK_ICON, SHARE_ICON, FLAG_ICON, STOP_ICON, READ_ON_ICON, live, seen } from "./dom.ts";
 import type { Section, Reading, StopNote, Stop } from "./types.ts";
 import { state } from "./state.ts";
 import { holdFlash } from "./flash.ts";
 import { numberingOf, ayahIndexOf, catalogues, beside, NAMES, loadPack, loadCat, defaultOf, allPages, site, layout, settings, readingsOf, RAWI } from "./book.ts";
 import { citesOf, ruleSaid, keyText, dataName, wordSVG, itemSVG } from "./words.ts";
 import { needShawahid, keyOf, farshVerse, ruleVerse, shahidHtml, keyShahid } from "./shawahid.ts";
-import { setMargin, openKey } from "./sheet.ts";
+import { setMargin, openKey, column, behindCard } from "./sheet.ts";
 import { keyName, wajhName, inList } from "./notes.ts";
 import { flash } from "./panel.ts";
 
@@ -103,13 +103,31 @@ function rukuNote(v: PageView, slot: string): string {
 }
 /** A card asked for by a control, or by a word of the text: the focus goes into it, and back when it shuts. */
 export function cardFrom(back: () => HTMLElement | null, hit: { slot: string; r: Reading }) {
+  const keys = !!document.activeElement && seen(document.activeElement);
   showWord(hit);
   if (!state.margin.card) return;
   state.cardBack = back;
-  card.focus({ preventScroll: true });
+  holdCard(keys);
+}
+/** The card takes the focus. Asked by the keys, whose place is seen, the card as a whole does; else the words at its head,
+ *  so that a screen reader says them first and the rest in its own steps, not the whole card in one breath. Under the page
+ *  it holds the screen reader too, as a dialog does. */
+function holdCard(keys: boolean) {
+  if (keys) { card.tabIndex = -1; card.setAttribute("aria-describedby", "card-words"); }
+  else { card.removeAttribute("tabindex"); card.removeAttribute("aria-describedby"); }
+  const to = cardHead();
+  to.focus({ preventScroll: true });
+  if (!column()) behindCard(true);
+}
+/** What holds the focus for the card itself (`holdCard`). */
+function cardHead(): HTMLElement {
+  if (card.hasAttribute("tabindex")) return card;
+  const words = card.querySelector<HTMLElement>(".cw")!;
+  words.tabIndex = -1;
+  return words;
 }
 /** Whether the focus is in the card, and shows as the keys' (asked while it is there). */
-export const cardHolds = () => (card.contains(document.activeElement) ? { keys: document.activeElement!.matches(":focus-visible") } : null);
+export const cardHolds = () => (card.contains(document.activeElement) ? { keys: seen(document.activeElement!) } : null);
 /** The card is gone and had the focus: to what asked for it, else, for the keys, to the page's words. */
 export function fromCard({ keys }: { keys: boolean }) {
   const to = state.cardBack?.() ?? null, asked = state.cardBack !== null;
@@ -124,6 +142,7 @@ function cardControl(a: HTMLElement): string | null {
     if (v !== undefined) return v ? `[data-${k}="${CSS.escape(v)}"]` : `[data-${k}]`;
   }
   if (a.matches(".ch .x")) return ".ch .x";
+  if (a.matches(".cw")) return ".cw";
   if (a.dataset.keyLink !== undefined) return "[data-key-link]";
   const v = a.tagName === "SUMMARY" ? a.parentElement!.dataset.v : undefined;
   return v === undefined ? null : `details[data-v="${CSS.escape(v)}"] > summary`;
@@ -152,7 +171,7 @@ export function openCard(slot: string) {
   const keptAt = had && had !== card && card.dataset.slot === slot ? cardControl(had) : null;
   card.dataset.slot = slot;
   const stopHead = stopControl(r, slot);
-  card.innerHTML = `<div class="ch"><div class="cw" id="card-words">${cardWords(r, slot, it)}` +
+  card.innerHTML = `<div class="ch"><div class="cw" id="card-words"${card.hasAttribute("tabindex") ? "" : ' tabindex="-1"'}>${cardWords(r, slot, it)}` +
     (DEV ? `<span class="slot">${esc(slot)}</span>` : "") + `</div><button class="klink link" data-key-link>${t("Key")}</button><button class="x ib" aria-label="${t("Close the word card")}">${CLOSE_ICON}</button></div>` +
     `<div class="cbody">` + placeNote(r, slot) + stopHead.notes + rukuNote(r.view, slot) +
     (it.text == null ? `<div class="note">${t("No written text for this rāwī here; Ḥafṣ’s is drawn in grey.")}</div>` : "") +
@@ -195,7 +214,7 @@ export function openCard(slot: string) {
     (to?.closest(".way") ?? to)?.scrollIntoView({ block: "nearest" });
     state.cardFocus = null;
   }
-  if (had && !card.contains(document.activeElement)) ((keptAt && card.querySelector<HTMLElement>(keptAt)) || card).focus({ preventScroll: true });
+  if (had && !card.contains(document.activeElement)) ((keptAt && card.querySelector<HTMLElement>(keptAt)) || cardHead()).focus({ preventScroll: true });
 }
 
 /** What rules a word, as the card lists it: what differs from Ḥafṣ first. The verses written are added to `shown`, so that
@@ -204,7 +223,12 @@ export function cardItems(r: Reading, slot: string, it: Extract<Item, { t: "word
   const rules = cardRules(r.view, it).filter((x) => only === undefined || x.cat === only);
   const onPage = new Set(changes ? r.keys.map((k) => k.cat.key) : []);
   const labelled = saidLabeller(catalogues.get(r.rawi)!);
-  const change = (k: CatKey | undefined) => (k && onPage.has(k.key) ? `<button class="change" data-opt="${esc(k.key)}">${t("Change")}</button>` : "");
+  const change = (k: CatKey | undefined) => {
+    if (!k || !onPage.has(k.key)) return "";
+    // (said with what it changes; the word seen first in the name)
+    const what = k.kind === "farsh" ? k.word : k.label ? term(k.label) : "";
+    return `<button class="change" data-opt="${esc(k.key)}"${what ? ` aria-label="${esc(t("Change {0}", what))}"` : ""}>${t("Change")}</button>`;
+  };
   // (the word's own option at the stop: where it has a choice, the stop's part of the card names the value; where it has
   // none, the rule's line has its pages)
   const own1 = r.stops?.on.get(slot)?.row?.o;
@@ -510,8 +534,7 @@ async function stopHere(r: Reading, slot: string) {
         if (state.readOver) state.readOver = { ...state.readOver, slots: new Set([...state.readOver.slots].filter((s) => s !== slot)) };
         state.stopNote = null;
         state.cardFocus = JUST_STOPPED;
-        live.textContent = t("Stopped on this word. Read on returns to the joined reading.");
-        draw();
+        sayDrawn(t("Stopped on this word. Read on returns to the joined reading."));
         return;
       }
     }
@@ -566,8 +589,12 @@ function readOn(r: Reading, slot: string) {
   state.stopNote = null;
   if (settingStops(r).has(slot)) state.readOver = { rawi, page, slots: new Set([...over, slot]) };
   state.cardFocus = "[data-stop]";
-  live.textContent = t("Reading on.");
-  draw();
+  sayDrawn(t("Reading on."));
+}
+/** The page drawn again, then what happened said: said before it, the redrawn card's focus speaks over it. */
+function sayDrawn(said: string) {
+  live.textContent = "";
+  void draw().then(() => { live.textContent = said; });
 }
 
 /** A page turn, another rāwī, an option: the stop ends (the next draw shows the page as the setting has it). */

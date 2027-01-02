@@ -1376,6 +1376,7 @@ a page asks for it only where it has Arabic to set. The marks' colours on the pa
 - **Closing the margin or the card** (under the page): Close (✕ on the card), Escape, a tap on the page off the words,
   or a drag down by the tabs or the card's head (it follows the finger and closes past a quarter of its height or on a
   flick; a drag inside scrolled content scrolls), or the open tab pressed again; the focus goes back to what opened it.
+  Back from a card opened from a pane (a row of Differences) shuts the card alone, and the pane is there again.
   Back closes it: opening pushes one history entry, and closing it
   another way takes the entry off, so Back never needs two presses (`backstack.ts`). In the Android app Back reaches the
   page by a few lines put into the activity (`withBack`, `mobile/scripts/lib/resources.mjs`); with nothing left to go
@@ -1428,7 +1429,7 @@ a page asks for it only where it has Arabic to set. The marks' colours on the pa
   adds its own entry for as long as it is open. `popstate` and `hashchange` both apply a hash the page did not write
   itself.
 - **Compare**: "Compare with another reader" under the reader table, then the second rāwī (focus starts on the current
-  one, else the other rāwī of the same qāriʾ; Ḥafṣ first as a shortcut; the rāwī read is not offered). A wide screen
+  one; a comparison begun starts on the shortcut; Ḥafṣ first as a shortcut; the rāwī read is not offered). A wide screen
   draws the two side by side, the rāwī read on the left, each captioned; the column's head shows both seals and "Read
   one only", and the Choices tab becomes Differences: the count, then under a head that stays in place, each reader's seal and name over his column,
   a row for each pair of words with its āyah (a press opens the card; the list is one Tab stop, moved through by the arrows), "Next page
@@ -1493,24 +1494,36 @@ a page asks for it only where it has Arabic to set. The marks' colours on the pa
   `unknownRawiNotice`; the id escaped and cut at 24 characters); one naming a rāwī by ways the app does not have (`#r=hafs-elsewhere`)
   opens his own reading, with the same sentence and without the link's choices ([packs.md](packs.md#the-ids-of-readings)). Dismissible; it goes at a change of rāwī or a link that
   names a good one.
-- **For a screen reader** (`a11y.ts`): the drawing (`.surface`) is `aria-hidden`; in its place each page has a visually
-  hidden text layer (`.text-layer.sr-only`, `lang="ar" dir="rtl"`), built from the page view the page is drawn from, so
-  an option changes it. One `<p>` per āyah or part of one, the words in reading order with the āyah end's sign and
-  number last (the rāwī's own count); an `<h3>` "سورة" and the name where a sūrah begins, then the basmalah line. The
-  words are the view's (`text`, else `hafs`); pause signs (U+06D6-U+06DB) and the ḥizb sign are left out; the sajdah
-  sign U+06E9 is kept (a listener should hear that there is a prostration). Compare shows a layer per reading drawn. A
-  page turn, a change of rāwī and the phone's A/B switch are said once in `#live` (polite); not the first page, an
-  option toggle or a word tap; the two notes are said once in `#note-live`.
+- **For a screen reader** (`a11y.ts`): the drawing (the SVG or canvas, and the margin's marks) is `aria-hidden`; over it
+  each page has a text layer (`.text-layer`, `lang="ar" dir="rtl"`), unseen, built from the page view the page is drawn
+  from, so an option changes it. Each word is an element lying over the word drawn, and so are the āyah ends and the
+  sūrah headings (`layerBoxes`): touch exploration finds a word where it stands, and a double-tap presses it. The layer goes on once the page is
+  painted (placing it takes some 40 ms on a slow phone), at once where the focus is on a word or a card goes back to
+  one (`wordsHeld`). One `<p>`
+  per āyah or part of one, the words in reading order with the āyah end's sign and number last (the rāwī's own count),
+  with no text between the elements, so that reading by paragraph says the words; an `<h3>` "سورة" and the name where a
+  sūrah begins, then the basmalah line. The words are the view's (`text`, else `hafs`); pause signs (U+06D6-U+06DB) and
+  the ḥizb sign are left out; the sajdah sign U+06E9 is kept (a listener should hear that there is a prostration). A word
+  read otherwise than by Ḥafṣ is described after it: "differs:" and the rules' names, the words Compare would shade
+  (`unlikeHafs`); a word with choices says so. Compare shows a layer per reading drawn. A page turn, a change of rāwī and
+  the phone's A/B switch are said once in `#live` (polite); not the first page, an option toggle or a word tap; the two
+  notes are said once in `#note-live`. After a swipe the new page's heading takes the focus; the heading says the juzʾ.
+  Under the page the header's page buttons are read before the words (`aria-owns`). With the card up under the page, what
+  lies behind it is `aria-hidden`; by touch the focus starts on the card's word alone. Of several choices the one on is a
+  checked radio in a radio group (`.pick`, Compare's two readings; the arrows there move without choosing). A row of Differences is named by whose word is which and the rules that part them; "Copied"
+  and what a search found are said.
 - **By keyboard**: a skip link (`#skip`) leads to the page. The page's words are one tab stop (one for each reading in
   Compare): the arrow keys move between them in reading order, up and down change line, Home and End go to the line's
   ends, and an arrow past the page's edge turns it. Enter or Space opens the word's card, which takes focus and gives it
-  back to the word on Escape; a word with choices says so. A frame is drawn on the focused word for keyboard focus
-  alone. The words carry no role, so the page reads on without "button" after each; a click on a word's element, which
-  is what a touch screen reader sends, opens its card. The sheets take focus and give it back, and under a sheet the
-  foot line and the page bar are inert. The segmented controls, tabs and radio groups are each one tab stop with arrow
-  keys (`roving.ts`). `web/test/keyboard.test.ts` holds the markup and the wiring. Tried by keyboard and in a browser's
-  tree, and with axe-core (none found in the reader at rest, with the card, the sheets and Settings, in both languages);
-  not with a screen reader.
+  back to the word on Escape. A frame is drawn on the focused word for keyboard focus alone: what the reader moves the
+  focus to after a finger's press shows no ring and no frame (`data-touch`). The words carry no role, so the page reads
+  on without "button" after each; a click on a word's element with no press of a pointer before it opens its card
+  (`aloneClicks`), and a press of the mouse or a finger on it is the page's own, however it ends (`keys.ts`). The sheets take focus and give it back, and under a sheet the foot line and the page
+  bar are inert. The segmented controls, tabs and radio groups are each one tab stop with arrow keys (`roving.ts`).
+  `web/test/keyboard.test.ts` holds the markup and the wiring. Tried by keyboard and in a browser's tree, with axe-core
+  (none found in the reader at rest, with the card, the sheets and Settings, in both languages; before the layer lay over
+  the drawing), and once with TalkBack on a phone; what was mended after that pass is proved in the tree, not yet by
+  TalkBack.
 - **An error** drawing a page: a plain sentence and "Try again" in `#error`; the stack goes to the console (and under
   the sentence with `?dev`).
 - **`?dev`**: the margin line numbers, the timing line (`#stats`), the Painter choice, the Lines setting, the slot range
@@ -1675,7 +1688,7 @@ Read on are one button in one place at the card's foot.
 | Basmalah between sūrahs | the line is drawn for everyone, whatever the way chosen (`bayn_suratayn` in Options, on a page with a sūrah's end or start; the default is no connection). Waṣl redraws the last word and the first; the basmalah joined, the last word of al-Sūsī's two (13:43, 14:52); the other ways nothing |
 | Margin | ḥizb and juzʾ names are not drawn in the margin; only the rukūʿ marks and, with the Indo-Pak divisions, a quarter's word. That print writes the juzʾ's own name and number at a juzʾ's beginning too, which is not drawn. The quarters are not shown for Warsh, Qālūn, al-Dūrī ʿan Abī ʿAmr and al-Sūsī, whose prints divide the ḥizb in eighths. The juzʾ each page begins in is in the running head (from KFGQPC's Ḥafṣ data, the same for every rāwī; on p121 and p502 a juzʾ starts mid-page and the head names the earlier one) |
 | Free text and scrolling | tried in a headless browser at phone and desktop sizes, and on one Android phone (Android 14, 2026-12-26) with touches sent through its devtools: the pinch both ways, a long scroll with no blank between pages, a screen on and back, the place kept over a reload, each printed layout scrolled; not by hand, nor on an iPhone. With the processor slowed four times, a printed page coming in while scrolling holds the page's own work up for 0.2 to 0.5 s (the scrolling itself goes on), and on a desktop scrolled at three screens a second the next page came up to 1 s late, the place blank until then; laying pages out on a worker would take that away |
-| Reader shell | swipes, taps and the margin's keys were tried with synthetic events in a desktop browser and by hand on one Android phone, not with a screen reader. A tap turns no page, so on a touch screen the swipe is the only turn that needs no margin open. Beside the column at 1024 px two compared pages are about 265 px wide each. The āyah indexes ship in the app build but are not synced. Comparing under the page, the margin's tabs are reached after Done |
+| Reader shell | swipes, taps and the margin's keys were tried with synthetic events in a desktop browser and by hand on one Android phone; with TalkBack once, before its faults were mended. A tap turns no page, so on a touch screen the swipe is the only turn that needs no margin open. Beside the column at 1024 px two compared pages are about 265 px wide each. The āyah indexes ship in the app build but are not synced. Comparing under the page, the margin's tabs are reached after Done |
 | Sūrah header | a double rule, a cartouche for the name and a star at each side, in ink (decisions.md, 2026-12-23 and 2026-12-27); its look is left for the design pass |
 | Twelve ruwāt without a KFGQPC print | their city's numbering (`numbering.yaml`); Ḥafṣ's ḥizb and sajdah places (`own: false`) |
 | Line breaks | DigitalKhatt's lines on all 604 pages; they differ from KFGQPC's line data on some pages and are kept for now (decisions.md) |

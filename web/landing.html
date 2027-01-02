@@ -175,8 +175,8 @@ function inArabic(kept, device) {
           <div class="cards" id="cards" aria-live="polite">
             <div class="card" data-off>
               <div class="wd">
-                <figure style="width:{{cards.0.share.warsh}}"><img src="{{cards.0.warsh.src}}" width="{{cards.0.warsh.w}}" height="{{cards.0.warsh.h}}" alt="The word as Warsh reads it" loading="lazy"><figcaption>Warsh</figcaption></figure>
-                <figure class="second" style="width:{{cards.0.share.hafs}}"><img src="{{cards.0.hafs.src}}" width="{{cards.0.hafs.w}}" height="{{cards.0.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy"><figcaption>Ḥafṣ</figcaption></figure>
+                <figure style="width:{{cards.0.share.warsh}}"><img src="{{cards.0.warsh.src}}" width="{{cards.0.warsh.w}}" height="{{cards.0.warsh.h}}" alt="The word as Warsh reads it" loading="lazy"><span class="sr" lang="ar" dir="rtl">{{cards.0.text}}</span><figcaption>Warsh</figcaption></figure>
+                <figure class="second" style="width:{{cards.0.share.hafs}}"><img src="{{cards.0.hafs.src}}" width="{{cards.0.hafs.w}}" height="{{cards.0.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy"><span class="sr" lang="ar" dir="rtl">{{cards.0.his}}</span><figcaption>Ḥafṣ</figcaption></figure>
               </div>
               <figure>
                 <blockquote class="poem" lang="ar" dir="rtl"><span>{{cards.0.verse.a}}</span><span class="b2">{{cards.0.verse.b}}</span></blockquote>
@@ -185,8 +185,8 @@ function inArabic(kept, device) {
             </div>
             <div class="card" data-off>
               <div class="wd">
-                <figure style="width:{{cards.1.share.warsh}}"><img src="{{cards.1.warsh.src}}" width="{{cards.1.warsh.w}}" height="{{cards.1.warsh.h}}" alt="The word as Warsh reads it" loading="lazy"><figcaption>Warsh</figcaption></figure>
-                <figure class="second" style="width:{{cards.1.share.hafs}}"><img src="{{cards.1.hafs.src}}" width="{{cards.1.hafs.w}}" height="{{cards.1.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy"><figcaption>Ḥafṣ</figcaption></figure>
+                <figure style="width:{{cards.1.share.warsh}}"><img src="{{cards.1.warsh.src}}" width="{{cards.1.warsh.w}}" height="{{cards.1.warsh.h}}" alt="The word as Warsh reads it" loading="lazy"><span class="sr" lang="ar" dir="rtl">{{cards.1.text}}</span><figcaption>Warsh</figcaption></figure>
+                <figure class="second" style="width:{{cards.1.share.hafs}}"><img src="{{cards.1.hafs.src}}" width="{{cards.1.hafs.w}}" height="{{cards.1.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy"><span class="sr" lang="ar" dir="rtl">{{cards.1.his}}</span><figcaption>Ḥafṣ</figcaption></figure>
               </div>
               <figure>
                 <blockquote class="poem" lang="ar" dir="rtl"><span>{{cards.1.verse.a}}</span><span class="b2">{{cards.1.verse.b}}</span></blockquote>
@@ -195,8 +195,8 @@ function inArabic(kept, device) {
             </div>
             <div class="card">
               <div class="wd">
-                <figure style="width:{{cards.2.share.warsh}}"><img src="{{cards.2.warsh.src}}" width="{{cards.2.warsh.w}}" height="{{cards.2.warsh.h}}" alt="The word as Warsh reads it" loading="lazy"><figcaption>Warsh</figcaption></figure>
-                <figure class="second" style="width:{{cards.2.share.hafs}}"><img src="{{cards.2.hafs.src}}" width="{{cards.2.hafs.w}}" height="{{cards.2.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy"><figcaption>Ḥafṣ</figcaption></figure>
+                <figure style="width:{{cards.2.share.warsh}}"><img src="{{cards.2.warsh.src}}" width="{{cards.2.warsh.w}}" height="{{cards.2.warsh.h}}" alt="The word as Warsh reads it" loading="lazy"><span class="sr" lang="ar" dir="rtl">{{cards.2.text}}</span><figcaption>Warsh</figcaption></figure>
+                <figure class="second" style="width:{{cards.2.share.hafs}}"><img src="{{cards.2.hafs.src}}" width="{{cards.2.hafs.w}}" height="{{cards.2.hafs.h}}" alt="The same word as Ḥafṣ reads it" loading="lazy"><span class="sr" lang="ar" dir="rtl">{{cards.2.his}}</span><figcaption>Ḥafṣ</figcaption></figure>
               </div>
               <figure>
                 <blockquote class="poem" lang="ar" dir="rtl"><span>{{cards.2.verse.a}}</span><span class="b2">{{cards.2.verse.b}}</span></blockquote>
@@ -255,9 +255,9 @@ function inArabic(kept, device) {
     <div class="wrap">
       <p>You can also put two readers side by side.</p>
       <figure class="cmp">
-        <div><span>Warsh</span><img src="{{compare.warsh.src}}" width="{{compare.warsh.w}}" height="{{compare.warsh.h}}" alt="A line of page 3 as Warsh reads it" loading="lazy"></div>
-        <div><span>Ḥafṣ</span><img src="{{compare.hafs.src}}" width="{{compare.hafs.w}}" height="{{compare.hafs.h}}" alt="The same line as Ḥafṣ reads it" loading="lazy"></div>
-        <figcaption>The words the two read differently are shaded.</figcaption>
+        <div><span>Warsh</span><img src="{{compare.warsh.src}}" width="{{compare.warsh.w}}" height="{{compare.warsh.h}}" alt="A line of page 3 as Warsh reads it" loading="lazy"><span class="sr" lang="ar" dir="rtl">{{said.warsh.text}}</span></div>
+        <div><span>Ḥafṣ</span><img src="{{compare.hafs.src}}" width="{{compare.hafs.w}}" height="{{compare.hafs.h}}" alt="The same line as Ḥafṣ reads it" loading="lazy"><span class="sr" lang="ar" dir="rtl">{{said.hafs.text}}</span></div>
+        <figcaption>The words the two read differently are shaded.<span class="sr"> In Warsh’s line: </span><span class="sr" lang="ar" dir="rtl">{{said.warsh.shaded}}</span><span class="sr"> In Ḥafṣ’s line: </span><span class="sr" lang="ar" dir="rtl">{{said.hafs.shaded}}</span></figcaption>
       </figure>
       <div class="go">
         <a class="cta" href="/read/">Open the muṣḥaf</a>

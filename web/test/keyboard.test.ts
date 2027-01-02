@@ -4,8 +4,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { textLayer, textLayerHtml, wordMove } from "../src/a11y.ts";
+import { aloneClicks, textLayer, textLayerHtml, wordMove } from "../src/a11y.ts";
 import { restAt, rove, stepTo } from "../src/roving.ts";
+import { readerStep } from "../src/tour_view.ts";
 import { loadView } from "../scripts/node.ts";
 import { readerSource } from "./reader_sources.ts";
 
@@ -48,7 +49,49 @@ test("past the page's edges an arrow says so; at its first or last line up and d
 });
 
 const item = (pressed: boolean, more: { hidden?: boolean; disabled?: boolean } = {}) =>
-  ({ hidden: false, disabled: false, ...more, tabIndex: 0, getAttribute: (n: string) => (n === "aria-pressed" ? String(pressed) : null) });
+  ({ hidden: false, disabled: false, ...more, tabIndex: 0, getAttribute: (n: string) => (n === "aria-checked" ? String(pressed) : null) });
+
+/** What is wrong with the states a piece of markup gives its controls: a button is a toggle (`aria-pressed`) or a radio
+ *  (`aria-checked`), never both, and each of a row of one choice is a radio in a radio group. */
+function choiceFaults(html: string): string[] {
+  const out: string[] = [];
+  for (const b of html.matchAll(/<button[^>]*>/g)) if (b[0].includes("aria-pressed=") && /role="radio"|aria-checked=/.test(b[0])) out.push(`two states: ${b[0]}`);
+  for (const g of html.matchAll(/<div[^>]*(?:class="(?:zfit )?pick[^"]*"|id="cmp-switch")[^>]*>([\s\S]*?)<\/div>/g)) {
+    if (!g[0].includes('role="radiogroup"')) out.push("a row that is no radio group");
+    for (const b of g[1].matchAll(/<button[^>]*>/g)) if (!b[0].includes('role="radio"') || !b[0].includes("aria-checked=")) out.push(`not said which is on: ${b[0]}`);
+  }
+  // a button whose name changes with its state has no pressed state beside it
+  if (/<button[^>]*id="mark-page"[^>]*aria-pressed/.test(html)) out.push("the bookmark says its state twice");
+  // the āyah field is described by what is wrong with it alone: the count's line is read where it stands
+  if (html.includes('id="goto-ayah"') && !/id="goto-ayah"[^>]*aria-describedby="goto-msg"/.test(html)) out.push("the count is read twice");
+  return out;
+}
+
+/** What of the code that sets a row's state after the markup gives it the other state too. */
+function stateFaults(src: string): string[] {
+  const row = /\b(layoutButtons|flowButtons|scriptButtons|pauseButtons|divisionButtons|sajdahButtons|stopButtons|cmpA|cmpB)\b|dataset\.(lang|colour|zoom|whose)\b/;
+  return src.split("\n").filter((l) => l.includes('setAttribute("aria-pressed"') && row.test(l));
+}
+
+test("of several choices the one on is a checked radio, and no button is a toggle and a radio", () => {
+  const html = read("index.html"), src = readerSource();
+  assert.equal([...html.matchAll(/role="radiogroup"/g)].length >= 12, true);
+  for (const page of [html, readerStep("", "W", "H")]) assert.deepEqual(choiceFaults(page), []);
+  assert.deepEqual(stateFaults(src), []);
+  for (const [from, to] of [
+    [`role="radio" data-flow="pages" aria-checked="true"`, `role="radio" data-flow="pages" aria-checked="true" aria-pressed="true"`],
+    [`role="radio" data-flow="pages"`, `data-flow="pages"`],
+    [`id="cmp-switch" role="radiogroup"`, `id="cmp-switch" role="toolbar"`],
+    [`id="mark-page"`, `id="mark-page" aria-pressed="false"`],
+    [`aria-describedby="goto-msg">`, `aria-describedby="goto-msg goto-count">`],
+  ]) {
+    assert.ok(html.includes(from), from);
+    assert.notDeepEqual(choiceFaults(html.replace(from, to)), [], `not caught: ${from}`);
+  }
+  const set = `b.setAttribute("aria-checked", String(b.dataset.zoom === mode))`;
+  assert.ok(src.includes(set));
+  assert.equal(stateFaults(src.replace(set, set.replace("aria-checked", "aria-pressed"))).length, 1);
+});
 
 test("a row of toggles is one Tab stop, on the one pressed", () => {
   const row = [item(false), item(false), item(true)];
@@ -76,8 +119,8 @@ function markup(html: string): string[] {
   if (!/<header class="sr-only"><h1 id="page-h">/.test(body)) out.push("no heading for the page");
   if (/<label[^>]*for="rawi"/.test(body)) out.push("a label is read before the page");
   if (!/<div id="card" role="dialog" aria-label="Word" aria-describedby="card-words" tabindex="-1"/.test(body)) out.push("the card cannot take the focus, or says no word");
-  for (const m of body.matchAll(/<div[^>]*class="(?:zfit )?pick[^"]*"[^>]*>/g)) if (!m[0].includes('role="toolbar"')) out.push(`not one Tab stop: ${m[0]}`);
-  for (const m of body.matchAll(/<div id="(?:cmp-switch)"[^>]*>/g)) if (!m[0].includes('role="toolbar"')) out.push(`not one Tab stop: ${m[0]}`);
+  for (const m of body.matchAll(/<div[^>]*class="(?:zfit )?pick[^"]*"[^>]*>/g)) if (!m[0].includes('role="radiogroup"')) out.push(`not one Tab stop: ${m[0]}`);
+  for (const m of body.matchAll(/<div id="(?:cmp-switch)"[^>]*>/g)) if (!m[0].includes('role="radiogroup"')) out.push(`not one Tab stop: ${m[0]}`);
   // (an output is labelable: without `for` the label would name it, and the slider would have no name)
   for (const m of body.matchAll(/<label class="row slide"([^>]*)>.*?<input type="range" id="([\w-]+)">/g)) if (!m[1].includes(`for="${m[2]}"`)) out.push(`unnamed slider ${m[2]}`);
   if (/class="appnote" role="status"|id="edition-msg" role="status"/.test(body)) out.push("a note is said twice");
@@ -93,8 +136,8 @@ test("the reader's markup: a skip link, a heading, names, one Tab stop a row, no
     [`<header class="sr-only"><h1 id="page-h">Wujūh</h1></header>`, ""],
     [`<select id="rawi"`, `<label for="rawi">Rāwī</label><select id="rawi"`],
     [` aria-describedby="card-words" tabindex="-1"`, ""],
-    [`<div id="cmp-switch" role="toolbar"`, `<div id="cmp-switch" role="group"`],
-    [`<div class="pick four" role="toolbar"`, `<div class="pick four" role="group"`],
+    [`<div id="cmp-switch" role="radiogroup"`, `<div id="cmp-switch" role="group"`],
+    [`<div class="pick four" role="radiogroup"`, `<div class="pick four" role="group"`],
     [`<label class="row slide" for="free-spacing">`, `<label class="row slide">`],
     [`<div id="linknote" class="appnote" hidden>`, `<div id="linknote" class="appnote" role="status" hidden>`],
     [`<div id="note-live"`, `<div id="note-dead"`],
@@ -108,10 +151,44 @@ test("the reader's markup: a skip link, a heading, names, one Tab stop a row, no
 /** What the reader (src/reader.ts, src/reader/) must keep wired, each by the line that does it. */
 const WIRED: [string, RegExp][] = [
   ["the foot line and the page bar are inert under a sheet", /\$\("mhead"\)\.inert = \$\("rest"\)\.inert = !column\(\) && now !== null;/],
-  ["a screen reader's press on a word is not a tap on the drawing", /if \(e\.button !== 0 \|\| state\.tour \|\| \(e\.target as Element\)\.closest\("\.text-layer"\)\) return;/],
-  ["a word pressed opens its card", /main\.addEventListener\("click", \(e\) => \{ const w = .*if \(w\) openWord\(w\); \}\);/],
+  // the words lie over the drawing: a press on one is the page's tap, answered once, and leaves no focus on the word
+  ["the text layer goes on after the page is painted", /else requestAnimationFrame\(\(\) => setTimeout\(\(\) => \{ if \(x\.el\.isConnected\) keepWords\(\(\) => layText\(x\)\); \}\)\);/],
+  ["and at once where it is needed", /if \(now\) layText\(x\);/],
+  ["which is asked before the page is taken down", /const held = wordsHeld\(\);\n +main\.replaceChildren\(\);/],
+  ["where the focus is on a word, or a card is up that goes back to one", /state\.cardBack !== null \|\| !!document\.activeElement\?\.closest\("\.text-layer"\)/],
+  ["a press on the drawing takes no focus out of the card", /if \(!\(e\.target as Element\)\.closest\("\.surface"\)\) return;\n +e\.preventDefault\(\);/],
+  ["the text layer lies in the page's surface", /el\.querySelector\("\.surface"\)!\.append\(layer\);/],
+  ["the drawing alone is hidden from a screen reader, not the surface the words lie in", /surface\.innerHTML = toSVG\(.*\n.*\n +surface\.firstElementChild!\.setAttribute\("aria-hidden", "true"\);/],
+  ["a screen reader's press is the word's whose element it fell on", /const hit = hitAt\(e, g\.word\);\n +\/\/ a touch on the page/],
+  ["a tap by touch takes the focus into the card", /if \(touch\) cardFrom\(\(\) => wordEl\(hit\.r\.rawi, hit\.slot\), hit\);/],
+  ["a press on a word does not leave the focus on it", /e\.preventDefault\(\);\n +if \(!card\.contains\(document\.activeElement\)\) main\.focus/],
+  ["the page a swipe turns to takes the focus at its heading", /if \(!card\.contains\(document\.activeElement\)\) head\.focus/],
+  ["a swipe is what asks for it", /land = pageIn\.value;\n +turner\.end/],
+  ["under the page the page buttons are the header's to a screen reader", /head\.setAttribute\("aria-owns", "mhead"\);/],
+  ["a finger's press is marked, so that the focus the reader then moves shows nothing", /addEventListener\("pointerdown", \(e\) => document\.documentElement\.toggleAttribute\("data-touch", e\.pointerType !== "mouse"\), true\);/],
+  ["and a key takes the mark off", /addEventListener\("keydown", \(\) => document\.documentElement\.removeAttribute\("data-touch"\), true\);/],
+  ["no focus is shown after a finger's press", /!document\.documentElement\.hasAttribute\("data-touch"\) && el\.matches\(":focus-visible"\)/],
+  ["no frame is drawn round a word after one", /if \(!w \|\| !seen\(w\)\) return;/],
+  ["what lies behind the card is hidden from a screen reader", /if \(!column\(\)\) behindCard\(true\);/],
+  ["and heard again when the card is shut", /if \(now !== "card" \|\| column\(\)\) behindCard\(false\);/],
+  ["a card by touch gives the focus to its words, not to the whole of it", /else \{ card\.removeAttribute\("tabindex"\); card\.removeAttribute\("aria-describedby"\); \}/],
+  ["what a stop did is said once the page is drawn", /void draw\(\)\.then\(\(\) => \{ live\.textContent = said; \}\);/],
+  ["Back from a card gives back the pane under it", /else if \(state\.margin\.card\) setTimeout\(closeCard\); else shut\(\);/],
+  ["the link copied is said", /live\.textContent = copyBtn\.textContent = await copyText\(link\)/],
+  ["a compared word is named with whose it is", /`\$\{mine\}: \$\{a\.text \?\? ""\}`, `\$\{his\}: \$\{b\.text \?\? ""\}`/],
+  ["a row written differently names its rules", /const heard = u\?\.written \? apartBy\(r, beside, a, b\)/],
+  ["the key's list of differences names whose word is which", /b \? `\$\{m\}: \$\{a\?\.text \?\? ""\}\$\{t\(", "\)\}\$\{h\}: \$\{b\.text \?\? ""\}` : ""/],
+  ["a touch reader is not told of keys", /matchMedia\("\(pointer: coarse\)"\)\.matches \? t\("The page’s words"\)/],
+  ["the page field's name says the page", /pageIn\.setAttribute\("aria-label", t\("page \{0\}", num\(page\)\)\);/],
+  ["the page's heading says its juzʾ", /<span class="sr-only">\$\{t\(", "\)\}\$\{t\("Juzʾ \{0\}", num\(juz\)\)\}<\/span>/],
+  ["\"Change\" says what it changes", /aria-label="\$\{esc\(t\("Change \{0\}", what\)\)\}"/],
+  ["a comparison begun starts on its shortcut", /\(first \?\? \$\("rawi-body"\)\.querySelector<HTMLElement>\(`\.rw\[tabindex="0"\]`\)\)\?\.focus\(\);/],
+  ["what a search found is said", /renderSurahList\(\); gList\.scrollTop = 0; saySearch\(\);/],
+  ["the page slider says a page", /gRange\.setAttribute\("aria-valuetext", t\("page \{0\}", num\(gRange\.value\)\)\)/],
+  ["the bookmark button says its state by its name alone", /button\.toggleAttribute\("data-on", on\);/],
+  ["a word pressed opens its card: by a screen reader's click, no pointer's before it", /const spentClick = aloneClicks\(main, \(e\) => \{ const w = .*if \(w\) openWord\(w\); \}\);/],
   ["a word's arrows turn no page", /e\.stopPropagation\(\);   \/\/ \(the word's own arrows/],
-  ["a card asked for takes the focus", /cardBack = back;\n +card\.focus\(\{ preventScroll: true \}\);/],
+  ["a card asked for takes the focus", /state\.cardBack = back;\n +holdCard\(keys\);/],
   ["closing it gives the focus back", /if \(state\.selected\) \{ state\.selected = null; paint\(\); \}\n +if \(had\) fromCard\(had\);/],
   ["a card drawn again keeps the focus", /if \(had && !card\.contains\(document\.activeElement\)\)/],
   ["a compared word's card comes back to its button", /cardFrom\(\(\) => panelBody\.querySelector<HTMLElement>\(`\[data-diff=/],
@@ -138,6 +215,32 @@ test("the reader keeps the focus, the words and the announcements wired", () => 
     assert.match(src, line, what);
     assert.doesNotMatch(src.replace(line, ""), line, `${what}: found even with it taken out`);
   }
+});
+
+/** The presses on the page a pointer makes, as their events come; of each, whether its click opened a word too. */
+const PRESSES = { tap: ["pointerdown", "pointerup", "click"], longPress: ["pointerdown", "pointerup", "click"], drag: ["pointerdown", "pointermove", "pointerup", "click"], cancelled: ["pointerdown", "pointercancel", "click"] };
+function opened(deaf: string[] = []): string[] {
+  const page = new EventTarget(), got: string[] = [];
+  const hears = { addEventListener: (type: string, f: EventListener, capture?: boolean) => { if (!deaf.includes(type)) page.addEventListener(type, f, capture); } };
+  let press = "";
+  aloneClicks(hears as Pick<EventTarget, "addEventListener">, () => got.push(press));
+  for (const [name, events] of Object.entries(PRESSES)) { press = name; for (const e of events) page.dispatchEvent(new Event(e)); }
+  press = "screen reader";
+  page.dispatchEvent(new Event("click"));
+  page.dispatchEvent(new Event("click"));
+  return got;
+}
+
+test("a click after a pointer's press is that press's, however it ended; a screen reader's click alone opens", () => {
+  assert.deepEqual(opened(), ["screen reader", "screen reader"]);
+  // broken input: the end of a press not marked, as when only the tap marked it: a drag's click opens the word under it
+  assert.ok(opened(["pointerup", "pointercancel"]).includes("drag"));
+});
+
+test("the surface the words lie in is not hidden with its drawing", () => {
+  const hidden = /\bsurface\.setAttribute\("aria-hidden"/, src = readerSource();
+  assert.doesNotMatch(src, hidden);
+  assert.match(src.replace(`surface.className = "surface";`, `$& surface.setAttribute("aria-hidden", "true");`), hidden);
 });
 
 test("a row of Go to is named by what it shows: no label of its own over it", () => {

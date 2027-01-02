@@ -62,6 +62,9 @@ export const AR: Readonly<Record<string, string>> = {
   "Compare with": "قارن برواية",
   "Stop comparing": "إنهاء المقارنة",
   "Change": "تغيير",
+  "Change {0}": "تغيير {0}",
+  "1 result": "نتيجة واحدة",
+  "{0} results": "النتائج: {0}",
   "Done": "تم",
   "Pages": "الصفحات",
   "Next page": "الصفحة التالية",
@@ -82,6 +85,8 @@ export const AR: Readonly<Record<string, string>> = {
   "Skip to the page": "الانتقال إلى الصفحة",
   "The page’s words. Arrow keys move between them; Enter opens a word’s card.": "كلمات الصفحة. تنتقل الأسهم بينها، ويفتح مفتاح الإدخال بطاقة الكلمة.",
   "has choices": "فيها خيارات",
+  "The page’s words": "كلمات الصفحة",
+  "differs: {0}": "يخالف: {0}",
 
   // --- the page size
   "Page size": "حجم الصفحة",

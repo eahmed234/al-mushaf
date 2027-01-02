@@ -18,6 +18,7 @@ import { openCard } from "./card.ts";
 import { readRows, stopState, signStops, chunkOf, frameNow, pageBeside, compose, firstSought, placeOfSlot, plainView } from "./freetext.ts";
 import { paintCanvas, sizePages, showZoom } from "./zoom.ts";
 import { zoomed } from "./pinch.ts";
+import { wordsHeld } from "./keys.ts";
 
 /** What this asks of the rest of the reader. */
 export interface ScrollDeps {
@@ -33,7 +34,7 @@ export interface ScrollDeps {
   partsOf: (r: Reading) => Reading[];
   placeholderHtml: (page: number) => string;
   prepareAround: () => void;
-  putText: ({ el, r }: Section) => void;
+  putText: (x: Section, now: boolean) => void;
   read: (rawi: string, page: number) => Promise<Reading>;
   reduced: () => boolean;
   saveState: (page: number) => void;
@@ -182,7 +183,8 @@ export function dressRow(row: Row) {
   if (row.look === look) return;
   row.look = look;
   row.secs = rs.map((r, i) => buildSection(r, state.selected, ayah[i]));
-  row.secs.forEach(putText);
+  const held = wordsHeld();
+  for (const x of row.secs) putText(x, held);
   row.el.replaceChildren(...row.secs.map((x) => x.el));
   row.el.classList.toggle("two", row.secs.length > 1);
   sizeRow(row);

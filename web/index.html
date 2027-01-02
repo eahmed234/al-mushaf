@@ -84,7 +84,7 @@
           <button type="button" id="goto-open" class="ib" aria-controls="drawer" aria-expanded="false" aria-label="Go to" title="Go to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
         </footer>
         <div id="cmpbar">
-          <div id="cmp-switch" role="toolbar" aria-label="Which reading to show"><button type="button" id="cmp-a" aria-pressed="true"></button><button type="button" id="cmp-b" aria-pressed="false"></button></div>
+          <div id="cmp-switch" role="radiogroup" aria-label="Which reading to show"><button type="button" role="radio" id="cmp-a" aria-checked="true"></button><button type="button" role="radio" id="cmp-b" aria-checked="false"></button></div>
           <div class="cmp-row"><button type="button" id="cmp-count" aria-controls="drawer" aria-expanded="false"></button><button type="button" id="cmp-next" class="ib" aria-label="Next page where they differ" title="Next page where they differ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" id="cmp-menu" class="ib" aria-controls="drawer" aria-expanded="false" aria-label="Go to" title="Go to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button type="button" id="cmp-done" title="Stop comparing">Done</button></div>
           <p class="note" id="cmp-next-msg" role="status"></p>
         </div>
@@ -116,7 +116,7 @@
             <div class="gp" id="gp-surah" role="tabpanel" aria-labelledby="tab-surah">
               <div class="fields">
                 <label class="f grow">Sūrah, āyah, or words in Arabic<input id="goto-q" type="search" autocomplete="off" spellcheck="false" placeholder="18, Kahf, 2:255, الحي القيوم" aria-controls="goto-list"></label>
-                <label class="f ay">Āyah<input id="goto-ayah" type="number" class="numf" inputmode="numeric" min="1" step="1" placeholder="1" aria-describedby="goto-msg goto-count"></label>
+                <label class="f ay">Āyah<input id="goto-ayah" type="number" class="numf" inputmode="numeric" min="1" step="1" placeholder="1" aria-describedby="goto-msg"></label>
               </div>
               <p class="msg" id="goto-msg" role="status"></p>
               <p class="hint" id="goto-count"></p>
@@ -138,8 +138,8 @@
               <div class="range-ends" aria-hidden="true"><span id="goto-range-min">1</span><span id="goto-range-max">604</span></div>
             </div>
             <div class="gp" id="gp-marks" role="tabpanel" aria-labelledby="tab-marks" hidden>
-              <button type="button" id="mark-page" aria-pressed="false"></button>
-              <div class="pick" id="marks-whose" role="toolbar" aria-label="Whose bookmarks" hidden><button type="button" data-whose="all" aria-pressed="true">Every rāwī</button><button type="button" data-whose="one" aria-pressed="false" id="marks-one"></button></div>
+              <button type="button" id="mark-page"></button>
+              <div class="pick" id="marks-whose" role="radiogroup" aria-label="Whose bookmarks" hidden><button type="button" role="radio" data-whose="all" aria-checked="true">Every rāwī</button><button type="button" role="radio" data-whose="one" aria-checked="false" id="marks-one"></button></div>
               <p class="msg" id="marks-msg" role="status"></p>
               <ul class="slist" id="marks-list" aria-label="Bookmarks"></ul>
             </div>
@@ -172,12 +172,12 @@
           <section id="settings" aria-labelledby="mtab-settings">
             <div class="sh-h"><h2 id="layout-h">Page</h2></div>
             <div class="sh-b" id="layout-row">
-              <div class="pick" id="layout-pick" role="toolbar" aria-labelledby="layout-h"><button type="button" data-layout="madinah15" aria-pressed="true">15 lines <small>Madinah</small></button><button type="button" data-layout="indopak15" aria-pressed="false">15 lines <small>Indo-Pak</small></button><button type="button" data-layout="indopak13" aria-pressed="false">13 lines</button><button type="button" data-layout="indopak16" aria-pressed="false">16 lines</button><button type="button" data-layout="free" aria-pressed="false">Free</button></div>
+              <div class="pick" id="layout-pick" role="radiogroup" aria-labelledby="layout-h"><button type="button" role="radio" data-layout="madinah15" aria-checked="true">15 lines <small>Madinah</small></button><button type="button" role="radio" data-layout="indopak15" aria-checked="false">15 lines <small>Indo-Pak</small></button><button type="button" role="radio" data-layout="indopak13" aria-checked="false">13 lines</button><button type="button" role="radio" data-layout="indopak16" aria-checked="false">16 lines</button><button type="button" role="radio" data-layout="free" aria-checked="false">Free</button></div>
               <div class="row flat pair"><span id="flow-h">Browsing</span>
-                <div class="pick" role="toolbar" aria-labelledby="flow-h"><button type="button" data-flow="pages" aria-pressed="true">By pages</button><button type="button" data-flow="scroll" aria-pressed="false">Scrolling</button></div></div>
+                <div class="pick" role="radiogroup" aria-labelledby="flow-h"><button type="button" role="radio" data-flow="pages" aria-checked="true">By pages</button><button type="button" role="radio" data-flow="scroll" aria-checked="false">Scrolling</button></div></div>
               <div class="row zrow"><span>Page size<small id="zoom-sub">Fit page shows the whole page</small></span></div>
               <div class="zline">
-                <div class="zfit pick" role="toolbar" aria-label="Fit"><button type="button" data-zoom="page" aria-pressed="false">Fit page</button><button type="button" data-zoom="width" aria-pressed="false">Fit width</button><button type="button" data-zoom="default" aria-pressed="false">Default<small id="zoom-default-sub"></small></button></div>
+                <div class="zfit pick" role="radiogroup" aria-label="Fit"><button type="button" role="radio" data-zoom="page" aria-checked="false">Fit page</button><button type="button" role="radio" data-zoom="width" aria-checked="false">Fit width</button><button type="button" role="radio" data-zoom="default" aria-checked="false">Default<small id="zoom-default-sub"></small></button></div>
                 <div class="zgrp" role="group" aria-label="Page size"><button type="button" class="zstep" data-step="-1" aria-label="Smaller page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><output class="zl" aria-live="polite"></output><button type="button" class="zstep" data-step="1" aria-label="Larger page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div>
               </div>
               <div id="free-box" hidden>
@@ -189,14 +189,14 @@
                 <button type="button" id="free-reset">Back to the usual text setting</button>
               </div>
               <div class="row flat pair"><span id="script-h">Script</span>
-                <div class="pick" role="toolbar" aria-labelledby="script-h"><button type="button" data-script="madinah" aria-pressed="true">Madinah</button><button type="button" data-script="indopak" aria-pressed="false">Indo-Pak</button></div></div>
+                <div class="pick" role="radiogroup" aria-labelledby="script-h"><button type="button" role="radio" data-script="madinah" aria-checked="true">Madinah</button><button type="button" role="radio" data-script="indopak" aria-checked="false">Indo-Pak</button></div></div>
               <div class="row flat pair"><span id="pauses-h">Pause signs</span>
-                <div class="pick" role="toolbar" aria-labelledby="pauses-h"><button type="button" data-pauses="madinah" aria-pressed="true">Madinah</button><button type="button" data-pauses="indopak" aria-pressed="false">Indo-Pak</button></div></div>
+                <div class="pick" role="radiogroup" aria-labelledby="pauses-h"><button type="button" role="radio" data-pauses="madinah" aria-checked="true">Madinah</button><button type="button" role="radio" data-pauses="indopak" aria-checked="false">Indo-Pak</button></div></div>
               <div class="row flat pair" id="divisions-row"><span id="divisions-h">Juzʾ divisions</span>
-                <div class="pick" role="toolbar" aria-labelledby="divisions-h"><button type="button" data-divisions="madinah" aria-pressed="true">Madinah</button><button type="button" data-divisions="indopak" aria-pressed="false">Indo-Pak</button></div></div>
+                <div class="pick" role="radiogroup" aria-labelledby="divisions-h"><button type="button" role="radio" data-divisions="madinah" aria-checked="true">Madinah</button><button type="button" role="radio" data-divisions="indopak" aria-checked="false">Indo-Pak</button></div></div>
               <p class="note" id="edition-msg" hidden></p>
               <div class="row flat"><span>Page colour<small>Black and white: a line under each letter that differs, in place of its colour</small></span></div>
-              <div class="pick four" role="toolbar" aria-label="Page colour"><button type="button" data-colour="paper" aria-pressed="false">Paper</button><button type="button" data-colour="night" aria-pressed="false">Night</button><button type="button" data-colour="mono" aria-pressed="false">Black and white</button><button type="button" data-colour="auto" aria-pressed="true">As the device</button></div>
+              <div class="pick four" role="radiogroup" aria-label="Page colour"><button type="button" role="radio" data-colour="paper" aria-checked="false">Paper</button><button type="button" role="radio" data-colour="night" aria-checked="false">Night</button><button type="button" role="radio" data-colour="mono" aria-checked="false">Black and white</button><button type="button" role="radio" data-colour="auto" aria-checked="true">As the device</button></div>
               <label class="row dev-only">Lines <select id="fit"><option value="justified">Justified</option><option value="digitalkhatt">Justified (DigitalKhatt exact)</option><option value="natural">Natural</option></select></label>
               <label class="row dev-only">Painter <select id="painter"><option value="svg">SVG</option><option value="canvas">Canvas</option></select></label>
               <button type="button" id="copy" title="Copy a link to exactly this page, rāwī and choice">Copy link</button>
@@ -209,11 +209,11 @@
             <div class="sh-h"><h2 id="stops-h">Stops</h2></div>
             <div class="sh-b">
               <div class="row flat lone"><small id="stops-sub"></small></div>
-              <div class="pick" role="toolbar" aria-labelledby="stops-h" aria-describedby="stops-sub"><button type="button" data-stops="joined" aria-pressed="true">None</button><button type="button" data-stops="ends" aria-pressed="false">Āyah ends</button><button type="button" data-stops="signs" aria-pressed="false">All stops</button></div>
+              <div class="pick" role="radiogroup" aria-labelledby="stops-h" aria-describedby="stops-sub"><button type="button" role="radio" data-stops="joined" aria-checked="true">None</button><button type="button" role="radio" data-stops="ends" aria-checked="false">Āyah ends</button><button type="button" role="radio" data-stops="signs" aria-checked="false">All stops</button></div>
               <label class="row" id="stops-light-row" hidden><span id="stops-light-text"></span><input type="checkbox" id="stops-light" checked></label>
               <label class="row"><span>Sign the words a stop changes<small>A small triangle under a word with more than one way to stop, a form of its own there, or an imālah or taqlīl read only at a stop; tap it to see</small></span><input type="checkbox" id="stop-marks" checked></label>
               <div class="row flat"><div><span id="sajdahs-h">Sajdahs</span><small id="sajdahs-sub"></small></div></div>
-              <div class="pick five" role="toolbar" aria-labelledby="sajdahs-h" aria-describedby="sajdahs-sub"><button type="button" data-sajdahs="print" aria-pressed="true">As each muṣḥaf</button><button type="button" data-sajdahs="hanafi" aria-pressed="false">Ḥanafī</button><button type="button" data-sajdahs="maliki" aria-pressed="false">Mālikī</button><button type="button" data-sajdahs="shafii" aria-pressed="false">Shāfiʿī</button><button type="button" data-sajdahs="hanbali" aria-pressed="false">Ḥanbalī</button></div>
+              <div class="pick five" role="radiogroup" aria-labelledby="sajdahs-h" aria-describedby="sajdahs-sub"><button type="button" role="radio" data-sajdahs="print" aria-checked="true">As each muṣḥaf</button><button type="button" role="radio" data-sajdahs="hanafi" aria-checked="false">Ḥanafī</button><button type="button" role="radio" data-sajdahs="maliki" aria-checked="false">Mālikī</button><button type="button" role="radio" data-sajdahs="shafii" aria-checked="false">Shāfiʿī</button><button type="button" role="radio" data-sajdahs="hanbali" aria-checked="false">Ḥanbalī</button></div>
               <label class="row"><span>Rukūʿ marks<small>The 13-line Indo-Pak muṣḥaf’s: a small ع where a rukūʿ ends, its numbers in the margin</small></span><input type="checkbox" id="ruku"></label>
             </div>
           </section>
@@ -228,7 +228,7 @@
             <div class="sh-h"><h2 id="device-h">On this device</h2></div>
             <div class="sh-b">
               <div class="row flat pair"><span id="lang-h">Language</span>
-                <div class="pick" role="toolbar" aria-labelledby="lang-h"><button type="button" data-lang="en" lang="en" data-no-t aria-pressed="true">English</button><button type="button" data-lang="ar" lang="ar" data-no-t aria-pressed="false">العربية</button></div></div>
+                <div class="pick" role="radiogroup" aria-labelledby="lang-h"><button type="button" role="radio" data-lang="en" lang="en" data-no-t aria-checked="true">English</button><button type="button" role="radio" data-lang="ar" lang="ar" data-no-t aria-checked="false">العربية</button></div></div>
               <div id="install-row" data-install-box hidden>
                 <div class="row"><span>Install Wujūh<small>It opens like an app and works offline.</small></span></div>
                 <button type="button" data-install hidden aria-controls="install-steps">Install</button>

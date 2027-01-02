@@ -12,7 +12,7 @@ import { esc } from "../a11y.ts";
 import { rawiOf } from "../ruwat.ts";
 import type { Recent } from "../prepared.ts";
 import * as mg from "../margin.ts";
-import { $, rawiSel, pageIn, CLOSE_ICON, gotoEl, main, across, gotoBtn } from "./dom.ts";
+import { $, rawiSel, pageIn, CLOSE_ICON, gotoEl, main, across, gotoBtn, live } from "./dom.ts";
 import type { Section, Spread, Site } from "./types.ts";
 import { state } from "./state.ts";
 import { numberingOf, NAMES, site, ayahIndexOf, hafsNow, here, index, json, allPages, layout, kept } from "./book.ts";
@@ -142,6 +142,14 @@ function renderSurahList() {
   if (kept) listRows().find((b) => b.tabIndex === 0)?.focus({ preventScroll: true });
 }
 
+/** What a search found, said as it is typed (the list itself is not announced): how many rows, else its one line. */
+function saySearch() {
+  const n = listRows().length;
+  live.textContent = !gq.value.trim() ? "" : n === 1 ? t("1 result") : n ? t("{0} results", num(n)) : gList.textContent!.trim();
+}
+/** The slider says its value as a page (a screen reader else reads a bare number). */
+const sayRange = () => gRange.setAttribute("aria-valuetext", t("page {0}", num(gRange.value)));
+
 /** The text to search (src/search.ts), fetched when words are first typed. */
 let searchIn: SearchText | null = null, searchLoad: Promise<void> | null = null, searchFailed = false;
 /** The āyāt that hold what is typed in Arabic, under the sūrahs of that name. */
@@ -152,7 +160,7 @@ function hitsHtml(q: string): string {
   if (!searchIn) {
     if (searchFailed) { searchFailed = false; return head(t("The text to search could not be loaded. Check the connection and type again.")); }
     searchLoad ??= json<SearchText>(file).then((x) => { searchIn = x; }, () => { searchFailed = true; })
-      .then(() => { searchLoad = null; renderSurahList(); });
+      .then(() => { searchLoad = null; renderSurahList(); saySearch(); });
     return head(t("Looking in the text…"));
   }
   const { hits, total, near } = search(searchIn, q);
@@ -217,13 +225,14 @@ function renderMarks() {
   const own = rawiSel.value, p = pageMark(), on = !!p && state.bookmarks.some((b) => sameMark(b, p));
   const button = $<HTMLButtonElement>("mark-page");
   button.disabled = !p;
-  button.setAttribute("aria-pressed", String(on));
+  // (its name says which way it is: a pressed state beside it would say it twice)
+  button.toggleAttribute("data-on", on);
   button.textContent = on ? t("Page {0} is bookmarked: remove", +pageIn.value) : t("Bookmark page {0}", +pageIn.value);
   const many = new Set(state.bookmarks.map((b) => b.rawi)).size > 1 || state.bookmarks.some((b) => b.rawi !== own);
   $("marks-whose").hidden = !many;
   if (!many) marksOf = "all";
   $("marks-one").textContent = NAMES[own] ?? own;
-  for (const b of document.querySelectorAll<HTMLElement>("[data-whose]")) b.setAttribute("aria-pressed", String(b.dataset.whose === marksOf));
+  for (const b of document.querySelectorAll<HTMLElement>("[data-whose]")) b.setAttribute("aria-checked", String(b.dataset.whose === marksOf));
   $("marks-msg").innerHTML = marksUndo ? `${t("Bookmark removed.")} <button class="link" data-marks-undo>${t("Undo")}</button>` : "";
   marksShown = listed(state.bookmarks, "newest", marksOf === "one" ? own : null);
   $("marks-list").innerHTML = marksShown.map((b, i) => {
@@ -253,6 +262,7 @@ export function followGoto(turned: boolean) {
   renderJuz();
   renderMarks();
   mg.followFields([gPage, gRange], document.activeElement, pageIn.value, last);
+  sayRange();
   $("goto-range-max").textContent = num(last);
   $("goto-page-label").textContent = t("Page, {0} to {1}", layout.first, last);
   for (const [e, y] of scrolled) e.scrollTop = y;
@@ -360,7 +370,7 @@ export function mountGoto() {
     if (of) void openPlace(of, m.slot, m.of === "ayah");
   });
   for (const b of [gotoBtn, $("cmp-menu")]) b.addEventListener("click", () => { openFrom(b, "goto"); $(`tab-${gotoTab}`).focus({ preventScroll: true }); });
-  gq.addEventListener("input", () => { gMsg.textContent = ""; renderSurahList(); gList.scrollTop = 0; });
+  gq.addEventListener("input", () => { gMsg.textContent = ""; renderSurahList(); gList.scrollTop = 0; saySearch(); });
   gList.addEventListener("keydown", (e) => {
     const rows = listRows(), i = rows.indexOf(e.target as HTMLButtonElement);
     const j = i < 0 ? null : stepTo(rows, i, e.key, document.documentElement.dir === "rtl");
@@ -414,8 +424,8 @@ export function mountGoto() {
     e.preventDefault();
     all[Math.min(all.length - 1, Math.max(0, i + d))].focus();
   });
-  gRange.addEventListener("input", () => { gPage.value = gRange.value; gPage.removeAttribute("aria-invalid"); $("goto-page-msg").textContent = ""; });
-  gPage.addEventListener("input", () => { if (+gPage.value >= layout.first && +gPage.value <= +gRange.max) gRange.value = gPage.value; gPage.removeAttribute("aria-invalid"); $("goto-page-msg").textContent = ""; });
+  gRange.addEventListener("input", () => { gPage.value = gRange.value; sayRange(); gPage.removeAttribute("aria-invalid"); $("goto-page-msg").textContent = ""; });
+  gPage.addEventListener("input", () => { if (+gPage.value >= layout.first && +gPage.value <= +gRange.max) { gRange.value = gPage.value; sayRange(); } gPage.removeAttribute("aria-invalid"); $("goto-page-msg").textContent = ""; });
   $("goto-go").addEventListener("click", gotoPage);
   gPage.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); gotoPage(); } });
 }

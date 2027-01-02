@@ -3,10 +3,13 @@
  *  named where it begins. The words come from the exported page views and the built packs; none is typed here. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { announcement, layerWords, textLayer, textLayerHtml, type TextPart } from "../src/a11y.ts";
+import { announcement, layerBoxes, layerWords, textLayer, textLayerHtml, unlikeHafs, type Box, type TextPart } from "../src/a11y.ts";
+import { compareReadings } from "../src/compare.ts";
+import { catalogueLabeller } from "../src/labels.ts";
+import { readFileSync } from "node:fs";
 import { resolve, Refused } from "../src/pack.ts";
 import type { PageView } from "../src/layout.ts";
-import { loadView } from "../scripts/node.ts";
+import { loadView, publishedCatalogue } from "../scripts/node.ts";
 import { loadPack } from "./packs.ts";
 
 /** The view's words by the plainest reading of it: every word item's text, else Ḥafṣ's, in line and item order. */
@@ -140,6 +143,68 @@ test("the layer's HTML escapes what it is given and names a heading without a na
   assert.ok(html.includes("&lt;b&gt;") && html.includes("a&amp;b") && html.includes("&lt;i&gt; w &amp;"), html);
   assert.equal((html.match(/<h3>/g) ?? []).length, 2);
   assert.equal((html.match(/<p>/g) ?? []).length, 2);
+});
+
+/** What a paragraph of the layer says of its own, outside the elements of its words and its end. */
+const ownText = (html: string) => [...html.matchAll(/<p>(.*?)<\/p>/g)].filter((m) => m[1].includes("<span")).map((m) => m[1].replace(/<span[^>]*>.*?<\/span>/g, ""));
+
+test("a paragraph of words has no text of its own: the spaces are in the words, and the āyah end is an element too", () => {
+  const parts = textLayer(loadView("warsh", 3));
+  const html = textLayerHtml(parts, { choices: new Set(), hint: "h" });
+  const own = ownText(html);
+  assert.ok(own.length > 5);
+  assert.deepEqual(own.filter(Boolean), []);
+  assert.equal([...html.matchAll(/<span data-end>/g)].length, parts.filter((p) => p.kind === "ayah" && p.end).length);
+  // broken input: the words joined by spaces, as a reader by paragraph read them, "Space. Space."
+  assert.notDeepEqual(ownText(html.replaceAll("</span><span", "</span> <span")).filter(Boolean), []);
+});
+
+test("the words read otherwise than by Ḥafṣ are the ones Compare shades against him, and each is described", () => {
+  const v = loadView("warsh", 3), labelled = catalogueLabeller(publishedCatalogue("warsh")!);
+  const unlike = unlikeHafs(v, labelled), shaded = [...compareReadings(v, loadView("hafs", 3)).keys()];
+  assert.ok(shaded.length > 20);
+  assert.deepEqual([...unlike.keys()].sort(), [...shaded].sort());
+  assert.ok([...unlike.values()].filter((names) => names.length).length > 10, "rules by name");
+  assert.equal(unlikeHafs(loadView("hafs", 3), catalogueLabeller(publishedCatalogue("hafs")!)).size, 0);
+  // broken input: a view without its rules tells the differences of spelling alone
+  assert.notDeepEqual([...unlikeHafs({ lines: v.lines, rules: [] }, labelled).keys()].sort(), [...shaded].sort());
+  const parts = textLayer(v), noted = new Map([...unlike.keys()].map((s) => [s, "n"]));
+  const described = (html: string) => [...html.matchAll(/data-word="([^"]+)" tabindex="-1" aria-describedby="n"/g)].map((m) => m[1]);
+  assert.deepEqual(described(textLayerHtml(parts, { choices: new Set(), hint: "h", noted })).sort(), [...shaded].sort());
+  assert.deepEqual(described(textLayerHtml(parts, { choices: new Set(), hint: "h" })), []);
+});
+
+test("each word's element lies over the word as it is drawn; an end beside its last word, a header over its line", () => {
+  const word = (slot: string, x0: number, x1: number) => ({ slot, line: 1, x0, x1, y0: 10, y1: 30 });
+  const line = (n: number, y: number) => ({ n, type: "text" as const, y, x0: 40, x1: 150, naturalWidth: 0, width: 0, glyphs: [0, 0] as [number, number] });
+  const dl = { x0: -10, width: 200, height: 100, words: [word("1:1:1", 100, 150), word("1:1:2", 40, 90)], lines: [line(1, 24), line(2, 64)] } as unknown as Parameters<typeof layerBoxes>[1];
+  const lines = [{ n: 2, type: "surah_header" as const, surah: 2, text: "b" }];
+  const at = layerBoxes({ lines }, dl), whole = (b: Box | undefined) => b && [b.left, b.top, b.width, b.height].map(Math.round);
+  assert.deepEqual(whole(at.word("1:1:1")), [55, 10, 25, 20]);
+  assert.deepEqual(whole(at.end("1:1:2")), [20, 10, 5, 20]);
+  assert.deepEqual([at.headings.map(whole), at.basmalahs.map(whole)], [[[25, 50, 55, 10]], [[25, 60, 55, 10]]]);
+  assert.equal(at.word("9:9:9"), undefined);
+  // broken input: the margin beside the page left out of account, and the words sit beside where they are drawn
+  assert.notDeepEqual(whole(layerBoxes({ lines }, { ...dl, x0: 0 }).word("1:1:1")), whole(at.word("1:1:1")));
+});
+
+/** What of the sheet lets a word's element be found by touch and pressed, unseen. */
+const layerCssFaults = (css: string) => [
+  /\.surface > \.text-layer \{[^}]*position: absolute; top: 0; left: 0; right: 0;[^}]*color: transparent;[^}]*pointer-events: none;/,
+  /\.surface > \.text-layer :is\(\[data-word\][^)]*\) \{ position: absolute;[^}]*pointer-events: auto; \}/,
+  /\.ghost \.surface > \.text-layer \* \{ pointer-events: none; \}/,
+  // no ring of its own round a word beside the frame drawn for it, and none anywhere after a finger's press
+  /\.surface > svg ~ \.text-layer \[data-word\]:focus \{ outline: none; \}/,
+  /:root\[data-touch\] :is\(#card, #card \.cw, \.text-layer \[data-word\][^)]*\):focus \{ outline: none; \}/,
+].filter((re) => !re.test(css)).map(String);
+
+test("the layer over the drawing is unseen, and its words alone take a press", () => {
+  const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
+  assert.deepEqual(layerCssFaults(css), []);
+  for (const [from, to] of [["color: transparent; line-height: 1", "line-height: 1"], ["overflow: hidden; pointer-events: auto; }", "overflow: hidden; }"], [":root[data-touch] :is(#card, #card .cw, ", ":root[data-touch] :is("]]) {
+    assert.ok(css.includes(from), from);
+    assert.notDeepEqual(layerCssFaults(css.replace(from, to)), [], from);
+  }
 });
 
 test("the announcement says who, the page and the sūrah; two readings are compared; nothing else", () => {

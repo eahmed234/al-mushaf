@@ -19,8 +19,8 @@ const step = (at: Step, body: string, foot: string) => `${bar(at)}<div class="tb
 
 /** The interface's two languages, each by its own name: the first thing of the first step, so that it is found by whoever
  *  cannot read the rest. */
-const languages = () => `<div class="pick" role="toolbar" aria-label="${t("Language")}">` + (["en", "ar"] as const).map((l) =>
-  `<button data-lang="${l}" lang="${l}" aria-pressed="${isArabic() === (l === "ar")}">${LANG_NAMES[l]}</button>`).join("") + "</div>";
+const languages = () => `<div class="pick" role="radiogroup" aria-label="${t("Language")}">` + (["en", "ar"] as const).map((l) =>
+  `<button role="radio" data-lang="${l}" lang="${l}" aria-checked="${isArabic() === (l === "ar")}">${LANG_NAMES[l]}</button>`).join("") + "</div>";
 /** Step 1: `table`, the reader tab's own, and the one he has chosen. */
 export const readerStep = (table: string, name: string, first: string): string =>
   step("reader", `${languages()}${heading(t("Whose reading do you read?"))}<p class="sub2">${t("Not sure? Start with {0}.", first)}</p><div class="ttable">${table}</div>`,

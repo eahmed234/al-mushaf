@@ -125,20 +125,20 @@ export function showEdition() {
   for (const b of layoutButtons) {
     const free = b.dataset.layout === "free";
     b.hidden = !free && !layouts.some((l) => l.id === b.dataset.layout);
-    b.setAttribute(b.hasAttribute("role") ? "aria-checked" : "aria-pressed", String(free ? settings.free : !settings.free && b.dataset.layout === layout.id));
+    b.setAttribute("aria-checked", String(free ? settings.free : !settings.free && b.dataset.layout === layout.id));
   }
   const offered = layoutButtons.filter((b) => !b.hidden).length;
   $("layout-pick").classList.toggle("four", offered === 4);
   $("layout-pick").classList.toggle("five", offered > 4);
-  for (const b of flowButtons) b.setAttribute("aria-pressed", String(b.dataset.flow === settings.flow));
+  for (const b of flowButtons) b.setAttribute("aria-checked", String(b.dataset.flow === settings.flow));
   showText();
-  for (const b of scriptButtons) b.setAttribute("aria-pressed", String(b.dataset.script === state.script));
-  for (const b of pauseButtons) b.setAttribute("aria-pressed", String(b.dataset.pauses === (state.pauses ? "indopak" : "madinah")));
-  for (const b of divisionButtons) b.setAttribute("aria-pressed", String(b.dataset.divisions === settings.divisions));
+  for (const b of scriptButtons) b.setAttribute("aria-checked", String(b.dataset.script === state.script));
+  for (const b of pauseButtons) b.setAttribute("aria-checked", String(b.dataset.pauses === (state.pauses ? "indopak" : "madinah")));
+  for (const b of divisionButtons) b.setAttribute("aria-checked", String(b.dataset.divisions === settings.divisions));
   $("divisions-row").hidden = !site.juzQuarters;
-  for (const b of sajdahButtons) b.setAttribute("aria-pressed", String(b.dataset.sajdahs === settings.sajdahs));
+  for (const b of sajdahButtons) b.setAttribute("aria-checked", String(b.dataset.sajdahs === settings.sajdahs));
   $("sajdahs-sub").textContent = SAJDAHS_SAID[settings.sajdahs]();
-  for (const b of stopButtons) b.setAttribute("aria-pressed", String(b.dataset.stops === settings.stops));
+  for (const b of stopButtons) b.setAttribute("aria-checked", String(b.dataset.stops === settings.stops));
   $("stops-sub").textContent = STOPS_SAID[settings.stops]();
   $("stops-light-row").hidden = settings.stops !== "signs";
   $("stops-light-text").innerHTML = LIGHT_SAID[state.pauses ? "indopak" : "madinah"]();
@@ -411,7 +411,7 @@ export function mountSettings() {
     void (box.checked ? turnOn() : turnOff());
   });
   for (const b of document.querySelectorAll<HTMLButtonElement>("#pane-settings [data-lang]")) {
-    b.setAttribute("aria-pressed", String((b.dataset.lang === "ar") === isArabic()));
+    b.setAttribute("aria-checked", String((b.dataset.lang === "ar") === isArabic()));
     b.addEventListener("click", () => void switchLang(b.dataset.lang as Lang));
   }
 }

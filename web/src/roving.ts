@@ -1,12 +1,14 @@
-/** A row of toggles as one Tab stop (`role="toolbar"`: the segmented choices): Tab goes to the one pressed, the arrows,
- *  Home and End go among them without pressing, and Space or Enter presses as on any button. */
+/** A row of one choice of several as one Tab stop (`.pick`, Compare's two readings): a radio group, so that a screen
+ *  reader says which one is on. Tab goes to the one checked, the arrows, Home and End go among them without choosing (a
+ *  choice draws the page again, or changes the language), and Space or Enter chooses as a press does. */
+const ROWS = ".pick, #cmp-switch";
 
 type Item = Pick<HTMLButtonElement, "hidden" | "disabled" | "getAttribute" | "tabIndex">;
 const can = (b: Item) => !b.hidden && !b.disabled;
 
-/** The one of a row its Tab stop is on: the one pressed, else the first that can be (-1: none can). */
+/** The one of a row its Tab stop is on: the one checked, else the first that can be (-1: none can). */
 export function restAt(items: readonly Item[]): number {
-  const on = items.findIndex((b) => can(b) && b.getAttribute("aria-pressed") === "true");
+  const on = items.findIndex((b) => can(b) && b.getAttribute("aria-checked") === "true");
   return on >= 0 ? on : items.findIndex(can);
 }
 export function rove(items: readonly Item[]): void {
@@ -24,14 +26,14 @@ export function stepTo(items: readonly Item[], i: number, key: string, rtl: bool
   return d ? all[(k + d + n) % n] : null;
 }
 
-/** Every `role="toolbar"` of the document, those made later too: its Tab stop kept on the one pressed, and its keys. */
+/** Every such row of the document, those made later too: its Tab stop kept on the one checked, and its keys. */
 export function wireToolbars(doc: Document): void {
   const buttons = (group: Element) => [...group.querySelectorAll("button")];
-  const all = () => doc.querySelectorAll("[role=toolbar]").forEach((g) => rove(buttons(g)));
-  new MutationObserver(all).observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed", "hidden", "disabled"] });
+  const all = () => doc.querySelectorAll(ROWS).forEach((g) => rove(buttons(g)));
+  new MutationObserver(all).observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-checked", "hidden", "disabled"] });
   all();
   doc.addEventListener("keydown", (e) => {
-    const at = e.target as Element, group = at.closest?.("[role=toolbar]");
+    const at = e.target as Element, group = at.closest?.(ROWS);
     if (!group || e.ctrlKey || e.metaKey || e.altKey) return;
     const items = buttons(group), to = stepTo(items, items.indexOf(at as HTMLButtonElement), e.key, getComputedStyle(group).direction === "rtl");
     if (to === null) return;

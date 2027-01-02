@@ -209,8 +209,8 @@ export function mountTour() {
   tourEl.addEventListener("keydown", (e) => {
     const at = e.target as HTMLElement;
     if (at.closest(".rw")) { tableKeys(tourEl, e); return; }
-    // a radio group: the arrows move and choose
-    const group = at.closest("[role=radiogroup]");
+    // a radio group: the arrows move and choose (the languages' row moves only, src/roving.ts)
+    const group = at.closest("[role=radiogroup]:not(.pick)");
     const key = across(e.key), d = key === "ArrowDown" || key === "ArrowRight" ? 1 : key === "ArrowUp" || key === "ArrowLeft" ? -1 : 0;
     if (!group || !d) return;
     e.preventDefault();

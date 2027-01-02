@@ -209,3 +209,9 @@ export async function openBook() {
   allPages = [];
   for (let p = Math.max(readings.span[0], layout.first); p <= Math.min(readings.span[1], layout.last); p++) allPages.push(p);
 }
+
+/** Two readers' names where a word of each is said beside the other: the short ones where they tell the two apart. */
+export function pairNames(a: string, b: string): [string, string] {
+  const x = RAWI.get(a), y = RAWI.get(b);
+  return x && y && x.en !== y.en && rawiOf(a) === a && rawiOf(b) === b ? [x.en, y.en] : [NAMES[a] ?? a, NAMES[b] ?? b];
+}

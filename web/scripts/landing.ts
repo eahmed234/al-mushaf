@@ -77,7 +77,7 @@ export const PAGES: Readonly<Record<string, { page: number; script: Script }>> =
 export interface Picture { src: string; w: number; h: number }
 /** A word pressed in the three lines of the word figure: how Warsh reads it (`text`), Warsh's and Ḥafṣ's picture of it, the
  *  lines with it in hand, its box in them, its verse by the rāwī's count, and the verse that rules it. */
-export interface Card { slot: string; ayah: number; text: string; warsh: Picture; hafs: Picture; tap: Picture; box: [x: number, y: number, w: number, h: number]; shahid: Shahid }
+export interface Card { slot: string; ayah: number; text: string; his: string; warsh: Picture; hafs: Picture; tap: Picture; box: [x: number, y: number, w: number, h: number]; shahid: Shahid }
 /** Why a pair is not read: the way dimmed, the app's sentence naming the one it is not read with, and the books' pages. */
 export interface Reason { who: string; why: string; cites: string }
 export interface Manifest {
@@ -91,6 +91,8 @@ export interface Manifest {
   why: Record<Lang, Record<string, Reason>>;
   /** The line of page 3 as the two read it. */
   compare: { warsh: Picture; hafs: Picture };
+  /** Its words, and those shaded in it: for a reader who is read the page, a picture giving none. */
+  said: Record<"warsh" | "hafs", { text: string; shaded: string }>;
   pages: Record<string, Picture>;
   /** The words of each picture of al-Fātiḥah and of the two lines, by its `src`. */
   words: Record<string, WordShare[]>;
@@ -335,7 +337,7 @@ export async function pictures(): Promise<Drawn> {
     const w = await one("warsh", STYLE), h = await one("hafs", { ...STYLE, ink: MUTE });
     const mw = await one("warsh", MONO), mh = await one("hafs", { ...MONO, ink: MONO_MUTE });
     const [wc, hc] = cuts(inkBox(w.dl), inkBox(h.dl)), [mwc, mhc] = cuts(inkBox(mw.dl), inkBox(mh.dl));
-    return { alike: w.text === h.text, warsh: pair(write("word-warsh", w.dl, wc), "word-warsh", mw.dl, union([wc, mwc])), hafs: pair(write("word-hafs", h.dl, hc), "word-hafs", mh.dl, union([hc, mhc])) };
+    return { alike: w.text === h.text, his: h.text ?? "", warsh: pair(write("word-warsh", w.dl, wc), "word-warsh", mw.dl, union([wc, mwc])), hafs: pair(write("word-hafs", h.dl, hc), "word-hafs", mh.dl, union([hc, mhc])) };
   };
 
   // every marked word of the three lines that has a verse to show, each with its own card
@@ -348,7 +350,7 @@ export async function pictures(): Promise<Drawn> {
       : it.marks!.map((m) => cat3.find((r) => r.id === m.rule)!).map((r) => shahidOf(verses, r.cat, "warsh", r.wajh, w.slot)).find((x) => x);
     const two = shahid && await alone(w.slot), ayah = verseOf(third.view, w.slot);
     if (!shahid || !two || two.alike || ayah === null || !it.text) continue;
-    cards.push({ slot: w.slot, ayah, text: it.text, warsh: two.warsh, hafs: two.hafs, tap: pressed(w), box: shareOf(w, linesAt), shahid });
+    cards.push({ slot: w.slot, ayah, text: it.text, his: two.his, warsh: two.warsh, hafs: two.hafs, tap: pressed(w), box: shareOf(w, linesAt), shahid });
   }
   const farsh = cards.find((c) => c.slot === slot);
   if (!farsh) throw new Error(`Warsh and Ḥafṣ read ${slot} alike, or no verse rules it`);
@@ -365,8 +367,11 @@ export async function pictures(): Promise<Drawn> {
     { id: "hafs" as const, day: his.dl, mono: (await page("hafs", 3, "madinah15", {}, MONO)).dl }];
   // one top and bottom for the two, round their ink and their shading
   const cutAt = framed(union(both.flatMap((b) => [inkBox(lineAt(b.day)), ...shaded(b.day).map((q): Box => [q.x, q.y, q.x + q.w, q.y + q.h])])), 3, whole.width);
-  const compare = {} as Manifest["compare"];
+  const compare = {} as Manifest["compare"], said = {} as Manifest["said"];
   for (const b of both) {
+    const by = wordsBySlot(b.id === "warsh" ? third.view : his.view), on = b.day.words.filter((w) => w.line === at.line);
+    const text = (words: typeof on, between: string) => words.map((w) => by.get(w.slot)!.text).join(between);
+    said[b.id] = { text: text(on, " "), shaded: text(on.filter((w) => differs.has(w.slot)), "، ") };
     const under = (dl: DrawList, fill: string) => shaded(dl).map((q) => `<rect x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" rx="6" fill="${fill}"/>`).join("");
     const day = write(`compare-${b.id}`, lineAt(b.day), cutAt, under(b.day, PAGE_MARKS.day.changed));
     compare[b.id] = pair(day, `compare-${b.id}`, lineAt(b.mono), cutAt, under(b.mono, PAGE_MARKS.mono.changed));
@@ -376,7 +381,7 @@ export async function pictures(): Promise<Drawn> {
   files.set(file, png);
   const og = { src: `/landing/${file}`, ...OG_SIZE };
 
-  return { files, manifest: { fatihah, pairs, refused: pairsOf(cat).refused, why: { en: reasons(cat, "en"), ar: reasons(cat, "ar") }, compare, pages, words, word: { warsh: farsh.warsh, hafs: farsh.hafs }, tap: farsh.tap, cards, og, bw } };
+  return { files, manifest: { fatihah, pairs, refused: pairsOf(cat).refused, why: { en: reasons(cat, "en"), ar: reasons(cat, "ar") }, compare, said, pages, words, word: { warsh: farsh.warsh, hafs: farsh.hafs }, tap: farsh.tap, cards, og, bw } };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

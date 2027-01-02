@@ -35,7 +35,7 @@ import { quarterOn, quarterAr } from "./hizb.ts";
 import { partHead, type JuzQuarters } from "./juzquarters.ts";
 import { largeText, firstSlot, eased, endsOpen, type Place } from "./free.ts";
 import { startLang, said, t, iso, isArabic, arDigits, num } from "./i18n.ts";
-import { esc, announcement, textLayerHtml, textLayer } from "./a11y.ts";
+import { esc, announcement, textLayerHtml, textLayer, unlikeHafs, layerBoxes, type Box } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
 import { chosenValue, type AtStop, type StopRow, type StopOn } from "./stops.ts";
 import { stopSet } from "./stopset.ts";
@@ -73,15 +73,16 @@ import { screenAt, placeFor, readRows, signStops, followArea, signed, initFreete
 import { zoomStep, setZoom, area, sizePages, canvasJobs, viewCentre, fitPages, mountZoom, initZoom } from "./reader/zoom.ts";
 import { heed, zoomed, mountPinch, initPinch } from "./reader/pinch.ts";
 import { anchorHere, rows, scroller, strip, bench, drawScroll, flowBy, dressRow, mountScroll, lineAt, initScroll } from "./reader/scroll.ts";
-import { wordStops, keepWords, mountKeys, wordEl, showWord, wordAt, dropGesture, initKeys } from "./reader/keys.ts";
+import { wordStops, wordsHeld, keepWords, mountKeys, wordEl, showWord, wordAt, dropGesture, initKeys } from "./reader/keys.ts";
 import { sayEdition, setText, showEdition, dim, scriptButtons, pauseButtons, TOUR_AGAIN, mountSettings, switchLang, changeLayout, initSettings } from "./reader/settings.ts";
 import { mountSets, initSets } from "./reader/sets.ts";
 import { mountOffline, onDevice, initOffline } from "./reader/offline.ts";
 import { initWords } from "./reader/words.ts";
 
-/** The page shown, kept beside the field that says it: what the field goes back to when it is emptied and left. */
+/** The page shown, kept beside the field that says it: what the field goes back to when it is emptied and left. The number
+ *  is in the field's name too: a screen reader may say a number field's name and not its value. */
 let pageShown = 0;
-function showPage(page: number) { pageShown = page; pageIn.value = String(page); }
+function showPage(page: number) { pageShown = page; pageIn.value = String(page); pageIn.setAttribute("aria-label", t("page {0}", num(page))); }
 
 document.body.classList.toggle("dev", DEV);
 /** The page's style: the node scripts' default (style.ts), the margin line numbers only under ?dev. */
@@ -167,7 +168,7 @@ function applyTheme() {
   document.querySelector<HTMLMetaElement>("meta[name=theme-color]")!.content = THEME_COLOR[state.theme];
   dressBars(state.theme);
   PAGE_STYLE = { day: DAY_STYLE, night: NIGHT_STYLE, mono: MONO_STYLE }[state.theme];
-  for (const b of document.querySelectorAll<HTMLElement>("[data-colour]")) b.setAttribute("aria-pressed", String(b.dataset.colour === colour));
+  for (const b of document.querySelectorAll<HTMLElement>("[data-colour]")) b.setAttribute("aria-checked", String(b.dataset.colour === colour));
 }
 applyTheme();
 /** The first visit: nothing stored and nothing in the URL (the first opening is shown). */
@@ -181,7 +182,8 @@ const back = backStack({
   history,
   url: () => location.pathname + location.search + state.stateHash,
   // (after the pop is done with: the step before pushes an entry of its own)
-  close: () => { if (state.tour) setTimeout(() => tourMove("back")); else shut(); },
+  // (a card over an open pane gives the pane back, as Escape does; that too pushes an entry of its own)
+  close: () => { if (state.tour) setTimeout(() => tourMove("back")); else if (state.margin.card) setTimeout(closeCard); else shut(); },
 });
 /** After the margin opens or shuts, or a step of the first opening. */
 const syncBack = () => back.set(state.tour ? state.tour.at !== "reader" : mg.holdsBack(state.margin, column()));
@@ -499,7 +501,8 @@ addEventListener("popstate", (e) => { if (back.pop(e.state) === "navigate") void
 copyBtn.addEventListener("click", async () => {
   // (the app's own address opens nowhere else: the site's)
   const link = placeLink(location.origin, location.pathname, location.hash);
-  copyBtn.textContent = await copyText(link) ? t("Copied") : t("It could not be copied.");
+  // (the button's new words are not said by themselves)
+  live.textContent = copyBtn.textContent = await copyText(link) ? t("Copied") : t("It could not be copied.");
   setTimeout(() => (copyBtn.textContent = t("Copy link")), 1500);
 });
 mountSheet();
@@ -1059,7 +1062,9 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
   // the heading: the rāwī, the page and its sūrahs (read by mobile/scripts/android.mjs: "<rāwī> · page N · …")
   const sus = surahsOn(r.view).map(surahName).filter((s) => s !== undefined);
   const names = sus.map(surahSaid).join(t(", "));
+  const juz = juzOf(r.page);
   box.innerHTML = `<h2>${t("{0} · page {1} · {2}", esc(NAMES[r.rawi] ?? r.rawi), r.page, esc(names))}` +
+    (juz ? `<span class="sr-only">${t(", ")}${t("Juzʾ {0}", num(juz))}</span>` : "") +
     (DEV ? ` <span class="ref">${esc(r.view.ref.replace("-", "–"))}</span>` : "") + `</h2>`;
   const words = new Set(dl.words.map((w) => w.slot)), onPage = (slot: string) => words.has(slot);
   const running = scrolling() && settings.free;   // (free text run on has no page to put a head over: it has one of its own, `flowHead`)
@@ -1093,7 +1098,6 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
   for (const q of runsOf(dl.words, ayah)) rects.unshift({ x: q.x0 - 5, y: q.y0 + 4, w: q.x1 - q.x0 + 10, h: q.y1 - q.y0 - 8, fill: look.chosen, stroke: look.line, dash: false });
   const surface = document.createElement("div");
   surface.className = "surface";
-  surface.setAttribute("aria-hidden", "true");
   if (state.lastBox) surface.style.width = `${state.lastBox.w}px`;
   if (painter.value === "svg") {
     const extra = rects.map((q) => `<rect x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" rx="6" fill="${q.fill}" stroke="${q.stroke}" stroke-width="2"${q.dash ? ` stroke-dasharray="8 6"` : ""}/>`).join("");
@@ -1102,9 +1106,12 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
     const flash = flashOf(r), marked = dl.words.filter((w) => flash.slots.has(w.slot)).map((w) =>
       `<rect class="flash" x="${(w.x0 - 3).toFixed(1)}" y="${(w.y0 + 4).toFixed(1)}" width="${(w.x1 - w.x0 + 6).toFixed(1)}" height="${(w.y1 - w.y0 - 8).toFixed(1)}" rx="6" fill="${look.changed}" style="animation-delay:-${Math.round(flash.since)}ms"/>`).join("");
     surface.innerHTML = toSVG(dl, r.shaper!, { extra: extra + marked, background: null, defs: false });
+    // (the drawing is a picture to assistive technology: the words laid over it are what it reads, `putText`)
+    surface.firstElementChild!.setAttribute("aria-hidden", "true");
   } else {
     // drawn by fitPages, at the size it is shown (a canvas scaled up would blur)
     surface.append(document.createElement("canvas"));
+    surface.firstElementChild!.setAttribute("aria-hidden", "true");
     canvasJobs.set(surface, { dl, shaper: r.shaper!, rects, w: 0 });
   }
   // free text: the number of each printed page, in the margin beside the line it begins on
@@ -1112,6 +1119,7 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
     const m = document.createElement("span"), on = dl.lines[b.line], next = dl.lines[b.line + 1] ?? dl.lines[b.line - 1];
     m.className = "pmark";
     m.lang = "ar";
+    m.setAttribute("aria-hidden", "true");
     m.textContent = arDigits(b.page);
     m.style.top = `${((on.y - (next ? Math.abs(next.y - on.y) : dl.height) * 0.22) * r.px!).toFixed(1)}px`;
     surface.append(m);
@@ -1125,27 +1133,64 @@ function buildSection(r: Reading, chosen: string | null, ayah: ReadonlySet<strin
   if (!running) box.append(folio);
   return { el: box, surface, r };
 }
-/** F22: the drawing is a picture to assistive technology; the page's words are a hidden text layer (a11y.ts), from the
- *  same view, so a changed option changes it too. Each reading shown has its own. */
-function putText({ el, r }: Section) {
+/** F22: the drawing is a picture to assistive technology; the page's words are a text layer (a11y.ts) from the same view,
+ *  so a changed option changes it too, laid unseen over the drawing, each word where it is drawn. Each reading shown has
+ *  its own. */
+/** A page's text layer (`layText`). Its words, placed one by one, would hold the page back (some 40 ms on a slow phone), so
+ *  it goes on once the page is painted; at once where `now` (src/reader/keys.ts `wordsHeld`). */
+function putText(x: Section, now: boolean) {
+  if (now) layText(x);
+  else requestAnimationFrame(() => setTimeout(() => { if (x.el.isConnected) keepWords(() => layText(x)); }));
+}
+function layText({ el, r }: Section) {
   const layer = document.createElement("div");
-  layer.className = "sr-only text-layer";
+  layer.className = "text-layer";
   layer.setAttribute("role", "group");
-  layer.setAttribute("aria-label", t("The page’s words. Arrow keys move between them; Enter opens a word’s card."));
+  // (a touch screen reader is not told of keys it has not)
+  layer.setAttribute("aria-label", matchMedia("(pointer: coarse)").matches ? t("The page’s words") : t("The page’s words. Arrow keys move between them; Enter opens a word’s card."));
   layer.dataset.rawi = r.rawi;
   layer.dataset.page = String(r.page);
-  const hint = `word-choices-${++hints}`, said = document.createElement("span"), words = document.createElement("div");
-  said.id = hint;
-  said.hidden = true;
-  said.textContent = t("has choices");
+  const words = document.createElement("div");
   words.lang = "ar"; words.dir = "rtl";
-  words.innerHTML = textLayerHtml(textLayer(counted(r.madd.view, settings), (n) => surahName(n)?.name ?? undefined),
-    { choices: new Set(r.keys.flatMap((k) => k.slots)), hint });
-  layer.append(said, words);
-  el.querySelector(".surface")!.before(layer);
+  // what is said after a word, each thing once: that a choice can change it, and how it is read otherwise than by Ḥafṣ
+  const ids = new Map<string, string>(), noted = new Map<string, string>();
+  const note = (text: string) => {
+    let id = ids.get(text);
+    if (!id) {
+      const said = document.createElement("span");
+      said.id = id = `word-note-${++notesSaid}`;
+      said.hidden = true;
+      said.textContent = text;
+      layer.append(said);
+      ids.set(text, id);
+    }
+    return id;
+  };
+  const hint = note(t("has choices")), choices = new Set(r.keys.flatMap((k) => k.slots));
+  for (const [slot, names] of unlikeHafs(r.view, saidLabeller(catalogues.get(r.rawi)!))) {
+    const differs = names.length ? t("differs: {0}", names.join(t(", "))) : t("differs from Ḥafṣ");
+    // (one description, so that a comma stands between the two)
+    noted.set(slot, note(choices.delete(slot) ? `${differs}${t(", ")}${t("has choices")}` : differs));
+  }
+  words.innerHTML = textLayerHtml(textLayer(counted(r.madd.view, settings), (n) => surahName(n)?.name ?? undefined), { choices, hint, noted });
+  const boxes = layerBoxes(r.madd.view, r.dl!);
+  const place = (to: HTMLElement, b: Box | undefined) => {
+    if (b) Object.assign(to.style, { left: `${b.left.toFixed(2)}%`, top: `${b.top.toFixed(2)}%`, width: `${b.width.toFixed(2)}%`, height: `${b.height.toFixed(2)}%` });
+  };
+  for (const w of words.querySelectorAll<HTMLElement>("[data-word]")) place(w, boxes.word(w.dataset.word!));
+  for (const e of words.querySelectorAll<HTMLElement>("[data-end]")) {
+    const last = [...e.parentElement!.querySelectorAll<HTMLElement>("[data-word]")].pop();
+    if (last) place(e, boxes.end(last.dataset.word!));
+  }
+  words.querySelectorAll("h3").forEach((h, i) => place(h, boxes.headings[i]));
+  [...words.querySelectorAll("p")].filter((p) => !p.firstElementChild).forEach((p, i) => { p.className = "basm"; place(p, boxes.basmalahs[i]); });
+  // (the drawing's own shape, so that the places are its own even where the surface is higher, as in free text)
+  layer.style.aspectRatio = `${Math.ceil(r.dl!.width)} / ${Math.ceil(r.dl!.height)}`;
+  layer.append(words);
+  el.querySelector(".surface")!.append(layer);
 }
-/** Each text layer's description of a word with choices has its own id. */
-let hints = 0;
+/** Each description of a text layer has its own id. */
+let notesSaid = 0;
 
 /** The pages on screen. `come`: how a page turned to comes in; `ahead`: its elements, built before the turn. */
 function paint(turning = false, come = "", ahead?: Section[]) {
@@ -1156,6 +1201,7 @@ function paintNow(turning: boolean, come: string, ahead?: Section[]) {
   if (scroller.pages().length) scroller.clear();   // (it was scrolled until now)
   // the same page drawn again (a toggle, a word chosen): it keeps its place in a page larger than the screen
   const keep = turning ? null : viewCentre();
+  const held = wordsHeld();
   main.replaceChildren();
   const rs = shown();
   state.shownTwo = rs.length > 1;
@@ -1165,7 +1211,7 @@ function paintNow(turning: boolean, come: string, ahead?: Section[]) {
   drawn = [];
   for (const x of built) {
     x.el.className = turning && come ? `page ${come}` : "page";
-    putText(x);
+    putText(x, held);
     main.append(x.el);
     drawn.push({ el: x.surface, r: x.r });
   }

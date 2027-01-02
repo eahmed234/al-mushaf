@@ -198,13 +198,13 @@ async function checkAB() {
   drainErrors("b");
   // a13: still offline, the 13-line layout from the app's own copy, with the words and their madd signs; a page of the 15-line one is not taken
   // for it (the page before, whose answer must be no)
-  const thirteen = () => cdp.ev(`(() => ({ on: document.querySelector('[data-layout="indopak13"]').getAttribute('aria-pressed') === 'true', offered: !document.getElementById('layout-row').hidden,
+  const thirteen = () => cdp.ev(`(() => ({ on: document.querySelector('[data-layout="indopak13"]').getAttribute('aria-checked') === 'true', offered: !document.getElementById('layout-row').hidden,
     paths: document.querySelectorAll('#pages .page svg path').length, notices: document.getElementById('notices').textContent.trim(), said: document.getElementById('editionnote').hidden ? '' : document.getElementById('editionnote').textContent.trim(),
     read: performance.getEntriesByType('resource').map((e) => e.name.replace(location.origin, '')).filter((n) => n.startsWith('/data/') && !n.endsWith('index.json')) }))()`);
   const was = await thirteen();
   await launch("a13", { url: "https://localhost/#r=warsh&p=848&l=indopak13" });
   // (the app is open when the link comes, so the 15-line page may be drawn first; what is there after 30 s is judged)
-  await cdp.waitFor(`${DRAWN} > 20 && document.querySelector('[data-layout="indopak13"]')?.getAttribute('aria-pressed') === 'true'`, "a 13-line page drawn", 30_000).catch(() => {});
+  await cdp.waitFor(`${DRAWN} > 20 && document.querySelector('[data-layout="indopak13"]')?.getAttribute('aria-checked') === 'true'`, "a 13-line page drawn", 30_000).catch(() => {});
   await sleep(1500);
   const is = await thirteen();
   const good = (x) => x.on && x.offered && x.paths > 20 && !x.notices && !x.said && x.read.some((n) => n.startsWith(`/${DATA}pages/indopak13/`)) && x.read.some((n) => n.startsWith(`/${DATA}text/`));

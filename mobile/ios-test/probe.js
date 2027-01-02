@@ -255,7 +255,7 @@
     if (!fs()) return; // a plain browser: nothing to drive
     // the language it opened in, and the introduction's own switch as it stands (none: it is not a fresh install)
     const html = document.documentElement, opening = { lang: html.lang, dir: html.dir, device: [...navigator.languages],
-      pressed: document.querySelector("#tour [data-lang][aria-pressed=true]")?.dataset.lang ?? null, says: document.querySelector("#tour h2")?.textContent ?? "" };
+      pressed: document.querySelector("#tour [data-lang][aria-checked=true]")?.dataset.lang ?? null, says: document.querySelector("#tour h2")?.textContent ?? "" };
     // a fresh install opens on the introduction (web/src/tour.ts): skipped, and waited out
     if (document.body.dataset.tour) {
       for (const step of ["skip", "finish"]) document.querySelector(`#tour [data-tour=${step}]`)?.click();

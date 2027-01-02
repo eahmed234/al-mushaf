@@ -214,6 +214,22 @@ function figureFaults(whole: string): string[] {
     ...figures(page).filter((n) => ![p15, p13, p16, p15i, n13.last, n15.last, n16.last].includes(n)).map((n) => `${n} is none of the layouts' pages`)];
 }
 
+
+/** A picture of a word or a line is named for whose it is and gives no words: they follow it, in Arabic, as do the words
+ *  shaded in the two lines. */
+function saidFaults(page: string): string[] {
+  const said = (words: string) => `<span class="sr" lang="ar" dir="rtl">${words}</span>`;
+  const want = [...manifest.cards.flatMap((c) => [[c.warsh.src, c.text], [c.hafs.src, c.his]]), ...(["warsh", "hafs"] as const).map((r) => [manifest.compare[r].src, manifest.said[r].text])];
+  const out = want.filter(([src, words]) => !words || !new RegExp(`<img src="${src}"[^>]*>${said(words)}`).test(page)).map(([src]) => `no words after ${src}`);
+  return [...out, ...(["warsh", "hafs"] as const).filter((r) => !manifest.said[r].shaded || !page.includes(said(manifest.said[r].shaded))).map((r) => `${r}: the shaded words are not said`)];
+}
+
+test("the front page's comparisons say their words", () => {
+  for (const page of [html, ar]) assert.deepEqual(saidFaults(page), []);
+  assert.notDeepEqual(manifest.said.warsh.shaded, manifest.said.hafs.shaded);
+  // broken input: the pictures alone
+  assert.equal(saidFaults(html.replaceAll(/<span class="sr" lang="ar" dir="rtl">[^<]*<\/span>/g, "")).length, manifest.cards.length * 2 + 4);
+});
 test("the only figures on the page about it are the layouts' pages, as STATUS.md has them, and the years of the books", () => {
   assert.deepEqual(figureFaults(about), []);
   assert.equal(figureFaults(broken("numbered 2 to 848", "numbered 1 to 848", about)).length, 1);

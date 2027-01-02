@@ -1,7 +1,7 @@
 /** The Choices tab: every option the rāwī has on the page, pressed, explained and searched. */
 import { compareSlots } from "../edition.ts";
 import { verseOf, type PageView, type Item, type ViewRule } from "../layout.ts";
-import { wordPlace, placeLine } from "../card.ts";
+import { wordPlace, placeLine, cardRules } from "../card.ts";
 import { seal } from "../letters.ts";
 import { stepTo } from "../roving.ts";
 import { maddLength } from "../labels.ts";
@@ -22,7 +22,7 @@ import { still } from "../theme.ts";
 import type { Reading } from "./types.ts";
 import { state } from "./state.ts";
 import { holdFlash } from "./flash.ts";
-import { catalogues, ways, site, NAMES } from "./book.ts";
+import { catalogues, ways, site, NAMES, pairNames } from "./book.ts";
 import { wordSVG, featureLabel, wajhText, itemSVG, ruleSaid } from "./words.ts";
 import { keyOf, rowShahid, openVerses } from "./shawahid.ts";
 import { column, inMargin, lineEnds, fitMargin, SEGMENT_CHARS, setMargin, openKey } from "./sheet.ts";
@@ -355,6 +355,21 @@ function ruleRow(a: Reading, b: Reading, x: ViewRule | null, y: ViewRule | null)
   const value = (s: typeof m) => (!s ? "—" : head && !s.head ? s.name.replace(/^[^·<]* · /, "") : s.name);
   return { head, mine: value(m), his: value(h) };
 }
+/** Two words written differently: by name, the rules that set one of the two apart (what differs from Ḥafṣ in it and is
+ *  not so in the other), each rule once. */
+function apartBy(a: Reading, b: Reading, x: Extract<Item, { t: "word" }>, y: Extract<Item, { t: "word" }>): string[] {
+  const side = (r: Reading, w: Extract<Item, { t: "word" }>) => cardRules(r.view, w).filter((rule) => rule.differs).map((rule) => ({ id: `${rule.cat}:${rule.wajh}`, r, rule }));
+  const m = side(a, x), h = side(b, y), ids = (s: typeof m) => new Set(s.map((e) => e.id)), in1 = ids(m), in2 = ids(h);
+  const names = new Map<string, string>();
+  for (const { r, rule } of [...m.filter((e) => !in2.has(e.id)), ...h.filter((e) => !in1.has(e.id))]) {
+    // (the rule's name alone, without the way it is read)
+    const name = saidLabeller(catalogues.get(r.rawi)!)(rule)?.legend.split(" · ")[0];
+    if (name && !names.has(rule.cat)) names.set(rule.cat, name);
+  }
+  // (a word of the farsh has no rule of the uṣūl to name)
+  if (!names.size && (x.farsh || y.farsh)) return [t("farsh")];
+  return [...names.values()];
+}
 /** Comparing: the words of this page the two read differently, under each reader's seal and name, a pair to a row with
  *  its āyah, over the choices; a press opens the word's card on both pages. */
 function diffsHtml(): string {
@@ -367,13 +382,15 @@ function diffsHtml(): string {
     return a && b ? [{ slot, a, b }] : [];
   });
   const at = rows.some((x) => x.slot === diffAt) ? diffAt : rows[0]?.slot;
-  const beside = r.beside;
+  const beside = r.beside, [mine, his] = pairNames(r.rawi, beside.rawi);
   const pairs = rows.map(({ slot, a, b }) => {
-    const ref = ayahRef(r.view, slot), both = t("{0} and {1}", a.text ?? "", b.text ?? "");
+    const ref = ayahRef(r.view, slot);
     // two written the same: the rules that tell them apart, each reader's value under his form
     const u = unlike.get(slot), how = u && !u.written ? u.rules.map(([x, y]) => ruleRow(r, beside, x, y)) : [];
-    const heard = how.map((h) => `${h.head}${h.head ? ": " : ""}${t("{0} and {1}", h.mine, h.his)}`.replace(/<[^>]*>/g, ""));
-    return `<button data-diff="${esc(slot)}" tabindex="${slot === at ? 0 : -1}" aria-label="${esc([ref, both, ...heard].join(t(", ")))}"><span class="ref">${esc(ref)}</span>` +
+    // (said: which word is whose, and every row's rule, by name)
+    const heard = u?.written ? apartBy(r, beside, a, b)
+      : how.map((h) => `${h.head.replace(/<[^>]*>/g, "")}${h.head ? ": " : ""}${mine} ${h.mine}${t(", ")}${his} ${h.his}`.replace(/<[^>]*>/g, ""));
+    return `<button data-diff="${esc(slot)}" tabindex="${slot === at ? 0 : -1}" aria-label="${esc([ref, `${mine}: ${a.text ?? ""}`, `${his}: ${b.text ?? ""}`, ...heard].join(t(", ")))}"><span class="ref">${esc(ref)}</span>` +
       `<span class="m">${itemSVG(a)}</span><span class="o">${itemSVG(b)}</span>` +
       how.map((h) => `${h.head ? `<b>${h.head}</b>` : ""}<span class="vm">${h.mine}</span><span class="vo">${h.his}</span>`).join("") + "</button>";
   }).join("");

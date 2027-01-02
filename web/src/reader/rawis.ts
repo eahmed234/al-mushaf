@@ -73,7 +73,7 @@ export function showRawi() {
     b.innerHTML = x ? `${seal(x.id, on)}<span class="nm">${esc(twin ? named(x.id === twin.of ? twin.base : twin.name) : short ? x.en : x.label)}</span>` : "";
     const seen = b.querySelector(".nm")?.textContent ?? "", full = x?.full ?? "";
     b.setAttribute("aria-label", full.includes(seen) ? full : `${seen}${t(", ")}${full}`);
-    b.setAttribute("aria-pressed", String(on));
+    b.setAttribute("aria-checked", String(on));
   }
   const k = $("key-cmp");
   k.hidden = !c;
@@ -136,7 +136,9 @@ export function readerTable(mode: "read" | "compare", own: string, mark: string)
 function openPicker(mode: "read" | "compare", from: HTMLElement) {
   if (from !== cmpBtn) openFrom(from, "reader");
   fillPicker(mode);
-  $("rawi-body").querySelector<HTMLElement>(`.rw[tabindex="0"]`)?.focus();
+  // a comparison begun: on the shortcut that stands first, so that it is not passed over on the way to the names
+  const first = mode === "compare" && !state.cmpRawi ? $("rawi-body").querySelector<HTMLElement>(".shortcut button") : null;
+  (first ?? $("rawi-body").querySelector<HTMLElement>(`.rw[tabindex="0"]`))?.focus();
 }
 /** "Compare with" put off: the Reader pane is for choosing who is read again. */
 export function cancelCompare() {

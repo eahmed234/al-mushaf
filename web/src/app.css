@@ -91,7 +91,7 @@ body.comparing #cmpbar { display: flex; }
 #cmp-switch { display: none; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
 #cmp-switch button { flex: 1 1 0; min-width: 0; height: 52px; border: 0; border-radius: 0; background: none; gap: 9px; font-size: 16px; }
 #cmp-switch button + button { border-inline-start: 1.5px solid var(--ink); }
-#cmp-switch button[aria-pressed=true] { background: var(--ink); color: var(--on); font-weight: 600; }
+#cmp-switch button[aria-checked=true] { background: var(--ink); color: var(--on); font-weight: 600; }
 #cmp-switch .seal { --seal: 34px; }
 #cmp-switch .nm, .tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmp-row { display: flex; align-items: center; gap: 6px; }
@@ -107,9 +107,9 @@ body.comparing #cmpbar { display: flex; }
 .seal.sq { border-radius: 26%; }
 .seal.rd { border-radius: 50%; }
 .seal.on { background: var(--madder); color: var(--on-madder); box-shadow: none; }
-[aria-pressed=true] > .seal:not(.on) { color: var(--on); box-shadow: inset 0 0 0 1.5px var(--on); }
+[aria-checked=true] > .seal:not(.on) { color: var(--on); box-shadow: inset 0 0 0 1.5px var(--on); }
 /* (black and white: the filled seal and the pressed segment are one black) */
-:root[data-theme=mono] [aria-pressed=true] > .seal.on { box-shadow: 0 0 0 1.5px var(--on); }
+:root[data-theme=mono] [aria-checked=true] > .seal.on { box-shadow: 0 0 0 1.5px var(--on); }
 
 /* the column's head: who is read, and the pages */
 #who { display: flex; align-items: center; gap: 14px; padding: 20px 20px 16px; }
@@ -191,6 +191,17 @@ body.dev :is(main, .leaf) .page h2 { position: static; width: auto; height: auto
 .placeholder .rhead { min-height: calc(var(--head) * 1.7); }
 .surface { position: relative; cursor: pointer; background: var(--page); border: 1px solid var(--line); border-radius: 4px; }
 .surface > svg, .surface > canvas { display: block; width: 100%; height: auto; }
+/* the page's words for a screen reader (src/a11y.ts), over the drawing, each where it is drawn: found by touch there, and a
+   press on it falls on it. Nothing of it is seen. */
+.surface > .text-layer { position: absolute; top: 0; left: 0; right: 0; overflow: hidden; color: transparent; line-height: 1; white-space: nowrap;
+  pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; forced-color-adjust: none; }
+.surface > .text-layer :is(p, h3) { margin: 0; font: inherit; }
+.surface > .text-layer :is([data-word], [data-end], h3, p.basm) { position: absolute; overflow: hidden; pointer-events: auto; }
+.ghost .surface > .text-layer * { pointer-events: none; }
+/* a word's focus is the frame in the drawing (src/reader/keys.ts); what the reader moved the focus to after a finger's
+   press shows no ring */
+.surface > svg ~ .text-layer [data-word]:focus { outline: none; }
+:root[data-touch] :is(#card, #card .cw, .text-layer [data-word], .page h2, .diffs .pairs button):focus { outline: none; }
 /* the words a choice has just changed (src/flash.ts): marked for a moment, then gone */
 .surface rect.flash { pointer-events: none; animation: flash 1.2s linear both; }
 @keyframes flash { 0%, 66% { opacity: 1; } to { opacity: 0; } }
@@ -338,8 +349,8 @@ body.flow.free .surface { background: none; border: 0; border-radius: 0; }
 #layout-pick small { color: inherit; }
 .zfit button, .pick button { flex: 1 1 auto; min-height: 44px; border: 0; border-radius: 9px; background: none; white-space: nowrap; }
 .zfit button { flex-basis: 0; }
-.zfit button[aria-pressed=true], .pick button[aria-pressed=true] { background: var(--ink); color: var(--on); font-weight: 600; }
-.zfit button:hover:not([aria-pressed=true]), .pick button:hover:not([aria-pressed=true]) { background: var(--table); }
+.zfit button[aria-checked=true], .pick button[aria-checked=true] { background: var(--ink); color: var(--on); font-weight: 600; }
+.zfit button:hover:not([aria-checked=true]), .pick button:hover:not([aria-checked=true]) { background: var(--table); }
 .row.flat { border-bottom: 0; }
 /* a choice of two beside its name (the page's lines, the script); one that could not be had is dimmed */
 .row.pair > span { white-space: nowrap; }
@@ -439,7 +450,7 @@ button.primary { height: 44px; min-width: 72px; background: var(--ink); color: v
 .slist .bm .se small { font-size: var(--f125); }
 #gp-marks .msg:empty { display: none; }
 #mark-page { font-weight: 600; }
-#mark-page[aria-pressed=true] { background: var(--ink); color: var(--on); }
+#mark-page[data-on] { background: var(--ink); color: var(--on); }
 #goto-hizb { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
 #goto-hizb[hidden] { display: none; }
 .qh { display: flex; align-items: center; justify-content: space-between; font-size: var(--f14); }
@@ -940,7 +951,7 @@ body[data-startup=failed] #opening { display: none; }
   #home[href] .waw, #goto-home .waw, #opening .waw, .rhead .ribbon, .kinds .sg, #key-stops .sg { fill: CanvasText; }
   .sw { forced-color-adjust: none; }
   input[type=search]::-webkit-search-cancel-button { forced-color-adjust: none; background: CanvasText; }
-  :is(#cmp-switch, .zfit, .pick) button[aria-pressed=true], #mark-page[aria-pressed=true], .sets .set[aria-pressed=true],
+  :is(#cmp-switch, .zfit, .pick) button[aria-checked=true], #mark-page[data-on], .sets .set[aria-pressed=true],
   .tabs button[aria-selected=true], :is(.seg, .tswitch, #card .forms) button[aria-checked=true],
   :is(.juz-grid, .quarters, .slist) button[aria-current=true], #card .cfoot [aria-pressed=true] {
     outline: 3px solid Highlight; outline-offset: -3px; text-decoration: underline; text-underline-offset: 4px; }

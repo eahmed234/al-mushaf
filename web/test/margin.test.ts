@@ -215,8 +215,8 @@ test("the settings are four groups under their headings: the page, the marks, th
   assert.deepEqual(settingsOrder(html), want);
   assert.notDeepEqual(settingsOrder(html.replace('id="marks"', 'id="m"').replace('data-colour="paper"', 'id="marks" data-colour="paper"')), want, "broken input: the marks' switch among the page's");
   // a control that a heading names has no label of its own: it is named by the heading for assistive technology
-  const named = (page: string) => /id="marks" aria-labelledby="marks-h"/.test(page) && /id="layout-pick" role="toolbar" aria-labelledby="layout-h"/.test(page)
-    && /role="toolbar" aria-labelledby="stops-h"/.test(page);
+  const named = (page: string) => /id="marks" aria-labelledby="marks-h"/.test(page) && /id="layout-pick" role="radiogroup" aria-labelledby="layout-h"/.test(page)
+    && /role="radiogroup" aria-labelledby="stops-h"/.test(page);
   assert.ok(named(html));
   assert.ok(!named(html.replace(' aria-labelledby="marks-h"', "")), "broken input: the switch with no name");
 });

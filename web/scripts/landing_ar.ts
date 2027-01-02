@@ -48,6 +48,8 @@ export const LANDING_AR: Readonly<Record<string, string>> = {
   "A line of page 3 as Warsh reads it": "سطر من الصفحة ٣ كما يقرؤه ورش",
   "The same line as Ḥafṣ reads it": "السطر نفسه كما يقرؤه حفص",
   "The words the two read differently are shaded.": "الكلمات التي اختلفا فيها مظللة.",
+  "In Warsh’s line:": "في سطر ورش:",
+  "In Ḥafṣ’s line:": "في سطر حفص:",
   ": tawassuṭ with fatḥ": ": التوسط مع الفتح",
   ": qaṣr with taqlīl": ": القصر مع التقليل",
   "A line of page 3 with the badal: {0}": "سطر من الصفحة ٣ فيه البدل: {0}",

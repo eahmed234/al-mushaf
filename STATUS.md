@@ -37,10 +37,13 @@ the farsh: `.venv/bin/python tools/editor.py`.
 
 ## Open
 
-- **Not yet tried:** the reader with a real screen reader (TalkBack, VoiceOver, NVDA: the keyboard path and axe-core only,
-  [docs/render.md](docs/render.md), "By keyboard"); on a device, the debug build of 2026-12-29 (`app.wujuh`) was opened
-  and read on an Android 14 phone, and Back tried there (a sheet closes, then the app goes to the background); not the
-  share sheet, the launch screen at night, the themed icon, the system's preview of Back, Back before Android 12, a
+- **With a screen reader:** a first pass with TalkBack on an Android 14 phone (Chrome, the site, 2027-01-01) found 19 faults,
+  mended since and proved by the accessibility tree in a desktop browser, not yet heard again on the phone; left from it:
+  Next and Previous page cannot be found by touch (they are drawn for a screen reader alone), and a two-finger swipe turns the
+  page unannounced. Not tried: VoiceOver, NVDA, the installed app, the sound itself ([docs/render.md](docs/render.md), "By
+  keyboard").
+- **Not yet tried on a device:** the debug build of 2026-12-29 (`app.wujuh`) was opened and read on an Android 14
+  phone, and Back tried there (a sheet closes, then the app goes to the background); not the share sheet, the launch screen at night, the themed icon, the system's preview of Back, Back before Android 12, a
   release build, or anything on iOS.
 - **The rule on `main`** that requires the checks before a merge is not set (the maintainer's, [docs/deploy.md](docs/deploy.md)).
 - **Not built**, 5 rulings, each waiting on a ruling ("Needs a ruling"): al-Sūsī's rawm in the meetings of bāʾ and mīm

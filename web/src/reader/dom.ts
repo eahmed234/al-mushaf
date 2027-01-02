@@ -6,6 +6,9 @@ import { isArabic } from "../i18n.ts";
 export const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 export const rawiSel = $<HTMLSelectElement>("rawi"), pageIn = $<HTMLInputElement>("page");
 export const prev = $<HTMLButtonElement>("prev"), next = $<HTMLButtonElement>("next"), pageInfo = $("pageinfo");
+/** Whether an element's focus is to be shown: the keys', and not one the reader moved after a finger's press
+ *  (`data-touch`, src/reader/keys.ts). */
+export const seen = (el: Element) => !document.documentElement.hasAttribute("data-touch") && el.matches(":focus-visible");
 export const marks = $<HTMLInputElement>("marks"), painter = $<HTMLSelectElement>("painter");
 export const rukuBox = $<HTMLInputElement>("ruku");
 export const fitSel = $<HTMLSelectElement>("fit"), hlBox = $<HTMLInputElement>("highlight"), copyBtn = $<HTMLButtonElement>("copy");

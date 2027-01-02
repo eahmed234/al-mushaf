@@ -12,7 +12,7 @@ import { monoSample } from "../mono.ts";
 import { $, marks, rawiSel, pageIn, keyEl } from "./dom.ts";
 import type { Reading } from "./types.ts";
 import { state } from "./state.ts";
-import { catalogues, allPages } from "./book.ts";
+import { catalogues, allPages, pairNames } from "./book.ts";
 import { itemSVG } from "./words.ts";
 import { shut } from "./sheet.ts";
 
@@ -89,7 +89,7 @@ export function renderKey() {
     li.innerHTML = `<span><svg class="sg" viewBox="${(x0 + x1 - h) / 2} ${-(y0 + y1 + h) / 2} ${h} ${h}" aria-hidden="true"><path transform="scale(1 -1)" d="${state.shaper.glyphPath(thanks)}"/></svg>${t("empty sajdah sign: a sajdah of thanks, not of recitation")}</span>`;
   }
   // comparing: the words the two read differently, and the way to the next page that has one
-  const [mine, other] = state.current, differs = mine?.differs, wordButton = (r: Reading, s: string, more = "") => { const it = wordOf(r.view, s); return it ? `<li><button data-word="${s}" data-in="${r.rawi}">${itemSVG(it)}${more}</button></li>` : ""; };
+  const [mine, other] = state.current, differs = mine?.differs, wordButton = (r: Reading, s: string, more = "", name = "") => { const it = wordOf(r.view, s); return it ? `<li><button data-word="${s}" data-in="${r.rawi}"${name ? ` aria-label="${esc(name)}"` : ""}>${itemSVG(it)}${more}</button></li>` : ""; };
   // (said shorter on the narrowest screens: index.html)
   const either = (long: string, short: string) => `<span class="long">${long}</span><span class="short">${short}</span>`;
   const n = `<b>${num(differs?.size ?? 0)}</b>`;
@@ -97,7 +97,12 @@ export function renderKey() {
   $("key-diff").hidden = !differs || !other;
   if (differs && other) {
     $("key-diff-h").textContent = differs.size ? t("Words they read differently on this page: {0}", differs.size) : t("The two read this page the same.");
-    $("key-diff-list").innerHTML = [...differs].sort(compareSlots).map((s) => { const b = wordOf(other.view, s); return wordButton(mine, s, b ? `<span aria-hidden="true">/</span>${itemSVG(b)}` : ""); }).join("");
+    const [m, h] = pairNames(mine.rawi, other.rawi);
+    // (said which word is whose: the two forms alone may sound alike)
+    $("key-diff-list").innerHTML = [...differs].sort(compareSlots).map((s) => {
+      const a = wordOf(mine.view, s), b = wordOf(other.view, s);
+      return wordButton(mine, s, b ? `<span aria-hidden="true">/</span>${itemSVG(b)}` : "", b ? `${m}: ${a?.text ?? ""}${t(", ")}${h}: ${b.text ?? ""}` : "");
+    }).join("");
   }
   // the words a stop changes
   const stops = shown().flatMap((r) => signed(r).sort(compareSlots).map((s) => ({ r, s })));
