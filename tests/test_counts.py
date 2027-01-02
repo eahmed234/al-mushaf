@@ -104,11 +104,13 @@ class TestRasAy(unittest.TestCase):
         def warsh(m, ref):
             return {k: list(v) for k, v in m.choices("warsh", ref).items() if k.startswith("imala")}
 
-        def ends(t):
+        def both(t):   # (two sūrahs, neither touching the other: planted together, the engine is started once)
             next(p for p in t["surahs"][79]["places"] if p["slot"] == "79:37:3")["ends"].append("madani2")
-        with planted({"counts.yaml": ends}) as m:
+            t["ras_ay"]["surahs"].remove(20)
+        self.assertEqual(warsh(self.m, "79:37"), {"imala_ya": ["fath", "taqlil"]})
+        self.assertEqual(warsh(self.m, "20:131"), {"imala_ras_ay": ["taqlil"]})
+        with planted({"counts.yaml": both}) as m:
             self.assertEqual(warsh(m, "79:37"), {"imala_ras_ay": ["taqlil"]})
-        with planted({"counts.yaml": lambda t: t["ras_ay"]["surahs"].remove(20)}) as m:
             self.assertEqual(warsh(m, "20:131"), {"imala_ya": ["fath", "taqlil"]})
 
 
